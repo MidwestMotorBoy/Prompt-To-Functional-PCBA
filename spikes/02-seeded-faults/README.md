@@ -229,3 +229,19 @@ Found by an Opus 5.5 benchmark run (spike 5): the TPD4S201's CC pins have a 28 V
 tested hot-plug short-to-VBUS tolerance is 21.5 V. A limits file can now carry `tested_max` rows (pins, max_v,
 page, quote, what). The gate compares them with the highest voltage the net can reach and reports `tested:`
 findings. `limits/TPD4S201.json` is the first file with one.
+
+## Pin-to-pin limits, and the BSC007N04LS6 waiver closed (added 2026-12-06)
+
+The protection FETs Q101/Q102 (BSC007N04LS6, on the AGM404AP1 symbol) carried an OPEN waiver because no limits
+had been read for them. `limits/BSC007N04LS6.json` now holds the datasheet's numbers (Rev 2.3, 2022-08-29, in the
+datasheet folder as `infineon-bsc007n04ls6-datasheet-en.pdf`): VDS 40 V, VGS +/-20 V, RDS(on) 0.7 mOhm max at
+10 V, pulsed ID 1524 A, Tj 175 C and the rest; `verify` finds all 12 quotes on their pages. The pinout matches the
+symbol (S 1-3, G 4, D 5-8).
+
+A gate's limit is from gate to source, but the gauge drives CHG_G and DSG_G up to 28.8 V above ground, so a
+ground-referenced check would always fail. An `abs_max` row can now carry `"ref": "S"`: the gate checks it against
+`kernel.across(v, "Q101.G")` when the block declares one, and otherwise against the gate net's max_v, so an
+undeclared high-side gate stops the build. `cells_gauge.py` declares Q101 at 12 V (CHG drive) and Q102 at 15.6 V
+(D103's maximum Vz, which holds VGS in a PACK_P short). The gate cannot see whether D103 is still fitted; that
+line in the block says so. Checked both ways: the good design passes; Q102.G declared at 25 V, or Q101.G with no
+declaration, stops the build.

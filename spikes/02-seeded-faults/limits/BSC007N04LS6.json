@@ -1,4 +1,85 @@
 {
- "part": "BSC007N04LS6 on the AGM404AP1 symbol",
- "waiver": "OPEN: datasheet for the fitted BSC007N04LS6 is not in the datasheet folder (only the dev part AGM404AP1); no limits checked for Q101/Q102 until it is added"
+ "part": "BSC007N04LS6 (BSC007N04LS6ATMA1, PG-TDSON-8 FL) on the AGM404AP1 symbol: S = pins 1-3, G = pin 4, D = pins 5-8, as on datasheet p.1",
+ "pdf": "infineon-bsc007n04ls6-datasheet-en.pdf",
+ "abs_max": [
+  {
+   "pins": [
+    "D"
+   ],
+   "max_v": 40,
+   "page": 1,
+   "quote": "VDS 40 V"
+  },
+  {
+   "pins": [
+    "G"
+   ],
+   "ref": "S",
+   "max_v": 20,
+   "page": 3,
+   "quote": "Gate source voltage VGS -20 - 20 V"
+  }
+ ],
+ "facts": {
+  "VBR_DSS_MIN": {
+   "value": 40,
+   "unit": "V",
+   "page": 4,
+   "quote": "Drain-source breakdown voltage V(BR)DSS 40 - - V"
+  },
+  "RDSON_MAX_10V_MOHM": {
+   "value": 0.7,
+   "unit": "mohm at VGS 10 V, ID 50 A, Tj 25 C",
+   "page": 4,
+   "quote": "- 0.62 0.7"
+  },
+  "RDSON_MAX_4V5_MOHM": {
+   "value": 1.0,
+   "unit": "mohm at VGS 4.5 V, ID 50 A, Tj 25 C",
+   "page": 4,
+   "quote": "- 0.8 1.0"
+  },
+  "VGS_TH_MIN": {
+   "value": 1.3,
+   "unit": "V",
+   "page": 4,
+   "quote": "Gate threshold voltage VGS(th) 1.3 - 2.3 V"
+  },
+  "ID_PULSE_A": {
+   "value": 1524,
+   "unit": "A",
+   "page": 3,
+   "quote": "Pulsed drain current3) ID,pulse - - 1524 A"
+  },
+  "EAS_MJ": {
+   "value": 674,
+   "unit": "mJ single pulse, ID 50 A",
+   "page": 3,
+   "quote": "EAS - - 674 mJ"
+  },
+  "TJ_MAX": {
+   "value": 175,
+   "unit": "C",
+   "page": 3,
+   "quote": "Tstg -55 - 175"
+  },
+  "RTHJC_MAX": {
+   "value": 0.8,
+   "unit": "C/W junction to case, bottom (drain pad)",
+   "page": 3,
+   "quote": "RthJC - - 0.8 °C/W - bottom"
+  },
+  "CISS_PF": {
+   "value": 6500,
+   "unit": "pF typical at VDS 20 V",
+   "page": 4,
+   "quote": "Ciss - 6500 8400 pF"
+  },
+  "QG_10V_NC": {
+   "value": 94,
+   "unit": "nC typical, VGS 0 to 10 V",
+   "page": 4,
+   "quote": "Gate charge total 1) Qg - 94 118 nC"
+  }
+ }
 }

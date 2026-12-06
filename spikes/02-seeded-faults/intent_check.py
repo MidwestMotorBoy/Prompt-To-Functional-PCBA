@@ -6,12 +6,14 @@ usage: intent_check.py check  <build dir> <limits dir> <kbmap.json> <spike 1 des
 
 Inputs: netlist.json; constraints.json with nets[*].max_v (highest voltage the net can reach) and expect[*]
 (kernel.expect); one limits file per part, read by hand from the datasheet, each number with page and quote:
-  {"part", "pdf", "abs_max": [{"pins": [...], "max_v", "page", "quote"}], "facts": {name: {"value", "page", "quote"}},
+  {"part", "pdf", "abs_max": [{"pins": [...], "max_v", "page", "quote", optional "ref": pin name}], "facts": {name: {"value", "page", "quote"}},
    "standoff": {part number prefix: {"max_v", "page", "quote"}}}
   or {"part", "waiver": "why this part needs no datasheet facts"}, which is printed on every run.
 Rules:
   cap      a capacitor's voltage rating (the "25V" in its value) is below the max_v of a net it sits on
-  absmax   an IC pin sits on a net whose max_v is above the pin's absolute maximum
+  absmax   an IC pin sits on a net whose max_v is above the pin's absolute maximum. A row with "ref" (a FET's VGS) is a
+           limit from that pin to the ref pin: checked against kernel.across(v, "Q101.G"), else against the pin's net
+           max_v, so a gate net riding above ground fails until the block declares its gate-source voltage
   standoff a clamp's working voltage is below the max_v of a net it sits on
   expect   an expected value, computed from part values and datasheet facts, is outside its tolerance, or the
            pin it is meant for (at="U404.FB") no longer touches any of the parts that set it
@@ -56,7 +58,7 @@ def check(d, cons, limits, kbmap, symlib):
         lim = {p: a for a in L["abs_max"] for p in a["pins"]}
         for pin in symlib.pins(*c["lib"].split(":")):
             a = lim.get(re.sub(r"[~{}]", "", pin["name"])); n = nets_of.get(r, {}).get(pin["num"])
-            if a and n: absmax_on.setdefault(n, []).append((a["max_v"], f"{r}.{pin['name']}", a["page"]))
+            if a and n and not a.get("ref"): absmax_on.setdefault(n, []).append((a["max_v"], f"{r}.{pin['name']}", a["page"]))
     standoff = {k: v for L in limits.values() for k, v in L.get("standoff", {}).items()}
     for r, c in d["comps"].items():
         on = nets_of.get(r, {})
@@ -79,7 +81,15 @@ def check(d, cons, limits, kbmap, symlib):
             lim = {p: a for a in L["abs_max"] for p in a["pins"]}
             for pin in symlib.pins(*c["lib"].split(":")):
                 a = lim.get(re.sub(r"[~{}]", "", pin["name"])); n = on.get(pin["num"])
-                if a and n in vmax and vmax[n] > a["max_v"]:
+                if a and a.get("ref"):                # limit between two pins (a FET's VGS): checked against across()
+                    key = f"{r}.{pin['name']}"
+                    if key in across:
+                        if across[key] > a["max_v"]:
+                            out.add(f"absmax: {key} to {a['ref']} is limited to {a['max_v']} V (p.{a['page']}), declared to see {across[key]:g} V")
+                    elif n in vmax and vmax[n] > a["max_v"]:
+                        out.add(f"absmax: {key} to {a['ref']} is limited to {a['max_v']} V (p.{a['page']}), {n} reaches "
+                                f"{vmax[n]:g} V and no across(<volts>, \"{key}\") bounds the {pin['name']}-{a['ref']} voltage")
+                elif a and n in vmax and vmax[n] > a["max_v"]:
                     out.add(f"absmax: {r}.{pin['name']} is limited to {a['max_v']} V (p.{a['page']}), {n} reaches {vmax[n]:g} V")
         if L and L.get("rec_max"):
             lim = {p: a for a in L["rec_max"] for p in a["pins"]}
