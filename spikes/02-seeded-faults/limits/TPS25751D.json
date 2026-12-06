@@ -92,6 +92,14 @@
    "max_v": 4,
    "page": 7,
    "quote": "LDO_3V3 –0.3 4"
+  },
+  {
+   "pins": [
+    "PPHV"
+   ],
+   "max_v": 28,
+   "page": 7,
+   "quote": "PPHV –0.3 28 V"
   }
  ],
  "rec_max": [
@@ -102,6 +110,85 @@
    "max_v": 22,
    "page": 8,
    "quote": "VBUS 4 22"
+  },
+  {
+   "pins": [
+    "PPHV"
+   ],
+   "max_v": 22,
+   "page": 8,
+   "quote": "PPHV 0 22"
+  }
+ ],
+ "ceiling": [
+  {
+   "pins": [
+    "VBUS"
+   ],
+   "max_v": 24,
+   "page": 14,
+   "quote": "VOVP4RCP 5.0 24 V",
+   "what": "VBUS-to-PPHV overvoltage cut-off VOVP4RCP, programmable 5 to 24 V; above it the sink switch opens"
+  }
+ ],
+ "cap_on": [
+  {
+   "pins": [
+    "VIN_3V3"
+   ],
+   "min_uf": 5,
+   "rating_v": 6.3,
+   "page": 9,
+   "quote": "Capacitance on VIN_3V3 6.3 V 5 10 µF"
+  },
+  {
+   "pins": [
+    "LDO_3V3"
+   ],
+   "min_uf": 5,
+   "max_uf": 25,
+   "rating_v": 6.3,
+   "page": 9,
+   "quote": "Capacitance on LDO_3V3 6.3 V 5 10 25 µF"
+  },
+  {
+   "pins": [
+    "LDO_1V5"
+   ],
+   "min_uf": 4.5,
+   "max_uf": 12,
+   "rating_v": 4,
+   "page": 9,
+   "quote": "Capacitance on LDO_1V5 4V 4.5 12 µF"
+  },
+  {
+   "pins": [
+    "VBUS"
+   ],
+   "min_uf": 1,
+   "max_uf": 10,
+   "rating_v": 25,
+   "page": 9,
+   "quote": "Capacitance on VBUS 25 V 1 4.7 10 µF"
+  },
+  {
+   "pins": [
+    "PP5V"
+   ],
+   "min_uf": 120,
+   "rating_v": 10,
+   "page": 9,
+   "quote": "Capacitance on PP5V 10 V 120 µF"
+  },
+  {
+   "pins": [
+    "PPHV"
+   ],
+   "max_uf": 100,
+   "rating_v": 25,
+   "page": 9,
+   "quote": "CPPHV (TPS25751D) 25 V 47 100 µF",
+   "note": "footnote 5: the USB PD cSnkBulkPd limit; above 100 uF the datasheet calls for VBUS surge current limiting"
   }
  ]
 }

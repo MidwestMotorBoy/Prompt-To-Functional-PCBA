@@ -289,7 +289,8 @@ def cells_gauge(gnd, irq_n, pack_p, scl, sda):
         volts(4.2, cell1, net_u101_vc1, net_u102_v1)
         volts(28.8, chg, chg_g, dsg, dsg_g)          # gauge drives the gates 10.5 to 12 V above the pack
         volts(0.1, srp, srn)                         # 1 mohm sense resistor
-        volts(3.6, btp_int, ts1, ts2, ts3, ts4, net_u101_smbc, net_u101_smbd, net_u102_cd)
+        volts(3.6, btp_int, net_u101_smbc, net_u101_smbd, net_u102_cd)
+        volts(2.0, ts1, ts2, ts3, ts4)               # only NTCs to VSS; the gauge biases them from its 1.8 V VREG (2.0 V max)
         volts(16.8, gauge_fuse); volts(8, net_u102_out, net_q104_g)   # OUT about 7 V; gate sees 8 V at most via 5.1k/51k
         across(16.8, "C101", "C102", "C103", "C104", "C112", "C113", "C114", "C110", "C111", "C107", "C108")
         across(12, "Q101.G")      # VGS: the gauge drives CHG 10.5 to 12 V above the cells (BSC007N04LS6 VGS +/-20 V)

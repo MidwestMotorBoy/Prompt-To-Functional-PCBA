@@ -62,6 +62,18 @@
    "max_v": 30,
    "page": 8,
    "quote": "VO PCHG, FUSE –0.3 30 V"
+  },
+  {
+   "pins": [
+    "TS1",
+    "TS2",
+    "TS3",
+    "TS4"
+   ],
+   "max_v": 0.3,
+   "follows": "VREG",
+   "page": 8,
+   "quote": "TS1, TS2, TS3, TS4 –0.3 VREG + 0.3 V"
   }
  ],
  "rec_max": [
@@ -76,5 +88,12 @@
    "page": 9,
    "quote": "VO CHG, DSG, PCHG, FUSE 26 V"
   }
- ]
+ ],
+ "facts": {
+  "VREG": {
+   "value": 2.0,
+   "page": 15,
+   "quote": "VREG Regulator voltage 1.6 1.8 2.0 V"
+  }
+ }
 }
