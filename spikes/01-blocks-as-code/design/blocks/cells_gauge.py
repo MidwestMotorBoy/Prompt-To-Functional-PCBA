@@ -169,7 +169,7 @@ def cells_gauge(gnd, irq_n, pack_p, scl, sda):
         R("R112", "10M 5%", "0402", dsg_g, pack_p, LCSC="C26086", MPN="0402WGJ0106TCE")
         d103 = part("Device", "D_Zener", "D103", "BZT52C15", "Diode_SMD:D_SOD-123", LCSC="C19077412",
           MPN="BZT52C15 (JLC preferred C19077412)",
-          Notes="Fitted (2026-10-13, dev board and production): clamps Q102 VGS (AGM404AP1 +/-20 V) in a hard "
+          Notes="Fitted (2026-10-13, dev board and production): clamps Q102 VGS (BSC007N04LS6 +/-20 V, datasheet p.3) in a hard "
                 "PACK_P short until SCD opens the FETs (DSG = VBAT + 10.5-12 V, source near 0 V). Vz 13.8-15.6 V "
                 "sits above the 10.5-12 V on-state gate drive; leakage at 12 V is tens of nA, which the DSG pump "
                 "supplies. Required whenever C109 is fitted. Not in TI fig. 9-2")
@@ -295,9 +295,13 @@ def cells_gauge(gnd, irq_n, pack_p, scl, sda):
         volts(4.2, cell1, net_u101_vc1, net_u102_v1)
         volts(28.8, chg, chg_g, dsg, dsg_g)          # gauge drives the gates 10.5 to 12 V above the pack
         volts(0.1, srp, srn)                         # 1 mohm sense resistor
-        volts(3.6, btp_int, ts1, ts2, ts3, ts4, net_u101_smbc, net_u101_smbd, net_u102_cd)
+        volts(3.6, btp_int, net_u101_smbc, net_u101_smbd, net_u102_cd)
+        volts(2.0, ts1, ts2, ts3, ts4)               # only NTCs to VSS; the gauge biases them from its 1.8 V VREG (2.0 V max)
         volts(16.8, gauge_fuse); volts(8, net_u102_out, net_q104_g)   # OUT about 7 V; gate sees 8 V at most via 5.1k/51k
         across(16.8, "C101", "C102", "C103", "C104", "C112", "C113", "C114", "C110", "C111", "C107", "C108")
+        across(12, "Q101.G")      # VGS: the gauge drives CHG 10.5 to 12 V above the cells (BSC007N04LS6 VGS +/-20 V)
+        across(15.6, "Q102.G")    # VGS: 10.5 to 12 V on; in a PACK_P short the source falls to 0 V and D103 holds VGS
+                                  # at its 15.6 V maximum Vz until SCD opens the FETs. Removing D103 voids this line
         waive("recmax: U101.CHG", "the gauge's own charge pump sets this level (pack + 10.5 to 12 V); the 26 V row in "
               "the recommended table is lower than what the part itself produces on a 16.8 V pack. Logan confirmed 2026-11-11: these are the external FET drive pins, 32 V absolute maximum, so 28.8 V is expected")
         waive("recmax: U101.DSG", "same as U101.CHG")

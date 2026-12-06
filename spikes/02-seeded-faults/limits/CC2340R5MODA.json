@@ -40,5 +40,14 @@
    "page": 12,
    "quote": "Operating supply voltage (VDDS) 1.71 3.8 V"
   }
+ ],
+ "no_limit": [
+  {
+   "pins": [
+    "ANT_IN",
+    "RFIO"
+   ],
+   "why": "RF pins: the datasheet limits them by input power (5 dBm, p.12), not by a voltage"
+  }
  ]
 }
