@@ -26,7 +26,7 @@ reaches the cap is cut off and graded as it stands.
 |---|---|---|---|---|---|
 | 0. Follow | Rebuild the worked example and grade it | nothing | the instructions can be followed as written; the numbers in the skills are right | 1 | under $10 |
 | 1. Route | Take the given placement (`examples/team-b/moves.txt`, no hand copper exists for it) to a routed, cleaned, graded board | `examples/team-e/copper.txt` and `routes.txt` stay visible as format examples | power copper overrides, Kelvin taps, routing, closing, cleanup, grading | 2 | $40 to $100 each |
-| 2. Whole board | Start from the template placement; place, route, clean, grade | both `examples/*/moves.txt` are removed from the checkout (formats stay in the skills) | the whole flow, placement judgement included | 2 | $80 to $154 each |
+| 2. Whole board | Start from the template placement; place, route, clean, grade | both `examples/*/moves.txt` and `examples/team-b/copper.txt`, `routes.txt` are removed from the checkout (formats stay in the skills) | the whole flow, placement judgement included | 2 | $80 to $154 each |
 | 3. Held-out board | The same on a board the skills were not written on | | portability | later | |
 
 Tier 3 needs a second board pack and the kit's Monolith-only parts made data-driven (listed in

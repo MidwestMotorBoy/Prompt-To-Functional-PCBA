@@ -76,3 +76,14 @@ Each rule, then the number that proved it and where. Paths: team notes on branch
     saved file. (older pcb-scripted-routing skill, section 2)
 28. **Run-to-run noise**: two routes of the same copper differ by about 4 connections; 1-3 is no result. Compare
     losses at 0.01 W. (B notes)
+29. **The stub trim must not part a net.** A via tested by a dot at its centre, or a track end on a pad rim, read as
+    dangling: the trim dropped it and then took the net apart piece by piece (2 to 5 new opens per route in both
+    bench runs on the second placement, after the router had reached 0 unconnected). `etidy.py` now tests a via
+    with its own disc and puts back all routes of any net whose pads or pours it would part. (bench tier 1)
+30. **Hand track ends must sit on centres.** Ends 0.025 mm short of a pad: joined for the router, open for KiCad;
+    one route lost. (bench tier 1, run 1)
+31. **The power pass joins connector VBUS pad pairs through the CC channel** unless they are joined by hand on B.Cu
+    first; a net without a current in the constraints (5 V buck switch nodes) gets no power copper at all.
+    (bench tier 1, both runs)
+32. **Bottom-side parts under a shunt block the tap via**; a planner via can sit in the tap site. Look at the
+    bottom layer before placing tap vias. (bench tier 1, both runs)

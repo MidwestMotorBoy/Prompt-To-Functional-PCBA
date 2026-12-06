@@ -3,7 +3,7 @@
 # containing '/'). Environment: tools/layout/env.sh (REPO, RUNS, KICAD_MODE, BOARD); board values: $BOARD/board.sh.
 #
 #   init  <run> [example dir]     new run folder for the board pack; dumps the template board (base.e.json) for
-#                                 eplace.py; copies moves.txt/copper.txt/routes.txt from the example dir if given
+#                                 eplace.py; copies moves.txt/copper.txt/routes.txt/plan.env from the example dir if given
 #                                 ("example" = the board pack's worked example)
 #   place <run> <moves.txt> [--copper=FILE] [--routes=FILE]
 #                                 moves -> placement.json -> bare board -> power copper plan (+ hand copper.txt) ->
@@ -37,7 +37,7 @@ do_init() {
   cp $LAYOUT/route/edump.py "$R/"
   kicad_run "$R" "python3 edump.py base.kicad_pcb base.e.json 2>&1 | grep -v swig" | tail -1
   local EX=$2; [ "$EX" = example ] && EX=$BOARD_EXAMPLE
-  if [ -n "$EX" ]; then for f in moves.txt copper.txt routes.txt; do [ -f "$EX/$f" ] && cp "$EX/$f" "$R/$f"; done; echo "copied $(cd "$R" && ls moves.txt copper.txt routes.txt 2>/dev/null | tr '\n' ' ')from $EX"; fi
+  if [ -n "$EX" ]; then for f in moves.txt copper.txt routes.txt plan.env; do [ -f "$EX/$f" ] && cp "$EX/$f" "$R/$f"; done; cp "$EX"/constraints_plan*.json "$R/" 2>/dev/null; echo "copied $(cd "$R" && ls moves.txt copper.txt routes.txt plan.env 2>/dev/null | tr '\n' ' ')from $EX"; fi
   echo "run $R, board $BOARD_NAME ($BOARD)"
 }
 
@@ -48,6 +48,7 @@ do_place() {
   [ -f "$R/base.e.json" ] || do_init "$RN" > /dev/null; useboard "$R"
   [ "$M" = "$R/moves.txt" ] || cp "$M" "$R/moves.txt"
   if [ -f "$MD/plan.env" ]; then [ "$MD" = "$R" ] || cp "$MD/plan.env" "$R/plan.env"; else rm -f "$R/plan.env"; fi
+  [ "$MD" = "$R" ] || cp "$MD"/constraints_plan*.json "$R/" 2>/dev/null   # a planner constraints file the plan.env names ($PWD/...)
   for p in "$CF:copper.txt" "$RF:routes.txt"; do local src=${p%%:*} dst=$R/${p##*:}
     if [ -f "$src" ]; then [ "$(readlink -f "$src")" = "$(readlink -f "$dst")" ] || cp "$src" "$dst"; else : > "$dst"; fi; done
   local PL=$LAYOUT/place/eplace.py

@@ -12,7 +12,7 @@ export LAYOUT_RUNS=$HOME/runs                        # where run folders go (def
 L=tools/layout/layout.sh
 $L init e1 example          # run folder with the example's moves.txt, copper.txt, routes.txt
 $L place e1 $LAYOUT_RUNS/e1/moves.txt    # 2-3 min   parts moved, power copper planned: 0.923 W, 0 DRC errors
-$L route e1                 # 11 min     0 unconnected, 0 DRC errors, 1.144 W with its own copper
+$L route e1                 # 11-25 min  0 unconnected, 0 DRC errors, 1.144 W with its own copper
 $L clean e1                 # 2 min      tracks redrawn at 0/45/90: still 0 / 0, 1.154 W
 $L grade e1 --hot           # 25-45 min  gate.json, score.json, renders in e1/grade_clean/
 ```

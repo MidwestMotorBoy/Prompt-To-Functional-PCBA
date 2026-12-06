@@ -2,7 +2,8 @@
 Trims what rip-up leaves behind: a routed track whose end touches no other copper of its net is cut back to the last
 point where something does (or dropped if nothing does), a track up to 0.3 mm long that touches one
 thing only (it lies inside a via) is dropped, and a routed via that joins fewer than two layers is dropped.
-Repeats until nothing changes. Pads, hand copper and the planner's copper come from the base dump, the pours as KiCad
+Repeats until nothing changes. A net that the trim would part (pads or pours joined before, apart after) keeps
+all its routes untouched. Pads, hand copper and the planner's copper come from the base dump, the pours as KiCad
 filled them from the routed dump; only items of routes.json are changed. Check the result with eapply.sh (DRC)."""
 import sys, os, json, math
 from shapely.geometry import Point, LineString, Polygon
@@ -46,8 +47,11 @@ def copper(i, L):
     if "g" not in i:
         i["g"] = Point(i["x"], i["y"]).buffer(i["r"]) if i["kind"] == "V" else LineString([i["a"], i["b"]]).buffer(i["w"] / 2)
     return i["g"]
+def cap(pt, me):      # the end cap of a track (the router ends a track on a pad's edge); a via is tested with its own disc,
+    # not a dot at its centre: a track that ends on the via's rim is connected in KiCad
+    return Point(pt).buffer(max((me["r"] if me["kind"] == "V" else me.get("w", 0.2) / 2) - 0.01, 0.02), 4)
 def touches(net, L, pt, me):
-    P = Point(pt).buffer(max(me.get("w", 0.2) / 2 - 0.01, 0.02), 4)      # the end cap: the router ends a track on a pad's edge
+    P = cap(pt, me)
     if (net, L) in TR and len(TR[(net, L)].query(P, predicate="intersects")): return True
     for o in by_net[net]:
         if o is me or not o["alive"]: continue
@@ -56,13 +60,44 @@ def touches(net, L, pt, me):
     return False
 
 def touch_set(net, L, pt, me):
-    P = Point(pt).buffer(max(me.get("w", 0.2) / 2 - 0.01, 0.02), 4); out = set()
+    P = cap(pt, me); out = set()
     if (net, L) in TR: out |= {("s", int(j)) for j in TR[(net, L)].query(P, predicate="intersects")}
     for o in by_net[net]:
         if o is me or not o["alive"]: continue
         g = copper(o, L)
         if g is not None and g.intersects(P): out.add(("d", id(o)))
     return out
+
+def joined_static(net, use):
+    """Which static copper pieces (pads, base copper, fill pieces) of a net are joined to which, through the routed
+    items for which use(item) gives a geometry state: returns a frozenset of frozensets of static node keys."""
+    nodes = []                                   # (key, layer or None for a via, geometry)
+    for (n, L), gs in stat.items():
+        if n == net: nodes += [(("s", L, j), L, g) for j, g in enumerate(gs)]
+    for i in by_net.get(net, []):
+        g = use(i)
+        if g is not None: nodes.append((("d", id(i)), (None if i["kind"] == "V" else i["L"]), g))
+    par = list(range(len(nodes)))
+    def find(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    gb = [g.buffer(0.003) for _, _, g in nodes]  # touching counts, as in KiCad
+    for a in range(len(nodes)):
+        for b in range(a + 1, len(nodes)):
+            La, Lb = nodes[a][1], nodes[b][1]
+            if La is not None and Lb is not None and La != Lb: continue
+            if find(a) != find(b) and gb[a].intersects(gb[b]): par[find(a)] = find(b)
+    groups = {}
+    for a, (k, _, _) in enumerate(nodes):
+        if k[0] == "s": groups.setdefault(find(a), set()).add(k)
+    return frozenset(frozenset(v) for v in groups.values())
+def geom0(i): return Point(i["x"], i["y"]).buffer(i["r"]) if i["kind"] == "V" else (LineString([i["a0"], i["b0"]]).buffer(i["w"] / 2) if i["a0"] != i["b0"] else None)
+def geom1(i):
+    if not i["alive"]: return None
+    return Point(i["x"], i["y"]).buffer(i["r"]) if i["kind"] == "V" else (LineString([i["a"], i["b"]]).buffer(i["w"] / 2) if i["a"] != i["b"] else None)
+for i in items:
+    if i["kind"] == "T": i["a0"], i["b0"] = i["a"], i["b"]
+before = {n: joined_static(n, geom0) for n in by_net}
 
 cut = dropped = vdropped = 0
 changed = True
@@ -96,6 +131,17 @@ while changed:
             pa, pb = line.interpolate(s0), line.interpolate(s1)
             i["a"], i["b"] = (round(pa.x, 4), round(pa.y, 4)), (round(pb.x, 4), round(pb.y, 4)); i.pop("g", None); cut += 1; changed = True
         i["fa"] = i["fb"] = True              # a cut end lies on the edge of what it touches: settled
+# safety net: trimming must never part copper that was joined. A net whose pads, base copper or fill pieces are
+# joined differently after the trim than before gets all its routed items back untouched.
+restored = []
+for n in by_net:
+    after = joined_static(n, geom1)
+    if any(not any(g <= h for h in after) for g in before[n]):
+        restored.append(n)
+        for i in by_net[n]:
+            i["alive"] = True
+            if i["kind"] == "T": i["a"], i["b"] = i["a0"], i["b0"]
+if restored: print("etidy: trim undone on %d nets (it would have parted them): %s" % (len(restored), ", ".join(sorted(restored))))
 for i in items:
     if i["kind"] == "T": i["it"][2:6] = [i["a"][0], i["a"][1], i["b"][0], i["b"][1]]
 live = {id(i["it"]) for i in items if i["alive"]}

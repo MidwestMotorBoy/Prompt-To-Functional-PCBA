@@ -35,6 +35,10 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
    - Hand copper in `copper.txt`: `zone`/`box` at priority 40+ beats planner pours; `drop`/`dropz` removes planner
      copper in a box; `unvia` removes a planner via that a hand via replaces; `shift dx dy` repeats a block for a
      mirrored port. Planner tracks of other nets crossing a hand zone are removed and re-routed later.
+   - A net with no current in the constraints gets no planner copper and no power-pass track (Monolith: the 5 V
+     bucks' switch nodes): pour it by hand between the switch pins and the inductor pad.
+   - Connector pad pairs of one power net (USB-C VBUS): join them by hand on the far layer before routing. Left to
+     the power pass they are joined straight through the escape channel of the CC pins.
    - Check capacitors by eye: they are not scored terminals, so the score does not see a bulk capacitor column or a
      shunt left off the FET drain. Join them with hand copper.
 3. **Kelvin taps first.** For each current-sense shunt: put a tap via at the inner edge of the shunt pad in
@@ -42,8 +46,10 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
    that via. The router lays taps before anything else, on an inner layer, treating every other piece of the same
    net as an obstacle, pins them, and writes a 0.52 mm pour void round each tap via. Keep the net's own pour off the
    filter resistor pad (`dropz NET LAYER box`) so the tap is the only way in. Where no via site exists next to the
-   pad, place the via by hand and add `void x,y`.
-4. **Route.** `L route <run>` (about 11 min on Monolith). Pass 1: taps, then the power pass joins every piece that
+   pad, place the via by hand and add `void x,y`. Before choosing a tap site, check what is under the shunt: a
+   bottom-side part or a planner via in the site blocks it (`L view` with the B layer; `unvia` the planner via, or
+   put the tap via just off the pad with a short stub on the pad's layer).
+4. **Route.** `L route <run>` (11 to 25 min on Monolith, by placement and machine). Pass 1: taps, then the power pass joins every piece that
    holds current-carrying pads with pinned tracks sized from current (0.4 mm to 1 A, 0.8 mm to 2 A, else 1.2 mm),
    widest current first, then all signals with rip-up, swap and knot re-ordering (plane nets wait). Passes 2..4:
    every net again, starting from the routes before, with every pour as KiCad filled it after the last pass. Stops
@@ -73,6 +79,9 @@ orange = blocked only by routes, green dots = via sites).
 | A power track running along the channel between an IC and its capacitor row | Re-lay it under the capacitor pads (copper.txt `track`); the channel is for the signals' vias |
 | No via fits although the picture shows room | Compute the window: centre range = from (track edge + rule + via radius) to (pad edge - rule - via radius). Under one grid step (0.05 mm) the router cannot find it: narrow the track (0.8 to 0.7 mm) and place the via by hand |
 | Three pins in a row going to three targets in the reverse order | One planar solution exists; lay it by hand in copper.txt (outermost target first, on a diagonal, the others leave under it) |
+| A pin with no via site at all | Move a neighbouring ground or plane via 0.3 to 0.5 mm (`unvia` + `via` in copper.txt) to open one; then a small move of a small part (moves.txt) |
+| The same knot on the second, mirrored port | Copy the first port's hand lines with `shift dx dy` where the parts are twins; check each against the picture, a part that is not a twin breaks the copy |
+| A `join` line closes its net but shuts in a neighbour | A join takes the first legal path. Lay the piece by hand (`track`) where the order of nets in a channel matters |
 | A knot the router reports "knot ... still open" | Usually needs one of the above; the router's knot step already tried every order of up to 5 local nets |
 | A pour piece open ("zone to zone" in DRC) | DRC prints zone corners, not the gap: find the filled island with no via of the net and join via-to-via or pad-to-via. Two overlapping zones of one net are not joined |
 | Router puts a via in a pour and DRC complains later | Vias are allowed to nick a pour (KiCad refills round them) but never across a pour's only neck |
@@ -105,7 +114,9 @@ orange = blocked only by routes, green dots = via sites).
 - Straps on a half-ounce inner layer keep a path joined but not low in resistance; the high-current path must be a
   wide hard trunk. Keep the trunk one width with straight edges (a 26-width snake was marked down by eye).
 - Never leave power paths to the signal router: 0.85 W became 2.5 W.
-- End every track on a pad or via centre or well inside the pad; an end on a via rim reads open in KiCad.
+- Start and end every hand track on a pad or via centre. An end 0.025 mm short of a pad counts as joined in the
+  router's model and open in KiCad: the router then never routes it and the route is wasted.
+- Do not run `L place` on a run whose route is still trimming or scoring; use a new run name.
 - Join pour pieces through hard copper (via-to-via, pad-to-via); a pour-to-pour link is cut again by the next refill.
 - A tap via inside a pour of its own net is not a tap (it senses the pour). The kit voids pours round tap vias.
 - A hand via beside a planner via passes DRC errors but overlaps drills: read the DRC warnings, `unvia` the planner one.
@@ -125,3 +136,9 @@ L clean e1                                            # 2 min: 128 chains redraw
 
 Pass 1 leaves 2 nets open (SDA, Port 2 I2CC_SCL; 27 KiCad items with pour pieces), pass 2 one, pass 3 none.
 304 DRC warnings remain (mostly pour-neck "connection width"); read them before fab.
+
+A second worked example, on a different placement with no pin-escape recipe:
+`tools/layout/boards/monolith/examples/team-b/` (`L init b1 tools/layout/boards/monolith/examples/team-b`, then
+place, route, clean: 0 unconnected, 0 DRC, 1.053 W, hot loops 5.60 nH). Its `copper.txt` shows tap vias beside
+bottom-side parts, connector VBUS pairs joined on B.Cu, a three-pin CC escape laid in lanes, and one port's hand
+lines copied to the other.

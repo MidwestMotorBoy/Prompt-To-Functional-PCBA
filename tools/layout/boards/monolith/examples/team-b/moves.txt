@@ -6,10 +6,9 @@
 # bottom. Shared scorecard on the applied board (apply-place, then tools/score/score_board.sh <out> bare.kicad_pcb
 # --no-hot --route=0, 6.6 min): loss 1.124 W, power_open only GND at J301/J302, DRC 0, blocked edges 21 of 436 --
 # the same three numbers as team B's own screen of r5 (runs/p2a-r5src; hot loops there 7 of 7, 5.54 nH).
-# Copper: no copper.txt here (team E's hand copper is tied to E's placement). With the kit recipe as board.sh sets it
-# (planner P, constraints_plan.json, E's PLAN_OPTS) PP5V opens at U401 and U501 and VBUS pad 32 is loose. Joined
-# (0.905 W, power_open only GND at J301/J302, DRC 0, loose.py clean): PLAN_C=$BOARD_CONSTRAINTS and PLAN_OPTS without
-# "--pinesc=1 --pinesc_refs=U501 --pinesc_near=1". Flipped parts need place/apply.py in copper/plan.sh.
+# Copper and routes: copper.txt, routes.txt and plan.env beside this file take this placement to a routed board
+# (bench tier 1, run 1, 2026-12-06: 0 unconnected, 0 DRC errors, 7/7 hot loops 5.60 nH, 1.053 W after cleanup).
+# One small move against team B's file: R534 +0.5 mm east (via site for EN_5V2).
 
 # --- 3V3 Rail: TPS62177 3.3 V always-on buck
 C206 81.7 118.2 r180
@@ -249,7 +248,7 @@ C543 84.96 79.35
 L502 83.85 73.68
 R532 84.6 69.35 r270
 R533 81.25 69.45
-R534 85.15 65.3
+R534 85.65 65.3   # stage 4: +0.5 mm east (team B had 85.15): frees a via site for EN_5V2 (U504 pin 2), shut in between C546 and R534 pad 1
 U504 83.9 67.2 r270
 
 # --- USB Port 2: 9 V gate-drive supply, diode-ORed with REGN

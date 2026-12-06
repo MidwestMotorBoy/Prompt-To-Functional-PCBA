@@ -38,10 +38,14 @@ render before you call anything good**, and never report a stage as passed from 
 | 0 | Set up | `L init <run> example`; read the board pack and constraints | template renders, `check-place` runs | 10 min |
 | 1 | Placement | edit `moves.txt`; `L check-place`, `L render-place`, `L place` | no FAIL in check-place; `power_open` clean; 0 DRC; `L loose` prints none; picture orderly | 12 screens at most |
 | 2 | Power copper | edit `copper.txt`, `plan.env`; `L place` | every current-carrying pad on copper; loss near the best known plan; Kelvin tap vias in place | 2-3 min per try |
-| 3 | Route | edit `routes.txt`; `L route` | 0 unconnected, 0 DRC; routed loss within about 0.25 W of the plan | 11 min per route |
+| 3 | Route | edit `routes.txt`; `L route` | 0 unconnected, 0 DRC; routed loss within about 0.25 W of the plan | 11 to 25 min per route |
 | 4 | Close | `L view`, hand lines in `copper.txt` / small moves; `L route` again | same as 3 | 6 routes at most |
 | 5 | Clean | `L clean` | still 0 / 0; loss within 0.01 W | 2-6 min |
 | 6 | Grade | `L grade <run> --hot`; read `gate.json`, `score.json`, renders | gate `pass`; report the points | 25-45 min |
+
+The worked example (`examples/team-e`) is a routing example, not a finished placement: it shows 4 FAIL lines in
+`check-place` (two hot-loop capacitors, both 5 V bucks far from their PD chips) and `power_open` lists both ports'
+`PP5V`, `GND` and `3V3` after `L place`, which routing closes. Your own board must meet the gates.
 
 Rules of the road:
 - Go back, not forward, on a failed gate. A connection that will not close after two honest tries at stage 4 is
@@ -60,6 +64,10 @@ Rules of the road:
 - Stop when the gate passes, the renders are orderly, and the last two changes moved the total by less than a point.
 - If a cost limit was given for the job, check spend at each stage gate and stop at the limit with the best board so
   far graded.
+
+Grading inputs: run `L grade <run> --hot --jobs 2`. Leave `--placement-points`, `--cost-usd` and `--reuse-points`
+out unless you were given them (the reviewer sets those three lines); report `auto_total` and the points per line.
+Times quoted in the skills were measured on a busy 4-core machine; an idle one is up to three times faster.
 
 ## What to hand over
 
