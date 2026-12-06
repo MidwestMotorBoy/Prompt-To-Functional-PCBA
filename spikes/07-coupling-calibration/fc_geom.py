@@ -180,13 +180,13 @@ if __name__ == '__main__':
         MGS = [float(m) for m in os.environ.get('MARGINS', '1.5,3.0').split(',')]; WALL = os.environ.get('COUP_WALL', 'mirror')
         res = json.load(open('results3d.json')) if os.path.exists('results3d.json') else {}
         only = [x for x in os.environ.get('CASES', '').split(',') if x]
-        RAST = os.environ.get('COUP_RASTER', 'peec')
+        RAST = os.environ.get('COUP_RASTER', 'peec'); ZR = os.environ.get('COUP_ZREF', '1')
         for name, c in cases().items():
             if only and not any(name.startswith(o) for o in only): continue
             r = res.setdefault(name, {})
             for H in Hs:
                 for mg in MGS:
-                    k = f'fd_{H}_m{mg}' + ('' if WALL == 'mirror' else '_' + WALL) + ('' if RAST == 'peec' else '_' + RAST)
+                    k = f'fd_{H}_m{mg}' + ('' if WALL == 'mirror' else '_' + WALL) + ('' if RAST == 'peec' else '_' + RAST) + ('' if ZR == '1' else '_z' + ZR)
                     if k in r: continue
                     import fd_run
                     work = tempfile.mkdtemp(prefix='coup3_'); open(f'{work}/t.kicad_pcb', 'w').write(kicad(c))
@@ -197,4 +197,4 @@ if __name__ == '__main__':
                     if not out: print(name, H, p.stderr[-800:]); continue
                     r[k] = out[0]['C'].get(c['victim'], 0); r[k + '_self'] = out[0]['C_self']; r[k + '_t'] = out[0]['t']
                     json.dump(res, open('results3d.json', 'w'), indent=1)
-                    print(f"{name:26s} H {H} margin {mg} {WALL} {RAST}: {r[k]*1e15:9.2f} fF  ({out[0]['t']:.0f}s)", flush=True)
+                    print(f"{name:26s} H {H} margin {mg} {WALL} {RAST} z{ZR}: {r[k]*1e15:9.2f} fF  ({out[0]['t']:.0f}s)", flush=True)

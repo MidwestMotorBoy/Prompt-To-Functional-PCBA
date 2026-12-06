@@ -6,7 +6,7 @@ from fd_run import fd
 from fem2d import c2d, zof, eps_stack
 from analytic import coplanar_strips
 L1, L2 = 6.0, 12.0
-OUT = 'results2d.json'
+OUT = os.environ.get('OUT', 'results2d.json')
 
 
 def track(L, x0, x1, ln, as_track):

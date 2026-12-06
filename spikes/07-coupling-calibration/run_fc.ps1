@@ -8,8 +8,9 @@ foreach ($f in Get-ChildItem -Path $here -Filter *.qui | Sort-Object Name) {
     $t0 = Get-Date
     $ok = $fc.Run("`"$($f.FullName)`"")
     Start-Sleep -Milliseconds 300
-    while ($fc.IsRunning) { Start-Sleep -Milliseconds 200; if (((Get-Date) - $t0).TotalSeconds -gt 3600) { $fc.Stop(); break } }
-    $C = $fc.GetCapacitance(); $names = $fc.GetConductorNames()
+    # IsRunning reads false until the solve really starts; GetReturnStatus is -16384 until then
+    while ($fc.IsRunning -or $fc.GetReturnStatus() -eq -16384) { Start-Sleep -Milliseconds 200; if (((Get-Date) - $t0).TotalSeconds -gt 3600) { $fc.Stop(); break } }
+    $C = $fc.GetCapacitance(); $names = $fc.GetCondNames()
     $n = $names.Count; $rows = @()
     for ($i = 0; $i -lt $n; $i++) { $row = @(); for ($j = 0; $j -lt $n; $j++) { $row += [double]$C[$i, $j] }; $rows += ,$row }
     $out[$f.BaseName] = @{ ok = $ok; names = @($names); C = $rows; seconds = ((Get-Date) - $t0).TotalSeconds }

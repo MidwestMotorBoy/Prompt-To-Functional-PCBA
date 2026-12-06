@@ -97,7 +97,11 @@ and `k/run2.py` are the copper solver of the 2026-10-30 review.
 - Coupling: the switch node and its bootstrap and high-side gate nets are driven together at 1 V, all other copper
   within 1.5 mm is grounded, and the charge on each net is its coupling capacitance. The step on a victim is
   swing × Cc / (Cc + Cnode), with Cnode = its capacitors + 4 pF per IC pin + 0.1 pF per mm of track + 2 pF. Part
-  bodies and magnetic coupling are not in the model.
+  bodies and magnetic coupling are not in the model. Accuracy (spikes/07-coupling-calibration, against FastCap2 and
+  a 2-D finite-element reference): within about 7 % on side-by-side and stacked copper, up to 13 % high on vias and
+  pad corners, at the default 0.05 mm cells and `COUP_RASTER=edge` (since 2026-12-06; `COUP_RASTER=peec` is the old
+  raster, which read tight outer-layer gaps up to 20 % low and vias 16 % high). Cnode is an estimate, not solved, and
+  is the larger uncertainty in the mV figures.
 - `coup.py` with `WHERE='suffix1,suffix2'` prints, for victims whose net name ends in one of the suffixes, the
   coupled charge in 0.5 mm bins per layer. That is how the vias that picked up most of the noise were found.
 - Memory: the dense inductance matrix needs about 8 bytes × branches². Above roughly 27 000 branches a run is killed

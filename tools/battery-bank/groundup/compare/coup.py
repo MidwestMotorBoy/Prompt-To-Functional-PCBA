@@ -1,7 +1,10 @@
 """Electric-field coupling from switching copper to every other net: 3-D finite-difference Laplace solve on the real
 copper of a box round the aggressor nets.  Aggressor group = 1 V, every other conductor = 0 V; the charge induced on a
 net is its coupling capacitance to the group.  xy grid H (0.05 mm), graded z through the 6-layer stack + air.
-PCB=<board> TAG=<tag> python coup.py [group indices]  ->  coup_<tag>.json"""
+PCB=<board> TAG=<tag> python coup.py [group indices]  ->  coup_<tag>.json
+Checked against FastCap2 and a 2-D finite-element reference in spikes/07-coupling-calibration: with the default
+COUP_RASTER=edge, coupling is within about 7 % on side-by-side and stacked copper and reads up to 13 % high on vias and
+pad corners, at the default 0.05 mm cells.  Magnetic coupling is not modelled."""
 import numpy as np, os, json, sys, time
 import scipy.sparse as sp, pyamg
 from PIL import Image, ImageDraw
@@ -16,7 +19,7 @@ WALL = os.environ.get('COUP_WALL', 'mirror')     # box side walls: 'mirror' (no 
 # 'edge' (default): 'centre' plus the true distance from a free cell to the copper edge on every link that ends on
 # copper (from the covered share of the two cells), so a gap is as wide as drawn, not one cell wider.
 # 'peec' is the old behaviour (the loop solver's raster).
-RASTER = os.environ.get('COUP_RASTER', 'peec')
+RASTER = os.environ.get('COUP_RASTER', 'edge')
 TAG = os.environ['TAG']
 allnets = sorted(set([p['net'] for fp in FP for p in fp['pads'] if p['net']] + [s['net'] for s in SEG if s['net']]
                      + [z['net'] for z in ZON if z['net']] + [v['net'] for v in VIA if v['net']]))
@@ -43,6 +46,16 @@ for L in ('In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu'):
 levels += [(z, 'via') for z in between(prev, 1.53)]
 levels += [(z, 'B.Cu') for z in ZB]
 levels += [(1.6 + z, None) for z in (0.05, 0.1, 0.2, 0.35, 0.6, 1.0, 1.6)]
+ZREF = int(os.environ.get('COUP_ZREF', '1'))   # split every z interval into this many (spike 07 convergence check)
+if ZREF > 1:
+    _lv = [levels[0]]
+    for (za, wa), (zb, wb) in zip(levels[:-1], levels[1:]):
+        for i in range(1, ZREF):
+            z = za + (zb - za) * i / ZREF
+            w = wa if (wa == wb and wa in ('F.Cu', 'B.Cu')) else ('via' if 0.07 < z < 1.53 else None)
+            _lv.append((z, w))
+        _lv.append((zb, wb))
+    levels = _lv
 ZS = np.array([z for z, _ in levels]); NZ = len(ZS); DZ = np.diff(ZS)
 def eps_between(za, zb):
     zm = 0.5 * (za + zb)
@@ -54,7 +67,7 @@ def eps_between(za, zb):
 def bbox(nets):
     xs = []; ys = []
     for s in SEG:
-        if s['net'] in nets: xs += [s['x1'], s['x2']]; ys += [s['y1'], s['y2']]
+        if s['net'] in nets: r = s['w'] / 2; xs += [s['x1'] - r, s['x1'] + r, s['x2'] - r, s['x2'] + r]; ys += [s['y1'] - r, s['y1'] + r, s['y2'] - r, s['y2'] + r]
     for fp in FP:
         for p in fp['pads']:
             if p['net'] in nets: r = max(p['w'], p['h']) / 2; xs += [p['x'] - r, p['x'] + r]; ys += [p['y'] - r, p['y'] + r]
