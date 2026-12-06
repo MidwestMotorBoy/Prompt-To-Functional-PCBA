@@ -272,8 +272,8 @@ from VREG) in place of 3.6 V.
 
 ### Monolith now
 
-The gate passes with four waived findings, all marked OPEN for Logan, that the new capacitance rule found on the
-design of record (both ports):
+The gate passes with four waived findings that the new capacitance rule found on the design of record (both
+ports). Logan accepted both as they are on 2026-12-06:
 
 - PPHV carries about 225 uF (the charger's input bank behind the sense resistor) against the TPS25751D's
   recommended 100 uF maximum, the USB PD cSnkBulkPd limit; above it the datasheet calls for VBUS surge limiting.

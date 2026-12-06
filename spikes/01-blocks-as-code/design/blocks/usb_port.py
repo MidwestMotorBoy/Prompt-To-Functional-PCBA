@@ -258,10 +258,10 @@ def usb_port(name, n, pack_p, gnd, v3v3, sda, scl, irq_n, chg_inh, en_5v, ldo_3v
         across(10, *[f"U{r(3)}.{p}" for p in ("BTST1", "HIDRV1", "BTST2", "HIDRV2")], "Q" + r(1) + ".G1", "Q" + r(2) + ".G1")
         across(5.5, f"U{r(4)}.BST")          # TPS62933 charges its own bootstrap cap (integrated circuit; RDS(on) is
                                              # specified at VBST-SW = 5 V); nothing else connects to BST
-        waive(f"capon: U{r(1)}.PPHV", "OPEN, for Logan: the charger's input bank (about 225 uF) sits behind the 5 mOhm input "
+        waive(f"capon: U{r(1)}.PPHV", "Accepted by Logan 2026-12-06: the charger's input bank (about 225 uF) sits behind the 5 mOhm input "
               "sense resistor on PPHV. TPS25751D p.9 recommends at most 100 uF (USB PD cSnkBulkPd) and asks for surge "
               "limiting above that; the board has none. Found by the 2026-12 design review rule")
-        waive(f"capon: U{r(1)}.PP5V", "OPEN, for Logan: PP5V carries 76 uF nominal (10u + 3 x 22u); TPS25751D p.9 asks for "
+        waive(f"capon: U{r(1)}.PP5V", "Accepted by Logan 2026-12-06: PP5V carries 76 uF nominal (10u + 3 x 22u); TPS25751D p.9 asks for "
               "at least 120 uF (USB PD cSrcBulkShared), before DC-bias derating")
         chgk, chg_, d3 = "BQ25756.", "U" + r(3), dict(R1="R" + r(9), R2="R" + r(10), R3="R" + r(11))
         expect("PP5V", "VREF * (1 + Rtop / Rbot)", 5.15, 0.03, "V", at="U" + r(4) + ".FB", VREF="TPS62933.VREF", Rtop="R" + r(33), Rbot="R" + r(34))
