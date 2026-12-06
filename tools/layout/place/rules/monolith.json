@@ -1,0 +1,272 @@
+{
+ "_doc": "Placement rules for the Monolith board, read by place/plib.py, eplace.py, pcheck.py, render.py. A board pack may supply its own copy as $BOARD/place_rules.json. Distances in mm; 'near' gaps are courtyard edge to courtyard edge.",
+ "fixed_prefix": [
+  "J",
+  "H",
+  "TP",
+  "SW",
+  "TH"
+ ],
+ "fixed": [
+  "U301",
+  "L401",
+  "L501",
+  "C208",
+  "C209",
+  "C210",
+  "C211",
+  "C212",
+  "C213",
+  "C421",
+  "C456",
+  "C521",
+  "C556"
+ ],
+ "twin": {
+  "from": "4",
+  "to": "5",
+  "offset": [
+   -23.02577,
+   0.006368
+  ],
+  "why": "Port 2 is Port 1 shifted by the L401 -> L501 offset"
+ },
+ "plane_nets": [
+  "GND",
+  "3V3"
+ ],
+ "pour_nets": [
+  "PACK_P",
+  "CELL_P",
+  "CELL_N",
+  "CELL_P_RAW",
+  "FET_MID"
+ ],
+ "via": {
+  "d": 0.45,
+  "clr": 0.15,
+  "search_mm": 1.6
+ },
+ "fine_pitch_mm": 0.65,
+ "hot_cap_mm": 1.5,
+ "serve_mm": [
+  [
+   1.0,
+   2.0
+  ],
+  [
+   10.0,
+   4.0
+  ],
+  [
+   1000000000.0,
+   10.0
+  ]
+ ],
+ "waive_serves": {
+  "C406": "serves U401 pad 23 (5 A VBUS), the TVS guards the connector",
+  "C506": "as C406"
+ },
+ "power_parts": [
+  "U401",
+  "U501",
+  "U403",
+  "U503",
+  "J401",
+  "J501",
+  "L401",
+  "L501",
+  "Q401",
+  "Q402",
+  "Q501",
+  "Q502",
+  "R424",
+  "R427",
+  "R524",
+  "R527",
+  "U404",
+  "U504",
+  "L402",
+  "L502",
+  "U204",
+  "L201",
+  "Q101",
+  "Q102",
+  "RS101",
+  "J113",
+  "J112",
+  "J108",
+  "J114",
+  "F102",
+  "U101"
+ ],
+ "near": [
+  {
+   "a": "U401",
+   "b": [
+    "J401"
+   ],
+   "max": 11.0,
+   "why": "PD chip right under its USB-C connector"
+  },
+  {
+   "a": "U501",
+   "b": [
+    "J501"
+   ],
+   "max": 11.0,
+   "why": "PD chip right under its USB-C connector (seed 9 failed here)"
+  },
+  {
+   "a": "U404",
+   "b": [
+    "J401",
+    "U401"
+   ],
+   "max": 8.0,
+   "why": "5 V buck beside the connector / PD chip it feeds"
+  },
+  {
+   "a": "U504",
+   "b": [
+    "J501",
+    "U501"
+   ],
+   "max": 8.0,
+   "why": "5 V buck beside the connector / PD chip it feeds"
+  },
+  {
+   "a": "L402",
+   "b": [
+    "U404"
+   ],
+   "max": 3.0,
+   "why": "buck inductor at its switch pin"
+  },
+  {
+   "a": "L502",
+   "b": [
+    "U504"
+   ],
+   "max": 3.0,
+   "why": "buck inductor at its switch pin"
+  },
+  {
+   "a": "L201",
+   "b": [
+    "U204"
+   ],
+   "max": 3.0,
+   "why": "buck inductor at its switch pin"
+  },
+  {
+   "a": "Q401",
+   "b": [
+    "L401"
+   ],
+   "max": 3.0,
+   "why": "port-leg FET at the inductor pad"
+  },
+  {
+   "a": "Q402",
+   "b": [
+    "L401"
+   ],
+   "max": 3.0,
+   "why": "battery-leg FET at the inductor pad"
+  },
+  {
+   "a": "Q501",
+   "b": [
+    "L501"
+   ],
+   "max": 3.0,
+   "why": "port-leg FET at the inductor pad"
+  },
+  {
+   "a": "Q502",
+   "b": [
+    "L501"
+   ],
+   "max": 3.0,
+   "why": "battery-leg FET at the inductor pad"
+  },
+  {
+   "a": "R424",
+   "b": [
+    "U401"
+   ],
+   "max": 4.0,
+   "why": "input shunt between the PD chip's PPHV pin and the input capacitors"
+  },
+  {
+   "a": "R524",
+   "b": [
+    "U501"
+   ],
+   "max": 4.0,
+   "why": "input shunt between the PD chip's PPHV pin and the input capacitors"
+  },
+  {
+   "a": "R427",
+   "b": [
+    "Q402"
+   ],
+   "max": 6.0,
+   "why": "battery shunt between the battery-leg FET and PACK_P"
+  },
+  {
+   "a": "R527",
+   "b": [
+    "Q502"
+   ],
+   "max": 6.0,
+   "why": "battery shunt between the battery-leg FET and PACK_P"
+  },
+  {
+   "a": "U403",
+   "b": [
+    "Q401",
+    "Q402"
+   ],
+   "max": 8.0,
+   "why": "charger gate drive short"
+  },
+  {
+   "a": "U503",
+   "b": [
+    "Q501",
+    "Q502"
+   ],
+   "max": 8.0,
+   "why": "charger gate drive short"
+  },
+  {
+   "a": "Q101",
+   "b": [
+    "Q102"
+   ],
+   "max": 3.0,
+   "why": "back-to-back pack FETs side by side"
+  },
+  {
+   "a": "F102",
+   "b": [
+    "J112"
+   ],
+   "max": 3.0,
+   "why": "fuse at the pack+ wire pad"
+  },
+  {
+   "a": "RS101",
+   "b": [
+    "J108"
+   ],
+   "max": 3.0,
+   "why": "pack sense shunt at the pack- wire pad"
+  }
+ ],
+ "fine_pitch_prefix": [
+  "U"
+ ]
+}

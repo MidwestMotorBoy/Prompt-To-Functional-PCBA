@@ -1,0 +1,145 @@
+#!/bin/bash
+# grade.sh <board.kicad_pcb> [outdir] [options]      grade one routed board (outdir default: <board dir>/grade_<name>)
+# grade.sh <run> [board name] [options]              grade $RUNS/<run>/<board>.kicad_pcb (default: latest of clean, rt,
+#                                                    cu) into $RUNS/<run>/grade_<board>/   (this is `layout.sh grade`)
+# options: [--hot] [--no-coup] [--tag NAME] [--jobs N]
+#          [--placement-points P] [--cost-usd USD] [--reuse-points R] [--ref-usd 77] [--allow-open 3V3:L201]
+# Grades the board with its own copper and saved fills. Netclasses and custom DRC rules always come from the board
+# pack's template (tools/score/template: JLC rules), whatever the board's own project says.
+# Writes in outdir: gate.json, metrics.json, score.json, score.md, timing.json, place.png, tracks.png,
+# cu_<layer>.png, proxies.txt, plus the raw solver outputs (drc*.json, dc.json, thermal.json, hot.json, hot_gate.log,
+# clean_/tidy_/expo_/coup_/coup_sum_<tag>.json and their logs).
+# Environment (all optional; tools/layout/env.sh and the board pack's board.sh are sourced first when present):
+#   REPO               repo root (default: three folders above this script)
+#   GRADE_COMPARE      solver folder with board.py, peec.py, loops.py, coup.py, coup_post.py, victims.py
+#                      (default $REPO/tools/battery-bank/groundup/compare)
+#   BOARD_CONSTRAINTS, BOARD_NETLIST, BOARD_TEMPLATE_DIR, HOT_LOOPS   from board.sh (Monolith defaults below)
+#   GRADE_LIMITS       limits dir for the hot-loop gate (default $REPO/spikes/02-seeded-faults/limits; map = <dir>map.json)
+#   GRADE_PAIRS        placement-proxy pairs file (default grade/monolith_pairs.json)
+#   KICAD_MODE         docker (default, image $KICAD_IMAGE, default kicad/kicad:10.0) or native (kicad-cli and
+#                      $KICAD_PY, a python that imports pcbnew, on PATH)
+#   COUP_RASTER        coupling raster, default edge (calibrated); peec reproduces grades stored before 2026-12-06
+#   PYTHON             python for the solvers (default python3; numpy scipy shapely pyamg pillow matplotlib)
+{   # whole script in one block: bash parses it before running, so editing this file cannot break a running grade
+set -o pipefail
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+[ -f "$HERE/../env.sh" ] && . "$HERE/../env.sh" >/dev/null 2>&1
+REPO=${REPO:-$(cd "$HERE/../../.." && pwd)}
+T=$REPO/tools
+COMPARE=${GRADE_COMPARE:-$T/battery-bank/groundup/compare}
+C=${BOARD_CONSTRAINTS:-$T/floorplan/example/monolith/constraints.json}
+NETLIST=${BOARD_NETLIST:-$T/floorplan/example/monolith/netlist.json}
+TPL=${BOARD_TEMPLATE_DIR:-$T/score/template}
+LIMITS=${GRADE_LIMITS:-$REPO/spikes/02-seeded-faults/limits}
+PY=${PYTHON:-python3}
+KICAD_MODE=${KICAD_MODE:-docker}
+KICAD_IMAGE=${KICAD_IMAGE:-kicad/kicad:10.0}
+KICAD_PY=${KICAD_PY:-python3}
+RUNS=${RUNS:-${LAYOUT_RUNS:-$(cd "$REPO/.." && pwd)/runs}}
+
+usage() { sed -n '2,6p' "$0"; exit 2; }
+POS=(); HOT=0; COUP=1; TAG=""; JOBS=1; SCOREARGS=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    --hot) HOT=1;; --no-coup) COUP=0;;
+    --tag) TAG=$2; shift;; --jobs) JOBS=$2; shift;;
+    --placement-points|--cost-usd|--reuse-points|--ref-usd|--allow-open) SCOREARGS+=("$1" "$2"); shift;;
+    -h|--help) usage;;
+    --*) echo "unknown option $1"; usage;;
+    *) POS+=("$1");;
+  esac; shift
+done
+[ ${#POS[@]} -ge 1 ] || usage
+if [ -f "${POS[0]}" ]; then                       # board mode
+  IN=$(readlink -f "${POS[0]}"); NAME=$(basename "$IN" .kicad_pcb)
+  OUT=${POS[1]:-$(dirname "$IN")/grade_$NAME}
+else                                              # run mode
+  case ${POS[0]} in */*) R=${POS[0]};; *) R=$RUNS/${POS[0]};; esac
+  [ -d "$R" ] || { echo "no board file or run folder: ${POS[0]}"; exit 2; }
+  NAME=${POS[1]:-}; if [ -z "$NAME" ]; then for b in clean rt cu; do [ -f "$R/$b.kicad_pcb" ] && { NAME=$b; break; }; done; fi
+  IN=$(readlink -f "$R/$NAME.kicad_pcb"); OUT=$R/grade_$NAME
+  [ -f "$IN" ] || { echo "no $R/$NAME.kicad_pcb"; exit 2; }
+  TAG=${TAG:-$(basename "$R")_$NAME}
+fi
+TAG=${TAG:-$NAME}
+mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cd "$OUT" || exit 2
+export PYTHONPATH="$COMPARE${PYTHONPATH:+:$PYTHONPATH}"
+T0=$(date +%s); declare -A TS
+log() { echo "[grade $TAG] $(date +%H:%M:%S) $*"; }
+step() { TS[$1]=$(( $(date +%s) - ${TS0:-$T0} )); TS0=$(date +%s); }
+TS0=$T0
+
+rm -f gate.json score.json score.md metrics.json timing.json drc.json drc_refill.json cu.json dc.json thermal.json loss.npz hot.json hot_gate.log hot_part_*.log \
+      clean_*.json tidy_*.json expo_*.json coup_*.json proxies.txt proxies.json place.png tracks.png cu_*.png   # never mix in an older grade
+cp "$IN" cu.kicad_pcb; cp "$TPL/board.kicad_pro" cu.kicad_pro; cp "$TPL/board.kicad_dru" cu.kicad_dru
+cp cu.kicad_pcb rf.kicad_pcb; cp cu.kicad_pro rf.kicad_pro; cp cu.kicad_dru rf.kicad_dru
+cp "$T/copper/cu_dump.py" .
+KCMD="kicad-cli pcb drc --severity-all --format json -o drc.json cu.kicad_pcb >/dev/null 2>&1; \
+ kicad-cli pcb drc --refill-zones --save-board --severity-all --format json -o drc_refill.json rf.kicad_pcb >/dev/null 2>&1; \
+ python3 cu_dump.py cu.kicad_pcb cu.json 2>&1 | grep -v swig"
+[ "$KICAD_MODE" = native ] && KCMD=${KCMD//python3 /$KICAD_PY }
+log "drc (saved fills, refilled) + copper dump [$KICAD_MODE]"
+if [ "$KICAD_MODE" = native ]; then sh -c "$KCMD"
+else docker run --rm -u 0 -v "$OUT":/w -w /w "$KICAD_IMAGE" sh -c "$KCMD; chown -R $(id -u):$(id -g) /w"; fi
+[ -s drc.json ] && [ -s cu.json ] || { log "KiCad step failed (drc.json / cu.json missing)"; exit 1; }
+step drc
+
+log "dc loss + thermal"
+$PY "$T/copper/dc_score.py" cu.kicad_pcb cu.json "$C" dc.json --lossmap=loss.npz > dc.log 2>&1 || log "dc_score failed, see dc.log"
+$PY "$T/copper/thermal.py" cu.kicad_pcb cu.json "$C" loss.npz thermal.json > thermal.log 2>&1 || log "thermal failed, see thermal.log"
+step dc_thermal
+
+log "renders"
+for L in F.Cu In1.Cu In2.Cu In3.Cu In4.Cu B.Cu; do $PY "$T/copper/render.py" cu.kicad_pcb cu.json cu_${L%%.*}.png $L - 10 > /dev/null 2>&1; done
+PCB=$OUT/cu.kicad_pcb TAG=$TAG OUT=$OUT $PY "$HERE/render2.py" > render.log 2>&1 && mv -f place_$TAG.png place.png && mv -f tracks_$TAG.png tracks.png
+step renders
+
+log "cleanliness (clean, stairs, tidy) + switch-node exposure"
+PCB=$OUT/cu.kicad_pcb TAG=$TAG PRO=$TPL/board.kicad_pro $PY "$HERE/clean.py" > clean.log 2>&1 || log "clean.py failed"
+PCB=$OUT/cu.kicad_pcb TAG=$TAG $PY "$HERE/tidy.py" 40 > tidy.log 2>&1 || log "tidy.py failed"
+PCB=$OUT/cu.kicad_pcb TAG=$TAG $PY "$HERE/expo.py" > expo.log 2>&1 || log "expo.py failed"
+PCB=$OUT/cu.kicad_pcb $PY "$HERE/place_proxy.py" ${GRADE_PAIRS:+"$GRADE_PAIRS"} > proxies.txt 2>&1 || log "place_proxy.py failed"
+step clean_expo
+
+if [ $COUP = 1 ]; then
+  log "coupling field solve, 7 switch groups"
+  rm -f coup_$TAG.json
+  PCB=$OUT/cu.kicad_pcb TAG=$TAG $PY "$COMPARE/coup.py" > coup.log 2>&1 || log "coup.py failed, see coup.log"
+  (cd "$OUT" && PCB=$OUT/cu.kicad_pcb TAG=$TAG $PY "$COMPARE/coup_post.py" > coup_post.log 2>&1) || log "coup_post.py failed"
+  step coupling
+fi
+
+if [ $HOT = 1 ]; then
+  log "hot loops (3-D loop solver), $JOBS job(s)"
+  rm -f hot_part_*.log
+  if [ -n "${HOT_LOOPS:-}" ]; then IFS=';' read -ra LOOPS <<< "$HOT_LOOPS"
+  else mapfile -t LOOPS < <($PY -c "import json,sys; print('\n'.join(json.load(open(sys.argv[1]))['hot_loops']))" "$C"); fi
+  i=0
+  for L in "${LOOPS[@]}"; do
+    i=$((i+1))
+    ( PCB=cu.kicad_pcb $PY "$T/floorplan/hot_score.py" "$C" "$L" 2>&1 | grep "HL_" | tail -1 > hot_part_$i.log ) &
+    while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 2; done
+  done
+  wait
+  $PY - <<'P'
+import json, glob
+out = {}
+for f in sorted(glob.glob('hot_part_*.log')):
+    for l in open(f):
+        if ' {' in l:
+            k, v = l.split(' {', 1); out[k] = json.loads('{' + v)
+json.dump(out, open('hot.json', 'w'), indent=1)
+print(len(out), 'loops solved')
+P
+  (cd "$REPO" && $PY tools/floorplan/power_gate.py "$C" "$NETLIST" "$LIMITS" "${LIMITS}map.json" "$OUT/hot.json" "$TPL/hand_hot.json") > hot_gate.log 2>&1
+  step hot
+fi
+
+$PY "$HERE/metrics.py" "$OUT" "$TAG" > metrics.log 2>&1 || log "metrics.py failed, see metrics.log"
+$PY "$HERE/score.py" "$OUT" "${SCOREARGS[@]}" > score.log 2>&1 || log "score.py failed, see score.log"
+step score
+{ echo "{"; for k in "${!TS[@]}"; do echo "  \"$k\": ${TS[$k]},"; done; echo "  \"total\": $(( $(date +%s) - T0 ))"; echo "}"; } > timing.json
+cat score.md
+log "done in $(( $(date +%s) - T0 )) s -> $OUT (gate.json score.json metrics.json place.png tracks.png proxies.txt)"
+exit
+}

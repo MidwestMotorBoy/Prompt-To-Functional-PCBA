@@ -1,0 +1,73 @@
+#!/bin/bash
+# place.sh <subcommand> ...      placement subcommands (layout.sh calls these; each also runs on its own)
+#   pinmap <REF...> [run]            which pad is on which side, with nets (in <run>'s placement, else the template)
+#   moves <run> <moves.txt>          moves -> <run>/placement.json (eplace.py) + overlap / off-board lines
+#   apply <run>  (layout.sh apply-place) <run>/placement.json -> <run>/bare.kicad_pcb (template, parts moved and flipped,
+#                                    copper stripped) with KiCad; then <run>/bare.place.json (dump of what KiCad made)
+#   check-place <run|board.kicad_pcb> [--refs=U401,...]
+#                                    placement check -> <run>/placecheck.txt, placecheck.json; prints FAIL lines,
+#                                    the first WARN lines and the PLACECHECK summary
+#   render-place <run|board.kicad_pcb> [--window=x0,y0,x1,y1] [--out=file.png]
+#                                    picture -> <run>/place.png (a --window crop: place_<x0>_<y0>_<x1>_<y1>.png); power
+#                                    parts in colour, FAIL parts red, WARN parts magenta (runs the check first)
+#   For a board file the outputs go beside it as <name>.placecheck.*, <name>.place.png.
+#   yard <run> x0,y0,x1,y1 [--side=F]  can planned power copper leak into an escape yard
+#   loose <run>                      power pads off the planned copper although power_open is empty (needs dc.json)
+# A <run> is a folder name under $RUNS or a path. A board file is dumped with KiCad first (<board>.place.json) and its
+# placement relative to the template written beside it (<board>.placement.json, fromboard.py).
+set -o pipefail
+HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); . "$HERE/../env.sh"; . "$HERE/common.sh"
+sub=$1; shift
+rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; *) echo "$RUNS/$1";; esac; }
+# src <run|board>: sets BASE, PL (placement or empty), OUTD (folder for outputs), TAG
+src() {
+  local a=$1
+  if [[ $a == *.kicad_pcb ]]; then
+    [ -f "$a" ] || { echo "no board $a" >&2; exit 1; }
+    local d=${a%.kicad_pcb}.place.json; PL=${a%.kicad_pcb}.placement.json
+    [ -s "$d" ] && [ "$d" -nt "$a" ] || place_dump "$a" "$d" || exit 1
+    BASE=$(place_base) || exit 1; python3 "$PLACE/fromboard.py" "$BASE" "$d" "$PL" >&2 || exit 1
+    OUTD=$(cd "$(dirname "$a")" && pwd); TAG=$(basename "${a%.kicad_pcb}"); PRE=$TAG.
+  else
+    OUTD=$(rundir "$a"); [ -d "$OUTD" ] || { echo "no run folder $OUTD" >&2; exit 1; }
+    if [ -f "$OUTD/base.e.json" ]; then BASE=$OUTD/base.e.json; else BASE=$(place_base) || exit 1; fi
+    PL=$OUTD/placement.json; [ -f "$PL" ] || PL=""; TAG=$(basename "$OUTD"); PRE=""
+  fi
+}
+case $sub in
+  pinmap)
+    refs=(); run=""
+    for x in "$@"; do if [ -d "$RUNS/$x" ] || [[ $x == */* && -d $x ]]; then run=$(rundir "$x"); else refs+=("$x"); fi; done
+    if [ -n "$run" ] && [ -f "$run/base.e.json" ]; then BASE=$run/base.e.json; else BASE=$(place_base) || exit 1; fi
+    PL=""; [ -n "$run" ] && [ -f "$run/placement.json" ] && PL=$run/placement.json
+    python3 "$PLACE/pinmap.py" "$BASE" ${PL:+--p "$PL"} "${refs[@]}" ;;
+  moves)
+    O=$(rundir "$1"); mkdir -p "$O"; [ "$(readlink -f "$2")" = "$O/moves.txt" ] || cp "$2" "$O/moves.txt"
+    BASE=$(place_base) || exit 1
+    python3 "$PLACE/eplace.py" "$BASE" "$O/moves.txt" "$O/placement.json" ;;
+  apply)
+    O=$(rundir "$1"); TPL=$BOARD_TEMPLATE_DIR
+    cp "$TPL/board.kicad_pcb" "$O/in.kicad_pcb"; for e in kicad_pro kicad_dru; do cp "$TPL/board.$e" "$O/bare.$e"; done
+    cp "$PLACE/apply.py" "$O/"; [ -f "$O/placement.json" ] || echo '{}' > "$O/placement.json"
+    kicad_run "$O" "python3 apply.py in.kicad_pcb bare.kicad_pcb placement.json --strip 2>&1 | grep -v swig" || exit 1
+    place_dump "$O/bare.kicad_pcb" "$O/bare.place.json" ;;
+  check-place)
+    src "$1"; shift
+    CK=$OUTD/${PRE}placecheck
+    python3 "$PLACE/pcheck.py" "$BASE" $PL --json="$CK.json" "$@" > "$CK.txt"; rc=$?
+    grep "^FAIL" "$CK.txt"; grep "^WARN" "$CK.txt" | head -${PLACE_WARN_LINES:-15}
+    n=$(grep -c "^WARN" "$CK.txt"); [ "$n" -gt "${PLACE_WARN_LINES:-15}" ] && echo "... $n WARN lines in all: $CK.txt"
+    tail -1 "$CK.txt"; exit $rc ;;
+  render-place)
+    src "$1"; shift; out=""; extra=()
+    for x in "$@"; do case $x in --out=*) out=${x#--out=};; --window=*) w=${x#--window=}; extra+=("$x"); out=${out:-$OUTD/${PRE}place_${w//,/_}.png};; *) extra+=("$x");; esac; done
+    out=${out:-$OUTD/${PRE}place.png}; CK=$OUTD/${PRE}placecheck
+    python3 "$PLACE/pcheck.py" "$BASE" $PL --json="$CK.json" > "$CK.txt"
+    python3 "$PLACE/render.py" "$BASE" $PL "$out" --check="$CK.json" --title="$TAG" "${extra[@]}"
+    tail -1 "$CK.txt" ;;
+  yard)
+    src "$1"; shift; python3 "$PLACE/yard.py" "$BASE" $PL "$@" ;;
+  loose)
+    python3 "$PLACE/loose.py" "$(rundir "$1")" ;;
+  *) sed -n '2,20p' "$0"; exit 1 ;;
+esac

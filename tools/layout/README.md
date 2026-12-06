@@ -1,0 +1,50 @@
+# tools/layout: the layout kit
+
+Takes a board from its starting placement to a routed, cleaned and graded KiCad board. One entry point,
+`tools/layout/layout.sh`, and four plain-text input files per run. The method is in `skills/` (start with
+`skills/layout-flow/SKILL.md`).
+
+## Quick start (Monolith worked example, about 45 min on 4 cores)
+
+```
+pip install -r tools/layout/requirements.txt        # host python; KiCad 10 runs in docker (kicad/kicad:10.0)
+export LAYOUT_RUNS=$HOME/runs                        # where run folders go (default: ../runs beside the repo)
+L=tools/layout/layout.sh
+$L init e1 example          # run folder with the example's moves.txt, copper.txt, routes.txt
+$L place e1 $LAYOUT_RUNS/e1/moves.txt    # 2-3 min   parts moved, power copper planned: 0.923 W, 0 DRC errors
+$L route e1                 # 11 min     0 unconnected, 0 DRC errors, 1.144 W with its own copper
+$L clean e1                 # 2 min      tracks redrawn at 0/45/90: still 0 / 0, 1.154 W
+$L grade e1 --hot           # 25-45 min  gate.json, score.json, renders in e1/grade_clean/
+```
+
+## Subcommands
+
+| Command | Does | Details |
+|---|---|---|
+| `init <run> [example dir]` | new run folder for the board pack | `docs/core.md` |
+| `place <run> <moves.txt>` | moves, placement check, copper plan, DRC, DC loss, loose-pad check | `docs/core.md` |
+| `route <run> [passes]` | Kelvin taps, power pieces, signals, passes with real fills, stub trim | `docs/core.md` |
+| `clean <run>` | shared trace cleanup (`tools/cleanup`) | `docs/core.md` |
+| `score <run> [board]`, `status <run>` | DRC and loss with the board's own copper; one line per stage | `docs/core.md` |
+| `view <run> x0 y0 x1 y1 [nets]` | picture of a window with net names and open connections | `docs/core.md` |
+| `pinmap <ref>`, `check-place <run>`, `render-place <run>`, `yard`, `loose`, `apply-place` | placement helpers | `docs/place.md` |
+| `grade <run or board> [--hot]` | gate, metrics, rubric points, renders | `docs/grade.md` |
+
+## Inputs per run
+
+`moves.txt` (placement), `copper.txt` (hand copper), `routes.txt` (Kelvin taps and joins), optional `plan.env`
+(copper recipe overrides). Formats: `skills/layout-power-and-routing/references/file-formats.md` and
+`skills/layout-placement/references/tools.md`. Worked examples: `boards/monolith/examples/`.
+
+## Layout of this folder
+
+`layout.sh`, `env.sh` (paths, docker or native KiCad), `place/`, `copper/` (planner and recipe), `route/` (router),
+`clean/`, `grade/`, `boards/<name>/` (board pack: template, constraints, recipe, examples).
+The kit calls these shared tools where they are: `tools/score/template`, `tools/copper`, `tools/floorplan`,
+`tools/cleanup`, `tools/battery-bank/groundup/compare` (solvers).
+
+## What is still tied to Monolith
+
+The router's layer stack and rule values (`route/er.py`), the copper planner's options and the In4 bus box, the
+placement rules (`place/rules/monolith.json`) and the grading pair list (`grade/monolith_pairs.json`). A second board
+needs its own board pack and these four made data-driven.

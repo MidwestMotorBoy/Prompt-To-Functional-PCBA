@@ -1,0 +1,109 @@
+# tools/layout: core, power copper, routing, cleanup
+
+One entry point: `tools/layout/layout.sh <subcommand> <run> ...`. A run is the folder `$RUNS/<run>` (or any path with
+a `/`). Every subcommand writes only into the run folder and ends with a one-line summary and the minutes it took.
+
+## Environment (`env.sh`)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `REPO` | two folders above `tools/layout` | repository root (shared tools under `tools/`) |
+| `RUNS` | `$LAYOUT_RUNS`, else `$REPO/../runs` | where run folders go |
+| `KICAD_MODE` | `docker` | `docker`: image `$KICAD_IMAGE` (default `kicad/kicad:10.0`), run folder mounted at `/w`. `native`: `kicad-cli` and a python that imports `pcbnew` on PATH (`KICAD_PY`) |
+| `BOARD` | `$LAYOUT/boards/$LAYOUT_BOARD` (default `monolith`) | board pack; its `board.sh` is sourced last |
+
+`kicad.sh <dir> "<command>"` runs one command with KiCad's python / kicad-cli in `<dir>` (used by the python tools).
+`tools/cleanup/clean_board.sh` is called as is and always uses docker.
+Host python needs numpy, scipy, shapely 2, numba, pillow (`requirements.txt`).
+
+## Board pack (`boards/<name>/board.sh`)
+
+Everything board-specific. Each value can be overridden from the environment.
+
+| Variable | Monolith value | Used by |
+|---|---|---|
+| `BOARD_TEMPLATE_DIR` | `tools/score/template` | template `board.kicad_pcb/.kicad_pro/.kicad_dru` (start placement, net classes, DRC rules) |
+| `BOARD_CONSTRAINTS` | `tools/floorplan/example/monolith/constraints.json` | terminals and currents: DC loss, power pass terminals, hot loops |
+| `BOARD_NETLIST`, `HOT_LOOPS` | netlist.json; 7 loops `;`-separated | grading |
+| `SOFTNETS` | `GND,PACK_P,3V3` | plane / soft-pour nets (router `er.py`, `etidy.py`, `eview.py` via `LAYOUT_SOFTNETS`) |
+| `ROUTE_SKIP` | `^(GND|PACK_P|3V3)$` | nets left out of route pass 1 |
+| `NET_AT_FMT` | `/USB Port %s/%s` | short names `NAME@N` in copper.txt / routes.txt |
+| `PLANNER`, `PLAN_C`, `PLAN_OPTS` | planner P, `constraints_plan.json`, rule switches | power copper plan |
+| `BUS4`, `BUS4B` | PACK_P strip+copy on In4 with box `88,100,122,140`; soft GND fill on B.Cu | extra copper steps (`copper/planner/bus4.py`) |
+| `EROUTE_OPTS_DEFAULT` | `--softpen=PACK_P:2:1.0` | router options for every pass (override with `EROUTE_OPTS`) |
+| `BOARD_EXAMPLE` | `examples/team-e` | worked example: moves.txt, copper.txt, routes.txt |
+
+A new board: copy the folder, point the template and constraints at the new board, set the plane nets, empty
+`BUS4`/`BUS4B`, and write its own `constraints_plan.json` (or set `PLAN_C=$BOARD_CONSTRAINTS`).
+
+## Subcommands
+
+| Command | Does | Writes | Time (Monolith, 4 cores) |
+|---|---|---|---|
+| `init <run> [example\|dir]` | records the board pack, dumps the template board (`base.e.json`, the reference for moves); copies moves/copper/routes.txt from the example | `board.path`, `base.*` | 2 s |
+| `place <run> <moves.txt> [--copper=F] [--routes=F]` | `eplace.py` (moves -> `placement.json`, overlap check) -> `copper/plan.sh` (bare board, planner, BUS4, hand copper, write) -> `copper/score.sh cu` (DRC, DC loss, F/B pictures) -> `cu.e.json` + `terms.json`. copper.txt/routes.txt default to the files beside moves.txt (empty if none) and are copied into the run | `placement.json`, `bare.*`, `spec.json`, `cu.kicad_pcb`, `cu.score.json`, `cu.F.png`, `cu.B.png`, `cu.e.json`, `terms.json`, `plan.log` | 2.3 min |
+| `route <run> [last pass]` | `route/route.sh`: pass 1 taps + power + signals, passes 2.. everything with real fills (default up to 4, stops at 0 unconnected), `etidy.py`, `eapply.sh` -> `rt`; then scored with its own copper | `r<i>.*`, `route<i>.log`, `rt.kicad_pcb`, `rt.drc.json`, `rt.e.json`, `rt.score.json`, `rt.F.png`, `rt.B.png` | see report |
+| `clean <run> [board]` | `clean/clean.sh`: `tools/cleanup/clean_board.sh` on `rt.kicad_pcb` with the template rules, then scored | `clean/` (report, DRC before/after, log), `clean.kicad_pcb`, `clean.e.json`, `clean.score.json` | 3-6 min |
+| `score <run> [board]` | DRC + DC loss with the board's own copper (no re-plan) | `<board>.score.json`, `.dc.json`, `.drc.json` | 25 s |
+| `view <run> x0 y0 x1 y1 [nets] [--board=B] [--layers=F,In2,In3,B] [--scale=N]` | `eview.py` crop: pours, pads with numbers, tracks by layer, part refs, net names, open connections from DRC; `nets` = comma list of substrings to label/highlight | `view_<board>_<x0>_<y0>.png` | 2 s |
+| `status <run>` | one line per scored stage and per route pass | | |
+
+Latest board of a run (used by `view`/`score` without `--board`): `clean` > `rt` > `cu` > `bare`.
+Unknown subcommands go to `{grade,place}/<name>.sh` (grade, pinmap, render-place).
+
+`<run>.score.json` keys: `loss_W` (DC loss, all power nets), `power_open` (net -> parts the copper leaves
+unjoined; `3V3: [L201]` is a known scorecard false alarm, KiCad shows it connected), `drc_errors`,
+`drc_error_types`, `drc_warnings`, `unconnected`.
+
+## File formats (run folder, edit these; each line keeps its reason as a `#` comment)
+
+**moves.txt** (eplace.py; see docs/place.md): `REF x y [rN]`, `REF +dx -dy`,
+`REF1,REF2 +dx +dy`, `REF @OTHER +dx +dy [rN]`. Rotation is relative to the template board.
+
+**copper.txt** (hand copper, `copper/ecopper.py`, applied after the planner and before `write_copper.py`):
+
+```
+zone  NET LAYER PRIO  x,y x,y x,y ...      pour outline (KiCad fills it with clearances)
+box   NET LAYER PRIO  x0,y0,x1,y1          rectangle pour
+track NET LAYER W     x,y x,y ...          hard track (pinned; the router routes round it)
+via   NET x,y [x,y ...]                    0.45/0.3 through via
+drop  NET LAYER|*  x0,y0,x1,y1             remove the planner's tracks+vias of NET in the box (its zones clipped)
+dropz NET LAYER|*  x0,y0,x1,y1             same, vias stay
+unvia NET x,y ...                          remove the planner via at the point (one a hand via replaces)
+shift dx dy                                add to every coordinate below (shift 0 0 ends it): mirrored ports
+```
+
+NET: full name or the end of it; `NAME@N` = `printf(NET_AT_FMT, N, NAME)`. Planner tracks of other nets crossing a
+hand zone on its layer are removed (the router reconnects them). Priority 40+ beats planner pours.
+
+**routes.txt** (router pre-pass, `eroute.py --taps=`):
+
+```
+NET x,y REF.PAD [layers]   Kelvin tap: thin track from the pad to the tap via at x,y (put the via in copper.txt),
+                           arriving on an inner layer, every other piece of its own net treated as an obstacle; pinned;
+                           a 0.52 mm pour void (rule area, all layers) is written round each tap via
+join NET x,y LAYERS W      join the piece with copper at x,y to the rest of its net on those layer indices, width W
+void x,y [r]               extra pour void (default r 0.52 mm) round a hand tap via
+```
+
+Layer indices: 0 F.Cu, 1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu. The router routes on 0,2,3,5 (In1/In4 are ground planes).
+
+**routes.json** (router output, `eapply.py` input): `{"routes": [{"net", "items": [["T", L, ax, ay, bx, by, w] |
+["V", -1, x, y, size, drill]], "meta": {"tap"|"pin"|...}}], "voids": [{"x","y","r"}]}`.
+
+**terms.json** (from `place`): power/return net -> terminals `{ref, pads, kind, current_a}`; the power pass joins
+pieces holding these pads with 0.4 mm (<= 1 A), 0.8 mm (<= 2 A) or 1.2 mm tracks, widest current first, pinned.
+
+## Lower-level tools (route/, copper/)
+
+| Tool | Use |
+|---|---|
+| `route/eroute.py <dir> <base> <out> [--taps= --power --routes= --fills= --only= --skip= --softpen=NET:L:PRICE --pin --rips= --layers=]` | one router pass (see its docstring) |
+| `route/er.py` | router core (grid 0.05 mm, exact clearances, pour crossing price, pin access price) |
+| `route/etidy.py base.e.json routed.e.json routes.json out.routes.json` | trim rip-up stubs and dead vias |
+| `route/eapply.sh <dir> <base> <routes.json> <out>` | routes -> board, refill, DRC, dump |
+| `route/edump.py` (KiCad python) | exact board geometry dump used by router and viewer |
+| `route/eview.py <e.json> <png> [x0,y0,x1,y1] [px/mm] [--drc= --routes= --layers= --nets= --fill=B]` | picture |
+| `route/edbg.py <dir> <board> <net> <png> [window] [px/mm] [--routes= --layer=]` | why a net cannot route: legal cells, blockers, via sites |
+| `copper/plan.sh <run>`, `copper/score.sh <dir> <name> [--render]` | the copper and scoring halves of `place` |
+| `copper/planner/plan_copper_p.py` (+ `_a`, `_f`), `bus4.py`, `straps.py`, `split_spec.py` | planner P and copper steps |

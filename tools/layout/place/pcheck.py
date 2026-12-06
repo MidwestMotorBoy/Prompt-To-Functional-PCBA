@@ -1,0 +1,232 @@
+"""pcheck.py <base dump.json> [placement.json] [--json=out.json] [--quiet] [--strict] [--refs=U401,U501]
+Placement check without KiCad (seconds). Rules: place/rules/<board>.json (env PLACE_RULES); hot loops, served pins
+and pin names: BOARD_CONSTRAINTS; values: BOARD_NETLIST.
+
+FAIL lines (hard; fix before routing):
+  OVERLAP    courtyards of two parts on one side overlap by more than 0.06 mm both ways, at least one part moved
+             (pairs the template already had are counted as 'template overlaps', not failed)
+  OFFBOARD   a moved part's courtyard leaves the board outline;  KEEPOUT: it sits in a no-footprint keep-out
+  FIXED      a fixed part (rules fixed / fixed_prefix) moved
+  HOTCAP     first capacitor of a hot loop: its supply pad or its return pad more than hot_cap_mm (1.5) from the
+             switch's supply / return pads (pad edge to pad edge), or on the other side of the board
+  FAR        a power-path part further from its partner than the rules' 'near' list allows (courtyard gaps):
+             PD chip under its connector, each 5 V buck beside its connector / PD chip, FETs at the inductor, shunts
+WARN lines (soft; each costs routing later):
+  NOVIA      a fine-pitch pin whose net leaves the chip (or a GND / 3V3 pin not tied to an exposed pad) has no free
+             via spot of its own within via.search_mm of its pad: not in another part's courtyard, clear of every
+             pad (via d + clearance), out of the 0.7 mm access strip of every other pin; one spot per pin
+  WALLED     a fine-pitch pin (not tied to the exposed pad, not a power-pour net) cannot run a 0.2 mm track 1.0 mm
+             straight out past the pads of other nets (0.15 clearance)
+  FRONT      a two-pad part stands within 1 mm in front of a fine-pitch pin row and none of its pads is on the nets of
+             the pins it faces (it walls them)
+  DECAP      a capacitor that serves a pin (constraints 'serves') further than serve_mm from it (pad edge to edge)
+INFO: twins (Port 2 parts at their Port 1 twin's spot + the port offset, same turn and side), parts on the bottom.
+Last line: 'PLACECHECK fail <n> warn <m> | ...'. Exit 1 with --strict when any FAIL."""
+import sys, os, json, math, re, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+import plib
+from plib import box_gap, box_overlap
+
+NORM = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}
+
+def cap_uF(v):
+    t = (v or "").split()[0] if v else ""
+    m = re.fullmatch(r"([\d.]+)([pnuµm]?)(\d*)F?", t)
+    if not m: return None
+    a, u, b = m.groups(); x = float(a + ("." + b if b else ""))
+    return x * {"p": 1e-6, "n": 1e-3, "u": 1, "µ": 1, "m": 1e3, "": 1e6}[u]
+
+def pad_side(B, r, pads):
+    """N/E/S/W per pin pad (team D pinmap rule), 'C' for exposed pads (area > 1 mm2 or near the centre)"""
+    c = B.court(r); cx, cy = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2; w, h = c[2] - c[0], c[3] - c[1]; out = {}
+    area = lambda b: (b[2] - b[0]) * (b[3] - b[1])
+    big = {p["num"] for p in pads if area(p["box"]) > 1.0} if len(pads) >= 5 else set()
+    for i, p in enumerate(pads):
+        dx, dy = (p["x"] - cx) / (w / 2), (p["y"] - cy) / (h / 2)
+        if p["num"] in big or (len(pads) >= 5 and max(abs(dx), abs(dy)) < 0.2): out[i] = "C"
+        elif abs(dx) > abs(dy): out[i] = "E" if dx > 0 else "W"
+        else: out[i] = "S" if dy > 0 else "N"
+    return out
+
+def fine_chips(B, pitch, prefixes=("U",)):
+    out = []
+    for r in B.fp:
+        if not r.startswith(tuple(prefixes)) or B.fixed(r): continue
+        ps = [p for p in B.pads(r) if (p["box"][2] - p["box"][0]) * (p["box"][3] - p["box"][1]) <= 1.0]
+        if len(ps) < 8: continue
+        nn = []
+        for i, p in enumerate(ps):
+            d = min(math.hypot(p["x"] - q["x"], p["y"] - q["y"]) for j, q in enumerate(ps) if j != i)
+            nn.append(d)
+        if sorted(nn)[len(nn) // 2] <= pitch + 1e-6: out.append(r)
+    return sorted(out)
+
+def dist_pt_boxes(px, py, boxes):
+    """distance from each grid point (arrays) to the nearest box; boxes (k,4)"""
+    if len(boxes) == 0: return np.full(px.shape, 1e9)
+    b = np.asarray(boxes)
+    dx = np.maximum(np.maximum(b[None, :, 0] - px[:, None], px[:, None] - b[None, :, 2]), 0)
+    dy = np.maximum(np.maximum(b[None, :, 1] - py[:, None], py[:, None] - b[None, :, 3]), 0)
+    return np.sqrt(dx * dx + dy * dy).min(axis=1)
+
+def main():
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    opt = dict((x[2:].split("=", 1) + [""])[:2] for x in sys.argv[1:] if x.startswith("--"))
+    B = plib.Board(a[0], constraints=os.environ.get("BOARD_CONSTRAINTS"), netlist=os.environ.get("BOARD_NETLIST"))
+    if len(a) > 1 and os.path.exists(a[1]): B.set(json.load(open(a[1])))
+    R = B.rules; con = B.con
+    fails, warns, info = [], [], []
+    parts = {}
+    def F(k, s, ps=()): fails.append((k, s)); parts[len(fails) - 1, "f"] = list(ps)
+    def W(k, s, ps=()): warns.append((k, s)); parts[len(warns) - 1, "w"] = list(ps)
+    # ---- legality
+    tmpl = 0
+    for x, y, ox, oy in B.overlaps(only_moved=False):
+        if x in B.moved or y in B.moved: F("OVERLAP", "%s %s by %.2f x %.2f mm" % (x, y, ox, oy), (x, y))
+        else: tmpl += 1
+    for r in sorted(B.moved):
+        if B.fixed(r): F("FIXED", "%s moved (fixed part)" % r, (r,))
+        if B.off_board(r): F("OFFBOARD", "%s courtyard %s" % (r, [round(v, 2) for v in B.court(r)]), (r,))
+        for k in B.keepout_hits(r): F("KEEPOUT", "%s in %s" % (r, k), (r,))
+    # ---- hot loops: first capacitor pad to pad
+    lim = R.get("hot_cap_mm", 1.5)
+    for name, hl in sorted(con.get("hot_loops", {}).items()):
+        cap = hl["caps"][0]; sup, ret = plib.norm_net(hl["supply"]), plib.norm_net(hl["ret"])
+        sw = hl["switch_pins"]; swr = sw[0].split(".")[0]
+        if cap not in B.fp or swr not in B.fp: continue
+        cp = B.pads(cap); sp = B.pads(swr)
+        s_pads = [p for p in sp if p["num"] in B.pin_pads(sw[0])]; r_pads = [p for p in sp if p["num"] in B.pin_pads(sw[1])]
+        c_s = [p for p in cp if p["net"] == sup]; c_r = [p for p in cp if p["net"] == ret]
+        if not (s_pads and r_pads and c_s and c_r): info.append("hot loop %s: pads not found" % name); continue
+        ds = min(box_gap(p["box"], q["box"]) for p in c_s for q in s_pads); dr = min(box_gap(p["box"], q["box"]) for p in c_r for q in r_pads)
+        line = "%s %s: supply %.2f mm, return %.2f mm (limit %.1f)" % (name, cap, ds, dr, lim)
+        if B.side(cap) != B.side(swr): F("HOTCAP", line + ", other side of the board", (cap, swr))
+        elif ds > lim or dr > lim: F("HOTCAP", line, (cap, swr))
+        else: info.append("hot " + line)
+    # ---- power parts near their partners
+    nears = []
+    for n in R.get("near", []):
+        if n["a"] not in B.fp: continue
+        g = min((box_gap(B.court(n["a"]), B.court(b)), b) for b in n["b"] if b in B.fp)
+        nears.append(dict(a=n["a"], b=g[1], gap=round(g[0], 2), max=n["max"], ok=g[0] <= n["max"]))
+        if g[0] > n["max"]: F("FAR", "%s %.1f mm from %s (max %.1f): %s" % (n["a"], g[0], g[1], n["max"], n["why"]), (n["a"], g[1]))
+    # ---- decoupling distances
+    sm = R.get("serve_mm", [[1.0, 2.0], [10.0, 4.0], [1e9, 10.0]]); waive = R.get("waive_serves", {})
+    comps = B.net.get("comps", {})
+    for cap, pin in sorted(con.get("serves", {}).items()):
+        if cap not in B.fp or cap in waive: continue
+        r = pin.split(".")[0]
+        if r not in B.fp: continue
+        tp = [p for p in B.pads(r) if p["num"] in B.pin_pads(pin)]
+        if not tp: continue
+        cp = [p for p in B.pads(cap) if p["net"] == tp[0]["net"]]
+        if not cp: continue
+        d = min(box_gap(p["box"], q["box"]) for p in cp for q in tp)
+        uf = cap_uF(comps.get(cap, {}).get("value") or B.value(cap)) or 0.1
+        L = next(m for u, m in sm if uf <= u)
+        if d > L: W("DECAP", "%s (%s) %.1f mm from %s (max %.0f)" % (cap, comps.get(cap, {}).get("value", "?"), d, pin, L), (cap,))
+    # ---- fine-pitch pins: walled, front parts, via spots
+    via = R.get("via", {}); vr = via.get("d", 0.45) / 2; vc = via.get("clr", 0.15); srch = via.get("search_mm", 1.6)
+    plane = set(R.get("plane_nets", ["GND", "3V3"])); pournets = set(R.get("pour_nets", []))
+    powernets = {plib.norm_net(k) for k, v in con.get("nets", {}).items() if v.get("kind") == "power"} - plane
+    nets = B.nets(); allpads = [p for r in B.fp for p in B.pads(r)]
+    courts = {r: B.court(r) for r in B.fp}
+    chips = B.refs(opt["refs"]) if opt.get("refs") else fine_chips(B, R.get("fine_pitch_mm", 0.65), R.get("fine_pitch_prefix", ["U"]))
+    vias_ok = vias_need = 0
+    for chip in chips:
+        cps = B.pads(chip); sides = pad_side(B, chip, cps); lay = B.layer(chip); cc = courts[chip]
+        ep_nets = {p["net"] for i, p in enumerate(cps) if sides[i] == "C" and p["net"]}
+        near = [p for p in allpads if p["ref"] != chip and box_gap(p["box"], cc) < srch + 1.5]
+        near_parts = [r for r in B.fp if r != chip and box_gap(courts[r], cc) < srch + 1.5]
+        strips = []      # access strip of every pin: pad width x 0.7 mm outward
+        for i, p in enumerate(cps):
+            s = sides[i]
+            if s == "C" or not p["net"]: continue
+            b = p["box"]; nx, ny = NORM[s]
+            strips.append((p["net"], [b[0] if nx == 0 else (b[2] if nx > 0 else b[0] - 0.7), b[1] if ny == 0 else (b[3] if ny > 0 else b[1] - 0.7),
+                                      b[2] if nx == 0 else (b[2] + 0.7 if nx > 0 else b[0]), b[3] if ny == 0 else (b[3] + 0.7 if ny > 0 else b[1])]))
+        # FRONT: two-pad parts in the 1 mm band in front of each row
+        for s in "NESW":
+            row = [p for i, p in enumerate(cps) if sides[i] == s]
+            if not row: continue
+            nx, ny = NORM[s]; xs0 = min(p["box"][0] for p in row); xs1 = max(p["box"][2] for p in row)
+            ys0 = min(p["box"][1] for p in row); ys1 = max(p["box"][3] for p in row)
+            if ny: band = [xs0, ys1, xs1, ys1 + 1.0] if ny > 0 else [xs0, ys0 - 1.0, xs1, ys0]
+            else: band = [xs1, ys0, xs1 + 1.0, ys1] if nx > 0 else [xs0 - 1.0, ys0, xs0, ys1]
+            for r in near_parts:
+                if len(B.fp[r]["pads"]) != 2 or B.side(r) != B.side(chip): continue
+                c = courts[r]; ox, oy = box_overlap(c, band)
+                if ox <= 0.05 or oy <= 0.05: continue
+                faced = [p for p in row if (min(p["box"][2], c[2]) - max(p["box"][0], c[0]) > -0.05 if ny else min(p["box"][3], c[3]) - max(p["box"][1], c[1]) > -0.05)]
+                fn = {p["net"] for p in faced if p["net"] and not p["net"].startswith("unconnected-")}; mine = {p["net"] for p in B.pads(r)}
+                sig = [p for p in faced if p["net"] in fn and p["net"] not in plane]
+                if sig and not (fn & mine):
+                    W("FRONT", "%s side %s: %s faces pins %s (%s)" % (chip, s, r, ",".join(p["num"] for p in faced),
+                                                                   ",".join(sorted(n.split("/")[-1] for n in fn))), (r,))
+        # WALLED + NOVIA
+        cand = {}
+        for i, p in enumerate(cps):
+            s = sides[i]; net = p["net"]
+            if s == "C" or not net or net.startswith("unconnected-"): continue
+            b = p["box"]; nx, ny = NORM[s]
+            hw = 0.25
+            if ny: st = [p["x"] - hw, b[3], p["x"] + hw, b[3] + 1.0] if ny > 0 else [p["x"] - hw, b[1] - 1.0, p["x"] + hw, b[1]]
+            else: st = [b[2], p["y"] - hw, b[2] + 1.0, p["y"] + hw] if nx > 0 else [b[0] - 1.0, p["y"] - hw, b[0], p["y"] + hw]
+            blk = [q["ref"] + "." + q["num"] for q in near if q["net"] != net and lay in q["layers"] and min(box_overlap(q["box"], st)) > 0]
+            if net in ep_nets or net in pournets or net in powernets: continue
+            if blk: W("WALLED", "%s.%s (%s) side %s by %s" % (chip, p["num"], net.split("/")[-1], s, ",".join(sorted(set(blk))[:4])), sorted({x.split(".")[0] for x in blk}))
+            if net in ep_nets or net in pournets or net in powernets: continue
+            far = max((math.hypot(q["x"] - p["x"], q["y"] - p["y"]) for q in nets.get(net, []) if q["ref"] != chip), default=0)
+            if net not in plane and far <= 3.0: continue
+            vias_need += 1
+            # candidate via centres: beyond the pad's outer edge, within srch of the pad
+            g = np.arange(-srch - 0.4, srch + 0.4 + 1e-9, 0.05)
+            X, Y = np.meshgrid(p["x"] + g, p["y"] + g); X = X.ravel(); Y = Y.ravel()
+            out_c = (X - p["x"]) * nx + (Y - p["y"]) * ny
+            edge = (b[2] - p["x"]) if nx > 0 else (p["x"] - b[0]) if nx < 0 else (b[3] - p["y"]) if ny > 0 else (p["y"] - b[1])
+            m = (out_c >= edge + vr * 0.5) & (dist_pt_boxes(X, Y, [p["box"]]) <= srch)
+            X, Y = X[m], Y[m]
+            if len(X):
+                foreign = [q["box"] for q in near if q["net"] != net] + [q["box"] for j, q in enumerate(cps) if j != i and sides[j] != "C" and q["net"] != net]
+                own = [q["box"] for q in near if q["net"] == net] + [q["box"] for j, q in enumerate(cps) if q["net"] == net]
+                ok = (dist_pt_boxes(X, Y, foreign) >= vr + vc) & (dist_pt_boxes(X, Y, own) >= vr + 0.05)
+                ok &= dist_pt_boxes(X, Y, [c for c in [courts[r] for r in near_parts if B.side(r) == B.side(chip)]]) > 0.0
+                ok &= dist_pt_boxes(X, Y, [sb for n2, sb in strips if n2 != net]) >= vr
+                X, Y = X[ok], Y[ok]
+            d = np.hypot(X - p["x"], Y - p["y"]) if len(X) else np.array([])
+            o = np.argsort(d); cand[(chip, p["num"], net)] = list(zip(X[o], Y[o]))
+        taken = []
+        for k in sorted(cand, key=lambda k: len(cand[k])):
+            spot = next(((x, y) for x, y in cand[k] if all(math.hypot(x - tx, y - ty) >= 2 * vr + vc for tx, ty in taken)), None)
+            if spot is None: W("NOVIA", "%s.%s (%s): no free via spot within %.1f mm" % (k[0], k[1], k[2].split("/")[-1], srch), (k[0],))
+            else: taken.append(spot); vias_ok += 1
+    # ---- info: twins, bottom side
+    tw = R.get("twin"); ntw = npair = 0
+    if tw:
+        off = tw.get("offset", [0, 0])
+        for r in B.fp:
+            m = re.match(r"([A-Z]+)(\d)(\d*)$", r)
+            if not m or m.group(2) != str(tw["from"]) or B.fixed(r): continue
+            t = m.group(1) + str(tw["to"]) + m.group(3)
+            if t not in B.fp: continue
+            npair += 1; P1, P2 = B.P[r], B.P[t]
+            if abs(P2[0] - P1[0] - off[0]) < 0.02 and abs(P2[1] - P1[1] - off[1]) < 0.02 and P1[2:] == P2[2:]: ntw += 1
+    bottom = sorted(r for r in B.fp if B.side(r) == "B" and not B.fixed(r) and B.fp[r]["side0"] == "F")
+    cnt = collections.Counter(k for k, _ in fails + warns)
+    if "--quiet" not in opt:
+        for k, s in fails: print("FAIL %-8s %s" % (k, s))
+        for k, s in warns: print("WARN %-8s %s" % (k, s))
+        for s in info: print("info", s)
+    summ = ("PLACECHECK fail %d warn %d | %s | template overlaps %d | via spots %d of %d | twins %d of %d | bottom %d | moved %d"
+            % (len(fails), len(warns), " ".join("%s %d" % kv for kv in sorted(cnt.items())) or "clean", tmpl, vias_ok, vias_need, ntw, npair, len(bottom), len(B.moved)))
+    print(summ)
+    if opt.get("json"):
+        json.dump(dict(fail=[dict(kind=k, what=s, parts=parts[i, "f"]) for i, (k, s) in enumerate(fails)],
+                       warn=[dict(kind=k, what=s, parts=parts[i, "w"]) for i, (k, s) in enumerate(warns)], info=info,
+                       near=nears, counts=dict(cnt), template_overlaps=tmpl, via_spots=[vias_ok, vias_need], twins=[ntw, npair],
+                       bottom=bottom, moved=len(B.moved), summary=summ), open(opt["json"], "w"), indent=1)
+    sys.exit(1 if fails and "strict" in opt else 0)
+
+if __name__ == "__main__":
+    main()

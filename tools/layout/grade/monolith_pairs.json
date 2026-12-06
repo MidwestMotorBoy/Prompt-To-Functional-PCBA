@@ -1,0 +1,20 @@
+{
+ "ports": ["4", "5"],
+ "pairs": [
+  ["U{p}04", "J{p}01", 25, "5 V buck beside its USB-C connector"],
+  ["U{p}04", "U{p}01", 20, "5 V buck beside its PD chip (PP5V)"],
+  ["L{p}02", "U{p}04", 5, "buck inductor at its buck SW pin"],
+  ["U{p}01", "J{p}01", 22, "PD chip under its connector (VBUS, CC)"],
+  ["R{p}24", "U{p}01", 10, "input sense resistor between PD chip and charger stage"],
+  ["L{p}01", "Q{p}01", 8, "charger inductor between its two FET legs"],
+  ["L{p}01", "Q{p}02", 8, "charger inductor between its two FET legs"],
+  ["Q{p}01", "Q{p}02", 9, "VBUS-leg and pack-leg FETs side by side"],
+  ["U{p}03", "Q{p}01", 15, "charger IC near its gate-drive FETs"],
+  ["R{p}27", "Q{p}02", 8, "battery sense resistor at the pack-leg FET"],
+  ["L201", "U204", 4, "3V3 buck inductor at its buck"],
+  ["Q101", "Q102", 6, "protection FETs back to back"],
+  ["RS101", "Q102", 30, "pack sense resistor in the pack path"],
+  ["F102", "Q101", 25, "chemical fuse in the pack path"]
+ ],
+ "mirror_parts": ["U401", "U403", "U404", "J401", "L401", "L402", "Q401", "Q402", "R424", "R427", "U406"]
+}
