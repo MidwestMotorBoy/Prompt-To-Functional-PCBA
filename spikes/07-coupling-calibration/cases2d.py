@@ -59,8 +59,9 @@ def run_case(c, Hs=(0.1, 0.05, 0.025), res=None):
         big = (xw[0] - 20, xw[1] + 20)
         r['fem_open'] = c2d(conds2d(c, big), c['agg'], big, (-20, 21.6), eps=epsf, hmax=1.0)[c['victim']]
         if c['closed']: r['closed'] = c['closed']
+    suf = '' if os.environ.get('COUP_RASTER', 'peec') == 'peec' else '_' + os.environ['COUP_RASTER']
     for H in Hs:
-        k = f'fd_{H}'
+        k = f'fd_{H}' + suf
         if k in r: continue
         a = fd(conds3d(c, L1), c['agg'], H=H, eps=c['eps']); b = fd(conds3d(c, L2), c['agg'], H=H, eps=c['eps'])
         r[k] = (b['C'].get(c['victim'], 0) - a['C'].get(c['victim'], 0)) / (L2 - L1)
@@ -76,4 +77,4 @@ if __name__ == '__main__':
         t = time.time(); r = run_case(c, res=res); json.dump(res, open(OUT, 'w'), indent=1)
         ref = r['fem_same_walls']
         print(f"{c['name']:48s} ref {ref*1e15:8.3f} fF/mm  open {r['fem_open']*1e15:8.3f}" + (f"  closed {r['closed']*1e15:8.3f}" if 'closed' in r else '') +
-              ''.join(f"  H{H} {(r[f'fd_{H}']/ref-1)*100:+6.1f}%" for H in (0.1, 0.05, 0.025) if f'fd_{H}' in r) + f"  ({time.time()-t:.0f}s)", flush=True)
+              ''.join(f"  {k[3:]} {(r[k]/ref-1)*100:+6.1f}%" for k in r if k.startswith('fd_') and not k.endswith('_t')) + f"  ({time.time()-t:.0f}s)", flush=True)

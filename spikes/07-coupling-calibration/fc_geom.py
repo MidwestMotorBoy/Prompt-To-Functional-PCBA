@@ -40,6 +40,12 @@ def cases():
     # victim track on In2 crossing under the pour at right angles, no plane between (In4 plane below)
     C['T5_track_crossing_under'] = dict(agg='SW', victim='T', shapes=[agg, ('box', 'T', 'In2.Cu', 1.4, -1.5, 1.6, 4.5, []),
                                         ('box', 'GND', 'In4.Cu', -1.5, -1.5, 4.5, 4.5, [])])
+    # long side-by-side traces on F.Cu over an In1 plane (1.0 mm switch track, 0.2 mm victim, gap 0.15 / 0.3 mm),
+    # 6 and 12 mm long: the difference is the per-mm coupling, to tie FastCap to the 2-D finite-element reference
+    for g in (0.15, 0.3):
+        for ln in (6, 12):
+            C[f'X_side_gap{g}_L{ln}'] = dict(agg='SW', victim='V', shapes=[('box', 'SW', 'F.Cu', -1.0, 0, 0.0, ln, []),
+                                         ('box', 'V', 'F.Cu', g, 0, g + 0.2, ln, []), ('box', 'GND', 'In1.Cu', -2.5, -1.5, 1.5, ln + 1.5, [])])
     return C
 
 
@@ -89,7 +95,7 @@ def graded_1d(a, b, marks, hmin, hmax, r=1.5):
     return q
 
 
-def panels_box(net, L, x0, y0, x1, y1, holes, hmin, hmax):
+def panels_box(net, L, x0, y0, x1, y1, holes, hmin, hmax, nwall=2):
     z0, z1 = zof(L); P = []
     xs = graded_1d(x0, x1, [x0, x1] + [h[0] for h in holes] + [h[2] for h in holes], hmin, hmax)
     ys = graded_1d(y0, y1, [y0, y1] + [h[1] for h in holes] + [h[3] for h in holes], hmin, hmax)
@@ -100,8 +106,8 @@ def panels_box(net, L, x0, y0, x1, y1, holes, hmin, hmax):
             for b0, b1 in zip(ys[:-1], ys[1:]):
                 if inhole((a0 + a1) / 2, (b0 + b1) / 2): continue
                 P.append((net, [(a0, b0, z), (a1, b0, z), (a1, b1, z), (a0, b1, z)]))
-    if z1 > z0:                       # side walls of thick copper (outer layers), 2 panels high
-        zz = [z0, (z0 + z1) / 2, z1]
+    if z1 > z0:                       # side walls of thick copper (outer layers), nwall panels high
+        zz = [z0 + (z1 - z0) * i / nwall for i in range(nwall + 1)]
         for za, zb in zip(zz[:-1], zz[1:]):
             for a0, a1 in zip(xs[:-1], xs[1:]):
                 P.append((net, [(a0, y0, za), (a1, y0, za), (a1, y0, zb), (a0, y0, zb)]))
@@ -112,19 +118,24 @@ def panels_box(net, L, x0, y0, x1, y1, holes, hmin, hmax):
     return P
 
 
-def panels_via(net, x, y, size, drill, nseg):
+def panels_via(net, x, y, size, drill, nseg, nrad=1, nwall=1):
     P = []; R = size / 2; r = drill / 2
     ang = [2 * math.pi * k / nseg for k in range(nseg + 1)]
+    # radial rings, finer towards the outer edge where the charge crowds
+    rs = [r + (R - r) * (1 - (1 - i / nrad) ** 2) for i in range(nrad + 1)]
     for L in LAYERS:                   # annular pads (polygon, outer radius at the vertices' mean)
         z0, z1 = zof(L)
         for z in ([z0] if z0 == z1 else [z0, z1]):
-            for a, b in zip(ang[:-1], ang[1:]):
-                P.append((net, [(x + r * math.cos(a), y + r * math.sin(a), z), (x + R * math.cos(a), y + R * math.sin(a), z),
-                                (x + R * math.cos(b), y + R * math.sin(b), z), (x + r * math.cos(b), y + r * math.sin(b), z)]))
+            for ra, rb in zip(rs[:-1], rs[1:]):
+                for a, b in zip(ang[:-1], ang[1:]):
+                    P.append((net, [(x + ra * math.cos(a), y + ra * math.sin(a), z), (x + rb * math.cos(a), y + rb * math.sin(a), z),
+                                    (x + rb * math.cos(b), y + rb * math.sin(b), z), (x + ra * math.cos(b), y + ra * math.sin(b), z)]))
         if z1 > z0:
-            for a, b in zip(ang[:-1], ang[1:]):
-                P.append((net, [(x + R * math.cos(a), y + R * math.sin(a), z0), (x + R * math.cos(b), y + R * math.sin(b), z0),
-                                (x + R * math.cos(b), y + R * math.sin(b), z1), (x + R * math.cos(a), y + R * math.sin(a), z1)]))
+            zz = [z0 + (z1 - z0) * i / nwall for i in range(nwall + 1)]
+            for za, zc in zip(zz[:-1], zz[1:]):
+                for a, b in zip(ang[:-1], ang[1:]):
+                    P.append((net, [(x + R * math.cos(a), y + R * math.sin(a), za), (x + R * math.cos(b), y + R * math.sin(b), za),
+                                    (x + R * math.cos(b), y + R * math.sin(b), zc), (x + R * math.cos(a), y + R * math.sin(a), zc)]))
     zs = [0.0, 0.07] + [zof(L)[0] for L in LAYERS[1:5]] + [1.53, 1.60]
     zb = []                            # barrel: cylinder through the board, split at every layer and every 0.1 mm
     for za, zc in zip(zs[:-1], zs[1:]):
@@ -138,14 +149,16 @@ def panels_via(net, x, y, size, drill, nseg):
     return P
 
 
-LEVELS = {0: (0.05, 0.4, 12), 1: (0.02, 0.25, 16), 2: (0.008, 0.15, 24)}   # hmin, hmax mm, via sides
+# hmin, hmax mm, via sides, panels up a 0.07 mm copper wall, via pad rings, via pad wall panels
+LEVELS = {0: (0.05, 0.4, 12, 2, 1, 1), 1: (0.02, 0.25, 16, 2, 1, 1), 2: (0.008, 0.15, 24, 2, 1, 1),
+          3: (0.005, 0.1, 32, 6, 4, 4), 4: (0.0025, 0.07, 48, 10, 6, 6)}
 
 
 def qui(case, level):
-    hmin, hmax, nseg = LEVELS[level]; P = []
+    hmin, hmax, nseg, nwall, nrad, nvw = LEVELS[level]; P = []
     for s in case['shapes']:
-        if s[0] == 'box': P += panels_box(*s[1:], hmin, hmax)
-        else: P += panels_via(*s[1:], nseg)
+        if s[0] == 'box': P += panels_box(*s[1:], hmin, hmax, nwall)
+        else: P += panels_via(*s[1:], nseg, nrad, nvw)
     o = [f"0 coupling calibration level {level}, units mm (capacitance comes out x 1e-3)"]
     for net, q in P:
         o.append("Q " + net + " " + " ".join(f"{c:.6f}" for pt in q for c in (pt[0], pt[1], -pt[2])))
@@ -164,12 +177,16 @@ if __name__ == '__main__':
         from fd_run import fd as _fd
         import subprocess, tempfile
         Hs = [float(h) for h in sys.argv[2:]] or [0.1, 0.05, 0.025]
+        MGS = [float(m) for m in os.environ.get('MARGINS', '1.5,3.0').split(',')]; WALL = os.environ.get('COUP_WALL', 'mirror')
         res = json.load(open('results3d.json')) if os.path.exists('results3d.json') else {}
+        only = [x for x in os.environ.get('CASES', '').split(',') if x]
+        RAST = os.environ.get('COUP_RASTER', 'peec')
         for name, c in cases().items():
+            if only and not any(name.startswith(o) for o in only): continue
             r = res.setdefault(name, {})
             for H in Hs:
-                for mg in (1.5, 3.0):
-                    k = f'fd_{H}_m{mg}'
+                for mg in MGS:
+                    k = f'fd_{H}_m{mg}' + ('' if WALL == 'mirror' else '_' + WALL) + ('' if RAST == 'peec' else '_' + RAST)
                     if k in r: continue
                     import fd_run
                     work = tempfile.mkdtemp(prefix='coup3_'); open(f'{work}/t.kicad_pcb', 'w').write(kicad(c))
@@ -180,4 +197,4 @@ if __name__ == '__main__':
                     if not out: print(name, H, p.stderr[-800:]); continue
                     r[k] = out[0]['C'].get(c['victim'], 0); r[k + '_self'] = out[0]['C_self']; r[k + '_t'] = out[0]['t']
                     json.dump(res, open('results3d.json', 'w'), indent=1)
-                    print(f"{name:26s} H {H} margin {mg}: {r[k]*1e15:9.2f} fF  ({out[0]['t']:.0f}s)", flush=True)
+                    print(f"{name:26s} H {H} margin {mg} {WALL} {RAST}: {r[k]*1e15:9.2f} fF  ({out[0]['t']:.0f}s)", flush=True)
