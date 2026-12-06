@@ -39,7 +39,7 @@ why losses went down slightly on every board instead of up.
 
 ## Results on the five routed Monolith boards (2026-12-06)
 
-See `docs/layout-cleanup/REPORT.md`.
+See `docs/layout-cleanup/REPORT.md`: on A, B, D, F off-45 signal segments down 76 to 84 %, staircase runs down 43 to 57 %, 0 DRC errors and 0 unconnected kept, hot loops identical, losses equal or lower, switch-node exposure equal or lower.
 
 ## Tools for looking at the result
 

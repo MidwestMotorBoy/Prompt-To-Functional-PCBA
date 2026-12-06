@@ -1,0 +1,3827 @@
+{
+ "A2": {
+  "drc_errors": 0,
+  "unconnected": 0,
+  "drc_error_types": {},
+  "warn_types": {
+   "track_dangling": 3,
+   "via_dangling": 2,
+   "connection_width": 8
+  },
+  "drc_errors_refill": 0,
+  "unconnected_refill": 0,
+  "drc_error_types_refill": {},
+  "warn_types_refill": {
+   "track_dangling": 3,
+   "via_dangling": 2,
+   "connection_width": 8
+  },
+  "loss_W": 1.239,
+  "power_open": {},
+  "loss_by_net": {
+   "PACK_P": 0.362,
+   "GND": 0.359,
+   "/Cells and Gauge/CELL_P": 0.126,
+   "/USB Port 2/VBUS": 0.064,
+   "/USB Port 2/AC_SNS_N": 0.063,
+   "/USB Port 1/VBUS": 0.058
+  },
+  "max_rise_K": 287.8,
+  "mean_rise_K": 261.5,
+  "hot_at": [
+   108.7,
+   99.6
+  ],
+  "hot": [
+   7,
+   7,
+   6.41
+  ],
+  "hot_rows": [
+   [
+    "HL_3V3",
+    "pass",
+    "1.53"
+   ]
+  ],
+  "clean": {
+   "offangle_n": 188,
+   "offangle_mm": 153.1,
+   "offangle_power_n": 138,
+   "offangle_signal_n": 50,
+   "short_n": 295,
+   "wsteps_mid": 0,
+   "wsteps_mid_power": 0,
+   "zigzag": 615,
+   "seg_n": 3065,
+   "track_mm": 3481.0,
+   "signal_nets": 146,
+   "signal_multiwidth_nets": 41,
+   "widths_used": 188,
+   "stair_runs": 126,
+   "stair_mm": 150.0,
+   "stair_segs": 425,
+   "signal_track_mm": 2782.2,
+   "stair_runs_per_m": 45.3,
+   "worst_stair_nets": [
+    [
+     "/USB Port 1/REGN",
+     11
+    ],
+    [
+     "IRQ_N",
+     9
+    ],
+    [
+     "/USB Port 2/TS",
+     5
+    ],
+    [
+     "SCL",
+     5
+    ],
+    [
+     "/MCU/NRST",
+     4
+    ],
+    [
+     "/USB Port 1/HG1",
+     4
+    ],
+    [
+     "/USB Port 1/LODRV1",
+     4
+    ],
+    [
+     "/P1_LDO_3V3",
+     3
+    ]
+   ],
+   "distinct_widths": 15,
+   "width_mm": {
+    "0.15": 31.1,
+    "0.2": 3085.6,
+    "0.24": 1.2,
+    "0.25": 173.5,
+    "0.3": 37.3,
+    "0.352": 16.2,
+    "0.4": 22.1,
+    "0.432": 1.4,
+    "0.44": 0.9,
+    "0.448": 9.7,
+    "0.48": 1.9,
+    "0.5": 75.6,
+    "0.6": 1.6,
+    "0.65": 0.9,
+    "0.8": 22.1
+   },
+   "worst_offangle_nets": [
+    [
+     "GND",
+     57
+    ],
+    [
+     "3V3",
+     15
+    ],
+    [
+     "/USB Port 2/PPHV",
+     8
+    ],
+    [
+     "/Cells and Gauge/FET_MID",
+     7
+    ],
+    [
+     "/USB Port 2/VBUS",
+     7
+    ],
+    [
+     "/Cells and Gauge/CELL_P",
+     7
+    ],
+    [
+     "/USB Port 1/VBUS",
+     7
+    ],
+    [
+     "PACK_P",
+     5
+    ]
+   ],
+   "class_widths": {
+    "GateDrive": {
+     "mm": 226.3,
+     "widths": 3,
+     "main_w": 0.2,
+     "main_share": 0.941
+    },
+    "Default": {
+     "mm": 1866.0,
+     "widths": 3,
+     "main_w": 0.2,
+     "main_share": 0.993
+    },
+    "GND": {
+     "mm": 108.6,
+     "widths": 9,
+     "main_w": 0.2,
+     "main_share": 0.493
+    },
+    "HighCurrent": {
+     "mm": 768.1,
+     "widths": 13,
+     "main_w": 0.2,
+     "main_share": 0.659
+    },
+    "Power": {
+     "mm": 264.0,
+     "widths": 6,
+     "main_w": 0.2,
+     "main_share": 0.815
+    },
+    "Kelvin": {
+     "mm": 248.0,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.993
+    }
+   },
+   "class_main_share": 0.887,
+   "vias": 731,
+   "via_drills": {
+    "0.3": 731
+   },
+   "min_track": 0.15,
+   "via_in_smd_pad_approx": 252
+  },
+  "expo": {
+   "same_mm": 17.03,
+   "cross_mm": 0.81,
+   "any_mm": 102.19,
+   "victim_mm": 1091.28,
+   "by_net": {
+    "/USB Port 1/I2CC_SCL": {
+     "cat": "I2C / SMBus",
+     "same_mm": 0.7,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 0.59,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/SRN_F": {
+     "cat": "Current sense",
+     "same_mm": 0.66,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/TS": {
+     "cat": "Charger analog",
+     "same_mm": 1.57,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/ACN_F": {
+     "cat": "Current sense",
+     "same_mm": 2.45,
+     "cross_mm": 0.41
+    },
+    "Net-(U504-FB)": {
+     "cat": "Regulator feedback",
+     "same_mm": 0.54,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/TS": {
+     "cat": "Charger analog",
+     "same_mm": 2.57,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/ACP_F": {
+     "cat": "Current sense",
+     "same_mm": 0.5,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/SRN_F": {
+     "cat": "Current sense",
+     "same_mm": 0.48,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/ACP_F": {
+     "cat": "Current sense",
+     "same_mm": 0.0,
+     "cross_mm": 0.4
+    },
+    "/USB Port 1/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 1.06,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/I2CC_SDA": {
+     "cat": "I2C / SMBus",
+     "same_mm": 0.21,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/ACN_F": {
+     "cat": "Current sense",
+     "same_mm": 4.41,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/SRP_F": {
+     "cat": "Current sense",
+     "same_mm": 1.3,
+     "cross_mm": 0.0
+    }
+   }
+  },
+  "coup_sum": {
+   "groups": {
+    "P1 SW1 (VBUS leg)": {
+     "C_self_pF": 15.773064219677785,
+     "vsw": 20.0,
+     "to_gnd_pF": 12.069346785814835,
+     "to_planes_pF": 14.524343530019246,
+     "to_signals_fF": 239.57480000022588
+    },
+    "P1 SW2 (pack leg)": {
+     "C_self_pF": 12.549120727218261,
+     "vsw": 16.8,
+     "to_gnd_pF": 10.01401692978597,
+     "to_planes_pF": 11.765815183722957,
+     "to_signals_fF": 149.4558808927803
+    },
+    "P2 SW1 (VBUS leg)": {
+     "C_self_pF": 15.379241812580991,
+     "vsw": 20.0,
+     "to_gnd_pF": 13.610496032533499,
+     "to_planes_pF": 14.263733874861936,
+     "to_signals_fF": 265.4166426602405
+    },
+    "P2 SW2 (pack leg)": {
+     "C_self_pF": 13.66934590933287,
+     "vsw": 16.8,
+     "to_gnd_pF": 11.434779482733623,
+     "to_planes_pF": 12.844486606149644,
+     "to_signals_fF": 137.25200255688952
+    },
+    "P1 5 V buck SW": {
+     "C_self_pF": 2.632314082780895,
+     "vsw": 16.8,
+     "to_gnd_pF": 2.447069551806995,
+     "to_planes_pF": 2.5398764693008573,
+     "to_signals_fF": 64.15661381516311
+    },
+    "P2 5 V buck SW": {
+     "C_self_pF": 2.614240321030816,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.9841384173896597,
+     "to_planes_pF": 2.3758969945288637,
+     "to_signals_fF": 118.58672792733512
+    },
+    "3V3 buck SW": {
+     "C_self_pF": 1.257665631951756,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.173941830290898,
+     "to_planes_pF": 1.2169486532747813,
+     "to_signals_fF": 0.30919633779224687
+    }
+   },
+   "victims": {
+    "/USB Port 1/ACN_F": {
+     "label": "P1 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570009.0299444876,
+     "c_cap_pF": 570000.0,
+     "len_mm": 30.29944487630317,
+     "by": {
+      "P1 SW1 (VBUS leg)": 107.27351852660459
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 0.0037639227697354146
+     },
+     "c_total_fF": 107.27351852660459,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 0.0037639227697354146
+    },
+    "/USB Port 1/ACP_F": {
+     "label": "P1 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570009.3077567217,
+     "c_cap_pF": 570000.0,
+     "len_mm": 33.077567218063706,
+     "by": {
+      "P1 SW1 (VBUS leg)": 21.30057611537355
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 0.0007473764034915435
+     },
+     "c_total_fF": 21.30057611537355,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 0.0007473764034915435
+    },
+    "/USB Port 1/TS": {
+     "label": "P1 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 9.510835166787453,
+     "c_cap_pF": 0.0,
+     "len_mm": 35.108351667874544,
+     "by": {
+      "P1 SW1 (VBUS leg)": 111.00070535824773
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 230.72666554120758
+     },
+     "c_total_fF": 111.00070535824773,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 230.72666554120758
+    },
+    "/USB Port 1/CHG_INT": {
+     "label": "P1 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 15.324139691728657,
+     "c_cap_pF": 0.0,
+     "len_mm": 53.24139691728658,
+     "by": {
+      "P1 SW2 (pack leg)": 40.604298455189735,
+      "P1 5 V buck SW": 25.72969828173655
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 44.39723919142406,
+      "P1 5 V buck SW": 28.160430564607005
+     },
+     "c_total_fF": 66.33399673692628,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 44.39723919142406
+    },
+    "/USB Port 1/I2CC_SCL": {
+     "label": "P1 I2CC_SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 20.681262187245114,
+     "c_cap_pF": 0.0,
+     "len_mm": 66.81262187245115,
+     "by": {
+      "P1 SW2 (pack leg)": 16.50852228791215
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 13.39966406668061
+     },
+     "c_total_fF": 16.50852228791215,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 13.39966406668061
+    },
+    "/USB Port 1/SRN_F": {
+     "label": "P1 SRN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570007.2182102448,
+     "c_cap_pF": 570000.0,
+     "len_mm": 12.18210244842768,
+     "by": {
+      "P1 SW2 (pack leg)": 13.88553413726562
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 0.00040925265570466415
+     },
+     "c_total_fF": 13.88553413726562,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 0.00040925265570466415
+    },
+    "/USB Port 1/SRP_F": {
+     "label": "P1 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.9884946201,
+     "c_cap_pF": 570000.0,
+     "len_mm": 9.884946202576888,
+     "by": {
+      "P1 SW2 (pack leg)": 54.671447064472495
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 0.0016113490555862235
+     },
+     "c_total_fF": 54.671447064472495,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 0.0016113490555862235
+    },
+    "/USB Port 1/SS_5V": {
+     "label": "P1 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.688397948,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 6.883979479910842,
+     "by": {
+      "P1 SW2 (pack leg)": 1.322356992973867,
+      "P1 5 V buck SW": 34.04299218494747
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 0.000673063481076517,
+      "P1 5 V buck SW": 0.01732744805942103
+     },
+     "c_total_fF": 35.36534917792134,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.01732744805942103
+    },
+    "EN_5V2": {
+     "label": "EN_5V2",
+     "cat": "Control / debug",
+     "c_node_pF": 16.895781747584845,
+     "c_cap_pF": 0.0,
+     "len_mm": 68.95781747584843,
+     "by": {
+      "P1 SW2 (pack leg)": 21.356401208056464,
+      "P2 SW2 (pack leg)": 9.677291286792414,
+      "P2 5 V buck SW": 57.375713602663986
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 21.20852458256655,
+      "P2 SW2 (pack leg)": 9.616922749289863,
+      "P2 5 V buck SW": 56.85737248247304
+     },
+     "c_total_fF": 88.40940609751286,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 56.85737248247304
+    },
+    "Net-(U403-FB)": {
+     "label": "P1 FB",
+     "cat": "Charger analog",
+     "c_node_pF": 7.214040741255843,
+     "c_cap_pF": 0.0,
+     "len_mm": 12.140407412558432,
+     "by": {
+      "P1 SW2 (pack leg)": 1.1073207469099817
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 2.578323880289706
+     },
+     "c_total_fF": 1.1073207469099817,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 2.578323880289706
+    },
+    "/USB Port 2/ACN_F": {
+     "label": "P2 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570008.7363756526,
+     "c_cap_pF": 570000.0,
+     "len_mm": 27.363756526978616,
+     "by": {
+      "P2 SW1 (VBUS leg)": 121.65565632482968,
+      "P2 SW2 (pack leg)": 4.15034465720567
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 0.004268553185120765,
+      "P2 SW2 (pack leg)": 0.0001223240720426728
+     },
+     "c_total_fF": 125.80600098203534,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 0.004268553185120765
+    },
+    "/USB Port 2/ACP_F": {
+     "label": "P2 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570009.1846071789,
+     "c_cap_pF": 570000.0,
+     "len_mm": 31.846071789767954,
+     "by": {
+      "P2 SW1 (VBUS leg)": 8.53591906151587,
+      "P2 SW2 (pack leg)": 6.087851857509488,
+      "P2 5 V buck SW": 1.6592157569707284
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 0.00029950110153304036,
+      "P2 SW2 (pack leg)": 0.0001794285300583506,
+      "P2 5 V buck SW": 4.8902413134234824e-05
+     },
+     "c_total_fF": 16.282986675996085,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 0.00029950110153304036
+    },
+    "/USB Port 2/I2CC_SDA": {
+     "label": "P2 I2CC_SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 17.94635961331629,
+     "c_cap_pF": 0.0,
+     "len_mm": 39.463596133162895,
+     "by": {
+      "P2 SW1 (VBUS leg)": 8.507739875844242
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 9.476806159006998
+     },
+     "c_total_fF": 8.507739875844242,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 9.476806159006998
+    },
+    "/USB Port 2/TS": {
+     "label": "P2 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 10.863861875691946,
+     "c_cap_pF": 0.0,
+     "len_mm": 48.63861875691945,
+     "by": {
+      "P2 SW1 (VBUS leg)": 126.5073649592422,
+      "P2 SW2 (pack leg)": 0.2440299739904982
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 230.214949451046,
+      "P2 SW2 (pack leg)": 0.37736226051536004
+     },
+     "c_total_fF": 126.75139493323269,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 230.214949451046
+    },
+    "IRQ_N": {
+     "label": "IRQ_N",
+     "cat": "Control / debug",
+     "c_node_pF": 31.14166706082963,
+     "c_cap_pF": 0.0,
+     "len_mm": 131.41667060829627,
+     "by": {
+      "P2 SW1 (VBUS leg)": 0.20996243880855064,
+      "P2 5 V buck SW": 0.31701455331435097
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 0.13484250718199928,
+      "P2 5 V buck SW": 0.17101814973603624
+     },
+     "c_total_fF": 0.5269769921229016,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.17101814973603624
+    },
+    "/USB Port 2/CHG_INT": {
+     "label": "P2 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 14.094138341729112,
+     "c_cap_pF": 0.0,
+     "len_mm": 40.94138341729111,
+     "by": {
+      "P2 SW2 (pack leg)": 76.73129511987126,
+      "P2 5 V buck SW": 3.7776991164744347
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 90.96730059966009,
+      "P2 5 V buck SW": 4.501753661526552
+     },
+     "c_total_fF": 80.5089942363457,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 90.96730059966009
+    },
+    "/USB Port 2/SRN_F": {
+     "label": "P2 SRN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570007.2105563342,
+     "c_cap_pF": 570000.0,
+     "len_mm": 12.105563343184254,
+     "by": {
+      "P2 SW2 (pack leg)": 16.18390657006462
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 0.0004769933039831248
+     },
+     "c_total_fF": 16.18390657006462,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 0.0004769933039831248
+    },
+    "/USB Port 2/SRP_F": {
+     "label": "P2 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570007.0056322704,
+     "c_cap_pF": 570000.0,
+     "len_mm": 10.056322704275528,
+     "by": {
+      "P2 SW2 (pack leg)": 3.0211910991238695
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 8.904453751399113e-05
+     },
+     "c_total_fF": 3.0211910991238695,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 8.904453751399113e-05
+    },
+    "/USB Port 2/SS_5V": {
+     "label": "P2 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.46682252953,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 4.668225295221579,
+     "by": {
+      "P2 SW2 (pack leg)": 2.926236544698891,
+      "P2 5 V buck SW": 44.212593228578534
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 0.0014894284158571433,
+      "P2 5 V buck SW": 0.022503789190251713
+     },
+     "c_total_fF": 47.13882977327742,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.022503789190251713
+    },
+    "EN_5V1": {
+     "label": "EN_5V1",
+     "cat": "Control / debug",
+     "c_node_pF": 17.281574669941307,
+     "c_cap_pF": 0.0,
+     "len_mm": 72.81574669941308,
+     "by": {
+      "P2 SW2 (pack leg)": 1.7026623991633116,
+      "P1 5 V buck SW": 2.4259445472505763
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 1.6550523234628927,
+      "P1 5 V buck SW": 2.3580112789191583
+     },
+     "c_total_fF": 4.128606946413888,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 2.3580112789191583
+    },
+    "Net-(U503-FB)": {
+     "label": "P2 FB",
+     "cat": "Charger analog",
+     "c_node_pF": 7.261351333630226,
+     "c_cap_pF": 0.0,
+     "len_mm": 12.613513336302265,
+     "by": {
+      "P2 SW2 (pack leg)": 1.1427222761373137
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 2.6434079107429964
+     },
+     "c_total_fF": 1.1427222761373137,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 2.6434079107429964
+    },
+    "Net-(U504-FB)": {
+     "label": "P2 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.691002301245158,
+     "c_cap_pF": 0.0,
+     "len_mm": 6.910023012451577,
+     "by": {
+      "P2 SW2 (pack leg)": 15.38447077233218,
+      "P2 5 V buck SW": 10.276951675772077
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 38.539248892355204,
+      "P2 5 V buck SW": 25.764153624506193
+     },
+     "c_total_fF": 25.661422448104258,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 38.539248892355204
+    },
+    "Net-(U404-FB)": {
+     "label": "P1 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.596633759005325,
+     "c_cap_pF": 0.0,
+     "len_mm": 5.966337590053249,
+     "by": {
+      "P1 5 V buck SW": 1.9579788012285197
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 4.9850097062640035
+     },
+     "c_total_fF": 1.9579788012285197,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 4.9850097062640035
+    },
+    "SDA": {
+     "label": "SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 27.621285140490304,
+     "c_cap_pF": 0.0,
+     "len_mm": 96.21285140490303,
+     "by": {
+      "P2 5 V buck SW": 0.9675399935610005
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 0.5884629352952567
+     },
+     "c_total_fF": 0.9675399935610005,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.5884629352952567
+    },
+    "CHG_INH": {
+     "label": "CHG_INH",
+     "cat": "Control / debug",
+     "c_node_pF": 14.415927021953827,
+     "c_cap_pF": 0.0,
+     "len_mm": 44.159270219538286,
+     "by": {
+      "3V3 buck SW": 0.30919633779224687
+     },
+     "step_mV": {
+      "3V3 buck SW": 0.36032279134819256
+     },
+     "c_total_fF": 0.30919633779224687,
+     "worst": "3V3 buck SW",
+     "worst_mV": 0.36032279134819256
+    }
+   }
+  },
+  "tidy": {
+   "nets": 146,
+   "length": 2782.185557932262,
+   "mst": 1945.8396328402582,
+   "segs": 2367,
+   "short": 501,
+   "bends": 1696,
+   "vias": 375,
+   "over15": 38,
+   "over2": 8,
+   "excess": 501.701285938136,
+   "one_width": 105,
+   "wsteps": 32,
+   "wsteps_mid": 0,
+   "offangle": 50,
+   "detour": 1.4298123601641444,
+   "bends_per_mm": 0.6095926977855777
+  },
+  "coup_worst": [
+   [
+    230.72666554120758,
+    "P1 TS",
+    "Charger analog"
+   ],
+   [
+    230.214949451046,
+    "P2 TS",
+    "Charger analog"
+   ],
+   [
+    90.96730059966009,
+    "P2 CHG_INT",
+    "Control / debug"
+   ],
+   [
+    56.85737248247304,
+    "EN_5V2",
+    "Control / debug"
+   ],
+   [
+    44.39723919142406,
+    "P1 CHG_INT",
+    "Control / debug"
+   ]
+  ],
+  "coup_over10": 7,
+  "coup_i2c_analog_max": 230.72666554120758,
+  "coup_sum_fF": 974.8
+ },
+ "B2": {
+  "drc_errors": 0,
+  "unconnected": 0,
+  "drc_error_types": {},
+  "warn_types": {
+   "isolated_copper": 1,
+   "connection_width": 4
+  },
+  "drc_errors_refill": 0,
+  "unconnected_refill": 0,
+  "drc_error_types_refill": {},
+  "warn_types_refill": {
+   "isolated_copper": 1,
+   "connection_width": 4
+  },
+  "loss_W": 1.164,
+  "power_open": {},
+  "loss_by_net": {
+   "GND": 0.36,
+   "PACK_P": 0.321,
+   "/Cells and Gauge/CELL_P": 0.106,
+   "/USB Port 1/VBUS": 0.051,
+   "/USB Port 2/AC_SNS_N": 0.043,
+   "/USB Port 1/SW1": 0.035
+  },
+  "max_rise_K": 296.6,
+  "mean_rise_K": 259.7,
+  "hot_at": [
+   110.7,
+   100.1
+  ],
+  "hot": [
+   7,
+   7,
+   5.56
+  ],
+  "hot_rows": [
+   [
+    "HL_3V3",
+    "pass",
+    "1.02"
+   ]
+  ],
+  "clean": {
+   "offangle_n": 233,
+   "offangle_mm": 189.4,
+   "offangle_power_n": 150,
+   "offangle_signal_n": 83,
+   "short_n": 241,
+   "wsteps_mid": 53,
+   "wsteps_mid_power": 53,
+   "zigzag": 434,
+   "seg_n": 2776,
+   "track_mm": 3430.5,
+   "signal_nets": 146,
+   "signal_multiwidth_nets": 44,
+   "widths_used": 191,
+   "stair_runs": 94,
+   "stair_mm": 102.5,
+   "stair_segs": 307,
+   "signal_track_mm": 2436.5,
+   "stair_runs_per_m": 38.6,
+   "worst_stair_nets": [
+    [
+     "/USB Port 1/BTST1",
+     5
+    ],
+    [
+     "SCL",
+     5
+    ],
+    [
+     "SDA",
+     5
+    ],
+    [
+     "/USB Port 2/REGN",
+     4
+    ],
+    [
+     "/P1_LDO_3V3",
+     3
+    ],
+    [
+     "/Cells and Gauge/CELL1",
+     3
+    ],
+    [
+     "/USB Port 1/DRV_SUP",
+     3
+    ],
+    [
+     "/USB Port 1/REGN",
+     3
+    ]
+   ],
+   "distinct_widths": 28,
+   "width_mm": {
+    "0.15": 99.7,
+    "0.2": 2643.7,
+    "0.24": 0.8,
+    "0.25": 231.5,
+    "0.3": 53.7,
+    "0.352": 22.1,
+    "0.4": 3.0,
+    "0.432": 1.4,
+    "0.448": 8.1,
+    "0.48": 1.9,
+    "0.5": 183.9,
+    "0.6": 20.2,
+    "1.0": 126.3,
+    "1.5": 1.1,
+    "1.75": 4.0,
+    "2.0": 2.9,
+    "2.25": 0.3,
+    "2.5": 0.8,
+    "2.75": 0.7,
+    "3.0": 1.6,
+    "3.25": 7.8,
+    "3.5": 4.7,
+    "3.75": 4.5,
+    "4.0": 1.3,
+    "4.25": 0.9,
+    "4.5": 0.6,
+    "4.75": 0.5,
+    "5.0": 2.5
+   },
+   "worst_offangle_nets": [
+    [
+     "GND",
+     70
+    ],
+    [
+     "EN_5V1",
+     15
+    ],
+    [
+     "3V3",
+     8
+    ],
+    [
+     "/USB Port 2/VBUS",
+     8
+    ],
+    [
+     "/USB Port 1/SRP_F",
+     8
+    ],
+    [
+     "/Cells and Gauge/FET_MID",
+     7
+    ],
+    [
+     "/USB Port 1/PPHV",
+     6
+    ],
+    [
+     "/Cells and Gauge/CELL_P",
+     6
+    ]
+   ],
+   "class_widths": {
+    "GateDrive": {
+     "mm": 56.4,
+     "widths": 3,
+     "main_w": 0.2,
+     "main_share": 0.822
+    },
+    "Default": {
+     "mm": 1713.9,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.961
+    },
+    "GND": {
+     "mm": 112.6,
+     "widths": 9,
+     "main_w": 0.2,
+     "main_share": 0.384
+    },
+    "HighCurrent": {
+     "mm": 956.6,
+     "widths": 26,
+     "main_w": 0.2,
+     "main_share": 0.506
+    },
+    "Power": {
+     "mm": 484.0,
+     "widths": 5,
+     "main_w": 0.2,
+     "main_share": 0.681
+    },
+    "Kelvin": {
+     "mm": 106.9,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.881
+    }
+   },
+   "class_main_share": 0.771,
+   "vias": 743,
+   "via_drills": {
+    "0.3": 743
+   },
+   "min_track": 0.15,
+   "via_in_smd_pad_approx": 324
+  },
+  "expo": {
+   "same_mm": 16.57,
+   "cross_mm": 0.4,
+   "any_mm": 69.13,
+   "victim_mm": 820.67,
+   "by_net": {
+    "/USB Port 1/I2CC_SCL": {
+     "cat": "I2C / SMBus",
+     "same_mm": 4.08,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 0.63,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/TS": {
+     "cat": "Charger analog",
+     "same_mm": 3.0,
+     "cross_mm": 0.4
+    },
+    "Net-(U504-FB)": {
+     "cat": "Regulator feedback",
+     "same_mm": 0.53,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 1.31,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/I2CC_SDA": {
+     "cat": "I2C / SMBus",
+     "same_mm": 5.81,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/SRP_F": {
+     "cat": "Current sense",
+     "same_mm": 1.23,
+     "cross_mm": 0.0
+    }
+   }
+  },
+  "coup_sum": {
+   "groups": {
+    "P1 SW1 (VBUS leg)": {
+     "C_self_pF": 14.980303335077618,
+     "vsw": 20.0,
+     "to_gnd_pF": 12.404021173111419,
+     "to_planes_pF": 13.793795825897986,
+     "to_signals_fF": 170.9338758780383
+    },
+    "P1 SW2 (pack leg)": {
+     "C_self_pF": 15.304671862747776,
+     "vsw": 16.8,
+     "to_gnd_pF": 13.130957613390947,
+     "to_planes_pF": 14.161111336830281,
+     "to_signals_fF": 52.022237530182075
+    },
+    "P2 SW1 (VBUS leg)": {
+     "C_self_pF": 14.974714043250454,
+     "vsw": 20.0,
+     "to_gnd_pF": 12.547886774368678,
+     "to_planes_pF": 13.551961050122669,
+     "to_signals_fF": 193.39683361006797
+    },
+    "P2 SW2 (pack leg)": {
+     "C_self_pF": 17.95351868813004,
+     "vsw": 16.8,
+     "to_gnd_pF": 14.472195891544803,
+     "to_planes_pF": 16.808539018354196,
+     "to_signals_fF": 137.97850674138263
+    },
+    "P1 5 V buck SW": {
+     "C_self_pF": 2.0375490555432183,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.9421729568681474,
+     "to_planes_pF": 1.9441173696705396,
+     "to_signals_fF": 68.91243697984608
+    },
+    "P2 5 V buck SW": {
+     "C_self_pF": 1.8439394121972732,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.751378848599604,
+     "to_planes_pF": 1.771908968723392,
+     "to_signals_fF": 52.30321189986331
+    },
+    "3V3 buck SW": {
+     "C_self_pF": 1.2533080990943957,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.1547528188147,
+     "to_planes_pF": 1.217689951623018,
+     "to_signals_fF": 0.0
+    }
+   },
+   "victims": {
+    "/USB Port 1/ACN_F": {
+     "label": "P1 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.4201544626,
+     "c_cap_pF": 570000.0,
+     "len_mm": 4.20154462673792,
+     "by": {
+      "P1 SW1 (VBUS leg)": 8.8199131510956
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 0.0003094671464308026
+     },
+     "c_total_fF": 8.8199131510956,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 0.0003094671464308026
+    },
+    "/USB Port 1/ACP_F": {
+     "label": "P1 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.4388501566,
+     "c_cap_pF": 570000.0,
+     "len_mm": 4.388501567435757,
+     "by": {
+      "P1 SW1 (VBUS leg)": 2.2486885693849152
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 7.890046172285162e-05
+     },
+     "c_total_fF": 2.2486885693849152,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 7.890046172285162e-05
+    },
+    "/USB Port 1/CHG_INT": {
+     "label": "P1 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 13.581334965678083,
+     "c_cap_pF": 0.0,
+     "len_mm": 35.813349656780844,
+     "by": {
+      "P1 SW1 (VBUS leg)": 86.36702916181471
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 126.38120028432243
+     },
+     "c_total_fF": 86.36702916181471,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 126.38120028432243
+    },
+    "/USB Port 1/I2CC_SCL": {
+     "label": "P1 I2CC_SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 18.120953877393806,
+     "c_cap_pF": 0.0,
+     "len_mm": 41.20953877393805,
+     "by": {
+      "P1 SW1 (VBUS leg)": 71.6935329640185
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 78.81594288822463
+     },
+     "c_total_fF": 71.6935329640185,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 78.81594288822463
+    },
+    "/USB Port 1/TS": {
+     "label": "P1 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 8.248032624893453,
+     "c_cap_pF": 0.0,
+     "len_mm": 22.48032624893454,
+     "by": {
+      "P1 SW1 (VBUS leg)": 1.395894554542967,
+      "P1 SW2 (pack leg)": 14.073426245305711
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 3.3842212251482655,
+      "P1 SW2 (pack leg)": 28.616621410778002
+     },
+     "c_total_fF": 15.469320799848678,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 28.616621410778002
+    },
+    "SDA": {
+     "label": "SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 29.647878116580852,
+     "c_cap_pF": 0.0,
+     "len_mm": 116.47878116580853,
+     "by": {
+      "P1 SW1 (VBUS leg)": 0.40881747718159756,
+      "P2 SW2 (pack leg)": 0.6421793025338397
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 0.2757781440060029,
+      "P2 SW2 (pack leg)": 0.3638836668711078
+     },
+     "c_total_fF": 1.0509967797154371,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 0.3638836668711078
+    },
+    "/USB Port 1/SRN_F": {
+     "label": "P1 SRN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.9001573507,
+     "c_cap_pF": 570000.0,
+     "len_mm": 9.001573508732598,
+     "by": {
+      "P1 SW2 (pack leg)": 14.748348264457714
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 0.00043468288605565537
+     },
+     "c_total_fF": 14.748348264457714,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 0.00043468288605565537
+    },
+    "/USB Port 1/SRP_F": {
+     "label": "P1 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.7012723432,
+     "c_cap_pF": 570000.0,
+     "len_mm": 7.012723432553344,
+     "by": {
+      "P1 SW2 (pack leg)": 22.006320459325835
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 0.0006485996894740713
+     },
+     "c_total_fF": 22.006320459325835,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 0.0006485996894740713
+    },
+    "SCL": {
+     "label": "SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 31.586053583803547,
+     "c_cap_pF": 0.0,
+     "len_mm": 135.86053583803545,
+     "by": {
+      "P1 SW2 (pack leg)": 1.194142561092815
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 0.6351169054090985
+     },
+     "c_total_fF": 1.194142561092815,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 0.6351169054090985
+    },
+    "/USB Port 2/ACN_F": {
+     "label": "P2 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.4142238214,
+     "c_cap_pF": 570000.0,
+     "len_mm": 4.142238215114666,
+     "by": {
+      "P2 SW1 (VBUS leg)": 8.670474696961657
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 0.0003042237542845913
+     },
+     "c_total_fF": 8.670474696961657,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 0.0003042237542845913
+    },
+    "/USB Port 2/ACP_F": {
+     "label": "P2 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.4045887537,
+     "c_cap_pF": 570000.0,
+     "len_mm": 4.045887538301329,
+     "by": {
+      "P2 SW1 (VBUS leg)": 1.7498927354889122
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 6.139905502919149e-05
+     },
+     "c_total_fF": 1.7498927354889122,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 6.139905502919149e-05
+    },
+    "/USB Port 2/CHG_INT": {
+     "label": "P2 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 14.195397777769744,
+     "c_cap_pF": 0.0,
+     "len_mm": 41.953977777697446,
+     "by": {
+      "P2 SW1 (VBUS leg)": 70.58522451723722,
+      "P2 SW2 (pack leg)": 9.222367045914607
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 98.95599133396092,
+      "P2 SW2 (pack leg)": 10.907420599199424
+     },
+     "c_total_fF": 79.80759156315183,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 98.95599133396092
+    },
+    "/USB Port 2/I2CC_SCL": {
+     "label": "P2 I2CC_SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 19.197674256727037,
+     "c_cap_pF": 0.0,
+     "len_mm": 51.97674256727038,
+     "by": {
+      "P2 SW1 (VBUS leg)": 5.2737632881175305
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 5.492660067215416
+     },
+     "c_total_fF": 5.2737632881175305,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 5.492660067215416
+    },
+    "/USB Port 2/I2CC_SDA": {
+     "label": "P2 I2CC_SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 19.13993350193224,
+     "c_cap_pF": 0.0,
+     "len_mm": 51.39933501932239,
+     "by": {
+      "P2 SW1 (VBUS leg)": 105.6720161805891,
+      "P2 SW2 (pack leg)": 5.614949042011001
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 109.81417662451496,
+      "P2 SW2 (pack leg)": 4.927053625407353
+     },
+     "c_total_fF": 111.2869652226001,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 109.81417662451496
+    },
+    "/USB Port 2/TS": {
+     "label": "P2 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 8.662329305192758,
+     "c_cap_pF": 0.0,
+     "len_mm": 26.623293051927583,
+     "by": {
+      "P2 SW1 (VBUS leg)": 1.4454621916735553,
+      "P2 SW2 (pack leg)": 68.68470646057311
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 3.3367954049662725,
+      "P2 SW2 (pack leg)": 132.1614038183317
+     },
+     "c_total_fF": 70.13016865224667,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 132.1614038183317
+    },
+    "/USB Port 2/SRN_F": {
+     "label": "P2 SRN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.688486284,
+     "c_cap_pF": 570000.0,
+     "len_mm": 6.88486284067176,
+     "by": {
+      "P2 SW2 (pack leg)": 0.4089604013170552
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 1.2053428277206042e-05
+     },
+     "c_total_fF": 0.4089604013170552,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 1.2053428277206042e-05
+    },
+    "/USB Port 2/SRP_F": {
+     "label": "P2 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.5664706678,
+     "c_cap_pF": 570000.0,
+     "len_mm": 5.664706680199375,
+     "by": {
+      "P2 SW2 (pack leg)": 2.5693230767592308
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 7.572654427869708e-05
+     },
+     "c_total_fF": 2.5693230767592308,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 7.572654427869708e-05
+    },
+    "IRQ_N": {
+     "label": "IRQ_N",
+     "cat": "Control / debug",
+     "c_node_pF": 30.79582039307601,
+     "c_cap_pF": 0.0,
+     "len_mm": 127.9582039307601,
+     "by": {
+      "P2 SW2 (pack leg)": 50.536568781312695
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 27.52397492436113
+     },
+     "c_total_fF": 50.536568781312695,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 27.52397492436113
+    },
+    "Net-(U503-ICHG)": {
+     "label": "P2 ICHG",
+     "cat": "Charger analog",
+     "c_node_pF": 6.690669320298888,
+     "c_cap_pF": 0.0,
+     "len_mm": 6.9066932029888815,
+     "by": {
+      "P2 SW2 (pack leg)": 0.2994526309610942
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 0.751879790636579
+     },
+     "c_total_fF": 0.2994526309610942,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 0.751879790636579
+    },
+    "/USB Port 1/SS_5V": {
+     "label": "P1 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.15147060326,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 1.5147060325848831,
+     "by": {
+      "P1 5 V buck SW": 28.743558904306447
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 0.014630344573624759
+     },
+     "c_total_fF": 28.743558904306447,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.014630344573624759
+    },
+    "EN_5V1": {
+     "label": "EN_5V1",
+     "cat": "Control / debug",
+     "c_node_pF": 17.317364968990635,
+     "c_cap_pF": 0.0,
+     "len_mm": 73.17364968990634,
+     "by": {
+      "P1 5 V buck SW": 38.500275873278184
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 37.267207687181205
+     },
+     "c_total_fF": 38.500275873278184,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 37.267207687181205
+    },
+    "Net-(U404-FB)": {
+     "label": "P1 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.249180626470822,
+     "c_cap_pF": 0.0,
+     "len_mm": 2.4918062647082153,
+     "by": {
+      "P1 5 V buck SW": 1.668602202261449
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 4.48459336843468
+     },
+     "c_total_fF": 1.668602202261449,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 4.48459336843468
+    },
+    "/USB Port 2/SS_5V": {
+     "label": "P2 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.22545549133,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 2.2545549132654066,
+     "by": {
+      "P2 5 V buck SW": 14.910292958229276
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 0.007589259452825283
+     },
+     "c_total_fF": 14.910292958229276,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.007589259452825283
+    },
+    "EN_5V2": {
+     "label": "EN_5V2",
+     "cat": "Control / debug",
+     "c_node_pF": 19.521141531928976,
+     "c_cap_pF": 0.0,
+     "len_mm": 95.21141531928974,
+     "by": {
+      "P2 5 V buck SW": 13.94102928045652
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 11.98916314675506
+     },
+     "c_total_fF": 13.94102928045652,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 11.98916314675506
+    },
+    "Net-(U504-FB)": {
+     "label": "P2 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.710545452410672,
+     "c_cap_pF": 0.0,
+     "len_mm": 7.105454524106722,
+     "by": {
+      "P2 5 V buck SW": 23.45188966117751
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 58.507855927748665
+     },
+     "c_total_fF": 23.45188966117751,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 58.507855927748665
+    }
+   }
+  },
+  "tidy": {
+   "nets": 146,
+   "length": 2436.5441147467172,
+   "mst": 1678.8172931858994,
+   "segs": 1888,
+   "short": 377,
+   "bends": 1325,
+   "vias": 281,
+   "over15": 30,
+   "over2": 8,
+   "excess": 481.68875788999634,
+   "one_width": 102,
+   "wsteps": 41,
+   "wsteps_mid": 0,
+   "offangle": 83,
+   "detour": 1.451345613746256,
+   "bends_per_mm": 0.543803000315361
+  },
+  "coup_worst": [
+   [
+    132.1614038183317,
+    "P2 TS",
+    "Charger analog"
+   ],
+   [
+    126.38120028432243,
+    "P1 CHG_INT",
+    "Control / debug"
+   ],
+   [
+    109.81417662451496,
+    "P2 I2CC_SDA",
+    "I2C / SMBus"
+   ],
+   [
+    98.95599133396092,
+    "P2 CHG_INT",
+    "Control / debug"
+   ],
+   [
+    78.81594288822463,
+    "P1 I2CC_SCL",
+    "I2C / SMBus"
+   ]
+  ],
+  "coup_over10": 10,
+  "coup_i2c_analog_max": 132.1614038183317,
+  "coup_sum_fF": 675.5
+ },
+ "D2": {
+  "drc_errors": 0,
+  "unconnected": 0,
+  "drc_error_types": {},
+  "warn_types": {
+   "track_dangling": 7,
+   "via_dangling": 1,
+   "connection_width": 5
+  },
+  "drc_errors_refill": 0,
+  "unconnected_refill": 0,
+  "drc_error_types_refill": {},
+  "warn_types_refill": {
+   "track_dangling": 7,
+   "via_dangling": 1,
+   "connection_width": 5
+  },
+  "loss_W": 1.834,
+  "power_open": {},
+  "loss_by_net": {
+   "PACK_P": 0.97,
+   "GND": 0.369,
+   "/Cells and Gauge/CELL_P": 0.105,
+   "/USB Port 1/VBUS": 0.066,
+   "/USB Port 2/VBUS": 0.057,
+   "/USB Port 1/AC_SNS_N": 0.036
+  },
+  "max_rise_K": 308.1,
+  "mean_rise_K": 271.3,
+  "hot_at": [
+   109.7,
+   99.6
+  ],
+  "hot": [
+   7,
+   7,
+   6.3
+  ],
+  "hot_rows": [
+   [
+    "HL_3V3",
+    "pass",
+    "1.05"
+   ]
+  ],
+  "clean": {
+   "offangle_n": 199,
+   "offangle_mm": 145.5,
+   "offangle_power_n": 141,
+   "offangle_signal_n": 58,
+   "short_n": 330,
+   "wsteps_mid": 6,
+   "wsteps_mid_power": 2,
+   "zigzag": 462,
+   "seg_n": 2984,
+   "track_mm": 3446.2,
+   "signal_nets": 146,
+   "signal_multiwidth_nets": 37,
+   "widths_used": 183,
+   "stair_runs": 96,
+   "stair_mm": 126.6,
+   "stair_segs": 322,
+   "signal_track_mm": 2569.8,
+   "stair_runs_per_m": 37.4,
+   "worst_stair_nets": [
+    [
+     "EN_5V1",
+     10
+    ],
+    [
+     "EN_5V2",
+     6
+    ],
+    [
+     "/USB Port 2/LDO_3V3",
+     6
+    ],
+    [
+     "/USB Port 1/I2CC_SDA",
+     6
+    ],
+    [
+     "/P1_LDO_3V3",
+     4
+    ],
+    [
+     "/Cells and Gauge/CELL3",
+     3
+    ],
+    [
+     "/USB Port 1/DRV_SUP",
+     3
+    ],
+    [
+     "IRQ_N",
+     3
+    ]
+   ],
+   "distinct_widths": 19,
+   "width_mm": {
+    "0.15": 297.7,
+    "0.16": 1.8,
+    "0.2": 2740.5,
+    "0.24": 1.2,
+    "0.25": 157.7,
+    "0.3": 40.9,
+    "0.352": 13.8,
+    "0.4": 34.8,
+    "0.432": 1.4,
+    "0.44": 1.2,
+    "0.448": 6.7,
+    "0.48": 2.7,
+    "0.5": 73.6,
+    "0.6": 1.6,
+    "0.65": 0.9,
+    "0.8": 22.6,
+    "1.0": 21.6,
+    "2.0": 7.0,
+    "3.0": 18.5
+   },
+   "worst_offangle_nets": [
+    [
+     "GND",
+     69
+    ],
+    [
+     "/USB Port 2/VBUS",
+     10
+    ],
+    [
+     "3V3",
+     9
+    ],
+    [
+     "/USB Port 2/PPHV",
+     6
+    ],
+    [
+     "/USB Port 1/VBUS",
+     6
+    ],
+    [
+     "PACK_P",
+     5
+    ],
+    [
+     "/USB Port 2/PP5V",
+     5
+    ],
+    [
+     "/USB Port 2/AC_SNS_N",
+     5
+    ]
+   ],
+   "class_widths": {
+    "GateDrive": {
+     "mm": 86.9,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.906
+    },
+    "Default": {
+     "mm": 1885.0,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.867
+    },
+    "GND": {
+     "mm": 143.5,
+     "widths": 11,
+     "main_w": 0.2,
+     "main_share": 0.438
+    },
+    "HighCurrent": {
+     "mm": 848.5,
+     "widths": 16,
+     "main_w": 0.2,
+     "main_share": 0.707
+    },
+    "Power": {
+     "mm": 365.4,
+     "widths": 6,
+     "main_w": 0.2,
+     "main_share": 0.694
+    },
+    "Kelvin": {
+     "mm": 116.9,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.944
+    }
+   },
+   "class_main_share": 0.795,
+   "vias": 824,
+   "via_drills": {
+    "0.3": 824
+   },
+   "min_track": 0.15,
+   "via_in_smd_pad_approx": 343
+  },
+  "expo": {
+   "same_mm": 18.45,
+   "cross_mm": 1.14,
+   "any_mm": 90.94,
+   "victim_mm": 957.32,
+   "by_net": {
+    "/USB Port 1/I2CC_SCL": {
+     "cat": "I2C / SMBus",
+     "same_mm": 1.46,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 0.7,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/SRP_F": {
+     "cat": "Current sense",
+     "same_mm": 2.35,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/TS": {
+     "cat": "Charger analog",
+     "same_mm": 0.79,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/ACN_F": {
+     "cat": "Current sense",
+     "same_mm": 2.28,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/TS": {
+     "cat": "Charger analog",
+     "same_mm": 6.82,
+     "cross_mm": 1.14
+    },
+    "/USB Port 2/I2CC_SCL": {
+     "cat": "I2C / SMBus",
+     "same_mm": 3.22,
+     "cross_mm": 0.0
+    },
+    "/Cells and Gauge/SRP": {
+     "cat": "Current sense",
+     "same_mm": 0.21,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 0.63,
+     "cross_mm": 0.0
+    }
+   }
+  },
+  "coup_sum": {
+   "groups": {
+    "P1 SW1 (VBUS leg)": {
+     "C_self_pF": 16.62351693941023,
+     "vsw": 20.0,
+     "to_gnd_pF": 13.663700898208132,
+     "to_planes_pF": 15.345144449198617,
+     "to_signals_fF": 198.0773950561225
+    },
+    "P1 SW2 (pack leg)": {
+     "C_self_pF": 18.654077037655444,
+     "vsw": 16.8,
+     "to_gnd_pF": 15.527149281683606,
+     "to_planes_pF": 17.319198399743915,
+     "to_signals_fF": 62.71475488514484
+    },
+    "P2 SW1 (VBUS leg)": {
+     "C_self_pF": 17.038409172380764,
+     "vsw": 20.0,
+     "to_gnd_pF": 14.09714401956774,
+     "to_planes_pF": 15.619429331838033,
+     "to_signals_fF": 188.5067619401337
+    },
+    "P2 SW2 (pack leg)": {
+     "C_self_pF": 20.143292372489753,
+     "vsw": 16.8,
+     "to_gnd_pF": 16.302756419321213,
+     "to_planes_pF": 18.92965736263035,
+     "to_signals_fF": 232.30852800059586
+    },
+    "P1 5 V buck SW": {
+     "C_self_pF": 1.7529026637722893,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.7044249332787507,
+     "to_planes_pF": 1.707551912753602,
+     "to_signals_fF": 31.357722891446137
+    },
+    "P2 5 V buck SW": {
+     "C_self_pF": 2.792285708628874,
+     "vsw": 16.8,
+     "to_gnd_pF": 2.431163374538892,
+     "to_planes_pF": 2.711691314745246,
+     "to_signals_fF": 31.472754166638648
+    },
+    "3V3 buck SW": {
+     "C_self_pF": 1.3126321202224138,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.205856734649287,
+     "to_planes_pF": 1.2463819786313872,
+     "to_signals_fF": 25.739813044036723
+    }
+   },
+   "victims": {
+    "/USB Port 1/ACN_F": {
+     "label": "P1 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.3442887686,
+     "c_cap_pF": 570000.0,
+     "len_mm": 3.4428876877275503,
+     "by": {
+      "P1 SW1 (VBUS leg)": 37.56950031365407
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 0.0013182133221447214
+     },
+     "c_total_fF": 37.56950031365407,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 0.0013182133221447214
+    },
+    "/USB Port 1/ACP_F": {
+     "label": "P1 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.665877514,
+     "c_cap_pF": 570000.0,
+     "len_mm": 6.6587751416618275,
+     "by": {
+      "P1 SW1 (VBUS leg)": 2.437360989595117,
+      "P1 5 V buck SW": 4.027388593370987
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 8.55204377450793e-05,
+      "P1 5 V buck SW": 0.0001187005906087392
+     },
+     "c_total_fF": 6.464749582966104,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.0001187005906087392
+    },
+    "/USB Port 1/I2CC_SCL": {
+     "label": "P1 I2CC_SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 22.065630376119106,
+     "c_cap_pF": 0.0,
+     "len_mm": 80.65630376119107,
+     "by": {
+      "P1 SW1 (VBUS leg)": 22.56290204457383,
+      "P1 5 V buck SW": 4.365799892500129
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 20.429830326484367,
+      "P1 5 V buck SW": 3.3233099638559542
+     },
+     "c_total_fF": 26.928701937073956,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 20.429830326484367
+    },
+    "/USB Port 1/TS": {
+     "label": "P1 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 11.837966681610954,
+     "c_cap_pF": 0.0,
+     "len_mm": 58.379666816109555,
+     "by": {
+      "P1 SW1 (VBUS leg)": 135.50763170829947,
+      "P1 SW2 (pack leg)": 54.13972969544856,
+      "P2 SW2 (pack leg)": 44.37301627417995
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 226.3463856226947,
+      "P1 SW2 (pack leg)": 76.48329298658014,
+      "P2 SW2 (pack leg)": 62.73736421951514
+     },
+     "c_total_fF": 234.02037767792797,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 226.3463856226947
+    },
+    "/USB Port 1/CHG_INT": {
+     "label": "P1 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 15.112368012977822,
+     "c_cap_pF": 0.0,
+     "len_mm": 51.12368012977821,
+     "by": {
+      "P1 SW2 (pack leg)": 5.824122842971431
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 6.472021448258162
+     },
+     "c_total_fF": 5.824122842971431,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 6.472021448258162
+    },
+    "/USB Port 1/SRP_F": {
+     "label": "P1 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.9207376542,
+     "c_cap_pF": 570000.0,
+     "len_mm": 9.207376542541917,
+     "by": {
+      "P1 SW2 (pack leg)": 2.105920498170615
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 6.206848189276362e-05
+     },
+     "c_total_fF": 2.105920498170615,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 6.206848189276362e-05
+    },
+    "EN_5V2": {
+     "label": "EN_5V2",
+     "cat": "Control / debug",
+     "c_node_pF": 20.582067025006808,
+     "c_cap_pF": 0.0,
+     "len_mm": 105.82067025006805,
+     "by": {
+      "P1 SW2 (pack leg)": 0.6449818485542428,
+      "P2 5 V buck SW": 3.4527895723873367
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 0.526446420282337,
+      "P2 5 V buck SW": 2.8178479503357163
+     },
+     "c_total_fF": 4.097771420941579,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 2.8178479503357163
+    },
+    "/USB Port 2/ACN_F": {
+     "label": "P2 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.4908838025,
+     "c_cap_pF": 570000.0,
+     "len_mm": 4.908838026314773,
+     "by": {
+      "P2 SW1 (VBUS leg)": 4.456010595609504
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 0.00015634946731450926
+     },
+     "c_total_fF": 4.456010595609504,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 0.00015634946731450926
+    },
+    "/USB Port 2/ACP_F": {
+     "label": "P2 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.6650630222,
+     "c_cap_pF": 570000.0,
+     "len_mm": 6.650630222892719,
+     "by": {
+      "P2 SW1 (VBUS leg)": 1.3605568048401357
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 4.773827693548725e-05
+     },
+     "c_total_fF": 1.3605568048401357,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 4.773827693548725e-05
+    },
+    "/USB Port 2/CHG_INT": {
+     "label": "P2 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 14.990383116736549,
+     "c_cap_pF": 0.0,
+     "len_mm": 49.903831167365496,
+     "by": {
+      "P2 SW1 (VBUS leg)": 59.886885259059696,
+      "P2 SW2 (pack leg)": 64.1194451328642
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 79.5824729405106,
+      "P2 SW2 (pack leg)": 71.5537875665521
+     },
+     "c_total_fF": 124.0063303919239,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 79.5824729405106
+    },
+    "/USB Port 2/I2CC_SDA": {
+     "label": "P2 I2CC_SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 18.702159395703116,
+     "c_cap_pF": 0.0,
+     "len_mm": 47.02159395703115,
+     "by": {
+      "P2 SW1 (VBUS leg)": 34.8172710481562
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 37.16423590358564
+     },
+     "c_total_fF": 34.8172710481562,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 37.16423590358564
+    },
+    "/USB Port 2/TS": {
+     "label": "P2 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 9.37115337742547,
+     "c_cap_pF": 0.0,
+     "len_mm": 33.711533774254704,
+     "by": {
+      "P2 SW1 (VBUS leg)": 87.98603823246818,
+      "P2 SW2 (pack leg)": 15.744961143106986
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 186.03391781460118,
+      "P2 SW2 (pack leg)": 28.179206556159826
+     },
+     "c_total_fF": 103.73099937557517,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 186.03391781460118
+    },
+    "/USB Port 2/I2CC_SCL": {
+     "label": "P2 I2CC_SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 21.213032585092385,
+     "c_cap_pF": 0.0,
+     "len_mm": 72.13032585092384,
+     "by": {
+      "P2 SW2 (pack leg)": 64.90920546562856
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 51.249066406716686
+     },
+     "c_total_fF": 64.90920546562856,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 51.249066406716686
+    },
+    "/USB Port 2/SRN_F": {
+     "label": "P2 SRN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.7574097038,
+     "c_cap_pF": 570000.0,
+     "len_mm": 7.574097038856261,
+     "by": {
+      "P2 SW2 (pack leg)": 2.6688960019933425
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 7.866126504763804e-05
+     },
+     "c_total_fF": 2.6688960019933425,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 7.866126504763804e-05
+    },
+    "/USB Port 2/SRP_F": {
+     "label": "P2 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.7754087296,
+     "c_cap_pF": 570000.0,
+     "len_mm": 7.754087296526012,
+     "by": {
+      "P2 SW2 (pack leg)": 39.6438749354476
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 0.0011684370806234214
+     },
+     "c_total_fF": 39.6438749354476,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 0.0011684370806234214
+    },
+    "SCL": {
+     "label": "SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 29.35073009748915,
+     "c_cap_pF": 0.0,
+     "len_mm": 113.50730097489152,
+     "by": {
+      "P2 SW2 (pack leg)": 0.8491290473752371
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 0.4860170516142716
+     },
+     "c_total_fF": 0.8491290473752371,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 0.4860170516142716
+    },
+    "/USB Port 1/SS_5V": {
+     "label": "P1 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.59616607397,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 5.961660739633356,
+     "by": {
+      "P1 5 V buck SW": 20.288258770065877
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 0.010326497652635483
+     },
+     "c_total_fF": 20.288258770065877,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.010326497652635483
+    },
+    "EN_5V1": {
+     "label": "EN_5V1",
+     "cat": "Control / debug",
+     "c_node_pF": 12.587945837619065,
+     "c_cap_pF": 0.0,
+     "len_mm": 25.87945837619066,
+     "by": {
+      "P1 5 V buck SW": 0.4842975816680339
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 0.6463235911578764
+     },
+     "c_total_fF": 0.4842975816680339,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.6463235911578764
+    },
+    "Net-(U404-FB)": {
+     "label": "P1 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.269137084989849,
+     "c_cap_pF": 0.0,
+     "len_mm": 2.691370849898484,
+     "by": {
+      "P1 5 V buck SW": 2.1919780538411087
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 5.871997934463047
+     },
+     "c_total_fF": 2.1919780538411087,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 5.871997934463047
+    },
+    "/USB Port 2/SS_5V": {
+     "label": "P2 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.59161061676,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 5.916106167569916,
+     "by": {
+      "P2 5 V buck SW": 24.7694462539891
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 0.012607372178820785
+     },
+     "c_total_fF": 24.7694462539891,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.012607372178820785
+    },
+    "Net-(U504-FB)": {
+     "label": "P2 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.346693434175951,
+     "c_cap_pF": 0.0,
+     "len_mm": 3.466934341759509,
+     "by": {
+      "P2 5 V buck SW": 3.2505183402622144
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 8.599872459467315
+     },
+     "c_total_fF": 3.2505183402622144,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 8.599872459467315
+    },
+    "/Cells and Gauge/SRP": {
+     "label": "SRP",
+     "cat": "Current sense",
+     "c_node_pF": 100007.61603070883,
+     "c_cap_pF": 100000.0,
+     "len_mm": 16.160307088239577,
+     "by": {
+      "3V3 buck SW": 9.922688038652078
+     },
+     "step_mV": {
+      "3V3 buck SW": 0.0016668844746603319
+     },
+     "c_total_fF": 9.922688038652078,
+     "worst": "3V3 buck SW",
+     "worst_mV": 0.0016668844746603319
+    },
+    "/Cells and Gauge/TS1": {
+     "label": "TS1",
+     "cat": "Gauge analog",
+     "c_node_pF": 9.054501396287534,
+     "c_cap_pF": 0.0,
+     "len_mm": 30.545013962875352,
+     "by": {
+      "3V3 buck SW": 15.817125005384645
+     },
+     "step_mV": {
+      "3V3 buck SW": 29.296402267093054
+     },
+     "c_total_fF": 15.817125005384645,
+     "worst": "3V3 buck SW",
+     "worst_mV": 29.296402267093054
+    }
+   }
+  },
+  "tidy": {
+   "nets": 146,
+   "length": 2569.7635360193453,
+   "mst": 1767.5482114839888,
+   "segs": 2063,
+   "short": 363,
+   "bends": 1442,
+   "vias": 330,
+   "over15": 34,
+   "over2": 9,
+   "excess": 519.1214935178546,
+   "one_width": 109,
+   "wsteps": 27,
+   "wsteps_mid": 4,
+   "offangle": 58,
+   "detour": 1.453857676595897,
+   "bends_per_mm": 0.5611411243828718
+  },
+  "coup_worst": [
+   [
+    226.3463856226947,
+    "P1 TS",
+    "Charger analog"
+   ],
+   [
+    186.03391781460118,
+    "P2 TS",
+    "Charger analog"
+   ],
+   [
+    79.5824729405106,
+    "P2 CHG_INT",
+    "Control / debug"
+   ],
+   [
+    51.249066406716686,
+    "P2 I2CC_SCL",
+    "I2C / SMBus"
+   ],
+   [
+    37.16423590358564,
+    "P2 I2CC_SDA",
+    "I2C / SMBus"
+   ]
+  ],
+  "coup_over10": 7,
+  "coup_i2c_analog_max": 226.3463856226947,
+  "coup_sum_fF": 770.2
+ },
+ "E2": {
+  "drc_errors": 0,
+  "unconnected": 0,
+  "drc_error_types": {},
+  "warn_types": {
+   "connection_width": 72
+  },
+  "drc_errors_refill": 0,
+  "unconnected_refill": 0,
+  "drc_error_types_refill": {},
+  "warn_types_refill": {
+   "connection_width": 72
+  },
+  "loss_W": 1.154,
+  "power_open": {},
+  "loss_by_net": {
+   "GND": 0.313,
+   "PACK_P": 0.23,
+   "/Cells and Gauge/CELL_P": 0.157,
+   "/USB Port 2/SW1": 0.059,
+   "/USB Port 1/SW2": 0.047,
+   "/USB Port 2/SW2": 0.046
+  },
+  "max_rise_K": 290.0,
+  "mean_rise_K": 259.3,
+  "hot_at": [
+   87.2,
+   100.1
+  ],
+  "hot": [
+   7,
+   7,
+   6.77
+  ],
+  "hot_rows": [
+   [
+    "HL_3V3",
+    "pass",
+    "1.33"
+   ]
+  ],
+  "clean": {
+   "offangle_n": 90,
+   "offangle_mm": 86.3,
+   "offangle_power_n": 90,
+   "offangle_signal_n": 0,
+   "short_n": 86,
+   "wsteps_mid": 36,
+   "wsteps_mid_power": 6,
+   "zigzag": 114,
+   "seg_n": 1608,
+   "track_mm": 2318.8,
+   "signal_nets": 147,
+   "signal_multiwidth_nets": 65,
+   "widths_used": 212,
+   "stair_runs": 22,
+   "stair_mm": 32.6,
+   "stair_segs": 71,
+   "signal_track_mm": 1724.1,
+   "stair_runs_per_m": 12.8,
+   "worst_stair_nets": [
+    [
+     "/Cells and Gauge/CELL_1N",
+     2
+    ],
+    [
+     "/USB Port 1/ACP_F",
+     2
+    ],
+    [
+     "/USB Port 2/CC2",
+     2
+    ],
+    [
+     "/USB Port 2/CC1",
+     1
+    ],
+    [
+     "/P1_LDO_3V3",
+     1
+    ],
+    [
+     "/USB Port 2/LDO_3V3",
+     1
+    ],
+    [
+     "/USB Port 1/DRV_SUP",
+     1
+    ],
+    [
+     "IRQ_N",
+     1
+    ]
+   ],
+   "distinct_widths": 16,
+   "width_mm": {
+    "0.15": 1470.5,
+    "0.2": 536.2,
+    "0.24": 1.4,
+    "0.25": 75.0,
+    "0.3": 31.9,
+    "0.352": 19.0,
+    "0.375": 1.4,
+    "0.4": 15.4,
+    "0.432": 1.4,
+    "0.44": 3.0,
+    "0.448": 7.5,
+    "0.48": 8.0,
+    "0.5": 61.0,
+    "0.65": 0.9,
+    "0.7": 4.3,
+    "0.8": 81.8
+   },
+   "worst_offangle_nets": [
+    [
+     "GND",
+     45
+    ],
+    [
+     "/Cells and Gauge/FET_MID",
+     8
+    ],
+    [
+     "/USB Port 2/VBUS",
+     8
+    ],
+    [
+     "/USB Port 1/VBUS",
+     7
+    ],
+    [
+     "/USB Port 1/PP5V",
+     4
+    ],
+    [
+     "/USB Port 2/PP5V",
+     4
+    ],
+    [
+     "/Cells and Gauge/CELL_P",
+     4
+    ],
+    [
+     "/USB Port 1/AC_SNS_N",
+     3
+    ]
+   ],
+   "class_widths": {
+    "GateDrive": {
+     "mm": 73.4,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.656
+    },
+    "Default": {
+     "mm": 1179.9,
+     "widths": 2,
+     "main_w": 0.15,
+     "main_share": 0.894
+    },
+    "GND": {
+     "mm": 102.8,
+     "widths": 10,
+     "main_w": 0.2,
+     "main_share": 0.319
+    },
+    "HighCurrent": {
+     "mm": 665.2,
+     "widths": 14,
+     "main_w": 0.15,
+     "main_share": 0.452
+    },
+    "Power": {
+     "mm": 255.9,
+     "widths": 6,
+     "main_w": 0.2,
+     "main_share": 0.334
+    },
+    "Kelvin": {
+     "mm": 41.7,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.857
+    }
+   },
+   "class_main_share": 0.672,
+   "vias": 626,
+   "via_drills": {
+    "0.3": 626
+   },
+   "min_track": 0.15,
+   "via_in_smd_pad_approx": 279
+  },
+  "expo": {
+   "same_mm": 15.83,
+   "cross_mm": 0.0,
+   "any_mm": 56.77,
+   "victim_mm": 562.29,
+   "by_net": {
+    "/USB Port 2/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 0.96,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/TS": {
+     "cat": "Charger analog",
+     "same_mm": 1.45,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/ACN_F": {
+     "cat": "Current sense",
+     "same_mm": 0.92,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/TS": {
+     "cat": "Charger analog",
+     "same_mm": 5.02,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/ACP_F": {
+     "cat": "Current sense",
+     "same_mm": 0.36,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 0.96,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/I2CC_SDA": {
+     "cat": "I2C / SMBus",
+     "same_mm": 5.31,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/ACN_F": {
+     "cat": "Current sense",
+     "same_mm": 0.87,
+     "cross_mm": 0.0
+    }
+   }
+  },
+  "coup_sum": {
+   "groups": {
+    "P1 SW1 (VBUS leg)": {
+     "C_self_pF": 13.397818414287647,
+     "vsw": 20.0,
+     "to_gnd_pF": 9.844118877929906,
+     "to_planes_pF": 12.388052393868502,
+     "to_signals_fF": 74.15770351356274
+    },
+    "P1 SW2 (pack leg)": {
+     "C_self_pF": 14.589641133992577,
+     "vsw": 16.8,
+     "to_gnd_pF": 10.928385837747907,
+     "to_planes_pF": 13.504482628173724,
+     "to_signals_fF": 56.80344154591057
+    },
+    "P2 SW1 (VBUS leg)": {
+     "C_self_pF": 13.734540598057336,
+     "vsw": 20.0,
+     "to_gnd_pF": 11.403510322765918,
+     "to_planes_pF": 12.597941528085698,
+     "to_signals_fF": 257.11624295683526
+    },
+    "P2 SW2 (pack leg)": {
+     "C_self_pF": 14.1909230297979,
+     "vsw": 16.8,
+     "to_gnd_pF": 10.83650020250323,
+     "to_planes_pF": 13.004634661507353,
+     "to_signals_fF": 49.50407837988619
+    },
+    "P1 5 V buck SW": {
+     "C_self_pF": 1.9341203083700806,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.8315096768288288,
+     "to_planes_pF": 1.8494414358132547,
+     "to_signals_fF": 59.65540414108687
+    },
+    "P2 5 V buck SW": {
+     "C_self_pF": 1.9261023116985376,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.8541765870995337,
+     "to_planes_pF": 1.855534652167126,
+     "to_signals_fF": 29.798322649577873
+    },
+    "3V3 buck SW": {
+     "C_self_pF": 1.265962262423126,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.1574323830126452,
+     "to_planes_pF": 1.2184426524061498,
+     "to_signals_fF": 0.0
+    }
+   },
+   "victims": {
+    "/USB Port 1/ACN_F": {
+     "label": "P1 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.2657106781,
+     "c_cap_pF": 570000.0,
+     "len_mm": 2.657106781186536,
+     "by": {
+      "P1 SW1 (VBUS leg)": 28.329620109594934,
+      "P1 5 V buck SW": 0.9682572702933399
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 0.0009940107821894365,
+      "P1 5 V buck SW": 2.8537795269697604e-05
+     },
+     "c_total_fF": 29.297877379888273,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 0.0009940107821894365
+    },
+    "/USB Port 1/ACP_F": {
+     "label": "P1 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.4821320343,
+     "c_cap_pF": 570000.0,
+     "len_mm": 4.821320343559637,
+     "by": {
+      "P1 SW1 (VBUS leg)": 2.7210640195748965,
+      "P1 5 V buck SW": 11.138487678080672
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 9.54748443002773e-05,
+      "P1 5 V buck SW": 0.00032828852864127993
+     },
+     "c_total_fF": 13.859551697655569,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.00032828852864127993
+    },
+    "/USB Port 1/CHG_INT": {
+     "label": "P1 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 13.657350647362946,
+     "c_cap_pF": 0.0,
+     "len_mm": 36.57350647362948,
+     "by": {
+      "P1 SW1 (VBUS leg)": 20.803694705291292
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 30.418862347981985
+     },
+     "c_total_fF": 20.803694705291292,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 30.418862347981985
+    },
+    "/USB Port 1/TS": {
+     "label": "P1 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 8.165538238691624,
+     "c_cap_pF": 0.0,
+     "len_mm": 21.655382386916244,
+     "by": {
+      "P1 SW1 (VBUS leg)": 22.30332467910161,
+      "P1 SW2 (pack leg)": 55.772862218001116
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 54.479131054216204,
+      "P1 SW2 (pack leg)": 113.97015314975108
+     },
+     "c_total_fF": 78.07618689710273,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 113.97015314975108
+    },
+    "/USB Port 1/SRP_F": {
+     "label": "P1 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.1944974746,
+     "c_cap_pF": 570000.0,
+     "len_mm": 1.9449747468305882,
+     "by": {
+      "P1 SW2 (pack leg)": 1.0305793279094564
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 3.0374639512188845e-05
+     },
+     "c_total_fF": 1.0305793279094564,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 3.0374639512188845e-05
+    },
+    "/USB Port 2/ACN_F": {
+     "label": "P2 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.2498528137,
+     "c_cap_pF": 570000.0,
+     "len_mm": 2.4985281374238646,
+     "by": {
+      "P2 SW1 (VBUS leg)": 16.401822498123277
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 0.0005754962171168892
+     },
+     "c_total_fF": 16.401822498123277,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 0.0005754962171168892
+    },
+    "/USB Port 2/ACP_F": {
+     "label": "P2 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.391984848,
+     "c_cap_pF": 570000.0,
+     "len_mm": 3.9198484809834944,
+     "by": {
+      "P2 SW1 (VBUS leg)": 1.7597037813502672
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 6.174329974757715e-05
+     },
+     "c_total_fF": 1.7597037813502672,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 6.174329974757715e-05
+    },
+    "/USB Port 2/CHG_INT": {
+     "label": "P2 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 13.599091629284894,
+     "c_cap_pF": 0.0,
+     "len_mm": 35.99091629284895,
+     "by": {
+      "P2 SW1 (VBUS leg)": 142.66368257890042
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 207.63531199792692
+     },
+     "c_total_fF": 142.66368257890042,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 207.63531199792692
+    },
+    "/USB Port 2/I2CC_SDA": {
+     "label": "P2 I2CC_SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 18.01510930650349,
+     "c_cap_pF": 0.0,
+     "len_mm": 40.15109306503489,
+     "by": {
+      "P2 SW1 (VBUS leg)": 81.26759364771885
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 89.81642468668942
+     },
+     "c_total_fF": 81.26759364771885,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 89.81642468668942
+    },
+    "/USB Port 2/TS": {
+     "label": "P2 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 8.181543289325504,
+     "c_cap_pF": 0.0,
+     "len_mm": 21.81543289325505,
+     "by": {
+      "P2 SW1 (VBUS leg)": 3.336862526017547,
+      "P2 SW2 (pack leg)": 34.75107947636618,
+      "P2 5 V buck SW": 0.23063328532710237
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 8.15372360770049,
+      "P2 SW2 (pack leg)": 71.05613662282724,
+      "P2 5 V buck SW": 0.47356957429335933
+     },
+     "c_total_fF": 38.31857528771083,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 71.05613662282724
+    },
+    "SCL": {
+     "label": "SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 27.730371701600706,
+     "c_cap_pF": 0.0,
+     "len_mm": 97.30371701600707,
+     "by": {
+      "P2 SW1 (VBUS leg)": 1.1305696672987693
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 0.8153684977031536
+     },
+     "c_total_fF": 1.1305696672987693,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 0.8153684977031536
+    },
+    "SDA": {
+     "label": "SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 27.03547303938864,
+     "c_cap_pF": 0.0,
+     "len_mm": 90.35473039388643,
+     "by": {
+      "P2 SW1 (VBUS leg)": 10.556008257426102
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 7.805957938468483
+     },
+     "c_total_fF": 10.556008257426102,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 7.805957938468483
+    },
+    "/USB Port 2/SRP_F": {
+     "label": "P2 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.1812132034,
+     "c_cap_pF": 570000.0,
+     "len_mm": 1.8121320343559466,
+     "by": {
+      "P2 SW2 (pack leg)": 0.5672800640937742
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 1.671965213957214e-05
+     },
+     "c_total_fF": 0.5672800640937742,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 1.671965213957214e-05
+    },
+    "IRQ_N": {
+     "label": "IRQ_N",
+     "cat": "Control / debug",
+     "c_node_pF": 26.204133766712378,
+     "c_cap_pF": 0.0,
+     "len_mm": 82.0413376671238,
+     "by": {
+      "P2 SW2 (pack leg)": 14.185718839426237
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 9.089830362075357
+     },
+     "c_total_fF": 14.185718839426237,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 9.089830362075357
+    },
+    "/USB Port 1/I2CC_SDA": {
+     "label": "P1 I2CC_SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 18.214187960002477,
+     "c_cap_pF": 0.0,
+     "len_mm": 42.14187960002477,
+     "by": {
+      "P1 5 V buck SW": 14.926474483583144
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 13.756278300047146
+     },
+     "c_total_fF": 14.926474483583144,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 13.756278300047146
+    },
+    "/USB Port 1/SS_5V": {
+     "label": "P1 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.09571067813,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 0.9571067811865476,
+     "by": {
+      "P1 5 V buck SW": 30.16365392231978
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 0.015353191944561336
+     },
+     "c_total_fF": 30.16365392231978,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.015353191944561336
+    },
+    "EN_5V1": {
+     "label": "EN_5V1",
+     "cat": "Control / debug",
+     "c_node_pF": 11.599655121145938,
+     "c_cap_pF": 0.0,
+     "len_mm": 15.99655121145939,
+     "by": {
+      "P1 5 V buck SW": 0.5356544220410758
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 0.7757626115290727
+     },
+     "c_total_fF": 0.5356544220410758,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.7757626115290727
+    },
+    "Net-(U403-ACUV)": {
+     "label": "P1 ACUV",
+     "cat": "Charger analog",
+     "c_node_pF": 6.249852813742384,
+     "c_cap_pF": 0.0,
+     "len_mm": 2.498528137423855,
+     "by": {
+      "P1 5 V buck SW": 0.5375690761048522
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 1.4448954265939937
+     },
+     "c_total_fF": 0.5375690761048522,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 1.4448954265939937
+    },
+    "Net-(U404-FB)": {
+     "label": "P1 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.245355339059326,
+     "c_cap_pF": 0.0,
+     "len_mm": 2.4535533905932683,
+     "by": {
+      "P1 5 V buck SW": 1.3853072886640023
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 3.725648905107233
+     },
+     "c_total_fF": 1.3853072886640023,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 3.725648905107233
+    },
+    "/USB Port 2/CE_N": {
+     "label": "P2 CE_N",
+     "cat": "Control / debug",
+     "c_node_pF": 6.158137084989847,
+     "c_cap_pF": 0.0,
+     "len_mm": 1.5813708498984607,
+     "by": {
+      "P2 5 V buck SW": 0.21747051396608955
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 0.5932598718865761
+     },
+     "c_total_fF": 0.21747051396608955,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.5932598718865761
+    },
+    "/USB Port 2/FSW": {
+     "label": "P2 FSW",
+     "cat": "Charger analog",
+     "c_node_pF": 6.17642135623731,
+     "c_cap_pF": 0.0,
+     "len_mm": 1.7642135623731037,
+     "by": {
+      "P2 5 V buck SW": 0.20351665444228229
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 0.5535514726879646
+     },
+     "c_total_fF": 0.20351665444228229,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.5535514726879646
+    },
+    "/USB Port 2/SS_5V": {
+     "label": "P2 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.09571067813,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 0.9571067811865476,
+     "by": {
+      "P2 5 V buck SW": 25.126709113048474
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 0.012789407006625687
+     },
+     "c_total_fF": 25.126709113048474,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.012789407006625687
+    },
+    "CHG_INH": {
+     "label": "CHG_INH",
+     "cat": "Control / debug",
+     "c_node_pF": 14.639446939054928,
+     "c_cap_pF": 0.0,
+     "len_mm": 46.39446939054928,
+     "by": {
+      "P2 5 V buck SW": 0.20183418520298413
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 0.23161855615062404
+     },
+     "c_total_fF": 0.20183418520298413,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.23161855615062404
+    },
+    "EN_5V2": {
+     "label": "EN_5V2",
+     "cat": "Control / debug",
+     "c_node_pF": 12.66200439328621,
+     "c_cap_pF": 0.0,
+     "len_mm": 26.6200439328621,
+     "by": {
+      "P2 5 V buck SW": 2.3456203141008576
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 3.111602351054389
+     },
+     "c_total_fF": 2.3456203141008576,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 3.111602351054389
+    },
+    "Net-(U504-FB)": {
+     "label": "P2 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.245,
+     "c_cap_pF": 0.0,
+     "len_mm": 2.450000000000003,
+     "by": {
+      "P2 5 V buck SW": 1.4725385834900824
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 3.960418948426747
+     },
+     "c_total_fF": 1.4725385834900824,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 3.960418948426747
+    }
+   }
+  },
+  "tidy": {
+   "nets": 147,
+   "length": 1724.1465248846864,
+   "mst": 1619.2594566664347,
+   "segs": 1099,
+   "short": 95,
+   "bends": 573,
+   "vias": 191,
+   "over15": 2,
+   "over2": 1,
+   "excess": 22.882217134128854,
+   "one_width": 82,
+   "wsteps": 61,
+   "wsteps_mid": 30,
+   "offangle": 0,
+   "detour": 1.0647747140128998,
+   "bends_per_mm": 0.33233834348175434
+  },
+  "coup_worst": [
+   [
+    207.63531199792692,
+    "P2 CHG_INT",
+    "Control / debug"
+   ],
+   [
+    113.97015314975108,
+    "P1 TS",
+    "Charger analog"
+   ],
+   [
+    89.81642468668942,
+    "P2 I2CC_SDA",
+    "I2C / SMBus"
+   ],
+   [
+    71.05613662282724,
+    "P2 TS",
+    "Charger analog"
+   ],
+   [
+    30.418862347981985,
+    "P1 CHG_INT",
+    "Control / debug"
+   ]
+  ],
+  "coup_over10": 6,
+  "coup_i2c_analog_max": 113.97015314975108,
+  "coup_sum_fF": 527.0
+ },
+ "F2": {
+  "drc_errors": 0,
+  "unconnected": 0,
+  "drc_error_types": {},
+  "warn_types": {
+   "track_dangling": 21,
+   "via_dangling": 1,
+   "connection_width": 10
+  },
+  "drc_errors_refill": 0,
+  "unconnected_refill": 0,
+  "drc_error_types_refill": {},
+  "warn_types_refill": {
+   "track_dangling": 21,
+   "via_dangling": 1,
+   "connection_width": 10
+  },
+  "loss_W": 1.243,
+  "power_open": {},
+  "loss_by_net": {
+   "PACK_P": 0.381,
+   "GND": 0.337,
+   "/Cells and Gauge/CELL_P": 0.116,
+   "/USB Port 1/VBUS": 0.078,
+   "/USB Port 2/VBUS": 0.062,
+   "/USB Port 2/AC_SNS_N": 0.039
+  },
+  "max_rise_K": 299.5,
+  "mean_rise_K": 262.3,
+  "hot_at": [
+   85.2,
+   100.1
+  ],
+  "hot": [
+   7,
+   7,
+   5.84
+  ],
+  "hot_rows": [
+   [
+    "HL_3V3",
+    "pass",
+    "1.02"
+   ]
+  ],
+  "clean": {
+   "offangle_n": 224,
+   "offangle_mm": 155.9,
+   "offangle_power_n": 157,
+   "offangle_signal_n": 67,
+   "short_n": 316,
+   "wsteps_mid": 4,
+   "wsteps_mid_power": 3,
+   "zigzag": 599,
+   "seg_n": 3188,
+   "track_mm": 3831.8,
+   "signal_nets": 146,
+   "signal_multiwidth_nets": 37,
+   "widths_used": 184,
+   "stair_runs": 101,
+   "stair_mm": 112.1,
+   "stair_segs": 324,
+   "signal_track_mm": 2635.5,
+   "stair_runs_per_m": 38.3,
+   "worst_stair_nets": [
+    [
+     "IRQ_N",
+     7
+    ],
+    [
+     "EN_5V2",
+     5
+    ],
+    [
+     "/USB Port 2/LDO_3V3",
+     5
+    ],
+    [
+     "/Cells and Gauge/CELL1",
+     4
+    ],
+    [
+     "/USB Port 1/C_CC1",
+     4
+    ],
+    [
+     "/Cells and Gauge/CELL_4P",
+     3
+    ],
+    [
+     "CHG_INH",
+     3
+    ],
+    [
+     "Net-(C313-Pad2)",
+     3
+    ]
+   ],
+   "distinct_widths": 16,
+   "width_mm": {
+    "0.15": 298.4,
+    "0.2": 3011.4,
+    "0.24": 0.7,
+    "0.25": 183.4,
+    "0.3": 54.3,
+    "0.352": 15.7,
+    "0.4": 6.5,
+    "0.44": 1.2,
+    "0.448": 10.0,
+    "0.48": 2.7,
+    "0.5": 75.9,
+    "0.6": 97.5,
+    "0.65": 0.9,
+    "0.8": 16.6,
+    "1.2": 21.1,
+    "1.5": 35.8
+   },
+   "worst_offangle_nets": [
+    [
+     "GND",
+     70
+    ],
+    [
+     "/USB Port 2/PP5V",
+     11
+    ],
+    [
+     "/USB Port 2/VBUS",
+     10
+    ],
+    [
+     "PACK_P",
+     8
+    ],
+    [
+     "/USB Port 2/PPHV",
+     8
+    ],
+    [
+     "/USB Port 1/PPHV",
+     6
+    ],
+    [
+     "3V3",
+     6
+    ],
+    [
+     "/USB Port 1/BAT_SNS_P",
+     5
+    ]
+   ],
+   "class_widths": {
+    "GateDrive": {
+     "mm": 114.3,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.945
+    },
+    "Default": {
+     "mm": 1956.5,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.906
+    },
+    "GND": {
+     "mm": 163.4,
+     "widths": 8,
+     "main_w": 0.2,
+     "main_share": 0.627
+    },
+    "HighCurrent": {
+     "mm": 1035.6,
+     "widths": 15,
+     "main_w": 0.2,
+     "main_share": 0.602
+    },
+    "Power": {
+     "mm": 460.0,
+     "widths": 6,
+     "main_w": 0.2,
+     "main_share": 0.668
+    },
+    "Kelvin": {
+     "mm": 102.2,
+     "widths": 2,
+     "main_w": 0.2,
+     "main_share": 0.971
+    }
+   },
+   "class_main_share": 0.786,
+   "vias": 808,
+   "via_drills": {
+    "0.3": 808
+   },
+   "min_track": 0.15,
+   "via_in_smd_pad_approx": 331
+  },
+  "expo": {
+   "same_mm": 19.13,
+   "cross_mm": 2.32,
+   "any_mm": 75.56,
+   "victim_mm": 924.25,
+   "by_net": {
+    "/USB Port 2/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 1.82,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/TS": {
+     "cat": "Charger analog",
+     "same_mm": 4.55,
+     "cross_mm": 0.0
+    },
+    "/USB Port 1/TS": {
+     "cat": "Charger analog",
+     "same_mm": 0.91,
+     "cross_mm": 0.61
+    },
+    "/USB Port 2/I2CC_SCL": {
+     "cat": "I2C / SMBus",
+     "same_mm": 8.82,
+     "cross_mm": 0.5
+    },
+    "/USB Port 1/SS_5V": {
+     "cat": "Regulator feedback",
+     "same_mm": 0.69,
+     "cross_mm": 0.0
+    },
+    "/USB Port 2/I2CC_SDA": {
+     "cat": "I2C / SMBus",
+     "same_mm": 2.34,
+     "cross_mm": 1.21
+    }
+   }
+  },
+  "coup_sum": {
+   "groups": {
+    "P1 SW1 (VBUS leg)": {
+     "C_self_pF": 17.589198053252204,
+     "vsw": 20.0,
+     "to_gnd_pF": 15.661511599191163,
+     "to_planes_pF": 16.173777932615362,
+     "to_signals_fF": 111.25714576117142
+    },
+    "P1 SW2 (pack leg)": {
+     "C_self_pF": 14.534573324657044,
+     "vsw": 16.8,
+     "to_gnd_pF": 12.621971280014737,
+     "to_planes_pF": 13.346285879459995,
+     "to_signals_fF": 110.8320767959672
+    },
+    "P2 SW1 (VBUS leg)": {
+     "C_self_pF": 16.131120074282418,
+     "vsw": 20.0,
+     "to_gnd_pF": 14.03632380423975,
+     "to_planes_pF": 14.88457664494993,
+     "to_signals_fF": 275.62660798018476
+    },
+    "P2 SW2 (pack leg)": {
+     "C_self_pF": 13.745557275278482,
+     "vsw": 16.8,
+     "to_gnd_pF": 11.561014870422083,
+     "to_planes_pF": 12.51090965545085,
+     "to_signals_fF": 415.3363708468246
+    },
+    "P1 5 V buck SW": {
+     "C_self_pF": 1.8593680471408773,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.7831926244980023,
+     "to_planes_pF": 1.8070936810756133,
+     "to_signals_fF": 34.59929720772027
+    },
+    "P2 5 V buck SW": {
+     "C_self_pF": 1.7820117298116045,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.6944307962555334,
+     "to_planes_pF": 1.7004137406096138,
+     "to_signals_fF": 62.08844108528514
+    },
+    "3V3 buck SW": {
+     "C_self_pF": 1.3226293086183454,
+     "vsw": 16.8,
+     "to_gnd_pF": 1.238459755211495,
+     "to_planes_pF": 1.2699329431814659,
+     "to_signals_fF": 0.0
+    }
+   },
+   "victims": {
+    "/USB Port 1/ACN_F": {
+     "label": "P1 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.2785416304,
+     "c_cap_pF": 570000.0,
+     "len_mm": 2.7854163056034262,
+     "by": {
+      "P1 SW1 (VBUS leg)": 2.9642415345357707
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 0.00010400732871591116
+     },
+     "c_total_fF": 2.9642415345357707,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 0.00010400732871591116
+    },
+    "/USB Port 1/ACP_F": {
+     "label": "P1 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.5206904038,
+     "c_cap_pF": 570000.0,
+     "len_mm": 5.206904037956222,
+     "by": {
+      "P1 SW1 (VBUS leg)": 1.0021778767107634
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 3.5163733696761544e-05
+     },
+     "c_total_fF": 1.0021778767107634,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 3.5163733696761544e-05
+    },
+    "/USB Port 1/CHG_INT": {
+     "label": "P1 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 16.73760056233534,
+     "c_cap_pF": 0.0,
+     "len_mm": 67.37600562335341,
+     "by": {
+      "P1 SW1 (VBUS leg)": 0.4367582069901329,
+      "P1 5 V buck SW": 0.4154483178994016
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 0.5218750545550599,
+      "P1 5 V buck SW": 0.4169868003631785
+     },
+     "c_total_fF": 0.8522065248895345,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 0.5218750545550599
+    },
+    "/USB Port 1/I2CC_SCL": {
+     "label": "P1 I2CC_SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 18.290236716090348,
+     "c_cap_pF": 0.0,
+     "len_mm": 42.90236716090346,
+     "by": {
+      "P1 SW1 (VBUS leg)": 4.8611806134939375,
+      "P1 5 V buck SW": 0.2573547338099811
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 5.314189233575796,
+      "P1 5 V buck SW": 0.23638287250557938
+     },
+     "c_total_fF": 5.118535347303919,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 5.314189233575796
+    },
+    "/USB Port 1/I2CC_SDA": {
+     "label": "P1 I2CC_SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 18.62625940280086,
+     "c_cap_pF": 0.0,
+     "len_mm": 46.2625940280086,
+     "by": {
+      "P1 SW1 (VBUS leg)": 2.2537364640483593
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 2.4196632841275627
+     },
+     "c_total_fF": 2.2537364640483593,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 2.4196632841275627
+    },
+    "/USB Port 1/TS": {
+     "label": "P1 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 9.055041957585958,
+     "c_cap_pF": 0.0,
+     "len_mm": 30.55041957585959,
+     "by": {
+      "P1 SW1 (VBUS leg)": 15.007038571734325,
+      "P1 SW2 (pack leg)": 42.117586715441504
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 33.0914167676309,
+      "P1 SW2 (pack leg)": 77.7798227428751
+     },
+     "c_total_fF": 57.12462528717583,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 77.7798227428751
+    },
+    "EN_5V2": {
+     "label": "EN_5V2",
+     "cat": "Control / debug",
+     "c_node_pF": 24.478077590221922,
+     "c_cap_pF": 0.0,
+     "len_mm": 144.78077590221923,
+     "by": {
+      "P1 SW1 (VBUS leg)": 84.73201249365813,
+      "P1 SW2 (pack leg)": 67.14487013992452,
+      "P2 5 V buck SW": 1.4971270267099082
+     },
+     "step_mV": {
+      "P1 SW1 (VBUS leg)": 68.99211764788542,
+      "P1 SW2 (pack leg)": 45.95736788176996,
+      "P2 5 V buck SW": 1.027457966048904
+     },
+     "c_total_fF": 153.37400966029256,
+     "worst": "P1 SW1 (VBUS leg)",
+     "worst_mV": 68.99211764788542
+    },
+    "/USB Port 1/SRP_F": {
+     "label": "P1 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.3367406898,
+     "c_cap_pF": 570000.0,
+     "len_mm": 3.367406898847007,
+     "by": {
+      "P1 SW2 (pack leg)": 1.569619940601174
+     },
+     "step_mV": {
+      "P1 SW2 (pack leg)": 4.626196803401893e-05
+     },
+     "c_total_fF": 1.569619940601174,
+     "worst": "P1 SW2 (pack leg)",
+     "worst_mV": 4.626196803401893e-05
+    },
+    "/USB Port 2/ACN_F": {
+     "label": "P2 ACN_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.3574924238,
+     "c_cap_pF": 570000.0,
+     "len_mm": 3.574924240491739,
+     "by": {
+      "P2 SW1 (VBUS leg)": 4.9133908539929125
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 0.00017239775476382611
+     },
+     "c_total_fF": 4.9133908539929125,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 0.00017239775476382611
+    },
+    "/USB Port 2/ACP_F": {
+     "label": "P2 ACP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.3910767484,
+     "c_cap_pF": 570000.0,
+     "len_mm": 3.910767485110221,
+     "by": {
+      "P2 SW1 (VBUS leg)": 1.3417281722249979
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 4.707765351655752e-05
+     },
+     "c_total_fF": 1.3417281722249979,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 4.707765351655752e-05
+    },
+    "/USB Port 2/CHG_INT": {
+     "label": "P2 CHG_INT",
+     "cat": "Control / debug",
+     "c_node_pF": 13.564749665355357,
+     "c_cap_pF": 0.0,
+     "len_mm": 35.64749665355359,
+     "by": {
+      "P2 SW1 (VBUS leg)": 47.10004921616865,
+      "P2 SW2 (pack leg)": 107.65412710186439
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 69.2044802195368,
+      "P2 SW2 (pack leg)": 132.28027512682755
+     },
+     "c_total_fF": 154.75417631803305,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 132.28027512682755
+    },
+    "/USB Port 2/DRV9_OFF": {
+     "label": "P2 DRV9_OFF",
+     "cat": "Control / debug",
+     "c_node_pF": 18.566867926912046,
+     "c_cap_pF": 0.0,
+     "len_mm": 85.66867926912046,
+     "by": {
+      "P2 SW1 (VBUS leg)": 109.20510942343071,
+      "P2 SW2 (pack leg)": 22.417376589975323,
+      "P2 5 V buck SW": 19.356226771030304
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 116.94654353831801,
+      "P2 SW2 (pack leg)": 20.259623786646376,
+      "P2 5 V buck SW": 17.496001719578427
+     },
+     "c_total_fF": 150.97871278443634,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 116.94654353831801
+    },
+    "/USB Port 2/TS": {
+     "label": "P2 TS",
+     "cat": "Charger analog",
+     "c_node_pF": 9.390233789060611,
+     "c_cap_pF": 0.0,
+     "len_mm": 33.90233789060611,
+     "by": {
+      "P2 SW1 (VBUS leg)": 112.73880310782944,
+      "P2 SW2 (pack leg)": 4.847933533041281
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 237.27060562236994,
+      "P2 SW2 (pack leg)": 8.668927611266092
+     },
+     "c_total_fF": 117.58673664087073,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 237.27060562236994
+    },
+    "IRQ_N": {
+     "label": "IRQ_N",
+     "cat": "Control / debug",
+     "c_node_pF": 33.81187368708763,
+     "c_cap_pF": 0.0,
+     "len_mm": 158.11873687087635,
+     "by": {
+      "P2 SW1 (VBUS leg)": 0.32752720653809303
+     },
+     "step_mV": {
+      "P2 SW1 (VBUS leg)": 0.19373314648301002
+     },
+     "c_total_fF": 0.32752720653809303,
+     "worst": "P2 SW1 (VBUS leg)",
+     "worst_mV": 0.19373314648301002
+    },
+    "/USB Port 2/I2CC_SCL": {
+     "label": "P2 I2CC_SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 26.259549229819186,
+     "c_cap_pF": 0.0,
+     "len_mm": 122.59549229819186,
+     "by": {
+      "P2 SW2 (pack leg)": 130.47238786796217,
+      "P2 5 V buck SW": 1.105643871354347
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 83.05927702282301,
+      "P2 5 V buck SW": 0.7073249744949189
+     },
+     "c_total_fF": 131.57803173931651,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 83.05927702282301
+    },
+    "/USB Port 2/I2CC_SDA": {
+     "label": "P2 I2CC_SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 20.71721087910017,
+     "c_cap_pF": 0.0,
+     "len_mm": 67.17210879100165,
+     "by": {
+      "P2 SW2 (pack leg)": 84.96148265000609
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 68.61556974427518
+     },
+     "c_total_fF": 84.96148265000609,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 68.61556974427518
+    },
+    "/USB Port 2/SRP_F": {
+     "label": "P2 SRP_F",
+     "cat": "Current sense",
+     "c_node_pF": 570006.3359949493,
+     "c_cap_pF": 570000.0,
+     "len_mm": 3.359949493661151,
+     "by": {
+      "P2 SW2 (pack leg)": 0.8570587799669627
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 2.5260399003569868e-05
+     },
+     "c_total_fF": 0.8570587799669627,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 2.5260399003569868e-05
+    },
+    "CHG_INH": {
+     "label": "CHG_INH",
+     "cat": "Control / debug",
+     "c_node_pF": 17.247436124666475,
+     "c_cap_pF": 0.0,
+     "len_mm": 72.47436124666474,
+     "by": {
+      "P2 SW2 (pack leg)": 63.47578839545751,
+      "P1 5 V buck SW": 11.938644294080701
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 61.60237256126525,
+      "P1 5 V buck SW": 11.620885856262976
+     },
+     "c_total_fF": 75.41443268953822,
+     "worst": "P2 SW2 (pack leg)",
+     "worst_mV": 61.60237256126525
+    },
+    "SDA": {
+     "label": "SDA",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 31.31972404359621,
+     "c_cap_pF": 0.0,
+     "len_mm": 133.19724043596213,
+     "by": {
+      "P2 SW2 (pack leg)": 0.6502159285508877,
+      "P2 5 V buck SW": 5.437743003274349
+     },
+     "step_mV": {
+      "P2 SW2 (pack leg)": 0.3487706599269949,
+      "P2 5 V buck SW": 2.916316380976816
+     },
+     "c_total_fF": 6.087958931825237,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 2.916316380976816
+    },
+    "/USB Port 1/SS_5V": {
+     "label": "P1 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.19317207095,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 1.9317207094391586,
+     "by": {
+      "P1 5 V buck SW": 14.874572948950332
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 0.0075710855724238505
+     },
+     "c_total_fF": 14.874572948950332,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.0075710855724238505
+    },
+    "EN_5V1": {
+     "label": "EN_5V1",
+     "cat": "Control / debug",
+     "c_node_pF": 12.368675232134372,
+     "c_cap_pF": 0.0,
+     "len_mm": 23.686752321343718,
+     "by": {
+      "P1 5 V buck SW": 0.8448351509661722
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 1.1474358308993466
+     },
+     "c_total_fF": 0.8448351509661722,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 1.1474358308993466
+    },
+    "Net-(U404-FB)": {
+     "label": "P1 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.56322019818089,
+     "c_cap_pF": 0.0,
+     "len_mm": 5.632201981808907,
+     "by": {
+      "P1 5 V buck SW": 5.070578493563857
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 12.969236836223411
+     },
+     "c_total_fF": 5.070578493563857,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 12.969236836223411
+    },
+    "SCL": {
+     "label": "SCL",
+     "cat": "I2C / SMBus",
+     "c_node_pF": 31.26738734851093,
+     "c_cap_pF": 0.0,
+     "len_mm": 132.6738734851093,
+     "by": {
+      "P1 5 V buck SW": 1.1978632684498243
+     },
+     "step_mV": {
+      "P1 5 V buck SW": 0.6435885337842524
+     },
+     "c_total_fF": 1.1978632684498243,
+     "worst": "P1 5 V buck SW",
+     "worst_mV": 0.6435885337842524
+    },
+    "/USB Port 2/SS_5V": {
+     "label": "P2 SS_5V",
+     "cat": "Regulator feedback",
+     "c_node_pF": 33006.38067619024,
+     "c_cap_pF": 33000.00000000001,
+     "len_mm": 3.8067619023324695,
+     "by": {
+      "P2 5 V buck SW": 33.25036094394047
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 0.016924167075564767
+     },
+     "c_total_fF": 33.25036094394047,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 0.016924167075564767
+    },
+    "Net-(U504-FB)": {
+     "label": "P2 5V FB",
+     "cat": "Regulator feedback",
+     "c_node_pF": 6.258492524049174,
+     "c_cap_pF": 0.0,
+     "len_mm": 2.584925240491752,
+     "by": {
+      "P2 5 V buck SW": 1.4413394689757668
+     },
+     "step_mV": {
+      "P2 5 V buck SW": 3.8681723492177715
+     },
+     "c_total_fF": 1.4413394689757668,
+     "worst": "P2 5 V buck SW",
+     "worst_mV": 3.8681723492177715
+    }
+   }
+  },
+  "tidy": {
+   "nets": 146,
+   "length": 2635.5313427344254,
+   "mst": 1724.3638128682423,
+   "segs": 2184,
+   "short": 459,
+   "bends": 1582,
+   "vias": 319,
+   "over15": 31,
+   "over2": 8,
+   "excess": 636.1144393254084,
+   "one_width": 109,
+   "wsteps": 39,
+   "wsteps_mid": 1,
+   "offangle": 67,
+   "detour": 1.528407939824822,
+   "bends_per_mm": 0.6002584656643233
+  },
+  "coup_worst": [
+   [
+    237.27060562236994,
+    "P2 TS",
+    "Charger analog"
+   ],
+   [
+    132.28027512682755,
+    "P2 CHG_INT",
+    "Control / debug"
+   ],
+   [
+    116.94654353831801,
+    "P2 DRV9_OFF",
+    "Control / debug"
+   ],
+   [
+    83.05927702282301,
+    "P2 I2CC_SCL",
+    "I2C / SMBus"
+   ],
+   [
+    77.7798227428751,
+    "P1 TS",
+    "Charger analog"
+   ]
+  ],
+  "coup_over10": 9,
+  "coup_i2c_analog_max": 237.27060562236994,
+  "coup_sum_fF": 1009.7
+ }
+}
