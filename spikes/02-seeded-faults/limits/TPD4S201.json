@@ -79,5 +79,25 @@
    "what": "hot-plug short to VBUS",
    "quote": "VSTBUS_SBU 21.5 V"
   }
+ ],
+ "cap_on": [
+  {
+   "pins": [
+    "VBIAS"
+   ],
+   "min_uf": 0.04,
+   "max_uf": 0.14,
+   "page": 6,
+   "quote": "VBIAS capacitance (2) 0.04 0.1 0.14 µF",
+   "note": "range includes voltage derating: checked on the nominal value only"
+  },
+  {
+   "pins": [
+    "VBIAS"
+   ],
+   "rating_v": 63,
+   "page": 6,
+   "quote": "The VBIAS pin requires a minimum 63-VDC rated capacitor."
+  }
  ]
 }

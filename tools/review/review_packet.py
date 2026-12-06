@@ -33,11 +33,11 @@ def main(build, limdir, mapf, design, outf=None):
     for r, c in sorted(d["comps"].items()):
         L = limits.get(kbmap.get(c["lib"]))
         if not L or not L.get("abs_max"): continue
-        have = {p for k in ("abs_max",) for a in L.get(k, []) for p in a["pins"]}
+        have = {p for k in ("abs_max", "rec_max", "no_limit") for a in L.get(k, []) for p in a["pins"]}
         miss = [pin["name"] for pin in symlib.pins(*c["lib"].split(":"))
                 if re.sub(r"[~{}]", "", pin["name"]) not in have and nets_of.get(r, {}).get(pin["num"]) and vmax.get(nets_of[r][pin["num"]], 0) > 0]
         if miss: unl.append(f"- {r} ({kbmap[c['lib']]}): {', '.join(sorted(set(miss)))}")
-    o += ["", "Connected IC pins with no absolute-maximum row in their limits file:", ""] + (unl or ["- none"])
+    o += ["", "Connected IC pins with no limit row (absolute, recommended or no_limit) in their limits file; the gate fails on these (norow):", ""] + (unl or ["- none"])
     # 2 margins
     rows = []
     for r, c in d["comps"].items():

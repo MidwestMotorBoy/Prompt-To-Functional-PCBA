@@ -229,3 +229,65 @@ Found by an Opus 5.5 benchmark run (spike 5): the TPD4S201's CC pins have a 28 V
 tested hot-plug short-to-VBUS tolerance is 21.5 V. A limits file can now carry `tested_max` rows (pins, max_v,
 page, quote, what). The gate compares them with the highest voltage the net can reach and reports `tested:`
 findings. `limits/TPD4S201.json` is the first file with one.
+
+## Pin-to-pin limits, and the BSC007N04LS6 waiver closed (added 2026-12-06)
+
+The protection FETs Q101/Q102 (BSC007N04LS6, on the AGM404AP1 symbol) carried an OPEN waiver because no limits
+had been read for them. `limits/BSC007N04LS6.json` now holds the datasheet's numbers (Rev 2.3, 2022-08-29, in the
+datasheet folder as `infineon-bsc007n04ls6-datasheet-en.pdf`): VDS 40 V, VGS +/-20 V, RDS(on) 0.7 mOhm max at
+10 V, pulsed ID 1524 A, Tj 175 C and the rest; `verify` finds all 12 quotes on their pages. The pinout matches the
+symbol (S 1-3, G 4, D 5-8).
+
+A gate's limit is from gate to source, but the gauge drives CHG_G and DSG_G up to 28.8 V above ground, so a
+ground-referenced check would always fail. An `abs_max` row can now carry `"ref": "S"`: the gate checks it against
+`kernel.across(v, "Q101.G")` when the block declares one, and otherwise against the gate net's max_v, so an
+undeclared high-side gate stops the build. `cells_gauge.py` declares Q101 at 12 V (CHG drive) and Q102 at 15.6 V
+(D103's maximum Vz, which holds VGS in a PACK_P short). The gate cannot see whether D103 is still fitted; that
+line in the block says so. Checked both ways: the good design passes; Q102.G declared at 25 V, or Q101.G with no
+declaration, stops the build.
+
+## Rules from the design review (added 2026-12-06)
+
+The first review run (`tools/review`, 7 verified findings on the 24 V adapter change) found things the gate could
+have caught. Each one a machine can check is now a rule:
+
+- `ceiling` rows: the most a part can be configured to accept on a pin (TPS25751D VBUS-to-PPHV cut-off VOVP4RCP,
+  programmable 5 to 24 V, p.14). The net's normal voltage must stay below it, or the part opens its own path.
+- `cap_on` rows: capacitance a datasheet asks for on a pin (min_uf, max_uf, rating_v). The gate sums the nominal
+  capacitors from the pin's node to ground, where the node takes in nets joined by resistors under 1 ohm (the
+  charger's input bank behind the 5 mOhm sense resistor counts as PPHV). Rows for TPS25751D (p.9: VIN_3V3, LDO_3V3,
+  LDO_1V5, VBUS, PP5V, PPHV), TPD4S201 and TPD6S300 VBIAS (p.6), BQ25756 VAC, REGN, DRV_SUP (p.7).
+- `follows` on an abs_max row: a limit relative to another pin or a fact, such as "EN, SW -0.3 VIN + 0.3"
+  (TPS62177) and "TS1-TS4 -0.3 VREG + 0.3" (BQ40Z50-R2, VREG 2.0 V max from p.15).
+- `norow`: a connected pin on a net above 0 V with no abs_max, rec_max or `no_limit` row fails the gate, so a
+  pin nobody read (the review's PPHV finding) can no longer pass quietly. Closing it took rows or written
+  reasons for 32 connected pins on Monolith: PPHV, the BQ25756 bootstrap and gate-driver pins (14 V to their
+  switch node), TPS62933 BST (6 V to SW), SiZ240DT G1 (20 V to SW), TPS62177 EN and SW, BQ40Z50 TS1-4, and
+  `no_limit` for RF pins, a FET source and the BQ25756 low-side driver pins the datasheet gives no row for.
+
+`verify` finds all 123 quotes on their pages. Declarations added to the blocks: bootstrap and high-side gate
+voltages to the switch node (10 V, from DRV_SUP through the external Schottkys; 5.5 V for the TPS62933's own
+bootstrap, my call from its integrated circuit and the 5 V RDS(on) condition), and TS1-4 at 2.0 V (only NTCs, biased
+from VREG) in place of 3.6 V.
+
+### Monolith now
+
+The gate passes with four waived findings that the new capacitance rule found on the design of record (both
+ports). Logan accepted both as they are on 2026-12-06:
+
+- PPHV carries about 225 uF (the charger's input bank behind the sense resistor) against the TPS25751D's
+  recommended 100 uF maximum, the USB PD cSnkBulkPd limit; above it the datasheet calls for VBUS surge limiting.
+- PP5V carries 76 uF nominal (10u + 3 x 22u) against at least 120 uF (USB PD cSrcBulkShared), before derating.
+
+### Seeded faults, old gate against new, same mutants on today's build
+
+| set | intent gate before | now | all checks before | now |
+|---|---|---|---|---|
+| first (65) | 37 | 38 | 52 | 52 |
+| second (60) | 36 | 37 | 51 | 51 |
+| third, unseen (60) | 32 | 35 | 49 | 51 |
+
+New catches: a deleted 10 uF on LDO_3V3, REGN swapped onto TS (REGN left with no capacitor), the LDO_3V3 pin swapped
+onto ground, and two 6.3 V capacitors on PP5V. Those two had been counted as "not faults" (6.3 V on a 5.5 V net);
+the TPS25751D asks for 10 V parts there, so the third set is now 51 of 60 against a datasheet. "All checks" adds
+the stored results of the structural, constraint and ERC checks, which did not change.
