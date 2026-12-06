@@ -253,6 +253,16 @@ def usb_port(name, n, pack_p, gnd, v3v3, sda, scl, irq_n, chg_inh, en_5v, ldo_3v
         volts(3.6, ldo_3v3, en_5v, *N("I2CC_SDA", "I2CC_SCL", "CHG_INT", "SBU_FLT", "DRV9_OFF", "CE_N"))
         volts(6, *N("ACUV")); volts(2.5, *N("FSW", "ILIM", "ICHG")); volts(1.65, *N("LDO_1V5", "FB"))
         volts(1.3, *N("ACOV", "V9_FB")); volts(0.9, *N("FB_5V")); volts(0.1, *N("FBG"))
+        # gate and bootstrap voltages to their switch node: the bootstrap caps charge from DRV_SUP (10 V max) through
+        # the external Schottkys, and HIDRV swings from SW to BTST through a 0R resistor (BQ25756 14 V, SiZ240DT VGS 20 V)
+        across(10, *[f"U{r(3)}.{p}" for p in ("BTST1", "HIDRV1", "BTST2", "HIDRV2")], "Q" + r(1) + ".G1", "Q" + r(2) + ".G1")
+        across(5.5, f"U{r(4)}.BST")          # TPS62933 charges its own bootstrap cap (integrated circuit; RDS(on) is
+                                             # specified at VBST-SW = 5 V); nothing else connects to BST
+        waive(f"capon: U{r(1)}.PPHV", "OPEN, for Logan: the charger's input bank (about 225 uF) sits behind the 5 mOhm input "
+              "sense resistor on PPHV. TPS25751D p.9 recommends at most 100 uF (USB PD cSnkBulkPd) and asks for surge "
+              "limiting above that; the board has none. Found by the 2026-12 design review rule")
+        waive(f"capon: U{r(1)}.PP5V", "OPEN, for Logan: PP5V carries 76 uF nominal (10u + 3 x 22u); TPS25751D p.9 asks for "
+              "at least 120 uF (USB PD cSrcBulkShared), before DC-bias derating")
         chgk, chg_, d3 = "BQ25756.", "U" + r(3), dict(R1="R" + r(9), R2="R" + r(10), R3="R" + r(11))
         expect("PP5V", "VREF * (1 + Rtop / Rbot)", 5.15, 0.03, "V", at="U" + r(4) + ".FB", VREF="TPS62933.VREF", Rtop="R" + r(33), Rbot="R" + r(34))
         expect("battery regulation", "VFB * (1 + Rtop / (Rbot + RFBG))", 16.8, 0.01, "V", at=chg_ + ".FB", VFB=chgk + "VFB_NOM", RFBG=chgk + "RFBG", Rtop="R" + r(18), Rbot="R" + r(19))

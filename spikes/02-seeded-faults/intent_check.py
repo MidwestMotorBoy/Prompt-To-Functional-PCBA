@@ -26,6 +26,17 @@ Rules:
   exclusive  the node at an expectation's pin carries a part that is neither bound to it nor the pin's own part
   A finding whose text starts with a prefix given to kernel.waive(prefix, reason) is printed as waived and does not
   stop the build.
+  follows  an abs_max row with "follows": "VIN" is relative to another pin (or a fact of the part): the pin's net may reach
+           at most that pin's net max_v (or the fact's value) plus max_v ("EN, SW -0.3 VIN + 0.3")
+  ceiling  a pin's net runs (normal_v, else max_v) above the highest value the part can be configured to accept on it: a
+           programmable cut-off whose range tops out below the input ("ceiling" rows: pins, max_v, what, page, quote)
+  capon    the capacitance a datasheet asks for on a pin ("cap_on" rows: pins, min_uf, max_uf, rating_v, page, quote):
+           the sum of nominal values of the capacitors from the pin's node to a 0 V net is outside min_uf..max_uf, or one
+           of them is rated below rating_v. The node includes nets joined to it by resistors under 1 ohm (a sense
+           resistor). Nominal values only: a row whose datasheet range includes DC-bias derating is checked on the
+           nominal value, so a pass there still needs a derating check by hand
+  norow    a connected pin on a net above 0 V has no abs_max, rec_max or no_limit row in its part's limits file, so
+           nothing was checked on it. "no_limit" rows (pins, why) record pins the datasheet gives no voltage limit for
   nofacts  (check only) a part with three or more pins that has no limits file
 `score` adds an "intent" gate to <mutants dir>/results.json (written by score.py) and prints the table.
 """
@@ -36,6 +47,17 @@ def ohms(v):
     return float(m.group(1)) * {"": 1, "R": 1, "m": 1e-3, "k": 1e3, "M": 1e6}[m.group(2)] if m else None
 
 GNDS = {"GND", "PGND", "AGND", "VSS"}
+
+def farads(v):
+    """'22u 35V' -> 22e-6, '100n' -> 1e-7, '220p' -> 2.2e-10; None if the value has no capacitance."""
+    m = re.match(r"^(\d+(?:\.\d+)?)\s*([pnuµm]?)F?\b", v)
+    return float(m.group(1)) * {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "": 1}[m.group(2)] if m else None
+
+def rating(v):
+    m = re.search(r"(\d+(?:\.\d+)?)\s*V\b", v)
+    return float(m.group(1)) if m else None
+
+def pname(pin): return re.sub(r"[~{}]", "", pin["name"])
 
 def nofacts(d, limits, kbmap, symlib):
     libs = {c["lib"] for c in d["comps"].values() if not c["lib"].startswith("Device:")}
@@ -51,6 +73,17 @@ def check(d, cons, limits, kbmap, symlib):
     for n, nodes in d["nets"].items():
         for r, p in nodes: nets_of.setdefault(r, {})[p] = n
     vnorm = {n: v.get("normal_v", v["max_v"]) for n, v in cons["nets"].items() if "max_v" in v}; across = cons.get("across", {})
+    join = {}                                 # nets joined by a resistor under 1 ohm (sense resistor, 0R) count as one node
+    for r, c in d["comps"].items():
+        ns = sorted(set(nets_of.get(r, {}).values()))
+        if c["lib"].startswith("Device:R") and len(ns) == 2 and (ohms(c["value"]) is not None and ohms(c["value"]) < 1):
+            join.setdefault(ns[0], set()).add(ns[1]); join.setdefault(ns[1], set()).add(ns[0])
+    def merged(n):
+        seen, todo = {n}, [n]
+        while todo:
+            for m in join.get(todo.pop(), ()):
+                if m not in seen and vmax.get(m) != 0: seen.add(m); todo.append(m)
+        return seen
     absmax_on = {}                            # net -> [(limit, "U401.VBUS", page)] for the clamp rule
     for r, c in d["comps"].items():
         L = limits.get(kbmap.get(c["lib"]))
@@ -58,7 +91,7 @@ def check(d, cons, limits, kbmap, symlib):
         lim = {p: a for a in L["abs_max"] for p in a["pins"]}
         for pin in symlib.pins(*c["lib"].split(":")):
             a = lim.get(re.sub(r"[~{}]", "", pin["name"])); n = nets_of.get(r, {}).get(pin["num"])
-            if a and n and not a.get("ref"): absmax_on.setdefault(n, []).append((a["max_v"], f"{r}.{pin['name']}", a["page"]))
+            if a and n and not a.get("ref") and not a.get("follows"): absmax_on.setdefault(n, []).append((a["max_v"], f"{r}.{pin['name']}", a["page"]))
     standoff = {k: v for L in limits.values() for k, v in L.get("standoff", {}).items()}
     for r, c in d["comps"].items():
         on = nets_of.get(r, {})
@@ -89,6 +122,12 @@ def check(d, cons, limits, kbmap, symlib):
                     elif n in vmax and vmax[n] > a["max_v"]:
                         out.add(f"absmax: {key} to {a['ref']} is limited to {a['max_v']} V (p.{a['page']}), {n} reaches "
                                 f"{vmax[n]:g} V and no across(<volts>, \"{key}\") bounds the {pin['name']}-{a['ref']} voltage")
+                elif a and a.get("follows") and n in vmax:   # limit relative to another pin or a fact: "VIN + 0.3"
+                    f = a["follows"]; fn = [on.get(p["num"]) for p in symlib.pins(*c["lib"].split(":")) if pname(p) == f]
+                    base = vmax.get(fn[0]) if fn and fn[0] else L.get("facts", {}).get(f, {}).get("value")
+                    if base is None: out.add(f"absmax: {r}.{pin['name']} is limited to {f} + {a['max_v']} V (p.{a['page']}), and {f} has no declared voltage")
+                    elif vmax[n] > base + a["max_v"]:
+                        out.add(f"absmax: {r}.{pin['name']} is limited to {f} + {a['max_v']} V = {base + a['max_v']:g} V (p.{a['page']}), {n} reaches {vmax[n]:g} V")
                 elif a and n in vmax and vmax[n] > a["max_v"]:
                     out.add(f"absmax: {r}.{pin['name']} is limited to {a['max_v']} V (p.{a['page']}), {n} reaches {vmax[n]:g} V")
         if L and L.get("rec_max"):
@@ -103,6 +142,41 @@ def check(d, cons, limits, kbmap, symlib):
                 a = lim.get(re.sub(r"[~{}]", "", pin["name"])); n = on.get(pin["num"])
                 if a and n in vmax and vmax[n] > a["max_v"]:
                     out.add(f"tested: {r}.{pin['name']} is only tested to survive {a['max_v']} V ({a.get('what', 'tested tolerance')}, p.{a['page']}), {n} reaches {vmax[n]:g} V")
+        if L and L.get("ceiling"):
+            lim = {p: a for a in L["ceiling"] for p in a["pins"]}
+            for pin in symlib.pins(*c["lib"].split(":")):
+                a = lim.get(pname(pin)); n = on.get(pin["num"])
+                if a and n in vnorm and vnorm[n] > a["max_v"]:
+                    out.add(f"ceiling: {r}.{pin['name']} runs at {vnorm[n]:g} V on {n}, above the most the part can be set to accept "
+                            f"({a['max_v']} V, {a.get('what', 'configurable limit')}, p.{a['page']})")
+        if L and L.get("cap_on"):
+            seen = set()
+            for a in L["cap_on"]:
+                for pin in symlib.pins(*c["lib"].split(":")):
+                    n = on.get(pin["num"])
+                    if pname(pin) not in a["pins"] or not n or (id(a), r, pname(pin)) in seen: continue
+                    seen.add((id(a), r, pname(pin)))
+                    node = merged(n); caps = []
+                    for cr, cc in d["comps"].items():
+                        if not cc["lib"].startswith("Device:C"): continue
+                        cn = set(nets_of.get(cr, {}).values())
+                        if cn & node and any(vmax.get(x) == 0 for x in cn) and farads(cc["value"]): caps.append(cr)
+                    tot = sum(farads(d["comps"][x]["value"]) for x in caps) * 1e6; who = f"{r}.{pin['name']}"
+                    caps.sort(); lst = ", ".join(caps[:8]) + (f" and {len(caps) - 8} more" if len(caps) > 8 else "")
+                    if "max_uf" in a and tot > a["max_uf"] * 1.0001:
+                        out.add(f"capon: {who} has {tot:.3g} uF on its node ({lst}), the datasheet allows at most {a['max_uf']:g} uF (p.{a['page']})")
+                    if "min_uf" in a and tot < a["min_uf"] * 0.9999:
+                        out.add(f"capon: {who} has {tot:.3g} uF on its node ({lst or 'none'}), the datasheet asks for at least {a['min_uf']:g} uF (p.{a['page']})")
+                    for x in caps:
+                        rv = rating(d["comps"][x]["value"])
+                        if "rating_v" in a and rv is not None and rv < a["rating_v"]:
+                            out.add(f"capon: {x} on {who} is rated {rv:g} V, the datasheet asks for at least {a['rating_v']:g} V (p.{a['page']})")
+        if L and L.get("abs_max"):
+            have = {p for k in ("abs_max", "rec_max", "no_limit") for a in L.get(k, []) for p in a["pins"]}
+            for pin in symlib.pins(*c["lib"].split(":")):
+                n = on.get(pin["num"])
+                if n and vmax.get(n, 0) > 0 and pname(pin) not in have:
+                    out.add(f"norow: {r}.{pin['name']} on {n} ({vmax[n]:g} V) has no limit row in {kbmap[c['lib']]}.json, so nothing checked it")
         for pin in symlib.pins(*c["lib"].split(":")):
             n = on.get(pin["num"])
             if n is None: continue
@@ -158,10 +232,13 @@ def verify(limits, sheets):
         text = subprocess.run(["pdftotext", "-layout", f"{sheets}/{L['pdf']}", "-"], capture_output=True, text=True).stdout.split("\f")
         pages = [" ".join(p.split()) for p in text]
         items = [(", ".join(a["pins"][:3]), a, a["max_v"]) for a in L.get("abs_max", []) + L.get("rec_max", []) + L.get("tested_max", [])]
+        items += [(", ".join(a["pins"][:3]), a, a["max_v"]) for a in L.get("ceiling", [])]
+        items += [(", ".join(a["pins"][:3]), a, [a[k] for k in ("min_uf", "max_uf", "rating_v") if k in a]) for a in L.get("cap_on", [])]
         items += [(k, f, f["value"]) for k, f in L.get("facts", {}).items()] + [(k, s, s["max_v"]) for k, s in L.get("standoff", {}).items()]
         for label, f, value in items:
             n += 1
-            ok = f["page"] <= len(pages) and f["quote"] in pages[f["page"] - 1] and any(float(x) == value for x in re.findall(r"\d+(?:\.\d+)?", f["quote"]))
+            nums = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", f["quote"])]
+            ok = f["page"] <= len(pages) and f["quote"] in pages[f["page"] - 1] and all(v in nums for v in (value if isinstance(value, list) else [value]))
             if not ok: bad += 1; print(f"NOT FOUND  {part} {label}: p.{f['page']} '{f['quote']}'")
     print(f"{n - bad} of {n} facts found on the page they name")
     return bad

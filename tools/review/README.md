@@ -31,3 +31,26 @@ Result: 7 findings, every quote verified on its page. 18 model calls, 19.3 k out
 The reviewer found, without being told, the 21.5 V problem that had taken a separate benchmark run to stumble on, and
 a larger one nobody had seen: the change cannot work at all because of the PD controller's 24 V ceiling.
 Five of the seven can become limits rows or rules. One run, so this shows the stage is worth having, not how often it works.
+
+## Findings turned into rules (2026-12-06)
+
+Every finding a machine can check is now a gate rule; `example/findings_settled.json` records each outcome with
+its note, and `review_check.py` accepts it except F2 (a "should fix" that needs judgement, still open).
+
+| Finding | Outcome | Rule and limits rows |
+|---|---|---|
+| F1 PD controller OVP tops out at 24 V | rule | `ceiling`: TPS25751D VBUS row, VOVP4RCP 5 to 24 V (p.14), checked against the net's normal voltage |
+| F2 charger cut-off disconnects nothing | open | judgement about what a cut-off protects; stays a review question |
+| F3 TPD4S201 short-to-VBUS tested to 21.5 V | rule | `tested` (2026-11-11) |
+| F4 VBIAS capacitor needs 63 V | rule | `capon`: TPD4S201 VBIAS 63 V minimum, 0.04 to 0.14 uF (p.6); TPD6S300 VBIAS 35 V minimum (p.6) |
+| F5 225 uF behind PPHV against 100 uF | rule | `capon`: TPS25751D recommended capacitance table (p.9), six pins; the node includes nets joined through resistors under 1 ohm |
+| F6 no PPHV row | rule | PPHV abs max 28 V and recommended 22 V rows, and `norow`: a connected pin on a net above 0 V with no limit row fails |
+| F7 TVS input slew rate | open (note) | adapter and cable behaviour; bench check |
+
+`example/replay_24v.sh` rebuilds the reviewed 24 V design (`example/usb_port_24v.py`: the spike 5 block with the
+VBIAS capacitor at 50 V as reviewed and VBUS running at 25.2 V) and runs today's gate. It reports F1, F3, F4, F5 and
+the recommended-range findings without a reviewer; F6 shows as `norow` if the PPHV rows are taken out again.
+
+Limits of the new rules: `capon` sums nominal values, so a pass on a row whose datasheet range includes DC-bias
+derating (TPD4S201 VBIAS) still needs a derating check by hand; switch SOA during inrush (the rest of F5) is not
+checked.
