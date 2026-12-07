@@ -118,8 +118,9 @@ Budget 12 `L place` screens for placement. Read the SCORE line in this order: `p
 board allows), `drc_errors` 0, then loss. On the first `L place` of a floorplan the copper recipe may not fit it:
 read the recipe order in layout-power-and-routing step 2 before judging the placement by `power_open`.
 
-Before you stop, screen loops and routability: hot loops with `L grade <run> --hot --no-coup --jobs 2` on the copper
-board when a stage part moved (every loop tier 1, and the nH sum), and one trial route (`L route <run>`, 15 to 25 min),
+Before you stop, screen loops and routability: hot loops with `L grade <run> cu --hot --no-coup --jobs 2` on the
+planned copper (5 to 25 min; `grade_cu/gate.json` check `hot_loops_tier1`: every loop tier 1, and the nH sum; the
+unconnected check fails there, the board is not routed yet), and one trial route (`L route <run>`, 15 to 25 min),
 which tells more than any estimate.
 
 Stop placing when (a) the check has no FAIL, (b) power_open is clean, DRC 0, every hot loop tier 1, (c) the trial

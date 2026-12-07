@@ -17,7 +17,7 @@ when the run is made (`LAYOUT_BOARD=<pack> L init <run>`); the run remembers it.
 | `L yard <run> x0,y0,x1,y1` | 2 s | whether planned power copper can leak into an escape yard |
 | `L apply-place <run>` | 5 s | `bare.kicad_pcb`: the start board with the parts moved and flipped, no copper |
 | `L view <run> x0 y0 x1 y1 [nets]` | 5 s | copper picture of a window with net names (after `L place`) |
-| `L grade <run> cu --hot --no-coup --jobs 2` | 10-25 min | hot loops of the planned copper (`grade_cu/hot.json`, tier per loop in `gate.json`); the gate itself fails on an unrouted board |
+| `L grade <run> cu --hot --no-coup --jobs 2` | 5-25 min | hot loops of the planned copper: `grade_cu/gate.json` check `hot_loops_tier1` ("7 of 7 pass tier 1, sum 5.59 nH"), per loop in `metrics.json` `hot_rows`; the unconnected check fails on an unrouted board |
 
 `check-place` and `render-place` also take a board file (`<name>.kicad_pcb`); outputs go beside it.
 `python3 tools/layout/place/fromboard.py <start dump> <board dump> out.json` then `place/tomoves.py out.json moves.txt`
