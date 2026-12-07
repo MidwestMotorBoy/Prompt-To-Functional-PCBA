@@ -59,7 +59,8 @@ Rules of the road:
 
 ## Budget and stopping
 
-- Placement: 12 `L place` screens. Routing: 6 `L route` runs. Grading with `--hot`: 3 runs. If you hit a cap, stop
+- Placement: 12 `L place` screens in stage 1; rebuilds for copper and closing fixes in stages 2 to 4 are extra,
+  up to 20 `L place` runs in all. Routing: 6 `L route` runs. Grading with `--hot`: 3 runs. If you hit a cap, stop
   and report where the board stands rather than widening the search.
 - Stop when the gate passes, the renders are orderly, and the last two changes moved the total by less than a point.
 - If a cost limit was given for the job, check spend at each stage gate and stop at the limit with the best board so

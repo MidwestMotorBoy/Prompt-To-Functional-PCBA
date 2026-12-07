@@ -106,11 +106,13 @@ the smallest move of one small part. Never move a power-stage or hot-loop part t
 - More planner escape room (`--plan="--escape=0.8"`) lowered blocked edges and opened PP5V at the PD chip. Not usable.
 - "no room for a via" in `plan.log` is not an open; only `power_open` counts.
 - The copper recipe is tuned to a placement. Moving both 5 V bucks to their connectors with the default recipe opened
-  PP5V at both PD chips; a `plan.env` beside `moves.txt` with the scoring constraints and no `--pinesc*` options
-  joined everything (`tools/layout/boards/monolith/examples/team-b/plan.env`, `references/monolith.md`). Read `power_open` and `L loose` after the first `L place` of a new floorplan.
+  PP5V at both PD chips; a `plan.env` beside `moves.txt` without the `--pinesc*` options is the first thing to try
+  (recipe order: layout-power-and-routing step 2). Read `power_open` and `L loose` after the first `L place` of a new floorplan.
 - Bottom-side chips inside the planner's B.Cu VBUS pour were boxed in (18 blocked edges at one PD chip). Back on top.
 - Do not round coordinates: a 2 nm pad shift changed the planned copper. Keep the numbers as written (6 decimals).
 - Loss has noise in the 4th decimal; compare at 0.01 W. Two trial routes of one board differ by about 4 connections.
+- `check-place` allows courtyards to overlap by 0.06 mm; KiCad's DRC does not (`courtyards_overlap` is an error).
+  Leave a real gap between parts you move.
 - The template's courtyards already touch (24 overlaps over 0.06 mm); the check counts those apart. Your moved
   parts must not overlap anything.
 - A flipped part (B) is applied by `L place` (it uses `place/apply.py`); the older

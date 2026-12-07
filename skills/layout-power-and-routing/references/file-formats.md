@@ -22,6 +22,12 @@ unvia NET x,y ...                          remove the planner's via of NET at ea
 shift dx dy                                add dx, dy to every coordinate on the lines below; `shift 0 0` ends it
 ```
 
+- Widths and clearances (Monolith rules): tracks at least 0.15 mm (signals 0.2 mm by default; use 0.2 where there
+  is room, a run with mixed 0.15 / 0.2 costs Cleanliness); 0.15 mm copper to copper; 0.25 mm between HighCurrent
+  nets (VBUS, PPHV, PACK_P, cell taps such as CELL_1N) and anything else, vias included; 0.25 mm to the edge.
+- `unvia` only removes vias the planner has already laid when the hand copper is applied. A via added by a later
+  step (ground escape vias) is not there yet: the line reports "0 vias" and does nothing.
+- `drop` removes a track when one of its end points lies in the box; a track that only crosses the box stays.
 - LAYER: `F.Cu`, `In1.Cu` ... `B.Cu`. PRIO: zone priority; 40+ is above every planner pour.
 - A hand zone or box removes planner tracks of OTHER nets on its layer that cross it (the router reconnects
   those pads); their vias stay and the pour fills round them.

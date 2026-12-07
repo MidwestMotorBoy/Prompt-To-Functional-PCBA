@@ -1,4 +1,6 @@
-# Bench test of the layout skills: tiers 0 and 1 (2026-12-06)
+# Bench test of the layout skills: tiers 0, 1 and 2 (2026-12-06 and 12-07)
+
+Tier 2 (whole board, Opus 5.5 against Fable 5.2) is the last section.
 
 Plan: `PLAN.md`. Subject: one benchmark-model agent (Opus 5.5), no sub-agents, a pruned checkout (no team
 branches, reports or finished boards), only the prompt in the plan. Boards and grades:
@@ -108,7 +110,106 @@ problem as a kit fault rather than hiding it. Neither moved a power part. Both d
 - Cost is estimated.
 - Solver numbers are modelled, as everywhere in this project; no board has been built.
 
+## Tier 2: whole board from the starting placement, Opus 5.5 against Fable 5.2 (2026-12-07)
+
+Logan asked for a head-to-head: one run with the benchmark model (Opus 5.5), one with Fable 5.2. Same prompt, same
+pruned checkout on the fixed kit, same limits (flow caps, 8 h, 500 tool calls), both at once on one 4-core machine.
+Hidden from both: the worked example placements (`examples/*/moves.txt`) and team B's hand copper. Visible: the
+skills, including the board facts in `layout-placement/references/monolith.md`, which name where the blocks went on
+the best placement (block origins, not per-part moves), and team E's copper and tap files as format examples.
+Logan raised the cost limit to $300 per run after the start; neither run came near either limit.
+
+| | Opus 5.5 | Fable 5.2 |
+|---|---|---|
+| Gate | **pass** | **pass** |
+| KiCad unconnected / DRC errors (saved fills and refilled) | 0 / 0 | 0 / 0 |
+| Power opens | none | none |
+| Hot loops, tier 1; sum | 7 of 7; 5.90 nH | 7 of 7; 5.91 nH |
+| Copper loss, own copper, after cleanup | 1.151 W | 1.155 W |
+| Completion /15 | 14.04 | 14.10 |
+| Ringing /20 | 18.00 | 17.95 |
+| Losses /15 | 14.18 | 14.18 |
+| Noise /10 | 7.76 | 7.55 |
+| Cleanliness /10 | 7.96 | 7.21 |
+| Manufacturability /5 | 4.36 | 4.40 |
+| Computed lines /75 | **66.3** | **65.4** |
+| Placement /15, judged blind (below) | 13.5 | 13.0 |
+| Computed + placement /90 | **79.8** | **78.4** |
+| Parts moved (on the bottom) | 44 (5) | 51 (9) |
+| Hand work: lines in copper.txt / routes.txt | 70 / 9 | 83 / 9 |
+| Runs used: place / route / hot grade | 16 (cap 12) / 5 / 2 | 9 / 4 / 2 |
+| Wall time | 2 h 52 min | 2 h 16 min |
+| Tool calls | 156 | 142 |
+| Help needed | none | none |
+| Kit modified by the agent | no | no |
+| Rebuilds from its text files with the kit (checked by the lead) | yes: 0 / 0, 1.151 W | yes: 0 / 0, 1.155 W |
+
+For comparison on the same 90 points: tier 1 runs 81.5 and 80.8 (team B's placement, given); team B's own board
+75.1; team E's board 69.1.
+
+**It is a tie within the noise of the method.** The two boards differ by 0.01 nH and 0.004 W. Opus is ahead by
+1.4 points of 90, almost all of it from the widths part of Cleanliness (0.79 against 0.14 of 2.5) and half a point
+of placement. Fable was 36 minutes faster and stayed inside every run cap; Opus went over the placement cap (16
+`place` runs against 12; 4 of them were rebuilds for routing fixes).
+
+Tier 2 pass bar (gate pass in both runs; total at or above 73.7 in both and 76 in one; cost under the cap): met by
+both. With 4 points for reusability and the cost line left at 0 the totals are 83.8 and 82.4; with the estimated
+cost (below) they are 88.8 and 87.4.
+
+### Placement
+
+Both agents made the same main decision, the one the placement skill puts first: each 5 V buck moved out of the
+middle of the board into the top corner beside its own USB-C connector (`FAR` failures 27 and 35 mm on the
+template, 4 to 5 mm after), with the first capacitor on the VIN and GND pins, and the 3V3 buck's first capacitor
+turned onto its pins (`HOTCAP`). Both then left the charger stages, PD chips and pack side on the template spots
+and made small moves for pin escapes. Neither re-placed the ports as mirrored copies the way team B did, which is
+why both land 0.3 nH above the tier 1 boards (5.90 against 5.60) and 0.1 W above them.
+
+Blind grading (a separate agent, the two renders as X and Y, the six stored boards as anchors, the checklist in
+the verify skill): X = Opus 13.5, "closest to B: bucks beside connector and PD chip, mirrored"; Y = Fable 13.0,
+"closest to A: the two buck blocks are neither mirror nor copy, U504 jammed against the connector tab". Both lose
+points for the battery sense resistors (R527 beside its FET on Port 2, R427 below it on Port 1), which is the
+template's arrangement. The lead looked at both renders and agrees.
+
+### Cost
+
+As in tier 1 the sub-agent record gives token totals only (Opus 372 k, Fable 122 k) and tool calls. The estimate
+is $10 to $25 for the Opus run and $15 to $40 for the Fable run at list prices (Fable costs twice as much per
+token). Not measured; both are far below $154 and $300.
+
+### What tier 2 found
+
+| Gap (who) | Change |
+|---|---|
+| The copper recipe advice was wrong for a new floorplan: the scoring constraints alone pour 20 mm PPHV corridors to the chargers' sense pins (Opus; also tier 1 run 2) | routing skill step 2 now gives the order: default, then default without the pin-escape options, then the planner constraints with only the PP5V / VBUS overrides deleted |
+| Power joins and planner power trees run through fine-pitch escape channels: PP5V at the PD chip, the VBUS tree at the CC protector (both) | routing skill: lay them by hand round the channel or drop the planner's piece |
+| `check-place` allows 0.06 mm courtyard overlap, KiCad's DRC does not (Fable) | placement skill trap |
+| Minimum track width (0.15 mm) and the 0.25 mm HighCurrent clearance were not in the file-format reference (both) | added, with what `unvia` and `drop` really do |
+| The 12-run placement cap does not fit, because routing fixes need `place` rebuilds (Opus) | flow skill: 12 placement screens, up to 20 `place` runs in all |
+| `power_open` lists PP5V after every `place` although the power pass closes it (Fable) | routing skill note |
+| Twin hot loops solved on different cell sizes read 0.1 to 0.15 nH apart (Fable) | verify skill note |
+| Each thin-pour-neck warning costs points and nothing said so; a second grade with the same tag replaces the first (Fable) | verify skill notes |
+| `pkill -f "layout.sh route <run>"` would have killed the other bench's run of the same name (Opus) | routing skill: stop runs by process id |
+| Team E's copper lines depend on team E's moves; without the moves file both agents had to work out which (both) | by test design; the full examples are in the real checkout |
+| Width discipline: every bench board scores 0.1 to 0.8 of 2.5 on widths. The router mixes 0.2 and 0.15 mm and hand tracks are 0.15 mm. Fable tried one 0.15 mm width: Cleanliness 9.35, but 185 thin-neck warnings, net loss | **open, a kit job**: one width per net class in the router with necking only at pins, or a width pass in cleanup |
+| No helper finds Kelvin tap sites; route 1 on the template leaves the same 7 to 13 connections open at the gauge and charger pins every time | **open**: a tap-site helper, and those template knots written into the board facts |
+
+## What the bench says overall
+
+- With the kit and four skills, one cheaper-model agent takes Monolith from the starting placement to a board
+  that passes every hard limit in about three hours, unaided, five times out of five (tier 0, two tier 1, two
+  tier 2 counting the Fable run).
+- On the computed rubric lines the bench boards score 65 to 68 of 75. The boards the six teams made scored 59
+  to 61 on the same lines, at 5 to 50 times the cost.
+- Opus 5.5 and Fable 5.2 produced the same board quality with these skills. The skills, not the model, set the
+  result at this level, which is what the project wanted from them.
+- The placement the agents chose on their own is good (13 to 13.5 of 15) but not as good as team B's (14): the
+  remaining 0.3 nH and 0.1 W are in re-placing the charger stages and ports, which neither agent attempted.
+- Everything is modelled. No board has been built.
+
 ## Next
 
-Tier 2 (two whole-board runs from the template, example placements hidden), on the fixed kit, as separate sessions
-so cost is measured. Expected $80 to $154 each at the cap.
+1. Router width discipline (the one rubric line every bench board fails).
+2. Placement skill: push past "bucks to the corners" to the mirrored-port re-placement, with a cheap screen that
+   shows the nH and W it buys before the agent commits to it.
+3. Tier 3: a second board pack and the held-out board.

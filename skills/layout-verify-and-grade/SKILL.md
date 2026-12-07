@@ -17,6 +17,7 @@ tools/layout/grade/grade.sh <board.kicad_pcb> [outdir] [--hot] [--no-coup] [--ta
     [--placement-points P] [--cost-usd USD] [--reuse-points R] [--allow-open 3V3:L201]
 ```
 
+Use a fresh outdir (or `--tag`) per board version: a second grade into the same folder replaces the first.
 Use a fresh outdir per board version (old solver outputs in the folder are overwritten, never mixed in).
 
 | Mode | What runs | Time (4-core box, shared) |
@@ -92,6 +93,10 @@ Details and evidence: `references/solvers.md`.
   Compare a new board with a stored one only after regrading both with the same solver; use the default.
 - Hot loops: shared 3-D partial-inductance solver on the routed copper, 0.2 mm cells (0.3 then 0.2 for big
   loops). Loops under about 1 nH carry roughly +/-20 %; rank two boards only when they differ by more.
+- A big loop box is solved on 0.3 mm cells first and 0.2 mm after; twin loops of two ports can land on different
+  cell sizes and then read 0.1 to 0.15 nH apart with the same copper. Do not chase that difference.
+- Each `connection_width` warning (thin pour neck) costs 0.015 Completion and 0.01 Manufacturability points; the
+  widths part of Cleanliness needs one width per run, which hand tracks at 0.15 mm beside routed 0.2 mm break.
 - Thermal is a sealed-box steady state: compare boards, never quote the K as a real temperature.
 - DC loss uses the saved fills; KiCad refilling can move it by about 0.01 W.
 - Score a routed board with its own copper. Do not re-plan its pours before grading.

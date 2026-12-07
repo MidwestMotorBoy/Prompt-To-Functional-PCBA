@@ -29,16 +29,22 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
      planner pours to every pad of a net (a 28 mm PPHV corridor to a sense pin, a VBUS tree through the CC escape
      channel).
    - The recipe itself, per placement: a `plan.env` beside `moves.txt` (plain bash assignments of `PLAN_C`,
-     `PLAN_OPTS`, `BUS4`, `BUS4B`) overrides `board.sh` for that run. The default recipe was tuned on the example
-     placement: on a new floorplan first try `PLAN_C=$BOARD_CONSTRAINTS` and drop the `--pinesc*` options
-     (`boards/monolith/examples/team-b/plan.env`), and move the `BUS4 --box` to where the pack switch's vias land.
+     `PLAN_OPTS`, `BUS4`, `BUS4B`) overrides `board.sh` for that run. Try in this order and keep the first that
+     joins every power pad (`power_open`, `L loose`): (1) the default; (2) the default without the `--pinesc*`
+     options, when a 5 V buck or PD chip moved (they are tuned to one placement); (3) a copy of the board's
+     `constraints_plan.json` with only its PP5V / VBUS overrides deleted, as `PLAN_C=$PWD/constraints_plan_x.json`.
+     Avoid `PLAN_C=$BOARD_CONSTRAINTS` alone: without the planner overrides it pours 20 mm PPHV corridors to the
+     chargers' sense pins and onto a Kelvin filter pad (if you use it, `dropz` those). Move the `BUS4 --box` to
+     where the pack switch's vias land.
    - Hand copper in `copper.txt`: `zone`/`box` at priority 40+ beats planner pours; `drop`/`dropz` removes planner
      copper in a box; `unvia` removes a planner via that a hand via replaces; `shift dx dy` repeats a block for a
      mirrored port. Planner tracks of other nets crossing a hand zone are removed and re-routed later.
    - A net with no current in the constraints gets no planner copper and no power-pass track (Monolith: the 5 V
      bucks' switch nodes): pour it by hand between the switch pins and the inductor pad.
    - Connector pad pairs of one power net (USB-C VBUS): join them by hand on the far layer before routing. Left to
-     the power pass they are joined straight through the escape channel of the CC pins.
+     the power pass they are joined straight through the escape channel of the CC pins. The same goes for any power
+     join or planner power tree that would cross a fine-pitch escape channel (PP5V at the PD chip, the planner's
+     F.Cu VBUS tree at the CC protector): lay it by hand round the channel, or `drop` the planner's piece.
    - Check capacitors by eye: they are not scored terminals, so the score does not see a bulk capacitor column or a
      shunt left off the FET drain. Join them with hand copper.
 3. **Kelvin taps first.** For each current-sense shunt: put a tap via at the inner edge of the shunt pad in
@@ -117,6 +123,9 @@ orange = blocked only by routes, green dots = via sites).
 - Start and end every hand track on a pad or via centre. An end 0.025 mm short of a pad counts as joined in the
   router's model and open in KiCad: the router then never routes it and the route is wasted.
 - Do not run `L place` on a run whose route is still trimming or scoring; use a new run name.
+- `power_open` lists both ports' PP5V after every `L place` on purpose (the power pass joins them). It is only a
+  fault if it is still listed after `L route`.
+- Stop a run by its process id. `pkill -f "layout.sh route <run>"` also kills another user's run of the same name.
 - Join pour pieces through hard copper (via-to-via, pad-to-via); a pour-to-pour link is cut again by the next refill.
 - A tap via inside a pour of its own net is not a tap (it senses the pour). The kit voids pours round tap vias.
 - A hand via beside a planner via passes DRC errors but overlaps drills: read the DRC warnings, `unvia` the planner one.
