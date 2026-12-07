@@ -63,8 +63,7 @@ drawn). A flip mirrors local x first, then turns. `placement.json` holds only pa
 
 ## The check (`pcheck.py`)
 
-FAIL: `BOTTOM` (rules `top_only`: a movable part on the bottom side; `layout.sh place` plans no copper, unless the
-run's `plan.env` says `ALLOW_BOTTOM=1`, which only the examples older than the rule do), `UNPLACED` (clean start:
+FAIL: `BOTTOM` (rules `top_only`: a movable part on the bottom side; `layout.sh place` plans no copper), `UNPLACED` (clean start:
 parts still parked beside the board), `HOLE` (a moved part's pad within `hole_clear_mm`, 0.2, of a drilled pad of
 another part on another net: tooling holes and wire pads outside a courtyard), `OVERLAP` (courtyards on one side, > 0.06 mm both ways, at least one part moved; the template's own 24 are
 counted apart), `OFFBOARD` (outline polygon), `KEEPOUT`, `FIXED`, `HOTCAP` (first capacitor of each hot loop: supply
@@ -75,6 +74,7 @@ no own via spot within 1.6 mm: clear of pads by 0.45/2 + 0.15, out of courtyards
 strips, one spot per pin), `WALLED` (no 1 mm straight escape past other nets' pads), `FRONT` (a two-pad part within
 1 mm in front of a pin row on none of the faced pins' nets), `DECAP` (served capacitor beyond 2 / 4 / 10 mm for
 <= 1 uF / <= 10 uF / larger). Info: twin count, parts on the bottom, the near gaps (in the JSON).
+The examples older than the top-side-only rule carry `ALLOW_BOTTOM=1` in their `plan.env` so that `place` still builds them; never set it on new work.
 
 Reference numbers (`PLACECHECK` line):
 

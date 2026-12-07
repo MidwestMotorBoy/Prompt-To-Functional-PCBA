@@ -53,8 +53,8 @@ moves: it rebuilds pad for pad (0.903 W planned, 0 DRC).
 
 Top side only (owner's rule, 2026-12-07; `place/rules/monolith.json` `top_only`): a movable part on the bottom side
 is `FAIL BOTTOM` in the placement check, `place` plans no copper for it, and the grade's gate has a `top_side_only`
-line. The examples are older than the rule (team B: 18 parts on the bottom); `ALLOW_BOTTOM=1` in their `plan.env`
-lets `place` build them, and the check and the gate still report the parts. Do not set it on new work.
+line.
+The examples are older than the rule (team B: 18 parts on the bottom): `ALLOW_BOTTOM=1` in their `plan.env` lets `place` build them, the check and the gate still report the parts; never set it on new work.
 The kit calls these shared tools where they are: `tools/score/template`, `tools/copper`, `tools/floorplan`,
 `tools/cleanup`, `tools/battery-bank/groundup/compare` (solvers).
 

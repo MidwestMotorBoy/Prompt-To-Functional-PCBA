@@ -17,6 +17,10 @@ find tools/floorplan/example/monolith -mindepth 1 ! -name constraints.json ! -na
 find tools/battery-bank/groundup/compare -type f ! -name '*.py' -delete
 find tools/copper tools/cleanup -type f \( -name '*.kicad_pcb' -o -name '*.json' -o -name '*.png' -o -name '*.md' \) -delete
 find . -name '*.md' -path './tools/*' ! -path './tools/layout/*' -delete
+# no switch for bottom-side parts in a bench checkout (it exists for the examples older than the rule, which are not here)
+sed -i "s/ && ! grep -q '^ALLOW_BOTTOM=1' \"\$R\/plan.env\" 2>\/dev\/null//" tools/layout/layout.sh
+sed -i '/ALLOW_BOTTOM/d' tools/layout/README.md tools/layout/docs/place.md
+if grep -rq ALLOW_BOTTOM .; then echo "ALLOW_BOTTOM still in the checkout"; exit 1; fi
 # the clean pack is the default pack of this checkout
 sed -i 's|boards/${LAYOUT_BOARD:-monolith}|boards/${LAYOUT_BOARD:-monolith-clean}|' tools/layout/env.sh
 git init -q . && git add -A && git -c user.name=bench -c user.email=bench@localhost commit -qm "bench checkout" && echo "checkout: $D/repo ($(git ls-files | wc -l) files)"
