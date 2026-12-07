@@ -13,7 +13,7 @@ Sources: team reports on branches `layout-team-B`, `layout-team-D`, `layout-team
 | Power parts first, pad to pad | B: FETs at the inductor pads and the first capacitor across the FET pads before any signal part; every loop came out below the hand board's and stayed there: 5.54 nH vs 6.75 nH (B REPORT, phase 1). |
 | Shunt feeding the input capacitor column; pack FET output facing the pack connector | D lead's decisions that paid off (D SKILL-NOTES, placement). |
 | Port 2 = Port 1 shifted | B: Port 2 stage and charger as Port 1's twins at (-23.02577, +0.006368); twin sets differ in four parts, each for a named cause (B REPORT 3, SKILL-NOTES 2.3). |
-| Small-signal blocks may go to the bottom, not into a bottom power pour | B: U502 and its pull-ups on the bottom sat in the planner's B.Cu VBUS pour: 18 blocked edges at U501; the second-level protector on the bottom walled the TS1 path (B REPORT, what did not work). |
+| Top side only (owner's rule, 2026-12-07; before it, small-signal blocks were allowed on the bottom) | Two clean-start runs each put about 50 parts on the bottom, stage and buck output capacitors among them; the owner ruled that every movable part goes on top. Earlier evidence against the bottom side, B: U502 and its pull-ups on the bottom sat in the planner's B.Cu VBUS pour: 18 blocked edges at U501; the second-level protector on the bottom walled the TS1 path (B REPORT, what did not work). |
 
 ## Inside a block, fine pitch
 

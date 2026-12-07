@@ -50,6 +50,8 @@ has `ok` and a `detail` with the reason.
    `3V3:L201` (`--allow-open` to change, `NET:REF+REF,...`).
 4. `hot_loops_tier1`: 7 of 7 hot loops pass tier 1 (first capacitor closes its loop; switch peak voltage under
    its rating). The per-loop table is `hot_gate.log`.
+5. `top_side_only` (boards whose placement rules say `top_only`): no part outside the fixed list on the bottom
+   side. The detail names the parts. Boards placed before the rule (the earlier team boards) fail this line.
 
 ## 3. Read score.json (rubric, 100 points)
 
@@ -97,7 +99,9 @@ Details and evidence: `references/solvers.md`.
   cell sizes and then read 0.1 to 0.15 nH apart with the same copper. Do not chase that difference.
 - Each `connection_width` warning (thin pour neck) costs 0.015 Completion and 0.01 Manufacturability points; the
   widths part of Cleanliness needs one width per run, which hand tracks at 0.15 mm beside routed 0.2 mm break.
-- Thermal is a sealed-box steady state: compare boards, never quote the K as a real temperature.
+- Thermal is a sealed-box steady state: compare boards, never quote the K as a real temperature. On Monolith
+  every board reads a peak rise of about 295 K (the full 15.8 W on a bare board in still air): the number hardly
+  separates boards, and a board is not "too hot" because of it.
 - DC loss uses the saved fills; KiCad refilling can move it by about 0.01 W.
 - Score a routed board with its own copper. Do not re-plan its pours before grading.
 

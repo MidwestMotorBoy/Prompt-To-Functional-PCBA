@@ -12,6 +12,7 @@ Same formulas as `tools/grade/score.py` (the 11-18 grading, Cleanliness revised 
 | DRC errors, refilled | 0 errors | `drc_refill.json` |
 | Power opens | every open is in the allowed list (default `3V3:L201`) | `dc.json` per net `open` |
 | Hot loops tier 1 | 7 of 7 pass | `hot_gate.log` (power_gate.py) |
+| Top side only | no movable part on the bottom side (placement rules `top_only`; added 2026-12-07) | `cu.kicad_pcb` footprints against the rules' fixed list (`metrics.json: bottom_parts`) |
 
 The 11-18 grading gated on saved-fill DRC and unconnected only and allowed any 3V3 open; this gate is stricter
 (refilled run and the open's part both checked). Every graded board passed both versions.

@@ -13,7 +13,7 @@ per line ('#' comments):
 NET may be a short name (matched against the end of the board net name; NAME@1 = /USB Port 1/NAME). Planner tracks
 of OTHER nets on that layer that cross a zone or box drawn here are removed and reported (hand copper wins, the
 router reconnects those pads); their vias stay and the pour fills round them."""
-import sys, os, json
+import math, sys, os, json
 from shapely.geometry import Polygon, LineString, Point, box as sbox
 from shapely.ops import unary_union
 S = json.load(open(sys.argv[1])); D = json.load(open(sys.argv[2])); F = os.environ.get("ECOPPER")
@@ -68,9 +68,14 @@ for ln, line in enumerate(open(F), 1):
         S["zones"] = nz; added.append("drop %s: %d tracks, %d vias" % (a[1], t0 - len(S["tracks"]), v0 - len(S["vias"])))
     elif k == "unvia":
         n = net(a[1]); v0 = len(S["vias"])
+        miss = []
         for q in a[2:]:
-            x, y = pt(q); S["vias"] = [v for v in S["vias"] if not (v["net"] == n and abs(v["x"] - x) < 0.06 and abs(v["y"] - y) < 0.06)]
-        added.append("unvia %s: %d vias" % (a[1], v0 - len(S["vias"])))
+            x, y = pt(q); n0 = len(S["vias"])
+            S["vias"] = [v for v in S["vias"] if not (v["net"] == n and abs(v["x"] - x) < 0.06 and abs(v["y"] - y) < 0.06)]
+            if len(S["vias"]) == n0:      # nothing there: planner vias move when parts near them move; name the nearest
+                near = sorted((math.hypot(v["x"] - x, v["y"] - y), v["x"], v["y"]) for v in S["vias"] if v["net"] == n)[:1]
+                miss.append("%s,%s MISSED%s" % (x, y, (" (nearest via of the net: %.3f,%.3f, %.2f mm off)" % (near[0][1], near[0][2], near[0][0])) if near and near[0][0] < 3 else ""))
+        added.append("unvia %s: %d vias%s" % (a[1], v0 - len(S["vias"]), ("; " + "; ".join(miss)) if miss else ""))
     elif k == "shift": SH[0], SH[1] = float(a[1]), float(a[2])
     else: sys.exit("ecopper line %d: %s?" % (ln, k))
 json.dump(S, open(sys.argv[1], "w"))

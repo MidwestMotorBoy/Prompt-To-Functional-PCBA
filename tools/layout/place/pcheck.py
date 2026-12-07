@@ -7,8 +7,12 @@ FAIL lines (hard; fix before routing):
              (pairs the template already had are counted as 'template overlaps', not failed)
   OFFBOARD   a moved part's courtyard leaves the board outline;  KEEPOUT: it sits in a no-footprint keep-out
   FIXED      a fixed part (rules fixed / fixed_prefix) moved
+  BOTTOM     (rules top_only) a part that is not on the fixed list sits on the bottom side: every movable part goes
+             on top; layout.sh place plans no copper until the line is gone
   UNPLACED   (clean start) movable parts still parked beside the board; every other check skips them, and
              layout.sh place plans no copper until the line is gone
+  HOLE       a moved part's pad closer than hole_clear_mm (0.2) to a drilled pad of another part on another net:
+             a tooling hole or a wire pad outside that part's courtyard
   HOTCAP     first capacitor of a hot loop: its supply pad or its return pad more than hot_cap_mm (1.5) from the
              switch's supply / return pads (pad edge to pad edge), or on the other side of the board
   FAR        a power-path part further from its partner than the rules' 'near' list allows (courtyard gaps):
@@ -22,7 +26,8 @@ WARN lines (soft; each costs routing later):
   FRONT      a two-pad part stands within 1 mm in front of a fine-pitch pin row and none of its pads is on the nets of
              the pins it faces (it walls them)
   DECAP      a capacitor that serves a pin (constraints 'serves') further than serve_mm from it (pad edge to edge)
-INFO: twins (Port 2 parts at their Port 1 twin's spot + the port offset, same turn and side), parts on the bottom.
+INFO: twins (Port 2 parts at their Port 1 twin's spot + the port offset, same turn and side); 'bottom n' in the
+summary counts movable parts on the bottom side (0 when the rules say top_only).
 Last line: 'PLACECHECK fail <n> warn <m> | ...'. Exit 1 with --strict when any FAIL."""
 import sys, os, json, math, re, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -88,6 +93,9 @@ def main():
     if U:
         ul = sorted(U, key=lambda r: (re.match(r"[A-Z]+", r).group(), int(re.search(r"\d+", r).group())))
         F("UNPLACED", "%d parts still beside the board: %s%s" % (len(U), " ".join(ul[:40]), " ..." if len(U) > 40 else ""), ())
+    bottom = sorted(r for r in B.fp if B.side(r) == "B" and not B.fixed(r))
+    if R.get("top_only") and bottom:
+        F("BOTTOM", "%d movable parts on the bottom side (top side only): %s%s" % (len(bottom), " ".join(bottom[:40]), " ..." if len(bottom) > 40 else ""), tuple(bottom))
     for x, y, ox, oy in B.overlaps(only_moved=False):
         if x in U and y in U: continue
         if x in B.moved or y in B.moved: F("OVERLAP", "%s %s by %.2f x %.2f mm" % (x, y, ox, oy), (x, y))
@@ -97,6 +105,20 @@ def main():
         if r in U: continue
         if B.off_board(r): F("OFFBOARD", "%s courtyard %s" % (r, [round(v, 2) for v in B.court(r)]), (r,))
         for k in B.keepout_hits(r): F("KEEPOUT", "%s in %s" % (r, k), (r,))
+    # ---- drilled pads of other parts (tooling holes and wire pads can sit outside their part's courtyard)
+    hc = R.get("hole_clear_mm", 0.2)
+    TH = [q for r2 in B.fp for q in B.pads(r2) if q["th"]]
+    for r in sorted(B.moved):
+        if r in U or B.fixed(r): continue
+        for p in B.pads(r):
+            for q in TH:
+                if q["ref"] == r or (q["net"] and q["net"] == p["net"]): continue
+                g = box_gap(p["box"], q["box"])
+                if g < hc:
+                    F("HOLE", "%s pad %s is %.2f mm from the drilled pad %s%s (%s): under %.2f mm" % (r, p["num"], max(g, 0.0), q["ref"], "." + q["num"] if q["num"] else " (tooling hole)", q["net"].split("/")[-1] or "no net", hc), (r,))
+                    break
+            else: continue
+            break
     # ---- hot loops: first capacitor pad to pad
     lim = R.get("hot_cap_mm", 1.5)
     for name, hl in sorted(con.get("hot_loops", {}).items()):
@@ -221,7 +243,6 @@ def main():
             if t not in B.fp: continue
             npair += 1; P1, P2 = B.P[r], B.P[t]
             if abs(P2[0] - P1[0] - off[0]) < 0.02 and abs(P2[1] - P1[1] - off[1]) < 0.02 and P1[2:] == P2[2:]: ntw += 1
-    bottom = sorted(r for r in B.fp if B.side(r) == "B" and not B.fixed(r) and B.fp[r]["side0"] == "F")
     cnt = collections.Counter(k for k, _ in fails + warns)
     if "--quiet" not in opt:
         for k, s in fails: print("FAIL %-8s %s" % (k, s))

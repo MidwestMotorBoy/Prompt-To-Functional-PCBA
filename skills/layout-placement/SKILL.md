@@ -6,7 +6,8 @@ description: Place the parts of a power board (the Monolith USB-PD power bank or
 # Placement from a clean start
 
 The start board holds only what the mechanics fix: connectors, holes, wire pads, test points, thermistors, and
-whatever the enclosure pins down. Every other part is parked beside the board at 0 degrees. You place all of them.
+whatever the enclosure pins down. Every other part is parked beside the board at 0 degrees. You place all of them,
+**on the top side**: the bottom side carries only the fixed parts (owner's rule; assembly is on one side).
 You edit one text file, `moves.txt`: one line per part (or one `beside` / `row` / `twin` line for several), each with
 its reason in a `#` comment. Tools turn it into `placement.json`, check it and draw it in seconds, and screen it with
 the copper planner in minutes. All commands run from the repo root as `tools/layout/layout.sh ...` (shown as `L`).
@@ -39,7 +40,9 @@ written down, as a cross-check, not as a source of coordinates.
 5. **Budget the area.** Add the courtyard areas of each section (sizes are in `L parts`), add 60 to 100 % for
    copper, vias and escapes around power parts and fine-pitch chips, and give each block a rectangle on the board.
    Write the floorplan as comment lines at the top of `moves.txt` before the first move: block rectangles, where
-   each power net enters and leaves each block, which side of the board each small-signal block uses.
+   each power net enters and leaves each block, where each small-signal block goes. Everything has to fit on the
+   top side, so add the block rectangles up against the free top area before the first move; if they do not fit,
+   shrink the allowances of the small-signal blocks first, never a hot loop's or a fine-pitch chip's.
 
 ## 2. Floorplan rules (each one paid for; evidence in `references/evidence.md`)
 
@@ -65,8 +68,10 @@ written down, as a cross-check, not as a source of coordinates.
   copied its own line with the reason.
 - Keep a channel free between large blocks and a via field beside every fine-pitch chip: the cross-block signals
   and the plane vias go there.
-- Small-signal blocks may go to the bottom side when the top is full; a hot-loop capacitor, a Kelvin part or a lone
-  stray part may not, and nothing goes inside a bottom-side power pour or a bottom keep-out.
+- **Top side only.** Every part you place goes on the top side, small-signal parts included. A `B` in `moves.txt`
+  is a hard failure (`BOTTOM` in the check, a failed gate line in the grade) and `L place` plans no copper for it.
+  When the top looks full, the answer is a tighter floorplan (rows of small parts at 0.1 to 0.15 mm, pull-ups and
+  filters stacked at their chip, blocks reshaped round the fixed parts), not the other side.
 - Radio modules keep their antenna keep-out; quiet analog (gauge, sense filters) stays away from switch nodes and
   inductors.
 
@@ -113,7 +118,8 @@ L render-place <run> --window=...   # zoom on the block; Read the PNG
 L place <run> <run>/moves.txt       # ~3 min: placement -> copper plan -> DRC -> DC loss; prints SCORE
 L loose <run>                       # power pads off the copper although power_open is empty: must print none
 ```
-`L moves` costs nothing: run it as often as you like. `L place` refuses while any part is still beside the board.
+`L moves` costs nothing: run it as often as you like. `L place` refuses while any part is still beside the board
+or on the bottom side.
 Budget 12 `L place` screens for placement. Read the SCORE line in this order: `power_open` (empty, or only what the
 board allows), `drc_errors` 0, then loss. On the first `L place` of a floorplan the copper recipe may not fit it:
 read the recipe order in layout-power-and-routing step 2 before judging the placement by `power_open`.
@@ -143,15 +149,21 @@ then make the smallest move of one small part. Never move a power-stage or hot-l
 - The copper recipe is tuned to a placement. A `plan.env` beside `moves.txt` without the `--pinesc*` options is the
   first thing to try on a new floorplan, and the pack-rail copy box (`BUS4 --box`) must enclose your pack switch
   (recipe order: layout-power-and-routing step 2). Read `power_open` and `L loose` after the first `L place`.
-- Bottom-side chips inside the planner's bottom power pour were boxed in (18 blocked connections at one chip).
+- `beside` on the first capacitor of a hot loop can pick a turn that fails `HOTCAP` (it lines one pad up, the loop
+  needs both). Give that capacitor its turn yourself (`rN`) and read the check.
+- A pad over a tooling hole or a wire pad of a fixed part fails `HOLE`: such holes can lie outside the fixed part's
+  courtyard, so no overlap line warns of them.
 - Do not round coordinates between runs: a 2 nm pad shift changed the planned copper. Keep the numbers as written.
 - Loss has noise in the 4th decimal; compare at 0.01 W. Two trial routes of one board differ by about 4 connections.
 - `check-place` allows courtyards to overlap by 0.06 mm; KiCad's DRC does not (`courtyards_overlap` is an error).
   Leave a real gap (0.1 mm or more) between parts.
 - `twin` copies spot, turn and side at the moment the line runs: put it after the last line that moves its source,
-  and re-run after every change to the first copy.
+  and re-run after every change to the first copy. A glob in a `twin` line leaves out fixed parts and parts not
+  yet placed (it says how many).
 - A turn (`rN`) is counted from the start board's orientation. On a clean start every movable part is parked at
-  0 degrees, so `r90` is the footprint turned 90 degrees. `L pinmap REF <run>` shows which pad then faces where.
+  0 degrees, so `r90` is the footprint turned 90 degrees, clockwise in the picture: a pad on the west side goes to
+  the north side. KiCad counts the other way and shows the same part at 270 (or -90) degrees, in the board file and
+  in any dump of it. `L pinmap REF <run>` shows which pad then faces where.
 - Never pipe a long command into `head`: it is killed before it writes its files.
 
 ## 7. Adjusting an existing placement

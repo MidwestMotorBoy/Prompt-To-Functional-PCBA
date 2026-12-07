@@ -24,6 +24,7 @@ $L grade e1 --hot           # 25-45 min  gate.json, score.json, renders in e1/gr
 | `init <run> [example dir]` | new run folder for the board pack | `docs/core.md` |
 | `place <run> <moves.txt>` | moves, placement check, copper plan, DRC, DC loss, loose-pad check | `docs/core.md` |
 | `route <run> [passes]` | Kelvin taps, power pieces, signals, passes with real fills, stub trim | `docs/core.md` |
+| `joins <run> [x0 y0 x1 y1]` | dry run of `routes.txt` (2 min, no KiCad): lays the taps and joins, tests every signal net on its own, prints the nets a tap or join shuts in | `docs/core.md` |
 | `clean <run>` | shared trace cleanup (`tools/cleanup`) | `docs/core.md` |
 | `score <run> [board]`, `status <run>` | DRC and loss with the board's own copper; one line per stage | `docs/core.md` |
 | `view <run> x0 y0 x1 y1 [nets]` | picture of a window with net names and open connections | `docs/core.md` |
@@ -49,6 +50,11 @@ a placement names every one of them (`LAYOUT_BOARD=monolith-clean layout.sh init
 `boards/monolith` starts from the earlier complete hand placement and is for adjusting it; the proofs and worked
 examples were made on it. `boards/monolith-clean/examples/team-b` is the same team B board carried over as absolute
 moves: it rebuilds pad for pad (0.903 W planned, 0 DRC).
+
+Top side only (owner's rule, 2026-12-07; `place/rules/monolith.json` `top_only`): a movable part on the bottom side
+is `FAIL BOTTOM` in the placement check, `place` plans no copper for it, and the grade's gate has a `top_side_only`
+line. The examples are older than the rule (team B: 18 parts on the bottom); `ALLOW_BOTTOM=1` in their `plan.env`
+lets `place` build them, and the check and the gate still report the parts. Do not set it on new work.
 The kit calls these shared tools where they are: `tools/score/template`, `tools/copper`, `tools/floorplan`,
 `tools/cleanup`, `tools/battery-bank/groundup/compare` (solvers).
 

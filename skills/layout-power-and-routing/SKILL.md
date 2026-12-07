@@ -55,6 +55,12 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
    pad, place the via by hand and add `void x,y`. Before choosing a tap site, check what is under the shunt: a
    bottom-side part or a planner via in the site blocks it (`L view` with the B layer; `unvia` the planner via, or
    put the tap via just off the pad with a short stub on the pad's layer).
+   **Dry-run every change to `routes.txt` with `L joins <run>`** (2 min, no KiCad). A join takes the first legal
+   path, and that path can wall in a neighbour's pin: the dry run lays the taps and joins, tries every signal net on
+   its own, and prints `SHUT IN <net> ... opens when lifted: join NET x,y` for each net that can no longer get
+   out. Move or re-lay that join (a hand `track` in `copper.txt` along the far side of the channel) until no
+   `SHUT IN` line names a tap or join, then route. A net shut in "with every tap and join lifted" is boxed by parts
+   or planned copper: look at the spot (`L view`), it is a placement or copper-plan fault.
 4. **Route.** `L route <run>` (11 to 25 min on Monolith, by placement and machine). Pass 1: taps, then the power pass joins every piece that
    holds current-carrying pads with pinned tracks sized from current (0.4 mm to 1 A, 0.8 mm to 2 A, else 1.2 mm),
    widest current first, then all signals with rip-up, swap and knot re-ordering (plane nets wait). Passes 2..4:
@@ -87,7 +93,7 @@ orange = blocked only by routes, green dots = via sites).
 | Three pins in a row going to three targets in the reverse order | One planar solution exists; lay it by hand in copper.txt (outermost target first, on a diagonal, the others leave under it) |
 | A pin with no via site at all | Move a neighbouring ground or plane via 0.3 to 0.5 mm (`unvia` + `via` in copper.txt) to open one; then a small move of a small part (moves.txt) |
 | The same knot on the second, mirrored port | Copy the first port's hand lines with `shift dx dy` where the parts are twins; check each against the picture, a part that is not a twin breaks the copy |
-| A `join` line closes its net but shuts in a neighbour | A join takes the first legal path. Lay the piece by hand (`track`) where the order of nets in a channel matters |
+| A `join` line closes its net but shuts in a neighbour | `L joins <run>` names the net and the join (`SHUT IN`). A join takes the first legal path: lay the piece by hand (`track`) where the order of nets in a channel matters, or move the join's start point |
 | A knot the router reports "knot ... still open" | Usually needs one of the above; the router's knot step already tried every order of up to 5 local nets |
 | A pour piece open ("zone to zone" in DRC) | DRC prints zone corners, not the gap: find the filled island with no via of the net and join via-to-via or pad-to-via. Two overlapping zones of one net are not joined |
 | Router puts a via in a pour and DRC complains later | Vias are allowed to nick a pour (KiCad refills round them) but never across a pour's only neck |
@@ -148,6 +154,10 @@ L clean e1                                            # 2 min: 128 chains redraw
 
 Pass 1 leaves 2 nets open (SDA, Port 2 I2CC_SCL; 27 KiCad items with pour pieces), pass 2 one, pass 3 none.
 304 DRC warnings remain (mostly pour-neck "connection width"); read them before fab.
+
+Both examples are older than the top-side-only rule: the second has 18 small parts on the bottom side, the check
+reports `BOTTOM` for it, and its `plan.env` carries a switch so the kit still builds it. Read them for the file
+formats and the copper technique, not for where parts go.
 
 A second worked example, on a different placement with no pin-escape recipe:
 `tools/layout/boards/monolith/examples/team-b/` (`L init b1 tools/layout/boards/monolith/examples/team-b`, then

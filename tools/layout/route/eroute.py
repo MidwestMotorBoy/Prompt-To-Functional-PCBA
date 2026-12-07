@@ -9,6 +9,8 @@
   --layers=0,2,3,5  routing layers (0 F, 1 In1, 2 In2, 3 In3, 4 In4, 5 B)
   --pin             earlier routes are fixed
   --taps=FILE       first lay the Kelvin taps listed in FILE (see tap_pass); these stay pinned
+  --alone           after the taps and joins, test every signal net on its own (alone_check), print the ones that
+                    are shut in and stop: no routing, no KiCad (layout.sh joins)
   --power[=terms.json]  first join the power pieces (pads that carry current) with wide tracks; these stay pinned"""
 import sys, os, re, json, time, subprocess, math
 import numpy as np
@@ -242,14 +244,18 @@ def tap_pass(W, path, opt, log=print):
     """Kelvin taps (place/taps.txt): 'NET x,y REF.PAD [layers]' = a thin track of NET from pad REF.PAD to the tap via at
     x, y (a hand via at the inner edge of the shunt pad), arriving on an inner layer (default In3; '2,3' for In2 or In3)
     and keeping the clearance from every other piece of NET's copper. Pinned."""
-    ok = bad = 0
+    ok = bad = 0; sh = [0.0, 0.0]
+    def xy(s): v = s.split(","); return round(float(v[0]) + sh[0], 4), round(float(v[1]) + sh[1], 4)
     for line in open(path):          # 'void x,y [r]': keep every pour away from a hand via of a tap at x, y
         a = line.split("#")[0].split()
+        if a and a[0] == "shift": sh[0], sh[1] = float(a[1]), float(a[2])
         if a and a[0] == "void":
-            vx, vy = [float(v) for v in a[1].split(",")]
+            vx, vy = xy(a[1])
             W.voids.append(dict(x=vx, y=vy, r=float(a[2]) if len(a) > 2 else 0.52, hand=True))
+    sh[0] = sh[1] = 0.0
     for line in open(path):
         a = line.split("#")[0].split()
+        if a and a[0] == "shift": sh[0], sh[1] = float(a[1]), float(a[2]); continue   # 'shift dx dy': add to every x,y below ('shift 0 0' ends it)
         if not a or a[0] == "void": continue
         join = a[0] == "join"
         if join: a = a[1:]
@@ -257,7 +263,7 @@ def tap_pass(W, path, opt, log=print):
         if "@" in nm: nm = os.environ.get("NET_AT_FMT", "/USB Port %s/%s") % (nm.split("@")[1], nm.split("@")[0])
         m = [x for x in W.netid if x == nm or x.endswith("/" + nm)]
         if len(m) != 1: log("  tap: net %s matches %s" % (a[0], m)); bad += 1; continue
-        n = W.netid[m[0]]; tx, ty = [float(v) for v in a[1].split(",")]
+        n = W.netid[m[0]]; tx, ty = xy(a[1])
         if join:
             # 'join NET x,y LAYERS W': the piece of NET that has copper at x, y is joined to the rest of the net on the
             # given layers only (5 = B.Cu), at width W; pinned. For a power pin that must leave on one layer.
@@ -288,6 +294,28 @@ def tap_pass(W, path, opt, log=print):
             log("  tap %s %s: %.1f mm, %d vias" % (a[0], a[2], sum(math.hypot(it[4] - it[2], it[5] - it[3]) for it in res["items"] if it[0] == "T"), sum(1 for it in res["items"] if it[0] == "V")))
         else: bad += 1; log("  tap %s %s: NO PATH" % (a[0], a[2]))
     return ok, bad
+
+def alone_check(W, nets, opt, log=print):
+    """Each net on its own against the board as it stands (power copper, taps and joins, no other signal): a net with
+    no path here cannot be routed at all, whatever the order. For each such net, lift the taps and joins one at a
+    time to name the one that shuts it in; a net still shut in with all of them lifted is shut in by parts or power
+    copper. Leaves the board as it found it. Returns [(net id, pieces left, what shuts it in)]."""
+    st = dict(routed=0, rips=0, ripcount={}); o = dict(opt, rips=0); quiet = lambda s: None
+    def free(n):
+        snap = W.snapshot(); ok, _ = route_net(W, n, o, st, quiet); W.restore(snap); return ok
+    bad = []
+    for n in nets:
+        if free(n): continue
+        k = W.pieces(n)[2]; pins = [r for r, rec in W.dyn.items() if rec["meta"].get("pin") and (rec["meta"].get("join") or rec["meta"].get("tap"))]
+        why = []
+        for r in pins:
+            rec = W.dyn[r]; snap = W.snapshot(); W.rip([r]); ok = free(n); W.restore(snap)
+            if ok: why.append("%s %s %s" % ("join" if rec["meta"].get("join") else "tap", W.netname[rec["net"]].split("/")[-1], rec["meta"].get("join") or rec["meta"].get("tap")))
+        if not why and pins:
+            snap = W.snapshot(); W.rip(pins); ok = free(n); W.restore(snap)
+            why = ["several taps / joins together"] if ok else []
+        bad.append((n, k, why))
+    return bad
 
 def route_all(W, nets, opt, log=print):
     stats = dict(routed=0, rips=0, ripcount={})
@@ -357,6 +385,17 @@ if __name__ == "__main__":
     nets.sort(key=key)
     if "taps" in O:
         print("taps: %d laid, %d failed" % tap_pass(W, O["taps"], opt, lambda s: print(s, flush=True)), flush=True)
+    if "alone" in O:               # --alone: after the taps and joins, test every net on its own; no routing
+        t0 = time.time(); pw = set()
+        if os.path.exists(d + "/terms.json"): pw = set(json.load(open(d + "/terms.json")))
+        sig = [n for n in nets if W.netname[n] not in pw and W.netname[n] not in er.SOFTNETS]
+        bad = alone_check(W, sig, opt)
+        for n, k, why in bad:
+            pads = sorted({"%s.%s" % (q["ref"], q["num"]) for q in W.D["pads"] if q.get("net") == W.netname[n]})
+            print("  SHUT IN %s (%d pieces; pads %s): %s" % (W.netname[n], k, " ".join(pads[:8]) + (" ..." if len(pads) > 8 else ""),
+                  "opens when lifted: " + "; ".join(why) if why else "no path even with every tap and join lifted: parts or planned power copper in the way (a later pass routes on the pours as KiCad fills them and may still close it; look at the spot)"), flush=True)
+        print("alone: %d signal nets tested one at a time, %d shut in, %.0f s" % (len(sig), len(bad), time.time() - t0), flush=True)
+        save_routes(W, "%s/%s.routes.json" % (d, out)); sys.exit(0)
     if "power" in O:
         T = json.load(open(O["power"] if O["power"] != "1" else d + "/terms.json"))
         dn, fl = power_pass(W, T, opt, lambda s: print(s, flush=True))

@@ -63,7 +63,10 @@ drawn). A flip mirrors local x first, then turns. `placement.json` holds only pa
 
 ## The check (`pcheck.py`)
 
-FAIL: `OVERLAP` (courtyards on one side, > 0.06 mm both ways, at least one part moved; the template's own 24 are
+FAIL: `BOTTOM` (rules `top_only`: a movable part on the bottom side; `layout.sh place` plans no copper, unless the
+run's `plan.env` says `ALLOW_BOTTOM=1`, which only the examples older than the rule do), `UNPLACED` (clean start:
+parts still parked beside the board), `HOLE` (a moved part's pad within `hole_clear_mm`, 0.2, of a drilled pad of
+another part on another net: tooling holes and wire pads outside a courtyard), `OVERLAP` (courtyards on one side, > 0.06 mm both ways, at least one part moved; the template's own 24 are
 counted apart), `OFFBOARD` (outline polygon), `KEEPOUT`, `FIXED`, `HOTCAP` (first capacitor of each hot loop: supply
 and return pads within 1.5 mm of the switch pads, same side), `FAR` (rules `near`: PD chip within 11 mm of its USB-C
 connector, 5 V buck within 8 mm of its connector or PD chip, FETs within 3 mm of the inductor, shunts, charger, pack
@@ -79,7 +82,7 @@ Reference numbers (`PLACECHECK` line):
 |---|---|---|---|
 | template (hand) | 4: HOTCAP C206, C546; FAR U404 27.3 mm, U504 34.5 mm | 87 (WALLED 61, FRONT 15, DECAP 11) | |
 | team E moves (`examples/team-e`) | 4: same | 64 | E kept the hand bucks (graded 10/15 for placement) |
-| team B r5 (`examples/team-b`) | 0 | 59 (WALLED 45, FRONT 12, DECAP 2) | 18 parts on the bottom, 33 twins written as `twin` lines |
+| team B r5 (`examples/team-b`) | 1: BOTTOM (18 parts; 0 before the top-side-only rule) | 63 (WALLED 50, FRONT 11, DECAP 2) | 33 twins written as `twin` lines |
 
 ## Worked examples (`boards/monolith/examples/`)
 

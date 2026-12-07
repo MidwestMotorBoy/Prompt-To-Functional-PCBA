@@ -29,6 +29,12 @@ Port 2's connector is 13.00 mm left of Port 1's; Port 2's inductor is 23.03 mm l
 offset is the inductor offset (-23.02577, +0.006368). Parts that belong to a connector need the connector's offset
 (`twin REFS -13 0`), or their own line.
 
+**Top side only** (rules `top_only`): every one of the 245 parts you place goes on the top side. The bottom holds
+only the fixed back-side parts above. The area is there: the 245 courtyards add up to 1441 mm2, the top has about
+2350 mm2 free of fixed parts, and an earlier hand placement fitted all of them on top. That is an average of 60 %
+on top of the courtyards, so spend the allowance on the power stages and the fine-pitch chips and pack the
+small-signal rows tight.
+
 Bottom-side keep-outs (cell rails, wire tails, gap fillers) and the antenna keep-outs are in the start picture;
 `OFFBOARD` / `KEEPOUT` lines name a part that hits one.
 

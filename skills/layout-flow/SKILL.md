@@ -21,7 +21,8 @@ These files plus the kit rebuild the board from nothing. Keep them tidy: they ar
 ## What "good" means, in this order
 
 1. **Hard limits** (the gate): KiCad reports 0 unconnected and 0 DRC errors (saved fills and refilled), every power
-   path joined, every hot loop passes tier 1. A violation means the board does not work; nothing else counts until
+   path joined, every hot loop passes tier 1, and every part that is not mechanically fixed sits on the top side
+   (boards whose rules say `top_only`; Monolith does). A violation means the board does not work; nothing else counts until
    the gate passes.
 2. **Ringing**: sum of hot-loop inductances (nH), lower is better.
 3. **Losses and heat**: copper loss (W) of the routed board with its own copper.
@@ -36,10 +37,10 @@ render before you call anything good**, and never report a stage as passed from 
 | # | Stage | Commands | Gate to pass before moving on | Typical time |
 |---|---|---|---|---|
 | 0 | Set up | `L init <run>`; `L parts <run>`; read the board pack and constraints | start board renders, the power paths and the floorplan are written down | 30-45 min |
-| 1 | Placement | edit `moves.txt`; `L moves` (seconds, as often as needed), then `L place` | nothing `UNPLACED`, no FAIL in the check; `power_open` clean; 0 DRC; `L loose` prints none; hot loops tier 1; picture orderly | 1-2 h; 12 `L place` screens at most |
+| 1 | Placement | edit `moves.txt`; `L moves` (seconds, as often as needed), then `L place` | nothing `UNPLACED`, nothing movable on the bottom (`BOTTOM`), no FAIL in the check; `power_open` clean; 0 DRC; `L loose` prints none; hot loops tier 1; picture orderly | 1-2 h; 12 `L place` screens at most |
 | 2 | Power copper | edit `copper.txt`, `plan.env`; `L place` | every current-carrying pad on copper; loss near the best known plan; Kelvin tap vias in place | 2-3 min per try |
-| 3 | Route | edit `routes.txt`; `L route` | 0 unconnected, 0 DRC; routed loss within about 0.25 W of the plan | 11 to 25 min per route |
-| 4 | Close | `L view`, hand lines in `copper.txt` / small moves; `L route` again | same as 3 | 6 routes at most |
+| 3 | Route | edit `routes.txt`; `L joins` (2 min dry run: no `SHUT IN` line); `L route` | 0 unconnected, 0 DRC; routed loss within about 0.25 W of the plan | 11 to 25 min per route |
+| 4 | Close | `L view`, hand lines in `copper.txt` / small moves; `L route` again | same as 3 | 8 routes at most |
 | 5 | Clean | `L clean` | still 0 / 0; loss within 0.01 W | 2-6 min |
 | 6 | Grade | `L grade <run> --hot`; read `gate.json`, `score.json`, renders | gate `pass`; report the points | 25-45 min |
 
@@ -60,9 +61,12 @@ Rules of the road:
 
 ## Budget and stopping
 
-- Placement: 12 `L place` screens in stage 1; rebuilds for copper and closing fixes in stages 2 to 4 are extra,
-  up to 20 `L place` runs in all. Routing: 6 `L route` runs. Grading with `--hot`: 3 runs. If you hit a cap, stop
-  and report where the board stands rather than widening the search.
+- Placement screens: 12 `L place` runs while parts still move (stage 1). Copper rebuilds: 15 more `L place` runs
+  once the placement is frozen (stages 2 to 4: a `copper.txt` or `plan.env` change, or a small move of one small
+  part to open a connection). Keep the two counts apart in your notes. `L moves` and `L joins` are free: use them
+  to settle a change before you spend a rebuild or a route on it.
+- Routing: 8 `L route` runs. Grading with `--hot`: 3 runs. If you hit a cap, stop and report where the board
+  stands rather than widening the search.
 - Stop when the gate passes, the renders are orderly, and the last two changes moved the total by less than a point.
 - If a cost limit was given for the job, check spend at each stage gate and stop at the limit with the best board so
   far graded.

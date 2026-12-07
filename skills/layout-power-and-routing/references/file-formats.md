@@ -27,6 +27,9 @@ shift dx dy                                add dx, dy to every coordinate on the
   nets (VBUS, PPHV, PACK_P, cell taps such as CELL_1N) and anything else, vias included; 0.25 mm to the edge.
 - `unvia` only removes vias the planner has already laid when the hand copper is applied. A via added by a later
   step (ground escape vias) is not there yet: the line reports "0 vias" and does nothing.
+- Planner vias move when a part near them moves, so an `unvia` written for one placement can miss on the next.
+  `L place` then prints `hand copper: unvia NET ... MISSED (nearest via of the net: x,y, d mm off)`: correct the
+  point; never leave a missed line in the file.
 - `drop` removes a track when one of its end points lies in the box; a track that only crosses the box stays.
 - LAYER: `F.Cu`, `In1.Cu` ... `B.Cu`. PRIO: zone priority; 40+ is above every planner pour.
 - A hand zone or box removes planner tracks of OTHER nets on its layer that cross it (the router reconnects
@@ -56,7 +59,13 @@ NET x,y REF.PAD [layers]   Kelvin tap from pad REF.PAD to the tap via at x,y (th
 join NET x,y LAYERS W      join the piece of NET that has copper at x,y to the rest of the net, on the given
                            layer indices (e.g. 0,5), width W
 void x,y [r]               extra pour void, radius r (default 0.52 mm), round a hand tap via
+shift dx dy                add dx, dy to every x,y on the lines below (a mirrored port); `shift 0 0` ends it
 ```
+
+`L joins <run>` is the dry run of this file (2 min, no KiCad): it lays the taps and joins on `cu.kicad_pcb`, then
+tries every signal net on its own against the result. A `SHUT IN` line is a net that can no longer be routed at
+all, with the tap or join that shuts it in ("opens when lifted: join NET x,y"). Picture: `<run>/joins.png`
+(`L joins <run> x0 y0 x1 y1` zooms). Run it after every change to `routes.txt` and before every `L route`.
 
 Layer indices everywhere in the router: 0 F.Cu, 1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu. Signals route on 0, 2, 3, 5.
 

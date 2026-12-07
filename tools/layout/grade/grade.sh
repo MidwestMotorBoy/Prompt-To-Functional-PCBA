@@ -135,7 +135,8 @@ P
   step hot
 fi
 
-$PY "$HERE/metrics.py" "$OUT" "$TAG" > metrics.log 2>&1 || log "metrics.py failed, see metrics.log"
+PR=${PLACE_RULES:-}; if [ -z "$PR" ]; then if [ -f "$BOARD/place_rules.json" ]; then PR=$BOARD/place_rules.json; else PR=$HERE/../place/rules/${BOARD_NAME:-monolith}.json; fi; fi
+PLACE_RULES=$PR $PY "$HERE/metrics.py" "$OUT" "$TAG" > metrics.log 2>&1 || log "metrics.py failed, see metrics.log"
 $PY "$HERE/score.py" "$OUT" "${SCOREARGS[@]}" > score.log 2>&1 || log "score.py failed, see score.log"
 step score
 { echo "{"; for k in "${!TS[@]}"; do echo "  \"$k\": ${TS[$k]},"; done; echo "  \"total\": $(( $(date +%s) - T0 ))"; echo "}"; } > timing.json

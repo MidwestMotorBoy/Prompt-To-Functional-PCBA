@@ -17,5 +17,6 @@ To use them as Claude skills, copy or link the four folders into `.claude/skills
 Proven so far (2026-12-07): the kit rebuilds the reference routed boards from their text files (0 unconnected,
 0 DRC errors) and regrades stored boards to the stored points; from a clean start board the same placement rebuilds
 pad for pad. A cheaper model following these skills took a finished hand placement to a board that passes every
-hard limit five times out of five (`docs/layout-bench/RESULTS.md`). Placing a board from a clean start is the test
-now running (`docs/layout-bench/PLAN.md`, last section).
+hard limit five times out of five (`docs/layout-bench/RESULTS.md`). From a clean start one model of two reached a
+board that passes the earlier gate; both used the bottom side, which the owner has since ruled out (top side only,
+a hard failure in the check and the grade). The rerun under that rule is in `docs/layout-bench/RESULTS.md`.

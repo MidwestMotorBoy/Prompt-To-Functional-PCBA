@@ -18,6 +18,20 @@ for f, k in (('drc.json', ''), ('drc_refill.json', '_refill')):
     # first few unconnected items with what they join (zone-to-zone items name zone corners, not pads)
     s['unconnected_items' + k] = [' <-> '.join(i.get('description', '') for i in u.get('items', [])) for u in d.get('unconnected_items', [])[:20]]
     s['drc_error_list' + k] = [v['type'] + ': ' + ' | '.join(i.get('description', '') for i in v.get('items', [])) for v in d['violations'] if v['severity'] == 'error'][:20]
+# movable parts on the bottom side (placement rules top_only): a gate line in score.py
+rp = os.environ.get('PLACE_RULES') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'place', 'rules', os.environ.get('BOARD_NAME', 'monolith') + '.json')
+pcb = os.path.join(D, 'cu.kicad_pcb')
+if os.path.exists(rp) and os.path.exists(pcb):
+    R = json.load(open(rp))
+    if R.get('top_only'):
+        def fixed(r):
+            m = re.match(r'[A-Z]+', r)
+            return r in R.get('fixed', []) or (bool(m) and m.group() in R.get('fixed_prefix', []) and r[len(m.group()):][:1].isdigit())
+        txt = open(pcb).read(); bot = []
+        for blk in re.split(r'\n\s*\(footprint ', txt)[1:]:
+            ly = re.search(r'\(layer "([^"]+)"\)', blk); rf = re.search(r'\(property "Reference" "([^"]+)"', blk)
+            if ly and rf and ly.group(1) == 'B.Cu' and not fixed(rf.group(1)): bot.append(rf.group(1))
+        s['bottom_parts'] = sorted(bot)
 dc = J('dc.json')
 if dc is not None:
     nets = dc.get('nets', dc)

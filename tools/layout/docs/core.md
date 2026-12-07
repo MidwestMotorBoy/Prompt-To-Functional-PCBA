@@ -42,6 +42,7 @@ A new board: copy the folder, point the template and constraints at the new boar
 |---|---|---|---|
 | `init <run> [example\|dir]` | records the board pack, dumps the template board (`base.e.json`, the reference for moves); copies moves/copper/routes.txt from the example | `board.path`, `base.*` | 2 s |
 | `place <run> <moves.txt> [--copper=F] [--routes=F]` | `eplace.py` (moves -> `placement.json`, overlap check) -> `copper/plan.sh` (bare board, planner, BUS4, hand copper, write) -> `copper/score.sh cu` (DRC, DC loss, F/B pictures) -> `cu.e.json` + `terms.json`. copper.txt/routes.txt default to the files beside moves.txt (empty if none) and are copied into the run | `placement.json`, `bare.*`, `spec.json`, `cu.kicad_pcb`, `cu.score.json`, `cu.F.png`, `cu.B.png`, `cu.e.json`, `terms.json`, `plan.log` | 2.3 min |
+| `joins <run> [x0 y0 x1 y1]` | dry run of `routes.txt` on `cu`: `eroute.py --taps= --alone --noapply` lays the taps and joins, then routes every signal net on its own (no rip-up) and prints `SHUT IN` for each net with no path, with the tap or join whose lifting opens it; about 2 min, no KiCad | `joins.log`, `jn.routes.json`, `joins.png` |
 | `route <run> [last pass]` | `route/route.sh`: pass 1 taps + power + signals, passes 2.. everything with real fills (default up to 4, stops at 0 unconnected), `etidy.py`, `eapply.sh` -> `rt`; then scored with its own copper | `r<i>.*`, `route<i>.log`, `rt.kicad_pcb`, `rt.drc.json`, `rt.e.json`, `rt.score.json`, `rt.F.png`, `rt.B.png` | see report |
 | `clean <run> [board]` | `clean/clean.sh`: `tools/cleanup/clean_board.sh` on `rt.kicad_pcb` with the template rules, then scored | `clean/` (report, DRC before/after, log), `clean.kicad_pcb`, `clean.e.json`, `clean.score.json` | 3-6 min |
 | `score <run> [board]` | DRC + DC loss with the board's own copper (no re-plan) | `<board>.score.json`, `.dc.json`, `.drc.json` | 25 s |
@@ -84,6 +85,7 @@ NET x,y REF.PAD [layers]   Kelvin tap: thin track from the pad to the tap via at
                            a 0.52 mm pour void (rule area, all layers) is written round each tap via
 join NET x,y LAYERS W      join the piece with copper at x,y to the rest of its net on those layer indices, width W
 void x,y [r]               extra pour void (default r 0.52 mm) round a hand tap via
+shift dx dy                add dx, dy to every x,y on the lines below; `shift 0 0` ends it
 ```
 
 Layer indices: 0 F.Cu, 1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu. The router routes on 0,2,3,5 (In1/In4 are ground planes).

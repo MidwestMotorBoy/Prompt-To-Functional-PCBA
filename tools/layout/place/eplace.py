@@ -58,10 +58,14 @@ def run(B, lines, log=print):
                     for r in refs: B.P[r][3] = side
                 B.row(refs, tok[2], tok[3], gap=gap, rot=rot); continue
             if cmd in ("twin", "mirror"):
-                refs = B.refs(tok[1])
+                refs = B.refs(tok[1]); parked = set(B.unplaced())
                 off = (float(tok[2]), float(tok[3])) if len(tok) > 3 else tuple(B.rules.get("twin", {}).get("offset", (0.0, 0.0)))
+                skip = [r for r in refs if B.fixed(r) or r in parked]
+                if skip: log("twin: left out %d fixed or not yet placed: %s" % (len(skip), " ".join(skip[:12]) + (" ..." if len(skip) > 12 else "")))
                 for r in refs:
+                    if r in skip: continue
                     tw = twin_of(B, r); x, y, a, s = B.P[r]
+                    if B.fixed(tw): log("twin: %s is fixed, left where it is" % tw); continue
                     B.P[tw] = [round(x + off[0], 6), round(y + off[1], 6), a, s]; B.moved.add(tw)
                 continue
             if cmd == "nudge":

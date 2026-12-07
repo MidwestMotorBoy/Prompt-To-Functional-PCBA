@@ -43,6 +43,9 @@ elif not hot: chk('hot_loops_tier1', False, 'hot_gate.log has no summary line (s
 else:
     fails = [r['loop'] for r in s.get('hot_rows', []) if r['tier1'] != 'pass']
     chk('hot_loops_tier1', hot[0] == hot[1] == 7, f'{hot[0]} of {hot[1]} pass tier 1, sum {hot[2]} nH' + (f'; failing {fails}' if fails else ''))
+if 'bottom_parts' in s:
+    bp = s['bottom_parts']
+    chk('top_side_only', not bp, f"{len(bp)} movable parts on the bottom side" + (': ' + ' '.join(bp[:30]) + (' ...' if len(bp) > 30 else '') if bp else ''))
 st = 'pass' if all(c['ok'] is True for c in checks) else 'FAIL' if any(c['ok'] is False for c in checks) else 'incomplete'
 gate = dict(gate=st, checks=checks, failed=[c['check'] for c in checks if c['ok'] is False], not_run=[c['check'] for c in checks if c['ok'] is None])
 json.dump(gate, open(os.path.join(D, 'gate.json'), 'w'), indent=1)

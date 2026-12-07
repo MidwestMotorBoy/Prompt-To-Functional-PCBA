@@ -22,4 +22,5 @@ if [ -s copper.txt ]; then ECOPPER=$O/copper.txt python3 $HERE/ecopper.py spec.j
 for st in $SPEC_STEPS; do python3 $st spec.json bare.json >> plan.log 2>&1; done
 kicad_run "$O" "python3 write_copper.py bare.kicad_pcb spec.json cu.kicad_pcb" > write.log 2>&1 || { echo "write_copper failed:"; grep -v swig write.log | tail -3; exit 1; }
 grep -h "^ecopper" plan.log | cut -c1-200
+grep -h "^ecopper" plan.log | grep -o 'unvia [^"]*MISSED[^"]*' | sed 's/^/hand copper: /'   # an unvia line that removed nothing
 exit 0

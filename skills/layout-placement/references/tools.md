@@ -33,7 +33,7 @@ U9 20.25 30.9 r90               # absolute origin; turn from the start board's o
 C91 18.35 31.2 r180
 L9 @U9 +0.53 +5.0 r180          # at U9's current origin + offset
 nudge C92 -0.3 0                # shift from the current spot
-U12 14.7 46.5 r270 B            # flip to the bottom side
+U12 14.7 46.5 r270 B            # flip to the bottom side (only where the board's rules allow it: BOTTOM fails)
 beside C93 U9.38 N              # C93's pad on pin 38's net straight north of that pin, courtyards 0.15 mm apart
 beside R91 C93 E 0.1            # east of C93, centred on it
 row R92,R93 R91 E               # a row continuing east
@@ -41,18 +41,22 @@ twin Q401,Q402,C430,C438,U403   # the other port's copies at the rules' offset (
 twin U405,C401,C402 -13 0       # copies at another offset
 R402,R403 +0 +1.9               # group shift from the START board's spots (only useful on a placed start board)
 ```
-Turns: 90 = clockwise as drawn. B mirrors the part (local x) first, then turns. Lines run top to bottom, so a
-`twin` line goes after the lines it copies. Globs: `twin C4[23]?` copies C420..C439. `beside` picks the turn whose
+Turns: 90 = clockwise as drawn (KiCad's own angle for the same part reads 270). B mirrors the part (local x) first, then turns. Lines run top to bottom, so a
+`twin` line goes after the lines it copies. Globs: `twin C4[23]?` copies C420..C439, leaving out fixed parts and
+parts not yet placed. `beside` picks the turn whose
 connecting pad lands nearest the target unless you give `rN`; `pad=N` names the pad, `shift=S` slides along the side.
 
 ## Reading the check
 
 - FAIL `UNPLACED`: parts still beside the board. Every other check skips them until they are placed.
+- FAIL `BOTTOM`: a movable part on the bottom side on a board whose rules say top side only (`top_only`).
+  `L place` plans no copper until it is gone.
 - FAIL `OVERLAP`, `OFFBOARD`, `KEEPOUT`, `FIXED`: illegal; fix before anything else.
+- FAIL `HOLE`: a pad within 0.2 mm of a drilled pad of another part on another net (tooling hole, wire pad).
 - FAIL `HOTCAP`: the first capacitor of a hot loop is not pad to pad with its switch (limit 1.5 mm).
 - FAIL `FAR`: a power part away from its partner (rules `near`); the picture will show it as a sprawl.
 - WARN `NOVIA`: a pin with nowhere to drop its via; `WALLED`: a pin with no straight 1 mm way out; `FRONT`: a two-pad
   part parked in front of pins it does not serve; `DECAP`: a served capacitor too far from its pin.
   A finished good placement still shows some tens of `WALLED` lines on pins whose own capacitor stands at them;
   read them for pins whose net has to leave.
-- `twins n of m`: how many Port 2 parts repeat Port 1 at the default offset; `bottom n`: movable parts on the bottom.
+- `twins n of m`: how many Port 2 parts repeat Port 1 at the default offset; `bottom n`: movable parts on the bottom (0 on a top-side-only board).

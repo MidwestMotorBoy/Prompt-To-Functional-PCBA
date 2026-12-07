@@ -15,6 +15,9 @@
 #                                 files beside moves.txt
 #   route <run> [last pass]       Kelvin taps, power pieces, signals, then passes with real fills (default 4);
 #                                 etidy; result rt.kicad_pcb, scored with its own copper (rt.score.json)
+#   joins <run> [x0 y0 x1 y1]     dry run of routes.txt on cu.kicad_pcb, about 2 min, no KiCad: lays the taps and joins,
+#                                 then tests every signal net on its own and prints the nets a tap or join shuts in
+#                                 (SHUT IN lines name the join to move). Picture <run>/joins.png (window optional)
 #   clean <run> [board]           shared trace cleanup on rt.kicad_pcb -> clean.kicad_pcb, scored (clean.score.json)
 #   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,In3,B] [--scale=PX_PER_MM]
 #                                 picture of a window with net names: <run>/view_<board>_<x0>_<y0>.png
@@ -26,7 +29,7 @@ LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 . "$LAYOUT/env.sh"
 SUB=$1; shift
-usage() { sed -n '2,26p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,29p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
@@ -43,7 +46,7 @@ do_init() {
   kicad_run "$R" "python3 edump.py base.kicad_pcb base.e.json 2>&1 | grep -v swig" | tail -1
   local EX=$2; [ "$EX" = example ] && EX=$BOARD_EXAMPLE
   if [ -n "$EX" ]; then for f in moves.txt copper.txt routes.txt plan.env; do [ -f "$EX/$f" ] && cp "$EX/$f" "$R/$f"; done; cp "$EX"/constraints_plan*.json "$R/" 2>/dev/null; echo "copied $(cd "$R" && ls moves.txt copper.txt routes.txt plan.env 2>/dev/null | tr '\n' ' ')from $EX"; fi
-  echo "run $R, board $BOARD_NAME ($BOARD)"
+  echo "run $R, board pack $(basename "$BOARD") (board $BOARD_NAME; $BOARD)"
 }
 
 do_place() {
@@ -61,6 +64,8 @@ do_place() {
   bash $LAYOUT/place/place.sh check-place "$R" 2>&1 | tail -6
   if grep -q '"kind": "UNPLACED"' "$R/placecheck.json" 2>/dev/null; then
     echo "parts are still beside the board (UNPLACED): no copper planned. Screen with: layout.sh moves $RN"; exit 1; fi
+  if grep -q '"kind": "BOTTOM"' "$R/placecheck.json" 2>/dev/null && ! grep -q '^ALLOW_BOTTOM=1' "$R/plan.env" 2>/dev/null; then
+    echo "movable parts on the bottom side (BOTTOM): no copper planned. Every part that is not fixed goes on top."; exit 1; fi
   bash $LAYOUT/copper/plan.sh "$R" || exit 1
   bash $LAYOUT/copper/score.sh "$R" cu --render | tail -1
   python3 $LAYOUT/place/loose.py "$R" 2>&1 | tail -5
@@ -95,6 +100,17 @@ do_route() {
   bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; took
 }
 
+do_joins() {
+  local R; R=$(rundir "$1"); useboard "$R"; shift
+  [ -f "$R/cu.kicad_pcb" ] && [ -f "$R/cu.e.json" ] || { echo "no cu board: run layout.sh place first"; exit 1; }
+  [ -f "$R/routes.txt" ] || : > "$R/routes.txt"
+  local SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
+  (cd "$R" && python3 $LAYOUT/route/eroute.py . cu jn --taps="$R/routes.txt" --alone $SK ${EROUTE_OPTS-$EROUTE_OPTS_DEFAULT} --noapply > joins.log 2>&1)
+  grep -h "^taps\|^  tap\|^  join\|NO PATH\|SHUT IN\|^alone\|Error\|Traceback" "$R/joins.log"
+  local WIN=-; [ $# -ge 4 ] && WIN="$1,$2,$3,$4"
+  python3 $LAYOUT/route/eview.py "$R/cu.e.json" "$R/joins.png" "$WIN" $([ "$WIN" = - ] && echo 22 || echo 40) --routes="$R/jn.routes.json" > /dev/null && echo "picture: $R/joins.png"; took
+}
+
 do_clean() {
   local R; R=$(rundir "$1"); useboard "$R"
   bash $LAYOUT/clean/clean.sh "$R" "${2:-rt}" || exit 1
@@ -126,7 +142,7 @@ do_status() {
 }
 
 case $SUB in
-  init) do_init "$@";; moves) do_moves "$@";; place) do_place "$@";; route) do_route "$@";; clean) do_clean "$@";;
+  init) do_init "$@";; moves) do_moves "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
   view) do_view "$@";; score) do_score "$@";; status) do_status "$@";;
   -h|--help|help) usage;;
   *) for d in grade place copper route clean; do [ -f "$LAYOUT/$d/$SUB.sh" ] && exec bash "$LAYOUT/$d/$SUB.sh" "$@"; done
