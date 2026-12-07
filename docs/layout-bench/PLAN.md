@@ -78,3 +78,28 @@ placement skill and goes back the same way.
 
 Tier 0 one run, tiers 1 and 2 two runs each: about $250 to $520 for the agents at the caps, plus grading
 (5 boards, 25 to 45 min each of cloud compute, and the one-off regrade of A to F).
+
+## Clean-start placement test (added 2026-12-07 after Logan's review of tier 2)
+
+Tier 2 started from the earlier complete hand placement, the skills printed earlier block coordinates and team E's
+hand copper was visible, so it tested adjusting a finished placement (correction in `RESULTS.md`). Logan's rule for a
+placement test: only what is mechanically bound is fixed. This test follows it.
+
+- **Start board**: board pack `monolith-clean`. On the board: USB-C connectors, wire and cell pads, mounting holes,
+  test points, thermistors, the radio module, the two stage inductors and the back-side capacitors (the enclosure
+  cup expects those where they are). The other 245 parts are parked beside the outline at 0 degrees.
+- **Checkout**: `make_checkout.sh` builds it from the commit under test: the four skills, `tools/layout` and only the
+  files the kit calls. No hand board, no worked examples, no team files, no older placers, tools or skills.
+  `leakscan.py` then looks through every text file for the spot of any movable part on the hand board, team B's,
+  team E's and both tier 2 boards; the run starts only on 0 hits.
+- **Subjects**: one Opus 5.5 agent and one Fable 5.2 agent, same prompt, same commit, each in its own folder, no
+  sub-agents, no web, no memory. Cost cap $300 per run (Logan). Limits in the prompt: the flow skill's run caps,
+  10 hours, 700 tool calls.
+- **Prompt**: "Read `skills/layout-flow/SKILL.md` and follow it. Task: lay out the Monolith board from the clean
+  start board (the default board pack of this checkout): place every part, plan the power copper, route, clean and
+  grade. Hand over what the flow skill lists." Plus the folder rule, the limits and the progress-notes rule.
+- **Measured** as in tier 2 (lead regrades with `--hot`, rebuild from the text files, blind placement grader with
+  the six anchors). Added: how far apart the two placements are part by part, and how far each is from the hand
+  board, team B and team E (median and share of parts within 1 mm), so a copy would show.
+- **Pass**: gate pass; total at or above board F's on the same lines. A board that places everything legally but
+  does not reach the gate is reported with where it stopped; that is a result about the skills, not a rerun.
