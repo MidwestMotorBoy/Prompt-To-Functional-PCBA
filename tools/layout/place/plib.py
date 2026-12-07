@@ -57,7 +57,12 @@ class Board:
             bx = d["box"]; self.outline = [[(bx[0], bx[1]), (bx[2], bx[1]), (bx[2], bx[3]), (bx[0], bx[3])]]
         xs = [p[0] for r in self.outline for p in r]; ys = [p[1] for r in self.outline for p in r]
         self.box = [min(xs), min(ys), max(xs), max(ys)]
-        self.keepouts = [k for k in d.get("keepouts", []) if k.get("no_footprints", True) and "box" in k]
+        self.keepouts = []
+        for k in d.get("keepouts", []):
+            if "box" not in k and k.get("no_footprints") and k.get("poly"):      # router dump: outline rings, no box
+                pts = [p for g in k["poly"] for p in g["ring"]]
+                k = dict(k, box=[min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)])
+            if k.get("no_footprints", True) and "box" in k: self.keepouts.append(k)
         self.P = {r: [f["x0"], f["y0"], 0, f["side0"]] for r, f in self.fp.items()}
         self.moved = set()
         self.con = json.load(open(constraints)) if constraints and os.path.exists(constraints) else {}

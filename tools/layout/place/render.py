@@ -45,10 +45,19 @@ def main():
     for ax, side in zip(axs[0], sides):
         for ring in B.outline:
             xs = [p[0] for p in ring] + [ring[0][0]]; ys = [p[1] for p in ring] + [ring[0][1]]; ax.plot(xs, ys, "k-", lw=0.8)
+        step = 5 if span > 25 else 1                      # a ruler: grid lines with their mm values at the edges
+        gx = [v for v in range(int(X0) - int(X0) % step, int(X1) + step, step) if X0 <= v <= X1]
+        gy = [v for v in range(int(Y0) - int(Y0) % step, int(Y1) + step, step) if Y0 <= v <= Y1]
+        for v in gx: ax.plot([v, v], [Y0, Y1], "-", color="#dee2e6", lw=0.4, zorder=0)
+        for v in gy: ax.plot([X0, X1], [v, v], "-", color="#dee2e6", lw=0.4, zorder=0)
+        for k in B.keepouts:                              # no-footprint keep-outs of this side
+            if side + ".Cu" not in k.get("layers", []): continue
+            b = k["box"]; ax.add_patch(Rectangle((b[0], b[1]), b[2] - b[0], b[3] - b[1], fc="#ffe3e3", ec="#fa5252", lw=0.5, hatch="///", alpha=0.6, zorder=0.5))
         for r in sorted(B.fp):
             if B.side(r) != side: continue
             c = B.court(r)
             if win and plib.box_gap(c, win) > 0: continue
+            if not win and plib.box_gap(c, [X0, Y0, X1, Y1]) > 0: continue      # parked beside the board
             pw = r in power; hc = r in hotcaps
             col = "#d9480f" if pw and r[0] in "UJ" else "#1971c2" if pw else "#2f9e44" if hc else "#adb5bd"
             for p in B.pads(r):
@@ -57,14 +66,14 @@ def main():
                 b = p["box"]; ax.add_patch(Rectangle((b[0], b[1]), b[2] - b[0], b[3] - b[1], fc=col, ec="none", alpha=0.85 if (pw or hc) else 0.6))
             ec, lw = ("#e03131", 1.6) if r in bad else ("#ae3ec9", 0.8) if r in soft else ("#868e96", 0.3)
             ax.add_patch(Rectangle((c[0], c[1]), c[2] - c[0], c[3] - c[1], fill=False, ec=ec, lw=lw))
-            if pw or hc or r[0] in "UJL" or win or r in bad:
+            if pw or hc or r[0] in "UJL" or win or r in bad or B.fixed(r):
                 ax.text((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, r, fontsize=fs if (pw or r[0] in "UJ") else fs * 0.8, ha="center", va="center",
                         color="k", weight="bold" if pw else "normal", clip_on=True)
         for x, y in lines:
             if B.side(x) == side or B.side(y) == side:
                 (ax1, ay1), (bx, by) = B.centre(x), B.centre(y); ax.plot([ax1, bx], [ay1, by], "-", color="#e03131", lw=1.2)
-        ax.set_xlim(X0, X1); ax.set_ylim(Y1, Y0); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
-        ax.set_title("%s: %s side (power path in colour%s)" % (opt.get("title", os.path.basename(out)), side, ", red = FAIL" if bad else ""), fontsize=9)
+        ax.set_xlim(X0, X1); ax.set_ylim(Y1, Y0); ax.set_aspect("equal"); ax.set_xticks(gx); ax.set_yticks(gy); ax.tick_params(labelsize=6, length=2)
+        ax.set_title("%s: %s side (power path in colour%s)" % (opt.get("title", os.path.basename(out)), side, ", red = FAIL" if bad else "") + (", hatched = no parts" if any(side + ".Cu" in k.get("layers", []) for k in B.keepouts) else "") + (", %d parts not placed yet" % len(B.unplaced()) if side == sides[0] and B.unplaced() else ""), fontsize=9)
     fig.tight_layout(); fig.savefig(out, dpi=int(opt.get("dpi", 140))); plt.close(fig)
     print("picture:", os.path.abspath(out), "(look at it)")
 

@@ -35,7 +35,7 @@ for f in b.GetFootprints():
 for zn in list(b.Zones()) + [z for f in b.GetFootprints() for z in f.Zones()]:
     if zn.GetIsRuleArea():
         out["keepouts"].append(dict(name=zn.GetZoneName(), layers=[name[l] for l in cu if zn.IsOnLayer(l)], poly=polys(zn.Outline()),
-                                    no_tracks=bool(zn.GetDoNotAllowTracks()), no_vias=bool(zn.GetDoNotAllowVias()), no_pours=bool(zn.GetDoNotAllowZoneFills())))
+                                    no_footprints=bool(zn.GetDoNotAllowFootprints()), no_tracks=bool(zn.GetDoNotAllowTracks()), no_vias=bool(zn.GetDoNotAllowVias()), no_pours=bool(zn.GetDoNotAllowZoneFills())))
         continue
     for l in cu:
         if zn.IsOnLayer(l):
