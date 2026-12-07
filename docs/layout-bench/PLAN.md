@@ -103,3 +103,21 @@ placement test: only what is mechanically bound is fixed. This test follows it.
   board, team B and team E (median and share of parts within 1 mm), so a copy would show.
 - **Pass**: gate pass; total at or above board F's on the same lines. A board that places everything legally but
   does not reach the gate is reported with where it stopped; that is a result about the skills, not a rerun.
+
+## Clean-start rerun under the top-side-only rule (2026-12-07)
+
+Logan's rule after the first clean-start test: every part the mechanics do not fix goes on the top side. Both
+first-run boards had about 50 movable parts on the bottom.
+
+- **Changed since the first clean-start test** (all in one commit range, listed in RESULTS.md): `BOTTOM` is a hard
+  failure in the placement check, `place` plans no copper for it, and the grade gate has a `top_side_only` line;
+  `L joins` (dry run of `routes.txt` that names the nets a tap or join shuts in); `HOLE` check; twin globs skip
+  fixed parts; a missed `unvia` is reported; `routes.txt` takes `shift`. Skills: the rule, the area budget for one
+  side, separate caps (12 placement screens, 15 copper rebuilds, 8 routes, 3 hot grades), turn direction.
+- **Subjects, prompt, checkout, measures**: as in the first clean-start test (one Opus 5.5 agent, one Fable 5.2
+  agent, same prompt, same commit, own folders, $300 each, 10 hours, 700 tool calls). The checkout has no switch
+  that allows bottom-side parts. Leak scan now also covers the two first-run placements.
+- **Pass**: the gate with the new line; total at or above board F's on the same lines.
+- This is a second run of each model with changed skills, so it also shows whether the fixes move the cheaper
+  model from "7 connections short" to the gate. It cannot separate the effect of the rule from the effect of the
+  fixes.

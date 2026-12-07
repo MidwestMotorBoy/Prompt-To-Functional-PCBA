@@ -115,7 +115,7 @@ def main():
                 if q["ref"] == r or (q["net"] and q["net"] == p["net"]): continue
                 g = box_gap(p["box"], q["box"])
                 if g < hc:
-                    F("HOLE", "%s pad %s is %.2f mm from the drilled pad %s%s (%s): under %.2f mm" % (r, p["num"], max(g, 0.0), q["ref"], "." + q["num"] if q["num"] else " (tooling hole)", q["net"].split("/")[-1] or "no net", hc), (r,))
+                    F("HOLE", "%s pad %s is %.2f mm from the drilled pad %s%s (%s): under %.2f mm" % (r, p["num"], max(g, 0.0), q["ref"], "." + q["num"] if q["num"] else " (hole)", q["net"].split("/")[-1] or "no net", hc), (r,))
                     break
             else: continue
             break
