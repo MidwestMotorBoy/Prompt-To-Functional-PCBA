@@ -253,7 +253,7 @@ commit for both, each in its own folder, both at once on one 4-core machine, cap
 | Wall time | 3 h 28 min to the final board | 6 h 05 min |
 | Help needed | none | none |
 | Kit modified by the agent | no | no |
-| Rebuilds from its text files with the lead's kit | check running | check running |
+| Rebuilds from its text files with the lead's kit | yes: 0 / 0, 1.013 W | not finished (a machine restart stopped the rebuild's route; the board fails the gate either way) |
 
 For comparison on the computed lines, same solver settings: tier 1 (team B's placement given) 67.5 and 66.8; tier 2
 (hand placement adjusted) 66.3 and 65.4; team B's own board 61.1; team E's 59.1.
