@@ -12,6 +12,13 @@ LAYOUT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 : "${KICAD_MODE:=docker}"
 : "${KICAD_IMAGE:=kicad/kicad:10.0}"
 : "${KICAD_PY:=python3}"
+# a run keeps the board pack it was made with: LAYOUT_RUN=<run name or folder> (layout.sh sets it for every subcommand
+# but init) picks the pack recorded in <run>/board.path, unless LAYOUT_BOARD_FIXED is set
+if [ -z "$LAYOUT_BOARD_FIXED" ] && [ -n "$LAYOUT_RUN" ]; then
+  for _d in "$LAYOUT_RUN" "$RUNS/$LAYOUT_RUN"; do
+    if [ -f "$_d/board.path" ] && [ -f "$(cat "$_d/board.path")/board.sh" ]; then BOARD=$(cat "$_d/board.path"); break; fi
+  done
+fi
 if [ -z "$BOARD" ]; then BOARD=$LAYOUT/boards/${LAYOUT_BOARD:-monolith}; fi
 export REPO LAYOUT RUNS KICAD_MODE KICAD_IMAGE KICAD_PY BOARD
 # kicad_run <dir> <shell command>: run a command with KiCad's python (pcbnew) and kicad-cli, working directory <dir>.

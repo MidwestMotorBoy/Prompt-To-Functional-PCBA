@@ -158,6 +158,14 @@ class Board:
         b = self.box
         return c[0] < b[0] - 0.01 or c[1] < b[1] - 0.01 or c[2] > b[2] + 0.01 or c[3] > b[3] + 0.01
 
+    def unplaced(self):
+        """movable parts whose courtyard is wholly outside the board outline: still parked beside the board"""
+        P = self.outline_poly(); out = []
+        from shapely.geometry import box
+        for r in self.fp:
+            if not self.fixed(r) and P and not P.intersects(box(*self.court(r))): out.append(r)
+        return sorted(out)
+
     # ---- checks shared by eplace and pcheck
     def overlaps(self, only_moved=True, tol=0.06):
         """[(a, b, ox, oy)] courtyard boxes on one side overlapping by more than tol both ways (the boxes include the

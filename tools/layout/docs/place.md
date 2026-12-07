@@ -15,6 +15,9 @@ matplotlib, shapely (`yard` only).
 | `loose.py` | power pads off the planned copper although `power_open` is empty (reads the run's dc.json) |
 | `apply.py` | KiCad python: placement -> board, with flips (same call form as `tools/floorplan/apply_placement.py`) |
 | `fpdump.py`, `fromboard.py` | KiCad python: board -> footprint dump; board dump -> placement relative to the template |
+| `parts.py` | the schematic for placing: sections and parts, per-pad neighbours, served pins, hot loops, what is still unplaced (`layout.sh parts`) |
+| `park.py` | clean start: a placement that parks every movable part beside the board at 0 degrees (apply with `apply.py` to make a pack's start board) |
+| `tomoves.py` | placement file -> absolute moves file (with `fromboard.py`: carry a placement to another start board) |
 | `place.sh` | the subcommands below; `pinmap.sh`, `check-place.sh`, ... are one-line wrappers so `layout.sh` finds them |
 | `rules/monolith.json` | board placement rules: fixed parts, port twin offset, power parts, the `near` list, check limits |
 | `common.sh` | `place_base` (template dump, cached in `$RUNS/_base/`), `place_dump` |

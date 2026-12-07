@@ -10,6 +10,7 @@ for p in D["pads"]: pads.setdefault(p["ref"], []).append((str(p["num"]), p["x"],
 out = {}; bad = []
 for r, f in F.items():
     if r not in T.fp: bad.append(r); continue
+    keep = list(T.P[r])
     want = sorted(pads.get(r, [])); hit = None
     for s in (f["layer"][0],):
         for q in (0, 90, 180, 270):
@@ -24,7 +25,7 @@ for r, f in F.items():
                 for n, x, y in want: w.setdefault(n, []).append((round(x, 2), round(y, 2)))
                 if all(sorted(g[n]) == sorted(w.get(n, [])) for n in g): hit = (q, s); break
         if hit: break
-    if not hit: bad.append(r); continue
+    if not hit: bad.append(r); T.P[r] = keep; continue
     T.P[r] = [f["x"], f["y"], hit[0], hit[1]]
 P = T.changed(); json.dump(P, open(sys.argv[3], "w"), indent=0)
 print("%s: %d parts differ from the template%s" % (sys.argv[3], len(P), (", no match for " + " ".join(bad)) if bad else ""))

@@ -5,6 +5,9 @@
 #   init  <run> [example dir]     new run folder for the board pack; dumps the template board (base.e.json) for
 #                                 eplace.py; copies moves.txt/copper.txt/routes.txt/plan.env from the example dir if given
 #                                 ("example" = the board pack's worked example)
+#   moves <run> [moves.txt]       placement screen in seconds: moves -> placement.json, the placement check and
+#                                 <run>/place.png. No KiCad, no copper. Use it for every placement step; "place" when
+#                                 the check is clean
 #   place <run> <moves.txt> [--copper=FILE] [--routes=FILE]
 #                                 moves -> placement.json -> bare board -> power copper plan (+ hand copper.txt) ->
 #                                 cu.kicad_pcb -> DRC -> DC loss -> cu.e.json + terms.json for the router.
@@ -19,9 +22,11 @@
 #   status <run>                  one line per stage that has run
 # Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).
 set -o pipefail
-LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); . "$LAYOUT/env.sh"
+LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
+. "$LAYOUT/env.sh"
 SUB=$1; shift
-usage() { sed -n '2,23p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,26p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
@@ -54,6 +59,8 @@ do_place() {
   local PL=$LAYOUT/place/eplace.py
   python3 $PL "$R/base.e.json" "$R/moves.txt" "$R/placement.json" | tee "$R/place.log" | tail -15 || { echo "eplace failed"; exit 1; }
   bash $LAYOUT/place/place.sh check-place "$R" 2>&1 | tail -6
+  if grep -q '"kind": "UNPLACED"' "$R/placecheck.json" 2>/dev/null; then
+    echo "parts are still beside the board (UNPLACED): no copper planned. Screen with: layout.sh moves $RN"; exit 1; fi
   bash $LAYOUT/copper/plan.sh "$R" || exit 1
   bash $LAYOUT/copper/score.sh "$R" cu --render | tail -1
   python3 $LAYOUT/place/loose.py "$R" 2>&1 | tail -5
@@ -69,6 +76,16 @@ json.dump(T, open(sys.argv[1] + "/terms.json", "w"), indent=0)
 print("terms.json: %d power/return nets for the router's power pass" % len(T))
 P
   echo "pictures: $R/cu.F.png $R/cu.B.png"; took
+}
+
+do_moves() {   # the seconds-fast placement screen: moves -> placement.json -> check -> picture, no KiCad, no copper
+  local RN=$1 R; R=$(rundir "$1"); local M=${2:-$R/moves.txt}; [ -f "$M" ] || { echo "no moves file $M"; exit 1; }
+  shift; [ $# -gt 0 ] && shift
+  [ -f "$R/base.e.json" ] || do_init "$RN" > /dev/null; useboard "$R"
+  [ "$(readlink -f "$M")" = "$R/moves.txt" ] || cp "$M" "$R/moves.txt"
+  python3 $LAYOUT/place/eplace.py "$R/base.e.json" "$R/moves.txt" "$R/placement.json" | tee "$R/place.log" | tail -${MOVES_LINES:-25} || { echo "eplace failed"; exit 1; }
+  bash $LAYOUT/place/place.sh check-place "$R" 2>&1 | tail -${MOVES_LINES:-25}
+  bash $LAYOUT/place/place.sh render-place "$R" "$@" > /dev/null 2>&1 && echo "picture: $R/place.png (render-place --window=x0,y0,x1,y1 zooms)"
 }
 
 do_route() {
@@ -109,7 +126,7 @@ do_status() {
 }
 
 case $SUB in
-  init) do_init "$@";; place) do_place "$@";; route) do_route "$@";; clean) do_clean "$@";;
+  init) do_init "$@";; moves) do_moves "$@";; place) do_place "$@";; route) do_route "$@";; clean) do_clean "$@";;
   view) do_view "$@";; score) do_score "$@";; status) do_status "$@";;
   -h|--help|help) usage;;
   *) for d in grade place copper route clean; do [ -f "$LAYOUT/$d/$SUB.sh" ] && exec bash "$LAYOUT/$d/$SUB.sh" "$@"; done

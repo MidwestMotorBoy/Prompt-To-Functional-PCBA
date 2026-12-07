@@ -34,8 +34,8 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
      options, when a 5 V buck or PD chip moved (they are tuned to one placement); (3) a copy of the board's
      `constraints_plan.json` with only its PP5V / VBUS overrides deleted, as `PLAN_C=$PWD/constraints_plan_x.json`.
      Avoid `PLAN_C=$BOARD_CONSTRAINTS` alone: without the planner overrides it pours 20 mm PPHV corridors to the
-     chargers' sense pins and onto a Kelvin filter pad (if you use it, `dropz` those). Move the `BUS4 --box` to
-     where the pack switch's vias land.
+     chargers' sense pins and onto a Kelvin filter pad (if you use it, `dropz` those). Set the `BUS4 --box` (in `plan.env`) to
+     the rectangle that holds your pack FETs, fuse and shunt, where the pack switch's vias land.
    - Hand copper in `copper.txt`: `zone`/`box` at priority 40+ beats planner pours; `drop`/`dropz` removes planner
      copper in a box; `unvia` removes a planner via that a hand via replaces; `shift dx dy` repeats a block for a
      mirrored port. Planner tracks of other nets crossing a hand zone are removed and re-routed later.
@@ -134,7 +134,10 @@ orange = blocked only by routes, green dots = via sites).
 - Do not shrink protected copper for tidiness: the cleanup pass leaves pour nets, switch nodes, Kelvin and
   gate-drive pairs (tidied only within 0.35 mm) alone on purpose.
 
-## Worked example (Monolith, team E's files; expected numbers)
+## Worked examples (in the `monolith` pack, when the checkout carries them; expected numbers)
+
+Both are finished routes on earlier placements. They show the file formats in use and what a closed board's
+hand lines look like; their coordinates belong to their own placements and do not transfer to yours.
 
 ```
 L init e1 example                                     # copies moves/copper/routes.txt into the run

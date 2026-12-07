@@ -27,6 +27,8 @@ $L grade e1 --hot           # 25-45 min  gate.json, score.json, renders in e1/gr
 | `clean <run>` | shared trace cleanup (`tools/cleanup`) | `docs/core.md` |
 | `score <run> [board]`, `status <run>` | DRC and loss with the board's own copper; one line per stage | `docs/core.md` |
 | `view <run> x0 y0 x1 y1 [nets]` | picture of a window with net names and open connections | `docs/core.md` |
+| `moves <run> [moves.txt]` | placement screen in seconds: moves -> placement, check, picture (no KiCad, no copper) | `docs/place.md` |
+| `parts <run> [section \| REF \| --unplaced]` | the schematic for placing: sections, parts, what each pad connects to, what is not placed yet | `docs/place.md` |
 | `pinmap <ref>`, `check-place <run>`, `render-place <run>`, `yard`, `loose`, `apply-place` | placement helpers | `docs/place.md` |
 | `grade <run or board> [--hot]` | gate, metrics, rubric points, renders | `docs/grade.md` |
 
@@ -40,6 +42,13 @@ $L grade e1 --hot           # 25-45 min  gate.json, score.json, renders in e1/gr
 
 `layout.sh`, `env.sh` (paths, docker or native KiCad), `place/`, `copper/` (planner and recipe), `route/` (router),
 `clean/`, `grade/`, `boards/<name>/` (board pack: template, constraints, recipe, examples).
+
+Two Monolith packs. `boards/monolith-clean` is the clean start: its start board holds only the 44 mechanically fixed
+parts, the other 245 are parked east of the outline at 0 degrees (`place/park.py` made it from the hand board), and
+a placement names every one of them (`LAYOUT_BOARD=monolith-clean layout.sh init <run>`; a run remembers its pack).
+`boards/monolith` starts from the earlier complete hand placement and is for adjusting it; the proofs and worked
+examples were made on it. `boards/monolith-clean/examples/team-b` is the same team B board carried over as absolute
+moves: it rebuilds pad for pad (0.903 W planned, 0 DRC).
 The kit calls these shared tools where they are: `tools/score/template`, `tools/copper`, `tools/floorplan`,
 `tools/cleanup`, `tools/battery-bank/groundup/compare` (solvers).
 

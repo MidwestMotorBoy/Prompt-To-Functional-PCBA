@@ -1,6 +1,7 @@
 # Bench test of the layout skills: tiers 0, 1 and 2 (2026-12-06 and 12-07)
 
-Tier 2 (whole board, Opus 5.5 against Fable 5.2) is the last section.
+Tier 2 (Opus 5.5 against Fable 5.2) is the last section. Read its correction first: tier 2 started from a finished
+hand placement, so it did not test placement.
 
 Plan: `PLAN.md`. Subject: one benchmark-model agent (Opus 5.5), no sub-agents, a pruned checkout (no team
 branches, reports or finished boards), only the prompt in the plan. Boards and grades:
@@ -110,7 +111,36 @@ problem as a kit fault rather than hiding it. Neither moved a power part. Both d
 - Cost is estimated.
 - Solver numbers are modelled, as everywhere in this project; no board has been built.
 
-## Tier 2: whole board from the starting placement, Opus 5.5 against Fable 5.2 (2026-12-07)
+## Tier 2: adjust the hand placement and route it, Opus 5.5 against Fable 5.2 (2026-12-07)
+
+### Correction (2026-12-07, after Logan's review): this was not a placement test
+
+Logan found the two placements suspiciously alike. A part-by-part comparison of the two placements, the template
+and the placements of teams B and E shows why, and it changes what this tier can claim.
+
+- **The start was a finished placement.** The "starting placement" is the template board: the earlier complete
+  hand placement, all 289 parts on the board. Opus moved 47 parts and Fable 51 (every part Opus moved, Fable moved
+  too). About 240 parts sit on the same template spot on both boards by construction.
+- **The skill named the parts to move and where the blocks went.** `layout-placement/references/monolith.md`
+  printed the block origins of team B's placement. Fable put U404, L402 and C446 on those coordinates exactly and
+  13 parts within 1 mm of team B's spots. Opus has none exact and 4 within 1 mm.
+- **Team E's hand copper file was left visible as a format example, and it encodes team E's moves.** Fable
+  recovered them: 22 of its parts sit on team E's exact coordinates. Opus has 5.
+- **Where there was real freedom the boards differ.** The 5 V buck blocks are 3 to 12 mm apart between the two
+  boards (L402 7.1 mm, U504 7.1 mm, R432 12 mm). Only 6 moved parts share a spot, 5 of them team E's spots. The file
+  evidence does not show one agent copying the other. No transcripts were kept, so tool calls cannot be audited.
+
+So tier 2 measured this: given a finished hand placement, the skills' list of what to fix and hints at the answer,
+both models fix the listed faults and route the board to a gate pass. It says nothing about placing a board, and
+"the placement the agents chose" below means about 50 parts. The fixed list was also checked: the stage inductors
+L401 / L501 and the back-side capacitors are fixed because the earlier project kept them where the enclosure cup
+expects them (`tools/battery-bank/groundup/README.md`), which fits "mechanically bound"; everything else was free
+to move but started on a good spot.
+
+The placement test is rerun from a clean start (next section): only mechanically bound parts on the board, every
+other part off it, no earlier coordinates or example copper in the checkout.
+
+### The runs as they were
 
 Logan asked for a head-to-head: one run with the benchmark model (Opus 5.5), one with Fable 5.2. Same prompt, same
 pruned checkout on the fixed kit, same limits (flow caps, 8 h, 500 tool calls), both at once on one 4-core machine.
@@ -196,15 +226,16 @@ token). Not measured; both are far below $154 and $300.
 
 ## What the bench says overall
 
-- With the kit and four skills, one cheaper-model agent takes Monolith from the starting placement to a board
+- With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
   that passes every hard limit in about three hours, unaided, five times out of five (tier 0, two tier 1, two
   tier 2 counting the Fable run).
 - On the computed rubric lines the bench boards score 65 to 68 of 75. The boards the six teams made scored 59
   to 61 on the same lines, at 5 to 50 times the cost.
-- Opus 5.5 and Fable 5.2 produced the same board quality with these skills. The skills, not the model, set the
-  result at this level, which is what the project wanted from them.
-- The placement the agents chose on their own is good (13 to 13.5 of 15) but not as good as team B's (14): the
-  remaining 0.3 nH and 0.1 W are in re-placing the charger stages and ports, which neither agent attempted.
+- Opus 5.5 and Fable 5.2 produced the same board quality in tier 2, but both started from the same finished hand
+  placement and moved about 50 of 289 parts, so most of that sameness is the starting board, not the skills. See the
+  correction at the top of the tier 2 section.
+- Placement is not tested by tiers 0 to 2. The 13 to 13.5 of 15 for placement is mostly the hand placement's
+  score. The clean-start rerun is the placement test.
 - Everything is modelled. No board has been built.
 
 ## Next

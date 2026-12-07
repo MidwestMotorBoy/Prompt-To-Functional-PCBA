@@ -33,18 +33,18 @@ shift dx dy                                add dx, dy to every coordinate on the
   those pads); their vias stay and the pour fills round them.
 - Mirrored blocks: write port 1, then `shift <port 2 offset>` and the same lines with `@2`, then `shift 0 0`.
 
-Examples (Monolith):
+Examples (the form only; the coordinates are not spots on any board):
 
 ```
 # input path: shunt pad straight down the gap between the inductor pads, F.Cu and B.Cu
-zone AC_SNS_N@1 F.Cu 40  110.62,88.3 113.0,88.3 113.0,96.6 110.85,96.6 110.85,98.5 109.76,98.5 109.76,96.45 110.62,96.45
+zone AC_SNS_N@1 F.Cu 40  50.62,48.3 53,48.3 53,56.6 50.85,56.6 50.85,58.5 49.76,58.5 49.76,56.45 50.62,56.45
 # Kelvin tap via at the inner edge of the shunt pad (the tap track itself is in routes.txt)
-via PPHV@1 109.0,83.95
+via PPHV@1 49,43.95
 # keep PACK_P's pour off the filter resistor pad so the tap is its only way in
-dropz PACK_P F.Cu 117.35,110.35,118.6,111.7
+dropz PACK_P F.Cu 57.35,70.35,58.6,71.7
 # a CC via by hand in a 0.05 mm window (track narrowed to 0.7 mm for it)
-via CC2@2 86.4,77.33
-track CC2@2 F.Cu 0.2 86.511,78.0 86.511,77.7 86.4,77.55 86.4,76.6
+via CC2@2 26.4,37.33
+track CC2@2 F.Cu 0.2 26.511,38 26.511,37.7 26.4,37.55 26.4,36.6
 ```
 
 ## routes.txt (laid by the router before anything else, pinned)
@@ -60,7 +60,7 @@ void x,y [r]               extra pour void, radius r (default 0.52 mm), round a 
 
 Layer indices everywhere in the router: 0 F.Cu, 1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu. Signals route on 0, 2, 3, 5.
 
-Example: `PPHV@1 109.0,83.95 R425.1` and, for the pack-side tap with a hand via, `void 118.75,111.3`.
+Example (form only): `PPHV@1 49.0,43.95 R425.1` and, for a tap with a hand via, `void 58.75,71.3`.
 
 ## Run outputs
 

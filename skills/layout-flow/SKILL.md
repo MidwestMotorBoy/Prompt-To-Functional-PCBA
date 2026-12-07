@@ -1,9 +1,9 @@
 ---
 name: layout-flow
-description: Entry point for laying out a power board with the layout kit - the stages from the starting placement to a routed, cleaned, graded KiCad board, the gate after each stage, the time and iteration budget, and which skill covers each stage. Use when asked to lay out, re-lay or finish a board end to end, or when unsure which layout skill to read next.
+description: Entry point for laying out a power board with the layout kit - the stages from a clean start board (only the mechanically fixed parts placed) to a routed, cleaned, graded KiCad board, the gate after each stage, the time and iteration budget, and which skill covers each stage. Use when asked to lay out, re-lay or finish a board end to end, or when unsure which layout skill to read next.
 ---
 
-# Layout flow: starting placement to graded board
+# Layout flow: clean start board to graded board
 
 One agent does the whole board. You edit three text files in a run folder; the kit turns them into a board and tells
 you what is wrong. All commands run from the repo root as `tools/layout/layout.sh ...` (`L` below). Setup, every
@@ -11,7 +11,7 @@ subcommand and the board pack: `tools/layout/README.md`.
 
 | File | What it holds | Skill |
 |---|---|---|
-| `moves.txt` | part moves on the template board, one per line with its reason | `skills/layout-placement` |
+| `moves.txt` | where every part goes on the start board, one line per part or group with its reason | `skills/layout-placement` |
 | `copper.txt` | hand copper that overrides the planner (zones, tracks, vias, drops) | `skills/layout-power-and-routing` |
 | `routes.txt` | Kelvin taps and forced joins laid before the router runs | `skills/layout-power-and-routing` |
 | `plan.env` (optional) | copper recipe overrides for this placement | `skills/layout-power-and-routing` |
@@ -35,21 +35,22 @@ render before you call anything good**, and never report a stage as passed from 
 
 | # | Stage | Commands | Gate to pass before moving on | Typical time |
 |---|---|---|---|---|
-| 0 | Set up | `L init <run> example`; read the board pack and constraints | template renders, `check-place` runs | 10 min |
-| 1 | Placement | edit `moves.txt`; `L check-place`, `L render-place`, `L place` | no FAIL in check-place; `power_open` clean; 0 DRC; `L loose` prints none; picture orderly | 12 screens at most |
+| 0 | Set up | `L init <run>`; `L parts <run>`; read the board pack and constraints | start board renders, the power paths and the floorplan are written down | 30-45 min |
+| 1 | Placement | edit `moves.txt`; `L moves` (seconds, as often as needed), then `L place` | nothing `UNPLACED`, no FAIL in the check; `power_open` clean; 0 DRC; `L loose` prints none; hot loops tier 1; picture orderly | 1-2 h; 12 `L place` screens at most |
 | 2 | Power copper | edit `copper.txt`, `plan.env`; `L place` | every current-carrying pad on copper; loss near the best known plan; Kelvin tap vias in place | 2-3 min per try |
 | 3 | Route | edit `routes.txt`; `L route` | 0 unconnected, 0 DRC; routed loss within about 0.25 W of the plan | 11 to 25 min per route |
 | 4 | Close | `L view`, hand lines in `copper.txt` / small moves; `L route` again | same as 3 | 6 routes at most |
 | 5 | Clean | `L clean` | still 0 / 0; loss within 0.01 W | 2-6 min |
 | 6 | Grade | `L grade <run> --hot`; read `gate.json`, `score.json`, renders | gate `pass`; report the points | 25-45 min |
 
-The worked example (`examples/team-e`) is a routing example, not a finished placement: it shows 4 FAIL lines in
-`check-place` (two hot-loop capacitors, both 5 V bucks far from their PD chips) and `power_open` lists both ports'
-`PP5V`, `GND` and `3V3` after `L place`, which routing closes. Your own board must meet the gates.
+The start board decides the job. A clean-start pack (`monolith-clean`) has only the mechanically fixed parts on the
+board and every other part parked beside it: you place them all. A pack whose start board is already placed
+(`monolith`) is for adjusting that placement. If the pack carries worked examples (`$BOARD/examples/`), they show the
+file formats and one finished route; your own board must meet the gates with your own placement.
 
 Rules of the road:
 - Go back, not forward, on a failed gate. A connection that will not close after two honest tries at stage 4 is
-  usually a placement fault 0.1 to 1 mm in size: fix it in `moves.txt` and re-run from stage 1 (13 min).
+  usually a placement fault 0.1 to 1 mm in size: fix it in `moves.txt` and re-run from `L place` (about 15 to 30 min with the route).
 - Quick checks inside a loop, slow checks at the end: `L grade <run> --no-coup` (1 min) after a route you might keep;
   `--hot` once before placement is frozen (when a stage part moved) and once on the final board.
 - At most two CPU-heavy jobs at once (router, hot loops). Never edit a script or the text files while a run reads them.

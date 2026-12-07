@@ -11,12 +11,17 @@
 #                                    picture -> <run>/place.png (a --window crop: place_<x0>_<y0>_<x1>_<y1>.png); power
 #                                    parts in colour, FAIL parts red, WARN parts magenta (runs the check first)
 #   For a board file the outputs go beside it as <name>.placecheck.*, <name>.place.png.
+#   parts <run> [section name | REF ... | --unplaced]
+#                                    the schematic for placing: sections and their parts, what each pad connects to,
+#                                    which pin a capacitor serves, what is still beside the board
 #   yard <run> x0,y0,x1,y1 [--side=F]  can planned power copper leak into an escape yard
 #   loose <run>                      power pads off the planned copper although power_open is empty (needs dc.json)
 # A <run> is a folder name under $RUNS or a path. A board file is dumped with KiCad first (<board>.place.json) and its
 # placement relative to the template written beside it (<board>.placement.json, fromboard.py).
 set -o pipefail
-HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); . "$HERE/../env.sh"; . "$HERE/common.sh"
+HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+[ -z "$LAYOUT_RUN" ] && [ -n "$2" ] && export LAYOUT_RUN=$2
+. "$HERE/../env.sh"; . "$HERE/common.sh"
 sub=$1; shift
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; *) echo "$RUNS/$1";; esac; }
 # src <run|board>: sets BASE, PL (placement or empty), OUTD (folder for outputs), TAG
@@ -65,9 +70,11 @@ case $sub in
     python3 "$PLACE/pcheck.py" "$BASE" $PL --json="$CK.json" > "$CK.txt"
     python3 "$PLACE/render.py" "$BASE" $PL "$out" --check="$CK.json" --title="$TAG" "${extra[@]}"
     tail -1 "$CK.txt" ;;
+  parts)
+    src "$1"; shift; python3 "$PLACE/parts.py" "$BASE" ${PL:+--p "$PL"} "$@" ;;
   yard)
     src "$1"; shift; python3 "$PLACE/yard.py" "$BASE" $PL "$@" ;;
   loose)
     python3 "$PLACE/loose.py" "$(rundir "$1")" ;;
-  *) sed -n '2,20p' "$0"; exit 1 ;;
+  *) sed -n '2,23p' "$0"; exit 1 ;;
 esac
