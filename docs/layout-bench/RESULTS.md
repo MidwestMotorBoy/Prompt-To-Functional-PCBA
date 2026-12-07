@@ -1,7 +1,7 @@
-# Bench test of the layout skills: tiers 0, 1 and 2 (2026-12-06 and 12-07)
+# Bench test of the layout skills: tiers 0, 1, 2 and the clean-start placement test (2026-12-06 and 12-07)
 
-Tier 2 (Opus 5.5 against Fable 5.2) is the last section. Read its correction first: tier 2 started from a finished
-hand placement, so it did not test placement.
+Tier 2 started from a finished hand placement, so it did not test placement (correction at the top of its section).
+The placement test is the clean-start section after it: Fable 5.2 passed the gate from nothing, Opus 5.5 did not.
 
 Plan: `PLAN.md`. Subject: one benchmark-model agent (Opus 5.5), no sub-agents, a pruned checkout (no team
 branches, reports or finished boards), only the prompt in the plan. Boards and grades:
@@ -224,6 +224,115 @@ token). Not measured; both are far below $154 and $300.
 | Width discipline: every bench board scores 0.1 to 0.8 of 2.5 on widths. The router mixes 0.2 and 0.15 mm and hand tracks are 0.15 mm. Fable tried one 0.15 mm width: Cleanliness 9.35, but 185 thin-neck warnings, net loss | **open, a kit job**: one width per net class in the router with necking only at pins, or a width pass in cleanup |
 | No helper finds Kelvin tap sites; route 1 on the template leaves the same 7 to 13 connections open at the gauge and charger pins every time | **open**: a tap-site helper, and those template knots written into the board facts |
 
+## Clean-start placement test, Opus 5.5 against Fable 5.2 (2026-12-07)
+
+Plan: `PLAN.md`, last section. Start board: only the 44 mechanically fixed parts on the board, the other 245 parked
+beside it. Checkout: the four skills, the kit and the files the kit calls; no hand board, no examples, no earlier
+coordinates (`make_checkout.sh`; `leakscan.py` found 0 of 589 earlier part spots in its 165 files). Same prompt and
+commit for both, each in its own folder, both at once on one 4-core machine, cap $300 each.
+
+| | Fable 5.2 | Opus 5.5 |
+|---|---|---|
+| Gate | **pass** | **FAIL** |
+| Parts placed | 245 of 245 | 245 of 245 |
+| KiCad unconnected / DRC errors (saved fills and refilled) | 0 / 0 | **7** / 0 |
+| Power opens | none | none |
+| Hot loops, tier 1; sum | 7 of 7; **5.55 nH** | 7 of 7; 6.12 nH |
+| Copper loss, own copper, after cleanup | **1.012 W** | 1.065 W |
+| Completion /15 | 13.90 | 12.86 |
+| Ringing /20 | 19.75 | 16.90 |
+| Losses /15 | 15.00 | 15.00 |
+| Noise /10 | 6.79 | 1.16 |
+| Cleanliness /10 | 8.13 | 7.49 |
+| Manufacturability /5 | 4.22 | 4.50 |
+| Computed lines /75 | **67.8** | 57.9 |
+| Placement /15, judged blind | 13 | 12.5 |
+| Movable parts on the bottom side | 47 | 50 |
+| Hand work: lines in moves / copper / routes | 257 / 298 / 9 | 207 / 146 / 37 |
+| Runs used: place / route / hot grade | 11 / 6 (cap) / 2 | 20 (cap) / 6 (cap) / 2 |
+| Wall time | 3 h 28 min to the final board | 6 h 05 min |
+| Help needed | none | none |
+| Kit modified by the agent | no | no |
+| Rebuilds from its text files with the lead's kit | check running | check running |
+
+For comparison on the computed lines, same solver settings: tier 1 (team B's placement given) 67.5 and 66.8; tier 2
+(hand placement adjusted) 66.3 and 65.4; team B's own board 61.1; team E's 59.1.
+
+**Fable's board from nothing is the best bench board so far**: lower ringing than any tier 2 board, the lowest
+loss of any board graded in this project, and it passes every hard limit. **Opus's board does not pass**: it placed
+every part legally and closed power, but after six routes five nets were still open (both ports' I2CC_SCL, a
+charger ACUV pin, Port 2 DRV9_OFF and C_CC2), each a fine-pitch pin its own hand copper or a planner via had boxed
+in. It reached the place cap (20) and the route cap (6) and stopped as told.
+
+So with a real placement job the two models are no longer level, which tier 2 had hidden.
+
+### Are the two placements independent?
+
+Part by part (`compare_placements.py`, all 245 movable parts):
+
+| Pair | Median distance | Same spot (0.05 mm) | Within 1 mm | Within 3 mm |
+|---|---|---|---|---|
+| clean Opus and clean Fable | 4.2 mm | 0 | 12 | 81 |
+| clean Opus and the hand board / team B / team E | 7.8 / 7.2 / 7.8 mm | 0 / 0 / 0 | 7 / 6 / 7 | 29 / 31 / 29 |
+| clean Fable and the hand board / team B / team E | 8.0 / 7.6 / 8.2 mm | 0 / 0 / 0 | 11 / 9 / 11 | 32 / 59 / 32 |
+| tier 2 Opus and tier 2 Fable (for scale) | 0.0 mm | 200 | 221 | 225 |
+
+Neither board copies an earlier placement, and no part sits on the same spot on the two boards. The read audit
+(file and folder access times armed on every folder that holds an earlier placement, both before the run and at
+the resume) shows nothing opened in either window. It cannot show whether one run read the other's folder; the
+table above is the evidence there.
+
+The two boards do share a concept that no earlier team used: charger FETs either side of the fixed inductor
+(Q401 west, Q402 east) instead of side by side below it, pack FETs stacked in the centre bottom, gauge at lower
+left by the PACK- pad, the same stage and buck output capacitors on the back. Both follow from the fixed parts
+plus the placement skill's rules (FETs at the inductor pads, pack FETs facing the pack pads, gauge by the shunt),
+so the skill steers the floorplan strongly. They differ where the skill leaves room: PD chip turned 90 degrees on
+Fable's board, 5 V bucks in the top corners (Opus) against beside the PD chips (Fable), the 9 V supplies, the
+EEPROMs, the 3V3 buck.
+
+### Blind placement grading
+
+One grader agent, the two renders as X and Y, the six stored boards as anchors. X = Fable **13**: "both ports a
+clean copy; bucks right beside their PD chips and connectors; charger legs straddle the inductor; nothing stranded".
+Y = Opus **12.5**: "the same straddle; buck inductors jammed into the top corners by the USB-C shells; more power
+parts on the back". Both read as A-level (13), below team B's 14. The lead looked at both renders and agrees.
+
+What the grader flagged that no proxy checks, and the lead confirms:
+
+- **About 50 parts on the bottom side on both boards** (25 to 27 capacitors, about 20 resistors, the EEPROMs or the
+  9 V supply chips, and stage and buck output capacitors C424, C427, C441 to C443 and their Port 2 twins). The hand
+  board has none beyond the fixed back-side capacitors and team B has 18. This is two-sided assembly, or 50 parts
+  on the hand-solder list. The skill allows small-signal blocks on the bottom "when the top is full" and both agents
+  used that freely. **Logan to decide the rule.**
+- Gauge U101 sits 14 to 18 mm from the protection FETs it drives.
+- The FET-to-FET proxy (9 mm limit) assumes side-by-side FETs and flags the straddle layout on both boards.
+
+### What happened in the runs
+
+- A session restart at about 09:30 UTC killed both agents. Fable's final board was already routed and cleaned and
+  its grade finished in the background, so its numbers are complete but it never wrote its final report; its notes
+  (`PROGRESS.md`) carry the skill gaps. Opus was resumed from its notes with the same prompt and its counters.
+  A machine restart at 08:53 UTC had already killed one route of each (both restarted it from their notes).
+- Token records exist only for the resumed Opus segment (248 k tokens, 116 tool calls in 2 h 16 min). Cost is not
+  measured; from the earlier tiers' scale both runs are far below the $300 cap.
+- Fable: placed in 5 screens, hot screen 7 of 7 at 5.49 nH before routing, then 6 routes closing 10, 4, 2, 6, 2, 0
+  connections. Opus: placed in 8 screens, first hot screen 6 of 7 (a Port 2 buck capacitor off the loop copper),
+  then routes leaving 17, 14, 14, 13, 11, 7 open.
+
+### Gaps found (from both runs' notes)
+
+| Gap (who) | Change |
+|---|---|
+| The skill lets small parts go to the bottom freely; both boards carry about 50 there | open: Logan's rule, then a check line (`BOTTOM n` over a limit) |
+| The `L place` cap counts every `copper.txt` change, so the last routes cannot fix copper once the cap is hit (Opus) | open: separate caps for placement screens and copper rebuilds |
+| A `join` takes the first legal path and can shut neighbouring pins in; a dry run of the joins exists but is undocumented (Opus) | open: document the dry run; keep joins off pin-access strips |
+| `L moves` does not check hand vias against back-side pads, or parts against the tooling holes of other footprints (both) | open: add to the check |
+| `twin` with a glob includes fixed parts; `beside` on a hot-loop capacitor picked a turn that fails `HOTCAP`; `routes.txt` has no `shift` (Fable) | open |
+| Turn direction in `moves.txt` is not explained (`r90` is -90 in the board dump) (Opus) | open: one line in the tool reference |
+| The planner moves its vias when a nearby part moves, so an `unvia` misses (both) | open |
+| Skills and README point to `examples/` folders the bench checkout does not have; `init` prints "board monolith" for the clean pack (both) | by test design; wording to fix |
+| The thermal figure (about 295 K rise) looks implausible (Opus) | it is the same on every board (15.8 W of part losses on a bare board in free air); a relative figure, to be said in the verify skill |
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -234,13 +343,20 @@ token). Not measured; both are far below $154 and $300.
 - Opus 5.5 and Fable 5.2 produced the same board quality in tier 2, but both started from the same finished hand
   placement and moved about 50 of 289 parts, so most of that sameness is the starting board, not the skills. See the
   correction at the top of the tier 2 section.
-- Placement is not tested by tiers 0 to 2. The 13 to 13.5 of 15 for placement is mostly the hand placement's
-  score. The clean-start rerun is the placement test.
+- Placement is not tested by tiers 0 to 2. The 13 to 13.5 of 15 for placement there is mostly the hand
+  placement's score.
+- From a clean start (only the mechanically fixed parts placed) Fable 5.2 reached a gate pass with the best
+  computed score of any bench board (67.8 of 75, 5.55 nH, 1.012 W) in three and a half hours. Opus 5.5 placed
+  every part but could not close the last 7 connections inside the run caps. The cheaper model does not yet place
+  and finish a board from nothing with these skills; that is the gap to work on.
+- Both clean-start boards put about 50 parts on the bottom side, which no rule stopped.
 - Everything is modelled. No board has been built.
 
 ## Next
 
-1. Router width discipline (the one rubric line every bench board fails).
-2. Placement skill: push past "bucks to the corners" to the mirrored-port re-placement, with a cheap screen that
-   shows the nH and W it buys before the agent commits to it.
-3. Tier 3: a second board pack and the held-out board.
+1. Logan's rule for the bottom side, then a check for it.
+2. Make the cheaper model finish: the fine-pitch escape faults that left Opus's last 7 connections open are the
+   same kind every run reports (a pin boxed in by hand copper, a join or a planner via). A check that names boxed
+   pins before a route, documented join dry runs, and separate caps for copper rebuilds.
+3. Router width discipline (the one rubric line every bench board fails).
+4. A second clean-start run of each model after 1 and 2, then tier 3 (a second board pack and the held-out board).
