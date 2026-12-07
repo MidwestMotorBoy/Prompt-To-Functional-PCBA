@@ -7,7 +7,7 @@ HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd); D=$1; REF=
 [ -n "$D" ] && [ ! -e "$D/repo" ] || { echo "usage: make_checkout.sh <new dest dir> [ref]"; exit 1; }
 mkdir -p "$D/repo" "$D/runs"
 git -C "$REPO" archive "$REF" skills tools/layout tools/copper tools/cleanup tools/floorplan tools/score/template \
-    tools/battery-bank/groundup/compare spikes/02-seeded-faults/limits .gitignore | tar -x -C "$D/repo"
+    tools/battery-bank/groundup/compare spikes/02-seeded-faults/limits spikes/02-seeded-faults/limitsmap.json .gitignore | tar -x -C "$D/repo"
 cd "$D/repo"
 rm -rf tools/layout/boards/*/examples
 rm -f tools/score/template/board.kicad_pcb tools/score/template/*.json          # the hand board and its notes
