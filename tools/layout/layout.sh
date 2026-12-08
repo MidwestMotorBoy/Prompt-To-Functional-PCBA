@@ -34,6 +34,8 @@
 #   clean <run> [board]           shared trace cleanup on rt.kicad_pcb -> clean.kicad_pcb, scored (clean.score.json)
 #   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,In3,B] [--scale=PX_PER_MM]
 #                                 picture of a window with net names: <run>/view_<board>_<x0>_<y0>.png
+#   hot   <run> [board] [loop]    hot loops only (3-D loop solve), 1 min, no KiCad: per loop nH, limit, best bench
+#                                 board, change since the last solve (grade/hot.sh)
 #   score <run> [board]           DRC + DC loss of <run>/<board>.kicad_pcb with its own copper (default: latest)
 #   status <run>                  one line per stage that has run
 # Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).

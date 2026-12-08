@@ -15,6 +15,9 @@ FAIL lines (hard; fix before routing):
              a tooling hole or a wire pad outside that part's courtyard
   HOTCAP     first capacitor of a hot loop: its supply pad or its return pad more than hot_cap_mm (1.5) from the
              switch's supply / return pads (pad edge to pad edge), or on the other side of the board
+  HOTVIA     (warn) the return pins of a hot loop's switch, or the return pad of its first capacitor, have no spot
+             for a through via in the pad or within 0.3 mm of it (a pad of another net on any layer is in the way,
+             often a fixed back-side part). The loop then closes the long way round: about 0.2 nH per loop.
   FAR        a power-path part further from its partner than the rules' 'near' list allows (courtyard gaps):
              PD chip under its connector, each 5 V buck beside its connector / PD chip, FETs at the inductor, shunts
 WARN lines (soft; each costs routing later):
@@ -134,6 +137,28 @@ def main():
         if B.side(cap) != B.side(swr): F("HOTCAP", line + ", other side of the board", (cap, swr))
         elif ds > lim or dr > lim: F("HOTCAP", line, (cap, swr))
         else: info.append("hot " + line)
+    # ---- hot loops: a via site for the return pins. The loop closes through the plane under the parts: on the
+    # bench boards a switch whose return pins stood over a back-side pad of another net (no via possible) solved
+    # 0.2 nH higher per loop than the same block 1.4 mm away with vias in those pins.
+    hv = R.get("via", {}); hvr = hv.get("d", 0.45) / 2; hvc = hv.get("clr", 0.15)
+    ALLP = [q for r2 in B.fp if r2 not in U for q in B.pads(r2)]
+    def via_sites(pads, net, reach=0.3):
+        n = 0
+        for p in pads:
+            b = p["box"]; gx = np.arange(b[0] - reach, b[2] + reach + 1e-9, 0.05); gy = np.arange(b[1] - reach, b[3] + reach + 1e-9, 0.05)
+            X, Y = np.meshgrid(gx, gy); X = X.ravel(); Y = Y.ravel()
+            foreign = [q["box"] for q in ALLP if q["net"] != net and abs(q["x"] - p["x"]) < 6 and abs(q["y"] - p["y"]) < 6]
+            n += int((dist_pt_boxes(X, Y, foreign) >= hvr + hvc).sum())
+        return n
+    for name, hl in sorted(con.get("hot_loops", {}).items()):
+        cap = hl["caps"][0]; ret = plib.norm_net(hl["ret"]); sw = hl["switch_pins"]; swr = sw[0].split(".")[0]
+        if cap not in B.fp or swr not in B.fp or cap in U or swr in U: continue
+        r_pads = [p for p in B.pads(swr) if p["num"] in B.pin_pads(sw[1])]; c_r = [p for p in B.pads(cap) if p["net"] == ret]
+        if r_pads and via_sites(r_pads, r_pads[0]["net"]) == 0:
+            blk = sorted({q["ref"] + "." + q["num"] for q in ALLP if q["ref"] != swr and q["net"] != r_pads[0]["net"] and any(box_gap(q["box"], p["box"]) < hvr + hvc for p in r_pads)})
+            W("HOTVIA", "%s: no via fits in or beside the return pins of %s (%s); in the way: %s. Move the block until one fits" % (name, swr, sw[1].split(".")[1], ", ".join(blk[:4]) or "pads of other nets"), (swr,))
+        if c_r and via_sites(c_r, ret) == 0:
+            W("HOTVIA", "%s: no via fits in or beside the return pad of %s" % (name, cap), (cap,))
     # ---- power parts near their partners
     nears = []
     for n in R.get("near", []):

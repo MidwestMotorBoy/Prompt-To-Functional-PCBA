@@ -760,6 +760,35 @@ What the subjects reported about the kit and skills (their words shortened):
 - **Skills**: which nH sum is meant, a routes file and any constraints file in the hand-over, how to spend three
   hot grades, examples only where the checkout has them.
 
+### Why the cheaper model's boards ring more, and a one-minute loop screen (lead, 2026-12-08)
+
+Logan: "Go for it" (the hot-loop gap). What was found on the bench boards:
+
+- **Routing does not move the hot loops.** Planned copper against the finished board, loop by loop: 0.01 nH on both
+  fourth-run boards (one loop 0.05). Ringing is decided by the placement and the copper plan.
+- **The loop solve takes one minute, not 5 to 45.** All seven loops solve in 49 to 78 s on a free machine with no
+  KiCad. The skills quoted the times of a loaded bench machine and capped hot grades at three, so the agents
+  treated loops as something to look at once or twice. Opus screened its loops once (6.1 nH), did nothing about
+  them and froze the placement.
+- **New `L hot <run>`**: the loops alone, outside every cap, each beside the best a bench board reached, with the
+  change since the last solve and every capacitor's own loop.
+- **The cause of Opus's weak loops is one placement fault, on both of its weak boards.** Its pack-leg FETs (fourth
+  run) and its port-leg FETs (rerun) stand with their ground pins over the non-ground pad of a fixed back-side
+  capacitor (C421, C521; C456, C556), so no ground via fits in or beside those pins and the loop closes the long
+  way round. Those four loops solve 0.92 to 0.97 nH; the FET loops without the fault 0.71 to 0.85 nH, except
+  two (0.91 and 0.98 nH) that have another cause. On Opus's fourth board, moving FET and first capacitor 1.4 mm so that the planner's vias
+  fit: 0.97 to 0.79 nH and 0.95 to 0.80 nH (trial on its planned copper, 0.33 nH of the 0.68 nH between the two
+  boards; its hand copper was not redrawn for the move, so this is not a finished board).
+- **New check `HOTVIA`** in `L moves` (seconds): names a hot-loop switch or first capacitor whose return pad has no
+  via site. Over the eight solved bench placements it fires on exactly those four loops.
+- **The eye is not enough**: centring the first capacitor on its FET made that loop worse (0.97 to 1.04 nH); a via at
+  the capacitor alone gained 0.02 nH; two vias in the FET's ground pins 0.19 nH (not legal there, hence the move).
+- **A loop estimate from pad distances alone** (fitted on 56 solved loops) follows the second capacitor's distance
+  but not much else (0.07 nH rms on loops that span 0.71 to 1.13 nH): not put in the kit. With a one-minute solve
+  it is not needed.
+- The rest of the gap is the 5 V bucks (0.83 and 0.89 nH against 0.72 and 0.76 nH): second capacitor 10 mm from
+  the chip, and copper round the first one. Not worked through.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -801,8 +830,8 @@ What the subjects reported about the kit and skills (their words shortened):
 
 ## Next
 
-1. Hot loops on the cheaper model's boards (16.6 of 20): a cheap loop screen in `L moves`, so a placement is not
-   frozen after one screen.
+1. A bench run with `L hot` and `HOTVIA` in the kit: does the cheaper model now close the ringing gap by itself?
+   The 5 V buck loops (first-capacitor copper) are the part of the gap not yet explained.
 2. Planner: PP5V terminals at the PD chip in the board constraints; hand vias it drops; its copper over signal
    pins named by a check.
 3. Width steps from hand copper (both boards near 0 of 2.5 on widths); `--keep` should refuse a route with a DRC

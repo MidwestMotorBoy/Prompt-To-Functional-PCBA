@@ -54,6 +54,9 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
 - FAIL `OVERLAP`, `OFFBOARD`, `KEEPOUT`, `FIXED`: illegal; fix before anything else.
 - FAIL `HOLE`: a pad within 0.2 mm of a drilled pad of another part on another net (tooling hole, wire pad).
 - FAIL `HOTCAP`: the first capacitor of a hot loop is not pad to pad with its switch (limit 1.5 mm).
+- WARN `HOTVIA`: the return pins of a hot loop's switch, or its first capacitor's return pad, have no spot for a
+  through via (a pad of another net on any layer is in the way, usually a fixed back-side part). About 0.2 nH per
+  loop: move the block until the line is gone.
 - FAIL `FAR`: a power part away from its partner (rules `near`); the picture will show it as a sprawl.
 - WARN `NOVIA`: a pin with nowhere to drop its via; `WALLED`: a pin with no straight 1 mm way out; `FRONT`: a two-pad
   part parked in front of pins it does not serve; `DECAP`: a served capacitor too far from its pin.

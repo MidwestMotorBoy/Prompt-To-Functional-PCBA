@@ -117,7 +117,7 @@ if [ $HOT = 1 ]; then
   i=0
   for L in "${LOOPS[@]}"; do
     i=$((i+1))
-    ( PCB=cu.kicad_pcb $PY "$T/floorplan/hot_score.py" "$C" "$L" 2>&1 | grep "HL_" | tail -1 > hot_part_$i.log ) &
+    ( PCB=cu.kicad_pcb OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 $PY "$T/floorplan/hot_score.py" "$C" "$L" 2>&1 | grep "HL_" | tail -1 > hot_part_$i.log ) &
     while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 2; done
   done
   wait

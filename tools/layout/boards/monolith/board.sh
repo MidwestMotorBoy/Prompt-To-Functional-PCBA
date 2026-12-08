@@ -36,3 +36,6 @@ export IMPROVE_OPTS
 export QUIET_AGG QUIET_NETS
 # worked example (team E placement, hand copper, Kelvin taps)
 : "${BOARD_EXAMPLE=$BOARD/examples/team-e}"
+# lowest loop total a bench board has reached, per kind of hot loop (nH): the target `layout.sh hot` prints beside each loop
+: "${HOT_REF=HL_3V3=0.99 HL_5V=0.71 HL_IN=0.71 HL_OUT=0.72}"
+export HOT_REF

@@ -147,9 +147,19 @@ Budget 12 `L place` screens for placement. Read the SCORE line in this order: `p
 board allows), `drc_errors` 0, then loss. On the first `L place` of a floorplan the copper recipe may not fit it:
 read the recipe order in layout-power-and-routing step 2 before judging the placement by `power_open`.
 
-Before you stop, screen loops and routability: hot loops with `L grade <run> cu --hot --no-coup --jobs 2` on the
-planned copper (5 to 25 min; `grade_cu/gate.json` check `hot_loops_tier1`: every loop tier 1, and the nH sum; the
-unconnected check fails there, the board is not routed yet), and one trial route (`L route <run>`, 15 to 25 min),
+Screen the hot loops after every `L place` while you place, not once at the end: `L hot <run>` solves all seven
+on the planned copper in about a minute, needs no KiCad and counts against no cap. It prints each loop beside the
+best a bench board reached and marks the ones more than 0.1 nH over it. Routing moves a loop by about 0.01 nH, so
+what `L hot` shows on `cu` is what the finished board will have: the placement and the copper plan decide Ringing.
+Do not freeze a placement with a marked loop. What moved loops on the bench boards:
+- **Vias in the switch's return pins.** The loop closes through the ground plane under the parts, so the switch's
+  ground pins need vias in or right beside them (the planner lays them when there is room). A pack-leg FET whose
+  ground pins stood over the non-ground pad of a fixed back-side capacitor (C421, C521) had no room: 0.97 nH
+  against 0.79 nH with the block moved 1.4 mm. The check's `HOTVIA` line names this; move the block until it is gone.
+- **Do not trust the eye for the first capacitor.** Centring it on the FET made one loop worse (0.97 to 1.04 nH).
+  Move, `L place`, `L hot`, and keep what the solver says; one try costs 3 minutes.
+- **The second capacitor** of a 5 V buck 10 mm from its chip costs about 0.1 nH per loop against 3 to 5 mm.
+Before you stop, also screen routability with one trial route (`L route <run>`, 15 to 25 min),
 which tells more than any estimate.
 
 Stop placing when (a) the check has no FAIL, (b) power_open is clean, DRC 0, every hot loop tier 1, (c) the trial
