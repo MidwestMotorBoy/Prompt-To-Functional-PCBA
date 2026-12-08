@@ -356,7 +356,7 @@ class World:
         self.voids = []                # [dict(x, y, r)]: no pour within r of (x, y) on any layer
         self.softpen = None            # [NL, NY, NX] price per cell on a current-carrying soft pour (set_softpen)
         self.softpen_nets = {}         # net id -> [(L, y0, y1, x0, x1, price array)]: that net's own share (it does not pay it)
-        self.price_off = False         # True: connect() ignores softpen and flow (route_all sets it for nets that failed)
+        self.price_off = False         # True: connect() ignores the flow prices (route_all sets it for nets that failed)
         self.flow = None               # [2, NL, NY, NX] price of a step across the planned current (set_flow)
         self.flow_nets = {}            # net id -> [(L, y0, y1, x0, x1, [2, h, w])]: that net's own share
         self.flow_via = None           # [NY, NX] price of a via through the planned current (all layers)
@@ -932,9 +932,9 @@ class World:
             zp[np.isin(zn, list(self.hard_nets)) & zo] = 5000.0
         pen += zp
         vpen += 4.0 * zp.sum(axis=0)
-        if self.price_off:               # closing a net comes before loss: a net that failed is tried without the sheet prices
+        if self.price_off:               # closing a net comes before loss: a net that failed is tried without the flow prices
             no_flow = True
-        if self.softpen is not None and not no_flow:
+        if self.softpen is not None:
             pen += self.softpen[:, y0:y1, x0:x1]
             for (Ls, sy0, sy1, sx0, sx1, add) in self.softpen_nets.get(n, []):     # not for its own sheet
                 a0, a1, b0, b1 = max(sy0, y0), min(sy1, y1), max(sx0, x0), min(sx1, x1)

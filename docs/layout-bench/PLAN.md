@@ -121,3 +121,25 @@ first-run boards had about 50 movable parts on the bottom.
 - This is a second run of each model with changed skills, so it also shows whether the fixes move the cheaper
   model from "7 connections short" to the gate. It cannot separate the effect of the rule from the effect of the
   fixes.
+
+## Third clean-start run: routing loss and via-site fixes (2026-12-08)
+
+The rerun's two largest gaps were routing loss (0.26 to 0.36 W over the plan) and via-site faults the placement
+check did not see. Logan approved fixing both and running the two models again to see whether the gap between
+them closes.
+
+- **Changed since the rerun** (one commit range, listed in RESULTS.md): `L sites` (via-site and shut-in check with
+  the router's own rules, run by `L place` and `L joins`); the improve step at the end of `L route` (tracks that cut
+  across the planned current are laid again, prices from `cu.jmap.npz`); `L route --keep`; joins KiCad reports open
+  are re-laid in the next pass; `copper.txt` and `routes.txt` take net names with spaces; six helper commands from
+  Fable's rerun (`pads`, `win`, `free`, `hcheck`, `pieces`, `prox`); skills updated for all of it.
+- **Kit proof before the run** (lead, on the rerun's two boards rebuilt from their text files): routed loss
+  0.937 to 0.844-0.859 W (Fable's) and 1.532 to 1.462 W (Opus's), 0 unconnected and 0 DRC errors on both;
+  `L sites` gives three `SHUTIN` lines (CELL1 to CELL3) on Opus's placement with its edge fix taken back and none
+  on either passing placement.
+- **Subjects, prompt, checkout, limits, measures**: as in the rerun (one Opus 5.5 agent, one Fable 5.2 agent, same
+  prompt, same commit, own folders, top side only, $300 each, 10 hours, 700 tool calls, the flow skill's run caps).
+  Leak scan now also covers the rerun's two placements.
+- **Question**: does the gap between the two models close (rerun: 66.2 against 54.6 of 75; 0.934 against 1.529 W;
+  5.51 against 6.64 nH)? One run each, with changed skills and kit: a result, not a rate, and it cannot separate
+  the model from run-to-run spread.

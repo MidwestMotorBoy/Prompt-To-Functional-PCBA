@@ -452,10 +452,11 @@ def route_all(W, nets, opt, log=print):
             if n not in failed: failed.append(n)
             log("  FAIL %s (%d pieces left)" % (W.netname[n], W.pieces(n)[2]))
         if it % 25 == 0: log("  .. %d nets done, %d in queue, %d routes, %d rips, %d failed, %.0f s" % (it, len(queue), stats["routed"], stats["rips"], len(failed), time.time() - t0))
-    # second chance for failed nets (things have moved); from here on the sheet prices (--softpen, --flow) are off:
-    # a closed board comes before the last milliwatts
-    if failed and (W.softpen is not None or W.flow is not None):
-        log("  %d nets failed with the sheet prices on: trying them without" % len(failed)); W.price_off = True
+    # second chance for failed nets (things have moved); from here on the flow prices (--flow in a routing pass) are
+    # off: a closed board comes before the last milliwatts. The flat --softpen prices stay: taking them off here
+    # left more nets open on the tight December board (the swaps and knots found worse orders).
+    if failed and W.flow is not None:
+        log("  %d nets failed with the flow prices on: trying them without" % len(failed)); W.price_off = True
     for n in list(failed):
         ok, ripped = route_net(W, n, opt, stats, log)
         if ok: failed.remove(n)

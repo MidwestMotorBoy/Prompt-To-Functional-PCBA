@@ -111,6 +111,6 @@ check; `layout.sh joins` runs it with `--cu` on the planned board, where planned
   in its way: A, B`: where routing order will decide. Both passing bench placements of December still show 4 to 8.
 - Output: `<run>/sites.txt`, `sites.json` (every pin's site). Summary line `SITES fail n warn m | ...`.
 
-Test (`/home/ex/opus_bad`, not in the repo): Opus 5.5's passing December placement with its own fixes taken back
-(the gauge filter resistor column at x 80.0 / 79.55, 0.6 mm from the west edge) gives three `SHUTIN` lines, CELL1,
-CELL2 and CELL3, the nets its first route left open; the passing placement gives none.
+Test: a placement that passed the December bench, with one of its own fixes taken back (a column of filter
+resistors moved to 0.6 mm from the board edge), gives three `SHUTIN` lines, the three nets that placement's first
+route had left open; the passing placement gives none.

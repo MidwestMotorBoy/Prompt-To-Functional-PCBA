@@ -16,7 +16,7 @@
 # EROUTE_OPTS: router options for every pass (default board.sh EROUTE_OPTS_DEFAULT).
 # FLOW=<prices>: the --flow values K:CAP:KVIA:PAR for the improve step (default: the router's own, 10:60:30:0.25).
 # FLOW_FROM_START=1: price the planned current in every pass too. Wins a little more loss on a board that routes
-#   easily; on a tight board it leaves more nets open (nets that fail are retried without the prices). Off by default.
+#   easily; on a tight board it leaves more nets open (nets that fail are retried without the flow prices). Off by default.
 # KEEP=<routes.json | 1>: pass 1 lays the loose routes of that earlier result again wherever they still fit and still
 #   join their net (1 = this run's own last result, rt.routes.json); only the rest is routed. For a small change.
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/../env.sh"
