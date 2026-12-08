@@ -19,4 +19,6 @@ Proven so far (2026-12-07): the kit rebuilds the reference routed boards from th
 pad for pad. A cheaper model following these skills took a finished hand placement to a board that passes every
 hard limit five times out of five (`docs/layout-bench/RESULTS.md`). From a clean start one model of two reached a
 board that passes the earlier gate; both used the bottom side, which the owner has since ruled out (top side only,
-a hard failure in the check and the grade). The rerun under that rule is in `docs/layout-bench/RESULTS.md`.
+a hard failure in the check and the grade). In the rerun under that rule both models reached a board that
+passes every hard limit with all parts on top, one run each; the cheaper model's board is the weaker one on
+ringing and loss (`docs/layout-bench/RESULTS.md`).

@@ -333,6 +333,133 @@ What the grader flagged that no proxy checks, and the lead confirms:
 | Skills and README point to `examples/` folders the bench checkout does not have; `init` prints "board monolith" for the clean pack (both) | by test design; wording to fix |
 | The thermal figure (about 295 K rise) looks implausible (Opus) | it is the same on every board (15.8 W of part losses on a bare board in free air); a relative figure, to be said in the verify skill |
 
+## Clean-start rerun, top side only, Opus 5.5 against Fable 5.2 (2026-12-07 to 12-08)
+
+Logan's rule after the first clean-start test: every part the mechanics do not fix goes on the top side. Plan:
+`PLAN.md`, last section. Same start board, prompt and limits as the first clean-start test; checkout at commit
+c78d7ee (`leakscan.py`: 0 of 1079 earlier part spots in its 165 files, now including both first-run placements).
+
+Changed between the two tests (this is a rerun with changed skills and kit, not a repeat):
+
+- **The rule**: `BOTTOM` is a hard failure in the placement check, `L place` plans no copper for such a board, and
+  the grade gate has a `top_side_only` line. The skills say so and give the area budget for one side.
+- **`L joins`**: a 1 to 2 minute dry run of `routes.txt` that lays the taps and joins, routes every signal net on
+  its own and names the tap or join that shuts a net in. On the first test's failed Opus board it names three of
+  the nets that stayed open.
+- `HOLE` check (pads at drilled pads of other parts); `twin` globs leave out fixed parts; a missed `unvia` names
+  the nearest via; `routes.txt` takes `shift`; turn direction explained.
+- Caps: 12 placement screens and 15 copper rebuilds counted apart (was 20 `L place` in all), 8 routes (was 6),
+  3 hot grades.
+
+| | Fable 5.2 | Opus 5.5 |
+|---|---|---|
+| Gate (with the top-side line) | **pass** | **pass** |
+| Movable parts on the bottom side | 0 | 0 |
+| KiCad unconnected / DRC errors (saved fills and refilled) | 0 / 0 | 0 / 0 |
+| Power opens | none | none |
+| Hot loops, tier 1; sum | 7 of 7; **5.51 nH** | 7 of 7; 6.64 nH |
+| Copper loss, own copper, after cleanup (planned) | **0.934 W** (0.671) | 1.529 W (1.167) |
+| Completion /15 | 14.23 | 13.75 |
+| Ringing /20 | 19.95 | 14.30 |
+| Losses /15 | 15.00 | 8.14 |
+| Noise /10 | 5.45 | 6.72 |
+| Cleanliness /10 | 7.14 | 7.60 |
+| Manufacturability /5 | 4.47 | 4.08 |
+| Computed lines /75 | **66.2** | 54.6 |
+| Placement /15, judged blind | 12 | 13 |
+| Hand work: lines in moves / copper / routes | 224 / 223 / 11 | 225 / 85 / 9 |
+| Runs used: placement screens / copper rebuilds / routes / hot grades | 7 / 3 / 7 / 3 (cap) | 9 / 8 / 8 (cap) / 2 |
+| Wall time: first board through the gate / final board | 4 h 17 min / 5 h 35 min | 2 h 55 min routed, 4 h 16 min graded / the same board |
+| Help needed | none | none |
+| Kit modified by the agent | no | no |
+| Rebuilds from its text files with the lead's kit | yes: 0 / 0, 0.934 W | yes: 0 / 0, 1.530 W |
+
+The lead's own grade of both boards (same kit commit, `--hot`, default solver) gives the same numbers as the
+agents reported, line for line.
+
+What it shows:
+
+- **Both models now take the board from nothing to a gate pass, on one side.** Opus 5.5, which stopped 7
+  connections short in the first test, closed the board on its third route. One run each, so this is a result, not
+  a rate.
+- **The boards are not equal.** Fable's is close to its first clean-start board (66.2 against 67.8) with all 245
+  parts on top. Opus's passes the gate but is the weakest passing bench board: 6.64 nH (every converter loop 0.85
+  to 1.0 nH against 0.71 to 0.79 on Fable's) and 1.53 W, of which 0.36 W came in routing (signals on B.Cu and In2
+  cut the GND and PACK_P sheets) and 0.36 W is a thin CELL_P path in its copper plan. It spent its last five
+  routes trying to price the pours and never got a closed board that way.
+- **The top-side rule cost little.** Fable: ringing unchanged (5.51 against 5.55 nH), loss lower (0.934 against
+  1.012 W), Noise and Cleanliness each about a point lower. The area is there, as the hand board showed.
+- **The join dry run did its job and no more.** Both agents used it before every route. It caught joins and taps
+  that shut nets in (Opus: the three cell taps and a Port 2 gate net; Fable: a feedback net, a CC net and a tap with
+  no path), and after it read "0 shut in" neither board lost a net to a join. It does not predict congestion:
+  Fable's routes still left 11, 2, 5 and 5 connections open after a clean dry run, each a fine-pitch pin boxed by
+  router order.
+
+### Are the placements independent?
+
+| Pair | Median distance | Same spot (0.05 mm) | Within 1 mm | Within 3 mm |
+|---|---|---|---|---|
+| rerun Opus and rerun Fable | 7.1 mm | 0 | 7 | 41 |
+| rerun Opus and its first clean-start board | 2.9 mm | 0 | 28 | 126 |
+| rerun Fable and its first clean-start board | 6.1 mm | 0 | 22 | 47 |
+| rerun Opus and the hand board / team B / team E | 10.0 / 7.5 / 10.1 mm | 0 / 0 / 0 | 4 / 2 / 4 | 12 / 21 / 13 |
+| rerun Fable and the hand board / team B / team E | 7.5 / 6.4 / 7.1 mm | 0 / 0 / 0 | 9 / 10 / 12 | 39 / 36 / 34 |
+
+No part sits on the same spot as on any earlier board. Opus's second placement is close to its first (same
+concept again: FETs either side of the inductor, bucks in the top corners), although the first run's folder was
+not readable: the read audit shows no file of either first-run folder, of the lead's repo examples or of any
+team board opened during the run. Fable changed its stage (output FET below the inductor pad instead of east of
+it) and its bucks.
+
+Read audit, in full: two files of the lead's repo were opened at 22:18 and 22:19 UTC while the agents ran,
+`tools/layout/boards/monolith-clean/board.sh` and `tools/layout/copper/plan.sh`. Both are byte for byte the same
+as the copies in the agents' own checkouts and hold no placement; most likely one agent read them by a relative
+path from the session's default folder. It is a breach of the "stay in your folder" rule with no effect on the
+result. The audit records only the first read of a file, and it cannot show whether one run read the other's
+folder; the table above is the evidence there.
+
+### Blind placement grading
+
+One grader agent, the two renders with their run names cropped off, the six stored boards as anchors.
+Opus **13**: "both 5 V bucks right beside their connectors and PD chips; ports a clean copy; each FET pair either
+side of its inductor, not side by side (flagged); rest orderly". Fable **12**: "no flags and PD chips under their
+connectors, but the bucks are placed differently, U404/L402 in the top-right corner and U504/L502 squeezed between
+the PD chips; U406 in the middle while U506 is bottom-left; FET pairs diagonal; rest orderly". The lead looked at
+both renders and agrees with the order: Opus's board is the more regular picture, Fable's has the better numbers.
+So the by-eye line and the computed lines disagree about these two boards, which is worth knowing: the proxies and
+the grader reward symmetry, the solvers reward tight loops and wide copper.
+
+### What happened in the runs
+
+- A restart of the session's worker at 21:43 UTC (1 h 40 min in) ended both agents; their routes kept running and
+  both were resumed from their notes with the same prompt. Two machine restarts later (about 00:23 and 01:02 UTC)
+  cost Fable one route; both agents brought docker back themselves.
+- Opus: all parts placed and screened in 4 screens, hot screen 7 of 7 at 6.63 nH, then routes leaving 13 and 6
+  connections open and the third closed (2 h 55 min). Routes 4 to 8 tried priced GND and PACK_P pours to win back
+  loss: 1.36 to 1.50 W each, but 2 to 4 nets open every time, so the third route's board is the final one.
+- Fable: all parts placed with the free screen before the first `L place`, hot screen 7 of 7 at 5.50 nH, routes
+  leaving 11, 2 and 5 open, the fourth closed (3 h 45 min; graded 62.5 with Noise 1.6). It then laid Port 2's I2C
+  pair by hand on a quiet inner path: Noise 1.6 to 5.45 and the final 66.2, with one failed attempt between.
+- Token records exist only for the resumed segments: Opus 257 k tokens and 186 tool calls in 2 h 40 min, Fable
+  315 k tokens and 195 tool calls in 3 h 53 min. Cost is not measured; both are far below the $300 cap.
+
+### Gaps found (from both runs' notes), all open
+
+| Gap (who) | Note |
+|---|---|
+| Routing cuts the GND and PACK_P sheets and the loss rises 0.26 to 0.36 W over the plan; the router takes one `--softpen` only, and changing which pours are free breaks routability (Opus; Fable's rise is the same kind) | the largest loss item on both boards; needs a router that prices every plane net, and a known-good setting in the skill |
+| The placement check does not see routability faults: no via site for a small pad at the board edge, a part under a connector signal pin, gaps too narrow for a via row, fixed back-side parts that remove via sites under a fine-pitch corner, a Tag-Connect footprint boxed by its own holes (both) | these caused the open connections of routes 1 to 3 on both boards |
+| The router's result changes with small edits and `L route` has no way to keep the routes of the last pass; the workaround was copying router escapes into `copper.txt` (Fable) | about three routes |
+| The router ignores noise: I2C 0.2 to 0.3 mm from switch-node vias, no keep-away option (Fable) | Noise 1.6 until laid by hand |
+| `copper.txt` does not take full net names with spaces, although the format reference says so; `NAME@N` cannot name `Net-(U403-...)` nets (both) | one rebuild |
+| The format reference says `unvia` cannot remove ground-escape vias; it can (Fable). Twin ports get different ground-escape vias, so a `shift` copy of hand copper is not safe (Fable) | reference to correct |
+| `L view` does not draw inner-layer pours (Opus); `view` options missing from the README (Fable) | |
+| No guidance on which inner layer is safe for long hand lanes (In2 is the PACK_P sheet, In3 the 3V3 sheet) (Fable) | one failed route |
+| Six helper scripts written by Fable in its own folder: absolute pad coordinates, free-space search, open pieces of a net, a clearance pre-check of hand copper, victim-to-aggressor proximity | candidates for the kit; with the clearance pre-check every later rebuild was DRC-clean at the first try |
+| Route time quoted as 11 to 25 min, seen 3.5 to 45 min; the stage 1 gate spends one of three hot grades; plain `L grade` (coupling, no hot loops) is not capped and the skill does not say so (Fable) | wording |
+| The stage 3 target "routed loss within about 0.25 W of the plan" was not met by either board (Opus +0.36 W, Fable +0.26 W) | see the first row |
+| The new `unvia` message worked: Opus read "MISSED" and fixed the line; `L joins` found shut-in nets on both boards | closed gaps from the first test |
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -347,16 +474,26 @@ What the grader flagged that no proxy checks, and the lead confirms:
   placement's score.
 - From a clean start (only the mechanically fixed parts placed) Fable 5.2 reached a gate pass with the best
   computed score of any bench board (67.8 of 75, 5.55 nH, 1.012 W) in three and a half hours. Opus 5.5 placed
-  every part but could not close the last 7 connections inside the run caps. The cheaper model does not yet place
-  and finish a board from nothing with these skills; that is the gap to work on.
-- Both clean-start boards put about 50 parts on the bottom side, which no rule stopped.
+  every part but could not close the last 7 connections inside the run caps (first clean-start test).
+- Both first clean-start boards put about 50 parts on the bottom side, which no rule stopped. Logan ruled top side
+  only; it is now a hard failure in the check, in copper planning and in the grade gate.
+- Rerun under that rule, with a dry run for forced joins and separate run caps: **both models reach the gate from
+  nothing with every part on top.** Fable 5.2: 66.2 of 75, 5.51 nH, 0.934 W. Opus 5.5: 54.6 of 75, 6.64 nH,
+  1.529 W, a passing board in under three hours but a weak one on ringing and loss. The cheaper model can now
+  place and finish the board with these skills; it does not yet make a good one. One run each.
+- By eye the order is the other way (Opus 13, Fable 12 for placement): the grader rewards the more symmetric
+  picture, the solvers the tighter loops and wider copper.
 - Everything is modelled. No board has been built.
 
 ## Next
 
-1. Logan's rule for the bottom side, then a check for it.
-2. Make the cheaper model finish: the fine-pitch escape faults that left Opus's last 7 connections open are the
-   same kind every run reports (a pin boxed in by hand copper, a join or a planner via). A check that names boxed
-   pins before a route, documented join dry runs, and separate caps for copper rebuilds.
-3. Router width discipline (the one rubric line every bench board fails).
-4. A second clean-start run of each model after 1 and 2, then tier 3 (a second board pack and the held-out board).
+1. Loss in routing: on every bench board the routed loss is 0.25 to 0.36 W above the plan because signals cut the
+   GND and PACK_P sheets. Price every plane net in the router and give the skill a setting that still routes.
+2. Routability in the placement check: via sites at board edges, under connector pins, in narrow gaps and over
+   fixed back-side parts. These faults caused nearly every open connection in the rerun.
+3. Tighter loops for the cheaper model: its hot loops are 0.85 to 1.0 nH where the stronger model's are 0.71 to
+   0.79; find what in its placement or copper differs and write it into the skill.
+4. Router: keep the last pass's routes between runs, a keep-away from switch nodes for quiet nets, one width.
+5. Take the stronger model's helper scripts into the kit (clearance pre-check of hand copper first).
+6. A repeat of the rerun to turn "one run each" into a rate, then tier 3 (a second board pack and the held-out
+   board).
