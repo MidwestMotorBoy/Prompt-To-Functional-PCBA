@@ -3,21 +3,64 @@
 #   pass 1: Kelvin taps and joins (<run>/routes.txt), power pieces with wide pinned tracks (terms.json), then every
 #           signal (plane nets ROUTE_SKIP left to pass 2);
 #   pass 2..: every net again, plane nets included, starting from the routes before and with all pours as KiCad
-#           filled them after the pass before (--fills).
+#           filled them after the pass before (--fills). Where KiCad reported a connection open that the router
+#           counted as joined, the routes ending there are pulled and laid again (--reopen).
+#   improve: on the last pass's board, the loose routes that cut most across the current the copper plan carries
+#           (cu.jmap.npz, written by layout.sh place) are pulled one at a time and laid again with that current
+#           priced; a route is replaced only when the new one cuts clearly less, and the result is taken only when
+#           KiCad finds it no worse (unconnected, DRC errors) than the board before. About 2 min. IMPROVE=0 skips it,
+#           IMPROVE=2 runs it twice.
+#   quiet:   then the quiet nets of the board pack (QUIET_NETS: sense, feedback, I2C) are pulled and laid again with a
+#           price on every cell near switching copper (QUIET_AGG nets), same layer and the layer above or below;
+#           taken under the same rule. About 1 min. QUIET=0 skips it.
 # Stops early when KiCad reports nothing unconnected. Results r1, r2, ... (.kicad_pcb, .drc.json, .e.json,
-# .routes.json, route<i>.log), then rt: the last pass with rip-up stubs trimmed (etidy.py). rt.kicad_pcb is the result.
+# .routes.json, route<i>.log), ri/rk (improve), rq0/rq (quiet), then rt: the last one with rip-up stubs trimmed (etidy.py).
+# rt.kicad_pcb is the result.
 # EROUTE_OPTS: router options for every pass (default board.sh EROUTE_OPTS_DEFAULT).
+# IMPROVE_OPTS: router options for the improve step only, after EROUTE_OPTS (board.sh; e.g. a higher --softpen: a
+#   price that would leave nets open in a routing pass is safe here, because a route that finds no better way stays).
+# FLOW=<prices>: the --flow values K:CAP:KVIA:PAR for the improve step (default: the router's own, 10:60:30:0.25).
+# FLOW_FROM_START=1: price the planned current in every pass too. Wins a little more loss on a board that routes
+#   easily; on a tight board it leaves more nets open (nets that fail are retried without the flow prices). Off by default.
+# KEEP=<routes.json | 1>: pass 1 lays the loose routes of that earlier result again wherever they still fit and still
+#   join their net (1 = this run's own last result, rt.routes.json); only the rest is routed. For a small change.
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/../env.sh"
 : "${EROUTE_OPTS=$EROUTE_OPTS_DEFAULT}"
 D=$(cd "$1" && pwd) || exit 1; cd "$D"; [ -f cu.kicad_pcb ] || { echo "no cu.kicad_pcb: run layout.sh place first"; exit 1; }
-rm -f r[0-9]*.routes.json rt.*; TAPS=""; [ -s routes.txt ] && TAPS="--taps=$D/routes.txt"
+KP=""; if [ -n "$KEEP" ]; then [ "$KEEP" = 1 ] && KEEP=$D/rt.routes.json
+  if [ -f "$KEEP" ]; then cp "$KEEP" keep.routes.json; KP="--keep=$D/keep.routes.json"; else echo "no earlier routes $KEEP: routing from nothing"; fi; fi
+rm -f r[0-9]*.routes.json ri.* rk.* rq0.* rq.* rt.*; TAPS=""; [ -s routes.txt ] && TAPS="--taps=$D/routes.txt"
 SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
-python3 $HERE/eroute.py . cu r1 $TAPS --power $SK $EROUTE_OPTS > route1.log 2>&1
-grep -h "^taps\|^power pass\|^routed\|^  open\|^DRC" route1.log
+FL="--flow=cu.jmap.npz${FLOW:+:$FLOW}"; FS=""; [ "$FLOW_FROM_START" = 1 ] && [ -f cu.jmap.npz ] && FS=$FL
+python3 $HERE/eroute.py . cu r1 $TAPS --power $KP $SK $EROUTE_OPTS $FS > route1.log 2>&1
+grep -h "^taps\|^power pass\|^kept\|^  not kept\|^routed\|^  open\|^DRC" route1.log
 for i in $(seq 2 ${2:-4}); do
   grep -q "unconnected 0$" route$((i-1)).log && break
-  python3 $HERE/eroute.py . cu r$i --routes=r$((i-1)).routes.json --fills=r$((i-1)).e.json $EROUTE_OPTS > route$i.log 2>&1
-  grep -h "^routed\|^  open\|^DRC" route$i.log
+  python3 $HERE/eroute.py . cu r$i --routes=r$((i-1)).routes.json --fills=r$((i-1)).e.json --reopen=r$((i-1)).drc.json $EROUTE_OPTS $FS > route$i.log 2>&1
+  grep -h "^  reopen\|^routed\|^  open\|^DRC" route$i.log
 done
 L=$(ls r[0-9]*.routes.json | sort -V | tail -1); L=${L%.routes.json}
+# improve and quiet: only a result KiCad finds no worse replaces the board before
+stat() { python3 -c "
+import json,sys
+d=json.load(open(sys.argv[1])); print(len(d.get('unconnected_items',[])), sum(1 for v in d['violations'] if v['severity']=='error'))" "$1" 2>/dev/null || echo "999 999"; }
+take() {   # take <step name> <new board> <kept-as name>: L moves on when KiCad finds the new board no worse
+  read u0 e0 <<< "$(stat $L.drc.json)"; read u1 e1 <<< "$(stat $2.drc.json)"
+  if [ -f $2.kicad_pcb ] && [ "$u1" -le "$u0" ] && [ "$e1" -le "$e0" ]; then
+    for x in kicad_pcb drc.json e.json routes.json; do cp $2.$x $3.$x; done; L=$3
+    echo "$1: taken (unconnected $u0 -> $u1, DRC errors $e0 -> $e1)"; return 0
+  else echo "$1: not taken (unconnected $u0 -> $u1, DRC errors $e0 -> $e1); the board before stands"; return 1; fi; }
+if [ "${IMPROVE:-1}" != 0 ] && [ -f cu.jmap.npz ]; then
+  for k in $(seq 1 ${IMPROVE:-1}); do
+    python3 $HERE/eroute.py . cu ri --routes=$L.routes.json --fills=$L.e.json $EROUTE_OPTS $IMPROVE_OPTS $FL --improve > improve.log 2>&1
+    grep -h "^improve: [0-9]" improve.log
+    take improve ri rk || break
+  done
+elif [ "${IMPROVE:-1}" != 0 ]; then echo "improve: skipped, no cu.jmap.npz (made by layout.sh place)"; fi
+if [ "${QUIET:-1}" != 0 ] && [ -n "$QUIET_AGG" ] && [ -n "$QUIET_NETS" ]; then
+  QF=""; [ -f cu.jmap.npz ] && QF=$FL
+  python3 $HERE/eroute.py . cu rq0 --routes=$L.routes.json --fills=$L.e.json $EROUTE_OPTS $IMPROVE_OPTS $QF "--quiet=$QUIET_AGG;;$QUIET_NETS" > quiet.log 2>&1
+  grep -h "^quiet: [0-9]" quiet.log
+  take quiet rq0 rq
+fi
 python3 $HERE/etidy.py cu.e.json $L.e.json $L.routes.json rt.routes.json && bash $HERE/eapply.sh . cu rt.routes.json rt | tail -1

@@ -59,4 +59,14 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
   part parked in front of pins it does not serve; `DECAP`: a served capacitor too far from its pin.
   A finished good placement still shows some tens of `WALLED` lines on pins whose own capacitor stands at them;
   read them for pins whose net has to leave.
+- `L sites <run>` (1 min, no KiCad; also run by `L place`, and by `L joins` on the planned board with `--trial`: `WARN BOXED` lines): the router's
+  own masks on the bare placement. Every signal net is routed on its own, then the vias those routes want are
+  handed out one site per pin. `FAIL SHUTIN <net>`: no path whatever the order, with the boxed pad and what takes
+  its sites. `WARN NOSITE <pin>`: its neighbours use up every site within 2 mm, with the share each blocker takes
+  (board edge, a part's drilled pads, a back-side part, top-side parts). `--trial` adds a trial route of all
+  signals on the bare placement (2 more minutes): `WARN BOXED <net> ... in its way: A, B` are the spots where the
+  real router will need rip-up or a hand-laid escape; a good placement still shows a handful, fix the ones at
+  pins with one way out.
+- `L pads <run> REF...` (pad boxes and centres as placed), `L win <run> x0 y0 x1 y1` (courtyards in a window),
+  `L free <run> W H [x0 y0 x1 y1] [REF,..]` (top-side spots where a W x H courtyard fits): seconds.
 - `twins n of m`: how many Port 2 parts repeat Port 1 at the default offset; `bottom n`: movable parts on the bottom (0 on a top-side-only board).

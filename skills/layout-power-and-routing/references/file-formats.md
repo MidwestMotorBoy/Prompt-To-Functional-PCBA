@@ -7,6 +7,8 @@ belong to one placement: if a part moves, its hand copper must move with it.
 
 Full board name (`/USB Port 1/AC_SNS_N`) or its end (`AC_SNS_N` if unique). `NAME@N` expands with board.sh
 `NET_AT_FMT` (Monolith: `/USB Port N/NAME`). An ambiguous short name stops the run with the candidates listed.
+A full name with spaces in it is taken as one word, with or without quotes (`via /USB Port 1/VBUS 1,2`). Nets
+KiCad named itself (`Net-(U403-FB)`) have no port prefix: write them as they are.
 
 ## copper.txt (hand copper, applied after the planner, before KiCad writes the copper)
 
@@ -25,8 +27,10 @@ shift dx dy                                add dx, dy to every coordinate on the
 - Widths and clearances (Monolith rules): tracks at least 0.15 mm (signals 0.2 mm by default; use 0.2 where there
   is room, a run with mixed 0.15 / 0.2 costs Cleanliness); 0.15 mm copper to copper; 0.25 mm between HighCurrent
   nets (VBUS, PPHV, PACK_P, cell taps such as CELL_1N) and anything else, vias included; 0.25 mm to the edge.
-- `unvia` only removes vias the planner has already laid when the hand copper is applied. A via added by a later
-  step (ground escape vias) is not there yet: the line reports "0 vias" and does nothing.
+- `unvia` removes any via the copper plan has laid by the time the hand copper is applied, the ground-escape vias
+  at small parts' ground pads included (they are planned before your file is read). Twin ports do not get the same
+  ground-escape vias, so a block of hand copper copied to the other port with `shift` can land on one there: run
+  `L hcheck <run>` on the file before the rebuild.
 - Planner vias move when a part near them moves, so an `unvia` written for one placement can miss on the next.
   `L place` then prints `hand copper: unvia NET ... MISSED (nearest via of the net: x,y, d mm off)`: correct the
   point; never leave a missed line in the file.
@@ -62,10 +66,14 @@ void x,y [r]               extra pour void, radius r (default 0.52 mm), round a 
 shift dx dy                add dx, dy to every x,y on the lines below (a mirrored port); `shift 0 0` ends it
 ```
 
-`L joins <run>` is the dry run of this file (2 min, no KiCad): it lays the taps and joins on `cu.kicad_pcb`, then
+`L joins <run>` is the dry run of this file (4 min, no KiCad): it lays the taps and joins on `cu.kicad_pcb`, then
 tries every signal net on its own against the result. A `SHUT IN` line is a net that can no longer be routed at
 all, with the tap or join that shuts it in ("opens when lifted: join NET x,y"). Picture: `<run>/joins.png`
 (`L joins <run> x0 y0 x1 y1` zooms). Run it after every change to `routes.txt` and before every `L route`.
+It ends with the via-site check on the planned board and a trial route of the signals (`SITES ...`, see
+layout-placement tools): a `SHUTIN` or `NOSITE` line here that the bare placement did not have means planned or
+hand copper took a pin's way out or its via sites; a `BOXED` line is a net the trial route left open, with the
+nets in its way. `JOINS_TRIAL=0 L joins <run>` leaves the trial route out (2 min).
 
 Layer indices everywhere in the router: 0 F.Cu, 1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu. Signals route on 0, 2, 3, 5.
 

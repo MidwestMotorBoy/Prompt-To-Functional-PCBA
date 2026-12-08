@@ -10,7 +10,7 @@ O=$(cd "$1" && pwd) || exit 1; N=$2; cd "$O"; T=$REPO/tools
 for e in kicad_pro kicad_dru; do [ -f $N.$e ] || cp $BOARD_TEMPLATE_DIR/board.$e $N.$e; done
 cp $T/copper/cu_dump.py .
 kicad_run "$O" "kicad-cli pcb drc --severity-all --format json -o $N.drc.json $N.kicad_pcb >/dev/null 2>&1; python3 cu_dump.py $N.kicad_pcb $N.json 2>&1 | grep -v swig" > /dev/null
-python3 $T/copper/dc_score.py $N.kicad_pcb $N.json $BOARD_CONSTRAINTS $N.dc.json --lossmap=$N.loss.npz > $N.dc.log 2>&1
+python3 $T/copper/dc_score.py $N.kicad_pcb $N.json $BOARD_CONSTRAINTS $N.dc.json --lossmap=$N.loss.npz --jmap=$N.jmap.npz > $N.dc.log 2>&1
 if [ "$3" = --render ]; then for L in F.Cu B.Cu; do python3 $T/copper/render.py $N.kicad_pcb $N.json $N.${L%%.*}.png $L - 24 > /dev/null 2>&1; done; fi
 python3 - $N <<'P'
 import json, sys, collections

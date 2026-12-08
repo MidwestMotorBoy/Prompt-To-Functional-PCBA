@@ -37,6 +37,7 @@ TOL_O, TOL_D = 0.031, 0.043          # raster margins: straight steps, diagonal 
 SOFTNETS = tuple(n for n in os.environ.get("LAYOUT_SOFTNETS", "GND,PACK_P,3V3").split(",") if n)   # plane nets (board.sh SOFTNETS)
 ACC_LEN = 0.7                        # pin access strip in front of a fine-pitch IC pin
 EDGE_NET = -2
+_NOFLOW = np.zeros((2, 1, 1, 1), np.float32)
 
 
 # ------------------------------------------------------------------ distance store kernels
@@ -196,9 +197,11 @@ def paint_seg(mask, ax, ay, bx, by, r, X0, Y0, val):
 
 
 @njit(cache=True)
-def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, lcost, via_cost, bend, gap, maxn):
+def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, lcost, via_cost, bend, gap, maxn, flow, useflow):
     """free/freed/tgt/pen: [NL, h, w]; vfree/through/vpen: [h, w]; src: node indices. Returns the path (node indices,
-    source first) or an empty array. A node is L * h * w + y * w + x."""
+    source first) or an empty array. A node is L * h * w + y * w + x.
+    flow [2, NL, h, w] (used when useflow): extra price of a step into a cell, [0] for a step that moves in x (the
+    track runs across current that flows in y), [1] for a step that moves in y; a diagonal step pays 0.71 of both."""
     nl, h, w = free.shape
     A = h * w
     N = nl * A
@@ -252,6 +255,13 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
                 elif pref[L] == 2 and DY[k] != 0:
                     c *= 1.7
                 c = c * lc + pen[L, Y, X]
+                if useflow:
+                    if k >= 4:
+                        c += 0.7071 * (flow[0, L, Y, X] + flow[1, L, Y, X])
+                    elif DX[k] != 0:
+                        c += flow[0, L, Y, X]
+                    else:
+                        c += flow[1, L, Y, X]
                 if pd != -1 and pd != k:
                     c += bend
                 ng = g + c
@@ -292,6 +302,21 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
     for i in range(len(out)):
         res[i] = out[len(out) - 1 - i]
     return res
+
+
+INNER_ENDS = os.environ.get("EROUTE_INNER_ENDS", "1") != "0"
+
+def _inner(m):
+    """[NL, h, w] copper mask -> the cells well inside it: two cells (0.1 mm) from the rim where the copper is that
+    wide, one cell where it is not (a 0.15 mm track keeps its centre line), the copper itself where it is thinner."""
+    out = np.zeros_like(m)
+    for L in range(m.shape[0]):
+        a = m[L]
+        if not a.any(): continue
+        e1 = ndimage.binary_erosion(a); e2 = ndimage.binary_erosion(e1)
+        o = e2 | (e1 & ~ndimage.binary_dilation(e2, iterations=3))
+        out[L] = o | (a & ~ndimage.binary_dilation(e1, iterations=2))
+    return out
 
 
 class DS:
@@ -345,6 +370,11 @@ class World:
         self.fill_override = None
         self.voids = []                # [dict(x, y, r)]: no pour within r of (x, y) on any layer
         self.softpen = None            # [NL, NY, NX] price per cell on a current-carrying soft pour (set_softpen)
+        self.softpen_nets = {}         # net id -> [(L, y0, y1, x0, x1, price array)]: that net's own share (it does not pay it)
+        self.price_off = False         # True: connect() ignores the flow prices (route_all sets it for nets that failed)
+        self.flow = None               # [2, NL, NY, NX] price of a step across the planned current (set_flow)
+        self.flow_nets = {}            # net id -> [(L, y0, y1, x0, x1, [2, h, w])]: that net's own share
+        self.flow_via = None           # [NY, NX] price of a via through the planned current (all layers)
         self._nonet = 100000
         self.pad_cells = {}
         self.znet = np.full((NL, NY, NX), -1, np.int32)                       # hard pour at this cell: its net (pours give way to tracks)
@@ -630,14 +660,58 @@ class World:
 
     def set_softpen(self, n, L, wt):
         """A price per cell for other nets' tracks on layer L where net n's soft pour lies: a sheet that carries current
-        and that signal tracks would cut into strips (the soft pours themselves cost nothing to cross)."""
-        self.softpen = np.zeros((NL, self.NY, self.NX), np.float32); self.softpen_net = n
+        and that signal tracks would cut into strips (the soft pours themselves cost nothing to cross). May be called
+        for several nets and layers; a net never pays for its own sheet."""
+        if self.softpen is None:
+            self.softpen = np.zeros((NL, self.NY, self.NX), np.float32)
         for L2, polys in self.soft_fill.get(n, []):
             bb = self._poly_bbox(polys, 0.1) if L2 == L else None
             if bb is None: continue
             zx0, zy0, zx1, zy1 = bb
             m = self._fill_mask(polys, zx0, zy0, zx1 - zx0, zy1 - zy0)
-            self.softpen[L, zy0:zy1, zx0:zx1][m] = wt
+            add = np.where(m, np.maximum(wt - self.softpen[L, zy0:zy1, zx0:zx1], 0), 0).astype(np.float32)
+            self.softpen[L, zy0:zy1, zx0:zx1] += add
+            self.softpen_nets.setdefault(n, []).append((L, zy0, zy1, zx0, zx1, add))
+
+    def set_flow(self, path, k=10.0, cap=60.0, kvia=30.0, par=0.25, capvia=200.0, floor=0.05):
+        """Price tracks and vias by the current the copper plan carries where they cut it. path: the .jmap.npz that
+        tools/copper/dc_score.py --jmap writes for the planned board (per power net and layer: A per mm of width that
+        flows in x and in y, every terminal at its own current). A step that moves in x pays k * (current flowing in
+        y) at the cell it enters, a step in y pays k * (current in x), each at most cap; nothing below floor A/mm.
+        A step along the flow still pays par times that price: a track with its clearance takes 0.6 mm of width out of
+        the sheet wherever it runs. The cap is high on purpose: next to a loaded terminal (several A/mm) a crossing
+        costs as much as a long way round. A new via pays kvia * (current through that spot, all layers summed), at
+        most capvia: its clearance hole cuts every sheet. A net never pays for its own copper. So a track may run along the flow of a ground or supply
+        sheet almost free and pays to run across it, most where the sheet is loaded."""
+        Z = np.load(path)
+        self.flow = np.zeros((2, NL, self.NY, self.NX), np.float32)
+        tot = np.zeros((self.NY, self.NX), np.float32)
+        nets = sorted({f.split("|")[0] for f in Z.files})
+        for nm in nets:
+            n = self.netid.get(nm)
+            if n is None or nm + "|org" not in Z.files: continue
+            jx0, jy0, res = [float(v) for v in Z[nm + "|org"]]
+            for L, lname in enumerate(LAYERS):
+                if nm + "|" + lname + "|x" not in Z.files: continue
+                jx = Z[nm + "|" + lname + "|x"].astype(np.float32); jy = Z[nm + "|" + lname + "|y"].astype(np.float32)
+                H, Wd = jx.shape
+                # the router cells this map covers
+                cx0, cy0 = self.cell(jx0, jy0); cx1, cy1 = self.cell(jx0 + (Wd - 1) * res, jy0 + (H - 1) * res)
+                cx0 = max(cx0, 0); cy0 = max(cy0, 0); cx1 = min(cx1 + 1, self.NX); cy1 = min(cy1 + 1, self.NY)
+                if cx1 <= cx0 or cy1 <= cy0: continue
+                ix = np.clip(np.round((self.X0 + np.arange(cx0, cx1) * G - jx0) / res).astype(int), 0, Wd - 1)
+                iy = np.clip(np.round((self.Y0 + np.arange(cy0, cy1) * G - jy0) / res).astype(int), 0, H - 1)
+                # a track with its clearance takes a strip about 0.6 mm wide out of a sheet: look at the flow that wide
+                jx = ndimage.maximum_filter(jx, size=3); jy = ndimage.maximum_filter(jy, size=3)
+                fx = jx[np.ix_(iy, ix)]; fy = jy[np.ix_(iy, ix)]
+                fx[fx < floor] = 0; fy[fy < floor] = 0
+                sub = np.stack([np.minimum(k * (fy + par * fx), cap), np.minimum(k * (fx + par * fy), cap)]).astype(np.float32)   # [0] step in x cuts y flow
+                self.flow[:, L, cy0:cy1, cx0:cx1] += sub
+                self.flow_nets.setdefault(n, []).append((L, cy0, cy1, cx0, cx1, sub, fx + fy))
+                tot[cy0:cy1, cx0:cx1] += fx + fy
+        self.flow_via = np.minimum(kvia * tot, capvia).astype(np.float32)
+        self._flow_k = (kvia, capvia)
+        return nets
 
     def all_items(self, n, with_soft=True):
         out = list(self.net_items.get(n, []))
@@ -784,7 +858,7 @@ class World:
     # ---------------------------------------------------------------- one connection
     def connect(self, n, src_piece=None, w=0.2, layers=(0, 2, 3, 5), ghost=False, margin=4.0, via_cost=60.0, bend=3.0,
                 lcost=(1.25, 9, 1.0, 1.0, 9, 1.35), pref=(0, 0, 1, 2, 0, 0), hist=None, win=None, maxn=6000000, neck=0.15,
-                only_target=None, allow_padvia=False, extra_pen=None, zcost=(0.5, 12.0), narrow_pen=0.6, tap=None, acc_pen=6.0):
+                only_target=None, allow_padvia=False, extra_pen=None, zcost=(0.5, 12.0), narrow_pen=0.6, tap=None, acc_pen=6.0, no_flow=False):
         """Join piece src_piece of net n (default: its smallest piece) to any other piece. Returns dict(items, cells, ...)
         or None. With ghost=True routed copper of other nets may be crossed at a price; the result lists the crossed
         route ids in 'blockers' and nothing is added."""
@@ -873,8 +947,29 @@ class World:
             zp[np.isin(zn, list(self.hard_nets)) & zo] = 5000.0
         pen += zp
         vpen += 4.0 * zp.sum(axis=0)
-        if self.softpen is not None and n != self.softpen_net:
+        if self.price_off:               # closing a net comes before loss: a net that failed is tried without the flow prices
+            no_flow = True
+        if self.softpen is not None:
             pen += self.softpen[:, y0:y1, x0:x1]
+            for (Ls, sy0, sy1, sx0, sx1, add) in self.softpen_nets.get(n, []):     # not for its own sheet
+                a0, a1, b0, b1 = max(sy0, y0), min(sy1, y1), max(sx0, x0), min(sx1, x1)
+                if a1 > a0 and b1 > b0:
+                    pen[Ls, a0 - y0:a1 - y0, b0 - x0:b1 - x0] -= add[a0 - sy0:a1 - sy0, b0 - sx0:b1 - sx0]
+        flow = _NOFLOW
+        if self.flow is not None and not no_flow:
+            flow = self.flow[:, :, y0:y1, x0:x1]
+            vadd = self.flow_via[y0:y1, x0:x1]
+            if n in self.flow_nets:
+                flow = flow.copy(); own = np.zeros((h, wd), np.float32)
+                for (Ls, sy0, sy1, sx0, sx1, sub, jsum) in self.flow_nets[n]:
+                    a0, a1, b0, b1 = max(sy0, y0), min(sy1, y1), max(sx0, x0), min(sx1, x1)
+                    if a1 > a0 and b1 > b0:
+                        flow[:, Ls, a0 - y0:a1 - y0, b0 - x0:b1 - x0] -= sub[:, a0 - sy0:a1 - sy0, b0 - sx0:b1 - sx0]
+                        own[a0 - y0:a1 - y0, b0 - x0:b1 - x0] += jsum[a0 - sy0:a1 - sy0, b0 - sx0:b1 - sx0]
+                np.maximum(flow, 0, out=flow)
+                vadd = np.maximum(vadd - self._flow_k[0] * own, 0)
+            vpen += vadd
+            flow = np.ascontiguousarray(flow)
         if acc_pen:
             ac = self.acc[:, y0:y1, x0:x1]
             fo = (ac > 0) & (ac != n + 1)
@@ -883,14 +978,20 @@ class World:
                 vpen += np.where(ndimage.binary_dilation(fo[0] | fo[NL - 1], iterations=9), 25.0 * acc_pen, 0.0).astype(np.float32)      # 0.45 mm: a via nearer than that shuts the strip
         free = fs.astype(np.uint8)
         freed = fsd.astype(np.uint8)
-        sidx = np.flatnonzero((src_mask & ~zrim).ravel())
-        if len(sidx) == 0:
+        sidx0 = np.flatnonzero((src_mask & ~zrim).ravel())
+        if len(sidx0) == 0:
             return None
-        tg = tgt.astype(np.uint8)
+        # a track starts and ends inside copper, not on its rim: an end on a pad corner overlaps the pad by a sliver
+        # (KiCad: connection narrower than the track). Where that leaves no path, the rim will do.
+        deep = tap is None and INNER_ENDS
+        sidx = np.flatnonzero(_inner(src_mask & ~zrim).ravel()) if deep else sidx0
+        tg = (_inner(tgt) if deep else tgt).astype(np.uint8)
         A = h * wd
-        for attempt in range(5):
+        for attempt in range(6):
             path = dijkstra(free, freed, vs.astype(np.uint8), tg, through, pen, vpen, sidx.astype(np.int64), routable,
-                            np.array(pref, np.int64), np.array(lcost, np.float64), via_cost, bend, 16, maxn)
+                            np.array(pref, np.int64), np.array(lcost, np.float64), via_cost, bend, 16, maxn, flow, flow.shape[2] > 1)
+            if len(path) == 0 and deep:
+                deep = False; sidx = sidx0; tg = tgt.astype(np.uint8); continue
             if len(path) == 0:
                 return None
             cells = [(int(p // A), int((p % A) // wd) + y0, int((p % A) % wd) + x0) for p in path]

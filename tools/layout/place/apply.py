@@ -7,6 +7,9 @@ centred inside one part's courtyard, moves (and flips) with that part. Each move
 the computed spots; any pad off by over 0.01 mm stops the run (exit 1). The .kicad_pro / .kicad_dru beside the
 output are kept as they were."""
 import sys, json, os, pcbnew
+# KiCad breaks ties between zones of equal priority by their ids, and ids are random: two builds of the same
+# files then fill differently. Seed the id generator from what this call is asked to do.
+import zlib; pcbnew.KIID.SeedGenerator(zlib.crc32(" ".join([os.path.basename(a) for a in sys.argv]).encode()) & 0x7fffffff)
 a = [x for x in sys.argv[1:] if not x.startswith("--")]; strip = "--strip" in sys.argv
 P = {r: v for r, v in (json.load(open(a[2])) if len(a) > 2 else {}).items() if not r.startswith("_")}
 mm = pcbnew.ToMM; FM = pcbnew.FromMM; src = a[0]

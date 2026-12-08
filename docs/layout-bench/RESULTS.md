@@ -1,7 +1,8 @@
-# Bench test of the layout skills: tiers 0, 1, 2 and the clean-start placement test (2026-12-06 and 12-07)
+# Bench test of the layout skills: tiers 0, 1, 2 and the clean-start placement tests (2026-12-06 to 12-08)
 
 Tier 2 started from a finished hand placement, so it did not test placement (correction at the top of its section).
 The placement test is the clean-start section after it: Fable 5.2 passed the gate from nothing, Opus 5.5 did not.
+Both passed in the rerun (top side only), and in the third run the two are about level (63.8 and 62.4 of 75).
 
 Plan: `PLAN.md`. Subject: one benchmark-model agent (Opus 5.5), no sub-agents, a pruned checkout (no team
 branches, reports or finished boards), only the prompt in the plan. Boards and grades:
@@ -460,6 +461,207 @@ the grader reward symmetry, the solvers reward tight loops and wide copper.
 | The stage 3 target "routed loss within about 0.25 W of the plan" was not met by either board (Opus +0.36 W, Fable +0.26 W) | see the first row |
 | The new `unvia` message worked: Opus read "MISSED" and fixed the line; `L joins` found shut-in nets on both boards | closed gaps from the first test |
 
+## Third clean-start run: routing-loss and via-site fixes, Opus 5.5 against Fable 5.2 (2026-12-08)
+
+Plan: last section of `PLAN.md`. Same prompt, caps and clean start as the rerun; checkouts at e22291a
+(`leakscan.py`: 0 of 1569 earlier part spots, now including the rerun's two placements). Boards, text files,
+keep-routes files, grades, notes and the agents' own helper scripts: project files `layout-bench/third-fable` and
+`third-opus`; pictures in `third/`.
+
+Changed since the rerun (again a run with changed skills and kit, not a repeat): `L sites` (via-site and shut-in
+check with the router's own rules, run by `L place` and `L joins`); an improve step at the end of `L route` that
+lays again the routes that cut across the planned current; `L route --keep`; joins KiCad reports open are laid
+again in the next pass; net names with spaces in `copper.txt` and `routes.txt`; six helper commands from Fable's
+rerun; the `unvia` reference corrected.
+
+| | Fable 5.2 | Opus 5.5 | Rerun: Fable / Opus |
+|---|---|---|---|
+| Gate (with the top-side line) | **pass** | **pass** | pass / pass |
+| KiCad unconnected / DRC errors (saved fills and refilled) | 0 / 0 | 0 / 0 | 0 / 0 both |
+| Hot loops, tier 1; sum | 7 of 7; 5.89 nH | 7 of 7; **5.84 nH** | 5.51 / 6.64 nH |
+| Copper loss after cleanup (planned) | **1.072 W** (0.772) | 1.190 W (0.940) | 0.934 (0.671) / 1.529 (1.167) |
+| Completion /15 | 14.77 | 14.13 | 14.23 / 13.75 |
+| Ringing /20 | 18.05 | 18.30 | 19.95 / 14.30 |
+| Losses /15 | 14.85 | 13.44 | 15.00 / 8.14 |
+| Noise /10 | 1.45 | 6.55 | 5.45 / 6.72 |
+| Cleanliness /10 | 8.41 | 6.98 | 7.14 / 7.60 |
+| Manufacturability /5 | 4.83 | 4.42 | 4.47 / 4.08 |
+| Computed lines /75 | 62.4 | **63.8** | 66.2 / 54.6 |
+| Placement /15, judged blind | 12 | 13 | 12 / 13 |
+| Hand work: lines in moves / copper / routes | 240 / 56 by hand + 282 generated stubs / 12 | 245 / 81 / 8 | 224 / 223 / 11 and 225 / 85 / 9 |
+| Runs used: placement screens / copper rebuilds / routes / hot grades | 5 / 13 / 8 (cap) / 3 (cap) | 2 / 7 / 7 / 3 (cap) | 7 / 3 / 7 / 3 and 9 / 8 / 8 / 2 |
+| Clock time: first board through the gate / final board | 3 h 53 min / 4 h 58 min | 3 h 05 min / 4 h 08 min | 4 h 17 / 5 h 35 and 4 h 16 |
+| Help needed | none | none | none |
+| Kit modified by the agent | no | no | no |
+| Lead's regrade (`--hot`, same commit) | same numbers, line for line | same numbers, line for line | |
+| Rebuilds with the lead's kit | yes, from its text files and its keep-routes file: 0 / 0, 1.074 W | yes, from its text files and its last routes: 0 / 0, 1.178 W (see below) | |
+
+What it shows:
+
+- **The gap between the two models closed: 63.8 against 62.4 of 75, where the rerun had 54.6 against 66.2.**
+  Opus 5.5 gained 9 points, nearly all on Ringing (6.64 to 5.84 nH) and Losses (1.53 to 1.19 W). Fable 5.2 lost
+  4, on Noise (5.45 to 1.45), Ringing (5.51 to 5.89 nH) and loss (0.93 to 1.07 W). One run each: the swing of
+  Fable's own score between two runs (4 points) is as large as the difference between the models now, so this says
+  "about equal", not "Opus ahead".
+- **Most of Opus's gain is in its placement and copper plan, not in routing.** Its planned loss fell from 1.167 to
+  0.940 W (no thin CELL_P path this time) and its converter loops are 0.72 to 0.98 nH (0.85 to 1.0 before). It
+  placed the whole board in one go and used 2 placement screens of 12.
+- **The routed loss is still 0.25 to 0.30 W over the plan** (Opus +0.25, Fable +0.30; rerun +0.36 and +0.26). By
+  net it is the same on both boards: PACK_P +0.11 W (signals and vias in the In2 pack sheet), GND +0.06 to
+  0.08 W, and 0.05 to 0.09 W that is not a cut at all but the PP5V joins, which the plan counts as 0 W because
+  PP5V is open until it is routed. The improve step ran in every route and was taken every time (its price sum
+  fell 1 to 55 %), but on new boards it bought far less than on the two proof boards (0.06 to 0.09 W there). The
+  PACK_P sheet is the open item: Fable priced it (`--softpen=PACK_P:2:1.0`) and still lost 0.11 W in it.
+- **The via-site check did not cut the open connections of the first routes.** Both placements passed it
+  (0 fail), and the first routes still left 17 and 16 connections open on Fable's board and 13 and 10 on Opus's.
+  The opens were knots at the CC protectors, walled charger pins and pull-up rows under the PD chips: congestion
+  by router order, which the check does not model (`--trial` is the nearest it has). Opus closed its board on
+  route 3, Fable on route 5.
+- **Keep-routes changed how the agents work.** After the first closed board every route kept the last one's
+  tracks: 2 to 6 minutes a route instead of 12 to 45, and both agents used the freed runs for score work (Opus:
+  three hand lanes took Noise 0.6 to 6.55; Fable: one signal width, Cleanliness widths 0.10 to 2.23 of 2.5).
+- **Fable's low Noise is one net it could not mend.** It wrote its own pass on the kit's router library
+  (`quiet.py`, below) that took the analog and I2C pickup from 943 to 590 mV, but the last route did not keep one
+  of its routes (Port 1 I2CC_SDA, laid again beside a gate via: 95 mV) and no route was left.
+
+### Are the placements independent?
+
+| Pair | Median distance | Same spot (0.05 mm) | Within 1 mm |
+|---|---|---|---|
+| third Opus and third Fable | 10.9 mm | 0 | 7 |
+| third Opus and its rerun board / its first board | 4.4 / 6.9 mm | 0 / 1 | 22 / 19 |
+| third Fable and its rerun board / its first board | 10.0 / 10.0 mm | 0 / 1 | 10 / 5 |
+| third Opus and team B / rerun Fable | 7.1 / 6.6 mm | 0 / 0 | 8 / 12 |
+| third Fable and team B / rerun Opus | 13.6 / 10.4 mm | 1 / 0 | 10 / 3 |
+
+The two boards are further apart than in any earlier pair. Opus kept its concept a third time (FETs either side
+of the inductor, bucks in the top corners) without being able to read its earlier boards; Fable's is a new
+arrangement (FET pairs side by side above the inductors, Port 2's buck between the PD chips).
+
+Read audit: no file of the lead's run folders, earlier placements or project files was opened during the runs.
+Nine kit files of the lead's repo were (`layout.sh`, `boards/monolith/board.sh`, `grade/grade.sh`,
+`grade/score.py`, `route/route.sh`, `route/edbg.py`, `copper/ecopper.py`, `helpers/hcheck.py`,
+`tools/floorplan/hot_score.py`): the same files as in the checkouts, read by a relative path from the session's
+default folder, no placement in them. As before the audit records only a file's first read and cannot show
+whether one run read the other's folder; the table is the evidence there.
+
+### Blind placement grading
+
+One grader agent (Opus 5.5), the two renders with run names cropped off, the six stored boards as anchors.
+Opus **13**: "each 5 V buck beside its own connector and PD chip, mirrored at the outer edges; the most orderly
+board of the eight; FET pairs either side of the inductor, flagged at 10.4 mm against 9, and the charger ICs
+8.1 mm from their FETs". Fable **12**: "FET pairs textbook side by side, but U503 sits 11.1 mm from Q501 while
+U403 is 3.7 mm from Q401; U504/L502 between the PD chips; the centre column is crowded". The grader put its own
+confidence in the order at about 65 %. The lead looked at both renders and agrees: Opus's is the more regular
+picture.
+
+### What happened in the runs
+
+- Two restarts of the session's worker ended the agents (06:30 and 09:01 UTC). The Opus agent of the first launch
+  ended at once without doing anything, so Opus's run starts at 06:37; Fable's at 04:12. Fable lost a running
+  route at the first restart (started again, not counted); both were resumed from their notes with the same
+  prompt. Times in the table are clock times and include about ten minutes of restart per run.
+- Fable: all parts placed before the first screen; hot screen on planned copper 6 of 7 loops (one solve killed
+  for memory, solved singly later); routes leaving 17, 16, then fewer connections open, route 5 closed the board
+  (gate pass 57.8, Noise 0); then one signal width, generated pad-centre stubs for the connection-width
+  warnings (127 to 13) and `quiet.py`: 62.4.
+- Opus: one placement, routes leaving 13 and 10 open, hand CC lanes and via escapes, route 3 closed it (gate pass
+  55.2); two ground vias for isolated copper, then three hand lanes for TS and I2C on inner layers: 63.8. A
+  narrow-width try lost 2 points (pickup moved to another net) and was dropped. It left the eighth route unused
+  because no hot grade was left to gate a new board.
+- Fable's `quiet.py` is outside the kit's commands but not outside its rules: it reads a run's routes, prices
+  cells near switching copper, lays the named quiet nets again with the kit's own `connect`, and writes a routes
+  file that goes back in through `L route --keep`, so the router and KiCad check everything. It is the missing
+  noise keep-away, written by the subject.
+- Token records exist only for the last segments (Opus 79 k tokens and 154 tool calls in 1 h 43 min; Fable's
+  last segment 100 k and 16 calls). Cost is not measured; both are far below the $300 cap.
+
+### Gaps found
+
+| Gap (who) | Note |
+|---|---|
+| PACK_P on In2 loses 0.11 W to signals and vias on both boards even when priced; GND 0.06 to 0.08 W | the remaining routing loss; a pack sheet the router may not enter except at named crossings is the next thing to try |
+| The plan's loss leaves out PP5V (open until routed), so "routed minus planned" overstates the cut by 0.05 to 0.09 W | count the joins' loss in the plan or state the target without them |
+| The first routes still leave 10 to 17 connections open on a placement that passes `L sites`: CC protector knots, walled charger pins, pull-up rows | congestion by router order; a default `--trial` and a rule for the CC protector block in the placement skill |
+| The router gives different results on the same input: the same keep file kept 323 routes in the agent's run and 326 in the lead's rebuild, and the lead's rebuild of Opus's board through its second-to-last routes left SDA open; from its last routes it closes (0 / 0, 1.178 W) | find the unordered step; until then a board is rebuilt from its last `rt.routes.json` |
+| `L route --keep` stops with an error when a kept route has no items, and removes `rt.*` (Fable) | kit bug, small |
+| `--keep` drops some kept routes without saying which (5 of 360 on Fable's last route, one of them its quiet I2C route) | print the dropped nets; let a file mark routes as fixed |
+| No noise keep-away in the router (both; Fable wrote `quiet.py`, Opus hand lanes) | take `quiet.py` into the kit as a route step |
+| 0.05 mm grid ends tracks on pad corners: 55 to 127 connection-width warnings, more at 0.15 mm width (both; Fable generated 282 stub tracks) | end routes on pad centres in the router or the tidy pass |
+| `L hcheck` flags rounded pads by their box (Opus) and does not take quoted net names (Fable) | small |
+| The planner leaves the ground pins of the pack-leg FETs (Q402, Q502) without copper or a via site (Fable) | hand copper each time; planner rule |
+| The hot-loop solver was killed for memory on one loop of planned copper (Fable) | one loop, solved singly |
+
+## After the third run: the fixes it asked for, measured on its two boards (2026-12-08)
+
+Logan: "Keep going." This is kit work by the lead on the third run's two finished boards (their text files and
+last routes, rebuilt with the changed kit), not a new bench run. Boards after the fixes: project files
+`layout-bench/third/after-fixes/`.
+
+| Same placement, copper plan and hand copper; route laid again with `--keep` | Opus's board | Fable's board |
+|---|---|---|
+| Copper loss after cleanup, before / after | 1.190 / **1.105 W** | 1.072 / **1.022 W** |
+| Taken out of planned copper by tracks and via holes, before / after | 0.19 / 0.11 W | 0.21 / 0.16 W |
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 |
+| Losses /15 | 13.44 / 14.77 | 14.85 / 15.00 |
+| Noise /10 (analog and sense pickup, worst I2C) | 6.55 / 7.76 (178 / 90 mV, 27 / 25 mV) | 1.45 / 2.92 (590 / 581 mV, 95 / 76 mV) |
+| Cleanliness /10 | 6.98 / 6.60 | 8.41 / 8.18 |
+| Computed lines without Ringing /55 | 45.5 / **47.9** | 44.3 / **45.7** |
+
+Ringing was not solved again: no power copper moved. With the third run's ringing the boards would read 66.2
+and 63.8 of 75.
+
+What was wrong and what changed:
+
+- **Where the pack-sheet loss comes from** (measured by taking copper off the routed boards and solving again):
+  of the 0.11 W the pack net lost in routing on each board, signal tracks on In2 cost 0.07 to 0.08 W and via holes
+  0.05 to 0.07 W (they overlap). The In2 sheet loses 20 to 27 % of its area and the current moves to the smaller
+  In4 copy, whose loss doubles.
+- **The improve step had two faults.** A route that joins three or more pieces of its net was never laid again
+  (it printed as "no path"), and a cheaper route was thrown away whenever it parted the 3V3 sheet on In3, which
+  nearly every move off In2 does. Both fixed: many-piece routes are laid again, and a parted plane sheet is joined
+  again as part of the new route's price; a new route must also leave every other pour it crosses whole (the first
+  try cut a small power pour in two and KiCad refused the step). The price sum of the cutting routes now falls
+  by 45 % in the step, where it fell 1 to 5 % in the third run.
+- **A higher price on the pack sheet in the improve step only** (`IMPROVE_OPTS`, 6 per cell; 15 buys nothing
+  more). In a routing pass such a price leaves nets open, as the rerun showed; in the improve step a route that
+  finds no better way simply stays.
+- **What is left** in the pack sheet is mostly via holes under the top-side parts (0.05 to 0.10 W). That is
+  placement and plan: parts whose signals must leave by via, standing on the sheet's loaded part.
+- **`LOSS` line** after `route` and `clean`: routed minus planned loss, split into what tracks and via holes took
+  out of planned copper and what the router's joins of nets the plan left open cost (PP5V: 0.05 to 0.09 W that
+  was never a cut). The skill's target is now on the first figure.
+- **Quiet step** (new, 15 to 45 s, after improve): the stronger model's own `quiet.py` taken into the router.
+  Quiet nets of the board pack are laid again with a price near switching copper and kept only when quieter and
+  nothing opens. On Opus's board the pickup halves. On Fable's the price it works on falls by three quarters but
+  the solver's sum hardly moves: one net, Port 1 TS, takes 259 mV from the pack-leg switch node where the
+  thermistor's parts stand, and I2C improves from 95 to 76 mV. The step cannot fix a quiet part placed at a
+  switch node.
+- **Routes repeat now.** Two builds of the same text files gave different boards because KiCad breaks ties
+  between pours of equal priority by item ids, which are random (20 of 92 pours filled differently between the
+  agent's build and the lead's), and hands copper to the router in id order. The three scripts that write boards
+  now seed the id generator and the dump is sorted. Two fresh builds of Opus's text files, side by side: the same
+  planned board to the last vertex, the same routing passes and the same routed loss (1.097 W). One wall-clock
+  budget is left in the router (60 s per knot in the last passes); under different machine load a late pass can
+  still differ by a rip-up.
+- **`--keep`**: an empty route in the file no longer stops the run; a route whose trunk comes later in the file is
+  tried again; every net that lost a kept route is printed with the reason.
+- **Track ends inside the copper.** The router ended a track on the first cell of a pad, often a corner, and KiCad
+  warned that the connection is narrower than the track (53 to 58 warnings on Opus's boards, 127 on Fable's before
+  its 282 hand stubs). Stubs added afterwards do not clear the warning (tried). Tracks now start and end two cells
+  inside the copper where it is that wide. The same fresh route of Opus's text files with and without it, side
+  by side: 10 warnings and 3 connections open with it, 50 warnings and 4 open without. It costs no connections.
+- **Trial route in the join dry run.** Both third-run placements passed the bare via-site check and the first
+  routes left 10 to 17 connections open. On the planned board the same check, with its trial route, names them:
+  for Opus's first placement three `SHUTIN` nets and one `NOSITE` pin at the Port 2 CC protector (four of the
+  nets its first two routes left open), in 2 minutes. `L joins` now runs it; the placement skill has a rule for
+  the CC protector block.
+
+Not done: the fresh route of Opus's final text files from nothing leaves 3 connections open (its board was closed
+through a chain of kept routes and hand lanes), so "rebuild" still means text files plus the last routes file;
+thermistor and feedback parts beside switch nodes are not caught by the placement check; the knot step's time
+budget.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -483,17 +685,26 @@ the grader reward symmetry, the solvers reward tight loops and wide copper.
   place and finish the board with these skills; it does not yet make a good one. One run each.
 - By eye the order is the other way (Opus 13, Fable 12 for placement): the grader rewards the more symmetric
   picture, the solvers the tighter loops and wider copper.
+- Third run, after work on routing loss, via sites and keep-routes: **the two models are about level** (Opus 5.5
+  63.8, Fable 5.2 62.4 of 75; both 5.8 to 5.9 nH and 1.07 to 1.19 W, both unaided, both in about four to five
+  hours). Opus's gain came mostly from a better placement and copper plan; the routed loss is still 0.25 to 0.30 W
+  over the plan, 0.11 W of it in the pack sheet on both boards. Fable's own score moved 4 points between two runs,
+  so differences of that size are spread, not model.
+- After the third run the lead fixed what it named and laid the routes of its two boards again: loss 1.190 to
+  1.105 W and 1.072 to 1.022 W with nothing open, pickup on quiet nets halved on one board, the same text files
+  now give the same board twice, and the join dry run names most of the nets a first route leaves open. What
+  routing still costs over the plan (0.11 to 0.16 W) is mostly via holes in the pack sheet, which is placement
+  and plan. Kit work on finished boards, not a bench result: no agent has used these changes yet.
 - Everything is modelled. No board has been built.
 
 ## Next
 
-1. Loss in routing: on every bench board the routed loss is 0.25 to 0.36 W above the plan because signals cut the
-   GND and PACK_P sheets. Price every plane net in the router and give the skill a setting that still routes.
-2. Routability in the placement check: via sites at board edges, under connector pins, in narrow gaps and over
-   fixed back-side parts. These faults caused nearly every open connection in the rerun.
-3. Tighter loops for the cheaper model: its hot loops are 0.85 to 1.0 nH where the stronger model's are 0.71 to
-   0.79; find what in its placement or copper differs and write it into the skill.
-4. Router: keep the last pass's routes between runs, a keep-away from switch nodes for quiet nets, one width.
-5. Take the stronger model's helper scripts into the kit (clearance pre-check of hand copper first).
-6. A repeat of the rerun to turn "one run each" into a rate, then tier 3 (a second board pack and the held-out
-   board).
+1. A repeat of the clean-start run with the changed kit: it turns "one run each" into a rate (Fable's score moved
+   4 points between two runs) and shows whether agents get the loss and noise gains the lead measured.
+2. Via holes in the pack sheet (0.05 to 0.10 W on both boards): a placement and plan question. Show the planner's
+   current map in the placement picture and count signal pins that must leave by via over its loaded part.
+3. Quiet parts beside switch nodes (thermistor and feedback dividers): a placement check on distance from quiet
+   pins to switching copper, since the quiet step cannot move a part.
+4. Router: a step budget in place of the 60 s wall-clock budget per knot, so late passes repeat too; closing the
+   last connections of a fresh route without a chain of kept routes.
+5. Tier 3: a second board pack and the held-out board.

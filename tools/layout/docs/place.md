@@ -93,3 +93,24 @@ Reference numbers (`PLACECHECK` line):
   (`tools/score/score_board.sh <out> bare.kicad_pcb --no-hot --route=0`, the board from `apply-place`, 6.6 min):
   loss 1.124 W, power_open only GND at J301/J302, DRC 0, blocked edges 21 of 436 -- identical to B's own screen of r5
   (`runs/p2a-r5src`). Through the kit's copper recipe see item 4 below.
+
+## Via sites (`layout.sh sites <run> [--trial] [--cu] [--jobs=N]`, `place/sites.py`)
+
+The placement check above works on boxes. `sites` lays the placement on the board as pads only and asks the
+router's own masks (`route/er.py`: 0.15 mm to every pad on every layer, 0.25 mm to the edge, drilled pads and
+holes, keep-outs, via 0.45/0.3). About 1 min on 4 cores, no KiCad. `layout.sh place` runs it after the placement
+check; `layout.sh joins` runs it with `--cu` on the planned board, where planned and hand copper count too.
+
+- `FAIL SHUTIN <net>`: routed on its own on the bare board the net has no path. No routing order fixes it. The
+  line names the pad with no via site in reach and what blocks the cells its track can reach (percent per blocker,
+  overlapping), plus the distance to the board edge or to a drilled pad when that is close.
+- `WARN NOSITE <pin>`: every net is routed on its own; each via such a route uses within 2 mm of a pad counts as
+  that pin's need for a site. Sites are then handed out one per pin (fewest choices first, 0.6 mm apart): a pin left
+  without one shares a gap with more pins than the gap has room for.
+- `--trial`: all signal nets one after another with a small rip-up budget (2 more minutes). `WARN BOXED <net> ...
+  in its way: A, B`: where routing order will decide. Both passing bench placements of December still show 4 to 8.
+- Output: `<run>/sites.txt`, `sites.json` (every pin's site). Summary line `SITES fail n warn m | ...`.
+
+Test: a placement that passed the December bench, with one of its own fixes taken back (a column of filter
+resistors moved to 0.6 mm from the board edge), gives three `SHUTIN` lines, the three nets that placement's first
+route had left open; the passing placement gives none.

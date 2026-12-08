@@ -104,6 +104,22 @@ only then fill in the small parts. A floorplan that does not fit is cheap to cha
 - **Pull-up / pull-down rows 2.5 mm from the pin row**: each signal that leaves needs a via between chip and row.
 - **Keep the channel between a chip and its capacitor row free** for the vias of the signals that end there.
 - **A free via spot per leaving net, an own via spot per plane-net pad** not tied to the exposed pad (`NOVIA`).
+  `L sites <run>` tests this with the router's own rules (1 min): a through via needs 0.15 mm to every pad on
+  every layer, 0.25 mm to the board edge and to drilled pads and holes. So these take via sites away and the
+  picture does not show it: a column of small parts 1 mm from the board edge, a part under a connector's signal
+  pins, a gap between two chips too narrow for a via row (under about 1.1 mm for one row), the fixed back-side
+  capacitors under a chip's corner, a connector boxed by its own tooling holes. `FAIL SHUTIN` = a net with no path
+  at all, move a part; `WARN NOSITE` = a pin whose neighbours take every site, the line names what is in the way.
+  A placement that passes bare can still fail once the copper plan is on it: `L joins` runs the same check on the
+  planned board with a trial route of the signals (4 min in all). On the third bench run both placements passed
+  bare and the first routes left 10 to 17 connections open; on the planned board the check names them
+  (`SHUTIN` for three nets at a CC protector, `BOXED` with the nets in the way for the rest). Fix what it names
+  before the first `L route`: a route costs 10 to 45 minutes and tells you the same thing.
+- **The CC / SBU protector of each port** (U405, U505: small QFN with drilled thermal vias under it, between the
+  connector and the PD chip) knots more nets than any other part: CC1, CC2, C_CC1, C_CC2, SBU and VBIAS all leave
+  it on F.Cu through 0.25 mm gaps. Keep 1 mm free on the two sides those pins leave by, keep the planner's PP5V
+  and VBUS copper and your own VBUS vias out of those gaps (`L joins` shows it when they are in), and stand its
+  capacitors on the far side of the pins they serve.
 - **Shunts upright beside QFN pins**, never lying across a pin row (a lying shunt walled three pins).
 - Escape yard: a strip in front of a pin row kept free of parts and walled by small parts so the planner's power
   copper cannot leak in. Check it with `L yard <run> x0,y0,x1,y1` ("yard closed").

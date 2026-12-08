@@ -1,4 +1,4 @@
-"""dc_score.py <board.kicad_pcb, zones filled> <cu_dump.json of that board> <constraints.json> [out.json] [--res=0.1] [--net=substring] [--lossmap=out.npz]
+"""dc_score.py <board.kicad_pcb, zones filled> <cu_dump.json of that board> <constraints.json> [out.json] [--res=0.1] [--net=substring] [--lossmap=out.npz] [--jmap=out.npz]
 DC resistance, drop, I2R loss, current density and per-via current of every power net and the return net, on the
 board's real copper (pads, filled zones, tracks, vias, plated holes), with the terminals roles.py derives.
 
@@ -106,9 +106,12 @@ class Grid:
                     m = np.array(im, dtype=bool) & (self.idx[L] >= 0); out += list(self.idx[L][m])
         return sorted(set(out))
 
-def score_net(D, Z, S, V, net, res, layers, rs, zpos, acc=None):
+def score_net(D, Z, S, V, net, res, layers, rs, zpos, acc=None, jacc=None):
     """acc: optional (array, x0, y0, step) to which the net's copper loss is added, W per bin (all terminals at their
-    own current at once, the same upper bound as loss_W)."""
+    own current at once, the same upper bound as loss_W).
+    jacc: optional dict; gets net -> dict(x0, y0, res, layers={layer: (jx, jy)}): current per mm of width that flows
+    in x (jx) and in y (jy) at each cell, every terminal at its own current summed (the router prices a track that
+    runs across the flow with it)."""
     T = [g for g in D.terminals(net) if g["kind"] == "series"]
     if len(T) < 2: return None
     T.sort(key=lambda g: (-g["current_a"], -len(g["pads"]), g["ref"])); src = T[0]
@@ -146,6 +149,10 @@ def score_net(D, Z, S, V, net, res, layers, rs, zpos, acc=None):
             VV = np.full(ids.shape, np.nan); VV[m] = Vv[ids[m]] * I
             jx = np.nan_to_num(np.abs(np.diff(VV, axis=1))) / rs[L] / res; jy = np.nan_to_num(np.abs(np.diff(VV, axis=0))) / rs[L] / res
             J = np.zeros(ids.shape); J[:, :-1] = np.maximum(J[:, :-1], jx); J[:-1, :] = np.maximum(J[:-1, :], jy)
+            if jacc is not None:
+                e = jacc.setdefault(net, dict(x0=B.x0, y0=B.y0, res=res, layers={})).setdefault("layers", {})
+                if L not in e: e[L] = [np.zeros(ids.shape, np.float32), np.zeros(ids.shape, np.float32)]
+                e[L][0][:, :-1] += jx; e[L][1][:-1, :] += jy
             if acc is not None:      # copper loss into the thermal bins: each link's dV^2/R at its cell
                 A, ax0, ay0, st = acc; px = np.nan_to_num(np.diff(VV, axis=1)) ** 2 / rs[L]; py = np.nan_to_num(np.diff(VV, axis=0)) ** 2 / rs[L]
                 for P_, sh in ((px, (0, 0)), (py, (0, 0))):
@@ -172,6 +179,7 @@ if __name__ == "__main__":
     if "lossmap" in opt:      # copper loss per 0.5 mm bin over the board, for thermal.py
         xs = [x for o in json.load(open(dump))["outline"] for x, _ in o["ring"]]; ys = [y for o in json.load(open(dump))["outline"] for _, y in o["ring"]]
         acc = (np.zeros((int((max(ys) - min(ys)) / 0.5) + 1, int((max(xs) - min(xs)) / 0.5) + 1)), min(xs), min(ys), 0.5)
+    jacc = {} if "jmap" in opt else None
     D = Design(dump, cons); Z, S, V = load_copper(pcb)
     layers = D.D["layers"]; st = {s["layer"]: s for s in D.D["stackup"]}
     rs = {L: RHO / (st[L]["t_mm"] * 1e-3) for L in layers}; zpos = {L: st[L]["z_mm"] for L in layers}
@@ -179,10 +187,17 @@ if __name__ == "__main__":
     nets = sorted(D.power) + sorted(D.ret)
     if "net" in opt: nets = [n for n in nets if opt["net"] in n]
     for net in nets:
-        r = score_net(D, Z, S, V, net, res, layers, rs, zpos, acc)
+        r = score_net(D, Z, S, V, net, res, layers, rs, zpos, acc, jacc)
         if r is None: continue
         res_all[net] = r
         print(f"{net}: from {r.get('source')} worst drop {r.get('worst_drop_mV')} mV, loss {r.get('loss_W')} W, open {r.get('open')}, "
               f"peak {max([v['A_per_mm'] for v in r.get('peak_A_per_mm', {}).values()] or [0])} A/mm, top via {r['top_vias'][0]['A'] if r.get('top_vias') else '-'} A ({r.get('seconds')} s)", flush=True)
         if outf: json.dump(res_all, open(outf, "w"), indent=1)
+    if jacc is not None:      # one array pair per net and layer: "<net>|<layer>|x" and "|y" (A/mm), "<net>|org" = x0, y0, res
+        out = {}
+        for net, e in jacc.items():
+            out[net + "|org"] = np.array([e["x0"], e["y0"], e["res"]])
+            for L, (jx, jy) in e["layers"].items():
+                if jx.max() > 0 or jy.max() > 0: out[net + "|" + L + "|x"] = jx.astype(np.float16); out[net + "|" + L + "|y"] = jy.astype(np.float16)
+        np.savez_compressed(opt["jmap"], **out)
     if acc is not None: np.savez(opt["lossmap"], loss=acc[0], x0=acc[1], y0=acc[2], step=acc[3]); print(f"copper loss map {acc[0].sum():.2f} W -> {opt['lossmap']}")

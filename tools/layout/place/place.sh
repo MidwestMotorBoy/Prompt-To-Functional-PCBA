@@ -10,6 +10,11 @@
 #   render-place <run|board.kicad_pcb> [--window=x0,y0,x1,y1] [--out=file.png]
 #                                    picture -> <run>/place.png (a --window crop: place_<x0>_<y0>_<x1>_<y1>.png); power
 #                                    parts in colour, FAIL parts red, WARN parts magenta (runs the check first)
+#   sites <run> [--trial] [--cu] [--jobs=N]
+#                                    via-site and escape check with the router's own rules, about 1 min, no KiCad:
+#                                    FAIL SHUTIN (a net with no path on its own), WARN NOSITE (a pin whose via sites its
+#                                    neighbours use up); --trial adds a trial route of the signals (WARN BOXED, +2 min);
+#                                    --cu tests the planned board <run>/cu.e.json (hand copper counts) -> <run>/sites.txt
 #   For a board file the outputs go beside it as <name>.placecheck.*, <name>.place.png.
 #   parts <run> [section name | REF ... | --unplaced]
 #                                    the schematic for placing: sections and their parts, what each pad connects to,
@@ -63,6 +68,12 @@ case $sub in
     grep "^FAIL" "$CK.txt"; grep "^WARN" "$CK.txt" | head -${PLACE_WARN_LINES:-15}
     n=$(grep -c "^WARN" "$CK.txt"); [ "$n" -gt "${PLACE_WARN_LINES:-15}" ] && echo "... $n WARN lines in all: $CK.txt"
     tail -1 "$CK.txt"; exit $rc ;;
+  sites)
+    src "$1"; shift; SO=$OUTD/${PRE}sites; ex=()
+    [ -f "$OUTD/base.e.json" ] || { echo "sites needs a run folder (layout.sh init / moves first)"; exit 1; }
+    for x in "$@"; do case $x in --cu) [ -f "$OUTD/cu.e.json" ] && ex+=("--board=$OUTD/cu.e.json") || { echo "no cu.e.json: run layout.sh place first"; exit 1; };; *) ex+=("$x");; esac; done
+    python3 "$PLACE/sites.py" "$OUTD/base.e.json" $PL --json="$SO.json" "${ex[@]}" > "$SO.txt" 2>"$SO.err"; rc=$?
+    grep "^FAIL\|^WARN" "$SO.txt"; tail -1 "$SO.txt"; [ -s "$SO.txt" ] || tail -3 "$SO.err"; exit $rc ;;
   render-place)
     src "$1"; shift; out=""; extra=()
     for x in "$@"; do case $x in --out=*) out=${x#--out=};; --window=*) w=${x#--window=}; extra+=("$x"); out=${out:-$OUTD/${PRE}place_${w//,/_}.png};; *) extra+=("$x");; esac; done

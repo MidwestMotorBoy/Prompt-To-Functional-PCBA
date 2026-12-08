@@ -24,5 +24,15 @@
 : "${BUS4B=--net=GND --layer=B.Cu --mode=fill --prio=0 --soft=1}"
 # router options for every pass: signal tracks pay 1.0 per cell to cross the soft PACK_P pour on In2 (layer index 2)
 : "${EROUTE_OPTS_DEFAULT=--softpen=PACK_P:2:1.0}"
+# improve step only: the pack sheet on In2 is the dearest copper on the board to cut (measured: the signal tracks on
+# it cost 0.07 to 0.08 W; at 6 per cell the step moves about half of them off it, 15 buys no more)
+: "${IMPROVE_OPTS=--softpen=PACK_P:2:6}"
+export IMPROVE_OPTS
+# quiet step of the route (regular expressions on full net names): the nets that switch, and the nets to keep away
+# from their copper (charger analog, feedback, gauge analog, I2C: the grade's Noise victims without the current-sense
+# nets, which sit on 100 nF and more and pick up microvolts)
+[ -n "${QUIET_AGG+x}" ] || QUIET_AGG='/(SW1|SW2|BTST1|BTST2|HIDRV1|HIDRV2|HG1|HG2|SW_5V|BST_5V|SW_3V3)$'
+[ -n "${QUIET_NETS+x}" ] || QUIET_NETS='/(ILIM|FSW|TS|TS[1-4]|SS_5V|SCL|SDA|I2CC_SCL|I2CC_SDA)$|^(SCL|SDA)$|Net-\(U[45]03-(FB|FBG|ICHG|ACOV|ACUV)\)|Net-\(U[45]0[46]-FB\)|Net-\(U101-(VC[1-4]|PBI|BAT|PACK|SMB[CD])\)|Net-\(U102-V[1-4]\)'
+export QUIET_AGG QUIET_NETS
 # worked example (team E placement, hand copper, Kelvin taps)
 : "${BOARD_EXAMPLE=$BOARD/examples/team-e}"
