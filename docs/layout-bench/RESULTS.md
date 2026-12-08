@@ -718,7 +718,7 @@ What did not hold:
   nets on both boards: CELL2, CELL_1N, DRV_SUP, CHG_INH, EN_5V2, IRQ_N). Fable's board still closes (0 / 0,
   0.876 W against 0.859 W). Opus's is left with 1 connection open (Port 2 SW1, which its own run closed in the
   improve step) at 1.088 W; with the improve and quiet steps left on it closes: 0 / 0, 1.035 W against 1.028 W.
-  Both boards rebuild to a passing board, neither to the same board.
+  Both boards rebuild to a passing board, neither to the same board. Fixed the same day (below).
 - **Read audit: one folder was blind.** Arming the audit, the lead ran `git status` in its own repository after
   resetting the file times, which reads every file; with the file system's access-time rule later reads no longer
   show. The folders that hold earlier boards and placements (the lead's runs and scratch, the third run's two
@@ -744,6 +744,21 @@ What the subjects reported about the kit and skills (their words shortened):
   try after the first graded board.
 - Cleanliness is the weakest line on both (58 and 63 width steps, mostly hand copper at 0.15 mm beside the
   router's 0.2 mm).
+
+### Fixed straight after the fourth run (lead, same day)
+
+- **Keep-routes.** The improve, quiet and knot steps store a route they lay again in parts, and no part alone
+  joins two pieces of its net, so the kept-routes step dropped all of them. It now tries a net's leftover parts
+  together. Rebuilds of both boards from their text files and last routes file, without improve and quiet:
+  nothing open, 0 DRC errors, 0.858 W against Fable's 0.859 W (376 of 381 routes kept) and 1.033 W against Opus's
+  1.028 W (372 of 383). The boards are not identical track for track.
+- **The router stops** when two passes in a row leave the same nets open (`STALL_STOP=0` runs all passes).
+- **Fine-pitch pins before the first route.** No new check was needed: Fable's two dry runs had named four of the
+  nets (`BOXED` at U401 pin 10, U501 pin 17 and the gauge filter) that its routes then left open one per route.
+  The placement skill now says to treat each such line, with the nets it lists, as open and to give the group
+  its escapes before the first route, and to look for planner copper over signal pins.
+- **Skills**: which nH sum is meant, a routes file and any constraints file in the hand-over, how to spend three
+  hot grades, examples only where the checkout has them.
 
 ## What the bench says overall
 
@@ -786,15 +801,13 @@ What the subjects reported about the kit and skills (their words shortened):
 
 ## Next
 
-1. Keep-routes: find why 9 to 11 nets are laid again on an unchanged board, so a board rebuilds exactly from its
-   text files and last routes file.
-2. Fine-pitch pins before the first route: a list of PD-chip and charger pins that have no escape on the planned
-   board, and planner copper that walls pins in (both subjects lost routes to this).
-3. Router: stop when two passes change nothing; a step budget in place of the 60 s wall clock per knot.
-4. Planner: PP5V terminals at the PD chip in the board constraints; hand vias it drops.
-5. Hot loops on the cheaper model's boards (16.6 of 20): a cheap loop screen in `L moves` so the placement is not
+1. Hot loops on the cheaper model's boards (16.6 of 20): a cheap loop screen in `L moves`, so a placement is not
    frozen after one screen.
-6. Width steps from hand copper (both boards near 0 of 2.5 on widths); quiet parts beside switch nodes; via holes
-   in the pack sheet.
-7. Skills: no pointers to examples a bench checkout lacks; say which nH sum is meant; explain the thermal figure.
-8. Tier 3: a second board pack and the held-out board.
+2. Planner: PP5V terminals at the PD chip in the board constraints; hand vias it drops; its copper over signal
+   pins named by a check.
+3. Width steps from hand copper (both boards near 0 of 2.5 on widths); `--keep` should refuse a route with a DRC
+   error of its own.
+4. Quiet parts beside switch nodes; via holes in the pack sheet; a step budget in place of the 60 s wall clock
+   per knot.
+5. A read audit that the lead cannot spoil (arm it last, no git command afterwards).
+6. Tier 3: a second board pack and the held-out board.

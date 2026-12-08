@@ -13,7 +13,7 @@
 #   quiet:   then the quiet nets of the board pack (QUIET_NETS: sense, feedback, I2C) are pulled and laid again with a
 #           price on every cell near switching copper (QUIET_AGG nets), same layer and the layer above or below;
 #           taken under the same rule. About 1 min. QUIET=0 skips it.
-# Stops early when KiCad reports nothing unconnected. Results r1, r2, ... (.kicad_pcb, .drc.json, .e.json,
+# Stops early when KiCad reports nothing unconnected, or when two passes in a row leave the same nets open. Results r1, r2, ... (.kicad_pcb, .drc.json, .e.json,
 # .routes.json, route<i>.log), ri/rk (improve), rq0/rq (quiet), then rt: the last one with rip-up stubs trimmed (etidy.py).
 # rt.kicad_pcb is the result.
 # EROUTE_OPTS: router options for every pass (default board.sh EROUTE_OPTS_DEFAULT).
@@ -36,6 +36,9 @@ python3 $HERE/eroute.py . cu r1 $TAPS --power $KP $SK $EROUTE_OPTS $FS > route1.
 grep -h "^taps\|^power pass\|^kept\|^  not kept\|^routed\|^  open\|^DRC" route1.log
 for i in $(seq 2 ${2:-4}); do
   grep -q "unconnected 0$" route$((i-1)).log && break
+  # two passes in a row that leave the same nets open and the same DRC line: a further pass rarely changes it
+  if [ $i -gt 2 ] && [ "${STALL_STOP:-1}" != 0 ] && [ "$(grep -h '^  open\|^DRC' route$((i-1)).log)" = "$(grep -h '^  open\|^DRC' route$((i-2)).log)" ]; then
+    echo "passes $((i-2)) and $((i-1)) left the same nets open: no further pass (STALL_STOP=0 runs them all)"; break; fi
   python3 $HERE/eroute.py . cu r$i --routes=r$((i-1)).routes.json --fills=r$((i-1)).e.json --reopen=r$((i-1)).drc.json $EROUTE_OPTS $FS > route$i.log 2>&1
   grep -h "^  reopen\|^routed\|^  open\|^DRC" route$i.log
 done
