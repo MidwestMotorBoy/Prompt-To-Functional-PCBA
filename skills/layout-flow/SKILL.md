@@ -24,7 +24,8 @@ These files plus the kit rebuild the board from nothing. Keep them tidy: they ar
    path joined, every hot loop passes tier 1, and every part that is not mechanically fixed sits on the top side
    (boards whose rules say `top_only`; Monolith does). A violation means the board does not work; nothing else counts until
    the gate passes.
-2. **Ringing**: sum of hot-loop inductances (nH), lower is better.
+2. **Ringing**: sum of hot-loop inductances (nH), lower is better. The sum is the one the gate prints (per-loop
+   totals in `hot_gate.json`), not any other field added up.
 3. **Losses and heat**: copper loss (W) of the routed board with its own copper.
 4. Then placement order, noise coupling, cleanliness, manufacturability (the rubric in
    `skills/layout-verify-and-grade`).
@@ -65,7 +66,8 @@ Rules of the road:
   once the placement is frozen (stages 2 to 4: a `copper.txt` or `plan.env` change, or a small move of one small
   part to open a connection). Keep the two counts apart in your notes. `L moves`, `L sites`, `L joins`, `L hcheck` are free: use them
   to settle a change before you spend a rebuild or a route on it.
-- Routing: 8 `L route` runs. Grading with `--hot`: 3 runs. If you hit a cap, stop and report where the board
+- Routing: 8 `L route` runs. Grading with `--hot`: 3 runs (plan them: one screen on the planned copper, one on
+  the first finished board, one left for the improved board). If you hit a cap, stop and report where the board
   stands rather than widening the search.
 - Stop when the gate passes, the renders are orderly, and the last two changes moved the total by less than a point.
 - If a cost limit was given for the job, check spend at each stage gate and stop at the limit with the best board so
@@ -79,7 +81,8 @@ Times quoted in the skills were measured on a busy 4-core machine; an idle one i
 
 1. `clean.kicad_pcb` (the graded board) and the `grade_clean/` folder: `gate.json`, `score.json`, `place.png`,
    `tracks.png`, `cu_<layer>.png`.
-2. `moves.txt`, `copper.txt`, `routes.txt`, `plan.env`: the rebuild recipe.
+2. `moves.txt`, `copper.txt`, `routes.txt`, `plan.env` if you wrote one (with any constraints file it names), and
+   the last `rt.routes.json`: the rebuild recipe.
 3. A short report: gate result, nH sum, routed loss, open items if any, what was done by hand and why, what you would
    change next. Real numbers from the kit only; say when a run timed out or was skipped.
 

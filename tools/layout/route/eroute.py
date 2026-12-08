@@ -77,8 +77,18 @@ def keep_routes(W, path, log=print):
             else: W.rip([rid]); later.append((n, items, m))
         if len(later) == len(cand): break
         cand = later
-    for n, items, m in cand:
+    # what is left joins nothing alone. Two or more records of one net can still make one connection between them
+    # (a route laid again in parts by the improve, quiet or knot steps): try each net's leftovers together
+    bynet = {}
+    for n, items, m in cand: bynet.setdefault(n, []).append((items, m))
+    for n, lst in bynet.items():
+        k0 = W.pieces(n)[2]
+        if k0 < 2: continue
+        rids = [W.add_route(n, items, dict(m, kept=True)) for items, m in lst if legal(n, items)]
+        if rids and W.pieces(n)[2] < k0: kept += len(rids)
+        elif rids: W.rip(rids)
         if W.pieces(n)[2] > 1: why.setdefault(W.netname[n], "joins nothing as the board stands")
+        else: why.pop(W.netname[n], None)
     log("kept %d of %d earlier routes from %s" % (kept, tot, os.path.basename(path)))
     left = sorted(nm for nm in why if nm in W.netid and W.net_window(W.netid[nm]) is not None and W.pieces(W.netid[nm])[2] > 1)
     for nm in left: log("  not kept, routed again: %s (%s)" % (nm, why[nm]))

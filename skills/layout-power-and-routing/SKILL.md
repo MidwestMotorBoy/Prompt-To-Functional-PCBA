@@ -66,7 +66,9 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
    widest current first, then all signals with rip-up, swap and knot re-ordering (plane nets wait). Passes 2..4:
    every net again, starting from the routes before, with every pour as KiCad filled it after the last pass; a
    connection KiCad reports open that the router counted as joined is pulled and laid again. Stops at 0
-   unconnected. Then the **improve step** (4 to 5 min): the loose routes that cut most across the current the copper
+   unconnected, and also when two passes in a row leave the same nets open (a further pass rarely changes that;
+   `STALL_STOP=0` runs them all), so there is no need to stop a route by hand. A route you do stop counts as a
+   route. Then the **improve step** (4 to 5 min): the loose routes that cut most across the current the copper
    plan carries are pulled one at a time and laid again with that current priced (and the pack sheet priced
    higher than in the passes); a new route is kept only when it cuts clearly less and leaves every pour it crosses
    whole, and the whole step is taken only when KiCad finds the board no worse. It never opens a net.
@@ -82,7 +84,9 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
    closed from coming back with different nets open. Every net with a route that was not kept is printed
    (`not kept, routed again: NET (reason)`): read those lines when a hand-laid or quiet route matters to you,
    because that net was routed afresh. A board is rebuilt from its three text files plus its last
-   `rt.routes.json` (`--keep=that file --no-improve --no-quiet`); the text files alone give a different route.
+   `rt.routes.json` (`--keep=that file --no-improve --no-quiet`: on the fourth bench run's boards that gives the
+   same loss to 0.005 W with nothing open); the text files alone give a different route. A kept route is checked
+   for clearance to other nets only: if a kept route has a DRC error of its own, take that net out of the file.
 5. **Close what stays open** (section below), then route again. Most fixes are a part or a hand track 0.1 to 1 mm
    from where it should be, not a router setting.
 6. **Score with the board's own copper**, never the plan's: `SCORE rt` already does that (`L score <run> rt` to
@@ -201,7 +205,8 @@ Both examples are older than the top-side-only rule: the second has 18 small par
 reports `BOTTOM` for it, and its `plan.env` carries a switch so the kit still builds it. Read them for the file
 formats and the copper technique, not for where parts go.
 
-A second worked example, on a different placement with no pin-escape recipe:
+A second worked example, on a different placement with no pin-escape recipe (only where the checkout has an
+`examples` folder; a clean-start checkout has none and you do not need it):
 `tools/layout/boards/monolith/examples/team-b/` (`L init b1 tools/layout/boards/monolith/examples/team-b`, then
 place, route, clean: 0 unconnected, 0 DRC, 1.053 W, hot loops 5.60 nH). Its `copper.txt` shows tap vias beside
 bottom-side parts, connector VBUS pairs joined on B.Cu, a three-pin CC escape laid in lanes, and one port's hand

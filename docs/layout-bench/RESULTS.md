@@ -662,6 +662,104 @@ through a chain of kept routes and hand lanes), so "rebuild" still means text fi
 thermistor and feedback parts beside switch nodes are not caught by the placement check; the knot step's time
 budget.
 
+## Fourth clean-start run: a repeat with the changed kit (2026-12-08)
+
+Logan: "Merge and then keep going." PR 7 was merged and the clean-start run repeated on the merged commit
+(72b90c4): same prompt, limits and checkout method as the third run, one Opus 5.5 agent and one Fable 5.2 agent
+side by side on one machine. The leak scan covers every earlier placement including the third run's (0 hits).
+Boards, text files, routes, grades and notes: project files `layout-bench/fourth-opus` and `fourth-fable`.
+
+| | Opus 5.5 (run p1) | Fable 5.2 (run m2) |
+|---|---|---|
+| Gate | **pass**, unaided | **pass**, unaided |
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 |
+| Hot loops, sum | 6.18 nH (7 of 7 tier 1) | 5.50 nH (7 of 7 tier 1) |
+| Copper loss after cleanup (planned) | 1.028 W (0.927) | 0.859 W (0.765) |
+| Taken out of planned copper by routing | 0.098 W | 0.060 W |
+| Completion /15 | 14.35 | 14.91 |
+| Ringing /20 | 16.6 | 20 |
+| Losses /15 | 15 | 15 |
+| Noise /10 (analog and sense sum, worst I2C) | 6.98 (270 mV, 17 mV) | 7.41 (148 mV, 24 mV) |
+| Cleanliness /10 | 7.11 | 6.94 |
+| Manufacturability /5 | 4.59 | 4.92 |
+| **Computed lines /75** | **64.6** | **69.2** |
+| Placement by eye, blind /15 | 12.5 | 13 |
+| Placement screens / copper rebuilds / routes / hot grades | 1 / 14 / 4 / 2 | 9 / 8 / 6 / 3 (cap) |
+| First route left open | 7 connections | 8 connections |
+| First gate pass / final board | 4 h 01 / 4 h 01 | 3 h 22 / 3 h 55 |
+| Lead regrade | equal line for line | equal line for line |
+
+What it shows:
+
+- **Both pass again, and both boards are better than any earlier clean-start board of the same model.** Fable's
+  69.2 is the best computed score of any bench board (clean start 67.8, rerun 66.2, third run 62.4). Opus's 64.6
+  follows 63.8 in the third run, 54.6 in the rerun and a failed gate in the first test.
+- **The agents got the routing-loss gain the lead measured.** Routing took 0.098 and 0.060 W out of the planned
+  copper, against 0.19 and 0.21 W on the third run's boards and 0.26 to 0.36 W before that. Both now score 15 of
+  15 on Losses, and both read the new `LOSS` line and worked to its 0.15 W target.
+- **Noise is no longer a model difference**: 7.0 and 7.4 of 10, where the third run had 6.55 and 1.45. The quiet
+  step ran in every route of both.
+- **First routes left 7 and 8 connections open** (third run 10 to 17, with the same check passing). What was left
+  is fine-pitch pins of the PD chips (pins 9, 10 and 16 to 18 of U401/U501) and feedback nets, closed by hand
+  escapes one or two nets per route. Fable said a list of pins with no escape before the first route would have
+  saved three or four routes.
+- **The gap that is left is ringing and it is placement**: Opus 6.18 nH against Fable 5.50 nH, 3.4 points. Opus
+  fixed its placement after one screen and did everything else in copper (14 of 15 rebuilds); Fable used 9
+  screens. The other lines are within half a point either way.
+- **Run-to-run spread**: Fable's four clean-start scores are 67.8, 66.2, 62.4, 69.2, with skills and kit changing
+  between each. Four runs of each model, eight in all, seven gate passes; the one failure was the first.
+- **Same text files, same board, across checkouts**: the lead's rebuild of each board gives the subject's planned
+  board byte for byte (the third run's could not be compared this way).
+
+What did not hold:
+
+- **Rebuild from the last routes file is not exact.** With `--no-improve --no-quiet` (the skill's rebuild line)
+  the kept-routes step lays 9 to 11 nets again that it should keep ("joins nothing as the board stands"; the same
+  nets on both boards: CELL2, CELL_1N, DRV_SUP, CHG_INH, EN_5V2, IRQ_N). Fable's board still closes (0 / 0,
+  0.876 W against 0.859 W). Opus's is left with 1 connection open (Port 2 SW1, which its own run closed in the
+  improve step) at 1.088 W; with the improve and quiet steps left on it closes: 0 / 0, 1.035 W against 1.028 W.
+  Both boards rebuild to a passing board, neither to the same board. Fixed the same day (below).
+- **Read audit: one folder was blind.** Arming the audit, the lead ran `git status` in its own repository after
+  resetting the file times, which reads every file; with the file system's access-time rule later reads no longer
+  show. The folders that hold earlier boards and placements (the lead's runs and scratch, the third run's two
+  folders, project files) show no read at all. The lead's repository holds no clean-start placement, only the kit,
+  the skills and the older team examples.
+- **Placement distance**: the two boards are 4.9 mm apart at the median with no movable part on the same spot.
+  Each is closest to an earlier board of Opus (median 3.8 to 4.4 mm; 40 parts within 1 mm): the concept the
+  skills steer to is settling. Fable's two charger FETs Q402 and Q502 stand on the exact spot Opus's third board
+  used (117.95, 92.6: the inductor's centre line and a round number); that board's folder shows no read.
+
+What the subjects reported about the kit and skills (their words shortened):
+
+- `L route` keeps running passes after nothing changes; Fable stopped four routes by hand and each still counted.
+- The skills point to worked examples that a bench checkout does not have.
+- The planner joins PP5V only from the buck inductor to its output capacitors; Opus had to write its own planner
+  constraints to add the PD chip's pin and capacitor. It also drops a hand via now and then and leaves the hand
+  track dangling.
+- The planner's own copper walls pins in (PP5V join over U405 pins 9 and 10; CELL_P inner zones over SDA and
+  NRST); `L joins` saw the second, not the first.
+- `--keep` keeps a route that has a DRC error of its own.
+- Two different hot-loop sums (5.5 nH in the gate, 4.1 nH adding another field); the thermal rise of about 290 K
+  is not explained anywhere; `plan.env` is in the hand-over list though optional; a cap of 3 hot grades leaves one
+  try after the first graded board.
+- Cleanliness is the weakest line on both (58 and 63 width steps, mostly hand copper at 0.15 mm beside the
+  router's 0.2 mm).
+
+### Fixed straight after the fourth run (lead, same day)
+
+- **Keep-routes.** The improve, quiet and knot steps store a route they lay again in parts, and no part alone
+  joins two pieces of its net, so the kept-routes step dropped all of them. It now tries a net's leftover parts
+  together. Rebuilds of both boards from their text files and last routes file, without improve and quiet:
+  nothing open, 0 DRC errors, 0.858 W against Fable's 0.859 W (376 of 381 routes kept) and 1.033 W against Opus's
+  1.028 W (372 of 383). The boards are not identical track for track.
+- **The router stops** when two passes in a row leave the same nets open (`STALL_STOP=0` runs all passes).
+- **Fine-pitch pins before the first route.** No new check was needed: Fable's two dry runs had named four of the
+  nets (`BOXED` at U401 pin 10, U501 pin 17 and the gauge filter) that its routes then left open one per route.
+  The placement skill now says to treat each such line, with the nets it lists, as open and to give the group
+  its escapes before the first route, and to look for planner copper over signal pins.
+- **Skills**: which nH sum is meant, a routes file and any constraints file in the hand-over, how to spend three
+  hot grades, examples only where the checkout has them.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -695,16 +793,21 @@ budget.
   now give the same board twice, and the join dry run names most of the nets a first route leaves open. What
   routing still costs over the plan (0.11 to 0.16 W) is mostly via holes in the pack sheet, which is placement
   and plan. Kit work on finished boards, not a bench result: no agent has used these changes yet.
+- Fourth run, a repeat on the merged kit: **both pass again, Opus 5.5 at 64.6 and Fable 5.2 at 69.2 of 75**, both
+  with 15 of 15 on Losses and 7 or more of 10 on Noise. The routing-loss and noise gains the lead measured reached
+  the agents. Over four clean-start runs each, seven of eight pass the gate. What separates the two now is
+  hot-loop inductance (6.2 against 5.5 nH), which is placement.
 - Everything is modelled. No board has been built.
 
 ## Next
 
-1. A repeat of the clean-start run with the changed kit: it turns "one run each" into a rate (Fable's score moved
-   4 points between two runs) and shows whether agents get the loss and noise gains the lead measured.
-2. Via holes in the pack sheet (0.05 to 0.10 W on both boards): a placement and plan question. Show the planner's
-   current map in the placement picture and count signal pins that must leave by via over its loaded part.
-3. Quiet parts beside switch nodes (thermistor and feedback dividers): a placement check on distance from quiet
-   pins to switching copper, since the quiet step cannot move a part.
-4. Router: a step budget in place of the 60 s wall-clock budget per knot, so late passes repeat too; closing the
-   last connections of a fresh route without a chain of kept routes.
-5. Tier 3: a second board pack and the held-out board.
+1. Hot loops on the cheaper model's boards (16.6 of 20): a cheap loop screen in `L moves`, so a placement is not
+   frozen after one screen.
+2. Planner: PP5V terminals at the PD chip in the board constraints; hand vias it drops; its copper over signal
+   pins named by a check.
+3. Width steps from hand copper (both boards near 0 of 2.5 on widths); `--keep` should refuse a route with a DRC
+   error of its own.
+4. Quiet parts beside switch nodes; via holes in the pack sheet; a step budget in place of the 60 s wall clock
+   per knot.
+5. A read audit that the lead cannot spoil (arm it last, no git command afterwards).
+6. Tier 3: a second board pack and the held-out board.

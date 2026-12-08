@@ -114,7 +114,14 @@ only then fill in the small parts. A floorplan that does not fit is cheap to cha
   planned board with a trial route of the signals (4 min in all). On the third bench run both placements passed
   bare and the first routes left 10 to 17 connections open; on the planned board the check names them
   (`SHUTIN` for three nets at a CC protector, `BOXED` with the nets in the way for the rest). Fix what it names
-  before the first `L route`: a route costs 10 to 45 minutes and tells you the same thing.
+  before the first `L route`: a route costs 10 to 45 minutes and tells you the same thing. Treat every `BOXED`
+  line as a net the full route will leave open, together with the nets it lists as in its way: on the fourth
+  bench run the dry runs named four nets at fine-pitch pins of the PD chips and the gauge filter that the routes
+  then left open one at a time, each costing a route. Give the whole group its escape at once (a fan of short
+  hand tracks and vias off the chip's pin row in `copper.txt`, or 0.5 mm more room between the rows) and run the
+  dry run again until the lines are gone. Also look at what the planner's own copper covers after `L place`: a
+  power join or inner zone laid over a chip's signal pins walls them in and no check names it (`dropz` or a hand
+  join on an inner layer frees them).
 - **The CC / SBU protector of each port** (U405, U505: small QFN with drilled thermal vias under it, between the
   connector and the PD chip) knots more nets than any other part: CC1, CC2, C_CC1, C_CC2, SBU and VBIAS all leave
   it on F.Cu through 0.25 mm gaps. Keep 1 mm free on the two sides those pins leave by, keep the planner's PP5V

@@ -143,3 +143,14 @@ them closes.
 - **Question**: does the gap between the two models close (rerun: 66.2 against 54.6 of 75; 0.934 against 1.529 W;
   5.51 against 6.64 nH)? One run each, with changed skills and kit: a result, not a rate, and it cannot separate
   the model from run-to-run spread.
+
+## Fourth clean-start run: a repeat with the changed kit (2026-12-08)
+
+After the third run the lead fixed the improve step, added the quiet step, the `LOSS` line, the trial route in
+`L joins` and made board writing repeat (RESULTS.md, "After the third run"). Logan merged that and asked to keep
+going.
+
+- **Subjects, prompt, checkout, limits, measures**: as in the third run, on the merged commit. Leak scan also covers
+  the third run's two placements.
+- **Question**: do agents get the loss and noise gains the lead measured on finished boards, and what is the pass
+  rate over four runs of each model?
