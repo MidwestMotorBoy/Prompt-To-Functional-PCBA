@@ -592,6 +592,76 @@ picture.
 | The planner leaves the ground pins of the pack-leg FETs (Q402, Q502) without copper or a via site (Fable) | hand copper each time; planner rule |
 | The hot-loop solver was killed for memory on one loop of planned copper (Fable) | one loop, solved singly |
 
+## After the third run: the fixes it asked for, measured on its two boards (2026-12-08)
+
+Logan: "Keep going." This is kit work by the lead on the third run's two finished boards (their text files and
+last routes, rebuilt with the changed kit), not a new bench run. Boards after the fixes: project files
+`layout-bench/third/after-fixes/`.
+
+| Same placement, copper plan and hand copper; route laid again with `--keep` | Opus's board | Fable's board |
+|---|---|---|
+| Copper loss after cleanup, before / after | 1.190 / **1.105 W** | 1.072 / **1.022 W** |
+| Taken out of planned copper by tracks and via holes, before / after | 0.19 / 0.11 W | 0.21 / 0.16 W |
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 |
+| Losses /15 | 13.44 / 14.77 | 14.85 / 15.00 |
+| Noise /10 (analog and sense pickup, worst I2C) | 6.55 / 7.76 (178 / 90 mV, 27 / 25 mV) | 1.45 / 2.92 (590 / 581 mV, 95 / 76 mV) |
+| Cleanliness /10 | 6.98 / 6.60 | 8.41 / 8.18 |
+| Computed lines without Ringing /55 | 45.5 / **47.9** | 44.3 / **45.7** |
+
+Ringing was not solved again: no power copper moved. With the third run's ringing the boards would read 66.2
+and 63.8 of 75.
+
+What was wrong and what changed:
+
+- **Where the pack-sheet loss comes from** (measured by taking copper off the routed boards and solving again):
+  of the 0.11 W the pack net lost in routing on each board, signal tracks on In2 cost 0.07 to 0.08 W and via holes
+  0.05 to 0.07 W (they overlap). The In2 sheet loses 20 to 27 % of its area and the current moves to the smaller
+  In4 copy, whose loss doubles.
+- **The improve step had two faults.** A route that joins three or more pieces of its net was never laid again
+  (it printed as "no path"), and a cheaper route was thrown away whenever it parted the 3V3 sheet on In3, which
+  nearly every move off In2 does. Both fixed: many-piece routes are laid again, and a parted plane sheet is joined
+  again as part of the new route's price; a new route must also leave every other pour it crosses whole (the first
+  try cut a small power pour in two and KiCad refused the step). The price sum of the cutting routes now falls
+  by 45 % in the step, where it fell 1 to 5 % in the third run.
+- **A higher price on the pack sheet in the improve step only** (`IMPROVE_OPTS`, 6 per cell; 15 buys nothing
+  more). In a routing pass such a price leaves nets open, as the rerun showed; in the improve step a route that
+  finds no better way simply stays.
+- **What is left** in the pack sheet is mostly via holes under the top-side parts (0.05 to 0.10 W). That is
+  placement and plan: parts whose signals must leave by via, standing on the sheet's loaded part.
+- **`LOSS` line** after `route` and `clean`: routed minus planned loss, split into what tracks and via holes took
+  out of planned copper and what the router's joins of nets the plan left open cost (PP5V: 0.05 to 0.09 W that
+  was never a cut). The skill's target is now on the first figure.
+- **Quiet step** (new, 15 to 45 s, after improve): the stronger model's own `quiet.py` taken into the router.
+  Quiet nets of the board pack are laid again with a price near switching copper and kept only when quieter and
+  nothing opens. On Opus's board the pickup halves. On Fable's the price it works on falls by three quarters but
+  the solver's sum hardly moves: one net, Port 1 TS, takes 259 mV from the pack-leg switch node where the
+  thermistor's parts stand, and I2C improves from 95 to 76 mV. The step cannot fix a quiet part placed at a
+  switch node.
+- **Routes repeat now.** Two builds of the same text files gave different boards because KiCad breaks ties
+  between pours of equal priority by item ids, which are random (20 of 92 pours filled differently between the
+  agent's build and the lead's), and hands copper to the router in id order. The three scripts that write boards
+  now seed the id generator and the dump is sorted. Two fresh builds of Opus's text files, side by side: the same
+  planned board to the last vertex, the same routing passes and the same routed loss (1.097 W). One wall-clock
+  budget is left in the router (60 s per knot in the last passes); under different machine load a late pass can
+  still differ by a rip-up.
+- **`--keep`**: an empty route in the file no longer stops the run; a route whose trunk comes later in the file is
+  tried again; every net that lost a kept route is printed with the reason.
+- **Track ends inside the copper.** The router ended a track on the first cell of a pad, often a corner, and KiCad
+  warned that the connection is narrower than the track (53 to 58 warnings on Opus's boards, 127 on Fable's before
+  its 282 hand stubs). Stubs added afterwards do not clear the warning (tried). Tracks now start and end two cells
+  inside the copper where it is that wide. The same fresh route of Opus's text files with and without it, side
+  by side: 10 warnings and 3 connections open with it, 50 warnings and 4 open without. It costs no connections.
+- **Trial route in the join dry run.** Both third-run placements passed the bare via-site check and the first
+  routes left 10 to 17 connections open. On the planned board the same check, with its trial route, names them:
+  for Opus's first placement three `SHUTIN` nets and one `NOSITE` pin at the Port 2 CC protector (four of the
+  nets its first two routes left open), in 2 minutes. `L joins` now runs it; the placement skill has a rule for
+  the CC protector block.
+
+Not done: the fresh route of Opus's final text files from nothing leaves 3 connections open (its board was closed
+through a chain of kept routes and hand lanes), so "rebuild" still means text files plus the last routes file;
+thermistor and feedback parts beside switch nodes are not caught by the placement check; the knot step's time
+budget.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -620,17 +690,21 @@ picture.
   hours). Opus's gain came mostly from a better placement and copper plan; the routed loss is still 0.25 to 0.30 W
   over the plan, 0.11 W of it in the pack sheet on both boards. Fable's own score moved 4 points between two runs,
   so differences of that size are spread, not model.
+- After the third run the lead fixed what it named and laid the routes of its two boards again: loss 1.190 to
+  1.105 W and 1.072 to 1.022 W with nothing open, pickup on quiet nets halved on one board, the same text files
+  now give the same board twice, and the join dry run names most of the nets a first route leaves open. What
+  routing still costs over the plan (0.11 to 0.16 W) is mostly via holes in the pack sheet, which is placement
+  and plan. Kit work on finished boards, not a bench result: no agent has used these changes yet.
 - Everything is modelled. No board has been built.
 
 ## Next
 
-1. The pack sheet: PACK_P on In2 loses 0.11 W to signals on both third-run boards even when priced. Try a sheet
-   the router enters only at named crossings, and count the PP5V joins in the planned loss.
-2. Congestion the placement check does not see: CC protector knots, walled charger pins and pull-up rows left 10
-   to 17 connections open in the first routes of both boards. Make the trial route part of the check and write the
-   CC protector block into the placement skill.
-3. Router: find why the same input gives different routes, say which kept routes were dropped, fix the empty-route
-   error, end tracks on pad centres.
-4. Noise: take the stronger model's quiet-net pass into the kit as a route step.
-5. A repeat of this run to turn "one run each" into a rate (Fable's score moved 4 points between two runs), then
-   tier 3 (a second board pack and the held-out board).
+1. A repeat of the clean-start run with the changed kit: it turns "one run each" into a rate (Fable's score moved
+   4 points between two runs) and shows whether agents get the loss and noise gains the lead measured.
+2. Via holes in the pack sheet (0.05 to 0.10 W on both boards): a placement and plan question. Show the planner's
+   current map in the placement picture and count signal pins that must leave by via over its loaded part.
+3. Quiet parts beside switch nodes (thermistor and feedback dividers): a placement check on distance from quiet
+   pins to switching copper, since the quiet step cannot move a part.
+4. Router: a step budget in place of the 60 s wall-clock budget per knot, so late passes repeat too; closing the
+   last connections of a fresh route without a chain of kept routes.
+5. Tier 3: a second board pack and the held-out board.

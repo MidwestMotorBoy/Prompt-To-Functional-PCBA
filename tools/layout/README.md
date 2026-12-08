@@ -23,10 +23,10 @@ $L grade e1 --hot           # 25-45 min  gate.json, score.json, renders in e1/gr
 |---|---|---|
 | `init <run> [example dir]` | new run folder for the board pack | `docs/core.md` |
 | `place <run> <moves.txt>` | moves, placement check, copper plan, DRC, DC loss, loose-pad check | `docs/core.md` |
-| `route <run> [passes] [--keep[=routes.json]] [--no-improve]` | Kelvin taps, power pieces, signals, passes with real fills, the improve step (tracks that cut the loaded ground and supply sheets laid again), stub trim | `docs/core.md` |
+| `route <run> [passes] [--keep[=routes.json]] [--no-improve] [--no-quiet]` | Kelvin taps, power pieces, signals, passes with real fills, the improve step (tracks that cut the loaded ground and supply sheets laid again), the quiet step (sense, feedback and I2C nets laid again away from switching copper), stub trim; `LOSS` line: loss against the plan, cuts apart from joins | `docs/core.md` |
 | `sites <run> [--trial] [--cu]` | via-site check with the router's rules (1 min, no KiCad): nets with no path, pins whose via sites their neighbours use up | `docs/place.md` |
 | `pads`, `win`, `free`, `hcheck`, `pieces`, `prox` | helpers the bench agents wrote for themselves: pad boxes, courtyards in a window, free spots, a clearance pre-check of hand copper, the pieces of an open net, quiet nets beside switching copper | `docs/core.md` |
-| `joins <run> [x0 y0 x1 y1]` | dry run of `routes.txt` (2 min, no KiCad): lays the taps and joins, tests every signal net on its own, prints the nets a tap or join shuts in | `docs/core.md` |
+| `joins <run> [x0 y0 x1 y1]` | dry run of `routes.txt` (4 min, no KiCad): lays the taps and joins, tests every signal net on its own, prints the nets a tap or join shuts in; then the via-site check and a trial route on the planned board | `docs/core.md` |
 | `clean <run>` | shared trace cleanup (`tools/cleanup`) | `docs/core.md` |
 | `score <run> [board]`, `status <run>` | DRC and loss with the board's own copper; one line per stage | `docs/core.md` |
 | `view <run> x0 y0 x1 y1 [nets]` | picture of a window with net names and open connections | `docs/core.md` |

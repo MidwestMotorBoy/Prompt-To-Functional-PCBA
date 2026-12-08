@@ -304,6 +304,21 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
     return res
 
 
+INNER_ENDS = os.environ.get("EROUTE_INNER_ENDS", "1") != "0"
+
+def _inner(m):
+    """[NL, h, w] copper mask -> the cells well inside it: two cells (0.1 mm) from the rim where the copper is that
+    wide, one cell where it is not (a 0.15 mm track keeps its centre line), the copper itself where it is thinner."""
+    out = np.zeros_like(m)
+    for L in range(m.shape[0]):
+        a = m[L]
+        if not a.any(): continue
+        e1 = ndimage.binary_erosion(a); e2 = ndimage.binary_erosion(e1)
+        o = e2 | (e1 & ~ndimage.binary_dilation(e2, iterations=3))
+        out[L] = o | (a & ~ndimage.binary_dilation(e1, iterations=2))
+    return out
+
+
 class DS:
     def __init__(self, NY, NX):
         self.d1 = np.full((NL, NY, NX), BIG, np.float32)
@@ -963,14 +978,20 @@ class World:
                 vpen += np.where(ndimage.binary_dilation(fo[0] | fo[NL - 1], iterations=9), 25.0 * acc_pen, 0.0).astype(np.float32)      # 0.45 mm: a via nearer than that shuts the strip
         free = fs.astype(np.uint8)
         freed = fsd.astype(np.uint8)
-        sidx = np.flatnonzero((src_mask & ~zrim).ravel())
-        if len(sidx) == 0:
+        sidx0 = np.flatnonzero((src_mask & ~zrim).ravel())
+        if len(sidx0) == 0:
             return None
-        tg = tgt.astype(np.uint8)
+        # a track starts and ends inside copper, not on its rim: an end on a pad corner overlaps the pad by a sliver
+        # (KiCad: connection narrower than the track). Where that leaves no path, the rim will do.
+        deep = tap is None and INNER_ENDS
+        sidx = np.flatnonzero(_inner(src_mask & ~zrim).ravel()) if deep else sidx0
+        tg = (_inner(tgt) if deep else tgt).astype(np.uint8)
         A = h * wd
-        for attempt in range(5):
+        for attempt in range(6):
             path = dijkstra(free, freed, vs.astype(np.uint8), tg, through, pen, vpen, sidx.astype(np.int64), routable,
                             np.array(pref, np.int64), np.array(lcost, np.float64), via_cost, bend, 16, maxn, flow, flow.shape[2] > 1)
+            if len(path) == 0 and deep:
+                deep = False; sidx = sidx0; tg = tgt.astype(np.uint8); continue
             if len(path) == 0:
                 return None
             cells = [(int(p // A), int((p % A) // wd) + y0, int((p % A) % wd) + x0) for p in path]

@@ -2,6 +2,9 @@
 Adds routed copper to a board, refills every zone and saves. routes.json: {"routes": [{"net": name, "items":
 [["T", layer index, ax, ay, bx, by, width] | ["V", -1, x, y, size, drill]]}]} (layer index into the copper stack)."""
 import sys, os, json, pcbnew
+# KiCad breaks ties between zones of equal priority by their ids, and ids are random: two builds of the same
+# files then fill differently. Seed the id generator from what this call is asked to do.
+import zlib; pcbnew.KIID.SeedGenerator(zlib.crc32(" ".join([os.path.basename(a) for a in sys.argv]).encode()) & 0x7fffffff)
 b = pcbnew.LoadBoard(sys.argv[1]); J = json.load(open(sys.argv[2])); FM = pcbnew.FromMM
 cu = list(b.GetEnabledLayers().CuStack())
 nt = nv = 0

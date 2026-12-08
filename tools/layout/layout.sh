@@ -13,7 +13,7 @@
 #                                 cu.kicad_pcb -> DRC -> DC loss -> cu.e.json + terms.json for the router.
 #                                 copper.txt / routes.txt / plan.env (copper recipe overrides) default to the
 #                                 files beside moves.txt
-#   route <run> [last pass] [--keep[=routes.json]] [--no-improve]
+#   route <run> [last pass] [--keep[=routes.json]] [--no-improve] [--no-quiet]
 #                                 Kelvin taps, power pieces, signals, then passes with real fills (default 4); the
 #                                 improve step (tracks that cut the loaded ground / supply sheets laid again, 2 min);
 #                                 etidy; result rt.kicad_pcb, scored with its own copper (rt.score.json).
@@ -109,11 +109,11 @@ do_moves() {   # the seconds-fast placement screen: moves -> placement.json -> c
 
 do_route() {
   local R; R=$(rundir "$1"); useboard "$R"; shift
-  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;;
+  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;;
     [0-9]*) N=$a;; *) echo "unknown option $a"; exit 1;; esac; done
   bash $LAYOUT/route/route.sh "$R" "$N" || exit 1
   [ -f "$R/rt.kicad_pcb" ] || { echo "no rt.kicad_pcb"; exit 1; }
-  bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; took
+  bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; python3 $LAYOUT/copper/losscmp.py "$R" rt; took
 }
 
 do_joins() {
@@ -123,7 +123,7 @@ do_joins() {
   local SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
   (cd "$R" && python3 $LAYOUT/route/eroute.py . cu jn --taps="$R/routes.txt" --alone $SK ${EROUTE_OPTS-$EROUTE_OPTS_DEFAULT} --noapply > joins.log 2>&1)
   grep -h "^taps\|^  tap\|^  join\|NO PATH\|SHUT IN\|^alone\|Error\|Traceback" "$R/joins.log"
-  bash $LAYOUT/place/place.sh sites "$R" --cu 2>&1 | tail -8  # via sites again, now with the planned and hand copper
+  bash $LAYOUT/place/place.sh sites "$R" --cu $([ "$JOINS_TRIAL" = 0 ] || echo --trial) 2>&1 | tail -${SITES_LINES:-14}  # via sites again, now with the planned and hand copper, and a trial route of the signals
   local WIN=-; [ $# -ge 4 ] && WIN="$1,$2,$3,$4"
   python3 $LAYOUT/route/eview.py "$R/cu.e.json" "$R/joins.png" "$WIN" $([ "$WIN" = - ] && echo 22 || echo 40) --routes="$R/jn.routes.json" > /dev/null && echo "picture: $R/joins.png"; took
 }
@@ -131,7 +131,7 @@ do_joins() {
 do_clean() {
   local R; R=$(rundir "$1"); useboard "$R"
   bash $LAYOUT/clean/clean.sh "$R" "${2:-rt}" || exit 1
-  bash $LAYOUT/copper/score.sh "$R" clean --render | tail -1; took
+  bash $LAYOUT/copper/score.sh "$R" clean --render | tail -1; python3 $LAYOUT/copper/losscmp.py "$R" clean; took
 }
 
 do_score() {

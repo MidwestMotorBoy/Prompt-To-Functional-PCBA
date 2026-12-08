@@ -66,12 +66,14 @@ void x,y [r]               extra pour void, radius r (default 0.52 mm), round a 
 shift dx dy                add dx, dy to every x,y on the lines below (a mirrored port); `shift 0 0` ends it
 ```
 
-`L joins <run>` is the dry run of this file (2 min, no KiCad): it lays the taps and joins on `cu.kicad_pcb`, then
+`L joins <run>` is the dry run of this file (4 min, no KiCad): it lays the taps and joins on `cu.kicad_pcb`, then
 tries every signal net on its own against the result. A `SHUT IN` line is a net that can no longer be routed at
 all, with the tap or join that shuts it in ("opens when lifted: join NET x,y"). Picture: `<run>/joins.png`
 (`L joins <run> x0 y0 x1 y1` zooms). Run it after every change to `routes.txt` and before every `L route`.
-It ends with the via-site check on the planned board (`SITES ...`, see layout-placement tools): a `NOSITE` line
-here that the bare placement did not have means planned or hand copper took a pin's via sites.
+It ends with the via-site check on the planned board and a trial route of the signals (`SITES ...`, see
+layout-placement tools): a `SHUTIN` or `NOSITE` line here that the bare placement did not have means planned or
+hand copper took a pin's way out or its via sites; a `BOXED` line is a net the trial route left open, with the
+nets in its way. `JOINS_TRIAL=0 L joins <run>` leaves the trial route out (2 min).
 
 Layer indices everywhere in the router: 0 F.Cu, 1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu. Signals route on 0, 2, 3, 5.
 

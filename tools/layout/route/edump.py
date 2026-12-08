@@ -47,5 +47,15 @@ for t in b.GetTracks():
     else:
         a, e = t.GetStart(), t.GetEnd()
         out["tracks"].append(dict(net=t.GetNetname(), layer=name.get(t.GetLayer(), "?"), a=[R(a.x), R(a.y)], b=[R(e.x), R(e.y)], w=R(t.GetWidth()), uuid=t.m_Uuid.AsString()))
+# KiCad hands out zones, tracks and vias in the order of their random ids, which differs between two builds of the
+# same board; the router's result depends on the order it meets copper in. Sort by what the copper is.
+def _zkey(z):
+    pts = [q for f in (z["outline"] or z["fill"]) for q in f["ring"]]
+    return (z["net"], z["layer"], z["name"], z["prio"], len(pts), min(pts) if pts else [0, 0], max(pts) if pts else [0, 0])
+for z in out["zones"]: z["fill"].sort(key=lambda f: (min(f["ring"]), len(f["ring"])))
+out["zones"].sort(key=_zkey)
+out["tracks"].sort(key=lambda t: (t["net"], t["layer"], min(t["a"], t["b"]), max(t["a"], t["b"]), t["w"]))
+out["vias"].sort(key=lambda v: (v["net"], v["x"], v["y"]))
+out["keepouts"].sort(key=lambda k: (k["name"], k["layers"], min(q for f in k["poly"] for q in f["ring"]) if k["poly"] else [0, 0]))
 json.dump(out, open(sys.argv[2], "w"))
 print("%s: %d pads, %d zones, %d tracks, %d vias, %d keep-outs" % (sys.argv[2], len(out["pads"]), len(out["zones"]), len(out["tracks"]), len(out["vias"]), len(out["keepouts"])))

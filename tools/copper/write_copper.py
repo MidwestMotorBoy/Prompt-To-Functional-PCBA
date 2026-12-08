@@ -3,6 +3,9 @@ Puts the power copper plan_copper.py generated into a board: one zone per net an
 plan has for it), the vias and the short tracks, then fills all zones and saves. The project file beside the
 output (rules, net classes) is kept as it was."""
 import sys, os, json, pcbnew
+# KiCad breaks ties between zones of equal priority by their ids, and ids are random: two builds of the same
+# files then fill differently. Seed the id generator from what this call is asked to do.
+import zlib; pcbnew.KIID.SeedGenerator(zlib.crc32(" ".join([os.path.basename(a) for a in sys.argv]).encode()) & 0x7fffffff)
 b = pcbnew.LoadBoard(sys.argv[1]); S = json.load(open(sys.argv[2])); FM = pcbnew.FromMM
 lid = {pcbnew.BOARD.GetStandardLayerName(l): l for l in b.GetEnabledLayers().CuStack()}
 def net(n):

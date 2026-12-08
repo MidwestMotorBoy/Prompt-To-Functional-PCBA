@@ -42,15 +42,16 @@ def keep_routes(W, path, log=print):
     and via of it is legal against the board as it stands now (parts, planned and hand copper, taps, power joins and
     the routes kept before it) and it still joins two pieces of its net; everything else is left to the router.
     Kept routes stay rip-able. Pinned routes of the file (taps, joins, power) are not taken: this pass lays its own."""
-    J = json.load(open(path)); kept = tot = 0
+    J = json.load(open(path)); kept = tot = 0; cand = []; why = {}
     for r in J["routes"]:
         m = r.get("meta", {})
-        if m.get("pin") or m.get("tap") or m.get("join") or m.get("power"): continue
+        if m.get("pin") or m.get("tap") or m.get("join") or m.get("power") or not r.get("items"): continue
         tot += 1; n = W.netid.get(r["net"])
-        if n is None or W.net_window(n) is None: continue
-        items = [tuple(it) for it in r["items"]]
-        x0, y0, x1, y1 = W._items_bbox(items, 0.6); win = (x0, y0, x1, y1)
-        X0w, Y0w = W.X0 + x0 * er.G, W.Y0 + y0 * er.G; ok = True
+        if n is None or W.net_window(n) is None: why[r["net"]] = "net not on this board"; continue
+        cand.append((n, [tuple(it) for it in r["items"]], m))
+    def legal(n, items):
+        x0, y0, x1, y1 = W._items_bbox(items, 0.6)
+        X0w, Y0w = W.X0 + x0 * er.G, W.Y0 + y0 * er.G
         os_ = np.minimum(W.As.other(n, y0, y1, x0, x1), W.Ad.other(n, y0, y1, x0, x1))
         if n in W.small: os_ = np.minimum(os_, np.minimum(W.Hs.other(n, y0, y1, x0, x1), W.Hd.other(n, y0, y1, x0, x1)) - (er.HC_CLR - er.CLR))
         elif n in W.hc: os_ = np.minimum(os_, np.minimum(W.Ss.other(n, y0, y1, x0, x1), W.Sd.other(n, y0, y1, x0, x1)) - (er.HC_CLR - er.CLR))
@@ -59,17 +60,28 @@ def keep_routes(W, path, log=print):
             mk = np.zeros((y1 - y0, x1 - x0), np.uint8)
             if it[0] == "T":
                 er.paint_seg(mk, it[2], it[3], it[4], it[5], 0.03, X0w, Y0w, 1)
-                if (os_[it[1]][mk > 0] < er.CLR + it[6] / 2 - 0.004).any() or W.ko_trk[it[1], y0:y1, x0:x1][mk > 0].any(): ok = False; break
+                if (os_[it[1]][mk > 0] < er.CLR + it[6] / 2 - 0.004).any() or W.ko_trk[it[1], y0:y1, x0:x1][mk > 0].any(): return False
             else:
                 er.paint_seg(mk, it[2], it[3], it[2], it[3], 0.03, X0w, Y0w, 1)
-                if (os_.min(axis=0)[mk > 0] < er.CLR + it[4] / 2 - 0.004).any() or (hole[mk > 0] < 0.2 + it[5] / 2 - 0.004).any() or W.ko_via[y0:y1, x0:x1][mk > 0].any(): ok = False; break
-        if not ok: continue
-        k0 = W.pieces(n)[2]
-        if k0 < 2: continue
-        rid = W.add_route(n, items, dict(m, kept=True))
-        if W.pieces(n)[2] < k0: kept += 1
-        else: W.rip([rid])
+                if (os_.min(axis=0)[mk > 0] < er.CLR + it[4] / 2 - 0.004).any() or (hole[mk > 0] < 0.2 + it[5] / 2 - 0.004).any() or W.ko_via[y0:y1, x0:x1][mk > 0].any(): return False
+        return True
+    # a branch may come before its trunk in the file: go round until a round keeps nothing more
+    while cand:
+        later = []
+        for n, items, m in cand:
+            if not legal(n, items): why[W.netname[n]] = "no longer legal here (parts or copper moved)"; continue
+            k0 = W.pieces(n)[2]
+            if k0 < 2: continue      # the net is whole without it
+            rid = W.add_route(n, items, dict(m, kept=True))
+            if W.pieces(n)[2] < k0: kept += 1; why.pop(W.netname[n], None) if W.pieces(n)[2] < 2 else None
+            else: W.rip([rid]); later.append((n, items, m))
+        if len(later) == len(cand): break
+        cand = later
+    for n, items, m in cand:
+        if W.pieces(n)[2] > 1: why.setdefault(W.netname[n], "joins nothing as the board stands")
     log("kept %d of %d earlier routes from %s" % (kept, tot, os.path.basename(path)))
+    left = sorted(nm for nm in why if nm in W.netid and W.net_window(W.netid[nm]) is not None and W.pieces(W.netid[nm])[2] > 1)
+    for nm in left: log("  not kept, routed again: %s (%s)" % (nm, why[nm]))
     return kept
 
 def reopen(W, drc_path, log=print):
@@ -117,6 +129,35 @@ def route_price(W, rec):
             if 0 <= cx < W.NX and 0 <= cy < W.NY: tot += float(W.flow_via[cy, cx])
     return tot
 
+def pours_crossed(W, new_rids):
+    """Net ids of the pours (any net but the route's own) that the tracks and vias of these routes run through."""
+    hit = set()
+    for r in new_rids:
+        rec = W.dyn[r]; n = rec["net"]
+        for it in rec["items"]:
+            if it[0] == "T":
+                k = max(1, int(round(math.hypot(it[4] - it[2], it[5] - it[3]) / er.G))); Ls = [it[1]]
+                pts = [(it[2] + (it[4] - it[2]) * i / k, it[3] + (it[5] - it[3]) * i / k) for i in range(k + 1)]
+            else: Ls = range(er.NL); pts = [(it[2], it[3])]
+            for x, y in pts:
+                cx, cy = W.cell(x, y)
+                if 0 <= cx < W.NX and 0 <= cy < W.NY:
+                    for L in Ls:
+                        m = int(W.znet[L, cy, cx])
+                        if m >= 0 and m != n: hit.add(m)
+    return hit
+
+def whole_after(W, snap, pk, opt):
+    """After new routes were laid (everything not in snap): is every pour they run through in as few pieces as
+    before? A plane sheet cut in two is joined again when that can be done. pk: net id -> pieces before (filled in
+    the caller takes before any change)."""
+    for m in sorted(pours_crossed(W, [r for r in W.dyn if r not in snap]) | set(W.soft_ids)):     # the plane sheets are not in the pour map: always looked at
+        if m not in pk or W.net_window(m) is None: continue
+        if W.pieces(m)[2] > pk[m]:
+            if m in W.soft_ids and join(W, m, opt, upto=pk[m]): continue
+            return False
+    return True
+
 def improve(W, opt, log=print, floor=40.0, gain=0.8, max_s=900):
     """--improve: the board is routed; win back loss without opening anything. Every loose route that pays more than
     `floor` under the sheet prices is pulled, dearest first, and laid again with the prices on. The new route is kept
@@ -125,7 +166,7 @@ def improve(W, opt, log=print, floor=40.0, gain=0.8, max_s=900):
     t0 = time.time(); cand = sorted(((route_price(W, rec), rid) for rid, rec in W.dyn.items() if not rec["meta"].get("pin") and W.netname[rec["net"]] not in er.SOFTNETS), reverse=True)
     cand = [(p, r) for p, r in cand if p >= floor]
     before = sum(p for p, r in cand); after = 0.0; done = kept = 0
-    soft = [m for m in sorted(W.soft_ids) if W.net_window(m) is not None]; sk = {m: W.pieces(m)[2] for m in soft}
+    pk = {m: W.pieces(m)[2] for m in sorted(set(int(v) for v in np.unique(W.znet) if v >= 0) | set(W.soft_ids)) if W.net_window(m) is not None}   # pieces of every net with a pour, as the board stands
     for p0, rid in cand:
         if time.time() - t0 > max_s: after += p0; continue
         if rid not in W.dyn: continue
@@ -134,12 +175,136 @@ def improve(W, opt, log=print, floor=40.0, gain=0.8, max_s=900):
         win, lab, k1, cu, thr = W.pieces(n)
         if k1 <= k0:                 # the route joined nothing (a leftover): it stays out
             kept += 1; continue
-        ok = join(W, n, opt) if k1 == k0 + 1 else False
+        ok = join(W, n, opt, upto=k0)
+        ok = ok and whole_after(W, snap, pk, opt)     # no pour cut in two (a plane sheet is joined again; the join is part of the price)
         p1 = sum(route_price(W, r2) for r, r2 in W.dyn.items() if r not in snap) if ok else None
-        if ok and W.pieces(n)[2] <= k0 and p1 < gain * p0 and all(W.pieces(m)[2] <= sk[m] for m in soft): kept += 1; after += p1   # and no plane sheet cut in two
+        take = ok and W.pieces(n)[2] <= k0 and p1 < gain * p0
+        if os.environ.get("EROUTE_DEBUG"): log("  improve %-28s paid %6.0f, new %s%s pieces %d->%d->%d" % (W.netname[n], p0, "%6.0f" % p1 if ok else "no path or a pour cut", "" if take else " (old route back)", k0, k1, W.pieces(n)[2]))
+        if take: kept += 1; after += p1
         else: W.restore(snap); after += p0
     log("improve: %d routes paid over %.0f (sum %.0f); %d laid again, %d kept, sum now %.0f, %.0f s" % (len(cand), floor, before, done, kept, after, time.time() - t0))
     return kept
+
+def quiet(W, opt, agg_rx, quiet_rx, fills=None, log=print, gain=0.8, max_s=600):
+    """--quiet=AGGRESSORS;;QUIET (two regular expressions on net names): the board is routed; move the quiet nets away
+    from switching copper without opening anything. Every cell near copper of an aggressor net gets a price: on the
+    same layer 25 within 0.65 mm falling to 0 at 1.2 mm, and 40 straight over or under it on the neighbour signal
+    layer (6 within 0.5 mm). The loose routes of each quiet net, dearest net first, are pulled and laid again under
+    that price (the sheet prices stay on). When the new path is still dear, loose routes of other nets that block a
+    much quieter path are pulled and joined again behind it (never pinned copper, plane nets, supply or aggressor
+    nets). A net keeps its new routes only when they pay under `gain` of the old ones and every net touched is as
+    whole as before; otherwise everything goes back. (Grew out of a pass the stronger bench model wrote for itself.)"""
+    import re
+    from PIL import Image, ImageDraw
+    from scipy import ndimage
+    G, NL = er.G, er.NL; t0 = time.time()
+    A = re.compile(agg_rx); Q = re.compile(quiet_rx)
+    agg_n = {n for n, nm in W.netname.items() if A.search(nm)}
+    vict = [n for n, nm in W.netname.items() if Q.search(nm) and n not in agg_n and nm not in er.SOFTNETS and W.net_window(n) is not None]
+    if not agg_n or not vict: log("quiet: no aggressor or no quiet net matches"); return 0
+    cx = lambda x: (x - W.X0) / G; cy = lambda y: (y - W.Y0) / G
+    ims = [Image.new("1", (W.NX, W.NY), 0) for _ in range(NL)]; dr = [ImageDraw.Draw(im) for im in ims]
+    def poly(L, ring): dr[L].polygon([(cx(x), cy(y)) for x, y in ring], fill=1)
+    def seg(L, ax, ay, bx, by, w):
+        r = max(1, int(round(w / G))); dr[L].line([(cx(ax), cy(ay)), (cx(bx), cy(by))], fill=1, width=r)
+        for x, y in ((ax, ay), (bx, by)): dr[L].ellipse([cx(x) - r / 2, cy(y) - r / 2, cx(x) + r / 2, cy(y) + r / 2], fill=1)
+    def via(x, y, s):
+        for L in range(NL): dr[L].ellipse([cx(x) - s / 2 / G, cy(y) - s / 2 / G, cx(x) + s / 2 / G, cy(y) + s / 2 / G], fill=1)
+    names = {W.netname[n] for n in agg_n}
+    for q in W.D["pads"]:
+        if q.get("net") in names:
+            for ln, shapes in q["shapes"].items():
+                if ln in er.LAYERS:
+                    for sh in shapes: poly(er.LAYERS.index(ln), sh["ring"])
+    for z in (fills or W.D)["zones"]:
+        if z["net"] in names:
+            for f in z["fill"]: poly(er.LAYERS.index(z["layer"]), f["ring"])
+    for tr in W.D["tracks"]:
+        if tr["net"] in names: seg(er.LAYERS.index(tr["layer"]), *tr["a"], *tr["b"], tr["w"])
+    for v in W.D["vias"]:
+        if v["net"] in names: via(v["x"], v["y"], v["size"])
+    for rec in W.dyn.values():
+        if rec["net"] in agg_n:
+            for it in rec["items"]:
+                if it[0] == "T": seg(it[1], it[2], it[3], it[4], it[5], it[6])
+                else: via(it[2], it[3], it[4])
+    agg = np.stack([np.array(im, dtype=bool) for im in ims])
+    dist = np.stack([ndimage.distance_transform_edt(~agg[L]) * G if agg[L].any() else np.full(agg[L].shape, 99.0) for L in range(NL)])
+    extra = np.zeros((NL, W.NY, W.NX), np.float32); sig = [L for L in opt["layers"]]
+    for L in sig:
+        dd = dist[L]; extra[L] += np.where(dd < 0.65, 25.0, np.where(dd < 1.2, 8.0 * (1.2 - dd) / 0.55, 0.0)).astype(np.float32)
+    inner = [L for L in sig if 0 < L < NL - 1]
+    for L in inner:
+        for O in inner:
+            if O != L and abs(O - L) == 1:
+                dd = dist[O]; extra[L] += np.where(dd < 0.15, 40.0, np.where(dd < 0.5, 6.0, 0.0)).astype(np.float32)
+    def price(items):
+        s = 0.0
+        for it in items:
+            if it[0] != "T": continue
+            k = max(1, int(math.hypot(it[4] - it[2], it[5] - it[3]) / G))
+            for i in range(k + 1):
+                c = W.cell(it[2] + (it[4] - it[2]) * i / k, it[3] + (it[5] - it[3]) * i / k)
+                s += float(extra[it[1], min(max(c[1], 0), W.NY - 1), min(max(c[0], 0), W.NX - 1)])
+        return s
+    vset = set(vict)
+    vprice = lambda nets: sum(price(rec["items"]) for rec in W.dyn.values() if rec["net"] in nets and rec["net"] in vset)
+    def lay(m, upto=1):
+        ex = extra if m in vset else None
+        while True:
+            win, lab, k, cu, thr = W.pieces(m)
+            if k <= max(upto, 1): return True
+            sizes = np.bincount(lab.ravel(), minlength=k + 1); order = [int(i) for i in np.argsort(sizes) if i > 0 and sizes[i] > 0]
+            for sp in order[:max(1, k - 1)]:
+                res = W.connect(m, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=opt["layers"], win=win, extra_pen=ex)
+                if res and res.get("items"): W.add_route(m, res["items"], dict(t=time.time(), quiet=m in vset)); break
+            else: return False
+    loose = lambda n: [r for r, rec in W.dyn.items() if rec["net"] == n and not rec["meta"].get("pin")]
+    order = sorted(vict, key=lambda n: -sum(price(W.dyn[r]["items"]) for r in loose(n)))
+    pk = {m: W.pieces(m)[2] for m in sorted(set(int(v) for v in np.unique(W.znet) if v >= 0) | set(W.soft_ids)) if W.net_window(m) is not None}
+    done = 0; before = after = 0.0
+    for n in order:
+        rids = loose(n); p0 = sum(price(W.dyn[r]["items"]) for r in rids)
+        if p0 < 40 or not rids: continue
+        before += p0
+        if time.time() - t0 > max_s: after += p0; continue
+        k0 = W.pieces(n)[2]; snap = W.snapshot(); t1 = time.time(); W.rip(rids); ok = True; moved = set()
+        while True:
+            win, lab, k, cu, thr = W.pieces(n)
+            if k <= k0: break
+            sizes = np.bincount(lab.ravel(), minlength=k + 1); cand = [int(i) for i in np.argsort(sizes) if i > 0 and sizes[i] > 0][:max(1, k - 1)]
+            res = None
+            for sp in cand:
+                res = W.connect(n, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=opt["layers"], win=win, extra_pen=extra)
+                if res and res.get("items"): break
+            pc = price(res["items"]) if res and res.get("items") else None
+            took = False
+            if pc is None or pc > 150:           # still dear: is there a much quieter path through other loose routes?
+                for sp in cand:
+                    rg = W.connect(n, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=opt["layers"], win=win, ghost=True, extra_pen=extra)
+                    bl = (rg or {}).get("blockers") or []
+                    if not bl or any(W.dyn[b]["meta"].get("pin") or W.dyn[b]["net"] in agg_n or W.dyn[b]["net"] in W.soft_ids
+                                     or any(c in W.cls.get(W.dyn[b]["net"], "") for c in ("Power", "GND")) for b in bl): continue
+                    s2 = W.snapshot(); nets = sorted({W.dyn[b]["net"] for b in bl}); pv0 = vprice(nets); kk = {m: W.pieces(m)[2] for m in nets}; W.rip(bl)
+                    r2 = W.connect(n, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=opt["layers"], win=win, extra_pen=extra)
+                    if r2 and r2.get("items") and (pc is None or price(r2["items"]) < 0.6 * pc):
+                        W.add_route(n, r2["items"], dict(t=time.time(), quiet=True))
+                        if all(lay(m, kk[m]) for m in nets) and vprice(nets) - pv0 < 0.5 * ((pc if pc is not None else 1e9) - price(r2["items"])):
+                            took = True; moved |= {W.netname[m] for m in nets}; break
+                    W.restore(s2)
+            if took: continue
+            if not (res and res.get("items")): ok = False; break
+            W.add_route(n, res["items"], dict(t=time.time(), quiet=True))
+        ok = ok and whole_after(W, snap, pk, opt)
+        p1 = sum(price(W.dyn[r]["items"]) for r in W.dyn if r not in snap and W.dyn[r]["net"] == n) if ok else None
+        if ok and p1 < gain * p0:
+            done += 1; after += p1
+            log("  quiet %s: laid again, price %.0f -> %.0f, %.0f s%s" % (W.netname[n], p0, p1, time.time() - t1, "; moved for it: " + " ".join(sorted(moved)) if moved else ""))
+        else:
+            W.restore(snap); after += p0
+            log("  quiet %s: stays (price %.0f, new %s)" % (W.netname[n], p0, "no path" if p1 is None else "%.0f" % p1))
+    log("quiet: %d quiet nets near %d switching nets; %d laid again, price sum %.0f -> %.0f, %.0f s" % (len(vict), len(agg_n), done, before, after, time.time() - t0))
+    return done
 
 def save_routes(W, path):
     J = {"routes": [dict(net=W.netname[rec["net"]], items=[list(it) for it in rec["items"]], meta=rec["meta"]) for rid, rec in sorted(W.dyn.items())]}
@@ -195,11 +360,11 @@ def route_net(W, n, opt, stats, log):
             tried_fail += 1
             if tried_fail > 3: return False, ripped
 
-def join(W, n, opt):
-    """Join the pieces of net n without touching other routes. True when it is one piece."""
+def join(W, n, opt, upto=1):
+    """Join the pieces of net n without touching other routes. True when it is one piece (or `upto` pieces)."""
     while True:
         win, lab, k, cu, thr = W.pieces(n)
-        if k < 2: return True
+        if k <= max(upto, 1): return True
         sizes = np.bincount(lab.ravel(), minlength=k + 1); order = [int(i) for i in np.argsort(sizes) if i > 0 and sizes[i] > 0]
         for sp in order[:max(1, k - 1)]:
             res = W.connect(n, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=opt["layers"], win=win)
@@ -539,6 +704,15 @@ if __name__ == "__main__":
     if "keep" in O and os.path.exists(O["keep"]):
         keep_routes(W, O["keep"], lambda s: print(s, flush=True))
         nets = [n for n in nets if W.pieces(n)[2] > 1]
+    if "quiet" in O:               # --quiet=AGGRESSORS;;QUIET: no routing; move quiet nets away from switching copper
+        open0 = {n: W.pieces(n)[2] for n in nets}
+        ag, qn = O["quiet"].split(";;", 1)
+        quiet(W, opt, ag, qn, json.load(open(O["fills"])) if "fills" in O else None, lambda s: print(s, flush=True))
+        worse = [W.netname[n] for n in W.netname if W.net_window(n) is not None and W.pieces(n)[2] > open0.get(n, 1)]
+        print("quiet: nets more open than before: %s" % (worse or "none"))
+        save_routes(W, "%s/%s.routes.json" % (d, out))
+        if "noapply" not in O: subprocess.run(["bash", HERE + "/eapply.sh", d, base, "%s/%s.routes.json" % (d, out), out])
+        sys.exit(0)
     if "improve" in O:             # --improve[=FLOOR]: no routing; re-lay the dearest routes under the sheet prices
         open0 = {n: W.pieces(n)[2] for n in nets}
         improve(W, opt, lambda s: print(s, flush=True), floor=float(O["improve"]) if O["improve"] != "1" else 40.0)
