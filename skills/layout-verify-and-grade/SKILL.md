@@ -1,0 +1,130 @@
+---
+name: layout-verify-and-grade
+description: Verify and grade a routed Monolith board with one command (KiCad unconnected and DRC both ways, power opens, 7 hot loops, DC loss, thermal, coupling, cleanliness, placement proxies) and turn the numbers into the 100-point rubric. Use after every routing or cleanup pass you might keep, before calling a board done, and when comparing two boards.
+---
+
+# Verify and grade a routed board
+
+One command measures everything the rubric scores. Read `gate.json` first, then `score.json`, then look at the
+renders. A board is done only when the gate passes and the renders look orderly.
+
+## 1. Run it
+
+```
+tools/layout/layout.sh grade <run> [board name] [--hot] ...       # grades $RUNS/<run>/<latest of clean, rt, cu>
+                                                                  #   into $RUNS/<run>/grade_<board>/
+tools/layout/grade/grade.sh <board.kicad_pcb> [outdir] [--hot] [--no-coup] [--tag NAME] [--jobs N] \
+    [--placement-points P] [--cost-usd USD] [--reuse-points R] [--allow-open 3V3:L201]
+```
+
+Use a fresh outdir (or `--tag`) per board version: a second grade into the same folder replaces the first.
+Use a fresh outdir per board version (old solver outputs in the folder are overwritten, never mixed in).
+
+| Mode | What runs | Time (4-core box, shared) |
+|---|---|---|
+| `--no-coup` | DRC both ways, DC loss, thermal, renders, cleanliness, exposure, placement proxies | 1 to 1.5 min |
+| default (quick grade) | the above + coupling field solve, 7 switch groups | 8 min (coupling 7 min; 10 under load) |
+| `--hot` | the above + 7 hot loops on the 3-D loop solver | 23 to 27 min (loops 12 to 16 min); up to 45 on a busy box |
+
+- Use `--no-coup` inside a loop (after each routing pass). Use the default before keeping a pass. Use `--hot`
+  before you call the board done and after anything that moved power copper, hot-loop capacitors or their vias.
+- Hot loops: at most 2 jobs (`--jobs 2`) on a shared machine; each loop takes up to a few GB of memory.
+- The board is graded with its own copper and saved fills. Netclasses and the JLC DRC rules always come from
+  `tools/score/template` (`board.kicad_pro`, `board.kicad_dru`), whatever the board's own project says.
+- Never grade the file you are editing in KiCad: the script copies it into `<outdir>` first; do the same by hand.
+- Env overrides: `KICAD_MODE=native` (kicad-cli and KiCad's python on PATH instead of docker), `KICAD_IMAGE`,
+  `GRADE_PACK` (constraints.json + netlist.json), `GRADE_TEMPLATE`, `GRADE_COMPARE` (solver folder), `REPO`,
+  `COUP_RASTER` (default `edge`; `peec` reproduces grades stored before 2026-12-06, see section 5).
+
+## 2. Read gate.json (hard limits, in this order)
+
+`gate` is `pass`, `FAIL` or `incomplete` (a check not run: hot loops without `--hot`). Each entry of `checks`
+has `ok` and a `detail` with the reason.
+
+1. `kicad_unconnected`: KiCad's own unconnected list, saved fills and refilled, must be 0 and 0. Not the router's
+   count of failed connections. `metrics.json: unconnected_items` lists the first 20.
+2. `drc_errors_saved_fills` and `drc_errors_refilled`: 0 errors with the template rules, both ways. A board can
+   pass with saved fills and fail after a refill (a fill that was stale when saved), or the other way round.
+   The fab refills, so the refilled run is the one that matters; both must be 0.
+3. `power_opens`: every power-net terminal has a copper path to its source in the DC solver. Allowed by default:
+   `3V3:L201` (`--allow-open` to change, `NET:REF+REF,...`).
+4. `hot_loops_tier1`: 7 of 7 hot loops pass tier 1 (first capacitor closes its loop; switch peak voltage under
+   its rating). The per-loop table is `hot_gate.log`.
+5. `top_side_only` (boards whose placement rules say `top_only`): no part outside the fixed list on the bottom
+   side. The detail names the parts. Boards placed before the rule (the earlier team boards) fail this line.
+
+## 3. Read score.json (rubric, 100 points)
+
+Lines and formulas: `references/rubric.md`. `score.json` has each line's points, `clean_parts`, `facts` (the
+measured numbers behind the points), `auto_total` / `auto_max` and `missing` (lines with no input yet).
+`total` is set only when every line has a value. Placement, Cost and Reusability are inputs:
+
+- `--placement-points` (0 to 15): judge it from `place.png` with `references/placement-checklist.md`, reading
+  `proxies.txt` beside it. The proxies make the judgement repeatable; the points still come from the picture.
+- `--cost-usd`: session spend at list prices. 5 points at or under the $77 reference, 2.5 at 2x, 0 at 4x.
+- `--reuse-points` (0 to 5): how much of the method a cheaper model could rerun (rubric.md).
+
+Priorities when two boards compete: gate first, then Ringing (nH), then Losses. Loop area and power paths
+matter more than wire length.
+
+## 4. Look at the renders (always, before calling anything good)
+
+- `place.png`: parts top and bottom, power-path parts in colour (orange = ICs and connectors, blue = inductors,
+  FETs, shunts). Check: each 5 V buck (U404, U504) and its inductor beside its own USB-C connector and PD chip;
+  Port 2 a mirror (or clean copy) of Port 1; FET pairs and charger inductors tight; nothing stranded far from
+  its partner. A board whose power parts sprawl is rejected even if every number passes.
+- `tracks.png`: tracks only, one panel per layer, coloured by width. Look for width changes mid-run, off-45
+  pieces, staircases, snakes on the pack trunk (the "random widths, squiggly" look that costs Cleanliness).
+- `cu_<layer>.png`: all copper per layer with pours (from the copper renderer). Look for pours cut by tracks,
+  thin necks (`connection_width` warnings), isolated islands.
+- `proxies.txt`: placement proxies and FLAGS (section 3); `hot_gate.log`: per-loop nH and limit.
+
+## 5. Solver regimes and caveats
+
+Details and evidence: `references/solvers.md`.
+
+- Coupling (`coup.py`) is electric-field only: capacitance from each switch group to every net. No magnetic
+  coupling, no inductor field. Calibrated against FastCap2 and a 2-D FEM: within 3 % on side-by-side outer
+  copper, 5 to 7 % low on inner neighbours, up to +9 % on vias and +13 % on pad corners. Compare boards only
+  when they differ by more than about 15 %.
+- The mV steps are relative: the victim's node capacitance is estimated from its parts, not measured.
+- `COUP_RASTER=edge` is the default and the calibrated one. Grades stored in `docs/layout-cleanup/` and the
+  11-18 grading used the coupling solver before spike 07 (old raster, and a solve box that ignored track
+  width). On board E Noise reads 5.1 with `edge` against 4.9 stored. `COUP_RASTER=peec` reproduces the stored
+  numbers exactly except where a group's box edge is a track (board B, P2 SW1 group: Noise 3.41 against 3.26).
+  Compare a new board with a stored one only after regrading both with the same solver; use the default.
+- Hot loops: shared 3-D partial-inductance solver on the routed copper, 0.2 mm cells (0.3 then 0.2 for big
+  loops). Loops under about 1 nH carry roughly +/-20 %; rank two boards only when they differ by more.
+- A big loop box is solved on 0.3 mm cells first and 0.2 mm after; twin loops of two ports can land on different
+  cell sizes and then read 0.1 to 0.15 nH apart with the same copper. Do not chase that difference.
+- Each `connection_width` warning (thin pour neck) costs 0.015 Completion and 0.01 Manufacturability points; the
+  widths part of Cleanliness needs one width per run, which hand tracks at 0.15 mm beside routed 0.2 mm break.
+- Thermal is a sealed-box steady state: compare boards, never quote the K as a real temperature. On Monolith
+  every board reads a peak rise of about 295 K (the full 15.8 W on a bare board in still air): the number hardly
+  separates boards, and a board is not "too hot" because of it.
+- DC loss uses the saved fills; KiCad refilling can move it by about 0.01 W.
+- Score a routed board with its own copper. Do not re-plan its pours before grading.
+
+## 6. Common false alarms
+
+- `3V3 at L201` open in the DC solver while KiCad says connected: the router rejoins 3V3 sheet pieces on In3 with
+  thin tracks the loss raster misses. Allowed by the gate. Any other open is real until shown otherwise.
+- `GND at J301/J302` open appears in the placement scorecard (planned copper, before routing). On a routed board
+  it must be gone; if it is not, check in KiCad and allow it explicitly only if KiCad shows it connected.
+- DRC clean with saved fills but errors after refill (or the reverse): a stale fill. Refill, fix, regrade.
+- A zone-to-zone unconnected item names zone corners, not the gap. List the filled islands of the net and the vias
+  in each; the real gap can be 15 mm from the named corner.
+- Two zones of one net that overlap after refill are not connected. Join them via to via or pad to via.
+- `connection_width` warnings (thin pour necks) are warnings, not gate failures; they cost Completion and
+  Manufacturability (0.015 and 0.01 points each).
+- A hot loop with thousands of nH means no closed path inside the solver box: either the box cut the return or
+  the copper is cut. Check the first capacitor's vias before blaming the solver.
+- The charger TS pins are among the worst coupled nodes on every board (pinout); they do not separate boards.
+
+## 7. Evidence
+
+- Grading method and placement points: `/mnt/project-files/layout-grading/REPORT.md` (11-18 grading).
+- Cleanup regrade and the staircase line: `docs/layout-cleanup/REPORT.md`, `scores_clean.*`, `summary_clean.json`.
+- Coupling calibration: `spikes/07-coupling-calibration/README.md`. Loop and DC calibration:
+  `spikes/04-solver-calibration/README.md`.
+- This kit reproduces the stored E grade line by line: `references/rubric.md` ("Check against stored grades").

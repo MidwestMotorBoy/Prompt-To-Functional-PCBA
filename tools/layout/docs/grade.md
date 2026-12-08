@@ -1,0 +1,70 @@
+# tools/layout/grade: grading
+
+One command grades a routed board with its own copper: gate (hard limits), every measured number, rubric points,
+renders and placement proxies. Skill: `skills/layout-verify-and-grade/SKILL.md`.
+
+## Commands
+
+| Command | What it does | Output | Time (4 cores, shared) |
+|---|---|---|---|
+| `layout.sh grade <run> [board] [opts]` | grades `$RUNS/<run>/<board>.kicad_pcb` (default latest of clean, rt, cu) | `$RUNS/<run>/grade_<board>/` | as below |
+| `grade/grade.sh <board.kicad_pcb> [outdir] [opts]` | same for any board file (outdir default `<board dir>/grade_<name>`) | `<outdir>/` | |
+| `--no-coup` | DRC saved fills + refilled, cu_dump, DC loss, thermal, renders, clean/stairs/tidy, expo, proxies | | 63 s idle, 93 s loaded |
+| (default) | + coupling field solve, 7 switch groups | | 476 s (coupling 417 s; 600 s under load) |
+| `--hot` | + 7 hot loops (`hot_score.py`) and the tier-1 gate (`power_gate.py`) | | E 1603 s, B 1376 s (loops 929 / 689 s), both at once on a loaded box |
+
+Options: `--tag NAME`, `--jobs N` (hot loops in parallel, at most 2 on a shared box), `--placement-points P`,
+`--cost-usd USD` (against `--ref-usd`, default 77), `--reuse-points R`, `--allow-open NET:REF+REF,...`
+(default `3V3:L201`).
+
+Outputs in the outdir: `gate.json` (pass / FAIL / incomplete, each check with its reason), `metrics.json` (every
+number, the single-board form of `tools/grade/collect.py`), `score.json` + `score.md` (points per line, facts,
+`auto_total`, `missing`), `timing.json`, `place.png`, `tracks.png`, `cu_<layer>.png`, `proxies.txt` /
+`proxies.json`, and the raw files (`drc.json`, `drc_refill.json`, `dc.json`, `thermal.json`, `hot.json`,
+`hot_gate.log`, `clean_/tidy_/expo_/coup_/coup_sum_<tag>.json`, logs). The outdir's old results are deleted first.
+
+## Files
+
+| File | From | Change |
+|---|---|---|
+| `grade.sh` | `tools/grade/grade.sh` | paths from the script location / env.sh / board.sh; run mode; coupling, metrics, score, proxies added; whole script in one block (safe to edit while a grade runs) |
+| `clean.py`, `expo.py`, `stairs.py` | `tools/grade/` | template path from `$PRO` (clean.py); otherwise unchanged |
+| `tidy.py` | `tools/battery-bank/groundup/compare/tidy.py` | writes `tidy_<tag>.json` to the current folder instead of the compare folder |
+| `render2.py` | `tools/grade/render2.py` | `POWER_PARTS` env override; U204 (3V3 buck) added to the power list |
+| `metrics.py` | `tools/grade/collect.py` | one board, reads the outdir; adds unconnected/DRC item lists and a full hot-loop table |
+| `score.py` | `tools/grade/score.py` | same formulas; Placement/Cost/Reuse are arguments; writes gate.json with reasons |
+| `place_proxy.py`, `monolith_pairs.json` | new | power-pair pad gaps with limits (FLAGS) and Port 1 / Port 2 symmetry error |
+
+The solvers are used in place, not copied: `tools/copper/{cu_dump,dc_score,thermal,render}.py`,
+`tools/floorplan/{hot_score,power_gate}.py`, `tools/battery-bank/groundup/compare/{coup,coup_post,board,peec,
+loops,victims,sx}.py` (on `PYTHONPATH`).
+
+## Environment
+
+`env.sh` and the board pack's `board.sh` are sourced when present. Used: `REPO`, `RUNS`, `KICAD_MODE`
+(docker | native), `KICAD_IMAGE`, `KICAD_PY`, `BOARD_CONSTRAINTS`, `BOARD_NETLIST`, `BOARD_TEMPLATE_DIR`,
+`HOT_LOOPS`. Own: `GRADE_COMPARE` (solver folder), `GRADE_LIMITS` (hot-loop limits dir, map = `<dir>map.json`),
+`GRADE_PAIRS` (proxy pairs file), `COUP_RASTER` (default `edge`; `peec` reproduces grades stored before
+2026-12-06), `PYTHON`. Host python needs numpy, scipy, shapely, pyamg, pillow, matplotlib.
+
+## Check against the stored grades (2026-12-06)
+
+`COUP_RASTER=peec grade.sh /mnt/project-files/layout-cleanup/{E,B}_clean.kicad_pcb <out> --hot --placement-points
+10|14 --cost-usd 77|524 --reuse-points 4|3.5`, against `docs/layout-cleanup/scores_clean.json`:
+
+| Line | E stored | E kit | B stored | B kit | B kit, old coupling box |
+|---|---|---|---|---|---|
+| Gate | pass | pass | pass | pass | pass |
+| Completion /15 | 13.92 | 13.92 | 14.44 | 14.44 | 14.44 |
+| Ringing /20 (nH) | 13.65 (6.77) | 13.65 (6.77) | 19.70 (5.56) | 19.70 (5.56) | 19.70 |
+| Losses /15 (W, K) | 14.19 (1.154, 290.0) | 14.19 (1.154, 290.0) | 13.71 (1.164, 296.6) | 13.71 | 13.71 |
+| Noise /10 | 4.908 | 4.908 | 3.257 | 3.414 | 3.257 |
+| Clean /10 | 7.957 | 7.957 | 5.439 | 5.439 | 5.439 |
+| Manuf. /5 | 4.28 | 4.28 | 4.66 | 4.66 | 4.66 |
+| Total /100 | 77.905 | 77.905 | 78.706 | 78.863 | 78.706 |
+
+Every fact (unconnected, DRC both ways, warnings, clean/tidy/expo fields, hot_gate.log table) is identical.
+B's Noise difference: the stored grades used `coup.py` from before commit 274cc5f, whose solve box ignored track
+half-widths. B's P2 SW1 group box edge is a track, so that one group moves (I2CC_SDA 104.9 vs 109.8 mV); rerun
+with the old box line it gives the stored 14.975 pF / 193.4 fF and the stored score exactly (`B kit, old box`).
+With the default `edge` raster E's Noise is 5.11 (total 78.10).

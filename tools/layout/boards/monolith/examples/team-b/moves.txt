@@ -1,0 +1,275 @@
+# Team B best placement (layout-team-B docs/layout-teams/B/best_placement.json = candidates/r5.json) as moves
+# on the template board. Generated, then checked: eplace.py reproduces the file to 1e-6 mm.
+# Turns rN are from the template orientation; B = part flipped to the bottom side (apply with place/apply.py).
+# Port 2 parts that are exact twins of Port 1 (offset -23.02577, 0.006368) are written as 'twin' lines at the end.
+# Checked 2026-12-06: layout.sh check-place -> PLACECHECK fail 0 warn 59 (WALLED 45, FRONT 12, DECAP 2), 18 on the
+# bottom. Shared scorecard on the applied board (apply-place, then tools/score/score_board.sh <out> bare.kicad_pcb
+# --no-hot --route=0, 6.6 min): loss 1.124 W, power_open only GND at J301/J302, DRC 0, blocked edges 21 of 436 --
+# the same three numbers as team B's own screen of r5 (runs/p2a-r5src; hot loops there 7 of 7, 5.54 nH).
+# Copper and routes: copper.txt, routes.txt and plan.env beside this file take this placement to a routed board
+# (bench tier 1, run 1, 2026-12-06: 0 unconnected, 0 DRC errors, 7/7 hot loops 5.60 nH, 1.053 W after cleanup).
+# One small move against team B's file: R534 +0.5 mm east (via site for EN_5V2).
+
+# --- 3V3 Rail: TPS62177 3.3 V always-on buck
+C206 81.7 118.2 r180
+C207 89.9 122.2 r90
+L201 88.6 118.1
+U204 84.5 118.6
+
+# --- Cells and Gauge: BQ40Z50 gauge: supply, cell inputs, SMBus
+C101 97.75 125.845
+C102 97.75 127.78
+C103 97.75 129.715
+C104 97.75 131.65
+C105 97.24 123.845
+D101 102.33 122.85 r270
+R101 95.7 130.68 r90
+R102 95.7 128.745 r90
+R103 95.7 126.81 r90
+R104 95.7 125.415 r90
+R105 100.48 122.85 r90
+R106 106.165 122.85 r270
+R113 104.18 122.85 r90
+R115 102.4 130.9 r90
+R116 103.6 130.6
+U101 101.5 126.9
+
+# --- Cells and Gauge: Current sense
+C106 99 130.37 r270
+R107 87.74 130.82
+R108 89.22 130.82
+RS101 88.4829 132.9944
+
+# --- Cells and Gauge: Protection FETs (charge and discharge, back to back)
+C107 92 121.79 r90
+C108 93.03 121.79 r270
+C110 96.75 122.15 r180
+C111 94.8 122.15 r180
+D103 92.5 116.42 r90
+Q101 104.93 118.74
+Q102 97.46 118.74
+R109 104.4 114.85 r90
+R110 106.37 114.85 r270
+R111 93.05 119.82
+R112 92 119.82 r180
+R118 110.5 115.3 r90
+
+# --- Cells and Gauge: Second-level protector and fuse
+C112 93.8 128.1 r90
+C113 90.4 130.1 r90
+C114 92.7 132.8 r90
+C115 92.8 133.9 r90
+C116 91.5 130.7 r180
+C117 95.7 131.8
+C118 115.93 127.215 r180
+F102 113.8 131.826
+Q104 118.1 130.1
+R119 93.8 126.1 r270
+R120 87.9 128.8 r270
+R121 92.8 135.5
+R122 89.8 135.2
+R123 89 128.8
+R124 98.5 133.2 r270
+R125 119.39 127.22 r270
+R126 103.4 132 r270
+U102 93.4 130.7 r180
+
+# --- Cells and Gauge: Gauge interrupt onto the shared IRQ line
+Q103 85.5 127.8
+R117 83.2 128.2 r270
+
+# --- MCU: CC2340R5MODA module
+C301 111.9 117.5 r90
+C302 112.9 117.7 r90
+C303 113.9 116.7 r90
+C304 109.955 124.08
+R302 110.6 116.5
+
+# --- MCU: Antenna match (pi network between RFIO and ANT_IN)
+C313 116.245 118
+C314 114.305 118
+C315 120.145 118
+R321 118.195 118.008
+
+# --- MCU: Pull-ups owned by this block
+R304 110.9 117.7
+R305 110 117.7 r90
+R313 85.5 121.2 r270
+R314 117.65 127.1
+
+# --- USB Port 1: USB-C connector and port protection
+C401 108.05 76.8 r180
+C402 106.7 76.8
+C406 110.31 78 r270
+C450 105.55 76.8
+C451 104.05 71.45 B
+C452 101.5 73.41
+D401 111.9 71.67 r180
+U405 104.55 72.75
+
+# --- USB Port 1: USB PD controller TPS25751D, EEPROM and I2C pull-ups
+C403 101.175 75.46
+C404 101.3 79.35 r180
+C405 101.3 81.85
+C407 103.5 77
+C408 101.84 85.95 r270
+C409 105.08 108.84
+C449 110.1 80.95 r270
+R402 106.52 84.845
+R403 107.36 84.845
+R404 108.2 84.845
+R441 101.6 72.1 r180
+U401 105.6 80.3
+U402 104.18 85.395
+
+# --- USB Port 1: Charger programming: input window, frequency, current limits, battery feedback, thermistor
+C410 107.3 103.5
+C411 112.72 103.89 r90
+R409 105.8 110.15 r180
+R410 107.32 109.26 r90
+R411 106.8 111.2
+R412 107.5 112.15
+R413 119.1 111.6
+R414 120.15 111.6
+R415 110.15 112.05
+R416 112.15 112.05 r90
+R417 113.55 112.25 r270
+R418 117.55 111.7 r90
+R419 115.55 111.7 r90
+R435 108.75 112.25 r270
+
+# --- USB Port 1: Four-switch power stage. 0R gate resistors are tuning positions
+C412 108.9 103.85 r180
+C413 115 103.88
+C420 105.77 95.35
+C423 105.47 90.52
+C424 118.02 90.75 r180
+C427 105.47 100.18
+C430 109 97.36
+C431 118.02 100.19
+C434 118.02 95.47
+C438 113.78 97.38
+C444 116.3 65.85 r180
+C446 115.35 69.2 r180
+D404 104.28 104.4 r180
+D405 116.85 104 r270
+Q401 109.5608 99.83
+Q402 114.1 99.85
+R444 110.7 102.33 r90
+R445 108.2 102.33
+R446 115.2 102.33 r90
+R447 112.9 102.33 r270
+
+# --- USB Port 1: BQ25756 buck-boost charger: controller and current sense
+C414 106.88 106.485
+C415 106.88 107.515 r90
+C416 106.88 105.455 r90
+C417 115.47 108.22
+C418 116.5 108.75 r180
+C419 116.6 110.65 r270
+R424 110.75 86.3 r90
+R425 104.9 107.5 r270
+R426 105.58 103.6
+R427 119.9 104.9
+R428 117.72 105.3 r90
+R429 117.72 106.6
+U403 111.4 108
+
+# --- USB Port 1: 5 V buck for PP5V (TPS62933)
+C439 119.65 67.75 r180
+C440 119.15 69.25 r90
+C441 118.35 78.05
+C442 118.35 80.5
+C443 112.75 81.9 r270
+L402 117.78 73.9 r180
+R432 113.8 71.4
+R433 119.65 65.65 r90
+R434 119.65 66.7 r270
+U404 117.25 68.9 r90
+
+# --- USB Port 1: 9 V gate-drive supply, diode-ORed with REGN
+C457 118.7 84.7 B
+C458 115.1 85.5 r270
+D410 103.05 101.5
+D411 112.55 86.35 r90
+Q409 117.35 79.35 B
+R452 114.6 82.15 B
+R453 114.6 81.1 B
+R454 116.35 82.25 r90 B
+R455 115.15 78.1 B
+U406 114.7 84.5 r270 B
+
+# --- USB Port 2: USB-C connector and port protection
+C501 94.25 78.2 r180
+C502 92.3 77.5 r270
+C506 96.21 79.55 r270
+C550 91.7 78.65 r90
+C551 95.32 72.08 r270
+C552 92.3 75.8 r180
+D501 97.9 71.67
+U505 95.32 75.1
+
+# --- USB Port 2: USB PD controller TPS25751D, EEPROM and I2C pull-ups
+C503 87.54 77.07
+C504 87 81.2
+C505 88.4 85.2
+C507 89.95 77.65 r90
+C508 80.95 83.85 r90
+C549 96 82.51 r270
+R502 89.7 85.9 r270
+R503 91.4 85.9 r90
+R504 93.1 85.9 r270
+R541 94.58 85
+U501 91.5 81.7
+U502 83.3 83.4
+
+# --- USB Port 2: BQ25756 buck-boost charger: controller and current sense
+C515 83.85423 107.521368
+C516 83.85423 105.461368 r180
+R524 96 86.45 r90
+R527 96.87423 104.906368 r180
+R528 94.69423 104.92
+
+# --- USB Port 2: Four-switch power stage. 0R gate resistors are tuning positions
+C520 82.44423 95.356368
+C530 85.97423 97.346368
+C538 90.75423 97.366368
+C544 80.55 66.55 r180
+C546 83.17 65.3
+D505 93.82423 103.63 r270
+R545 85.17423 102.336368 r270
+
+# --- USB Port 2: 5 V buck for PP5V (TPS62933)
+C539 85.8 67.45 r180
+C540 83.2 69.1 r270
+C541 82.53 79.35
+C542 80.12 79.35
+C543 84.96 79.35
+L502 83.85 73.68
+R532 84.6 69.35 r270
+R533 81.25 69.45
+R534 85.65 65.3   # stage 4: +0.5 mm east (team B had 85.15): frees a via site for EN_5V2 (U504 pin 2), shut in between C546 and R534 pad 1
+U504 83.9 67.2 r270
+
+# --- USB Port 2: 9 V gate-drive supply, diode-ORed with REGN
+C557 85.44 80.94 r90 B
+C558 85.7 85.25 r270 B
+D510 83.05 104.2 B
+D511 82 106.85 r90 B
+Q509 83.7 78.15 r90 B
+R552 79.75 84.75 r90 B
+R553 84.45 83.2 r270 B
+R554 79.85 81.3 B
+R555 84.95 75.95 r90 B
+U506 82.1 83.1 r180 B
+
+# --- USB Port 2: Charger programming: input window, frequency, current limits, battery feedback, thermistor
+R509 81.8 110.6 r180
+R513 95.16 108.2
+R514 95.45 110.188
+
+# --- Port 2 = Port 1 twins (same turn and side, shifted by the port offset)
+twin C409,C410,C411,C412,C413,C414,C417,C418,C419,C423
+twin C424,C427,C431,C434,D404,Q401,Q402,R410,R411,R412
+twin R415,R416,R417,R418,R419,R425,R426,R429,R435,R444
+twin R446,R447,U403

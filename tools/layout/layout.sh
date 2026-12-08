@@ -1,0 +1,150 @@
+#!/bin/bash
+# layout.sh <subcommand> <run> ...      the layout kit's one entry point. A run is a folder $RUNS/<run> (or a path
+# containing '/'). Environment: tools/layout/env.sh (REPO, RUNS, KICAD_MODE, BOARD); board values: $BOARD/board.sh.
+#
+#   init  <run> [example dir]     new run folder for the board pack; dumps the template board (base.e.json) for
+#                                 eplace.py; copies moves.txt/copper.txt/routes.txt/plan.env from the example dir if given
+#                                 ("example" = the board pack's worked example)
+#   moves <run> [moves.txt]       placement screen in seconds: moves -> placement.json, the placement check and
+#                                 <run>/place.png. No KiCad, no copper. Use it for every placement step; "place" when
+#                                 the check is clean
+#   place <run> <moves.txt> [--copper=FILE] [--routes=FILE]
+#                                 moves -> placement.json -> bare board -> power copper plan (+ hand copper.txt) ->
+#                                 cu.kicad_pcb -> DRC -> DC loss -> cu.e.json + terms.json for the router.
+#                                 copper.txt / routes.txt / plan.env (copper recipe overrides) default to the
+#                                 files beside moves.txt
+#   route <run> [last pass]       Kelvin taps, power pieces, signals, then passes with real fills (default 4);
+#                                 etidy; result rt.kicad_pcb, scored with its own copper (rt.score.json)
+#   joins <run> [x0 y0 x1 y1]     dry run of routes.txt on cu.kicad_pcb, about 2 min, no KiCad: lays the taps and joins,
+#                                 then tests every signal net on its own and prints the nets a tap or join shuts in
+#                                 (SHUT IN lines name the join to move). Picture <run>/joins.png (window optional)
+#   clean <run> [board]           shared trace cleanup on rt.kicad_pcb -> clean.kicad_pcb, scored (clean.score.json)
+#   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,In3,B] [--scale=PX_PER_MM]
+#                                 picture of a window with net names: <run>/view_<board>_<x0>_<y0>.png
+#   score <run> [board]           DRC + DC loss of <run>/<board>.kicad_pcb with its own copper (default: latest)
+#   status <run>                  one line per stage that has run
+# Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).
+set -o pipefail
+LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
+. "$LAYOUT/env.sh"
+SUB=$1; shift
+usage() { sed -n '2,29p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+[ -z "$SUB" ] && usage
+rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
+useboard() {   # a run keeps the board pack it was made with
+  if [ -z "$LAYOUT_BOARD_FIXED" ] && [ -f "$1/board.path" ] && [ "$(cat "$1/board.path")" != "$BOARD" ]; then
+    export BOARD=$(cat "$1/board.path"); . "$LAYOUT/env.sh"; fi; }
+latest() { for b in clean rt cu bare; do [ -f "$1/$b.kicad_pcb" ] && { echo $b; return; }; done; }
+t0=$(date +%s); took() { echo "[$SUB] $(( ($(date +%s) - t0) / 60 )) min $(( ($(date +%s) - t0) % 60 )) s"; }
+
+do_init() {
+  local R; R=$(rundir "$1"); mkdir -p "$R"; echo "$BOARD" > "$R/board.path"
+  local TPL=$BOARD_TEMPLATE_DIR
+  cp $TPL/board.kicad_pcb "$R/base.kicad_pcb"; for e in kicad_pro kicad_dru; do cp $TPL/board.$e "$R/base.$e"; done
+  cp $LAYOUT/route/edump.py "$R/"
+  kicad_run "$R" "python3 edump.py base.kicad_pcb base.e.json 2>&1 | grep -v swig" | tail -1
+  local EX=$2; [ "$EX" = example ] && EX=$BOARD_EXAMPLE
+  if [ -n "$EX" ]; then for f in moves.txt copper.txt routes.txt plan.env; do [ -f "$EX/$f" ] && cp "$EX/$f" "$R/$f"; done; cp "$EX"/constraints_plan*.json "$R/" 2>/dev/null; echo "copied $(cd "$R" && ls moves.txt copper.txt routes.txt plan.env 2>/dev/null | tr '\n' ' ')from $EX"; fi
+  echo "run $R, board pack $(basename "$BOARD") (board $BOARD_NAME; $BOARD)"
+}
+
+do_place() {
+  local RN=$1 R; R=$(rundir "$1"); local M=$2; shift 2; [ -f "$M" ] || { echo "no moves file $M"; exit 1; }
+  M=$(readlink -f "$M"); local MD; MD=$(dirname "$M"); local CF="$MD/copper.txt" RF="$MD/routes.txt"
+  for a in "$@"; do case $a in --copper=*) CF=${a#*=};; --routes=*) RF=${a#*=};; *) echo "unknown option $a"; exit 1;; esac; done
+  [ -f "$R/base.e.json" ] || do_init "$RN" > /dev/null; useboard "$R"
+  [ "$M" = "$R/moves.txt" ] || cp "$M" "$R/moves.txt"
+  if [ -f "$MD/plan.env" ]; then [ "$MD" = "$R" ] || cp "$MD/plan.env" "$R/plan.env"; else rm -f "$R/plan.env"; fi
+  [ "$MD" = "$R" ] || cp "$MD"/constraints_plan*.json "$R/" 2>/dev/null   # a planner constraints file the plan.env names ($PWD/...)
+  for p in "$CF:copper.txt" "$RF:routes.txt"; do local src=${p%%:*} dst=$R/${p##*:}
+    if [ -f "$src" ]; then [ "$(readlink -f "$src")" = "$(readlink -f "$dst")" ] || cp "$src" "$dst"; else : > "$dst"; fi; done
+  local PL=$LAYOUT/place/eplace.py
+  python3 $PL "$R/base.e.json" "$R/moves.txt" "$R/placement.json" | tee "$R/place.log" | tail -15 || { echo "eplace failed"; exit 1; }
+  bash $LAYOUT/place/place.sh check-place "$R" 2>&1 | tail -6
+  if grep -q '"kind": "UNPLACED"' "$R/placecheck.json" 2>/dev/null; then
+    echo "parts are still beside the board (UNPLACED): no copper planned. Screen with: layout.sh moves $RN"; exit 1; fi
+  if grep -q '"kind": "BOTTOM"' "$R/placecheck.json" 2>/dev/null && ! grep -q '^ALLOW_BOTTOM=1' "$R/plan.env" 2>/dev/null; then
+    echo "movable parts on the bottom side (BOTTOM): no copper planned. Every part that is not fixed goes on top."; exit 1; fi
+  bash $LAYOUT/copper/plan.sh "$R" || exit 1
+  bash $LAYOUT/copper/score.sh "$R" cu --render | tail -1
+  python3 $LAYOUT/place/loose.py "$R" 2>&1 | tail -5
+  cp $LAYOUT/route/edump.py "$R/"; kicad_run "$R" "python3 edump.py cu.kicad_pcb cu.e.json 2>&1 | grep -v swig" > /dev/null
+  python3 - "$R" "$BOARD_CONSTRAINTS" <<'P'
+import sys, os, json
+sys.path.insert(0, os.environ["REPO"] + "/tools/copper")
+from roles import Design
+D = Design(sys.argv[1] + "/bare.json", sys.argv[2]); T = {}
+for net in list(D.power) + list(D.ret):
+    T[net] = [dict(ref=g["ref"], pads=[p["num"] for p in g["pads"]], kind=g["kind"], current_a=(g["current_a"] if g["current_a"] != float("inf") else 10.0)) for g in D.terminals(net)]
+json.dump(T, open(sys.argv[1] + "/terms.json", "w"), indent=0)
+print("terms.json: %d power/return nets for the router's power pass" % len(T))
+P
+  echo "pictures: $R/cu.F.png $R/cu.B.png"; took
+}
+
+do_moves() {   # the seconds-fast placement screen: moves -> placement.json -> check -> picture, no KiCad, no copper
+  local RN=$1 R; R=$(rundir "$1"); local M=${2:-$R/moves.txt}; [ -f "$M" ] || { echo "no moves file $M"; exit 1; }
+  shift; [ $# -gt 0 ] && shift
+  [ -f "$R/base.e.json" ] || do_init "$RN" > /dev/null; useboard "$R"
+  [ "$(readlink -f "$M")" = "$R/moves.txt" ] || cp "$M" "$R/moves.txt"
+  python3 $LAYOUT/place/eplace.py "$R/base.e.json" "$R/moves.txt" "$R/placement.json" | tee "$R/place.log" | tail -${MOVES_LINES:-25} || { echo "eplace failed"; exit 1; }
+  bash $LAYOUT/place/place.sh check-place "$R" 2>&1 | tail -${MOVES_LINES:-25}
+  bash $LAYOUT/place/place.sh render-place "$R" "$@" > /dev/null 2>&1 && echo "picture: $R/place.png (render-place --window=x0,y0,x1,y1 zooms)"
+}
+
+do_route() {
+  local R; R=$(rundir "$1"); useboard "$R"
+  bash $LAYOUT/route/route.sh "$R" "${2:-4}" || exit 1
+  [ -f "$R/rt.kicad_pcb" ] || { echo "no rt.kicad_pcb"; exit 1; }
+  bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; took
+}
+
+do_joins() {
+  local R; R=$(rundir "$1"); useboard "$R"; shift
+  [ -f "$R/cu.kicad_pcb" ] && [ -f "$R/cu.e.json" ] || { echo "no cu board: run layout.sh place first"; exit 1; }
+  [ -f "$R/routes.txt" ] || : > "$R/routes.txt"
+  local SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
+  (cd "$R" && python3 $LAYOUT/route/eroute.py . cu jn --taps="$R/routes.txt" --alone $SK ${EROUTE_OPTS-$EROUTE_OPTS_DEFAULT} --noapply > joins.log 2>&1)
+  grep -h "^taps\|^  tap\|^  join\|NO PATH\|SHUT IN\|^alone\|Error\|Traceback" "$R/joins.log"
+  local WIN=-; [ $# -ge 4 ] && WIN="$1,$2,$3,$4"
+  python3 $LAYOUT/route/eview.py "$R/cu.e.json" "$R/joins.png" "$WIN" $([ "$WIN" = - ] && echo 22 || echo 40) --routes="$R/jn.routes.json" > /dev/null && echo "picture: $R/joins.png"; took
+}
+
+do_clean() {
+  local R; R=$(rundir "$1"); useboard "$R"
+  bash $LAYOUT/clean/clean.sh "$R" "${2:-rt}" || exit 1
+  bash $LAYOUT/copper/score.sh "$R" clean --render | tail -1; took
+}
+
+do_score() {
+  local R; R=$(rundir "$1"); useboard "$R"; local B=${2:-$(latest "$R")}
+  bash $LAYOUT/copper/score.sh "$R" "$B" | tail -1; took
+}
+
+do_view() {
+  local R; R=$(rundir "$1"); useboard "$R"; shift
+  local POS=() B="" LY="F,In2,In3,B" S=""; for a in "$@"; do case $a in --board=*) B=${a#*=};; --layers=*) LY=${a#*=};; --scale=*) S=${a#*=};; *) POS+=("$a");; esac; done
+  [ ${#POS[@]} -ge 4 ] || { echo "view <run> x0 y0 x1 y1 [nets]"; exit 1; }
+  [ -n "$B" ] || B=$(latest "$R"); [ "$B" = bare ] && B=base
+  if [ ! -f "$R/$B.e.json" ] || [ "$R/$B.e.json" -ot "$R/$B.kicad_pcb" ]; then
+    cp $LAYOUT/route/edump.py "$R/"; kicad_run "$R" "python3 edump.py $B.kicad_pcb $B.e.json 2>&1 | grep -v swig" > /dev/null; fi
+  local x0=${POS[0]} y0=${POS[1]} x1=${POS[2]} y1=${POS[3]} NETS=${POS[4]}
+  local w; w=$(python3 -c "print(max($x1-$x0,$y1-$y0))"); [ -n "$S" ] || S=$(python3 -c "print(max(8, min(60, int(1600/$w))))")
+  local OUT=$R/view_${B}_${x0}_${y0}.png DRC=""; [ -f "$R/$B.drc.json" ] && DRC="--drc=$R/$B.drc.json"
+  python3 $LAYOUT/route/eview.py "$R/$B.e.json" "$OUT" "$x0,$y0,$x1,$y1" "$S" --layers=$LY $DRC ${NETS:+--nets=$NETS} && echo "$OUT"
+}
+
+do_status() {
+  local R; R=$(rundir "$1")
+  for b in cu rt clean; do [ -f "$R/$b.score.json" ] && echo "$b: $(tr -d '\n ' < "$R/$b.score.json" | cut -c1-300)"; done
+  ls "$R"/route[0-9].log 2>/dev/null | while read l; do echo "$(basename $l): $(grep -h '^routed\|^DRC' $l | tr '\n' ' ')"; done
+}
+
+case $SUB in
+  init) do_init "$@";; moves) do_moves "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
+  view) do_view "$@";; score) do_score "$@";; status) do_status "$@";;
+  -h|--help|help) usage;;
+  *) for d in grade place copper route clean; do [ -f "$LAYOUT/$d/$SUB.sh" ] && exec bash "$LAYOUT/$d/$SUB.sh" "$@"; done
+     echo "unknown subcommand $SUB"; usage;;
+esac

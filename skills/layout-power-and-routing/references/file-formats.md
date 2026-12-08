@@ -1,0 +1,101 @@
+# File formats: copper.txt, routes.txt, board.sh
+
+Both text files: one item per line, `#` starts a comment. Coordinates in mm, board coordinates (KiCad), and they
+belong to one placement: if a part moves, its hand copper must move with it.
+
+## Net names
+
+Full board name (`/USB Port 1/AC_SNS_N`) or its end (`AC_SNS_N` if unique). `NAME@N` expands with board.sh
+`NET_AT_FMT` (Monolith: `/USB Port N/NAME`). An ambiguous short name stops the run with the candidates listed.
+
+## copper.txt (hand copper, applied after the planner, before KiCad writes the copper)
+
+```
+zone  NET LAYER PRIO  x,y x,y x,y ...      pour outline; KiCad fills it with the board's clearances
+box   NET LAYER PRIO  x0,y0,x1,y1          rectangular pour
+track NET LAYER W     x,y x,y ...          hard track, width W (a polyline: one segment per pair of points)
+via   NET x,y [x,y ...]                    0.45/0.3 mm through via(s)
+drop  NET LAYER|*  x0,y0,x1,y1             remove the planner's tracks and vias of NET in the box; its zones on
+                                           that layer are clipped to outside the box
+dropz NET LAYER|*  x0,y0,x1,y1             the same, but the vias stay
+unvia NET x,y ...                          remove the planner's via of NET at each point (within 0.06 mm)
+shift dx dy                                add dx, dy to every coordinate on the lines below; `shift 0 0` ends it
+```
+
+- Widths and clearances (Monolith rules): tracks at least 0.15 mm (signals 0.2 mm by default; use 0.2 where there
+  is room, a run with mixed 0.15 / 0.2 costs Cleanliness); 0.15 mm copper to copper; 0.25 mm between HighCurrent
+  nets (VBUS, PPHV, PACK_P, cell taps such as CELL_1N) and anything else, vias included; 0.25 mm to the edge.
+- `unvia` only removes vias the planner has already laid when the hand copper is applied. A via added by a later
+  step (ground escape vias) is not there yet: the line reports "0 vias" and does nothing.
+- Planner vias move when a part near them moves, so an `unvia` written for one placement can miss on the next.
+  `L place` then prints `hand copper: unvia NET ... MISSED (nearest via of the net: x,y, d mm off)`: correct the
+  point; never leave a missed line in the file.
+- `drop` removes a track when one of its end points lies in the box; a track that only crosses the box stays.
+- LAYER: `F.Cu`, `In1.Cu` ... `B.Cu`. PRIO: zone priority; 40+ is above every planner pour.
+- A hand zone or box removes planner tracks of OTHER nets on its layer that cross it (the router reconnects
+  those pads); their vias stay and the pour fills round them.
+- Mirrored blocks: write port 1, then `shift <port 2 offset>` and the same lines with `@2`, then `shift 0 0`.
+
+Examples (the form only; the coordinates are not spots on any board):
+
+```
+# input path: shunt pad straight down the gap between the inductor pads, F.Cu and B.Cu
+zone AC_SNS_N@1 F.Cu 40  50.62,48.3 53,48.3 53,56.6 50.85,56.6 50.85,58.5 49.76,58.5 49.76,56.45 50.62,56.45
+# Kelvin tap via at the inner edge of the shunt pad (the tap track itself is in routes.txt)
+via PPHV@1 49,43.95
+# keep PACK_P's pour off the filter resistor pad so the tap is its only way in
+dropz PACK_P F.Cu 57.35,70.35,58.6,71.7
+# a CC via by hand in a 0.05 mm window (track narrowed to 0.7 mm for it)
+via CC2@2 26.4,37.33
+track CC2@2 F.Cu 0.2 26.511,38 26.511,37.7 26.4,37.55 26.4,36.6
+```
+
+## routes.txt (laid by the router before anything else, pinned)
+
+```
+NET x,y REF.PAD [layers]   Kelvin tap from pad REF.PAD to the tap via at x,y (the via itself goes in copper.txt);
+                           arrives on an inner layer; every other piece of NET is an obstacle; 0.52 mm pour void
+                           (rule area on every layer) round each via of the tap
+join NET x,y LAYERS W      join the piece of NET that has copper at x,y to the rest of the net, on the given
+                           layer indices (e.g. 0,5), width W
+void x,y [r]               extra pour void, radius r (default 0.52 mm), round a hand tap via
+shift dx dy                add dx, dy to every x,y on the lines below (a mirrored port); `shift 0 0` ends it
+```
+
+`L joins <run>` is the dry run of this file (2 min, no KiCad): it lays the taps and joins on `cu.kicad_pcb`, then
+tries every signal net on its own against the result. A `SHUT IN` line is a net that can no longer be routed at
+all, with the tap or join that shuts it in ("opens when lifted: join NET x,y"). Picture: `<run>/joins.png`
+(`L joins <run> x0 y0 x1 y1` zooms). Run it after every change to `routes.txt` and before every `L route`.
+
+Layer indices everywhere in the router: 0 F.Cu, 1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu. Signals route on 0, 2, 3, 5.
+
+Example (form only): `PPHV@1 49.0,43.95 R425.1` and, for a tap with a hand via, `void 58.75,71.3`.
+
+## Run outputs
+
+| File | What |
+|---|---|
+| `cu.kicad_pcb` | placed board with power copper (input to route) |
+| `terms.json` | power/return net -> terminals `{ref, pads, kind, current_a}` for the power pass |
+| `r<i>.routes.json`, `rt.routes.json` | `{"routes": [{"net", "items": [["T", L, ax, ay, bx, by, w] or ["V", -1, x, y, size, drill]], "meta"}], "voids": [{"x","y","r"}]}` |
+| `rt.kicad_pcb` | routed + trimmed board; `clean.kicad_pcb` after cleanup |
+| `<board>.score.json` | `loss_W`, `power_open`, `drc_errors`, `drc_error_types`, `drc_warnings`, `unconnected` |
+| `<board>.dc.json` | per power net: loss, open parts, `peak_A_per_mm` |
+| `<board>.e.json` | exact geometry dump (pads per layer, zone fills, tracks, vias) for the viewer and router |
+
+## board.sh (board pack) keys used by this skill
+
+`BOARD_TEMPLATE_DIR`, `BOARD_CONSTRAINTS`, `SOFTNETS`, `ROUTE_SKIP`, `NET_AT_FMT`, `PLANNER`, `PLAN_C`,
+`PLAN_OPTS`, `BUS4`, `BUS4B`, `EROUTE_OPTS_DEFAULT`, `BOARD_EXAMPLE`. Any of them can be overridden by setting it
+in the environment before calling `layout.sh`. See `tools/layout/README.md` for the full table.
+
+## plan.env (optional, beside moves.txt)
+
+Plain bash assignments, sourced by `copper/plan.sh` after `board.sh`, for this run only. `L place` copies it into the
+run folder (and removes a stale one when the moves folder has none).
+
+```
+PLAN_C=$BOARD_CONSTRAINTS            # planner constraints: the scoring ones instead of the board's planner overrides
+PLAN_OPTS="--sealed=1 --taps=1 ..."  # planner options (see board.sh for the default list)
+BUS4="--mode=strip+copy --w=3 --box=x0,y0,x1,y1"   # second copy of the pack net on In4; box round the pack switch
+```

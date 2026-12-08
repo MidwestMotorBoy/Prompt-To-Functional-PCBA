@@ -1,0 +1,62 @@
+# Placement tools: call forms
+
+All under `tools/layout/` (code in `place/`, details in `tools/layout/docs/place.md`). `L` = `tools/layout/layout.sh`.
+A run is `$RUNS/<run>` (env.sh: `RUNS` defaults to `$LAYOUT_RUNS`, else `<repo>/../runs`). The board pack is chosen
+when the run is made (`LAYOUT_BOARD=<pack> L init <run>`); the run remembers it.
+
+| Command | Time | What you get |
+|---|---|---|
+| `L init <run> [example dir]` | 5 s | run folder with the pack's start board (`base.e.json`); with an example dir its moves / copper / routes files |
+| `L parts <run> [section \| REF... \| --unplaced]` | 1 s | the schematic for placing: sections and parts (`=` fixed, `*` not placed); a section's parts with value, size and nets; one part pad by pad with the other pads on each net, the pin it serves, its hot loop |
+| `L pinmap <REF or glob...> [run]` | 1 s | pads by side (N up, S down, W left, E right) with nets, in the run's placement; `centre` = exposed pads |
+| `L moves <run> [moves.txt]` | 4 s | the placement screen: `placement.json`, FAIL / WARN lines, `PLACECHECK` summary, `place.png`. No KiCad, no copper |
+| `L check-place <run>` | 1 s | the check alone; `placecheck.txt`, `placecheck.json` |
+| `L render-place <run> [--window=x0,y0,x1,y1]` | 3 s | `place.png`: both sides, power parts coloured, FAIL parts red, failed `near` pairs joined by a red line |
+| `L place <run> <moves.txt>` | 2-3 min | placement -> copper plan -> DRC -> DC loss; `SCORE` line, `cu.F.png`, `cu.B.png`. Refuses while parts are `UNPLACED` |
+| `L loose <run>` | 1 s | power pads not on the planned copper (after `L place`) |
+| `L yard <run> x0,y0,x1,y1` | 2 s | whether planned power copper can leak into an escape yard |
+| `L apply-place <run>` | 5 s | `bare.kicad_pcb`: the start board with the parts moved and flipped, no copper |
+| `L view <run> x0 y0 x1 y1 [nets]` | 5 s | copper picture of a window with net names (after `L place`) |
+| `L grade <run> cu --hot --no-coup --jobs 2` | 5-25 min | hot loops of the planned copper: `grade_cu/gate.json` check `hot_loops_tier1` ("7 of 7 pass tier 1, sum 5.59 nH"), per loop in `metrics.json` `hot_rows`; the unconnected check fails on an unrouted board |
+
+`check-place` and `render-place` also take a board file (`<name>.kicad_pcb`); outputs go beside it.
+`python3 tools/layout/place/fromboard.py <start dump> <board dump> out.json` then `place/tomoves.py out.json moves.txt`
+turns any placed board into absolute moves on a start board.
+
+## Moves file
+
+The coordinates below only show the form; they are not spots on any board.
+
+```
+# reason for the next line(s)
+U9 20.25 30.9 r90               # absolute origin; turn from the start board's orientation (0 on a clean start)
+C91 18.35 31.2 r180
+L9 @U9 +0.53 +5.0 r180          # at U9's current origin + offset
+nudge C92 -0.3 0                # shift from the current spot
+U12 14.7 46.5 r270 B            # flip to the bottom side (only where the board's rules allow it: BOTTOM fails)
+beside C93 U9.38 N              # C93's pad on pin 38's net straight north of that pin, courtyards 0.15 mm apart
+beside R91 C93 E 0.1            # east of C93, centred on it
+row R92,R93 R91 E               # a row continuing east
+twin Q401,Q402,C430,C438,U403   # the other port's copies at the rules' offset (R4xx -> R5xx)
+twin U405,C401,C402 -13 0       # copies at another offset
+R402,R403 +0 +1.9               # group shift from the START board's spots (only useful on a placed start board)
+```
+Turns: 90 = clockwise as drawn (KiCad's own angle for the same part reads 270). B mirrors the part (local x) first, then turns. Lines run top to bottom, so a
+`twin` line goes after the lines it copies. Globs: `twin C4[23]?` copies C420..C439, leaving out fixed parts and
+parts not yet placed. `beside` picks the turn whose
+connecting pad lands nearest the target unless you give `rN`; `pad=N` names the pad, `shift=S` slides along the side.
+
+## Reading the check
+
+- FAIL `UNPLACED`: parts still beside the board. Every other check skips them until they are placed.
+- FAIL `BOTTOM`: a movable part on the bottom side on a board whose rules say top side only (`top_only`).
+  `L place` plans no copper until it is gone.
+- FAIL `OVERLAP`, `OFFBOARD`, `KEEPOUT`, `FIXED`: illegal; fix before anything else.
+- FAIL `HOLE`: a pad within 0.2 mm of a drilled pad of another part on another net (tooling hole, wire pad).
+- FAIL `HOTCAP`: the first capacitor of a hot loop is not pad to pad with its switch (limit 1.5 mm).
+- FAIL `FAR`: a power part away from its partner (rules `near`); the picture will show it as a sprawl.
+- WARN `NOVIA`: a pin with nowhere to drop its via; `WALLED`: a pin with no straight 1 mm way out; `FRONT`: a two-pad
+  part parked in front of pins it does not serve; `DECAP`: a served capacitor too far from its pin.
+  A finished good placement still shows some tens of `WALLED` lines on pins whose own capacitor stands at them;
+  read them for pins whose net has to leave.
+- `twins n of m`: how many Port 2 parts repeat Port 1 at the default offset; `bottom n`: movable parts on the bottom (0 on a top-side-only board).

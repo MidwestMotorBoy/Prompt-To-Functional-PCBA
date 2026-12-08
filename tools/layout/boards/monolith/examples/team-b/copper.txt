@@ -1,0 +1,99 @@
+# Team B placement: hand copper on top of planner P (recipe in plan.env). Coordinates belong to moves.txt beside it.
+# --- Kelvin tap vias at the inner edge of each charger shunt pad (the taps themselves: routes.txt)
+# Port 1 input shunt R424 (vertical, PPHV pad 1 above, AC_SNS_N pad 2 below): both taps on the east half of the pad,
+# clear of the planner's pad vias (>= 0.55 mm centre to centre)
+via PPHV@1 111.25,85.72
+via AC_SNS_N@1 111.25,86.9
+# Port 2 input shunt R524: the same, east half
+via PPHV@2 96.45,85.87
+via AC_SNS_N@2 96.45,87.05
+# Port 1 battery shunt R427 (BAT_SNS_P pad 1 above, PACK_P pad 2 below): taps on the west half, toward R428/R429.
+# The planner's PACK_P via at the inner edge of pad 2 sits where the tap via must go: the tap via replaces it.
+via BAT_SNS_P@1 119.35,103.95
+unvia PACK_P 119.15,106.075
+via PACK_P 119.35,105.95
+# Port 2 battery shunt R527: the bottom-side pack capacitor C211 lies under it (B.Cu pads at x >= 96.2, y 103.16-104.31
+# and 106.11-107.26), so no through via fits inside pad 1. BAT_SNS_P: hand via just west of pad 1's inner corner with
+# a short F.Cu stub into the pad (and a void, routes.txt). PACK_P: via at the inner edge of pad 2, in the B.Cu gap
+# between C211's pads; the planner's PACK_P via 0.4 mm west of it is taken out (the tap via replaces it).
+via BAT_SNS_P@2 95.75,104.25
+track BAT_SNS_P@2 F.Cu 0.2 95.75,104.25 96.25,103.85
+unvia PACK_P 95.85,105.674
+via PACK_P 96.25,105.68
+# --- keep each net's own pour off its filter resistor pad, so the tap is the only way in
+dropz PPHV@1 F.Cu 103.9,106.95,104.85,108.05
+dropz AC_SNS_N@1 F.Cu 105.05,102.6,106.1,103.55
+dropz BAT_SNS_P@1 F.Cu 117.75,104.75,118.7,105.75
+dropz PACK_P F.Cu 117.75,106.05,118.7,107.15
+dropz PPHV@2 F.Cu 80.85,106.95,81.85,108.05
+dropz AC_SNS_N@2 F.Cu 82.0,102.6,83.1,103.6
+dropz BAT_SNS_P@2 F.Cu 94.7,104.05,96.0,105.4
+dropz PACK_P F.Cu 94.7,106.05,95.7,107.15
+# the planner's PACK_P via at 95.65,106.475 overlaps R529 pad 1 (a hard join that would bypass the tap): removed
+unvia PACK_P 95.65,106.475
+# --- Port 2 bulk capacitor C524 (east of L501): KiCad shows its AC_SNS_N pad off the pour (Port 1's twin C424 has a
+#     planner track). Hand track from the end of the planner's AC_SNS_N spine down the 1.16 mm gap between L501 pad 2
+#     and C524's GND pad, into C524 pad 1 (0.7 mm: 0.22 mm clear each side)
+track AC_SNS_N@2 F.Cu 0.7 93.15,88.0745 93.06,88.25 93.06,91.4 93.9,92.2
+# --- USB-C VBUS pad pairs: the router's power pass joined them on F.Cu straight through the CC escape channel (Port 1:
+#     a VBUS track along y 70.2 under the pad row; Port 2: a blob between the pads), which shut C_CC1, C_CC2 and VBIAS
+#     in. Join the pad pairs on B.Cu instead, as team E did.
+# Port 1: the west pair (A9/B4) is boxed in once C_CC2 runs under it (GND pad 0.2 mm west, B5 east, edge north), so
+# its via goes in the pad (6-layer JLC boards are via-filled); B.Cu bar (edge 68.47 + 0.25 clear) to a via on the
+# planner track of the east pair
+via VBUS@1 104.1,69.15 108.9,69.95
+track VBUS@1 B.Cu 0.8 104.1,69.2 108.9,69.2 108.9,69.95
+# Port 2: vias on the planner tracks below each pair, B.Cu bar between them
+via VBUS@2 91.0,70.2 95.9,70.2
+track VBUS@2 B.Cu 0.8 91.0,70.2 95.9,70.2
+# --- Port 1 protector U405 top row (pins 5 C_CC2, 4 C_CC1, 3 VBIAS at 0.4 mm, tops at y 71.0) sits only 1.33 mm
+#     below the connector pads: the three escapes laid by hand in lanes (C_CC2 y 69.91 under the VBUS pad, C_CC1 y 70.22,
+#     VBIAS y 70.62; 0.16-0.3 mm clear). VBIAS's capacitor C451 is on B.Cu under the pins: VBIAS drops by a via east
+#     of pin 1 and runs back on B.Cu.
+track C_CC2@1 F.Cu 0.15 103.75,71.2 103.75,70.15 103.99,69.91 104.75,69.91 104.75,69.4
+track C_CC1@1 F.Cu 0.15 104.15,71.2 104.15,70.45 104.38,70.22 107.52,70.22 107.75,69.99 107.75,69.4
+track VBIAS@1 F.Cu 0.15 104.55,71.2 104.55,70.81 104.74,70.62 105.8,70.62 106.0,70.82
+via VBIAS@1 106.0,70.82
+track VBIAS@1 B.Cu 0.2 106.0,70.82 105.37,71.45 104.53,71.45
+# the four DPDN_DCP pads (D+/D- shorted for DCP) joined inside the pad row, so nothing of theirs crosses the CC lanes
+track DPDN_DCP@1 F.Cu 0.2 105.75,69.45 107.25,69.45
+# --- stage 4 closes (open after route 2)
+# Port 2 C_CC1: the router's last jog ended 0.146 mm from U505 pin 3 (VBIAS); straight down from A5 to pin 4 by hand
+track C_CC1@2 F.Cu 0.15 94.75,69.4 94.75,72.95 94.92,73.12 94.92,73.6
+# Port 1 CC2 (U405 pin 11) has to cross CC1 (pin 12) on its way to C402/U401: via just SW of the pin, the router
+# carries it on from there
+track CC2@1 F.Cu 0.15 103.75,74.3 103.75,74.6 103.45,74.9
+via CC2@1 103.45,74.9
+# Port 2 charger BTST1 (U503 pin 26 to C512 pin 1) and HIDRV1 (pin 27): the router's HIDRV1 via sat between them.
+# Port 1's routed pattern (U403/C412, the same parts 23.026 mm east), laid by hand: BTST1 under C512's pad,
+# HIDRV1 west to a via beside C512
+track BTST1@2 F.Cu 0.2 87.124,105.4 87.124,104.78 86.924,104.58 86.0,104.58
+track HIDRV1@2 F.Cu 0.2 86.624,105.4 86.624,105.23 86.374,104.98 85.424,104.98
+via HIDRV1@2 85.424,104.98
+# Port 2 ACP_F (R525 pad 2 to C514 pad 1) was cut off by the PPHV Kelvin tap leaving R525 pad 1: laid first, by hand
+track ACP_F@2 F.Cu 0.2 82.384,107.506 83.37,106.52
+# Port 2 R509 pad 1 (PPHV divider top): the PPHV pour only touches it (KiCad: open); hard track from C509 pad 1
+track PPHV@2 F.Cu 0.25 81.29,110.6 81.29,110.45 81.95,109.79 82.6,109.79 82.83,109.56 82.83,109.1
+# EN_5V2 (U504 pin 2) between C546 and R534 (R534 moved 0.5 mm east in moves.txt): via north of the pin
+track EN_5V2 F.Cu 0.15 84.15,66.3 84.15,65.9 84.37,65.68 84.37,65.35
+via EN_5V2 84.37,65.35   # 0.72 mm from the PACK_P via on C546 (HighCurrent 0.25 mm rule)
+# Port 1 CC2, second half: C402 pad 1 (and U401 pin 29 below it) has no via site of its own (C450, C401, U401's pin
+# row all within 0.75 mm). CC2 leaves C402 pad 1 west and runs north up the 0.53 mm gap between C450 and C402 to a
+# via between the two capacitors' ground vias; In2 joins it to the via at U405 pin 11. C402's ground via sat on that
+# path: dropped (with its stub) and set 0.3 mm east, above the pad.
+drop GND F.Cu 106.25,75.5,106.62,75.98
+via GND 106.75,75.6
+track GND F.Cu 0.3 106.75,75.6 106.7,76.32
+via CC2@1 105.75,75.55
+track CC2@1 F.Cu 0.15 105.75,75.55 106.125,75.925 106.125,77.28 106.7,77.28
+track CC2@1 In2.Cu 0.15 103.45,74.9 103.75,75.2 105.4,75.2 105.75,75.55
+# Port 2 PD chip U501 pins 16 (I2CC_SDA), 17 (I2CC_SCL), 18 (CHG_INT) to the pull-up row R502/R503/R504 1.8 mm below:
+# the router left I2CC_SDA open after four passes. SCL and CHG_INT go down-left on F.Cu in pin order; SDA (its pull-up
+# is west, past the escapes of pins 8-12) drops by a via just under pin 16 and runs on In3 to a via at R502.
+# (each track starts at the pin centre: an end 0.025 mm short of the pad read as joined to the router but open to KiCad)
+track I2CC_SCL@2 F.Cu 0.15 93.1,83.62 93.1,84.75 92.05,85.8 91.72,85.8
+track CHG_INT@2 F.Cu 0.15 93.5,83.62 93.5,85.05 92.85,85.7 92.78,85.9
+track I2CC_SDA@2 F.Cu 0.15 92.7,83.62 92.7,84.0 92.6,84.1 92.6,84.4
+via I2CC_SDA@2 92.6,84.4 89.38,85.3
+track I2CC_SDA@2 In3.Cu 0.15 92.6,84.4 91.95,85.05 89.63,85.05 89.38,85.3
+track I2CC_SDA@2 F.Cu 0.15 89.38,85.3 89.38,85.85

@@ -1,0 +1,107 @@
+"""score.py <outdir> [--placement-points P] [--cost-usd USD] [--reuse-points R] [--ref-usd 77] [--allow-open NET:REF,...]
+Gate and rubric points for one graded board, from <outdir>/metrics.json. Writes gate.json, score.json, score.md.
+Port of tools/grade/score.py: every automatic line uses the same formula. Placement, Cost and Reusability are inputs
+(the grader judges placement from the render; cost is session spend at list prices against the reference run).
+Lines whose inputs are missing are null; 'total' is then null and 'auto_total' sums what is known."""
+import json, os, sys, argparse
+ap = argparse.ArgumentParser()
+ap.add_argument('outdir')
+ap.add_argument('--placement-points', type=float)
+ap.add_argument('--cost-usd', type=float)
+ap.add_argument('--reuse-points', type=float)
+ap.add_argument('--ref-usd', type=float, default=77.0, help='reference spend (one-agent run that set the cost bar)')
+ap.add_argument('--allow-open', default='3V3:L201', help='power opens that do not fail the gate, NET:REF[+REF],...')
+a = ap.parse_args()
+D = a.outdir
+s = json.load(open(os.path.join(D, 'metrics.json')))
+CATS = ('I2C / SMBus', 'Charger analog', 'Regulator feedback', 'Gauge analog', 'Current sense')
+def clip(x, lo, hi): return max(lo, min(hi, x))
+allow = {}
+for it in filter(None, a.allow_open.split(',')):
+    n, _, refs = it.partition(':'); allow[n] = set(filter(None, refs.split('+')))
+
+# ---------------- gate: hard limits, each with its reason
+checks = []
+def chk(name, ok, detail):
+    checks.append(dict(check=name, ok=ok, detail=detail))
+unc = s.get('unconnected'); unc_r = s.get('unconnected_refill'); drc = s.get('drc_errors'); drc_r = s.get('drc_errors_refill')
+chk('kicad_unconnected', None if unc is None else unc == 0 and (unc_r or 0) == 0,
+    f'{unc} with saved fills, {unc_r} refilled' + ('; first: ' + '; '.join(s.get('unconnected_items', [])[:3]) if unc else ''))
+chk('drc_errors_saved_fills', None if drc is None else drc == 0, f"{drc} errors {s.get('drc_error_types', {})}")
+chk('drc_errors_refilled', None if drc_r is None else drc_r == 0, f"{drc_r} errors {s.get('drc_error_types_refill', {})}")
+po = s.get('power_open')
+if po is None: chk('power_opens', None, 'dc.json missing')
+else:
+    def ok_open(n, refs):
+        al = allow.get(n.split('/')[-1])
+        return al is not None and ('*' in al or set(refs) <= al)
+    bad = {n: refs for n, refs in po.items() if not ok_open(n, refs)}
+    chk('power_opens', not bad, f"open {po or 'none'}; allowed {a.allow_open}" + (f'; NOT allowed {bad}' if bad else ''))
+hot = s.get('hot')
+if 'hot' not in s: chk('hot_loops_tier1', None, 'not run (grade with --hot)')
+elif not hot: chk('hot_loops_tier1', False, 'hot_gate.log has no summary line (solver failed?)')
+else:
+    fails = [r['loop'] for r in s.get('hot_rows', []) if r['tier1'] != 'pass']
+    chk('hot_loops_tier1', hot[0] == hot[1] == 7, f'{hot[0]} of {hot[1]} pass tier 1, sum {hot[2]} nH' + (f'; failing {fails}' if fails else ''))
+if 'bottom_parts' in s:
+    bp = s['bottom_parts']
+    chk('top_side_only', not bp, f"{len(bp)} movable parts on the bottom side" + (': ' + ' '.join(bp[:30]) + (' ...' if len(bp) > 30 else '') if bp else ''))
+st = 'pass' if all(c['ok'] is True for c in checks) else 'FAIL' if any(c['ok'] is False for c in checks) else 'incomplete'
+gate = dict(gate=st, checks=checks, failed=[c['check'] for c in checks if c['ok'] is False], not_run=[c['check'] for c in checks if c['ok'] is None])
+json.dump(gate, open(os.path.join(D, 'gate.json'), 'w'), indent=1)
+
+# ---------------- rubric (formulas identical to tools/grade/score.py)
+r = {'gate': st}; why = {}
+w = s.get('warn_types', {})
+if unc is not None and drc is not None:
+    r['completion'] = clip(15 - 0.2 * unc - 0.5 * drc - 0.01 * w.get('connection_width', 0) * 1.5 - 0.02 * (w.get('track_dangling', 0) + w.get('via_dangling', 0)) - 0.5 * w.get('isolated_copper', 0), 0, 15)
+    r['manuf'] = clip(5 - 0.01 * w.get('connection_width', 0) - 0.02 * (w.get('track_dangling', 0) + w.get('via_dangling', 0)) - 0.3 * w.get('isolated_copper', 0) - 0.5 * drc, 0, 5)
+else: r['completion'] = r['manuf'] = None
+r['ringing'] = clip(20 - (hot[2] - 5.5) * 5, 0, 20) if hot else None
+r['losses'] = clip(15 - (s['loss_W'] - 1.1) * 15 - max(0, s['max_rise_K'] - 290) * 0.05, 0, 15) if 'loss_W' in s and s.get('max_rise_K') is not None else None
+r['placement'] = a.placement_points
+an = []
+if 'coup_sum' in s and 'expo' in s:
+    v = s['coup_sum']['victims']; e = s['expo']
+    an = [x for x in v.values() if x['cat'] in CATS]
+    i2c_max = max([x['worst_mV'] for x in an if x['cat'] == 'I2C / SMBus'] or [0])
+    an_sum = sum(x['worst_mV'] for x in an)
+    n10 = sum(1 for x in an if x['worst_mV'] > 10)
+    r['noise'] = clip(10 - an_sum / 150 - i2c_max / 40 - 0.2 * n10 - 0.5 * e['cross_mm'], 0, 10)
+else: r['noise'] = None; i2c_max = an_sum = n10 = None
+if 'clean' in s and 'tidy' in s:
+    c = s['clean']; td = s['tidy']; m = c['track_mm'] / 1000
+    ang = clip(3 - c['offangle_signal_n'] / m / 40, 0, 3)
+    stp = clip(2.5 - c['stair_runs_per_m'] / 40, 0, 2.5)
+    sq = clip(2 - (td['detour'] - 1.05) * 2 - (td['bends_per_mm'] - 0.35) * 1.5, 0, 2)
+    wd = clip(2.5 * c['class_main_share'] - c['wsteps_mid'] / 40, 0, 2.5)
+    r['clean'] = ang + stp + sq + wd; r['clean_parts'] = dict(angles=round(ang, 2), stairs=round(stp, 2), squiggle=round(sq, 2), widths=round(wd, 2))
+else: r['clean'] = None
+if a.cost_usd is not None:
+    q = a.cost_usd / a.ref_usd
+    r['cost'] = 5 if q <= 1 else (5 - 2.5 * (q - 1) if q <= 2 else max(0, 2.5 - 1.25 * (q - 2)))
+else: q = None; r['cost'] = None
+r['reuse'] = a.reuse_points
+LINES = ('completion', 'ringing', 'losses', 'placement', 'noise', 'clean', 'manuf', 'cost', 'reuse')
+MAX = dict(completion=15, ringing=20, losses=15, placement=15, noise=10, clean=10, manuf=5, cost=5, reuse=5)
+r['auto_total'] = sum(r[k] for k in LINES if r[k] is not None)
+r['auto_max'] = sum(MAX[k] for k in LINES if r[k] is not None)
+r['missing'] = [k for k in LINES if r[k] is None]
+r['total'] = r['auto_total'] if not r['missing'] else None
+c = s.get('clean', {}); td = s.get('tidy', {}); e = s.get('expo', {})
+r['facts'] = dict(unconnected=unc, drc=drc, unconnected_refill=unc_r, drc_refill=drc_r, nH=hot[2] if hot else None, loss_W=s.get('loss_W'), rise_K=s.get('max_rise_K'),
+                  an_sum_mV=None if an_sum is None else round(an_sum), i2c_max_mV=None if i2c_max is None else round(i2c_max), n10=n10,
+                  cross_mm=e.get('cross_mm'), same_mm=e.get('same_mm'), usd=a.cost_usd, x_ref=None if q is None else round(q, 2),
+                  offsig=c.get('offangle_signal_n'), detour=round(td['detour'], 2) if td else None, bends_per_mm=round(td['bends_per_mm'], 3) if td else None,
+                  wsteps=c.get('wsteps_mid'), short=c.get('short_n'), stairs=c.get('stair_runs'), stairs_per_m=c.get('stair_runs_per_m'),
+                  cls=c.get('class_main_share'), vias=c.get('vias'), connection_width_warn=w.get('connection_width', 0),
+                  dangling=w.get('track_dangling', 0) + w.get('via_dangling', 0), isolated=w.get('isolated_copper', 0))
+json.dump(r, open(os.path.join(D, 'score.json'), 'w'), indent=1)
+K = [('gate', 'Gate'), ('completion', 'Completion /15'), ('ringing', 'Ringing /20'), ('losses', 'Losses /15'), ('placement', 'Placement /15'), ('noise', 'Noise /10'),
+     ('clean', 'Clean /10'), ('manuf', 'Manuf. /5'), ('cost', 'Cost /5'), ('reuse', 'Reuse /5'), ('total', 'Total /100')]
+f = lambda x: '-' if x is None else x if isinstance(x, str) else f'{x:.1f}'
+md = ['| Board | ' + ' | '.join(k[1] for k in K) + ' |', '|---' * (len(K) + 1) + '|', f"| {s['tag']} | " + ' | '.join(f(r[k]) for k, _ in K) + ' |', '',
+      f"Automatic lines: {r['auto_total']:.1f} of {r['auto_max']}" + (f" (missing: {', '.join(r['missing'])})" if r['missing'] else ''), '',
+      f"Gate {st}: " + '; '.join(f"{c_['check']} {'ok' if c_['ok'] else 'FAIL' if c_['ok'] is False else 'not run'} ({c_['detail']})" for c_ in checks)]
+open(os.path.join(D, 'score.md'), 'w').write('\n'.join(md) + '\n')
+print('\n'.join(md))

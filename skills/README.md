@@ -1,0 +1,24 @@
+# Layout skills
+
+Plain-markdown skills for laying out a power board with the kit in `tools/layout/`. They are written for a cheaper
+model working alone, and for any agent framework: each `SKILL.md` has a `name` and `description` header and exact
+commands. Start with `layout-flow`.
+
+| Skill | Covers |
+|---|---|
+| `layout-flow` | the stages, the gate after each, budget, hand-over |
+| `layout-placement` | placing every part from a clean start board (only the mechanically fixed parts on it) as a moves file; placement check, render, screen; adjusting an existing placement |
+| `layout-power-and-routing` | power copper plan and hand overrides, Kelvin taps, routing, closing, cleanup |
+| `layout-verify-and-grade` | the gate, the 100-point rubric, renders, solver caveats |
+
+To use them as Claude skills, copy or link the four folders into `.claude/skills/`. The older Battery-Bank skills in
+`.claude/skills/pcb-*` stay as background reading; where they differ, these win for the layout stage.
+
+Proven so far (2026-12-07): the kit rebuilds the reference routed boards from their text files (0 unconnected,
+0 DRC errors) and regrades stored boards to the stored points; from a clean start board the same placement rebuilds
+pad for pad. A cheaper model following these skills took a finished hand placement to a board that passes every
+hard limit five times out of five (`docs/layout-bench/RESULTS.md`). From a clean start one model of two reached a
+board that passes the earlier gate; both used the bottom side, which the owner has since ruled out (top side only,
+a hard failure in the check and the grade). In the rerun under that rule both models reached a board that
+passes every hard limit with all parts on top, one run each; the cheaper model's board is the weaker one on
+ringing and loss (`docs/layout-bench/RESULTS.md`).
