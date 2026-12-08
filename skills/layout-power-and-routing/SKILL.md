@@ -64,9 +64,17 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
 4. **Route.** `L route <run>` (11 to 25 min on Monolith, by placement and machine). Pass 1: taps, then the power pass joins every piece that
    holds current-carrying pads with pinned tracks sized from current (0.4 mm to 1 A, 0.8 mm to 2 A, else 1.2 mm),
    widest current first, then all signals with rip-up, swap and knot re-ordering (plane nets wait). Passes 2..4:
-   every net again, starting from the routes before, with every pour as KiCad filled it after the last pass. Stops
-   at 0 unconnected, trims rip-up stubs (`etidy`), and scores `rt` with its own copper. Read `route<i>.log`
-   (`routed`, `open:`, `DRC errors .., unconnected ..`) and the `SCORE rt` line.
+   every net again, starting from the routes before, with every pour as KiCad filled it after the last pass; a
+   connection KiCad reports open that the router counted as joined is pulled and laid again. Stops at 0
+   unconnected. Then the **improve step** (2 min): the loose routes that cut most across the current the copper
+   plan carries are pulled one at a time and laid again with that current priced; a new route is kept only when it
+   cuts clearly less, and the whole step is taken only when KiCad finds the board no worse. It never opens a net.
+   Last, rip-up stubs are trimmed (`etidy`) and `rt` is scored with its own copper. Read `route<i>.log`
+   (`routed`, `open:`, `DRC errors .., unconnected ..`), the `improve:` lines and the `SCORE rt` line.
+   After a small change (a hand track, one small part moved) use `L route <run> --keep` (or
+   `--keep=$RUNS/<old run>/rt.routes.json` for a new run with the same placement): every earlier route that is still
+   legal and still joins its net is laid again as it was, and only the rest is routed. This keeps a board that was
+   closed from coming back with different nets open.
 5. **Close what stays open** (section below), then route again. Most fixes are a part or a hand track 0.1 to 1 mm
    from where it should be, not a router setting.
 6. **Score with the board's own copper**, never the plan's: `SCORE rt` already does that (`L score <run> rt` to
@@ -91,6 +99,7 @@ orange = blocked only by routes, green dots = via sites).
 | A power track running along the channel between an IC and its capacitor row | Re-lay it under the capacitor pads (copper.txt `track`); the channel is for the signals' vias |
 | No via fits although the picture shows room | Compute the window: centre range = from (track edge + rule + via radius) to (pad edge - rule - via radius). Under one grid step (0.05 mm) the router cannot find it: narrow the track (0.8 to 0.7 mm) and place the via by hand |
 | Three pins in a row going to three targets in the reverse order | One planar solution exists; lay it by hand in copper.txt (outermost target first, on a diagonal, the others leave under it) |
+| `L sites` / `L joins` print `NOSITE` for a pin | Its neighbours use up every legal via site near it. The line names what takes the sites (board edge, a connector's drilled pads, a back-side part, the parts either side): move the named part 0.3 to 0.5 mm, or lay that pin's escape and via by hand first |
 | A pin with no via site at all | Move a neighbouring ground or plane via 0.3 to 0.5 mm (`unvia` + `via` in copper.txt) to open one; then a small move of a small part (moves.txt) |
 | The same knot on the second, mirrored port | Copy the first port's hand lines with `shift dx dy` where the parts are twins; check each against the picture, a part that is not a twin breaks the copy |
 | A `join` line closes its net but shuts in a neighbour | `L joins <run>` names the net and the join (`SHUT IN`). A join takes the first legal path: lay the piece by hand (`track`) where the order of nets in a channel matters, or move the join's start point |
@@ -108,7 +117,20 @@ orange = blocked only by routes, green dots = via sites).
 - **Soft-pour crossing price.** Plane pours (board.sh `SOFTNETS`) cost nothing to cross unless priced. A soft pour
   that carries current needs `--softpen=NET:LAYER:PRICE` (Monolith default `PACK_P:2:1.0`, set in
   `EROUTE_OPTS_DEFAULT`): routed loss 1.27 W became 1.14 W. At 2.0 one I2C net stays open in every pass.
-  Override per run with `EROUTE_OPTS="..." L route <run>`.
+  Override per run with `EROUTE_OPTS="..." L route <run>`; several sheets: `--softpen=PACK_P:2:1.0,GND:5:0.5`.
+  A net that fails with the prices on is tried again without them: a closed board comes first.
+- **Price by planned current (the improve step).** `L place` writes `cu.jmap.npz`: for every power net and layer,
+  the current per mm of width the planned copper carries, in x and in y. A track step across that flow pays
+  10 per A/mm (at most 60 per cell), a step along it a quarter of that (the track and its clearance still take
+  0.6 mm of width out of the sheet), a via 30 per A/mm summed over the layers. So tracks may run along the return
+  current of the bottom ground sheet nearly free and pay to cut across it, most beside a loaded terminal. On the
+  two boards of the December rerun this took the routed loss from 0.937 to 0.844 W and from 1.532 to 1.462 W with
+  every net still closed; about 0.02 W more with `IMPROVE=2`. `FLOW_FROM_START=1 L route <run>` prices every pass
+  as well: 0.81 to 0.86 W on the board that routes easily, but more nets left open on a tight one, so it is off by
+  default. What the step cannot win back is copper the placement itself spends: a chip's signal vias in a row beside
+  a 10 A connector pin (each via's clearance hole perforates every sheet there), or a join you asked for at 0.8 mm.
+  The planned current is the guide for hand work too: keep signal lanes off the bottom layer where it carries the
+  return of the stage FETs and the connectors, and run them along the flow, not across.
 - **Pin-access price.** The 0.7 mm strip in front of each fine-pitch pin is expensive for other nets, and a foreign
   via within 0.45 mm of it more so (open connections after pass 1: 24 to 14).
 - **Real fills between passes**: later passes read pours as KiCad filled them (`--fills`). A raster that says
@@ -136,7 +158,11 @@ orange = blocked only by routes, green dots = via sites).
 - A tap via inside a pour of its own net is not a tap (it senses the pour). The kit voids pours round tap vias.
 - A hand via beside a planner via passes DRC errors but overlaps drills: read the DRC warnings, `unvia` the planner one.
 - Do not edit a shell script or the three text files while a run is reading them.
-- Two routes of the same board can differ by a few connections; judge changes of 1 to 3 open as noise.
+- Two routes of the same board can differ by a few connections; judge changes of 1 to 3 open as noise. To hold
+  a result while you change one thing, route with `--keep`.
+- Before a copper rebuild run `L hcheck <run>` (seconds): it tests the hand tracks and vias of `copper.txt` against
+  pads, planned copper and each other. `L pieces <run> NET` lists the pieces an open net is in after a route;
+  `L prox <run> VICTIM AGGR,AGGR` lists where a quiet net runs beside switching copper.
 - Do not shrink protected copper for tidiness: the cleanup pass leaves pour nets, switch nodes, Kelvin and
   gate-drive pairs (tidied only within 0.35 mm) alone on purpose.
 

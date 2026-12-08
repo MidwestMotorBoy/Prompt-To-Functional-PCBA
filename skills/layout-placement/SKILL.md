@@ -104,6 +104,12 @@ only then fill in the small parts. A floorplan that does not fit is cheap to cha
 - **Pull-up / pull-down rows 2.5 mm from the pin row**: each signal that leaves needs a via between chip and row.
 - **Keep the channel between a chip and its capacitor row free** for the vias of the signals that end there.
 - **A free via spot per leaving net, an own via spot per plane-net pad** not tied to the exposed pad (`NOVIA`).
+  `L sites <run>` tests this with the router's own rules (1 min): a through via needs 0.15 mm to every pad on
+  every layer, 0.25 mm to the board edge and to drilled pads and holes. So these take via sites away and the
+  picture does not show it: a column of small parts 1 mm from the board edge, a part under a connector's signal
+  pins, a gap between two chips too narrow for a via row (under about 1.1 mm for one row), the fixed back-side
+  capacitors under a chip's corner, a connector boxed by its own tooling holes. `FAIL SHUTIN` = a net with no path
+  at all, move a part; `WARN NOSITE` = a pin whose neighbours take every site, the line names what is in the way.
 - **Shunts upright beside QFN pins**, never lying across a pin row (a lying shunt walled three pins).
 - Escape yard: a strip in front of a pin row kept free of parts and walled by small parts so the planner's power
   copper cannot leak in. Check it with `L yard <run> x0,y0,x1,y1` ("yard closed").

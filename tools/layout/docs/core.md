@@ -43,11 +43,22 @@ A new board: copy the folder, point the template and constraints at the new boar
 | `init <run> [example\|dir]` | records the board pack, dumps the template board (`base.e.json`, the reference for moves); copies moves/copper/routes.txt from the example | `board.path`, `base.*` | 2 s |
 | `place <run> <moves.txt> [--copper=F] [--routes=F]` | `eplace.py` (moves -> `placement.json`, overlap check) -> `copper/plan.sh` (bare board, planner, BUS4, hand copper, write) -> `copper/score.sh cu` (DRC, DC loss, F/B pictures) -> `cu.e.json` + `terms.json`. copper.txt/routes.txt default to the files beside moves.txt (empty if none) and are copied into the run | `placement.json`, `bare.*`, `spec.json`, `cu.kicad_pcb`, `cu.score.json`, `cu.F.png`, `cu.B.png`, `cu.e.json`, `terms.json`, `plan.log` | 2.3 min |
 | `joins <run> [x0 y0 x1 y1]` | dry run of `routes.txt` on `cu`: `eroute.py --taps= --alone --noapply` lays the taps and joins, then routes every signal net on its own (no rip-up) and prints `SHUT IN` for each net with no path, with the tap or join whose lifting opens it; about 2 min, no KiCad | `joins.log`, `jn.routes.json`, `joins.png` |
-| `route <run> [last pass]` | `route/route.sh`: pass 1 taps + power + signals, passes 2.. everything with real fills (default up to 4, stops at 0 unconnected), `etidy.py`, `eapply.sh` -> `rt`; then scored with its own copper | `r<i>.*`, `route<i>.log`, `rt.kicad_pcb`, `rt.drc.json`, `rt.e.json`, `rt.score.json`, `rt.F.png`, `rt.B.png` | see report |
+| `route <run> [last pass] [--keep[=routes.json]] [--no-improve]` | `route/route.sh`: pass 1 taps + power + signals, passes 2.. everything with real fills (default up to 4, stops at 0 unconnected; `--reopen` pulls joins KiCad reports open), the improve step (`eroute.py --improve` with `--flow=cu.jmap.npz`: routes that cut most across the planned current are laid again one at a time, taken only when KiCad finds the board no worse), `etidy.py`, `eapply.sh` -> `rt`; then scored with its own copper. `--keep`: the routes of this run's last result (or of the named `rt.routes.json`) that are still legal and still join their net are laid again first | `r<i>.*`, `route<i>.log`, `ri.*`, `improve.log`, `rt.kicad_pcb`, `rt.drc.json`, `rt.e.json`, `rt.score.json`, `rt.F.png`, `rt.B.png` | 5-45 min |
 | `clean <run> [board]` | `clean/clean.sh`: `tools/cleanup/clean_board.sh` on `rt.kicad_pcb` with the template rules, then scored | `clean/` (report, DRC before/after, log), `clean.kicad_pcb`, `clean.e.json`, `clean.score.json` | 3-6 min |
 | `score <run> [board]` | DRC + DC loss with the board's own copper (no re-plan) | `<board>.score.json`, `.dc.json`, `.drc.json` | 25 s |
 | `view <run> x0 y0 x1 y1 [nets] [--board=B] [--layers=F,In2,In3,B] [--scale=N]` | `eview.py` crop: pours, pads with numbers, tracks by layer, part refs, net names, open connections from DRC; `nets` = comma list of substrings to label/highlight | `view_<board>_<x0>_<y0>.png` | 2 s |
 | `status <run>` | one line per scored stage and per route pass | | |
+
+Helpers (from the bench agents' own scripts, `helpers/`): `pads <run> REF...`, `win <run> x0 y0 x1 y1`,
+`free <run> W H [x0 y0 x1 y1] [REF,..]` read the placement; `hcheck <run> [copper.txt]` tests hand tracks and vias
+against `cu.e.json` before a rebuild (pads by bounding box: a line can be a false alarm at a round pad);
+`pieces <run> NET... [--board=B]` lists the pieces of a net on a routed board; `prox <run> VICTIM AGGR,AGGR [gap]
+[--board=B]` lists where a net runs within `gap` mm of the named nets' copper.
+
+Route environment: `IMPROVE=0|1|2` (improve rounds, default 1), `FLOW=K:CAP:KVIA:PAR` (prices of the improve step,
+default 10:60:30:0.25), `FLOW_FROM_START=1` (price the planned current in every pass), `KEEP=<routes.json|1>`.
+`place` writes `cu.jmap.npz` (`tools/copper/dc_score.py --jmap`): per power net and layer the planned current per
+mm of width, in x and in y; the improve step needs it.
 
 Latest board of a run (used by `view`/`score` without `--board`): `clean` > `rt` > `cu` > `bare`.
 Unknown subcommands go to `{grade,place}/<name>.sh` (grade, pinmap, render-place).
@@ -74,7 +85,7 @@ unvia NET x,y ...                          remove the planner via at the point (
 shift dx dy                                add to every coordinate below (shift 0 0 ends it): mirrored ports
 ```
 
-NET: full name or the end of it; `NAME@N` = `printf(NET_AT_FMT, N, NAME)`. Planner tracks of other nets crossing a
+NET: full name (spaces allowed, with or without quotes) or the end of it; `NAME@N` = `printf(NET_AT_FMT, N, NAME)`. Planner tracks of other nets crossing a
 hand zone on its layer are removed (the router reconnects them). Priority 40+ beats planner pours.
 
 **routes.txt** (router pre-pass, `eroute.py --taps=`):
@@ -100,7 +111,7 @@ pieces holding these pads with 0.4 mm (<= 1 A), 0.8 mm (<= 2 A) or 1.2 mm tracks
 
 | Tool | Use |
 |---|---|
-| `route/eroute.py <dir> <base> <out> [--taps= --power --routes= --fills= --only= --skip= --softpen=NET:L:PRICE --pin --rips= --layers=]` | one router pass (see its docstring) |
+| `route/eroute.py <dir> <base> <out> [--taps= --power --routes= --fills= --reopen= --keep= --only= --skip= --softpen=NET:L:PRICE,... --flow=FILE[:K:CAP:KVIA:PAR] --improve --pin --rips= --layers=]` | one router pass (see its docstring) |
 | `route/er.py` | router core (grid 0.05 mm, exact clearances, pour crossing price, pin access price) |
 | `route/etidy.py base.e.json routed.e.json routes.json out.routes.json` | trim rip-up stubs and dead vias |
 | `route/eapply.sh <dir> <base> <routes.json> <out>` | routes -> board, refill, DRC, dump |

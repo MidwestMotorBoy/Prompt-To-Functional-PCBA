@@ -23,7 +23,9 @@ $L grade e1 --hot           # 25-45 min  gate.json, score.json, renders in e1/gr
 |---|---|---|
 | `init <run> [example dir]` | new run folder for the board pack | `docs/core.md` |
 | `place <run> <moves.txt>` | moves, placement check, copper plan, DRC, DC loss, loose-pad check | `docs/core.md` |
-| `route <run> [passes]` | Kelvin taps, power pieces, signals, passes with real fills, stub trim | `docs/core.md` |
+| `route <run> [passes] [--keep[=routes.json]] [--no-improve]` | Kelvin taps, power pieces, signals, passes with real fills, the improve step (tracks that cut the loaded ground and supply sheets laid again), stub trim | `docs/core.md` |
+| `sites <run> [--trial] [--cu]` | via-site check with the router's rules (1 min, no KiCad): nets with no path, pins whose via sites their neighbours use up | `docs/place.md` |
+| `pads`, `win`, `free`, `hcheck`, `pieces`, `prox` | helpers the bench agents wrote for themselves: pad boxes, courtyards in a window, free spots, a clearance pre-check of hand copper, the pieces of an open net, quiet nets beside switching copper | `docs/core.md` |
 | `joins <run> [x0 y0 x1 y1]` | dry run of `routes.txt` (2 min, no KiCad): lays the taps and joins, tests every signal net on its own, prints the nets a tap or join shuts in | `docs/core.md` |
 | `clean <run>` | shared trace cleanup (`tools/cleanup`) | `docs/core.md` |
 | `score <run> [board]`, `status <run>` | DRC and loss with the board's own copper; one line per stage | `docs/core.md` |

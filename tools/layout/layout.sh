@@ -13,8 +13,21 @@
 #                                 cu.kicad_pcb -> DRC -> DC loss -> cu.e.json + terms.json for the router.
 #                                 copper.txt / routes.txt / plan.env (copper recipe overrides) default to the
 #                                 files beside moves.txt
-#   route <run> [last pass]       Kelvin taps, power pieces, signals, then passes with real fills (default 4);
-#                                 etidy; result rt.kicad_pcb, scored with its own copper (rt.score.json)
+#   route <run> [last pass] [--keep[=routes.json]] [--no-improve]
+#                                 Kelvin taps, power pieces, signals, then passes with real fills (default 4); the
+#                                 improve step (tracks that cut the loaded ground / supply sheets laid again, 2 min);
+#                                 etidy; result rt.kicad_pcb, scored with its own copper (rt.score.json).
+#                                 --keep: start from this run's last routes (or the named rt.routes.json of another
+#                                 run with the same placement): what still fits is kept, the rest is routed
+#   sites <run> [--trial] [--cu]  via-site check of the placement with the router's rules, 1 min, no KiCad: nets with
+#                                 no path at all (FAIL SHUTIN), pins whose via sites their neighbours use up
+#                                 (WARN NOSITE); --trial adds a trial route of the signals (WARN BOXED); --cu tests
+#                                 the planned board with its hand copper
+#   pads <run> REF... | win <run> x0 y0 x1 y1 | free <run> W H [x0 y0 x1 y1] [REF,..]
+#                                 where things are in the placement: pad boxes, courtyards in a window, free spots
+#   hcheck <run> [copper.txt]     clearance pre-check of hand tracks and vias before a copper rebuild (seconds)
+#   pieces <run> NET... [--board=B]   the pieces a net is in on a routed board
+#   prox <run> VICTIM AGGR,AGGR [gap] [--board=B]   where a quiet net runs close to switching copper
 #   joins <run> [x0 y0 x1 y1]     dry run of routes.txt on cu.kicad_pcb, about 2 min, no KiCad: lays the taps and joins,
 #                                 then tests every signal net on its own and prints the nets a tap or join shuts in
 #                                 (SHUT IN lines name the join to move). Picture <run>/joins.png (window optional)
@@ -29,7 +42,7 @@ LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 . "$LAYOUT/env.sh"
 SUB=$1; shift
-usage() { sed -n '2,29p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,39p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
@@ -66,6 +79,7 @@ do_place() {
     echo "parts are still beside the board (UNPLACED): no copper planned. Screen with: layout.sh moves $RN"; exit 1; fi
   if grep -q '"kind": "BOTTOM"' "$R/placecheck.json" 2>/dev/null && ! grep -q '^ALLOW_BOTTOM=1' "$R/plan.env" 2>/dev/null; then
     echo "movable parts on the bottom side (BOTTOM): no copper planned. Every part that is not fixed goes on top."; exit 1; fi
+  bash $LAYOUT/place/place.sh sites "$R" 2>&1 | tail -8      # via sites with the router's rules (1 min)
   bash $LAYOUT/copper/plan.sh "$R" || exit 1
   bash $LAYOUT/copper/score.sh "$R" cu --render | tail -1
   python3 $LAYOUT/place/loose.py "$R" 2>&1 | tail -5
@@ -94,8 +108,10 @@ do_moves() {   # the seconds-fast placement screen: moves -> placement.json -> c
 }
 
 do_route() {
-  local R; R=$(rundir "$1"); useboard "$R"
-  bash $LAYOUT/route/route.sh "$R" "${2:-4}" || exit 1
+  local R; R=$(rundir "$1"); useboard "$R"; shift
+  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;;
+    [0-9]*) N=$a;; *) echo "unknown option $a"; exit 1;; esac; done
+  bash $LAYOUT/route/route.sh "$R" "$N" || exit 1
   [ -f "$R/rt.kicad_pcb" ] || { echo "no rt.kicad_pcb"; exit 1; }
   bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; took
 }
@@ -107,6 +123,7 @@ do_joins() {
   local SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
   (cd "$R" && python3 $LAYOUT/route/eroute.py . cu jn --taps="$R/routes.txt" --alone $SK ${EROUTE_OPTS-$EROUTE_OPTS_DEFAULT} --noapply > joins.log 2>&1)
   grep -h "^taps\|^  tap\|^  join\|NO PATH\|SHUT IN\|^alone\|Error\|Traceback" "$R/joins.log"
+  bash $LAYOUT/place/place.sh sites "$R" --cu 2>&1 | tail -8  # via sites again, now with the planned and hand copper
   local WIN=-; [ $# -ge 4 ] && WIN="$1,$2,$3,$4"
   python3 $LAYOUT/route/eview.py "$R/cu.e.json" "$R/joins.png" "$WIN" $([ "$WIN" = - ] && echo 22 || echo 40) --routes="$R/jn.routes.json" > /dev/null && echo "picture: $R/joins.png"; took
 }
@@ -141,7 +158,19 @@ do_status() {
   ls "$R"/route[0-9].log 2>/dev/null | while read l; do echo "$(basename $l): $(grep -h '^routed\|^DRC' $l | tr '\n' ' ')"; done
 }
 
+do_helper() {   # the bench agents' own helpers (tools/layout/helpers)
+  local R; R=$(rundir "$1"); useboard "$R"; shift
+  local B="" POS=(); for a in "$@"; do case $a in --board=*) B=${a#*=};; *) POS+=("$a");; esac; done
+  [ -n "$B" ] || B=$(latest "$R")
+  case $SUB in
+    pads|win|free) python3 $LAYOUT/helpers/where.py "$R" $SUB "${POS[@]}";;
+    hcheck) [ -f "$R/cu.e.json" ] || { echo "no cu.e.json: run layout.sh place first"; exit 1; }; python3 $LAYOUT/helpers/hcheck.py "$R" "${POS[@]}";;
+    pieces|prox) [ -f "$R/$B.e.json" ] || { echo "no $R/$B.e.json"; exit 1; }; python3 $LAYOUT/helpers/$SUB.py "$R" "$B" "${POS[@]}";;
+  esac
+}
+
 case $SUB in
+  pads|win|free|hcheck|pieces|prox) do_helper "$@";;
   init) do_init "$@";; moves) do_moves "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
   view) do_view "$@";; score) do_score "$@";; status) do_status "$@";;
   -h|--help|help) usage;;

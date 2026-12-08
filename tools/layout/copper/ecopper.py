@@ -10,7 +10,8 @@ per line ('#' comments):
     unvia NET x,y ...                          remove the planner's via of NET at each point (one that a hand via replaces)
     dropz NET LAYER|*  x0,y0,x1,y1             the same, but the vias stay
     shift dx dy                                added to every coordinate on the lines that follow (0 0 to end)
-NET may be a short name (matched against the end of the board net name; NAME@1 = /USB Port 1/NAME). Planner tracks
+NET may be the full board net name (spaces allowed, with or without quotes), a short name (matched against the end
+of the board net name) or NAME@1 = /USB Port 1/NAME. Planner tracks
 of OTHER nets on that layer that cross a zone or box drawn here are removed and reported (hand copper wins, the
 router reconnects those pads); their vias stay and the pour fills round them."""
 import math, sys, os, json
@@ -24,6 +25,14 @@ def net(n):
     m = [x for x in nets if x == n or x.endswith("/" + n)]
     if len(m) != 1: sys.exit("ecopper: net %r matches %s" % (n, m))
     return m[0]
+_spaced = sorted([x for x in nets if " " in x], key=len, reverse=True)
+def words(line):
+    """the line's words; a full net name with spaces in it (quoted or not) stays one word"""
+    line = line.split("#")[0]; held = {}
+    for x in _spaced:
+        for q in ('"%s"' % x, "'%s'" % x, x):
+            if q in line: k = "\x00%d\x00" % len(held); held[k] = x; line = line.replace(q, k)
+    return [held.get(w, w.strip("\"'")) for w in line.split()]
 SH = [0.0, 0.0]
 def pt(s):
     v = [float(q) for q in s.split(",")]
@@ -37,7 +46,7 @@ def clear_others(poly, n, layer):
         else: keep.append(t)
     S["tracks"] = keep        # vias of other nets stay: the pour fills round them
 for ln, line in enumerate(open(F), 1):
-    a = line.split("#")[0].split()
+    a = words(line)
     if not a: continue
     k = a[0]
     if k in ("zone", "box"):

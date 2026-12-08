@@ -6,8 +6,19 @@
   --only=REGEX --skip=REGEX   nets to route
   --rips=N          rip-up budget (default 400)         --maxrip=K   times one net may be pulled (default 4)
   --w=0.2 --neck=0.15   track width and the width used where 0.2 does not fit
+  --softpen=NET:L:PRICE[,NET:L:PRICE...]   flat price per cell for other nets' tracks on net's soft pour on layer index L
+  --flow=FILE[:K[:CAP[:KVIA[:PAR]]]]   price tracks and vias by the current the copper plan carries where they cut across it
+                    (FILE: <base>.jmap.npz from dc_score.py --jmap, written by layout.sh place; defaults 10, 60, 30, 0.25)
   --layers=0,2,3,5  routing layers (0 F, 1 In1, 2 In2, 3 In3, 4 In4, 5 B)
+  --improve[=FLOOR] with --routes and --flow / --softpen on a routed board: no routing; pull each loose route that pays
+                    more than FLOOR (default 40) under the sheet prices, dearest first, and lay it again with the
+                    prices on; keep the new one only when it pays clearly less, else put the old one back (improve)
   --pin             earlier routes are fixed
+  --reopen=FILE     a KiCad DRC report (.drc.json) of the board those earlier routes made: where KiCad reports a
+                    connection open on a net this router counts as whole, the routes ending there are pulled and
+                    laid again
+  --keep=FILE       after the taps and power joins: lay the loose routes of an earlier result (a routes.json) again wherever they are
+                    still legal and still join two pieces of their net; the rest is routed as usual (keep_routes)
   --taps=FILE       first lay the Kelvin taps listed in FILE (see tap_pass); these stay pinned
   --alone           after the taps and joins, test every signal net on its own (alone_check), print the ones that
                     are shut in and stop: no routing, no KiCad (layout.sh joins)
@@ -25,6 +36,110 @@ def load_routes(W, path, pin=False):
         rid = W.add_route(nid, [tuple(it) for it in r["items"]], dict(r.get("meta", {}), pin=pin or r.get("meta", {}).get("pin", False)))
         n += 1
     return n
+
+def keep_routes(W, path, log=print):
+    """--keep: lay the loose routes of an earlier result again where they still fit. A route is kept when every track
+    and via of it is legal against the board as it stands now (parts, planned and hand copper, taps, power joins and
+    the routes kept before it) and it still joins two pieces of its net; everything else is left to the router.
+    Kept routes stay rip-able. Pinned routes of the file (taps, joins, power) are not taken: this pass lays its own."""
+    J = json.load(open(path)); kept = tot = 0
+    for r in J["routes"]:
+        m = r.get("meta", {})
+        if m.get("pin") or m.get("tap") or m.get("join") or m.get("power"): continue
+        tot += 1; n = W.netid.get(r["net"])
+        if n is None or W.net_window(n) is None: continue
+        items = [tuple(it) for it in r["items"]]
+        x0, y0, x1, y1 = W._items_bbox(items, 0.6); win = (x0, y0, x1, y1)
+        X0w, Y0w = W.X0 + x0 * er.G, W.Y0 + y0 * er.G; ok = True
+        os_ = np.minimum(W.As.other(n, y0, y1, x0, x1), W.Ad.other(n, y0, y1, x0, x1))
+        if n in W.small: os_ = np.minimum(os_, np.minimum(W.Hs.other(n, y0, y1, x0, x1), W.Hd.other(n, y0, y1, x0, x1)) - (er.HC_CLR - er.CLR))
+        elif n in W.hc: os_ = np.minimum(os_, np.minimum(W.Ss.other(n, y0, y1, x0, x1), W.Sd.other(n, y0, y1, x0, x1)) - (er.HC_CLR - er.CLR))
+        hole = np.minimum(W.hole_s[y0:y1, x0:x1], W.hole_d[y0:y1, x0:x1])
+        for it in items:
+            mk = np.zeros((y1 - y0, x1 - x0), np.uint8)
+            if it[0] == "T":
+                er.paint_seg(mk, it[2], it[3], it[4], it[5], 0.03, X0w, Y0w, 1)
+                if (os_[it[1]][mk > 0] < er.CLR + it[6] / 2 - 0.004).any() or W.ko_trk[it[1], y0:y1, x0:x1][mk > 0].any(): ok = False; break
+            else:
+                er.paint_seg(mk, it[2], it[3], it[2], it[3], 0.03, X0w, Y0w, 1)
+                if (os_.min(axis=0)[mk > 0] < er.CLR + it[4] / 2 - 0.004).any() or (hole[mk > 0] < 0.2 + it[5] / 2 - 0.004).any() or W.ko_via[y0:y1, x0:x1][mk > 0].any(): ok = False; break
+        if not ok: continue
+        k0 = W.pieces(n)[2]
+        if k0 < 2: continue
+        rid = W.add_route(n, items, dict(m, kept=True))
+        if W.pieces(n)[2] < k0: kept += 1
+        else: W.rip([rid])
+    log("kept %d of %d earlier routes from %s" % (kept, tot, os.path.basename(path)))
+    return kept
+
+def reopen(W, drc_path, log=print):
+    """--reopen=<earlier pass>.drc.json: KiCad's word on what is joined is final. For every connection KiCad reports
+    unconnected on a net this router counts as whole, pull the loose routes of that net that end within 0.6 mm of
+    either reported spot (a track that stops just short of a pad, a via beside a pour's rim) so the net is routed
+    there again. Returns the net ids touched."""
+    try: U = json.load(open(drc_path)).get("unconnected_items", [])
+    except Exception: return []
+    hit = set(); pulled = 0
+    for u in U:
+        its = u.get("items", [])
+        nm = None
+        for i in its:
+            d = i.get("description", "")
+            if "[" in d and "]" in d: nm = d[d.index("[") + 1:d.rindex("]")]; break
+        n = W.netid.get(nm)
+        if n is None or n in W.soft_ids or W.net_window(n) is None or W.pieces(n)[2] > 1: continue
+        pts = [(i["pos"]["x"], i["pos"]["y"]) for i in its if "pos" in i]
+        rids = []
+        for rid, rec in W.dyn.items():
+            if rec["net"] != n or rec["meta"].get("pin"): continue
+            ends = [(it[2], it[3]) for it in rec["items"]] + [(it[4], it[5]) for it in rec["items"] if it[0] == "T"]
+            if any(math.hypot(ex - px, ey - py) < 0.6 for ex, ey in ends for px, py in pts): rids.append(rid)
+        if rids: W.rip(rids); pulled += len(rids); hit.add(n)
+        log("  reopen %s at %s: %d routes pulled%s" % (nm, " / ".join("%.2f,%.2f" % p for p in pts), len(rids), "" if W.pieces(n)[2] > 1 else " (the router still counts the net as whole: lay this join by hand in copper.txt)"))
+    return sorted(hit)
+
+def route_price(W, rec):
+    """What a route pays under the sheet prices (--softpen, --flow): the sum over its track cells and vias."""
+    tot = 0.0; n = rec["net"]
+    for it in rec["items"]:
+        if it[0] == "T":
+            L = it[1]; ln = math.hypot(it[4] - it[2], it[5] - it[3]); k = max(1, int(round(ln / er.G)))
+            dx, dy = abs(it[4] - it[2]), abs(it[5] - it[3])
+            for i in range(k + 1):
+                cx, cy = W.cell(it[2] + (it[4] - it[2]) * i / k, it[3] + (it[5] - it[3]) * i / k)
+                if not (0 <= cx < W.NX and 0 <= cy < W.NY): continue
+                if W.softpen is not None: tot += float(W.softpen[L, cy, cx])
+                if W.flow is not None:
+                    fx, fy = float(W.flow[0, L, cy, cx]), float(W.flow[1, L, cy, cx])
+                    tot += fx if dy < 1e-6 else fy if dx < 1e-6 else 0.7071 * (fx + fy)
+        elif W.flow_via is not None:
+            cx, cy = W.cell(it[2], it[3])
+            if 0 <= cx < W.NX and 0 <= cy < W.NY: tot += float(W.flow_via[cy, cx])
+    return tot
+
+def improve(W, opt, log=print, floor=40.0, gain=0.8, max_s=900):
+    """--improve: the board is routed; win back loss without opening anything. Every loose route that pays more than
+    `floor` under the sheet prices is pulled, dearest first, and laid again with the prices on. The new route is kept
+    when it pays under `gain` of the old one; otherwise, or when there is no path, the old route goes back exactly as
+    it was. A net is never left more open than it was."""
+    t0 = time.time(); cand = sorted(((route_price(W, rec), rid) for rid, rec in W.dyn.items() if not rec["meta"].get("pin") and W.netname[rec["net"]] not in er.SOFTNETS), reverse=True)
+    cand = [(p, r) for p, r in cand if p >= floor]
+    before = sum(p for p, r in cand); after = 0.0; done = kept = 0
+    soft = [m for m in sorted(W.soft_ids) if W.net_window(m) is not None]; sk = {m: W.pieces(m)[2] for m in soft}
+    for p0, rid in cand:
+        if time.time() - t0 > max_s: after += p0; continue
+        if rid not in W.dyn: continue
+        rec = W.dyn[rid]; n = rec["net"]; k0 = W.pieces(n)[2]
+        snap = W.snapshot(); W.rip([rid]); done += 1
+        win, lab, k1, cu, thr = W.pieces(n)
+        if k1 <= k0:                 # the route joined nothing (a leftover): it stays out
+            kept += 1; continue
+        ok = join(W, n, opt) if k1 == k0 + 1 else False
+        p1 = sum(route_price(W, r2) for r, r2 in W.dyn.items() if r not in snap) if ok else None
+        if ok and W.pieces(n)[2] <= k0 and p1 < gain * p0 and all(W.pieces(m)[2] <= sk[m] for m in soft): kept += 1; after += p1   # and no plane sheet cut in two
+        else: W.restore(snap); after += p0
+    log("improve: %d routes paid over %.0f (sum %.0f); %d laid again, %d kept, sum now %.0f, %.0f s" % (len(cand), floor, before, done, kept, after, time.time() - t0))
+    return kept
 
 def save_routes(W, path):
     J = {"routes": [dict(net=W.netname[rec["net"]], items=[list(it) for it in rec["items"]], meta=rec["meta"]) for rid, rec in sorted(W.dyn.items())]}
@@ -246,15 +361,22 @@ def tap_pass(W, path, opt, log=print):
     and keeping the clearance from every other piece of NET's copper. Pinned."""
     ok = bad = 0; sh = [0.0, 0.0]
     def xy(s): v = s.split(","); return round(float(v[0]) + sh[0], 4), round(float(v[1]) + sh[1], 4)
+    spaced = sorted([x for x in W.netid if " " in x], key=len, reverse=True)
+    def words(line):                 # a full net name with spaces in it (quoted or not) stays one word
+        line = line.split("#")[0]; held = {}
+        for x in spaced:
+            for q in ('"%s"' % x, "'%s'" % x, x):
+                if q in line: k = "\x00%d\x00" % len(held); held[k] = x; line = line.replace(q, k)
+        return [held.get(w, w.strip("\"'")) for w in line.split()]
     for line in open(path):          # 'void x,y [r]': keep every pour away from a hand via of a tap at x, y
-        a = line.split("#")[0].split()
+        a = words(line)
         if a and a[0] == "shift": sh[0], sh[1] = float(a[1]), float(a[2])
         if a and a[0] == "void":
             vx, vy = xy(a[1])
             W.voids.append(dict(x=vx, y=vy, r=float(a[2]) if len(a) > 2 else 0.52, hand=True))
     sh[0] = sh[1] = 0.0
     for line in open(path):
-        a = line.split("#")[0].split()
+        a = words(line)
         if a and a[0] == "shift": sh[0], sh[1] = float(a[1]), float(a[2]); continue   # 'shift dx dy': add to every x,y below ('shift 0 0' ends it)
         if not a or a[0] == "void": continue
         join = a[0] == "join"
@@ -330,7 +452,10 @@ def route_all(W, nets, opt, log=print):
             if n not in failed: failed.append(n)
             log("  FAIL %s (%d pieces left)" % (W.netname[n], W.pieces(n)[2]))
         if it % 25 == 0: log("  .. %d nets done, %d in queue, %d routes, %d rips, %d failed, %.0f s" % (it, len(queue), stats["routed"], stats["rips"], len(failed), time.time() - t0))
-    # second chance for failed nets (things have moved)
+    # second chance for failed nets (things have moved); from here on the sheet prices (--softpen, --flow) are off:
+    # a closed board comes before the last milliwatts
+    if failed and (W.softpen is not None or W.flow is not None):
+        log("  %d nets failed with the sheet prices on: trying them without" % len(failed)); W.price_off = True
     for n in list(failed):
         ok, ripped = route_net(W, n, opt, stats, log)
         if ok: failed.remove(n)
@@ -347,6 +472,7 @@ def route_all(W, nets, opt, log=print):
         for m in set(failed) | set(left):
             if W.pieces(m)[2] < 2 and m in failed: failed.remove(m)
             elif W.pieces(m)[2] > 1 and m not in failed: failed.append(m)
+    W.price_off = False
     return failed, stats
 
 if __name__ == "__main__":
@@ -357,8 +483,15 @@ if __name__ == "__main__":
         import shutil; shutil.copy(HERE + "/edump.py", d)
         subprocess.run(["bash", os.path.join(HERE, "..", "kicad.sh"), d, "python3 edump.py %s.kicad_pcb %s.e.json 2>&1 | grep -v swig" % (base, base)])
     W = er.World(dump)
-    if "softpen" in O:             # --softpen=NET:LAYER INDEX:PRICE   e.g. PACK_P:2:2.0
-        nm, L, wt = O["softpen"].split(":"); W.set_softpen(W.netid[nm], int(L), float(wt))
+    if "softpen" in O:             # --softpen=NET:LAYER INDEX:PRICE[,NET:LAYER:PRICE ...]   e.g. PACK_P:2:1.0,GND:5:1.0
+        for sp_ in O["softpen"].split(","):
+            nm, L, wt = sp_.rsplit(":", 2); W.set_softpen(W.netid[nm], int(L), float(wt))
+    if "flow" in O:                # --flow=FILE[:K[:CAP[:KVIA[:PAR]]]]   price by the planned current (er.World.set_flow)
+        fa = O["flow"].split(":"); fp_ = fa[0] if os.path.isabs(fa[0]) else os.path.join(d, fa[0])
+        if os.path.exists(fp_):
+            kw = dict(zip(("k", "cap", "kvia", "par"), [float(v) for v in fa[1:]]))
+            print("flow prices from %s for %d nets %s" % (os.path.basename(fp_), len(W.set_flow(fp_, **kw)), kw or ""), flush=True)
+        else: print("no flow map %s: tracks across the planned current are not priced" % fp_, flush=True)
     if "fills" in O:
         F = json.load(open(O["fills"])); W.fill_override = {}
         for n in W.net_items: W.net_items[n] = [it for it in W.net_items[n] if it[0] != "Z"]
@@ -369,6 +502,7 @@ if __name__ == "__main__":
             elif z["net"] in W.netid:
                 W.net_items.setdefault(W.netid[z["net"]], []).append(("Z", L, z["fill"]))     # hard pours as KiCad really filled them
     if "routes" in O: print("loaded %d earlier routes" % load_routes(W, O["routes"], "pin" in O))
+    if "reopen" in O and os.path.exists(O["reopen"]): reopen(W, O["reopen"], lambda s: print(s, flush=True))
     only = re.compile(O["only"]) if "only" in O else None; skip = re.compile(O["skip"]) if "skip" in O else None
     opt = dict(w=float(O.get("w", 0.2)), neck=float(O.get("neck", 0.15)), layers=tuple(int(v) for v in O.get("layers", "0,2,3,5").split(",")),
                rips=int(O.get("rips", 400)), maxrip=int(O.get("maxrip", 4)))
@@ -401,6 +535,17 @@ if __name__ == "__main__":
         dn, fl = power_pass(W, T, opt, lambda s: print(s, flush=True))
         print("power pass: %d joins, %d failed" % (dn, len(fl)), flush=True)
         nets = [n for n in nets if W.pieces(n)[2] > 1]
+    if "keep" in O and os.path.exists(O["keep"]):
+        keep_routes(W, O["keep"], lambda s: print(s, flush=True))
+        nets = [n for n in nets if W.pieces(n)[2] > 1]
+    if "improve" in O:             # --improve[=FLOOR]: no routing; re-lay the dearest routes under the sheet prices
+        open0 = {n: W.pieces(n)[2] for n in nets}
+        improve(W, opt, lambda s: print(s, flush=True), floor=float(O["improve"]) if O["improve"] != "1" else 40.0)
+        worse = [W.netname[n] for n in W.netname if W.net_window(n) is not None and W.pieces(n)[2] > open0.get(n, 1)]
+        print("improve: nets more open than before: %s" % (worse or "none"))
+        save_routes(W, "%s/%s.routes.json" % (d, out))
+        if "noapply" not in O: subprocess.run(["bash", HERE + "/eapply.sh", d, base, "%s/%s.routes.json" % (d, out), out])
+        sys.exit(0)
     need = sum(W.pieces(n)[2] - 1 for n in nets)
     print("nets to route: %d, connections: %d" % (len(nets), need), flush=True)
     t0 = time.time()
