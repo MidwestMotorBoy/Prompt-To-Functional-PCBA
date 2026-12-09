@@ -33,7 +33,7 @@ rm -f r[0-9]*.routes.json ri.* rk.* rq0.* rq.* rt.*; TAPS=""; [ -s routes.txt ] 
 SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
 FL="--flow=cu.jmap.npz${FLOW:+:$FLOW}"; FS=""; [ "$FLOW_FROM_START" = 1 ] && [ -f cu.jmap.npz ] && FS=$FL
 python3 $HERE/eroute.py . cu r1 $TAPS --power $KP $SK $EROUTE_OPTS $FS > route1.log 2>&1
-grep -h "^taps\|^power pass\|^kept\|^  not kept\|^routed\|^  open\|^DRC" route1.log
+grep -h "^taps\|^power pass\|^kept\|^  one signal\|^  not kept\|^routed\|^  open\|^DRC" route1.log
 for i in $(seq 2 ${2:-4}); do
   grep -q "unconnected 0$" route$((i-1)).log && break
   # two passes in a row that leave the same nets open and the same DRC line: a further pass rarely changes it

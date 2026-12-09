@@ -24,8 +24,8 @@ unvia NET x,y ...                          remove the planner's via of NET at ea
 shift dx dy                                add dx, dy to every coordinate on the lines below; `shift 0 0` ends it
 ```
 
-- Widths and clearances (Monolith rules): tracks at least 0.15 mm (signals 0.2 mm by default; use 0.2 where there
-  is room, a run with mixed 0.15 / 0.2 costs Cleanliness); 0.15 mm copper to copper; 0.25 mm between HighCurrent
+- Widths and clearances (Monolith rules): tracks at least 0.15 mm (the router lays every signal at 0.15 mm; draw
+  hand signal tracks at 0.15 mm too, a net with mixed widths costs Cleanliness); 0.15 mm copper to copper; 0.25 mm between HighCurrent
   nets (VBUS, PPHV, PACK_P, cell taps such as CELL_1N) and anything else, vias included; 0.25 mm to the edge.
 - `unvia` removes any via the copper plan has laid by the time the hand copper is applied, the ground-escape vias
   at small parts' ground pads included (they are planned before your file is read). Twin ports do not get the same
@@ -106,4 +106,11 @@ run folder (and removes a stale one when the moves folder has none).
 PLAN_C=$BOARD_CONSTRAINTS            # planner constraints: the scoring ones instead of the board's planner overrides
 PLAN_OPTS="--sealed=1 --taps=1 ..."  # planner options (see board.sh for the default list)
 BUS4="--mode=strip+copy --w=3 --box=x0,y0,x1,y1"   # second copy of the pack net on In4; box round the pack switch
+ORTHO_OPTS="--tol=0.2 --snap=0.4 --grow=0.4"       # the 45/90 step (defaults shown); ORTHO=0 turns it off
 ```
+
+The last plan step (`copper/planner/ortho.py`) redraws every planned and hand-drawn track and every pour outline on
+0, 45 and 90 degrees, so the board reads as drawn by a person: an odd-angle track becomes a two-piece dogleg, a
+blob outline becomes a few straight edges (a tenth of the corners). It prints one `ortho:` line with what it
+redrew and what it had to keep. Measured on two bench boards it costs nothing (loss within 0.005 W, loops within
+0.03 nH). Turn it off (`ORTHO=0` in `plan.env`) only to check whether a copper fault comes from it.

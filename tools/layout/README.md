@@ -61,6 +61,15 @@ The examples are older than the rule (team B: 18 parts on the bottom): `ALLOW_BO
 The kit calls these shared tools where they are: `tools/score/template`, `tools/copper`, `tools/floorplan`,
 `tools/cleanup`, `tools/battery-bank/groundup/compare` (solvers).
 
+## The hand-made look
+
+Two defaults make a board read as drawn by a person. The copper plan ends with `copper/planner/ortho.py`: planned
+and hand tracks and every pour outline go onto 0, 45 and 90 degrees (`ORTHO=0` skips it, `ORTHO_OPTS` tunes it,
+one `ortho:` line in the `place` output says what was redrawn and what was kept). The router lays every signal at
+one width (`EROUTE_OPTS_DEFAULT` has `--w=0.15 --neck=0.15`), and `route --keep` narrows the tracks of an older
+two-width result. Measured on two bench boards: loss within 0.005 W, loops and noise unchanged
+(`docs/layout-bench/RESULTS.md`).
+
 ## What is still tied to Monolith
 
 The router's layer stack and rule values (`route/er.py`), the copper planner's options and the In4 bus box, the

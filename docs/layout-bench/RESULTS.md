@@ -859,6 +859,61 @@ What the subjects reported about the kit and skills:
   at one chip column, a shunt pad boxed in (Fable's notes); planner vias on top of tap vias (Opus).
 - How a run cut by a restart counts against the caps; what to do when docker is gone.
 
+## Boards that look drawn by hand: 45/90 everywhere, simpler pours (lead, 2026-12-09)
+
+Logan's request after the fifth run: the tracks should be on 45 and 90 degrees basically everywhere, and the wide
+complex pours look odd. He would withdraw it if it made the boards worse, so everything below is measured before
+and after on the two fifth-run boards, rebuilt from the same text files and the same kept routes.
+
+What was off, measured:
+
+- Signal tracks were already on 45/90. The odd angles were all in the planned copper: about 100 to 120 fat
+  pad-to-via stubs per board at any angle (2.4 % and 3.5 % of all track length).
+- Pour outlines were grown blobs: 21,700 and 24,500 outline points per board, 46 % of the outline length off
+  45/90, nine edges in ten shorter than 0.3 mm. The inner-layer sheets were hulls with long odd diagonals.
+- Opus's board changed track width 90 times along its signal tracks (the router laid 0.2 mm with 0.15 mm necks).
+
+What changed in the kit:
+
+- `tools/layout/copper/planner/ortho.py`, the last step of the copper plan (on by default, `ORTHO=0` skips,
+  `ORTHO_OPTS` tunes). An odd-angle track becomes a two-piece dogleg in the order that keeps clearance. A pour
+  outline is simplified, short or nearly straight edges turn about their middle onto the nearest of the eight
+  directions, longer ones get one corner, and a pad or via of the pour's own net that would fall outside is added
+  back as a box. Big sheets turn the corner outward where an inward corner would drop their own pads.
+- One signal width: the router default is now `--w=0.15 --neck=0.15`, and `route --keep` narrows the two-width
+  tracks of an older result to it (`one signal width: N tracks ... narrowed`).
+
+| | Fable's board before | after | Opus's board before | after | after, one width |
+|---|---|---|---|---|---|
+| Tracks off 45/90 (share of length) | 3.5 % | 0.02 % | 2.4 % | 0.03 % | 0.03 % |
+| Pour outline points | 24,474 | 1,739 | 21,656 | 2,236 | 2,236 |
+| Width steps along tracks | 0 | 0 | 90 | 90 | 3 |
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Loss, routed | 0.918 W | 0.922 W | 1.145 W | 1.148 W | 1.147 W |
+| Loss, planned copper only | 0.846 W | 0.845 W | 0.979 W | 0.984 W | 0.984 W |
+| Hot loops, sum of 7 | 5.54 nH | 5.51 nH | 5.97 nH | 5.92 nH | 5.92 nH |
+| Noise line /10 | 5.3 | 5.5 | 6.2 | 6.2 | 6.2 |
+| Clean line /10 | 9.0 | 9.0 | 6.7 | 6.7 | 8.9 |
+| Computed lines /75 | 68.9 | 69.1 | 64.7 | 64.8 | 66.9 |
+
+So the look costs nothing that the solvers can see: loss within 0.005 W, loops and noise the same or slightly
+better, both boards still pass the gate. Fable's board was already on one width (its agent had done by hand what
+the kit now does by default).
+
+Honest limits:
+
+- The first version pulled every long odd edge inward and cost 0.012 to 0.022 W of planned loss. Letting short
+  edges turn about their middle (up to 0.4 mm either way) took that back; the numbers above are the tuned step.
+- 1 and 5 outlines per board keep their old shape (a redraw would drop too much area or a pad of their own), and
+  one stub per board keeps its angle because neither dogleg clears its neighbours. The wide hand-drawn bus
+  tracks on In4 still have round ends.
+- The Clean score does not reward any of this (it never counted planned stubs or outlines), so the pictures are
+  the evidence: `handmade/top_fable.png`, `handmade/top_opus.png` in the project files.
+- 31 to 35 short stair runs remain in the signal routing, and no agent has run with the new defaults yet. A fresh
+  route at one width was only shown by Fable's fifth run; Opus's board here was narrowed from kept routes.
+- The big In2 sheet on Fable's board grew outward on its west side, where signal tracks run on In2. With kept
+  routes that cost nothing; a fresh route will pay the sheet price there.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -903,10 +958,9 @@ What the subjects reported about the kit and skills:
 
 ## Next
 
-1. Logan's next request (2026-12-08): boards that look hand-made. Tracks on 45 and 90 degrees almost everywhere,
-   and simpler pours in place of the wide complex ones, with loss, loops and noise measured before and after.
-2. Router: a price or keep-out on hot-loop copper (0.15 to 0.23 nH on Opus's board); one signal width by default,
-   or a re-width step for kept routes (2 points of Cleanliness).
+1. Done 2026-12-09 (section above): boards that look hand-made. Left from it: the last stair runs in signal
+   routing, round ends on hand-drawn bus tracks, and a bench run with the new defaults.
+2. Router: a price or keep-out on hot-loop copper (0.15 to 0.23 nH on Opus's board).
 3. Planner: PP5V terminals at the PD chip; hand vias it drops; vias on tap vias; its copper over signal pins.
 4. Quiet parts beside switch nodes (a placement check); the 5 V buck loops (0.87 nH against 0.71 nH best).
 5. Small: `L place <run>` without the path; keep the last grade until the new one is done; `L hot` by part name.

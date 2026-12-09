@@ -22,8 +22,9 @@
 # PACK_P second copy on In4 (strip tree + full copy inside the box round the pack switch), soft GND fill on B.Cu
 : "${BUS4=--mode=strip+copy --w=3 --box=88,100,122,140}"
 : "${BUS4B=--net=GND --layer=B.Cu --mode=fill --prio=0 --soft=1}"
-# router options for every pass: signal tracks pay 1.0 per cell to cross the soft PACK_P pour on In2 (layer index 2)
-: "${EROUTE_OPTS_DEFAULT=--softpen=PACK_P:2:1.0}"
+# router options for every pass: signal tracks pay 1.0 per cell to cross the soft PACK_P pour on In2 (layer index 2);
+# one signal width (0.15 mm everywhere instead of 0.2 with 0.15 necks: no width steps along a track)
+: "${EROUTE_OPTS_DEFAULT=--softpen=PACK_P:2:1.0 --w=0.15 --neck=0.15}"
 # improve step only: the pack sheet on In2 is the dearest copper on the board to cut (measured: the signal tracks on
 # it cost 0.07 to 0.08 W; at 6 per cell the step moves about half of them off it, 15 buys no more)
 : "${IMPROVE_OPTS=--softpen=PACK_P:2:6}"

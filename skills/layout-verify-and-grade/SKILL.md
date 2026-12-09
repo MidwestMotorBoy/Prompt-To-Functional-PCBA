@@ -98,7 +98,8 @@ Details and evidence: `references/solvers.md`.
 - A big loop box is solved on 0.3 mm cells first and 0.2 mm after; twin loops of two ports can land on different
   cell sizes and then read 0.1 to 0.15 nH apart with the same copper. Do not chase that difference.
 - Each `connection_width` warning (thin pour neck) costs 0.015 Completion and 0.01 Manufacturability points; the
-  widths part of Cleanliness needs one width per run, which hand tracks at 0.15 mm beside routed 0.2 mm break.
+  widths part of Cleanliness needs one width per run, which the router keeps by laying every signal at 0.15 mm
+  (hand signal tracks at another width break it).
 - Thermal is a sealed-box steady state: compare boards, never quote the K as a real temperature. On Monolith
   every board reads a peak rise of about 295 K (the full 15.8 W on a bare board in still air): the number hardly
   separates boards, and a board is not "too hot" because of it.

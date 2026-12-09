@@ -37,18 +37,22 @@ def load_routes(W, path, pin=False):
         n += 1
     return n
 
-def keep_routes(W, path, log=print):
+def keep_routes(W, path, log=print, onew=None):
     """--keep: lay the loose routes of an earlier result again where they still fit. A route is kept when every track
     and via of it is legal against the board as it stands now (parts, planned and hand copper, taps, power joins and
     the routes kept before it) and it still joins two pieces of its net; everything else is left to the router.
     Kept routes stay rip-able. Pinned routes of the file (taps, joins, power) are not taken: this pass lays its own."""
-    J = json.load(open(path)); kept = tot = 0; cand = []; why = {}
+    J = json.load(open(path)); kept = tot = 0; cand = []; why = {}; rew = [0]
     for r in J["routes"]:
         m = r.get("meta", {})
         if m.get("pin") or m.get("tap") or m.get("join") or m.get("power") or not r.get("items"): continue
         tot += 1; n = W.netid.get(r["net"])
         if n is None or W.net_window(n) is None: why[r["net"]] = "net not on this board"; continue
-        cand.append((n, [tuple(it) for it in r["items"]], m))
+        its = [tuple(it) for it in r["items"]]
+        if onew:                              # one signal width: the two-width tracks of an older result come down to it
+            nw = sum(1 for it in its if it[0] == "T" and onew + 0.004 < it[6] <= 0.2 + 0.004)
+            if nw: rew[0] += nw; its = [it[:6] + (onew,) if it[0] == "T" and onew + 0.004 < it[6] <= 0.2 + 0.004 else it for it in its]
+        cand.append((n, its, m))
     def legal(n, items):
         x0, y0, x1, y1 = W._items_bbox(items, 0.6)
         X0w, Y0w = W.X0 + x0 * er.G, W.Y0 + y0 * er.G
@@ -90,6 +94,7 @@ def keep_routes(W, path, log=print):
         if W.pieces(n)[2] > 1: why.setdefault(W.netname[n], "joins nothing as the board stands")
         else: why.pop(W.netname[n], None)
     log("kept %d of %d earlier routes from %s" % (kept, tot, os.path.basename(path)))
+    if rew[0]: log("  one signal width: %d tracks of the earlier routes narrowed to %.2f mm" % (rew[0], onew))
     left = sorted(nm for nm in why if nm in W.netid and W.net_window(W.netid[nm]) is not None and W.pieces(W.netid[nm])[2] > 1)
     for nm in left: log("  not kept, routed again: %s (%s)" % (nm, why[nm]))
     return kept
@@ -712,7 +717,7 @@ if __name__ == "__main__":
         print("power pass: %d joins, %d failed" % (dn, len(fl)), flush=True)
         nets = [n for n in nets if W.pieces(n)[2] > 1]
     if "keep" in O and os.path.exists(O["keep"]):
-        keep_routes(W, O["keep"], lambda s: print(s, flush=True))
+        keep_routes(W, O["keep"], lambda s: print(s, flush=True), onew=opt["w"] if abs(opt["w"] - opt["neck"]) < 1e-6 and opt["w"] < 0.2 else None)
         nets = [n for n in nets if W.pieces(n)[2] > 1]
     if "quiet" in O:               # --quiet=AGGRESSORS;;QUIET: no routing; move quiet nets away from switching copper
         open0 = {n: W.pieces(n)[2] for n in nets}
