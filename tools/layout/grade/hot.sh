@@ -1,8 +1,8 @@
 #!/bin/bash
 # hot.sh <run> [board] [loop name part ...]      hot loops only, about 1 minute, no KiCad, not counted in any cap
 #   3-D loop solve of the hot loops on <run>/<board>.kicad_pcb with its own copper (default board: the latest of
-#   clean, rt, cu). Loops are set by the placement and the copper plan: routing moves them by about 0.01 nH, so
-#   solve them on `cu` after `layout.sh place` and work on them there. Prints per loop the total, the tier-1 limit,
+#   clean, rt, cu). The placement and the copper plan set the floor: solve on `cu` after `layout.sh place` and
+#   work on the loops there; solve again on `rt`, since signal routes across loop copper can add 0.1 to 0.2 nH. Prints per loop the total, the tier-1 limit,
 #   the best a bench board reached (HOT_REF of the board pack), the change since this run's last solve, and each
 #   capacitor's own loop (the first one carries the loop; a far second capacitor adds little help).
 #   Results: <run>/hot_<board>/ (hot.json, hot_gate.json, hot_gate.log). `layout.sh grade --hot` does the same solve

@@ -104,8 +104,11 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
 
 `L hot <run> [board] [loop name part]` (1 min, no KiCad, free): the 3-D loop solve alone, on `cu` unless you name
 another board. One line per loop: total nH, tier-1 limit, the best a bench board reached, the change since this
-run's last solve, and every capacitor's own loop. Use it after each `L place` in stages 1 and 2; routing does not
-change the result (0.01 nH on the bench boards). When a loop is marked:
+run's last solve, and every capacitor's own loop. Use it after each `L place` in stages 1 and 2, and once more on
+`rt` after the first closed route: signal routes laid across a loop's copper (a sense or filter route between
+the switch's ground pins and the second capacitor, on any layer) added up to 0.23 nH on a bench board, and the
+router does not price that. A capacitor whose own loop jumped between `cu` and `rt` names the place: lay that
+signal by hand in `copper.txt` round the loop, then route with `--keep`. When a loop is marked:
 1. `L moves`: a `HOTVIA` line means the return pins have no room for a via (placement; see layout-placement).
 2. `L view <run> x0 y0 x1 y1 --board=cu --layers=F,In1`: the switch's ground pins and the first capacitor's ground
    pad each need a ground via in or beside the pad, and the top copper between capacitor and switch must not be

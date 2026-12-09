@@ -149,8 +149,8 @@ read the recipe order in layout-power-and-routing step 2 before judging the plac
 
 Screen the hot loops after every `L place` while you place, not once at the end: `L hot <run>` solves all seven
 on the planned copper in about a minute, needs no KiCad and counts against no cap. It prints each loop beside the
-best a bench board reached and marks the ones more than 0.1 nH over it. Routing moves a loop by about 0.01 nH, so
-what `L hot` shows on `cu` is what the finished board will have: the placement and the copper plan decide Ringing.
+best a bench board reached and marks the ones more than 0.1 nH over it. What `L hot` shows on `cu` is the floor:
+the placement and the copper plan set it, and routing can only add to it (0.01 to 0.23 nH on the bench boards).
 Do not freeze a placement with a marked loop. What moved loops on the bench boards:
 - **Vias in the switch's return pins.** The loop closes through the ground plane under the parts, so the switch's
   ground pins need vias in or right beside them (the planner lays them when there is room). A pack-leg FET whose
