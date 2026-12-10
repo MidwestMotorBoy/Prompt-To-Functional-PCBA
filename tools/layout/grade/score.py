@@ -2,7 +2,10 @@
 Gate and rubric points for one graded board, from <outdir>/metrics.json. Writes gate.json, score.json, score.md.
 Port of tools/grade/score.py: every automatic line uses the same formula. Placement, Cost and Reusability are inputs
 (the grader judges placement from the render; cost is session spend at list prices against the reference run).
-Lines whose inputs are missing are null; 'total' is then null and 'auto_total' sums what is known."""
+Lines whose inputs are missing are null; 'total' is then null and 'auto_total' sums what is known.
+--look FILE: the picture review of this board (look.json from `layout.sh look --check`). It adds the gate line
+picture_review: fails while a reject finding is open, "not run" when the review was made on another version of the
+board. --need-look adds the line as "not run" when there is no review at all (use it for the final grade)."""
 import json, os, sys, argparse
 ap = argparse.ArgumentParser()
 ap.add_argument('outdir')
@@ -10,6 +13,8 @@ ap.add_argument('--placement-points', type=float)
 ap.add_argument('--cost-usd', type=float)
 ap.add_argument('--reuse-points', type=float)
 ap.add_argument('--ref-usd', type=float, default=77.0, help='reference spend (one-agent run that set the cost bar)')
+ap.add_argument('--look', help='look.json of the picture review of this board')
+ap.add_argument('--need-look', action='store_true', help='the gate is incomplete without a picture review')
 ap.add_argument('--allow-open', default='3V3:L201', help='power opens that do not fail the gate, NET:REF[+REF],...')
 a = ap.parse_args()
 D = a.outdir
@@ -46,6 +51,17 @@ else:
 if 'bottom_parts' in s:
     bp = s['bottom_parts']
     chk('top_side_only', not bp, f"{len(bp)} movable parts on the bottom side" + (': ' + ' '.join(bp[:30]) + (' ...' if len(bp) > 30 else '') if bp else ''))
+look = None
+if a.look and os.path.exists(a.look):
+    import hashlib
+    look = json.load(open(a.look)); pcb = os.path.join(D, 'cu.kicad_pcb')
+    same = os.path.exists(pcb) and hashlib.sha1(open(pcb, 'rb').read()).hexdigest() == look.get('sha1')
+    o = look.get('open', {}); det = f"{look.get('verdict')}: {o.get('reject', 0)} reject, {o.get('fix', 0)} fix open (reviewer {look.get('reviewer')})"
+    if look.get('stage') != 'board': chk('picture_review', None, 'the review is of the placement only; review the routed board')
+    elif not same: chk('picture_review', None, 'the review is of another version of this board: run look again (' + det + ')')
+    elif look.get('verdict') == 'invalid': chk('picture_review', None, 'findings.json has errors: ' + '; '.join(look.get('errors', [])[:3]))
+    else: chk('picture_review', not o.get('reject'), det + ('; open rejects ' + ' '.join(look.get('open_reject', [])) if o.get('reject') else ''))
+elif a.need_look: chk('picture_review', None, 'not run (layout.sh look, a reviewer, then look --check)')
 st = 'pass' if all(c['ok'] is True for c in checks) else 'FAIL' if any(c['ok'] is False for c in checks) else 'incomplete'
 gate = dict(gate=st, checks=checks, failed=[c['check'] for c in checks if c['ok'] is False], not_run=[c['check'] for c in checks if c['ok'] is None])
 json.dump(gate, open(os.path.join(D, 'gate.json'), 'w'), indent=1)
@@ -96,6 +112,7 @@ r['facts'] = dict(unconnected=unc, drc=drc, unconnected_refill=unc_r, drc_refill
                   wsteps=c.get('wsteps_mid'), short=c.get('short_n'), stairs=c.get('stair_runs'), stairs_per_m=c.get('stair_runs_per_m'),
                   cls=c.get('class_main_share'), vias=c.get('vias'), connection_width_warn=w.get('connection_width', 0),
                   dangling=w.get('track_dangling', 0) + w.get('via_dangling', 0), isolated=w.get('isolated_copper', 0))
+if look: r['facts']['look'] = dict(verdict=look.get('verdict'), open=look.get('open'), kinds=sorted({f['kind'] for f in look.get('findings', []) if f.get('status', 'open') == 'open' and f.get('severity') != 'note'}))
 json.dump(r, open(os.path.join(D, 'score.json'), 'w'), indent=1)
 K = [('gate', 'Gate'), ('completion', 'Completion /15'), ('ringing', 'Ringing /20'), ('losses', 'Losses /15'), ('placement', 'Placement /15'), ('noise', 'Noise /10'),
      ('clean', 'Clean /10'), ('manuf', 'Manuf. /5'), ('cost', 'Cost /5'), ('reuse', 'Reuse /5'), ('total', 'Total /100')]
@@ -103,5 +120,6 @@ f = lambda x: '-' if x is None else x if isinstance(x, str) else f'{x:.1f}'
 md = ['| Board | ' + ' | '.join(k[1] for k in K) + ' |', '|---' * (len(K) + 1) + '|', f"| {s['tag']} | " + ' | '.join(f(r[k]) for k, _ in K) + ' |', '',
       f"Automatic lines: {r['auto_total']:.1f} of {r['auto_max']}" + (f" (missing: {', '.join(r['missing'])})" if r['missing'] else ''), '',
       f"Gate {st}: " + '; '.join(f"{c_['check']} {'ok' if c_['ok'] else 'FAIL' if c_['ok'] is False else 'not run'} ({c_['detail']})" for c_ in checks)]
+if not look and not a.need_look: md += ['', 'Picture review: not run (layout.sh look). The scores do not see scattered power parts, odd pours or untidy tracks.']
 open(os.path.join(D, 'score.md'), 'w').write('\n'.join(md) + '\n')
 print('\n'.join(md))

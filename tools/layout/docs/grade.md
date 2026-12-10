@@ -13,6 +13,14 @@ renders and placement proxies. Skill: `skills/layout-verify-and-grade/SKILL.md`.
 | (default) | + coupling field solve, 7 switch groups | | 476 s (coupling 417 s; 600 s under load) |
 | `--hot` | + 7 hot loops (`hot_score.py`) and the tier-1 gate (`power_gate.py`) | | E 1603 s, B 1376 s (loops 929 / 689 s), both at once on a loaded box |
 
+| `layout.sh look <run> [board] [--place] [--prev=look.json]` | picture review packet: `parts.png` (blocks, power-path links with mm), `copper_<layer>.png`, `tracks*.png`, `packet.md` (questions, kinds, severity, findings format) | `$RUNS/<run>/look_<board>/` or `look_place/` | 5 to 10 s, no KiCad |
+| `layout.sh look <run> [board] [--place] --check` | tests the reviewer's `findings.json` against the board; exit 1 while a reject is open, 2 when the file is unusable | `look.json`, `todo.md`, `f_<id>.png` crops | 2 s |
+
+The grade reads `<board dir>/look_<name>/look.json` when it is there (`--look FILE` names another): gate line
+`picture_review`, failed by an open reject, "not run" when the review is of another version of the board file
+(sha1) or of the placement only. `--need-look` adds the line as "not run" when there is no review. Rubric and the
+blind test on eight past boards: `skills/layout-verify-and-grade/references/picture-review.md`.
+
 Options: `--tag NAME`, `--jobs N` (hot loops in parallel, at most 2 on a shared box), `--placement-points P`,
 `--cost-usd USD` (against `--ref-usd`, default 77), `--reuse-points R`, `--allow-open NET:REF+REF,...`
 (default `3V3:L201`).
@@ -33,6 +41,7 @@ number, the single-board form of `tools/grade/collect.py`), `score.json` + `scor
 | `render2.py` | `tools/grade/render2.py` | `POWER_PARTS` env override; U204 (3V3 buck) added to the power list |
 | `metrics.py` | `tools/grade/collect.py` | one board, reads the outdir; adds unconnected/DRC item lists and a full hot-loop table |
 | `score.py` | `tools/grade/score.py` | same formulas; Placement/Cost/Reuse are arguments; writes gate.json with reasons |
+| `look.py`, `look.sh` | new | picture review: pictures and packet, findings check, crops, verdict; `look.py kinds` prints the finding kinds and the kit action for each |
 | `place_proxy.py`, `monolith_pairs.json` | new | power-pair pad gaps with limits (FLAGS) and Port 1 / Port 2 symmetry error |
 
 The solvers are used in place, not copied: `tools/copper/{cu_dump,dc_score,thermal,render}.py`,
