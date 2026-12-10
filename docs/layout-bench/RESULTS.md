@@ -914,6 +914,81 @@ Honest limits:
 - The big In2 sheet on Fable's board grew outward on its west side, where signal tracks run on In2. With kept
   routes that cost nothing; a fresh route will pay the sheet price there.
 
+## Router changes after the hand-made look: stairs, hot-loop areas, quiet nets, trees (lead, 2026-12-09 to 10)
+
+Logan asked whether the router can be made to avoid stair steps instead of cleaning them up, then approved a list:
+a price on hot-loop copper, nets with several pads as one tree, quiet signals away from switch nodes while routing,
+one signal width, square ends on the In4 bus. All measured on fresh routes (no kept routes) of the two fifth-run
+placements, one change at a time where the machine time allowed. A fresh route differs from run to run in ways a
+kept route does not, so single-route differences under about 1 point of Noise or 0.05 nH are not findings.
+
+**What was built** (`tools/layout/route`): a staircase price in the path search (a bend less than 1 mm after the
+bend before it pays 12, `EROUTE_STAIR`); a price on the area between every hot loop's switch and its capacitors,
+on every layer, vias four times (`--hotpen`, `EROUTE_HOTPEN`); the quiet step's prices for the quiet nets from the
+first pass (`EROUTE_QUIETPEN`); a `retree` step that pulls a whole net and joins it again as one tree; the In4 bus
+bands as square-ended doglegs on 45/90 (`bus4.py`, `--round=1` gives the old shape).
+
+**What the first fresh routes showed before any of that**: with yesterday's one-width default the improve step was
+refused on every fresh route and the boards lost about 0.11 W more than Fable's own fifth-run route. Three causes,
+all in how the router's 0.05 mm grid decides that copper is joined, all fixed: a via within a cell of a pad of
+its net counted as joined; two 0.15 mm track ends that only touch (left when the via between them is pulled)
+counted as joined; and improve dropped a route it judged spare where that route was the pad's only real link (it
+now puts such a route back). With the fixes improve is taken again (GND share of the routed loss 0.14 W to 0.05 W).
+
+**Prices in the routing passes cost connections.** Fable's placement, fresh routes:
+
+| Route | Open at the end | Stair runs | Track mm | Loss W | Loops nH | Noise /10 |
+|---|---|---|---|---|---|---|
+| Baseline, new prices off | 0 | 41 | 3140 | 0.949 | 5.49 | 4.6 |
+| Stair price in the passes (before the fixes) | 6 | 10 | 2992 | - | - | - |
+| Stair price in the passes (after the fixes) | 2 | - | - | - | - | - |
+| Stair + hot-loop price in the passes (before the fixes) | 0 | 9 | 3032 | - | 5.48 | 7.2 |
+| Stair + quiet price in the passes (before the fixes) | 1 | 8 | 3007 | - | 5.49 | 9.6 |
+| Everything in the passes | 2 | 11 | 3219 | 0.946 | 5.49 | 7.0 |
+| Everything but the hot-loop price | 1 | - | - | - | - | - |
+| **Safe defaults: all of it after routing** | **0** | **21** | **3133** | **0.940** | **5.51** | **4.9** |
+
+The stair price in the passes does what Logan asked (41 runs to about 10, for 1 to 3 % more track), and the
+quiet price can lift Noise a lot (9.6 once). But the same board that closes without them ends with one or two
+connections open with them, the same nets on every try (an I2C line with the quiet price, a gate drive with the
+hot-loop price, a bootstrap net with the stair price), and letting failed nets retry without the prices did not
+close them. An open connection is a hard failure, so none of the three is on in the passes by default.
+
+**The safe form** does the same work after routing, where a net is put back when the new tree is not as whole as
+before: retree draws again every net that has stair steps, three or more routes, or tracks through a hot loop's
+area, with the staircase and hot-loop prices on, and KiCad has to find the board no worse. On Fable's board:
+88 nets tried, 38 kept, stair steps 281 to 224, paid in hot-loop areas 11,220 to 3,024; stair runs in the grade
+41 to 21. On Opus's board: 80 tried, 42 kept, steps 338 to 274, hot-loop pay 18,600 to 7,098; stair runs 32 to 24.
+
+| | Fable's board baseline | safe defaults | Opus's board baseline | safe defaults |
+|---|---|---|---|---|
+| Open connections | 0 | 0 | 1 | 1 |
+| Stair runs | 41 | 21 | 32 | 24 |
+| Loss | 0.949 W | 0.940 W | 1.151 W | 1.156 W |
+| Hot loops | 5.49 nH | 5.51 nH | 5.88 nH | 5.87 nH |
+| Noise /10 | 4.6 | 4.9 | 6.1 | 6.0 |
+| Clean /10 | 8.8 | 9.1 | 9.0 | 9.0 |
+| Computed lines /75 | 68.2 | 68.7 | fails the gate | fails the gate |
+
+Honest reading:
+
+- **Stairs: halved safely, quartered at a price.** `EROUTE_STAIR_PASSES=1` is there for an agent to try first and
+  keep when the route closes.
+- **Hot-loop price: no measured gain yet.** Tracks left the loop areas (pay down by 60 to 75 %), but the loop sums
+  did not move (5.88 to 5.87 nH on Opus's board; 5.83 with the price in the passes, 5.79 with it inside improve,
+  where it cut a switch-node pour and the step was refused). The fresh baseline route of Opus's placement is
+  itself at 5.88 nH, not the 5.97 nH of Opus's own route, so most of the 0.23 nH seen in the fifth run was that
+  route, and what is left is via holes more than tracks.
+- **Quiet nets: the after-routing quiet step stays the tool.** Noise moved between 4.6 and 6.4 on the same
+  placement with the same settings, so it is route luck more than any switch here.
+- **Trees:** the first version (only nets with three or more routes) kept 1 to 4 nets of 50. Its use is as the
+  carrier of the stair and hot-loop redraws.
+- **Opus's placement does not close on a fresh route** with or without the changes: one ground pad of C502
+  stays open (its own fifth-run route closed it at two widths). Not diagnosed.
+- **In4 bus:** square-ended doglegs; no change in routing or planned loss on either board. Not looked at in a
+  picture yet.
+- Lead's own slip, for the fourth time: editing a kit shell script while routes were running broke two of them.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -960,7 +1035,9 @@ Honest limits:
 
 1. Done 2026-12-09 (section above): boards that look hand-made. Left from it: the last stair runs in signal
    routing, round ends on hand-drawn bus tracks, and a bench run with the new defaults.
-2. Router: a price or keep-out on hot-loop copper (0.15 to 0.23 nH on Opus's board).
+2. Router (section above): why a price in the passes costs the same one or two nets every time (then the stair
+   price could go on by default); via holes in hot-loop areas; Opus's placement's open ground pad on a fresh
+   route; a bench run with the new defaults.
 3. Planner: PP5V terminals at the PD chip; hand vias it drops; vias on tap vias; its copper over signal pins.
 4. Quiet parts beside switch nodes (a placement check); the 5 V buck loops (0.87 nH against 0.71 nH best).
 5. Small: `L place <run>` without the path; keep the last grade until the new one is done; `L hot` by part name.

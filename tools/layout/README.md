@@ -70,6 +70,16 @@ one width (`EROUTE_OPTS_DEFAULT` has `--w=0.15 --neck=0.15`), and `route --keep`
 two-width result. Measured on two bench boards: loss within 0.005 W, loops and noise unchanged
 (`docs/layout-bench/RESULTS.md`).
 
+## What the router is asked to avoid
+
+In the passes the router prices length, vias, bends and the soft pack sheet (`--softpen`): closing every net
+comes first. The rest is done after routing, where a route with no better way simply stays: improve (loss), retree (nets with stair steps, several routes or tracks through a hot loop's area drawn again as
+one tree, with a price on a bend within 1 mm of the bend before it, `EROUTE_STAIR`, and on the loop areas of every
+layer, `--hotpen` in `LOOK_OPTS`)
+and quiet (quiet nets away from switching copper). Each of these prices can be switched on in the passes too
+(`EROUTE_STAIR_PASSES=1`, `EROUTE_HOTPEN`, `EROUTE_QUIETPEN`); each then left one or two nets open on a bench board. `route/route.sh` has the switches; measured effects
+are in `docs/layout-bench/RESULTS.md`.
+
 ## What is still tied to Monolith
 
 The router's layer stack and rule values (`route/er.py`), the copper planner's options and the In4 bus box, the

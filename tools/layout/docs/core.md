@@ -31,6 +31,8 @@ Everything board-specific. Each value can be overridden from the environment.
 | `PLANNER`, `PLAN_C`, `PLAN_OPTS` | planner P, `constraints_plan.json`, rule switches | power copper plan |
 | `BUS4`, `BUS4B` | PACK_P strip+copy on In4 with box `88,100,122,140`; soft GND fill on B.Cu | extra copper steps (`copper/planner/bus4.py`) |
 | `EROUTE_OPTS_DEFAULT` | `--softpen=PACK_P:2:1.0 --w=0.15 --neck=0.15` | router options for every pass, one signal width (override with `EROUTE_OPTS`) |
+| `QUIET_AGG`, `QUIET_NETS` | switch-node and quiet net patterns | the quiet step after routing (and `EROUTE_QUIETPEN` in the passes, off by default) |
+| `LOOK_OPTS` | `--hotpen=6` | retree and quiet steps: price on every hot loop's area (`hot_loops` in `BOARD_CONSTRAINTS`) |
 | `BOARD_EXAMPLE` | `examples/team-e` | worked example: moves.txt, copper.txt, routes.txt |
 
 A new board: copy the folder, point the template and constraints at the new board, set the plane nets, empty

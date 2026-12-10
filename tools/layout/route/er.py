@@ -24,6 +24,10 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 G = 0.05
+# staircase price: a bend that follows the bend before it by less than STAIR_RUN cells pays STAIR on top of `bend`
+# (EROUTE_STAIR="price:mm", "0" turns it off)
+_st = (os.environ.get("EROUTE_STAIR") or "12:1.0").split(":")
+STAIR = float(_st[0]); STAIR_RUN = int(round(float(_st[1]) / G)) if len(_st) > 1 else 20
 LAYERS = ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]
 NL = 6
 DMAX = 0.8
@@ -197,11 +201,13 @@ def paint_seg(mask, ax, ay, bx, by, r, X0, Y0, val):
 
 
 @njit(cache=True)
-def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, lcost, via_cost, bend, gap, maxn, flow, useflow):
+def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, lcost, via_cost, bend, gap, maxn, flow, useflow, stair, srun):
     """free/freed/tgt/pen: [NL, h, w]; vfree/through/vpen: [h, w]; src: node indices. Returns the path (node indices,
     source first) or an empty array. A node is L * h * w + y * w + x.
     flow [2, NL, h, w] (used when useflow): extra price of a step into a cell, [0] for a step that moves in x (the
-    track runs across current that flows in y), [1] for a step that moves in y; a diagonal step pays 0.71 of both."""
+    track runs across current that flows in y), [1] for a step that moves in y; a diagonal step pays 0.71 of both.
+    stair: extra price of a bend that comes fewer than srun cells after the bend before it (a staircase step or a
+    jog); the first bend of a path and bends after a long straight run pay only `bend`."""
     nl, h, w = free.shape
     A = h * w
     N = nl * A
@@ -209,11 +215,13 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
     par = np.full(N, -1, dtype=np.int32)
     pdir = np.full(N, -1, dtype=np.int8)
     sv = np.zeros(N, dtype=np.int16)
+    rl = np.zeros(N, dtype=np.int16)
     heap = [(np.float32(0.0), np.int64(-1))]
     heap.pop()
     for s in src:
         dist[s] = 0.0
         sv[s] = gap
+        rl[s] = srun
         heapq.heappush(heap, (np.float32(0.0), np.int64(s)))
     DX = np.array([1, -1, 0, 0, 1, 1, -1, -1])
     DY = np.array([0, 0, 1, -1, 1, -1, 1, -1])
@@ -262,14 +270,23 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
                         c += flow[0, L, Y, X]
                     else:
                         c += flow[1, L, Y, X]
-                if pd != -1 and pd != k:
+                turn = pd != -1 and pd != k
+                if turn:
                     c += bend
+                    if rl[idx] < srun:
+                        c += stair
                 ng = g + c
                 ni = L * A + Y * w + X
                 if ng < dist[ni]:
                     dist[ni] = ng
                     par[ni] = idx
                     pdir[ni] = k
+                    if turn:
+                        rl[ni] = 1
+                    elif rl[idx] < srun:
+                        rl[ni] = rl[idx] + 1
+                    else:
+                        rl[ni] = srun
                     s2 = sv[idx] + 1
                     if s2 > gap:
                         s2 = gap
@@ -289,6 +306,7 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
                     dist[ni] = ng
                     par[ni] = idx
                     pdir[ni] = -1
+                    rl[ni] = srun
                     sv[ni] = 0 if not th else sv[idx]
                     heapq.heappush(heap, (np.float32(ng), np.int64(ni)))
     if goal < 0:
@@ -371,6 +389,11 @@ class World:
         self.voids = []                # [dict(x, y, r)]: no pour within r of (x, y) on any layer
         self.softpen = None            # [NL, NY, NX] price per cell on a current-carrying soft pour (set_softpen)
         self.softpen_nets = {}         # net id -> [(L, y0, y1, x0, x1, price array)]: that net's own share (it does not pay it)
+        self.netpen = {}               # net id -> [NL, NY, NX] price per cell for that net only (quiet nets near switching copper)
+        self.allpen = None             # [NL, NY, NX] price per cell for every net but allpen_free (hot-loop areas); vias pay 4x
+        self.allpen_free = set()
+        self.stair_on = False          # True: connect() charges the staircase price (the after-routing steps set it)
+        self.look_off = False          # True: connect() drops the stair, hot-loop and quiet prices (nets that failed: closing comes first)
         self.price_off = False         # True: connect() ignores the flow prices (route_all sets it for nets that failed)
         self.flow = None               # [2, NL, NY, NX] price of a step across the planned current (set_flow)
         self.flow_nets = {}            # net id -> [(L, y0, y1, x0, x1, [2, h, w])]: that net's own share
@@ -738,10 +761,14 @@ class World:
                 ImageDraw.Draw(im).polygon([((x - X0w) / G + 0.5, (y - Y0w) / G + 0.5) for x, y in zip(it[2], it[3])], fill=1)
                 cu[it[1]] |= np.array(im, dtype=np.uint8)
             elif it[0] == "T":
-                paint_seg(cu[it[1]], it[2], it[3], it[4], it[5], max(it[6] / 2 - 0.02, 0.03), X0w, Y0w, 1)
+                # 0.03 under the half width: two track ends that only touch (0.15 mm tracks whose ends are 0.15 mm
+                # apart, left when the via between them is pulled) are not joined in KiCad and must not be here
+                paint_seg(cu[it[1]], it[2], it[3], it[4], it[5], max(it[6] / 2 - 0.03, 0.03), X0w, Y0w, 1)
             elif it[0] == "V":
+                # a via one cell smaller than it is: a via that only comes within a cell of a pad of its net is not
+                # joined to it in KiCad (improve dropped the pad's own stub as a leftover and left the pad open)
                 for L in range(NL):
-                    paint_seg(cu[L], it[2], it[3], it[2], it[3], it[4] / 2 - 0.02, X0w, Y0w, 1)
+                    paint_seg(cu[L], it[2], it[3], it[2], it[3], it[4] / 2 - 0.07, X0w, Y0w, 1)
                 thr.append((it[2], it[3]))
             elif it[0] == "H":
                 thr.append((it[2], it[3]))
@@ -955,6 +982,12 @@ class World:
                 a0, a1, b0, b1 = max(sy0, y0), min(sy1, y1), max(sx0, x0), min(sx1, x1)
                 if a1 > a0 and b1 > b0:
                     pen[Ls, a0 - y0:a1 - y0, b0 - x0:b1 - x0] -= add[a0 - sy0:a1 - sy0, b0 - sx0:b1 - sx0]
+        if self.allpen is not None and n not in self.allpen_free and not self.look_off:
+            ap = self.allpen[:, y0:y1, x0:x1]
+            pen += ap
+            vpen += 4.0 * ap.max(axis=0)
+        if n in self.netpen and extra_pen is None and not self.look_off:
+            pen += self.netpen[n][:, y0:y1, x0:x1]
         flow = _NOFLOW
         if self.flow is not None and not no_flow:
             flow = self.flow[:, :, y0:y1, x0:x1]
@@ -989,7 +1022,7 @@ class World:
         A = h * wd
         for attempt in range(6):
             path = dijkstra(free, freed, vs.astype(np.uint8), tg, through, pen, vpen, sidx.astype(np.int64), routable,
-                            np.array(pref, np.int64), np.array(lcost, np.float64), via_cost, bend, 16, maxn, flow, flow.shape[2] > 1)
+                            np.array(pref, np.int64), np.array(lcost, np.float64), via_cost, bend, 16, maxn, flow, flow.shape[2] > 1, STAIR if (self.stair_on and not self.look_off) else 0.0, STAIR_RUN)
             if len(path) == 0 and deep:
                 deep = False; sidx = sidx0; tg = tgt.astype(np.uint8); continue
             if len(path) == 0:

@@ -10,6 +10,10 @@
 #           priced; a route is replaced only when the new one cuts clearly less, and the result is taken only when
 #           KiCad finds it no worse (unconnected, DRC errors) than the board before. About 2 min. IMPROVE=0 skips it,
 #           IMPROVE=2 runs it twice.
+#   retree:  nets with stair steps, or that ended with three or more routes (a branch laid before its trunk, detours
+#           round routes that have since moved), are pulled whole and joined again as one tree with the staircase
+#           price on; kept when shorter with fewer vias, bends and steps, as whole as before and no dearer under
+#           the sheet prices. RETREE=0 skips it.
 #   quiet:   then the quiet nets of the board pack (QUIET_NETS: sense, feedback, I2C) are pulled and laid again with a
 #           price on every cell near switching copper (QUIET_AGG nets), same layer and the layer above or below;
 #           taken under the same rule. About 1 min. QUIET=0 skips it.
@@ -19,6 +23,20 @@
 # EROUTE_OPTS: router options for every pass (default board.sh EROUTE_OPTS_DEFAULT).
 # IMPROVE_OPTS: router options for the improve step only, after EROUTE_OPTS (board.sh; e.g. a higher --softpen: a
 #   price that would leave nets open in a routing pass is safe here, because a route that finds no better way stays).
+# Prices by environment (read by the router in every step):
+#   EROUTE_STAIR=price:mm   (12:1.0)  a bend less than 1 mm after the bend before it pays 12, so no staircases or
+#                                      jogs where a straight or one 45 degree run will do. On in the improve, retree
+#                                      and quiet steps; retree draws every net with stair steps again under it.
+#                                      "0" = off. EROUTE_STAIR_PASSES=1 turns it on in the passes too (fewest stairs,
+#                                      but it left one or two nets open on a bench board that closes without it).
+#   EROUTE_HOTPEN=price[:margin] (0)  tracks through the area between a hot loop's switch and its capacitors pay per
+#                                      cell on every layer, vias 4 times that (loops from BOARD_CONSTRAINTS). Off in
+#                                      the passes (at 6 it left a net open on a bench board); the retree and quiet
+#                                      steps get it through LOOK_OPTS (--hotpen=6), and retree draws again every net
+#                                      that pays it.
+#   EROUTE_QUIETPEN=scale   (0)       the quiet nets pay scale times the quiet step's prices near switching pads and
+#                                      planned copper from the first pass on. Off by default for the same reason
+#                                      (0.5 left an I2C line open); the quiet step does this work after routing.
 # FLOW=<prices>: the --flow values K:CAP:KVIA:PAR for the improve step (default: the router's own, 10:60:30:0.25).
 # FLOW_FROM_START=1: price the planned current in every pass too. Wins a little more loss on a board that routes
 #   easily; on a tight board it leaves more nets open (nets that fail are retried without the flow prices). Off by default.
@@ -60,9 +78,15 @@ if [ "${IMPROVE:-1}" != 0 ] && [ -f cu.jmap.npz ]; then
     take improve ri rk || break
   done
 elif [ "${IMPROVE:-1}" != 0 ]; then echo "improve: skipped, no cu.jmap.npz (made by layout.sh place)"; fi
+if [ "${RETREE:-1}" != 0 ]; then     # nets with three or more routes drawn again as one tree (RETREE=0 or --no-retree skips)
+  RF=""; [ -f cu.jmap.npz ] && RF=$FL
+  python3 $HERE/eroute.py . cu rw0 --routes=$L.routes.json --fills=$L.e.json $EROUTE_OPTS $IMPROVE_OPTS $LOOK_OPTS $RF --retree > retree.log 2>&1
+  grep -h "^retree: [0-9]" retree.log
+  take retree rw0 rw
+fi
 if [ "${QUIET:-1}" != 0 ] && [ -n "$QUIET_AGG" ] && [ -n "$QUIET_NETS" ]; then
   QF=""; [ -f cu.jmap.npz ] && QF=$FL
-  python3 $HERE/eroute.py . cu rq0 --routes=$L.routes.json --fills=$L.e.json $EROUTE_OPTS $IMPROVE_OPTS $QF "--quiet=$QUIET_AGG;;$QUIET_NETS" > quiet.log 2>&1
+  python3 $HERE/eroute.py . cu rq0 --routes=$L.routes.json --fills=$L.e.json $EROUTE_OPTS $IMPROVE_OPTS $LOOK_OPTS $QF "--quiet=$QUIET_AGG;;$QUIET_NETS" > quiet.log 2>&1
   grep -h "^quiet: [0-9]" quiet.log
   take quiet rq0 rq
 fi
