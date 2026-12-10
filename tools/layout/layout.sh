@@ -51,7 +51,7 @@ LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 . "$LAYOUT/env.sh"
 SUB=$1; shift
-usage() { sed -n '2,46p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,48p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
