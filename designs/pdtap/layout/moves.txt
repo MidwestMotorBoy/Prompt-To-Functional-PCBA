@@ -1,0 +1,63 @@
+# PD Tap placement, run p1. Board x 100..158, y 100..136. Power path runs west to east along y = 118..120:
+#   J101 (VBUS 20 V, 1 A) -> U201 buck with C202/C201 -> L201 -> C204/C205 (5 V, 3 A) -> R301 shunt -> Q301 switch -> J301
+# Blocks: PD controller north-west above the connector; TVS south-west; MCU bottom centre above the headers;
+# measurement dividers and the 3.3 V regulator bottom right; sense amplifier and switch drive north-east.
+# --- buck (hot loop first)
+U201 118.5 118 r180        # VIN/SW/GND pins face east, toward the inductor; FB/EN/BOOT face west
+C202 121.9 118 r90         # first hot-loop capacitor: VBUS pad at VIN (north), GND pad at GND (south), SW passes under it
+C201 119.0 115.3 r180      # 100 nF at VIN, VBUS pad east
+L201 127.8 118             # SW pad west, 5 V pad east
+C203 118.5 120.7           # bootstrap: BOOT pad west under the BOOT pin
+R202 114.7 117.05 r180     # FB divider bottom, FB pad east at the FB pin
+R201 114.7 115.4           # FB divider top, FB pad east
+C204 133.7 118 r270        # output capacitors: 5 V pads south, in line with the shunt
+C205 136.2 118 r270
+TH301 125.5 113.4          # thermistor against the inductor and buck
+# --- output: shunt, sense, switch
+R301 140.0 119.7           # shunt in the path: 5 V pad west, switched side east
+Q301 144.6 119.7 r180      # source tab west at the shunt, drains east at the terminal
+R302 138.3 116.85 r270     # sense filter: 5 V pad south at the shunt's west pad
+R303 141.7 116.85 r270     # sense filter: switched-side pad south at the shunt's east pad
+C301 140.0 116.85 r90      # across the sense pair
+U301 140.0 113.4           # sense amplifier, inputs face the shunt
+C302 141.2 110.6           # amplifier supply
+R304 136.2 112.45 r180     # amplifier output series resistor
+R305 144.6 116.8           # gate pull-up to source
+C308 144.6 115.15          # gate soft-start capacitor
+R306 144.6 113.5 r180      # gate series resistor
+Q302 144.9 110.6           # gate pull-down FET
+R307 148.0 110.0 r90       # OUT_EN pull-down
+C304 145.6 124.0 r90       # output capacitor at the terminal
+D301 150.6 126.0 r180      # output TVS
+# --- PD input
+U101 112.0 108.6           # PD controller above the connector, CC pins face south-east
+C102 109.5 104.8 r180      # VDD capacitor at pin 1
+R101 112.8 104.8 r180      # VDD feed
+R104 117.6 105.9 r180      # PG pull-up
+R103 117.6 107.6           # CFG1 (not fitted)
+R102 117.6 109.3 r180      # VBUS detect series resistor
+C101 110.6 115.0 r90       # 100 nF at the connector
+D101 110.0 126.0 r180      # input TVS
+# --- MCU
+U402 121.5 127.2           # MCU above the headers
+C404 116.2 126.55 r90      # 100 nF across VDD/VSS pins
+C403 114.45 126.55 r90     # 4.7 uF
+C405 114.9 129.3 r180      # NRST capacitor
+C303 114.9 130.95 r180     # ISENSE filter capacitor at the ADC pin
+R402 129.0 125.4 r180      # SDA pull-up
+R401 129.0 127.05 r180     # SCL pull-up
+R312 129.0 128.7           # NTC pull-up
+R309 129.0 130.35          # VOUT divider bottom
+C307 132.4 125.4           # NTC filter
+C306 132.4 127.05          # VIN filter
+R311 132.4 128.7           # VIN divider bottom
+R310 132.4 130.35          # VIN divider top
+C305 135.8 128.7           # VOUT filter
+R308 135.8 130.35          # VOUT divider top
+U401 137.6 124.0           # 3.3 V regulator, input from the 5 V capacitors above it
+C401 133.9 122.6           # regulator input capacitor
+C402 140.8 124.0 r90       # regulator output capacitor
+D401 133.1 102.3           # LEDs at the top edge beside the button
+D402 136.3 102.3
+R403 133.1 104.1
+R404 136.3 104.1

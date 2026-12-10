@@ -42,7 +42,8 @@ if 'hot' not in s: chk('hot_loops_tier1', None, 'not run (grade with --hot)')
 elif not hot: chk('hot_loops_tier1', False, 'hot_gate.log has no summary line (solver failed?)')
 else:
     fails = [r['loop'] for r in s.get('hot_rows', []) if r['tier1'] != 'pass']
-    chk('hot_loops_tier1', hot[0] == hot[1] == 7, f'{hot[0]} of {hot[1]} pass tier 1, sum {hot[2]} nH' + (f'; failing {fails}' if fails else ''))
+    chk('hot_loops_tier1', hot[0] == hot[1] == int(os.environ.get('HOT_LOOPS_N', 7)),   # board pack: number of hot loops (Monolith 7)
+        f'{hot[0]} of {hot[1]} pass tier 1, sum {hot[2]} nH' + (f'; failing {fails}' if fails else ''))
 if 'bottom_parts' in s:
     bp = s['bottom_parts']
     chk('top_side_only', not bp, f"{len(bp)} movable parts on the bottom side" + (': ' + ' '.join(bp[:30]) + (' ...' if len(bp) > 30 else '') if bp else ''))

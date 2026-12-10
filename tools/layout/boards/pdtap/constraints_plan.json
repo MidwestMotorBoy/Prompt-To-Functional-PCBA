@@ -1,0 +1,322 @@
+{
+ "across": {
+  "C203": 5.5,
+  "C301": 0.1,
+  "C308": 5.5,
+  "Q301.G": 5.5
+ },
+ "copper": {
+  "_doc": "planner overrides for PD Tap: the buck's SW pin is a small IC pad, which the terminal rule does not take for a current terminal",
+  "terminals": {
+   "SW": [
+    "U201.2",
+    "L201.1"
+   ]
+  }
+ },
+ "draw": {
+  "U201": {
+   "boot": "C203",
+   "bst": "BOOT",
+   "cin": [
+    "C201",
+    "C202"
+   ],
+   "cout": [
+    "C204",
+    "C205"
+   ],
+   "div": [
+    "R201",
+    "R202"
+   ],
+   "fb": "FB",
+   "inductor": "L201",
+   "kind": "buck",
+   "sw": "SW",
+   "vin": "VIN"
+  }
+ },
+ "expect": {
+  "Buck 5V/5V": {
+   "at": "U201.FB",
+   "bind": {
+    "Rbot": "R202",
+    "Rtop": "R201",
+    "VFB": "TPS54302.VFB"
+   },
+   "expr": "VFB * (1 + Rtop / Rbot)",
+   "target": 5.08,
+   "tol": 0.02,
+   "unit": "V"
+  },
+  "Output/VIN full scale": {
+   "at": null,
+   "bind": {
+    "Rbot": "R311",
+    "Rtop": "R310"
+   },
+   "expr": "21 * Rbot / (Rtop + Rbot)",
+   "target": 2.74,
+   "tol": 0.03,
+   "unit": "V"
+  }
+ },
+ "heat": {
+  "L201": {
+   "w": 0.35,
+   "why": "about 30 mohm DCR at 3 A plus core, estimate"
+  },
+  "Q301": {
+   "w": 0.1,
+   "why": "about 10 mohm at 3 A with 5 V gate drive"
+  },
+  "R301": {
+   "w": 0.09,
+   "why": "10 mohm at 3 A"
+  },
+  "U201": {
+   "w": 0.75,
+   "why": "15 W out at about 91 % from 20 V: 85 and 40 mohm FETs at 3 A plus switching, estimate"
+  }
+ },
+ "hot_loops": {
+  "HL_BUCK": {
+   "caps": [
+    "C202",
+    "C201"
+   ],
+   "ret": "GND",
+   "supply": "VBUS",
+   "switch_pins": [
+    "U201.VIN",
+    "U201.GND"
+   ]
+  }
+ },
+ "kelvin": {
+  "RSNS": {
+   "neg": "SNS_N",
+   "pos": "SNS_P",
+   "resistor": "R301"
+  }
+ },
+ "near_mm": {},
+ "nets": {
+  "3V3": {
+   "current_a": 0.05,
+   "kind": "power",
+   "max_v": 3.6
+  },
+  "5V": {
+   "current_a": 3.0,
+   "kind": "power",
+   "max_v": 5.5
+  },
+  "5V_OUT": {
+   "current_a": 3.0,
+   "kind": "power",
+   "max_v": 5.5
+  },
+  "5V_SW": {
+   "current_a": 3.0,
+   "kind": "power",
+   "max_v": 5.5
+  },
+  "BOOT": {
+   "max_v": 26.5
+  },
+  "BTN": {
+   "max_v": 3.6
+  },
+  "CC1": {
+   "max_v": 8
+  },
+  "CC2": {
+   "max_v": 8
+  },
+  "FB": {
+   "max_v": 1
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "INA_OUT": {
+   "max_v": 3.6
+  },
+  "ISENSE": {
+   "max_v": 3.6
+  },
+  "LED_G": {
+   "max_v": 3.6
+  },
+  "LED_G_A": {
+   "max_v": 3.6
+  },
+  "LED_R": {
+   "max_v": 3.6
+  },
+  "LED_R_A": {
+   "max_v": 3.6
+  },
+  "NRST": {
+   "max_v": 3.6
+  },
+  "NTC": {
+   "max_v": 3.6
+  },
+  "OUT_EN": {
+   "max_v": 3.6
+  },
+  "PD_CFG1": {
+   "max_v": 3.6
+  },
+  "PD_DPDM": {
+   "max_v": 3.6
+  },
+  "PD_OK_N": {
+   "max_v": 3.6
+  },
+  "PD_VBUS_DET": {
+   "max_v": 21
+  },
+  "PD_VDD": {
+   "max_v": 3.6
+  },
+  "SCL": {
+   "max_v": 3.6
+  },
+  "SDA": {
+   "max_v": 3.6
+  },
+  "SNS_N": {
+   "max_v": 5.5
+  },
+  "SNS_P": {
+   "max_v": 5.5
+  },
+  "SW": {
+   "current_a": 3.0,
+   "edge_ns": 5,
+   "kind": "switching",
+   "max_v": 21,
+   "swing_v": 21
+  },
+  "SWCLK": {
+   "max_v": 3.6
+  },
+  "SWDIO": {
+   "max_v": 3.6
+  },
+  "SW_GATE": {
+   "max_v": 5.5
+  },
+  "SW_GATE_PULL": {
+   "max_v": 5.5
+  },
+  "UART_RX": {
+   "max_v": 3.6
+  },
+  "UART_TX": {
+   "max_v": 3.6
+  },
+  "VBUS": {
+   "current_a": 1.0,
+   "kind": "power",
+   "max_v": 21,
+   "normal_v": 20
+  },
+  "VIN_SNS": {
+   "max_v": 3.6
+  },
+  "VOUT_SNS": {
+   "max_v": 2.8
+  }
+ },
+ "pin_pads": {
+  "J101.VBUS": [
+   "A4",
+   "A9",
+   "B4",
+   "B9"
+  ],
+  "J301.1": [
+   "1"
+  ],
+  "L201.2": [
+   "2"
+  ],
+  "Q301.G": [
+   "4"
+  ],
+  "U101.CFG1": [
+   "9"
+  ],
+  "U101.PG": [
+   "10"
+  ],
+  "U101.VBUS": [
+   "8"
+  ],
+  "U101.VDD": [
+   "1"
+  ],
+  "U201.BOOT": [
+   "6"
+  ],
+  "U201.FB": [
+   "4"
+  ],
+  "U201.GND": [
+   "1"
+  ],
+  "U201.VIN": [
+   "3"
+  ],
+  "U301.+": [
+   "3"
+  ],
+  "U301.V+": [
+   "5"
+  ],
+  "U401.VIN": [
+   "1"
+  ],
+  "U401.VOUT": [
+   "5"
+  ],
+  "U402.NRST": [
+   "6"
+  ],
+  "U402.VDD": [
+   "4"
+  ]
+ },
+ "serves": {
+  "C101": "J101.VBUS",
+  "C102": "U101.VDD",
+  "C201": "U201.VIN",
+  "C202": "U201.VIN",
+  "C203": "U201.BOOT",
+  "C204": "L201.2",
+  "C205": "L201.2",
+  "C301": "U301.+",
+  "C302": "U301.V+",
+  "C304": "J301.1",
+  "C308": "Q301.G",
+  "C401": "U401.VIN",
+  "C402": "U401.VOUT",
+  "C403": "U402.VDD",
+  "C404": "U402.VDD",
+  "C405": "U402.NRST",
+  "R101": "U101.VDD",
+  "R102": "U101.VBUS",
+  "R103": "U101.CFG1",
+  "R104": "U101.PG",
+  "R201": "U201.FB",
+  "R202": "U201.FB"
+ },
+ "waive": {
+  "absmax: U101.VBUS": "the datasheet asks for a series resistor from this detect pin to VBUS (R102) and the part is made to request 20 V, so the pin clamps and R102 limits the current. OPEN: R102's value is not confirmed against the datasheet drawing; confirm before fabrication"
+ }
+}
