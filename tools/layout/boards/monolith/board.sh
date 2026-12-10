@@ -18,9 +18,9 @@
 : "${PLANNER=$LAYOUT/copper/planner/plan_copper_p.py}"
 # planner-only constraints (terminal overrides: PPHV pours only at the PD pin, the shunt and its capacitor)
 : "${PLAN_C=$BOARD/constraints_plan.json}"
-: "${PLAN_OPTS=--sealed=1 --taps=1 --joinfix=1 --epstrip=1 --directjoin=1 --nogrow_dead=1 --gndesc=1 --connesc=1 --pinesc=1 --pinesc_refs=U501 --pinesc_near=1 --gndpair=1}"
+: "${PLAN_OPTS=--sealed=1 --taps=1 --joinfix=1 --epstrip=1 --directjoin=1 --nogrow_dead=1 --gndesc=1 --connesc=1 --pinesc=1 --pinesc_refs=U501 --pinesc_near=1 --gndpair=1 --latejoin=1}"
 # PACK_P second copy on In4 (strip tree + full copy inside the box round the pack switch), soft GND fill on B.Cu
-: "${BUS4=--mode=strip+copy --w=3 --box=88,100,122,140}"
+: "${BUS4=--mode=strip+copy --w=3 --box=88,100,122,140 --min_a=2}"
 : "${BUS4B=--net=GND --layer=B.Cu --mode=fill --prio=0 --soft=1}"
 # router options for every pass: signal tracks pay 1.0 per cell to cross the soft PACK_P pour on In2 (layer index 2);
 # one signal width (0.15 mm everywhere instead of 0.2 with 0.15 necks: no width steps along a track)
@@ -40,3 +40,7 @@ export QUIET_AGG QUIET_NETS
 # lowest loop total a bench board has reached, per kind of hot loop (nH): the target `layout.sh hot` prints beside each loop
 : "${HOT_REF=HL_3V3=0.99 HL_5V=0.71 HL_IN=0.71 HL_OUT=0.72}"
 export HOT_REF
+# lowest planned copper loss a bench board has reached, per kind of power net (W, last part of the net name): the
+# target `layout.sh place` and `layout.sh loss` print beside each net (five bench placements, 2026-12-10)
+: "${LOSS_REF=CELL_P=0.068 CELL_P_RAW=0.021 FET_MID=0.004 AC_SNS_N=0.005 BAT_SNS_P=0.006 PP5V=0.003 PPHV=0.003 SW1=0.010 SW2=0.009 VBUS=0.036 CELL_N=0.007 PACK_P=0.167 GND=0.190}"
+export LOSS_REF
