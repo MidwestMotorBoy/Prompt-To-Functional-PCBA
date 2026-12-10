@@ -157,6 +157,9 @@ orange = blocked only by routes, green dots = via sites).
   that carries current needs `--softpen=NET:LAYER:PRICE` (Monolith default `PACK_P:2:1.0`, set in
   `EROUTE_OPTS_DEFAULT`): routed loss 1.27 W became 1.14 W. At 2.0 one I2C net stays open in every pass.
   Override per run with `EROUTE_OPTS="..." L route <run>`; several sheets: `--softpen=PACK_P:2:1.0,GND:5:0.5`.
+- Fewer stair steps: `EROUTE_STAIR_PASSES=1 L route <run>` prices stair steps while routing (stair runs about 40 to 10
+  on one bench board, 1 to 3 % more track), but on that board it left one or two nets open. Try it on one route and
+  keep it only if that route closes; otherwise route without it (the retree step after routing halves stairs safely).
 
 - **Price by planned current (the improve step).** `L place` writes `cu.jmap.npz`: for every power net and layer,
   the current per mm of width the planned copper carries, in x and in y. A track step across that flow pays
