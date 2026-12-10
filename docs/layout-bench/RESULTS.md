@@ -1058,6 +1058,112 @@ Tried and dropped:
 Still open from the picture review: the 3V3 sheet on In3 in five or six pieces on Fable's board; the VBUS pour
 that wraps the 5 V capacitors.
 
+## Sixth and seventh clean-start runs: the hand-made-look defaults, then the combined kit, and a cheaper model (2026-12-10)
+
+Logan approved the improvement list ("Yep, I approve all. Get to it."). This thread ran the benches for it. Same
+prompt, limits, checkout method and measures as the fifth run; run names now carry a prefix per subject. Leak scans
+against every earlier board (22, then 24): 0 hits. Read audits armed last: no read of any folder with earlier
+boards in either window (only the lead's own session files and, in the last part of the seventh run, the lead's
+own regrade jobs).
+
+**Sixth run**: commit ca0b7ab (PR 9 with the ortho step and one signal width as defaults), Opus 5.5 and Fable 5.2.
+**Seventh run**: a bench branch of PR 9 at 801db44 (retree after routing, stair / hot-loop / quiet prices off in the
+passes) merged with PR 10 (picture review, `grade --need-look`) and PR 12 (PP5V late joins, `HOTFIT`, loss per
+net), plus one routing-skill line on `EROUTE_STAIR_PASSES=1`. Three subjects at once on the 4-core machine: Opus 5.5,
+Fable 5.2 and, as the cheaper-model test, Sonnet 5.5. Boards and files: project files `layout-bench/sixth-*`,
+`seventh-*`, pictures in `sixth/` and `seventh/`.
+
+| | Opus 5.5, sixth (o61) | Fable 5.2, sixth (f61) | Opus 5.5, seventh (o73) | Fable 5.2, seventh (f75) | Sonnet 5.5, seventh (s75) |
+|---|---|---|---|---|---|
+| Gate | **pass**, unaided | **pass**, unaided | **pass**, unaided | **pass**, unaided | **fail**: 11 connections open |
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 11 / 0 |
+| Hot loops, sum | 5.60 nH | 5.67 nH | 5.63 nH | 5.59 nH | 5.73 nH |
+| Copper loss after cleanup | 0.832 W | 0.918 W | 1.160 W | 0.916 W | 1.451 W |
+| Completion /15 | 14.8 | 14.8 | 14.9 | 14.9 | 12.6 |
+| Ringing /20 | 19.5 | 19.1 | 19.4 | 19.6 | 18.9 |
+| Losses /15 | 15 | 15 | 14.0 | 15 | 9.4 |
+| Noise /10 (analog and sense sum, worst I2C) | 4.3 (325 mV, 52 mV) | 9.0 (73 mV, 6 mV) | 5.0 (220 mV, 88 mV) | 6.4 (404 mV, 5 mV) | 6.5 (185 mV, 42 mV) |
+| Cleanliness /10 (stair runs, width steps) | 9.0 (30, 1) | 9.1 (28, 2) | 9.2 (9, 7) | 9.2 (18, 3) | 9.1 (28, 1) |
+| Manufacturability /5 | 4.8 | 4.9 | 4.9 | 4.9 | 4.9 |
+| **Computed lines /75** | **67.5** | **71.8** | **67.3** | **69.9** | 61.3 (gate fail) |
+| Placement by eye, blind /15 | 13 | 12 | 12.5 | 13 | 11.5 |
+| Placement screens / copper rebuilds / routes / hot grades | 4 / 9 / 8 (cap) / 2 | 6 / 11 / 6 / 2 | 1 / 11 / 5 / 1 | 2 / 12 / 8 (cap) / 2 | 2 / 5 / 4 / 1 |
+| Wall time | 5 h 15 | 4 h 16 | 3 h 39 | 4 h 14 | 7 h 00 |
+| Lead regrade | equal line for line | equal line for line | equal (67.3) | equal (69.9) | equal (61.3, gate fail) |
+| Lead rebuild from text files and last routes file | 0 / 0, 0.832 W | 0 / 0, 0.918 W | 0 / 0, 1.159 W | 0 / 0, 0.917 W | not rebuilt |
+
+What the sixth run shows (hand-made look and one width as defaults):
+
+- **Best scores so far, both models**: 67.5 and 71.8 against 64.7 and 68.9 in the fifth run. Both unaided. Six
+  clean-start runs each: eleven of twelve gate passes.
+- **Cleanliness is 9 on both boards with no hand work on widths** (fifth run: 6.7 for Opus; Fable reached 9.0 only
+  by re-widthing its routes file). Width steps 1 and 2. This is the one-width default doing what it was built for.
+- **Opus's ringing gap is gone**: 5.60 nH against Fable's 5.67 nH (fifth run 5.97 against 5.54). Its loss is the
+  lowest of any bench board (0.832 W; 0.049 W taken out of planned copper by routing).
+- **What separates the two is Noise**, 4.3 against 9.0. Opus spent its last three routes on it (3.4 to 4.3: a
+  bootstrap net moved off In3 beside an enable line, thermistor tap vias moved clear of switch pours). Fable's 9.0
+  came with its first closed route. On the fifth run it was the other way round (6.2 against 5.3), so most of this
+  is where the router happened to put the sense nets, as the router thread also found.
+- **First routes still do not close.** Opus's first route left 18 connections open, Fable's 6; both needed four to
+  five `--keep` routes with hand copper at the PD-chip pin rows (CC, I2C, CHG_INT) and the charger's north pin row.
+  Opus used all 8 routes.
+- Fable lost 4.8 points to six isolated fill islands left by its own `dropz` lines until it wrote a helper to find
+  them; nothing in `place` or `route` prints them.
+
+What the seventh run shows (router changes, picture review, planner changes, all at once):
+
+- **No gain in the totals**: 67.3 and 69.9 against 67.5 and 71.8. Fable's own score has moved by up to 4 points
+  between runs on the same kit, so neither difference is a finding. Seven clean-start runs each: thirteen of
+  fourteen gate passes.
+- **Stair runs went down**: 9 on Opus's board and 18 on Fable's against 30 and 28 in the sixth run. That is the
+  retree step; neither notes file records a route with `EROUTE_STAIR_PASSES=1`. The Clean line hardly moves (9.0 to
+  9.2) because it was already near its top.
+- **Opus's loss went up to 1.160 W** (planned 1.00 W, routing took 0.159 W, 0.104 W of it in the pack sheet). It
+  used one placement screen and froze; the per-net loss table was on its screen, and it did not act on it. Fable's
+  loss is unchanged (0.916 W).
+- **The picture review ran only as a self-review.** A bench subject is itself a sub-agent and has no tool to start
+  a reviewer, so all three used the skill's fallback (same agent, one sitting). Each found 3 to 6 `fix` items and
+  no `reject`; Fable closed two of five and lost a 147 mm2 piece of its 3V3 sheet doing it. The independent
+  reviewer, which is the point of that stage, is not tested by this run.
+- **Planner late joins**: Fable's notes name one late PP5V join on In3 that crossed a hand strip and had to be
+  re-laid; Opus's board has no PP5V loss left to the router (+0.000 W in joined nets, 0.05 W in the sixth run).
+
+The cheaper model (Sonnet 5.5, same prompt, same kit, same limits):
+
+- **It placed all 245 parts legally on the top side in two placement screens, with every hot loop at tier 1
+  (5.73 nH)**, and its placement scored 11.5 by eye, between the earlier hand teams and the two stronger models.
+  The tools carried it through placement and copper planning without help.
+- **It could not close the route.** Four routes: 16, 12, 11 and 12 connections open. The knot is the same on every
+  try: the CC protector of Port 2 sits 6 mm off its connector pins and over the PD chip's pin row, with the wide
+  VBUS join between them. It named the cause correctly after the third route, said a placement change was needed,
+  and judged there was no time for another cycle (each route took 30 to 60 min with three jobs on the machine). It
+  stopped at 7 h with 4 routes, 10 screens and 10 rebuilds unused.
+- Its loss (1.451 W) is the open VBUS and the unfinished copper, not a placement result.
+- This is where Opus 5.5 stood in the first clean-start test (all parts placed, 7 connections open). What moved
+  Opus from there to thirteen passes was `L sites`, the join dry run with `BOXED` lines and the stall stop. Sonnet
+  had those and read them (its notes quote the `BOXED` line for the PD chip's pin 8) but moved the capacitors
+  rather than the protector chip. One run: a result, not a rate.
+
+Run incidents: three restarts of the lead's worker stopped the agents (resumed from their notes each time); docker
+had to be restarted once by a subject. Three jobs on four cores slowed every route. Costs are not measured (the
+sub-agent record gives tokens for the last segment only: 60 k to 285 k tokens, 35 to 156 tool calls); all runs are
+far below the $300 cap.
+
+What the subjects reported about the kit and skills (sixth and seventh run):
+
+- A lane that fits one 0.15 mm track only off the router's grid is reported as "open" with no hint (Fable).
+- `dropz` / `drop` leave isolated fill islands that only the grade counts (Fable).
+- A ground pad ringed by other nets' escapes gets no via in the pad and no `NOSITE` line at route time (Fable;
+  this is the C502 pad the router thread also saw).
+- `L hcheck` checks against planned copper only and flags rounded pads by their box (Opus).
+- `L grade` wipes the last grade at its start; `--tag` is not explained (Opus, again).
+- The skills do not say that a grade without `--hot` is uncapped, and noise is only visible after a 4-minute
+  grade; `L prox` shows 0 mm for coupling through vias and the next layer (Opus).
+- `route --keep` re-lays any net a hand line blocks without saying where it went (Opus).
+- `L place` on a run folder made by hand fails on a missing `base.e.json` with no pointer to `L init`; `NO PATH`
+  from `L joins` does not name the obstacle (Sonnet).
+- No tool to start the picture reviewer from inside a bench subject (all three).
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -1098,6 +1204,12 @@ that wraps the 5 V capacitors.
 - Fifth run, with a one-minute loop solve and a check for return vias in the kit: **64.7 and 68.9 of 75**, the
   fourth run's result again. The placement fault behind Opus's weak loops is gone; half of its ringing gap is left
   on the planned copper and the other half is signal routes the router lays across hot-loop copper.
+- Sixth run, with the hand-made look and one signal width as defaults: **67.5 and 71.8 of 75**, the best of both
+  models, Cleanliness 9 on both without hand work, Opus's ringing gap closed. Seventh run, with the router, picture
+  review and planner changes together: 67.3 and 69.9, fewer stair runs (9 and 18 against 30 and 28), no gain in
+  the totals. Thirteen of fourteen clean-start runs pass the gate.
+- A cheaper model (Sonnet 5.5) on the same kit places the whole board legally with every hot loop at tier 1, and
+  does not close the route (11 connections open after four routes, one knot at a CC protector chip). One run.
 - Everything is modelled. No board has been built.
 
 ## Next
@@ -1116,4 +1228,6 @@ that wraps the 5 V capacitors.
    over signal pins; the 3V3 sheet in pieces; the VBUS pour round the 5 V capacitors.
 4. Quiet parts beside switch nodes (a placement check).
 5. Small: `L place <run>` without the path; keep the last grade until the new one is done; `L hot` by part name.
-6. Tier 3: a second board pack and the held-out board.
+6. A second board pack and the held-out board (PR 11 has a first second board). Cheaper model: done once (Sonnet 5.5,
+   seventh run): get the CC protector placement into a check or the placement skill, then run it again alone on
+   the machine.
