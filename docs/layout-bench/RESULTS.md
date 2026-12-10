@@ -989,6 +989,75 @@ Honest reading:
   picture yet.
 - Lead's own slip, for the fourth time: editing a kit shell script while routes were running broke two of them.
 
+## Power planner and placement screens: supply-pin joins, converter loops, loss per net (lead, 2026-12-10)
+
+Logan approved the improvement list on 2026-12-09. This part covers the copper planner's PP5V terminals, the 5 V buck
+loops, and what a weaker agent needs at the placement screen. The router belongs to another thread and is not
+touched. Everything is measured on the two fifth-run boards rebuilt from their own text files and kept routes
+(before = the "hand-made look" state above). Boards and pictures: project files `layout-bench/planner-placement`.
+
+What was found:
+
+- **PP5V at the PD chip.** The planner's PP5V terminals were the buck's inductor and output capacitors only; the PD
+  chip's pin 34, its capacitor and the second VBUS pin 32 were left to the router's power pass, which joined them
+  on F.Cu through the CC and SBU lanes. Every bench agent redrew them by hand. New planner rule (`latejoin.py`):
+  the pads named in the planner constraints get a checked 0/45/90 track to the net's copper after all pours and
+  ground vias are placed, over the top, the inner signal layers and the bottom, with a price on the room in front
+  of signal pins so a via wins there. On the two placements it joins 5 of 8 such pads; the other 3 are boxed in by
+  the placement itself (a capacitor of another net in front of the pin) and are now named instead of silently
+  left open.
+- **5 V buck loops.** The gap to the best board was the first capacitor's position along the pin row. With one
+  pad level with its pin (the other 0.5 mm off): 0.88 and 0.74 nH. Centred on the VIN / GND pin pair with the
+  courtyards touching: 0.76 and 0.68 nH (0.68 is the lowest 5 V loop on any bench board). Centred but 0.12 mm
+  further out: 0.83 nH. On Fable's board, already centred, 0.09 mm closer changed nothing (+0.03 nH), and centring
+  the 3V3 buck's capacitor by 0.2 mm changed nothing (0.97 nH). The second capacitor is not the cause. The
+  placement check now prints `HOTFIT` with the move line for converter chips (not for FETs, where centring
+  measured worse).
+- **Opus's loss gap is placement, net by net.** Planned loss per net over five bench placements spreads widely:
+  fuse to charge FET 0.068 to 0.150 W, PD chip to input shunt 0.003 to 0.077 W, shunt to FET 0.005 to 0.054 W,
+  connector to PD chip 0.036 to 0.110 W. Opus's fifth board is 0.365 W over the per-net bests on six nets, Fable's
+  0.20 W on four. `layout.sh place` now prints that table (`layout.sh loss`), each net beside the best a bench
+  board reached, as `layout.sh hot` does for loops.
+- **The In4 PACK_P copy.** Its thin arms to capacitors and small loads (flagged in 8 of 8 picture reviews) are
+  gone: bands only between terminals of 2 A or more. Cost 0.001 W on Fable's board and 0.011 W on Opus's. A
+  crashed bus-copy step used to be skipped silently; without the In4 copy the pack net loses 0.15 W more, so
+  `place` now stops on it.
+
+| | Fable's board before | after | Opus's board before | after (with the two `HOTFIT` moves) |
+|---|---|---|---|---|
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Hot loops on planned copper | 5.43 nH | 5.43 nH | 5.74 nH | 5.55 nH |
+| Hot loops, routed | 5.51 nH | 5.51 nH | 5.92 nH | 5.65 nH |
+| Loss, planned copper | 0.845 W | 0.848 W | 0.984 W | 1.015 W |
+| Loss, routed | 0.922 W | 0.925 W | 1.147 W | 1.159 W |
+| Ringing /20 | 20.0 | 20.0 | 17.9 | 19.2 |
+| Noise /10 (analog sum, worst I2C) | 5.5 | 5.6 (287 mV, 16 mV) | 6.2 (246 mV, 37 mV) | 5.5 (276 mV, 52 mV) |
+| Completion /15 | 14.8 | 14.8 | 14.8 | 14.3 |
+| Computed lines /75 | 69.1 | 69.2 | 66.9 | 66.7 |
+
+Honest reading:
+
+- Fable's board is unchanged within noise: its agent had already done by hand what the planner now does.
+- Opus's board gains 1.3 points of Ringing and loses them again elsewhere. Its planned loss rises 0.03 W because
+  Port 1's PP5V is now joined and counted in the plan (it was an open net before, counted only after routing) and
+  the In4 arms are gone. Twelve of 410 kept routes had to be laid again round the new copper; one I2C net now runs
+  nearer a switch node (37 to 52 mV) and two stubs dangle (Completion). That is the router's spread on re-laid
+  routes, not a planner effect, but the board is not better overall.
+- The loss table and the `HOTFIT` line change nothing on a finished board. They are there for the agent that is
+  still placing, and no agent has run with them. The 0.2 to 0.4 W they point at is larger than what routing
+  costs, so that is where the next bench run should show a difference or not.
+
+Tried and dropped:
+
+- A loss estimate at the placement screen from pad distances alone (a tree over the series terminals, squares of
+  copper per link): correlation 0.65 to 0.78 with the solved loss on five placements, and it missed the worst
+  nets, where the pour has to wind round other parts. The two-minute copper plan stays the measure.
+- Checks for stray parts (distance to the rest of the schematic section; long nets inside one block): 16 to 22
+  hits per board, most of them legitimate (cell wires, I2C, thermistors). The picture review covers scatter.
+
+Still open from the picture review: the 3V3 sheet on In3 in five or six pieces on Fable's board; the VBUS pour
+that wraps the 5 V capacitors.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -1040,5 +1109,11 @@ Honest reading:
    route; a bench run with the new defaults.
 3. Planner: PP5V terminals at the PD chip; hand vias it drops; vias on tap vias; its copper over signal pins.
 4. Quiet parts beside switch nodes (a placement check); the 5 V buck loops (0.87 nH against 0.71 nH best).
+
+2. Router: a price or keep-out on hot-loop copper (0.15 to 0.23 nH on Opus's board).
+3. Done 2026-12-10 (section "Power planner and placement screens"): PP5V terminals at the PD chip, the 5 V buck
+   loops, loss per net at the placement screen. Left: hand vias the planner drops; vias on tap vias; its copper
+   over signal pins; the 3V3 sheet in pieces; the VBUS pour round the 5 V capacitors.
+4. Quiet parts beside switch nodes (a placement check).
 5. Small: `L place <run>` without the path; keep the last grade until the new one is done; `L hot` by part name.
 6. Tier 3: a second board pack and the held-out board.

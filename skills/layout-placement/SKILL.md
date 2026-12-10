@@ -127,6 +127,13 @@ only then fill in the small parts. A floorplan that does not fit is cheap to cha
   it on F.Cu through 0.25 mm gaps. Keep 1 mm free on the two sides those pins leave by, keep the planner's PP5V
   and VBUS copper and your own VBUS vias out of those gaps (`L joins` shows it when they are in), and stand its
   capacitors on the far side of the pins they serve.
+- **The PD chip's small supply pins** (Monolith: PP5V pin 34 and the second VBUS pin 32 of U401 / U501) are joined
+  by the copper plan itself (`late joins` lines in `plan.log`, printed by `L place`): a short checked track from
+  the pin to its capacitor or to the net's pour, through a via when the lane in front of the signal pins would be
+  crossed. It can only do that if the pin can get out: stand the pin's own capacitor (C407 / C507 for pin 34)
+  straight in front of that pin with its pad of the same net toward it, and leave a via-sized gap (0.9 mm) in
+  front of pin 32. A line `boxed in by the parts beside it` means the planner found no way out and the router's
+  power pass will join the pin across the neighbouring pins' lanes: move the part that stands in front of the pin.
 - **Shunts upright beside QFN pins**, never lying across a pin row (a lying shunt walled three pins).
 - Escape yard: a strip in front of a pin row kept free of parts and walled by small parts so the planner's power
   copper cannot leak in. Check it with `L yard <run> x0,y0,x1,y1` ("yard closed").
@@ -150,7 +157,14 @@ picture-review.md`); read `parts.png` yourself every round as well.
 `L moves` costs nothing: run it as often as you like. `L place` refuses while any part is still beside the board
 or on the bottom side.
 Budget 12 `L place` screens for placement. Read the SCORE line in this order: `power_open` (empty, or only what the
-board allows), `drc_errors` 0, then loss. On the first `L place` of a floorplan the copper recipe may not fit it:
+board allows), `drc_errors` 0, then loss. Under it `L place` prints a `LOSS` table: the loss of every power net
+beside the lowest a bench board reached, with `<- ... over the best` on the nets more than 0.02 W over
+(`L loss <run>` prints it again). A marked net is a placement matter: the two parts its current runs between
+(the table names the lossy terminal) sit far apart or have other parts between them, so the planner's copper is
+long or narrow. Bring them pad to pad, or clear the lane between them, and plan again. On the bench boards the
+spread per net was large (fuse to charge FET 0.07 to 0.15 W, PD chip to input shunt 0.003 to 0.08 W, shunt to
+FET 0.005 to 0.05 W, connector to PD chip 0.04 to 0.11 W): the marked nets of one board added up to 0.2 to
+0.4 W, more than routing costs. On the first `L place` of a floorplan the copper recipe may not fit it:
 read the recipe order in layout-power-and-routing step 2 before judging the placement by `power_open`.
 
 Screen the hot loops after every `L place` while you place, not once at the end: `L hot <run>` solves all seven
@@ -164,6 +178,10 @@ Do not freeze a placement with a marked loop. What moved loops on the bench boar
   against 0.79 nH with the block moved 1.4 mm. The check's `HOTVIA` line names this; move the block until it is gone.
 - **Do not trust the eye for the first capacitor.** Centring it on the FET made one loop worse (0.97 to 1.04 nH).
   Move, `L place`, `L hot`, and keep what the solver says; one try costs 3 minutes.
+- **The first capacitor of a converter chip** (supply and ground pins side by side on one edge: the 5 V and 3V3
+  bucks) is the other way round: centred on that pin pair, pads facing the pins, courtyards touching. One pad
+  level with its pin and the other 0.5 mm off measured 0.88 and 0.74 nH; centred, 0.76 and 0.68 nH. The check's
+  `HOTFIT` line prints the move line for that spot; take it, then confirm with `L hot`.
 - **The second capacitor** of a 5 V buck 10 mm from its chip costs about 0.1 nH per loop against 3 to 5 mm.
 Before you stop, also screen routability with one trial route (`L route <run>`, 15 to 25 min),
 which tells more than any estimate.

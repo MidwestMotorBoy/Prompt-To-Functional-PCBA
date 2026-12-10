@@ -20,8 +20,15 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
    adds the bus copy and your `copper.txt`, then KiCad DRC and the DC loss. Read the `SCORE cu` line:
    - `drc_errors` must be 0. `unconnected` is high here (no signals yet), that is normal.
    - `power_open`: every net listed must be closed by copper before routing, except paths routing will close:
-     the power pass closes power nets whose pieces it can join (Monolith: both ports' `PP5V`), pass 2 lands ground
+     the power pass closes power nets whose pieces it can join, pass 2 lands ground
      pins on the planes (Monolith: `GND` at J301, J302, U404). `3V3: [L201]` is a known scorecard false alarm.
+   - The `late joins` lines: the supply pins of the PD chips and their capacitors (the board pack's
+     `constraints_plan.json`, `copper` / `late`) are joined by the planner with checked tracks. `in the pour` or a
+     length means joined: do not draw that join by hand as well. `boxed in ...: left to the router` means it is
+     still open (it then shows in `power_open` or `L loose`): free the pin in the placement, or lay that one join
+     by hand in `copper.txt`.
+   - The `LOSS` table under the score: nets marked `over the best` are long or narrow because of where their parts
+     sit (layout-placement, section 5). Hand copper rarely wins that back; a move does.
    - Look at `cu.F.png` and `cu.B.png`. Power parts sprawling or a pour wandering 20 mm to a pad that carries no
      current is a planning fault even when the numbers look fine.
 2. **Override the planner where it is wrong**, in this order of preference:
@@ -187,8 +194,8 @@ orange = blocked only by routes, green dots = via sites).
 - Start and end every hand track on a pad or via centre. An end 0.025 mm short of a pad counts as joined in the
   router's model and open in KiCad: the router then never routes it and the route is wasted.
 - Do not run `L place` on a run whose route is still trimming or scoring; use a new run name.
-- `power_open` lists both ports' PP5V after every `L place` on purpose (the power pass joins them). It is only a
-  fault if it is still listed after `L route`.
+- `power_open` no longer lists the ports' PP5V after `L place` when the planner's late joins reached the PD chip's
+  pin 34 (see step 1). If one is listed, its `late joins` line says why.
 - Stop a run by its process id. `pkill -f "layout.sh route <run>"` also kills another user's run of the same name.
 - Join pour pieces through hard copper (via-to-via, pad-to-via); a pour-to-pour link is cut again by the next refill.
 - A tap via inside a pour of its own net is not a tap (it senses the pour). The kit voids pours round tap vias.

@@ -35,6 +35,10 @@ behaviour), so rules can be merged and switched one by one:
                 <= 0.45 mm wide) on the OTHER outer layer too, so a grown pour on B.Cu under the PD chip's pin row
                 (port 2's PP5V detour blob) leaves via sites for those pins. Only grown copper is cut, never a
                 corridor the net needs.
+  --latejoin=1  rule 6 (latejoin.py): the pads named in constraints "copper"/"late" (an IC's supply pins and their
+                capacitors, which are not pour terminals) get a checked 0/45/90 track to the net's planned copper,
+                over the top, the free inner layer and the bottom, instead of being left to the router's power
+                pass. --latejoin_w=MM track width (0.4).
   --mirror_minw=MM rule 3b: a mirror piece (the copy of a pour on the other outer layer) whose mean width
                 (2 x area / perimeter) is under MM is dropped with its stitching vias: a thin copy of a stem carries
                 little current but walls both outer layers (the VBUS stem from the USB-C connector to the PD chip
@@ -51,11 +55,12 @@ from shapely.geometry import Point, LineString, Polygon, box
 from shapely.ops import unary_union
 import plan_copper as pc
 import plan_copper_a as pa
+from latejoin import LateJoin
 
-OPT = dict(joinfix=0, epstrip=0, directjoin=0, nogrow_dead=0, nogrow_detour=0, mirror_minw=0.0, gndesc=0, pinesc=0, pinesc_len=0.9, pinesc_via=0.2, pinesc_refs='', pinesc_near=0, connesc=0, connesc_len=1.0, connesc_w=0.4, gndpair=0, grow_viaroom=0.0)
+OPT = dict(joinfix=0, epstrip=0, directjoin=0, nogrow_dead=0, nogrow_detour=0, mirror_minw=0.0, gndesc=0, pinesc=0, pinesc_len=0.9, pinesc_via=0.2, pinesc_refs='', pinesc_near=0, connesc=0, connesc_len=1.0, connesc_w=0.4, gndpair=0, grow_viaroom=0.0, latejoin=0, latejoin_w=0.4)
 
 
-class PlannerP(pa.PlannerA):
+class PlannerP(LateJoin, pa.PlannerA):
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
         if OPT["pinesc"]: self.pin_escapes()
@@ -222,12 +227,14 @@ class PlannerP(pa.PlannerA):
 
     def return_step(self):
         sv = getattr(self, "ep_served", set())
-        if not sv: return super().return_step()
-        keep = self.d.by_ref
-        self.d.by_ref = {r: [p for p in ps if p["key"] not in sv] for r, ps in keep.items()}
-        try: super().return_step()
-        finally: self.d.by_ref = keep
-        self.report["return_pads"]["ep_served"] = sorted(sv)
+        if not sv: super().return_step()
+        else:
+            keep = self.d.by_ref
+            self.d.by_ref = {r: [p for p in ps if p["key"] not in sv] for r, ps in keep.items()}
+            try: super().return_step()
+            finally: self.d.by_ref = keep
+            self.report["return_pads"]["ep_served"] = sorted(sv)
+        if OPT["latejoin"]: self.late_joins(float(OPT["latejoin_w"]))      # rule 6 (latejoin.py)
 
     # ---- rule 5: a power terminal with no path gets a straight track to its net's copper
     def net_step(self, net):
@@ -404,6 +411,7 @@ def main():
     print("return pads", json.dumps({k: (v if not isinstance(v, list) else v[:12]) for k, v in R["return_pads"].items()}))
     print("gate escapes", json.dumps(R.get("gate_escapes")))
     print("taps", json.dumps(R.get("taps")))
+    for n, v in R.get("late", {}).items(): print("late joins", n + ":", "; ".join(v))
     for k in ("portcu",):
         if k in R: print(k, json.dumps(R[k]))
     print(f"{len(spec['zones'])} zones, {len(spec['vias'])} vias, {len(spec['tracks'])} tracks, {R['seconds']} s; notes: {R['notes']}")

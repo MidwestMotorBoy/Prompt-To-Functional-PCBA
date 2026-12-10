@@ -41,6 +41,8 @@
 #                                 <run>/look_<board>/ (--place: placement only, after `moves`, into look_place/); a
 #                                 reviewer that did not lay the board out writes findings.json there; --check tests
 #                                 the findings and writes look.json + todo.md. The grade reads look.json (grade/look.sh)
+#   loss  <run> [board]           copper loss per power net beside the best a bench board reached (after place or
+#                                 score; free): the nets marked are long or narrow because of where their parts sit
 #   score <run> [board]           DRC + DC loss of <run>/<board>.kicad_pcb with its own copper (default: latest)
 #   status <run>                  one line per stage that has run
 # Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).
@@ -49,7 +51,7 @@ LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 . "$LAYOUT/env.sh"
 SUB=$1; shift
-usage() { sed -n '2,44p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,46p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
@@ -89,6 +91,7 @@ do_place() {
   bash $LAYOUT/place/place.sh sites "$R" 2>&1 | tail -8      # via sites with the router's rules (1 min)
   bash $LAYOUT/copper/plan.sh "$R" || exit 1
   bash $LAYOUT/copper/score.sh "$R" cu --render | tail -1
+  python3 $LAYOUT/copper/losstab.py "$R" cu 2>&1 | tail -30      # loss per net beside the best bench board
   python3 $LAYOUT/place/loose.py "$R" 2>&1 | tail -5
   cp $LAYOUT/route/edump.py "$R/"; kicad_run "$R" "python3 edump.py cu.kicad_pcb cu.e.json 2>&1 | grep -v swig" > /dev/null
   python3 - "$R" "$BOARD_CONSTRAINTS" <<'P'
@@ -179,7 +182,7 @@ do_helper() {   # the bench agents' own helpers (tools/layout/helpers)
 case $SUB in
   pads|win|free|hcheck|pieces|prox) do_helper "$@";;
   init) do_init "$@";; moves) do_moves "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
-  view) do_view "$@";; score) do_score "$@";; status) do_status "$@";;
+  view) do_view "$@";; score) do_score "$@";; loss) R=$(rundir "$1"); useboard "$R"; python3 $LAYOUT/copper/losstab.py "$R" ${2:-cu};; status) do_status "$@";;
   -h|--help|help) usage;;
   *) for d in grade place copper route clean; do [ -f "$LAYOUT/$d/$SUB.sh" ] && exec bash "$LAYOUT/$d/$SUB.sh" "$@"; done
      echo "unknown subcommand $SUB"; usage;;
