@@ -1,0 +1,8 @@
+# switch node: U201 pin 2 straight east under C202 (1.8 mm between its pads) to the inductor pad
+box SW F.Cu 45 119.0,117.55,125.0,118.45
+# Kelvin sense: the filter resistors' shunt-side pads are kept out of the 5 V and 5V_SW pours and tapped from the
+# inner edges of the shunt pads with thin tracks
+dropz 5V F.Cu 137.55,116.95,139.05,118.55
+track 5V F.Cu 0.2 138.3,117.67 138.3,118.3 138.9,118.9 138.9,119.4
+dropz 5V_SW F.Cu 140.95,116.95,142.45,118.55
+track 5V_SW F.Cu 0.2 141.7,117.67 141.7,118.3 141.1,118.9 141.1,119.4

@@ -1,0 +1,1541 @@
+{
+ "comps": {
+  "C101": {
+   "block": "PD Input",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 2,
+   "section": "USB-C receptacle and clamp",
+   "value": "100n 50V"
+  },
+  "C102": {
+   "block": "PD Input",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 5,
+   "section": "CH224K PD sink controller",
+   "value": "1u 25V"
+  },
+  "C201": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 10,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "100n 50V"
+  },
+  "C202": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 11,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "10u 50V"
+  },
+  "C203": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 12,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "100n 50V"
+  },
+  "C204": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "C12891",
+    "MPN": "CL31A226KAHNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 16,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "22u 25V"
+  },
+  "C205": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "C12891",
+    "MPN": "CL31A226KAHNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 17,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "22u 25V"
+  },
+  "C301": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 21,
+   "section": "Current sense",
+   "value": "100n 50V"
+  },
+  "C302": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 23,
+   "section": "Current sense",
+   "value": "100n 50V"
+  },
+  "C303": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 25,
+   "section": "Current sense",
+   "value": "100n 50V"
+  },
+  "C304": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C12891",
+    "MPN": "CL31A226KAHNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 33,
+   "section": "Output terminal",
+   "value": "22u 25V"
+  },
+  "C305": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 37,
+   "section": "Measurements to the MCU",
+   "value": "100n 50V"
+  },
+  "C306": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 40,
+   "section": "Measurements to the MCU",
+   "value": "100n 50V"
+  },
+  "C307": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 43,
+   "section": "Measurements to the MCU",
+   "value": "100n 50V"
+  },
+  "C308": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Notes": "with R306: about 1 ms turn-on, so charging C304 and the load does not dip the 5 V rail (review item 9)"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 29,
+   "section": "Output switch",
+   "value": "100n 50V"
+  },
+  "C401": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 45,
+   "section": "3.3 V regulator",
+   "value": "1u 25V"
+  },
+  "C402": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 46,
+   "section": "3.3 V regulator",
+   "value": "1u 25V"
+  },
+  "C403": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C19666",
+    "MPN": "CL10A475KQ8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 48,
+   "section": "STM32G030F6P6",
+   "value": "4.7u 10V"
+  },
+  "C404": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 49,
+   "section": "STM32G030F6P6",
+   "value": "100n 50V"
+  },
+  "C405": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 50,
+   "section": "STM32G030F6P6",
+   "value": "100n 50V"
+  },
+  "D101": {
+   "block": "PD Input",
+   "fields": {
+    "LCSC": "C114005",
+    "MPN": "SMAJ20A"
+   },
+   "footprint": "Diode_SMD:D_SMA",
+   "lib": "Device:D_TVS",
+   "order": 1,
+   "section": "USB-C receptacle and clamp",
+   "value": "SMAJ20A"
+  },
+  "D301": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C35521",
+    "MPN": "SMAJ5.0A"
+   },
+   "footprint": "Diode_SMD:D_SMA",
+   "lib": "Device:D_TVS",
+   "order": 34,
+   "section": "Output terminal",
+   "value": "SMAJ5.0A"
+  },
+  "D401": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C72043",
+    "MPN": "0603 green LED"
+   },
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "order": 57,
+   "section": "Headers, LEDs, button",
+   "value": "green"
+  },
+  "D402": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C2286",
+    "MPN": "0603 red LED"
+   },
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "order": 58,
+   "section": "Headers, LEDs, button",
+   "value": "red"
+  },
+  "J101": {
+   "block": "PD Input",
+   "fields": {
+    "LCSC": "C165948",
+    "MPN": "TYPE-C-31-M-12"
+   },
+   "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "lib": "Connector:USB_C_Receptacle_USB2.0_16P",
+   "order": 0,
+   "section": "USB-C receptacle and clamp",
+   "value": "USB-C 16P"
+  },
+  "J301": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "",
+    "MPN": "MKDS 1,5/2-5,08"
+   },
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+   "lib": "Connector:Screw_Terminal_01x02",
+   "order": 32,
+   "section": "Output terminal",
+   "value": "5V OUT"
+  },
+  "J401": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x5"
+   },
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+   "lib": "Connector_Generic:Conn_01x05",
+   "order": 53,
+   "section": "Headers, LEDs, button",
+   "value": "SWD"
+  },
+  "J402": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x6"
+   },
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+   "lib": "Connector_Generic:Conn_01x06",
+   "order": 54,
+   "section": "Headers, LEDs, button",
+   "value": "I2C+UART"
+  },
+  "L201": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "",
+    "MPN": "SRP7028A-100M"
+   },
+   "footprint": "Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm",
+   "lib": "Device:L",
+   "order": 13,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "10u 5A"
+  },
+  "Q301": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C111356",
+    "MPN": "CSD25402Q3A"
+   },
+   "footprint": "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
+   "lib": "Transistor_FET:CSD25402Q3A",
+   "order": 26,
+   "section": "Output switch",
+   "value": "CSD25402Q3A"
+  },
+  "Q302": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C8545",
+    "MPN": "2N7002"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_FET:2N7002",
+   "order": 30,
+   "section": "Output switch",
+   "value": "2N7002"
+  },
+  "R101": {
+   "block": "PD Input",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Notes": "VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 4,
+   "section": "CH224K PD sink controller",
+   "value": "1k"
+  },
+  "R102": {
+   "block": "PD Input",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "series resistor the datasheet asks for on the VBUS detect pin; value not confirmed against the PDF"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 6,
+   "section": "CH224K PD sink controller",
+   "value": "10k"
+  },
+  "R103": {
+   "block": "PD Input",
+   "fields": {
+    "LCSC": "C23352",
+    "MPN": "0603WAF2402T5E",
+    "Notes": "not fitted = 20 V request; 24k = 12 V, 56k = 15 V, 6.8k = 9 V (CH224K 5.2.1)"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 7,
+   "section": "CH224K PD sink controller",
+   "value": "DNP 24k"
+  },
+  "R104": {
+   "block": "PD Input",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 8,
+   "section": "CH224K PD sink controller",
+   "value": "10k"
+  },
+  "R201": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 14,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "100k"
+  },
+  "R202": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603WAF1332T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 15,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "13.3k"
+  },
+  "R301": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C346479",
+    "MPN": "CSRF1206FT10L0"
+   },
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "order": 18,
+   "section": "Current sense",
+   "value": "10m 1%"
+  },
+  "R302": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C22859",
+    "MPN": "0603WAF100JT5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 19,
+   "section": "Current sense",
+   "value": "10R"
+  },
+  "R303": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C22859",
+    "MPN": "0603WAF100JT5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 20,
+   "section": "Current sense",
+   "value": "10R"
+  },
+  "R304": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 24,
+   "section": "Current sense",
+   "value": "1k"
+  },
+  "R305": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 27,
+   "section": "Output switch",
+   "value": "100k"
+  },
+  "R306": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 28,
+   "section": "Output switch",
+   "value": "10k"
+  },
+  "R307": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 31,
+   "section": "Output switch",
+   "value": "100k"
+  },
+  "R308": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 35,
+   "section": "Measurements to the MCU",
+   "value": "10k"
+  },
+  "R309": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 36,
+   "section": "Measurements to the MCU",
+   "value": "10k"
+  },
+  "R310": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 38,
+   "section": "Measurements to the MCU",
+   "value": "100k"
+  },
+  "R311": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C22809",
+    "MPN": "0603WAF1502T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 39,
+   "section": "Measurements to the MCU",
+   "value": "15k"
+  },
+  "R312": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 41,
+   "section": "Measurements to the MCU",
+   "value": "10k"
+  },
+  "R401": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 51,
+   "section": "STM32G030F6P6",
+   "value": "4.7k"
+  },
+  "R402": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 52,
+   "section": "STM32G030F6P6",
+   "value": "4.7k"
+  },
+  "R403": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 55,
+   "section": "Headers, LEDs, button",
+   "value": "1k"
+  },
+  "R404": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 56,
+   "section": "Headers, LEDs, button",
+   "value": "1k"
+  },
+  "SW401": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "",
+    "MPN": "B3U-1000P-B"
+   },
+   "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P-B",
+   "lib": "Switch:SW_Push",
+   "order": 59,
+   "section": "Headers, LEDs, button",
+   "value": "BTN"
+  },
+  "TH301": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "",
+    "MPN": "10k NTC 0603 B3950",
+    "Notes": "place beside L201 / U201: it reads the hottest area of the board"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:Thermistor_NTC",
+   "order": 42,
+   "section": "Measurements to the MCU",
+   "value": "10k B3950"
+  },
+  "U101": {
+   "block": "PD Input",
+   "fields": {
+    "LCSC": "C970725",
+    "MPN": "CH224K"
+   },
+   "footprint": "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm",
+   "lib": "Interface_USB:CH224K",
+   "order": 3,
+   "section": "CH224K PD sink controller",
+   "value": "CH224K"
+  },
+  "U201": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "C311983",
+    "MPN": "TPS54302DDCR"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "lib": "Regulator_Switching:TPS54302",
+   "order": 9,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "TPS54302DDCR"
+  },
+  "U301": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C192764",
+    "MPN": "INA180A2IDBVR"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "lib": "Amplifier_Current:INA180A2",
+   "order": 22,
+   "section": "Current sense",
+   "value": "INA180A2IDBVR"
+  },
+  "U401": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C51118",
+    "MPN": "AP2112K-3.3TRG1"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "lib": "Regulator_Linear:AP2112K-3.3",
+   "order": 44,
+   "section": "3.3 V regulator",
+   "value": "AP2112K-3.3TRG1"
+  },
+  "U402": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C724040",
+    "MPN": "STM32G030F6P6"
+   },
+   "footprint": "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
+   "lib": "MCU_ST_STM32G0:STM32G030F6Px",
+   "order": 47,
+   "section": "STM32G030F6P6",
+   "value": "STM32G030F6P6"
+  }
+ },
+ "nc": [
+  [
+   "J101",
+   "A6"
+  ],
+  [
+   "J101",
+   "A7"
+  ],
+  [
+   "J101",
+   "A8"
+  ],
+  [
+   "J101",
+   "B6"
+  ],
+  [
+   "J101",
+   "B7"
+  ],
+  [
+   "J101",
+   "B8"
+  ],
+  [
+   "U101",
+   "2"
+  ],
+  [
+   "U101",
+   "3"
+  ],
+  [
+   "U201",
+   "5"
+  ],
+  [
+   "U401",
+   "4"
+  ],
+  [
+   "U402",
+   "2"
+  ],
+  [
+   "U402",
+   "3"
+  ]
+ ],
+ "nets": {
+  "3V3": [
+   [
+    "C302",
+    "1"
+   ],
+   [
+    "C402",
+    "1"
+   ],
+   [
+    "C403",
+    "1"
+   ],
+   [
+    "C404",
+    "1"
+   ],
+   [
+    "J401",
+    "1"
+   ],
+   [
+    "J402",
+    "2"
+   ],
+   [
+    "R104",
+    "1"
+   ],
+   [
+    "R312",
+    "1"
+   ],
+   [
+    "R401",
+    "1"
+   ],
+   [
+    "R402",
+    "1"
+   ],
+   [
+    "U301",
+    "5"
+   ],
+   [
+    "U401",
+    "5"
+   ],
+   [
+    "U402",
+    "4"
+   ]
+  ],
+  "5V": [
+   [
+    "C204",
+    "1"
+   ],
+   [
+    "C205",
+    "1"
+   ],
+   [
+    "C401",
+    "1"
+   ],
+   [
+    "L201",
+    "2"
+   ],
+   [
+    "R201",
+    "1"
+   ],
+   [
+    "R301",
+    "1"
+   ],
+   [
+    "R302",
+    "1"
+   ],
+   [
+    "U401",
+    "1"
+   ],
+   [
+    "U401",
+    "3"
+   ]
+  ],
+  "5V_OUT": [
+   [
+    "C304",
+    "1"
+   ],
+   [
+    "D301",
+    "1"
+   ],
+   [
+    "J301",
+    "1"
+   ],
+   [
+    "Q301",
+    "1"
+   ],
+   [
+    "Q301",
+    "2"
+   ],
+   [
+    "Q301",
+    "3"
+   ],
+   [
+    "R308",
+    "1"
+   ]
+  ],
+  "5V_SW": [
+   [
+    "C308",
+    "1"
+   ],
+   [
+    "Q301",
+    "5"
+   ],
+   [
+    "R301",
+    "2"
+   ],
+   [
+    "R303",
+    "1"
+   ],
+   [
+    "R305",
+    "1"
+   ]
+  ],
+  "BOOT": [
+   [
+    "C203",
+    "1"
+   ],
+   [
+    "U201",
+    "6"
+   ]
+  ],
+  "BTN": [
+   [
+    "SW401",
+    "1"
+   ],
+   [
+    "U402",
+    "1"
+   ]
+  ],
+  "CC1": [
+   [
+    "J101",
+    "A5"
+   ],
+   [
+    "U101",
+    "7"
+   ]
+  ],
+  "CC2": [
+   [
+    "J101",
+    "B5"
+   ],
+   [
+    "U101",
+    "6"
+   ]
+  ],
+  "FB": [
+   [
+    "R201",
+    "2"
+   ],
+   [
+    "R202",
+    "1"
+   ],
+   [
+    "U201",
+    "4"
+   ]
+  ],
+  "GND": [
+   [
+    "C101",
+    "2"
+   ],
+   [
+    "C102",
+    "2"
+   ],
+   [
+    "C201",
+    "2"
+   ],
+   [
+    "C202",
+    "2"
+   ],
+   [
+    "C204",
+    "2"
+   ],
+   [
+    "C205",
+    "2"
+   ],
+   [
+    "C302",
+    "2"
+   ],
+   [
+    "C303",
+    "2"
+   ],
+   [
+    "C304",
+    "2"
+   ],
+   [
+    "C305",
+    "2"
+   ],
+   [
+    "C306",
+    "2"
+   ],
+   [
+    "C307",
+    "2"
+   ],
+   [
+    "C401",
+    "2"
+   ],
+   [
+    "C402",
+    "2"
+   ],
+   [
+    "C403",
+    "2"
+   ],
+   [
+    "C404",
+    "2"
+   ],
+   [
+    "C405",
+    "2"
+   ],
+   [
+    "D101",
+    "2"
+   ],
+   [
+    "D301",
+    "2"
+   ],
+   [
+    "D401",
+    "1"
+   ],
+   [
+    "D402",
+    "1"
+   ],
+   [
+    "J101",
+    "A1"
+   ],
+   [
+    "J101",
+    "A12"
+   ],
+   [
+    "J101",
+    "B1"
+   ],
+   [
+    "J101",
+    "B12"
+   ],
+   [
+    "J101",
+    "SH"
+   ],
+   [
+    "J301",
+    "2"
+   ],
+   [
+    "J401",
+    "3"
+   ],
+   [
+    "J402",
+    "1"
+   ],
+   [
+    "Q302",
+    "2"
+   ],
+   [
+    "R103",
+    "2"
+   ],
+   [
+    "R202",
+    "2"
+   ],
+   [
+    "R307",
+    "2"
+   ],
+   [
+    "R309",
+    "2"
+   ],
+   [
+    "R311",
+    "2"
+   ],
+   [
+    "SW401",
+    "2"
+   ],
+   [
+    "TH301",
+    "2"
+   ],
+   [
+    "U101",
+    "11"
+   ],
+   [
+    "U201",
+    "1"
+   ],
+   [
+    "U301",
+    "2"
+   ],
+   [
+    "U401",
+    "2"
+   ],
+   [
+    "U402",
+    "5"
+   ]
+  ],
+  "INA_OUT": [
+   [
+    "R304",
+    "1"
+   ],
+   [
+    "U301",
+    "1"
+   ]
+  ],
+  "ISENSE": [
+   [
+    "C303",
+    "1"
+   ],
+   [
+    "R304",
+    "2"
+   ],
+   [
+    "U402",
+    "7"
+   ]
+  ],
+  "LED_G": [
+   [
+    "R403",
+    "1"
+   ],
+   [
+    "U402",
+    "15"
+   ]
+  ],
+  "LED_G_A": [
+   [
+    "D401",
+    "2"
+   ],
+   [
+    "R403",
+    "2"
+   ]
+  ],
+  "LED_R": [
+   [
+    "R404",
+    "1"
+   ],
+   [
+    "U402",
+    "20"
+   ]
+  ],
+  "LED_R_A": [
+   [
+    "D402",
+    "2"
+   ],
+   [
+    "R404",
+    "2"
+   ]
+  ],
+  "NRST": [
+   [
+    "C405",
+    "1"
+   ],
+   [
+    "J401",
+    "5"
+   ],
+   [
+    "U402",
+    "6"
+   ]
+  ],
+  "NTC": [
+   [
+    "C307",
+    "1"
+   ],
+   [
+    "R312",
+    "2"
+   ],
+   [
+    "TH301",
+    "1"
+   ],
+   [
+    "U402",
+    "12"
+   ]
+  ],
+  "OUT_EN": [
+   [
+    "Q302",
+    "1"
+   ],
+   [
+    "R307",
+    "1"
+   ],
+   [
+    "U402",
+    "13"
+   ]
+  ],
+  "PD_CFG1": [
+   [
+    "R103",
+    "1"
+   ],
+   [
+    "U101",
+    "9"
+   ]
+  ],
+  "PD_DPDM": [
+   [
+    "U101",
+    "4"
+   ],
+   [
+    "U101",
+    "5"
+   ]
+  ],
+  "PD_OK_N": [
+   [
+    "R104",
+    "2"
+   ],
+   [
+    "U101",
+    "10"
+   ],
+   [
+    "U402",
+    "14"
+   ]
+  ],
+  "PD_VBUS_DET": [
+   [
+    "R102",
+    "2"
+   ],
+   [
+    "U101",
+    "8"
+   ]
+  ],
+  "PD_VDD": [
+   [
+    "C102",
+    "1"
+   ],
+   [
+    "R101",
+    "2"
+   ],
+   [
+    "U101",
+    "1"
+   ]
+  ],
+  "SCL": [
+   [
+    "J402",
+    "4"
+   ],
+   [
+    "R401",
+    "2"
+   ],
+   [
+    "U402",
+    "16"
+   ]
+  ],
+  "SDA": [
+   [
+    "J402",
+    "3"
+   ],
+   [
+    "R402",
+    "2"
+   ],
+   [
+    "U402",
+    "17"
+   ]
+  ],
+  "SNS_N": [
+   [
+    "C301",
+    "2"
+   ],
+   [
+    "R303",
+    "2"
+   ],
+   [
+    "U301",
+    "4"
+   ]
+  ],
+  "SNS_P": [
+   [
+    "C301",
+    "1"
+   ],
+   [
+    "R302",
+    "2"
+   ],
+   [
+    "U301",
+    "3"
+   ]
+  ],
+  "SW": [
+   [
+    "C203",
+    "2"
+   ],
+   [
+    "L201",
+    "1"
+   ],
+   [
+    "U201",
+    "2"
+   ]
+  ],
+  "SWCLK": [
+   [
+    "J401",
+    "2"
+   ],
+   [
+    "U402",
+    "19"
+   ]
+  ],
+  "SWDIO": [
+   [
+    "J401",
+    "4"
+   ],
+   [
+    "U402",
+    "18"
+   ]
+  ],
+  "SW_GATE": [
+   [
+    "C308",
+    "2"
+   ],
+   [
+    "Q301",
+    "4"
+   ],
+   [
+    "R305",
+    "2"
+   ],
+   [
+    "R306",
+    "1"
+   ]
+  ],
+  "SW_GATE_PULL": [
+   [
+    "Q302",
+    "3"
+   ],
+   [
+    "R306",
+    "2"
+   ]
+  ],
+  "UART_RX": [
+   [
+    "J402",
+    "6"
+   ],
+   [
+    "U402",
+    "10"
+   ]
+  ],
+  "UART_TX": [
+   [
+    "J402",
+    "5"
+   ],
+   [
+    "U402",
+    "9"
+   ]
+  ],
+  "VBUS": [
+   [
+    "C101",
+    "1"
+   ],
+   [
+    "C201",
+    "1"
+   ],
+   [
+    "C202",
+    "1"
+   ],
+   [
+    "D101",
+    "1"
+   ],
+   [
+    "J101",
+    "A4"
+   ],
+   [
+    "J101",
+    "A9"
+   ],
+   [
+    "J101",
+    "B4"
+   ],
+   [
+    "J101",
+    "B9"
+   ],
+   [
+    "R101",
+    "1"
+   ],
+   [
+    "R102",
+    "1"
+   ],
+   [
+    "R310",
+    "1"
+   ],
+   [
+    "U201",
+    "3"
+   ]
+  ],
+  "VIN_SNS": [
+   [
+    "C306",
+    "1"
+   ],
+   [
+    "R310",
+    "2"
+   ],
+   [
+    "R311",
+    "1"
+   ],
+   [
+    "U402",
+    "11"
+   ]
+  ],
+  "VOUT_SNS": [
+   [
+    "C305",
+    "1"
+   ],
+   [
+    "R308",
+    "2"
+   ],
+   [
+    "R309",
+    "1"
+   ],
+   [
+    "U402",
+    "8"
+   ]
+  ]
+ }
+}

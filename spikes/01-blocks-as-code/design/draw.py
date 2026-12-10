@@ -156,8 +156,16 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
     for t in tdraw.values():
         templ.update([t["inductor"]] + t.get("cin", []) + t.get("cout", []) + t.get("div", []) + [t[k] for k in ("boot", "rin", "rout") if t.get(k)])
     tskip = {t["q_out"] for t in tdraw.values() if t.get("q_out")}
-    two = [r for r in refs if npads[r] <= 2 and r not in templ]
-    anchors = [r for r in refs if npads[r] > 2 and r not in tskip]
+    def opposed(r):
+        """A two-pad part can be drawn upright as a small part only if some quarter turn puts both pins on one vertical
+        line through its origin (resistor, capacitor, diode). A two-pin connector cannot: it is drawn as an IC."""
+        pp = {}
+        for p in pins_of[r]: pp.setdefault(p["num"], p)
+        if len(pp) < 2: return True
+        a_, b_ = list(pp.values())[:2]
+        return any(abs(rot(a_["x"], a_["y"], t)[0]) < 0.01 and abs(rot(b_["x"], b_["y"], t)[0]) < 0.01 for t in (0, 90, 180, 270))
+    two = [r for r in refs if npads[r] <= 2 and r not in templ and opposed(r)]
+    anchors = [r for r in refs if (npads[r] > 2 and r not in tskip) or (npads[r] <= 2 and not opposed(r) and r not in templ)]
 
     def ends(r):
         """nets on the one or two pads of a small part, in pad order"""

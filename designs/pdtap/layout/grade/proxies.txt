@@ -1,0 +1,14 @@
+Placement proxies (read next to place.png; the points come from the render)
+pair             pad gap mm  limit  why
+U101-J101               3.7      8  PD controller beside its USB-C connector
+L201-U201               5.4      5  buck inductor at its SW pin   <-- FLAG
+C202-U201               2.3      2  first hot-loop capacitor at VIN/GND   <-- FLAG
+R301-L201               8.2      9  shunt after the buck output capacitors
+Q301-R301               1.7      4  output switch right after the shunt
+Q301-J301               6.8      8  output switch at the terminal
+U301-R301               5.4      5  sense amplifier beside its shunt   <-- FLAG
+Traceback (most recent call last):
+  File "/home/claude/prompt-to-functional-pcba/tools/layout/grade/place_proxy.py", line 29, in <module>
+    p1, p2 = cfg['ports']
+    ^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
