@@ -1,6 +1,6 @@
 ---
 name: layout-verify-and-grade
-description: Verify and grade a routed Monolith board with one command (KiCad unconnected and DRC both ways, power opens, 7 hot loops, DC loss, thermal, coupling, cleanliness, placement proxies) and turn the numbers into the 100-point rubric. Use after every routing or cleanup pass you might keep, before calling a board done, and when comparing two boards.
+description: Verify and grade a routed Monolith board with one command (KiCad unconnected and DRC both ways, power opens, 7 hot loops, DC loss, thermal, coupling, cleanliness, placement proxies), have its pictures reviewed by a reviewer that did not lay it out, and turn the numbers into the 100-point rubric. Use after every routing or cleanup pass you might keep, before calling a board done, and when comparing two boards.
 ---
 
 # Verify and grade a routed board
@@ -52,6 +52,9 @@ has `ok` and a `detail` with the reason.
    its rating). The per-loop table is `hot_gate.log`.
 5. `top_side_only` (boards whose placement rules say `top_only`): no part outside the fixed list on the bottom
    side. The detail names the parts. Boards placed before the rule (the earlier team boards) fail this line.
+6. `picture_review` (when `<run>/look_<board>/look.json` exists, or always with `--need-look`): no open reject
+   finding in the picture review of this exact board file (section 4). A review of an older version of the board
+   counts as not run.
 
 ## 3. Read score.json (rubric, 100 points)
 
@@ -67,7 +70,27 @@ measured numbers behind the points), `auto_total` / `auto_max` and `missing` (li
 Priorities when two boards compete: gate first, then Ringing (nH), then Losses. Loop area and power paths
 matter more than wire length.
 
-## 4. Look at the renders (always, before calling anything good)
+## 4. Picture review (always, before calling anything good)
+
+The numbers passed boards the owner rejected on sight. So the pictures are reviewed by someone who did not lay
+the board out, against a rubric, and the findings come back to you as a to-do list. Rubric, reviewer prompt,
+what to do with each kind of finding: `references/picture-review.md`.
+
+```
+tools/layout/layout.sh look <run> [board]            # pictures + packet.md -> <run>/look_<board>/ (seconds)
+#   a fresh reviewer (no scores, no notes, only that folder) writes <run>/look_<board>/findings.json
+tools/layout/layout.sh look <run> [board] --check    # tests the findings -> look.json (verdict), todo.md, crops
+tools/layout/layout.sh grade <run> --hot --need-look # the gate now has the line picture_review
+```
+
+- `reject` findings (power parts scattered, a power path that sprawls) fail the gate: go back to placement.
+- `fix` findings (odd pours, cut sheets, stairs) get one honest try each; undo a fix that costs loss or loops.
+- After changes, `look` again with `--prev=<old look.json>` and a fresh reviewer; the board is done when the
+  verdict is `accept`, or `rework` with every remaining finding tried and reported.
+- The review is of one board file: any rebuild makes it stale, and the grade says so.
+
+Your own look at the grade's renders still applies:
+
 
 - `place.png`: parts top and bottom, power-path parts in colour (orange = ICs and connectors, blue = inductors,
   FETs, shunts). Check: each 5 V buck (U404, U504) and its inductor beside its own USB-C connector and PD chip;
