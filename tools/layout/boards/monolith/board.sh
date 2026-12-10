@@ -22,11 +22,18 @@
 # PACK_P second copy on In4 (strip tree + full copy inside the box round the pack switch), soft GND fill on B.Cu
 : "${BUS4=--mode=strip+copy --w=3 --box=88,100,122,140}"
 : "${BUS4B=--net=GND --layer=B.Cu --mode=fill --prio=0 --soft=1}"
-# router options for every pass: signal tracks pay 1.0 per cell to cross the soft PACK_P pour on In2 (layer index 2)
-: "${EROUTE_OPTS_DEFAULT=--softpen=PACK_P:2:1.0}"
+# router options for every pass: signal tracks pay 1.0 per cell to cross the soft PACK_P pour on In2 (layer index 2);
+# one signal width (0.15 mm everywhere instead of 0.2 with 0.15 necks: no width steps along a track)
+: "${EROUTE_OPTS_DEFAULT=--softpen=PACK_P:2:1.0 --w=0.15 --neck=0.15}"
 # improve step only: the pack sheet on In2 is the dearest copper on the board to cut (measured: the signal tracks on
 # it cost 0.07 to 0.08 W; at 6 per cell the step moves about half of them off it, 15 buys no more)
+# the pack sheet price for the improve step, as above
 : "${IMPROVE_OPTS=--softpen=PACK_P:2:6}"
+# retree and quiet steps only: a track through a hot loop's area pays 6 per cell on every layer, a via 4 times that.
+# (In the routing passes that price left a net open; inside improve it made a route cut a switch-node pour and the
+# whole step was refused. Retree puts a net back when the new tree is not better.)
+: "${LOOK_OPTS=--hotpen=6}"
+export LOOK_OPTS
 export IMPROVE_OPTS
 # quiet step of the route (regular expressions on full net names): the nets that switch, and the nets to keep away
 # from their copper (charger analog, feedback, gauge analog, I2C: the grade's Noise victims without the current-sense
@@ -36,3 +43,6 @@ export IMPROVE_OPTS
 export QUIET_AGG QUIET_NETS
 # worked example (team E placement, hand copper, Kelvin taps)
 : "${BOARD_EXAMPLE=$BOARD/examples/team-e}"
+# lowest loop total a bench board has reached, per kind of hot loop (nH): the target `layout.sh hot` prints beside each loop
+: "${HOT_REF=HL_3V3=0.99 HL_5V=0.71 HL_IN=0.71 HL_OUT=0.72}"
+export HOT_REF

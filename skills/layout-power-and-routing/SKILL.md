@@ -100,6 +100,23 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
    0 unconnected and the same open-path list, and loss within about 0.01 W.
 8. Hand `clean.kicad_pcb` to grading (layout-verify-and-grade). Hot loops are graded there, not here.
 
+## Hot loops on the planned copper
+
+`L hot <run> [board] [loop name part]` (1 min, no KiCad, free): the 3-D loop solve alone, on `cu` unless you name
+another board. One line per loop: total nH, tier-1 limit, the best a bench board reached, the change since this
+run's last solve, and every capacitor's own loop. Use it after each `L place` in stages 1 and 2, and once more on
+`rt` after the first closed route: signal routes laid across a loop's copper (a sense or filter route between
+the switch's ground pins and the second capacitor, on any layer) added up to 0.23 nH on a bench board, and the
+router does not price that. A capacitor whose own loop jumped between `cu` and `rt` names the place: lay that
+signal by hand in `copper.txt` round the loop, then route with `--keep`. When a loop is marked:
+1. `L moves`: a `HOTVIA` line means the return pins have no room for a via (placement; see layout-placement).
+2. `L view <run> x0 y0 x1 y1 --board=cu --layers=F,In1`: the switch's ground pins and the first capacitor's ground
+   pad each need a ground via in or beside the pad, and the top copper between capacitor and switch must not be
+   cut by a track or via of another net. Add `via GND x,y` lines in `copper.txt` where the planner laid none
+   (a back-side pad of another net under the spot shorts: `L place` then shows a DRC error).
+3. Solve again and keep the change only if the loop fell. Two ground vias in the FET's ground pins took a loop from
+   0.97 to 0.78 nH; a via at the capacitor alone took 0.02 nH.
+
 ## Closing open connections
 
 Look first: `L view <run> x0 y0 x1 y1 [net substrings]` draws the window with pads, pad numbers, net names, tracks

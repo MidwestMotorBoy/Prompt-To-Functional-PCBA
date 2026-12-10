@@ -43,7 +43,7 @@ render before you call anything good**, and never report a stage as passed from 
 | 3 | Route | edit `routes.txt`; `L joins` (4 min dry run with a trial route: no `SHUT IN` or `SHUTIN` line, every `BOXED` and `NOSITE` line read); `L route` (`--keep` after a small change) | 0 unconnected, 0 DRC; `LOSS rt` line: about 0.15 W or less taken out of planned copper | 5 to 45 min per route |
 | 4 | Close | `L view`, hand lines in `copper.txt` / small moves; `L route` again | same as 3 | 8 routes at most |
 | 5 | Clean | `L clean` | still 0 / 0; loss within 0.01 W | 2-6 min |
-| 6 | Grade | `L grade <run> --hot`; read `gate.json`, `score.json`, renders | gate `pass`; report the points | 25-45 min |
+| 6 | Grade | `L grade <run> --hot`; read `gate.json`, `score.json`, renders | gate `pass`; report the points | 8-15 min, more on a shared machine |
 
 The start board decides the job. A clean-start pack (`monolith-clean`) has only the mechanically fixed parts on the
 board and every other part parked beside it: you place them all. A pack whose start board is already placed
@@ -64,10 +64,10 @@ Rules of the road:
 
 - Placement screens: 12 `L place` runs while parts still move (stage 1). Copper rebuilds: 15 more `L place` runs
   once the placement is frozen (stages 2 to 4: a `copper.txt` or `plan.env` change, or a small move of one small
-  part to open a connection). Keep the two counts apart in your notes. `L moves`, `L sites`, `L joins`, `L hcheck` are free: use them
+  part to open a connection). Keep the two counts apart in your notes. `L moves`, `L sites`, `L joins`, `L hcheck` and `L hot` (hot loops only, 1 min) are free: use them
   to settle a change before you spend a rebuild or a route on it.
-- Routing: 8 `L route` runs. Grading with `--hot`: 3 runs (plan them: one screen on the planned copper, one on
-  the first finished board, one left for the improved board). If you hit a cap, stop and report where the board
+- Routing: 8 `L route` runs. Grading with `--hot`: 3 runs (the first finished board and two improved ones; loops on the
+  planned copper are screened with `L hot`, which is not a grade and not capped). If you hit a cap, stop and report where the board
   stands rather than widening the search.
 - Stop when the gate passes, the renders are orderly, and the last two changes moved the total by less than a point.
 - If a cost limit was given for the job, check spend at each stage gate and stop at the limit with the best board so

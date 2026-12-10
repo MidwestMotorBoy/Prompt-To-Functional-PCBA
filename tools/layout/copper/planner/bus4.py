@@ -52,7 +52,15 @@ else:
     lines = []
     for d, i, j in sorted((math.dist(A[i], A[j]), i, j) for i in range(len(A)) for j in range(i + 1, len(A))):
         if cf(i) != cf(j) and d <= MAXL: lines.append(LineString([A[i], A[j]])); comp[cf(i)] = cf(j)
-    g = unary_union([l.buffer(W / 2, 8) for l in lines] + [Point(p).buffer(W / 2, 8) for p in A]).intersection(board)
+    if opt.get("round", "0") == "1":        # the old look: straight bands at any angle with round ends
+        g = unary_union([l.buffer(W / 2, 8) for l in lines] + [Point(p).buffer(W / 2, 8) for p in A]).intersection(board)
+    else:                                   # drawn by hand: each band a dogleg on 45/90 with square ends
+        def dog(l):
+            (ax, ay), (bx, by) = l.coords[0], l.coords[-1]; dx, dy = bx - ax, by - ay; m = min(abs(dx), abs(dy))
+            if m < 1e-6 or abs(abs(dx) - abs(dy)) < 1e-6: return l
+            e = (bx - math.copysign(m, dx), by - math.copysign(m, dy))        # straight first, diagonal into the far end
+            return LineString([(ax, ay), e, (bx, by)])
+        g = unary_union([dog(l).buffer(W / 2, cap_style=3, join_style=2) for l in lines] + [_box(p[0] - W / 2, p[1] - W / 2, p[0] + W / 2, p[1] + W / 2) for p in A]).intersection(board)
     if MODE == "strip+copy":                # MST bands everywhere, plus the whole pour inside --box
         g = unary_union([g, src.intersection(board).intersection(boxes())])
 # keep the band off other nets' hard zones on the layer (there are none on In4 by default)

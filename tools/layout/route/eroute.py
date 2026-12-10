@@ -37,18 +37,22 @@ def load_routes(W, path, pin=False):
         n += 1
     return n
 
-def keep_routes(W, path, log=print):
+def keep_routes(W, path, log=print, onew=None):
     """--keep: lay the loose routes of an earlier result again where they still fit. A route is kept when every track
     and via of it is legal against the board as it stands now (parts, planned and hand copper, taps, power joins and
     the routes kept before it) and it still joins two pieces of its net; everything else is left to the router.
     Kept routes stay rip-able. Pinned routes of the file (taps, joins, power) are not taken: this pass lays its own."""
-    J = json.load(open(path)); kept = tot = 0; cand = []; why = {}
+    J = json.load(open(path)); kept = tot = 0; cand = []; why = {}; rew = [0]
     for r in J["routes"]:
         m = r.get("meta", {})
         if m.get("pin") or m.get("tap") or m.get("join") or m.get("power") or not r.get("items"): continue
         tot += 1; n = W.netid.get(r["net"])
         if n is None or W.net_window(n) is None: why[r["net"]] = "net not on this board"; continue
-        cand.append((n, [tuple(it) for it in r["items"]], m))
+        its = [tuple(it) for it in r["items"]]
+        if onew:                              # one signal width: the two-width tracks of an older result come down to it
+            nw = sum(1 for it in its if it[0] == "T" and onew + 0.004 < it[6] <= 0.2 + 0.004)
+            if nw: rew[0] += nw; its = [it[:6] + (onew,) if it[0] == "T" and onew + 0.004 < it[6] <= 0.2 + 0.004 else it for it in its]
+        cand.append((n, its, m))
     def legal(n, items):
         x0, y0, x1, y1 = W._items_bbox(items, 0.6)
         X0w, Y0w = W.X0 + x0 * er.G, W.Y0 + y0 * er.G
@@ -90,6 +94,7 @@ def keep_routes(W, path, log=print):
         if W.pieces(n)[2] > 1: why.setdefault(W.netname[n], "joins nothing as the board stands")
         else: why.pop(W.netname[n], None)
     log("kept %d of %d earlier routes from %s" % (kept, tot, os.path.basename(path)))
+    if rew[0]: log("  one signal width: %d tracks of the earlier routes narrowed to %.2f mm" % (rew[0], onew))
     left = sorted(nm for nm in why if nm in W.netid and W.net_window(W.netid[nm]) is not None and W.pieces(W.netid[nm])[2] > 1)
     for nm in left: log("  not kept, routed again: %s (%s)" % (nm, why[nm]))
     return kept
@@ -120,9 +125,9 @@ def reopen(W, drc_path, log=print):
         log("  reopen %s at %s: %d routes pulled%s" % (nm, " / ".join("%.2f,%.2f" % p for p in pts), len(rids), "" if W.pieces(n)[2] > 1 else " (the router still counts the net as whole: lay this join by hand in copper.txt)"))
     return sorted(hit)
 
-def route_price(W, rec):
+def route_price(W, rec, hot_only=False):
     """What a route pays under the sheet prices (--softpen, --flow): the sum over its track cells and vias."""
-    tot = 0.0; n = rec["net"]
+    tot = 0.0; n = rec["net"]; hot = W.allpen is not None and n not in W.allpen_free
     for it in rec["items"]:
         if it[0] == "T":
             L = it[1]; ln = math.hypot(it[4] - it[2], it[5] - it[3]); k = max(1, int(round(ln / er.G)))
@@ -130,13 +135,17 @@ def route_price(W, rec):
             for i in range(k + 1):
                 cx, cy = W.cell(it[2] + (it[4] - it[2]) * i / k, it[3] + (it[5] - it[3]) * i / k)
                 if not (0 <= cx < W.NX and 0 <= cy < W.NY): continue
+                if hot: tot += float(W.allpen[L, cy, cx])
+                if hot_only: continue
                 if W.softpen is not None: tot += float(W.softpen[L, cy, cx])
                 if W.flow is not None:
                     fx, fy = float(W.flow[0, L, cy, cx]), float(W.flow[1, L, cy, cx])
                     tot += fx if dy < 1e-6 else fy if dx < 1e-6 else 0.7071 * (fx + fy)
-        elif W.flow_via is not None:
+        else:
             cx, cy = W.cell(it[2], it[3])
-            if 0 <= cx < W.NX and 0 <= cy < W.NY: tot += float(W.flow_via[cy, cx])
+            if 0 <= cx < W.NX and 0 <= cy < W.NY:
+                if W.flow_via is not None and not hot_only: tot += float(W.flow_via[cy, cx])
+                if hot: tot += 4.0 * float(W.allpen[:, cy, cx].max())
     return tot
 
 def pours_crossed(W, new_rids):
@@ -168,6 +177,128 @@ def whole_after(W, snap, pk, opt):
             return False
     return True
 
+def _paint(W):
+    """A painter of board geometry onto [NL] cell masks: returns (ims, poly, seg, via, done) ."""
+    from PIL import Image, ImageDraw
+    G, NL = er.G, er.NL
+    cx = lambda x: (x - W.X0) / G; cy = lambda y: (y - W.Y0) / G
+    ims = [Image.new("1", (W.NX, W.NY), 0) for _ in range(NL)]; dr = [ImageDraw.Draw(im) for im in ims]
+    def poly(L, ring): dr[L].polygon([(cx(x), cy(y)) for x, y in ring], fill=1)
+    def seg(L, ax, ay, bx, by, w):
+        r = max(1, int(round(w / G))); dr[L].line([(cx(ax), cy(ay)), (cx(bx), cy(by))], fill=1, width=r)
+    def via(x, y, s):
+        for L in range(NL): dr[L].ellipse([cx(x) - s / 2 / G, cy(y) - s / 2 / G, cx(x) + s / 2 / G, cy(y) + s / 2 / G], fill=1)
+    return poly, seg, via, lambda: np.stack([np.array(im, dtype=bool) for im in ims])
+
+def set_hotpen(W, con_path, price=6.0, margin=0.3, log=print):
+    """--hotpen=PRICE[:MARGIN]: every hot loop of the board's constraints (BOARD_CONSTRAINTS) gets a priced area on
+    every layer: the hull of the switch part's supply and return pads with each loop capacitor, grown by MARGIN mm.
+    A signal track through it pays PRICE per cell and a via 4 times that: tracks and via holes there cut the return
+    copper under the loop (measured: 0.08 to 0.23 nH per board). The loop's own nets and every net with a pad on
+    the switch part do not pay. A net that ends inside still gets in, by the shortest way."""
+    from shapely.geometry import MultiPoint
+    con = json.load(open(con_path)); norm = lambda s_: s_ if s_ in W.netid else "/" + s_
+    poly, seg, via, done = _paint(W); n_area = 0; free = set()
+    by = {}
+    for q in W.D["pads"]: by.setdefault(q["ref"], []).append(q)
+    for name, hl in sorted(con.get("hot_loops", {}).items()):
+        sup, ret = norm(hl["supply"]), norm(hl["ret"]); sw = hl["switch_pins"][0].split(".")[0]
+        for q in by.get(sw, []):
+            if q.get("net") in W.netid: free.add(W.netid[q["net"]])
+        swp = [c for q in by.get(sw, []) if q.get("net") in (sup, ret) for shp in q["shapes"].values() for sh in shp for c in sh["ring"]]
+        for cap in hl["caps"]:
+            cp = [c for q in by.get(cap, []) for shp in q["shapes"].values() for sh in shp for c in sh["ring"]]
+            if not swp or not cp: continue
+            hull = MultiPoint(swp + cp).convex_hull.buffer(margin)
+            for L in range(er.NL): poly(L, list(hull.exterior.coords))
+            n_area += 1
+    m = done()
+    if not m.any(): return 0
+    W.allpen = np.where(m, np.float32(price), np.float32(0.0)).astype(np.float32); W.allpen_free = free
+    log("hot-loop price %.0f per cell on %d loop areas (%.0f mm2 a layer), %d nets exempt" % (price, n_area, m[0].sum() * er.G * er.G, len(free)))
+    return n_area
+
+def set_quietpen(W, agg_rx, quiet_rx, scale=1.0, log=print):
+    """--quietpen=SCALE: the quiet nets (board.sh QUIET_NETS) pay to run near the pads and planned copper of the
+    switching nets (QUIET_AGG) from the first pass on: SCALE times the prices of the quiet step (25 within 0.65 mm
+    on the same layer falling to 0 at 1.2 mm; 40 straight over or under on the neighbour signal layer)."""
+    import re
+    from scipy import ndimage
+    G, NL = er.G, er.NL; A = re.compile(agg_rx); Q = re.compile(quiet_rx)
+    agg_n = {n for n, nm in W.netname.items() if A.search(nm)}
+    vict = [n for n, nm in W.netname.items() if Q.search(nm) and n not in agg_n and nm not in er.SOFTNETS]
+    if not agg_n or not vict: return 0
+    names = {W.netname[n] for n in agg_n}; poly, seg, via, done = _paint(W)
+    for q in W.D["pads"]:
+        if q.get("net") in names:
+            for ln, shapes in q["shapes"].items():
+                if ln in er.LAYERS:
+                    for sh in shapes: poly(er.LAYERS.index(ln), sh["ring"])
+    for z in W.D["zones"]:
+        if z["net"] in names:
+            for f in z["fill"]: poly(er.LAYERS.index(z["layer"]), f["ring"])
+    for tr in W.D["tracks"]:
+        if tr["net"] in names: seg(er.LAYERS.index(tr["layer"]), *tr["a"], *tr["b"], tr["w"])
+    for v in W.D["vias"]:
+        if v["net"] in names: via(v["x"], v["y"], v["size"])
+    agg = done()
+    dist = [ndimage.distance_transform_edt(~agg[L]) * G if agg[L].any() else None for L in range(NL)]
+    extra = np.zeros((NL, W.NY, W.NX), np.float32)
+    for L in range(NL):
+        if dist[L] is not None: dd = dist[L]; extra[L] += np.where(dd < 0.65, 25.0, np.where(dd < 1.2, 8.0 * (1.2 - dd) / 0.55, 0.0)).astype(np.float32)
+    for L in range(1, NL - 1):
+        for O_ in (L - 1, L + 1):
+            if 0 < O_ < NL - 1 and dist[O_] is not None: dd = dist[O_]; extra[L] += np.where(dd < 0.15, 40.0, np.where(dd < 0.5, 6.0, 0.0)).astype(np.float32)
+    extra *= np.float32(scale)
+    for n in vict: W.netpen[n] = extra
+    log("quiet price x%.2f for %d quiet nets near %d switching nets" % (scale, len(vict), len(agg_n)))
+    return len(vict)
+
+def retree(W, opt, log=print, gain=0.92, max_s=900):
+    """--retree: the board is routed; draw each net with three or more loose routes again as one tree. Routes pile
+    up over the passes (a branch laid before its trunk, a detour round a route that has since moved), so a net can
+    hold doubled runs and needless vias. All loose routes of the net are pulled and it is joined again, smallest
+    piece first, on the board as it stands. The new tree is kept when it is as whole as before, cuts no pour in two,
+    pays no more under the sheet prices and its shape (mm + 1.5 per via + 0.3 per segment) is under `gain` of the
+    old one; otherwise the old routes go back exactly."""
+    t0 = time.time(); by = {}
+    for rid, rec in W.dyn.items():
+        if not rec["meta"].get("pin") and W.netname[rec["net"]] not in er.SOFTNETS: by.setdefault(rec["net"], []).append(rid)
+    def steps(recs):                  # short pieces between two bends: what a staircase or a jog is made of
+        k = 0
+        for r in recs:
+            tr = [it for it in r["items"] if it[0] == "T"]
+            for a, b, c in zip(tr, tr[1:], tr[2:]):
+                if a[1] == b[1] == c[1] and math.hypot(b[4] - b[2], b[5] - b[3]) < er.STAIR_RUN * er.G: k += 1
+        return k
+    def shape(recs):
+        mm = sum(math.hypot(it[4] - it[2], it[5] - it[3]) for r in recs for it in r["items"] if it[0] == "T")
+        return mm + 1.5 * sum(1 for r in recs for it in r["items"] if it[0] == "V") + 0.3 * sum(1 for r in recs for it in r["items"] if it[0] == "T") + 1.0 * steps(recs)
+    hotpay = lambda recs: sum(route_price(W, r, hot_only=True) for r in recs) if W.allpen is not None else 0.0
+    cand = sorted(((shape([W.dyn[r] for r in rids]), n) for n, rids in by.items() if len(rids) >= 3 or steps([W.dyn[r] for r in rids]) >= 2 or hotpay([W.dyn[r] for r in rids]) > 20), reverse=True)
+    h0 = sum(hotpay([W.dyn[r] for r in rids]) for rids in by.values())
+    st0 = sum(steps([W.dyn[r] for r in rids]) for rids in by.values())
+    pk = {m: W.pieces(m)[2] for m in sorted(set(int(v) for v in np.unique(W.znet) if v >= 0) | set(W.soft_ids)) if W.net_window(m) is not None}
+    done = kept = 0; s0 = s1 = 0.0
+    for sh0, n in cand:
+        if time.time() - t0 > max_s: break
+        rids = [r for r in by[n] if r in W.dyn]; k0 = W.pieces(n)[2]; p0 = sum(route_price(W, W.dyn[r]) for r in rids)
+        old = [W.dyn[r] for r in rids]
+        snap = W.snapshot(); W.rip(rids); done += 1
+        ok = join(W, n, opt, upto=k0) and whole_after(W, snap, pk, opt)
+        new = [r2 for r, r2 in W.dyn.items() if r not in snap] if ok else []
+        mm = lambda recs: sum(math.hypot(it[4] - it[2], it[5] - it[3]) for r in recs for it in r["items"] if it[0] == "T")
+        vias = lambda recs: sum(1 for r in recs for it in r["items"] if it[0] == "V")
+        better = ok and (shape(new) < gain * sh0 or (steps(new) < steps(old) and mm(new) <= 1.08 * mm(old) + 0.3 and vias(new) <= vias(old))   # fewer steps for a little length counts too
+                         or (hotpay(old) > 20 and hotpay(new) < 0.7 * hotpay(old) and mm(new) <= 1.5 * mm(old) + 2.0))   # out of a hot loop's area
+        take = better and W.pieces(n)[2] <= k0 and sum(route_price(W, r2) for r2 in new) <= p0 + 5.0
+        if os.environ.get("EROUTE_DEBUG"): log("  retree %-28s shape %6.1f -> %s%s" % (W.netname[n], sh0, "%6.1f" % shape(new) if ok else "no path", "" if take else " (old routes back)"))
+        if take: kept += 1; s0 += sh0; s1 += shape(new)
+        else: W.restore(snap)
+    st1 = sum(steps([rec]) for rec in W.dyn.values() if not rec["meta"].get("pin") and W.netname[rec["net"]] not in er.SOFTNETS)
+    log("retree: %d nets with stair steps or 3 or more routes drawn again, %d kept (shape %.0f -> %.0f), stair steps %d -> %d, paid in hot-loop areas %.0f -> %.0f, %.0f s" % (done, kept, s0, s1, st0, st1, h0, sum(hotpay([rec]) for rec in W.dyn.values() if not rec["meta"].get("pin") and W.netname[rec["net"]] not in er.SOFTNETS), time.time() - t0))
+    return kept
+
 def improve(W, opt, log=print, floor=40.0, gain=0.8, max_s=900):
     """--improve: the board is routed; win back loss without opening anything. Every loose route that pays more than
     `floor` under the sheet prices is pulled, dearest first, and laid again with the prices on. The new route is kept
@@ -183,8 +314,8 @@ def improve(W, opt, log=print, floor=40.0, gain=0.8, max_s=900):
         rec = W.dyn[rid]; n = rec["net"]; k0 = W.pieces(n)[2]
         snap = W.snapshot(); W.rip([rid]); done += 1
         win, lab, k1, cu, thr = W.pieces(n)
-        if k1 <= k0:                 # the route joined nothing (a leftover): it stays out
-            kept += 1; continue
+        if k1 <= k0:                 # the net looks as whole without it. It goes back all the same: where the grid
+            W.restore(snap); after += p0; continue     # sees two pieces of copper touch that KiCad does not join, this route is the only real link (leftovers are etidy's work)
         ok = join(W, n, opt, upto=k0)
         ok = ok and whole_after(W, snap, pk, opt)     # no pour cut in two (a plane sheet is joined again; the join is part of the price)
         p1 = sum(route_price(W, r2) for r, r2 in W.dyn.items() if r not in snap) if ok else None
@@ -632,6 +763,8 @@ def route_all(W, nets, opt, log=print):
     # left more nets open on the tight December board (the swaps and knots found worse orders).
     if failed and W.flow is not None:
         log("  %d nets failed with the flow prices on: trying them without" % len(failed)); W.price_off = True
+    if failed and ((er.STAIR > 0 and W.stair_on) or W.allpen is not None or W.netpen):
+        log("  %d nets failed: trying them without the stair, hot-loop and quiet prices" % len(failed)); W.look_off = True
     for n in list(failed):
         ok, ripped = route_net(W, n, opt, stats, log)
         if ok: failed.remove(n)
@@ -648,7 +781,7 @@ def route_all(W, nets, opt, log=print):
         for m in set(failed) | set(left):
             if W.pieces(m)[2] < 2 and m in failed: failed.remove(m)
             elif W.pieces(m)[2] > 1 and m not in failed: failed.append(m)
-    W.price_off = False
+    W.price_off = False; W.look_off = False
     return failed, stats
 
 if __name__ == "__main__":
@@ -662,6 +795,12 @@ if __name__ == "__main__":
     if "softpen" in O:             # --softpen=NET:LAYER INDEX:PRICE[,NET:LAYER:PRICE ...]   e.g. PACK_P:2:1.0,GND:5:1.0
         for sp_ in O["softpen"].split(","):
             nm, L, wt = sp_.rsplit(":", 2); W.set_softpen(W.netid[nm], int(L), float(wt))
+    hp = O.get("hotpen", os.environ.get("EROUTE_HOTPEN", "0")).split(":")
+    if float(hp[0]) > 0 and os.environ.get("BOARD_CONSTRAINTS") and os.path.exists(os.environ["BOARD_CONSTRAINTS"]):
+        set_hotpen(W, os.environ["BOARD_CONSTRAINTS"], float(hp[0]), float(hp[1]) if len(hp) > 1 else 0.3, lambda s: print(s, flush=True))
+    qp = float(O.get("quietpen", os.environ.get("EROUTE_QUIETPEN", "0")))
+    if qp > 0 and os.environ.get("QUIET_AGG") and os.environ.get("QUIET_NETS") and "quiet" not in O:
+        set_quietpen(W, os.environ["QUIET_AGG"], os.environ["QUIET_NETS"], qp, lambda s: print(s, flush=True))
     if "flow" in O:                # --flow=FILE[:K[:CAP[:KVIA[:PAR]]]]   price by the planned current (er.World.set_flow)
         fa = O["flow"].split(":"); fp_ = fa[0] if os.path.isabs(fa[0]) else os.path.join(d, fa[0])
         if os.path.exists(fp_):
@@ -712,7 +851,7 @@ if __name__ == "__main__":
         print("power pass: %d joins, %d failed" % (dn, len(fl)), flush=True)
         nets = [n for n in nets if W.pieces(n)[2] > 1]
     if "keep" in O and os.path.exists(O["keep"]):
-        keep_routes(W, O["keep"], lambda s: print(s, flush=True))
+        keep_routes(W, O["keep"], lambda s: print(s, flush=True), onew=opt["w"] if abs(opt["w"] - opt["neck"]) < 1e-6 and opt["w"] < 0.2 else None)
         nets = [n for n in nets if W.pieces(n)[2] > 1]
     if "quiet" in O:               # --quiet=AGGRESSORS;;QUIET: no routing; move quiet nets away from switching copper
         open0 = {n: W.pieces(n)[2] for n in nets}
@@ -720,6 +859,15 @@ if __name__ == "__main__":
         quiet(W, opt, ag, qn, json.load(open(O["fills"])) if "fills" in O else None, lambda s: print(s, flush=True))
         worse = [W.netname[n] for n in W.netname if W.net_window(n) is not None and W.pieces(n)[2] > open0.get(n, 1)]
         print("quiet: nets more open than before: %s" % (worse or "none"))
+        save_routes(W, "%s/%s.routes.json" % (d, out))
+        if "noapply" not in O: subprocess.run(["bash", HERE + "/eapply.sh", d, base, "%s/%s.routes.json" % (d, out), out])
+        sys.exit(0)
+    W.stair_on = any(k in O for k in ("retree", "improve", "quiet")) or os.environ.get("EROUTE_STAIR_PASSES") == "1"
+    if "retree" in O:              # --retree: no routing; nets with several routes drawn again as one tree
+        open0 = {n: W.pieces(n)[2] for n in nets}
+        retree(W, opt, lambda s: print(s, flush=True))
+        worse = [W.netname[n] for n in W.netname if W.net_window(n) is not None and W.pieces(n)[2] > open0.get(n, 1)]
+        print("retree: nets more open than before: %s" % (worse or "none"))
         save_routes(W, "%s/%s.routes.json" % (d, out))
         if "noapply" not in O: subprocess.run(["bash", HERE + "/eapply.sh", d, base, "%s/%s.routes.json" % (d, out), out])
         sys.exit(0)

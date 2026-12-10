@@ -14,7 +14,8 @@ $L init e1 example          # run folder with the example's moves.txt, copper.tx
 $L place e1 $LAYOUT_RUNS/e1/moves.txt    # 2-3 min   parts moved, power copper planned: 0.923 W, 0 DRC errors
 $L route e1                 # 11-25 min  0 unconnected, 0 DRC errors, 1.144 W with its own copper
 $L clean e1                 # 2 min      tracks redrawn at 0/45/90: still 0 / 0, 1.154 W
-$L grade e1 --hot           # 25-45 min  gate.json, score.json, renders in e1/grade_clean/
+$L hot e1 cu                # 1 min      hot loops only on the planned copper, no KiCad (grade/hot.sh)
+$L grade e1 --hot           # 8-15 min   gate.json, score.json, renders in e1/grade_clean/
 ```
 
 ## Subcommands
@@ -59,6 +60,25 @@ line.
 The examples are older than the rule (team B: 18 parts on the bottom): `ALLOW_BOTTOM=1` in their `plan.env` lets `place` build them, the check and the gate still report the parts; never set it on new work.
 The kit calls these shared tools where they are: `tools/score/template`, `tools/copper`, `tools/floorplan`,
 `tools/cleanup`, `tools/battery-bank/groundup/compare` (solvers).
+
+## The hand-made look
+
+Two defaults make a board read as drawn by a person. The copper plan ends with `copper/planner/ortho.py`: planned
+and hand tracks and every pour outline go onto 0, 45 and 90 degrees (`ORTHO=0` skips it, `ORTHO_OPTS` tunes it,
+one `ortho:` line in the `place` output says what was redrawn and what was kept). The router lays every signal at
+one width (`EROUTE_OPTS_DEFAULT` has `--w=0.15 --neck=0.15`), and `route --keep` narrows the tracks of an older
+two-width result. Measured on two bench boards: loss within 0.005 W, loops and noise unchanged
+(`docs/layout-bench/RESULTS.md`).
+
+## What the router is asked to avoid
+
+In the passes the router prices length, vias, bends and the soft pack sheet (`--softpen`): closing every net
+comes first. The rest is done after routing, where a route with no better way simply stays: improve (loss), retree (nets with stair steps, several routes or tracks through a hot loop's area drawn again as
+one tree, with a price on a bend within 1 mm of the bend before it, `EROUTE_STAIR`, and on the loop areas of every
+layer, `--hotpen` in `LOOK_OPTS`)
+and quiet (quiet nets away from switching copper). Each of these prices can be switched on in the passes too
+(`EROUTE_STAIR_PASSES=1`, `EROUTE_HOTPEN`, `EROUTE_QUIETPEN`); each then left one or two nets open on a bench board. `route/route.sh` has the switches; measured effects
+are in `docs/layout-bench/RESULTS.md`.
 
 ## What is still tied to Monolith
 

@@ -13,7 +13,7 @@
 #                                 cu.kicad_pcb -> DRC -> DC loss -> cu.e.json + terms.json for the router.
 #                                 copper.txt / routes.txt / plan.env (copper recipe overrides) default to the
 #                                 files beside moves.txt
-#   route <run> [last pass] [--keep[=routes.json]] [--no-improve] [--no-quiet]
+#   route <run> [last pass] [--keep[=routes.json]] [--no-improve] [--no-quiet] [--no-retree]
 #                                 Kelvin taps, power pieces, signals, then passes with real fills (default 4); the
 #                                 improve step (tracks that cut the loaded ground / supply sheets laid again, 2 min);
 #                                 etidy; result rt.kicad_pcb, scored with its own copper (rt.score.json).
@@ -34,6 +34,8 @@
 #   clean <run> [board]           shared trace cleanup on rt.kicad_pcb -> clean.kicad_pcb, scored (clean.score.json)
 #   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,In3,B] [--scale=PX_PER_MM]
 #                                 picture of a window with net names: <run>/view_<board>_<x0>_<y0>.png
+#   hot   <run> [board] [loop]    hot loops only (3-D loop solve), 1 min, no KiCad: per loop nH, limit, best bench
+#                                 board, change since the last solve (grade/hot.sh)
 #   score <run> [board]           DRC + DC loss of <run>/<board>.kicad_pcb with its own copper (default: latest)
 #   status <run>                  one line per stage that has run
 # Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).
@@ -109,7 +111,7 @@ do_moves() {   # the seconds-fast placement screen: moves -> placement.json -> c
 
 do_route() {
   local R; R=$(rundir "$1"); useboard "$R"; shift
-  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;;
+  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;; --no-retree) export RETREE=0;;
     [0-9]*) N=$a;; *) echo "unknown option $a"; exit 1;; esac; done
   bash $LAYOUT/route/route.sh "$R" "$N" || exit 1
   [ -f "$R/rt.kicad_pcb" ] || { echo "no rt.kicad_pcb"; exit 1; }
