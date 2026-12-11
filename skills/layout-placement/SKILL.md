@@ -138,9 +138,15 @@ edit moves.txt (a block or a few parts per round, reason in the comment)
 L moves <run>                       # seconds: placement, check, <run>/place.png. FAIL = fix now. WARN = read
 L render-place <run> --window=...   # zoom on the block; Read the PNG
 ... until no part is UNPLACED and there is no FAIL line ...
+L look <run> --place                # seconds: parts.png with every power-path link drawn and its length; a fresh
+                                    # reviewer writes findings.json; L look <run> --place --check. No open reject
 L place <run> <run>/moves.txt       # ~3 min: placement -> copper plan -> DRC -> DC loss; prints SCORE
 L loose <run>                       # power pads off the copper although power_open is empty: must print none
 ```
+The placement review (`L look --place`) is where a scattered power path is cheap to catch: a line over about 20 mm,
+or three times its twin's, or through another block is a reject, and after routing it costs the whole route. Give
+the `look_place/` folder to a reviewer that did not place the board (`skills/layout-verify-and-grade/references/
+picture-review.md`); read `parts.png` yourself every round as well.
 `L moves` costs nothing: run it as often as you like. `L place` refuses while any part is still beside the board
 or on the bottom side.
 Budget 12 `L place` screens for placement. Read the SCORE line in this order: `power_open` (empty, or only what the

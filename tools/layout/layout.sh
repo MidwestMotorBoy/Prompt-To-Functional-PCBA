@@ -36,6 +36,11 @@
 #                                 picture of a window with net names: <run>/view_<board>_<x0>_<y0>.png
 #   hot   <run> [board] [loop]    hot loops only (3-D loop solve), 1 min, no KiCad: per loop nH, limit, best bench
 #                                 board, change since the last solve (grade/hot.sh)
+#   look  <run> [board] [--place] [--check] [--prev=look.json]
+#                                 picture review, seconds, no KiCad: draws the review pictures and packet.md into
+#                                 <run>/look_<board>/ (--place: placement only, after `moves`, into look_place/); a
+#                                 reviewer that did not lay the board out writes findings.json there; --check tests
+#                                 the findings and writes look.json + todo.md. The grade reads look.json (grade/look.sh)
 #   score <run> [board]           DRC + DC loss of <run>/<board>.kicad_pcb with its own copper (default: latest)
 #   status <run>                  one line per stage that has run
 # Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).
@@ -44,7 +49,7 @@ LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 . "$LAYOUT/env.sh"
 SUB=$1; shift
-usage() { sed -n '2,39p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,44p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
