@@ -9,6 +9,18 @@ b = pcbnew.LoadBoard(sys.argv[1]); J = json.load(open(sys.argv[2])); FM = pcbnew
 cu = list(b.GetEnabledLayers().CuStack())
 nt = nv = 0
 seen = set()
+nd = 0
+for nm, x, y in J.get("drop_vias", []):    # planner vias the router took out for a pin escape (eroute.trim_for_escapes)
+    for t in list(b.GetTracks()):
+        if t.GetClass() == "PCB_VIA" and t.GetNetname() == nm and abs(pcbnew.ToMM(t.GetPosition().x) - x) < 0.01 and abs(pcbnew.ToMM(t.GetPosition().y) - y) < 0.01:
+            b.Remove(t); nd += 1
+cu0 = list(b.GetEnabledLayers().CuStack())
+for nm, L, ax, ay, bx, by, w in J.get("drop_tracks", []):    # planner stubs that ended on nothing
+    for t in list(b.GetTracks()):
+        if t.GetClass() != "PCB_TRACK" or t.GetNetname() != nm or t.GetLayer() != cu0[L]: continue
+        s_, e_ = t.GetStart(), t.GetEnd(); P = lambda v: (pcbnew.ToMM(v.x), pcbnew.ToMM(v.y))
+        ends = sorted([P(s_), P(e_)]); want = sorted([(ax, ay), (bx, by)])
+        if all(abs(p[0] - q[0]) < 0.01 and abs(p[1] - q[1]) < 0.01 for p, q in zip(ends, want)): b.Remove(t); nd += 1
 for r in J["routes"]:
     code = b.GetNetcodeFromNetname(r["net"])
     if code < 0: raise SystemExit("no net " + r["net"])
@@ -43,4 +55,4 @@ pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pro = sys.argv[3][:-10] + ".kicad_pro"; keep = open(pro, "rb").read() if os.path.exists(pro) else None
 b.Save(sys.argv[3])
 if keep is not None: open(pro, "wb").write(keep)
-print("%s: %d tracks, %d vias, %d tap voids added, zones refilled" % (sys.argv[3], nt, nv, len(J.get("voids", []))))
+print("%s: %d tracks, %d vias, %d tap voids added, zones refilled%s" % (sys.argv[3], nt, nv, len(J.get("voids", [])), ", %d planner vias / stubs taken out" % nd if nd else ""))
