@@ -37,6 +37,16 @@
 #   EROUTE_QUIETPEN=scale   (0)       the quiet nets pay scale times the quiet step's prices near switching pads and
 #                                      planned copper from the first pass on. Off by default for the same reason
 #                                      (0.5 left an I2C line open); the quiet step does this work after routing.
+# EROUTE_RRR (1; layout.sh route --no-rrr sets 0): the nets a pass leaves open after rip-up, swap and knots go to the
+#   negotiated rip-up loop (eroute.negotiate): routes in the way are pulled and laid again under a growing price on
+#   fought-over room; pinned power and routes.txt joins may move, but only between their own two ends, and a guard
+#   undoes any step after which a terminal, hot-loop pad or join end is cut off ("RRR GUARD FAIL" in the log). A board
+#   that closes without it is not touched. On since 2026-12-11: it closed four of the five bench boards with no hand
+#   copper, loss at most 1 % over the old default and loops equal (docs/layout-bench/RESULTS.md "Route closure").
+# EROUTE_ESC (1; --no-esc sets 0; acts only with EROUTE_RRR=1): when the loop still leaves nets open, the fine-pitch IC pins (pitch <= 0.65 mm)
+#   of those nets and their neighbours within 2.5 mm get escapes (a short track out of the pad and a via site) solved
+#   together per chip; round 1 reserves them, round 2 lays them as pinned copper with exact clearances. Boards that
+#   close without it are not touched. 0 = off. Lines: "escapes: ..." in route<i>.log.
 # FLOW=<prices>: the --flow values K:CAP:KVIA:PAR for the improve step (default: the router's own, 10:60:30:0.25).
 # FLOW_FROM_START=1: price the planned current in every pass too. Wins a little more loss on a board that routes
 #   easily; on a tight board it leaves more nets open (nets that fail are retried without the flow prices). Off by default.
@@ -44,6 +54,7 @@
 #   join their net (1 = this run's own last result, rt.routes.json); only the rest is routed. For a small change.
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/../env.sh"
 : "${EROUTE_OPTS=$EROUTE_OPTS_DEFAULT}"
+: "${EROUTE_RRR=1}"; : "${EROUTE_ESC=1}"; export EROUTE_RRR EROUTE_ESC
 D=$(cd "$1" && pwd) || exit 1; cd "$D"; [ -f cu.kicad_pcb ] || { echo "no cu.kicad_pcb: run layout.sh place first"; exit 1; }
 KP=""; if [ -n "$KEEP" ]; then [ "$KEEP" = 1 ] && KEEP=$D/rt.routes.json
   if [ -f "$KEEP" ]; then cp "$KEEP" keep.routes.json; KP="--keep=$D/keep.routes.json"; else echo "no earlier routes $KEEP: routing from nothing"; fi; fi
@@ -51,14 +62,14 @@ rm -f r[0-9]*.routes.json ri.* rk.* rq0.* rq.* rt.*; TAPS=""; [ -s routes.txt ] 
 SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
 FL="--flow=cu.jmap.npz${FLOW:+:$FLOW}"; FS=""; [ "$FLOW_FROM_START" = 1 ] && [ -f cu.jmap.npz ] && FS=$FL
 python3 $HERE/eroute.py . cu r1 $TAPS --power $KP $SK $EROUTE_OPTS $FS > route1.log 2>&1
-grep -h "^taps\|^power pass\|^kept\|^  one signal\|^  not kept\|^routed\|^  open\|^DRC" route1.log
+grep -h "^taps\|^power pass\|^kept\|^  one signal\|^  not kept\|^escapes\|^  rrr: done\|^RRR GUARD\|^routed\|^  open\|^DRC" route1.log
 for i in $(seq 2 ${2:-4}); do
   grep -q "unconnected 0$" route$((i-1)).log && break
   # two passes in a row that leave the same nets open and the same DRC line: a further pass rarely changes it
   if [ $i -gt 2 ] && [ "${STALL_STOP:-1}" != 0 ] && [ "$(grep -h '^  open\|^DRC' route$((i-1)).log)" = "$(grep -h '^  open\|^DRC' route$((i-2)).log)" ]; then
     echo "passes $((i-2)) and $((i-1)) left the same nets open: no further pass (STALL_STOP=0 runs them all)"; break; fi
   python3 $HERE/eroute.py . cu r$i --routes=r$((i-1)).routes.json --fills=r$((i-1)).e.json --reopen=r$((i-1)).drc.json $EROUTE_OPTS $FS > route$i.log 2>&1
-  grep -h "^  reopen\|^routed\|^  open\|^DRC" route$i.log
+  grep -h "^  reopen\|^escapes\|^  rrr: done\|^RRR GUARD\|^routed\|^  open\|^DRC" route$i.log
 done
 L=$(ls r[0-9]*.routes.json | sort -V | tail -1); L=${L%.routes.json}
 # improve and quiet: only a result KiCad finds no worse replaces the board before

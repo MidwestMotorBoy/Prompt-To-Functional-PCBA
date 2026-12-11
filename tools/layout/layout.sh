@@ -13,7 +13,7 @@
 #                                 cu.kicad_pcb -> DRC -> DC loss -> cu.e.json + terms.json for the router.
 #                                 copper.txt / routes.txt / plan.env (copper recipe overrides) default to the
 #                                 files beside moves.txt
-#   route <run> [last pass] [--keep[=routes.json]] [--no-improve] [--no-quiet] [--no-retree]
+#   route <run> [last pass] [--keep[=routes.json]] [--no-improve] [--no-quiet] [--no-retree] [--no-rrr] [--no-esc]
 #                                 Kelvin taps, power pieces, signals, then passes with real fills (default 4); the
 #                                 improve step (tracks that cut the loaded ground / supply sheets laid again, 2 min);
 #                                 etidy; result rt.kicad_pcb, scored with its own copper (rt.score.json).
@@ -119,7 +119,7 @@ do_moves() {   # the seconds-fast placement screen: moves -> placement.json -> c
 
 do_route() {
   local R; R=$(rundir "$1"); useboard "$R"; shift
-  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;; --no-retree) export RETREE=0;;
+  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;; --no-retree) export RETREE=0;; --no-rrr) export EROUTE_RRR=0;; --rrr) export EROUTE_RRR=1;; --no-esc) export EROUTE_ESC=0;;
     [0-9]*) N=$a;; *) echo "unknown option $a"; exit 1;; esac; done
   bash $LAYOUT/route/route.sh "$R" "$N" || exit 1
   [ -f "$R/rt.kicad_pcb" ] || { echo "no rt.kicad_pcb"; exit 1; }
