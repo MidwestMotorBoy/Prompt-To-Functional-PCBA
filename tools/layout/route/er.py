@@ -398,6 +398,14 @@ class World:
         self.flow = None               # [2, NL, NY, NX] price of a step across the planned current (set_flow)
         self.flow_nets = {}            # net id -> [(L, y0, y1, x0, x1, [2, h, w])]: that net's own share
         self.flow_via = None           # [NY, NX] price of a via through the planned current (all layers)
+        # negotiated rip-up and reroute (eroute.negotiate, EROUTE_RRR=1): a history price per cell that grows where
+        # nets fought for room, paid by every net in every search; the present-sharing price of crossing another net's
+        # loose route in a ghost search; and pinned routes (taps, power joins) as walls in a ghost search
+        self.hist = None               # [NL, NY, NX] float32 or None
+        self.pres = 25.0               # ghost: price per cell of a track over another net's loose route (vias 6x)
+        self.ghost_pins = False        # ghost: pinned routes of other nets cannot be crossed
+        self.soft_anchor = False       # cuts_pour: a plane net's pour piece holding one of its vias is not a split piece (negotiate)
+        self.ghost_power = 0.0         # > 0 (with ghost_pins): pinned power-pass routes may be crossed at this many times the present price
         self._nonet = 100000
         self.pad_cells = {}
         self.znet = np.full((NL, NY, NX), -1, np.int32)                       # hard pour at this cell: its net (pours give way to tracks)
@@ -960,11 +968,21 @@ class World:
         vpen = np.zeros((h, wd), np.float32)
         if hist is not None:
             pen += hist[:, y0:y1, x0:x1]
+        if self.hist is not None:
+            hh = self.hist[:, y0:y1, x0:x1]
+            pen += hh
+            vpen += 2.0 * hh.max(axis=0)
+        if ghost and self.ghost_pins:
+            pb, pvb, ppw, pvw = self.pin_block(n, win, hw_n)
+            fs = fs & ~pb; fsd = fsd & ~pb; vs = vs & ~pvb
+            if self.ghost_power > 0:
+                pen += np.where(ppw, self.ghost_power * self.pres, 0.0).astype(np.float32)
+                vpen += np.where(pvw, 6.0 * self.ghost_power * self.pres, 0.0).astype(np.float32)
         if extra_pen is not None:
             pen += extra_pen[:, y0:y1, x0:x1]
         if ghost:
-            pen += np.where(bd, 25.0, 0.0).astype(np.float32)
-            vpen += np.where(vbd, 150.0, 0.0).astype(np.float32)
+            pen += np.where(bd, self.pres, 0.0).astype(np.float32)
+            vpen += np.where(vbd, 6.0 * self.pres, 0.0).astype(np.float32)
         # other nets' pours give way to a track, at a price that grows with the depth into the pour
         zn = self.znet[:, y0:y1, x0:x1]
         zo = (zn >= 0) & (zn != n)
@@ -1028,8 +1046,10 @@ class World:
             if len(path) == 0:
                 return None
             cells = [(int(p // A), int((p % A) // wd) + y0, int((p % A) % wd) + x0) for p in path]
-            if ghost:
+            if ghost and not self.ghost_pins:
                 break
+            # (a ghost search of negotiate checks pour cuts too: a way that only looks free because it splits a pour
+            # must not hide the route that is really in the way)
             items = self.emit(n, cells, w, neck, f2, win, through)
             cut = self.cuts_pour(n, items)
             if cut is None:
@@ -1049,10 +1069,47 @@ class World:
                 if bd[L, cy - y0, cx - x0]:
                     hit.add((L, cy, cx))
             vias = [(cells[i][1], cells[i][2]) for i in range(1, len(cells)) if cells[i][0] != cells[i - 1][0]]
+            for (cy, cx) in vias:
+                if vbd[cy - y0, cx - x0]:
+                    for L in layers:
+                        hit.add((L, cy, cx))
             res["blockers"] = self.routes_near(n, cells, vias, hw_n)
+            res["hit"] = sorted(hit)
             return res
         res["items"] = items
         return res
+
+    def pin_block(self, n, win, hw):
+        """Cells of the window where pinned routes of other nets (taps, joins, power) leave no room: (track [NL, h, w],
+        via [h, w]) masks. A ghost search with ghost_pins treats them as walls, so it never asks to pull them."""
+        x0, y0, x1, y1 = win
+        h, w = y1 - y0, x1 - x0
+        X0w, Y0w = self.X0 + x0 * G, self.Y0 + y0 * G
+        tb = np.zeros((NL, h, w), np.uint8)
+        vb = np.zeros((h, w), np.uint8)
+        tpw = np.zeros((NL, h, w), np.uint8)       # power-pass routes when ghost_power: priced, not walls
+        vpw = np.zeros((h, w), np.uint8)
+        bx0, by0 = X0w - 2.0, Y0w - 2.0
+        bx1, by1 = X0w + w * G + 2.0, Y0w + h * G + 2.0
+        for rec in self.dyn.values():
+            if rec["net"] == n or not rec["meta"].get("pin"):
+                continue
+            extra = (HC_CLR - CLR) if ((n in self.small and rec["net"] in self.hc) or (n in self.hc and rec["net"] in self.small)) else 0.0
+            soft = self.ghost_power > 0 and relayable(rec["meta"])
+            tb_, vb_ = (tpw, vpw) if soft else (tb, vb)
+            for it in rec["items"]:
+                if it[0] == "T":
+                    if max(it[2], it[4]) < bx0 or min(it[2], it[4]) > bx1 or max(it[3], it[5]) < by0 or min(it[3], it[5]) > by1:
+                        continue
+                    paint_seg(tb_[it[1]], it[2], it[3], it[4], it[5], it[6] / 2 + CLR + hw + TOL_D + extra, X0w, Y0w, 1)
+                    paint_seg(vb_, it[2], it[3], it[4], it[5], it[6] / 2 + CLR + VIA_D / 2 + TOL_O + extra, X0w, Y0w, 1)
+                else:
+                    if not (bx0 <= it[2] <= bx1 and by0 <= it[3] <= by1):
+                        continue
+                    for L in range(NL):
+                        paint_seg(tb_[L], it[2], it[3], it[2], it[3], it[4] / 2 + CLR + hw + TOL_D + extra, X0w, Y0w, 1)
+                    paint_seg(vb_, it[2], it[3], it[2], it[3], max(CLR + VIA_D / 2 + it[4] / 2, 0.2 + VIA_DRILL) + TOL_O + extra, X0w, Y0w, 1)
+        return tb.astype(bool), vb.astype(bool), tpw.astype(bool), vpw.astype(bool)
 
     def cuts_pour(self, n, items, margin=2.0, min_cells=150):
         """Would this route split a hard pour of another net (or cut one of that net's pads off its pour)?
@@ -1082,6 +1139,14 @@ class World:
                 if not ((zn[L] == M) & (hl > 0)).any():
                     continue
                 pads = self.padnet[L, y0:y1, x0:x1] == M
+                if self.soft_anchor and M in self.soft_ids:
+                    # a plane net's pour piece that keeps a via or plated hole of its own is still joined (through the
+                    # planes): count it like a piece with a pad, so cutting it off is no split
+                    am = np.zeros((h, w), np.uint8)
+                    for it2 in self.all_items(M, with_soft=False):
+                        if it2[0] in ("V", "H") and x0 * G + self.X0 - 1 <= it2[2] <= x1 * G + self.X0 + 1 and y0 * G + self.Y0 - 1 <= it2[3] <= y1 * G + self.Y0 + 1:
+                            paint_seg(am, it2[2], it2[3], it2[2], it2[3], (it2[4] if it2[0] == "V" else it2[4] + 0.2) / 2, X0w, Y0w, 1)
+                    pads = pads | (am > 0)
                 base = ((zn[L] == M) & self.zone_ok(M, L, (x0, y0, x1, y1))) | pads
 
                 def count(mask):
@@ -1175,6 +1240,16 @@ class World:
             ww = w if (wide and not allnarrow) else neck
             items.append(("T", L, round(self.X0 + a[2] * G, 4), round(self.Y0 + a[1] * G, 4), round(self.X0 + b[2] * G, 4), round(self.Y0 + b[1] * G, 4), ww))
         return items
+
+
+def relayable(meta):
+    """A pinned route that negotiate (EROUTE_RRR) may pull and lay again: a power-pass join, or a routes.txt join that
+    carries its layers and width (EROUTE_RRR_JOINS=0 keeps those fixed). Kelvin taps never."""
+    if not meta.get("pin") or meta.get("tap"):
+        return False
+    if meta.get("join"):
+        return "jl" in meta and os.environ.get("EROUTE_RRR_JOINS", "1") == "1"
+    return bool(meta.get("power"))
 
 
 @njit(cache=True)

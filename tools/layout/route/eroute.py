@@ -704,7 +704,7 @@ def tap_pass(W, path, opt, log=print):
                 res = W.connect(n, src_piece=sp, w=wj, neck=neck, layers=ls, win=win, narrow_pen=4.0, pref=(0,) * 6, lcost=(1.0,) * 6) if sp and k > 1 else None
                 if res and res.get("items"): break
             if res and res.get("items"):
-                W.add_route(n, res["items"], dict(pin=True, join=a[1])); ok += 1
+                W.add_route(n, res["items"], dict(pin=True, join=a[1], jl=list(ls), jw=wj)); ok += 1
                 log("  join %s at %s: %.1f mm, widths %s" % (a[0], a[1], sum(math.hypot(it[4] - it[2], it[5] - it[3]) for it in res["items"] if it[0] == "T"), sorted({it[6] for it in res["items"] if it[0] == "T"})))
             else: bad += 1; log("  join %s at %s: NO PATH" % (a[0], a[1]))
             continue
@@ -745,6 +745,116 @@ def alone_check(W, nets, opt, log=print):
         bad.append((n, k, why))
     return bad
 
+def power_relay(W, m, meta, items, k0, opt):
+    """Lay a pulled power-pass join of net m again (pinned, the width it had, the power pass's prices) until m is back
+    to k0 pieces. False when it cannot be done."""
+    w = max([it[6] for it in items if it[0] == "T"] or [0.4])
+    ls, lc, necks = opt["layers"], (1.0, 9, 2.2, 2.2, 9, 1.0), ([0.25] if w <= 0.4 else [0.4, 0.25, 0.2])
+    if meta.get("join"):                 # a routes.txt join: its own layers and width, as tap_pass lays it
+        w = meta["jw"]; ls = tuple(meta["jl"]); lc = (1.0,) * 6; necks = (min(w, 0.4), 0.25)
+    if W.pieces(m)[2] <= k0:
+        # the net looks whole without it (joined through the planes): the join still carries current (a capacitor's
+        # ground to its loop), and there is no piece to aim a new one at. Refused: the step that pulled it is undone
+        return False
+    for _ in range(4):
+        win, lab, k, cu, thr = W.pieces(m)
+        if k <= k0: return True
+        sizes = np.bincount(lab.ravel(), minlength=k + 1); order = [int(i) for i in np.argsort(sizes) if i > 0 and sizes[i] > 0]
+        res = None
+        for sp in order[:max(1, k - 1)]:
+            for neck in necks:
+                res = W.connect(m, src_piece=sp, w=w, neck=neck, layers=ls, win=win, lcost=lc,
+                                via_cost=120.0, narrow_pen=4.0, pref=(0, 0, 0, 0, 0, 0))
+                if res and res.get("items"): break
+            if res and res.get("items"): break
+        if not (res and res.get("items")): return False
+        W.add_route(m, res["items"], dict(meta, pin=True, rrr_relaid=True))
+    return W.pieces(m)[2] <= k0
+
+def negotiate(W, failed, opt, log=print):
+    """EROUTE_RRR=1: negotiated-congestion rip-up and reroute (PathFinder style, kept legal at every step) for the nets
+    route_net, swap and knot left open. Each iteration, every open net looks for its cheapest way through the loose
+    routes of other nets (a ghost search: crossing another net's loose route costs the present-sharing price, which
+    grows each iteration; pinned taps, joins and power tracks are walls). The cells where it had to cross get a history
+    price that every net pays in every later search, the routes in the way are pulled, the open net is laid, and the
+    pulled nets are laid again under the history price (somewhere else if they can). Nets that cannot get back in are
+    the open nets of the next iteration. Stops when nothing is open, at the iteration cap or the time cap, and ends on
+    the iteration with the fewest open connections. Settings (environment):
+      EROUTE_RRR_ITERS (30)  iterations   EROUTE_RRR_S (900) seconds   EROUTE_RRR_HINC (3.0) history added per crossing
+      EROUTE_RRR_P0 (8) present price at iteration 0, x EROUTE_RRR_PGROW (1.3) each iteration (cap 400)
+      EROUTE_RRR_MAXBL (10) most routes one search may pull   EROUTE_RRR_SEED (7) order of the open nets"""
+    import random
+    iters = int(os.environ.get("EROUTE_RRR_ITERS", "30")); tmax = float(os.environ.get("EROUTE_RRR_S", "900"))
+    hinc = float(os.environ.get("EROUTE_RRR_HINC", "3.0")); p0 = float(os.environ.get("EROUTE_RRR_P0", "8"))
+    pgrow = float(os.environ.get("EROUTE_RRR_PGROW", "1.3")); maxbl = int(os.environ.get("EROUTE_RRR_MAXBL", "10"))
+    t0 = time.time(); rng = random.Random(int(os.environ.get("EROUTE_RRR_SEED", "7"))); npw = [0, 0]
+    gpow = float(os.environ.get("EROUTE_RRR_POWER", "4"))      # 0: power-pass joins stay walls
+    relayable = lambda b: er.relayable(W.dyn[b]["meta"]) and gpow > 0
+    if W.hist is None: W.hist = np.zeros((er.NL, W.NY, W.NX), np.float32)
+    pres0, gp0, gw0 = W.pres, W.ghost_pins, W.ghost_power
+    W.ghost_pins = True; W.ghost_power = gpow; sa0 = W.soft_anchor; W.soft_anchor = os.environ.get("EROUTE_RRR_ANCHOR", "1") == "1"
+    openc = lambda ns: sum(max(W.pieces(m)[2] - 1, 0) for m in ns)
+    touched = set(failed); cur = [m for m in failed if W.pieces(m)[2] > 1]
+    best = (openc(cur), W.snapshot(), list(cur), -1)
+    log("  rrr: start, %d nets open (%d connections)" % (len(cur), best[0]))
+    stuck = {}                            # net -> iterations with no way even through loose routes
+    for it in range(iters):
+        if not cur or time.time() - t0 > tmax: break
+        W.pres = min(p0 * pgrow ** it, 400.0)
+        rng.shuffle(cur)
+        queue = list(cur); later = []; pulled = 0; fought = set()
+        while queue:
+            if time.time() - t0 > tmax: later += queue; break
+            n = queue.pop(0)
+            if W.pieces(n)[2] < 2: continue
+            if join(W, n, opt): continue                 # room again (things moved): laid under the history price
+            if n in fought: later.append(n); continue   # one ghost search and rip-up per net and iteration (no ping-pong)
+            fought.add(n)
+            win, lab, k, cu, thr = W.pieces(n)
+            sizes = np.bincount(lab.ravel(), minlength=k + 1); order = [int(i) for i in np.argsort(sizes) if i > 0 and sizes[i] > 0]
+            got = None
+            for sp in order[:max(1, k - 1)]:
+                res = W.connect(n, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=opt["layers"], win=win, ghost=True)
+                if res and res.get("cells"):
+                    bl = [b for b in res.get("blockers", ()) if b in W.dyn and (not W.dyn[b]["meta"].get("pin") or relayable(b))]
+                    if len(bl) <= maxbl and (got is None or len(bl) < len(got[1])): got = (sp, bl, res.get("hit", []))
+                    if got and not got[1]: break
+            if got is None:
+                stuck[n] = stuck.get(n, 0) + 1; later.append(n); continue
+            sp, bl, hit = got
+            for (L, cy, cx) in hit:                       # the room fought over: dearer for everyone from now on
+                W.hist[L, max(cy - 2, 0):cy + 3, max(cx - 2, 0):cx + 3] += hinc
+            snap = W.snapshot()
+            pw = [(W.dyn[b]["net"], W.dyn[b]["meta"], W.dyn[b]["items"]) for b in bl if W.dyn[b]["meta"].get("pin")]
+            pk0 = {m: W.pieces(m)[2] for m in {p_[0] for p_ in pw}}
+            nets = sorted({W.dyn[b]["net"] for b in bl if not W.dyn[b]["meta"].get("pin")})
+            W.rip(bl); pulled += len(bl)
+            res = W.connect(n, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=opt["layers"], win=win)
+            if not (res and res.get("items")):
+                if os.environ.get("EROUTE_DEBUG"): log("    rrr %s: no way after pulling %s" % (W.netname[n], sorted({W.netname[W.dyn[b]['net']] if b in W.dyn else '?' for b in bl} | {W.netname[snap[b]['net']] for b in bl if b in snap})))
+                W.restore(snap); later.append(n); continue
+            W.add_route(n, res["items"], dict(t=time.time(), rrr=it))
+            if os.environ.get("EROUTE_DEBUG"): log("    rrr %s: laid, pulled %s" % (W.netname[n], sorted({W.netname[snap[b]['net']] for b in bl})))
+            if pw and not all(power_relay(W, m, meta, items, pk0[m], opt) for m, meta, items in pw):
+                W.restore(snap); later.append(n); npw[0] += 1; continue     # a power join that cannot be laid again: the step is undone
+            npw[1] += len(pw)
+            for m in nets:
+                touched.add(m)
+                if m not in queue: queue.append(m)       # laid again in this iteration, after the open nets
+            if W.pieces(n)[2] > 1: queue.append(n)
+        cur = sorted({m for m in touched if W.pieces(m)[2] > 1})
+        oc = openc(cur)
+        log("  rrr iter %d: present %.1f, %d routes pulled, %d nets open (%d connections) %s, %.0f s" % (it, W.pres, pulled, len(cur), oc,
+            ", ".join(W.netname[m].split("/")[-1] for m in cur[:8]), time.time() - t0))
+        if oc < best[0]: best = (oc, W.snapshot(), list(cur), it)
+        if oc == 0: break
+    if openc(cur) > best[0]:
+        W.restore(best[1])
+    W.pres, W.ghost_pins, W.ghost_power, W.soft_anchor = pres0, gp0, gw0, sa0
+    left = sorted({m for m in touched if W.pieces(m)[2] > 1})
+    log("  rrr: done, best at iteration %d: %d nets open (%d connections), %.0f s; power joins laid again %d, refused %d" % (best[3], len(left), openc(left), time.time() - t0, npw[1], npw[0]))
+    return left
+
 def route_all(W, nets, opt, log=print):
     stats = dict(routed=0, rips=0, ripcount={})
     queue = list(nets); failed = []; t0 = time.time(); it = 0
@@ -781,6 +891,9 @@ def route_all(W, nets, opt, log=print):
         for m in set(failed) | set(left):
             if W.pieces(m)[2] < 2 and m in failed: failed.remove(m)
             elif W.pieces(m)[2] > 1 and m not in failed: failed.append(m)
+    if failed and os.environ.get("EROUTE_RRR") == "1":
+        failed = negotiate(W, failed, opt, log)
+        if os.environ.get("EROUTE_RRR_KEEPHIST") != "1": W.hist = None
     W.price_off = False; W.look_off = False
     return failed, stats
 
