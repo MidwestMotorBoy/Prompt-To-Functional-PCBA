@@ -1164,6 +1164,85 @@ What the subjects reported about the kit and skills (sixth and seventh run):
   from `L joins` does not name the obstacle (Sonnet).
 - No tool to start the picture reviewer from inside a bench subject (all three).
 
+## Route closure: rip-up loop and escape reservation (lead, 2026-12-11)
+
+The question: can the router close a board from a sound placement with no hand copper? Before this, every bench
+board needed hand tracks to close the last 2 to 11 connections. Two steps were added to each route pass. Both run
+only on nets the pass still leaves open, so a board that closes without them is not touched.
+
+- **Rip-up loop** (`EROUTE_RRR`). An open net finds its cheapest way through other nets' loose routes. Those
+  routes are pulled and laid again. Room that nets fight over gets dearer each round. Pinned power joins and
+  `routes.txt` joins may move, but only between the pieces that hold their own two ends. A guard checks after each
+  step that every terminal pad, hot-loop pad and join end is still joined, and undoes the step if not.
+- **Escapes** (`EROUTE_ESC`). If the loop still leaves nets open, the fine-pitch pins of those nets (pitch up to
+  0.65 mm) and their neighbours within 2.5 mm get a short track out of the pad and a via site, solved together per
+  chip. Round 1 only reserves them. Round 2 lays them as pinned copper with exact clearances, off the 0.05 mm grid.
+  The loop then runs again. A round that leaves more open is undone.
+
+Inputs: the five L0 boards of the closure spike (bench placements and copper plans with the hand signal closures
+taken out). Same code for all rows (commit b7b9733), kit defaults otherwise, then `layout.sh clean`, `layout.sh hot`.
+Baseline: the kit before this change, same inputs (`baseline.md` of the spike). Shared 4-core box, three routes at
+a time, so minutes are inflated for both.
+
+| board | open (nets): baseline -> now | DRC err | route min (base) | loss W clean (base) | hot nH clean (base), tier 1 | stair runs (base) |
+|---|---|---|---|---|---|---|
+| sixth-opus | 7 -> **0** | 0 | 39 (48.6) | 0.870 (0.866, +0.5 %) | 5.57 (5.58), 7 of 7 | 13 (19) |
+| sixth-fable | 2 -> **0** | 0 | 28 (23.7) | 0.945 (0.956, -1.2 %) | 5.67 (5.67), 7 of 7 | 21 (20) |
+| seventh-opus | 5 -> **0** | 0 | 25 (32.8) | 1.053 (1.094, -3.7 %) | 5.59 (5.59), 7 of 7 | 10 (11) |
+| seventh-fable | 4 -> **0** | 0 | 21 (26.6) | 0.905 (0.898, +0.8 %) | 5.60 (5.59), 7 of 7 | 28 (28) |
+| seventh-sonnet | 11 -> 2 (Port 2 CC1, Port 2 I2CC_SCL) | 0 | 82 (67.1) | 1.471 (1.451, +1.4 %) | 5.73 (5.73), 7 of 7 | 29 (28) |
+
+Open = KiCad unconnected on the cleaned board. Loss = `SCORE clean`. nH = sum of the 7 hot loops; every hot-loop
+capacitor is still joined (each has its own loop figure). Stairs = `grade/clean.py` on `clean.kicad_pcb`. 0
+off-angle segments and one signal width on every board.
+
+**Pass on the four Opus and Fable boards.** All four close to 0 open and 0 DRC errors with no hand copper. Loss is
+at most 0.8 % over baseline (sixth-opus +0.5 %, seventh-fable +0.8 %) and lower on the other two. Loop sums equal
+baseline to 0.01 nH. Stair runs are fewer or equal (one more on sixth-fable). Route time is about the same. The
+loop and escapes are now on by default; `route --no-rrr` and `--no-esc` turn them off.
+
+**seventh-sonnet does not close by routing.** It goes from 11 open to 2, the same two after every pass. This is a
+placement fault. The router prints it in the last `escapes:` line of each pass:
+`21 fine-pitch pins: 17 escapes reserved, 4 without a site (U501.8(507) U501.16(368) U501.19(0) U505.12(0))`. The
+number after a pin is how many legal escapes it had; `(0)` means none fits at all. The Port 2 PD cluster was copied
+from Port 1 shifted (-18, -4.8) mm, but its connector J501 sits only 13 mm west of J401. So the CC protector U505
+landed west of hole H102, 3 mm in front of U501's north pin row, with the VBUS join and PP5V copper between them.
+U505.12 (CC1) has no way out. The fix is to move U505, not to route by hand. The hot-loop capacitor C544 stays
+joined (its own loop 2.85 nH, baseline 2.22 nH; the Port 2 5 V loop 0.84 against 0.83 nH). The loss is 1.4 %
+(0.02 W) up.
+
+Regression on the two worked examples (old kit against new defaults, same placed board):
+
+| example | old kit: open, DRC, W clean, nH | new defaults: open, DRC, W clean, nH |
+|---|---|---|
+| monolith-clean team-b | 3 (EN_5V1 x2, Net-(U102-V2)), 0, 0.979, 5.68 | 2 (EN_5V1 x2), 0, 0.986, 5.68 |
+| monolith team-e (README quick start) | 5 (Port 2 LG1, Port 2 CHG_INT, CELL_1N, SCL, GND), 1 zones_intersect, 1.189, 6.77 | 1 (Port 2 LG1), 1 zones_intersect, 1.211, 6.75 |
+
+Neither example closes on today's kit, old or new. The new defaults leave fewer nets open (team-e loss +1.9 %,
+from the four nets it now routes). In both, the net left open has no way even through other nets' routes ("0
+routes pulled" every round): it is walled by planned copper (team-b: U404.2, between the planned GND and PACK_P
+copper). The zones_intersect error is in the planned board before routing. Both examples are older than the
+planner changes and need their copper.txt brought up to date. That is not router work.
+
+What it took on the way:
+
+- A pulled power join used to be laid again between any two pieces of its net. On seventh-sonnet that cut the
+  Port 2 5 V capacitor C544 out of its hot loop. Now a join goes back only between its own two ends, on hard copper
+  first, and the guard undoes the step otherwise.
+- The kit's second chance in `route_all` dropped nets pulled while another pulled net was laid again. The pass said
+  0 failed while KiCad found the net open. Fixed.
+- Escapes reserved for every fine-pitch pin from the start made things worse (pass 1 on sixth-opus left 5 open
+  where the loop alone left 0): about 90 reservations wall in too much. They now run only after the loop has left
+  nets open, and only at those nets' chips.
+- Laid escapes were first checked against the grid only. DRC clearance errors followed (laid escapes inside the
+  0.25 mm rule to high-current copper). Every laid escape is now checked on its exact shape against pinned copper and reservations,
+  with the high-current rule where it applies.
+
+Freerouting was the other way tried (spike arm 2, Freerouting 2.5 as a finisher). It closed 1 of 29 open connections
+on the five boards and no board reached 0. KiCad's DSN export writes zone outlines as planes, and real fills crash it
+at load. Routing all signals itself, it left 34 connections open and 27 DRC errors on sixth-opus, against our 7 and 0.
+A second router is a dead end here.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -1210,6 +1289,9 @@ What the subjects reported about the kit and skills (sixth and seventh run):
   the totals. Thirteen of fourteen clean-start runs pass the gate.
 - A cheaper model (Sonnet 5.5) on the same kit places the whole board legally with every hot loop at tier 1, and
   does not close the route (11 connections open after four routes, one knot at a CC protector chip). One run.
+- Route closure (2026-12-11): with the rip-up loop and escapes on, the router closes the four Opus and Fable
+  bench placements with no hand copper, loss and loops as before. Sonnet's placement stays at 2 open: a CC
+  protector in front of the PD chip's pin row, which the router names.
 - Everything is modelled. No board has been built.
 
 ## Next
