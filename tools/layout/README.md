@@ -12,11 +12,15 @@ export LAYOUT_RUNS=$HOME/runs                        # where run folders go (def
 L=tools/layout/layout.sh
 $L init e1 example          # run folder with the example's moves.txt, copper.txt, routes.txt
 $L place e1 $LAYOUT_RUNS/e1/moves.txt    # 2-3 min   parts moved, power copper planned: 0.923 W, 0 DRC errors
-$L route e1                 # 11-25 min  0 unconnected, 0 DRC errors, 1.144 W with its own copper
+$L route e1                 # 15-40 min  0 unconnected, 0 DRC errors, 1.144 W with its own copper
 $L clean e1                 # 2 min      tracks redrawn at 0/45/90: still 0 / 0, 1.154 W
 $L hot e1 cu                # 1 min      hot loops only on the planned copper, no KiCad (grade/hot.sh)
 $L grade e1 --hot           # 8-15 min   gate.json, score.json, renders in e1/grade_clean/
 ```
+
+The figures in the comments are from when the example was made. On the kit of 2026-12-11 the example plans with one
+zones_intersect error and routes with one net open (Port 2 LG1, walled by planned copper; five with the old defaults): its
+copper.txt needs updating (`docs/layout-bench/RESULTS.md` "Route closure").
 
 ## Subcommands
 
@@ -24,10 +28,11 @@ $L grade e1 --hot           # 8-15 min   gate.json, score.json, renders in e1/gr
 |---|---|---|
 | `init <run> [example dir]` | new run folder for the board pack | `docs/core.md` |
 | `place <run> <moves.txt>` | moves, placement check, copper plan, DRC, DC loss, loose-pad check | `docs/core.md` |
-| `route <run> [passes] [--keep[=routes.json]] [--no-improve] [--no-quiet]` | Kelvin taps, power pieces, signals, passes with real fills, the improve step (tracks that cut the loaded ground and supply sheets laid again), the quiet step (sense, feedback and I2C nets laid again away from switching copper), stub trim; `LOSS` line: loss against the plan, cuts apart from joins | `docs/core.md` |
+| `route <run> [passes] [--keep[=routes.json]] [--no-improve] [--no-quiet] [--no-rrr] [--no-esc]` | Kelvin taps, power pieces, signals, rip-up loop and escapes for nets still open, passes with real fills, the improve step (tracks that cut the loaded ground and supply sheets laid again), the quiet step (sense, feedback and I2C nets laid again away from switching copper), stub trim; `LOSS` line: loss against the plan, cuts apart from joins | `docs/core.md` |
 | `sites <run> [--trial] [--cu]` | via-site check with the router's rules (1 min, no KiCad): nets with no path, pins whose via sites their neighbours use up | `docs/place.md` |
 | `pads`, `win`, `free`, `hcheck`, `pieces`, `prox` | helpers the bench agents wrote for themselves: pad boxes, courtyards in a window, free spots, a clearance pre-check of hand copper, the pieces of an open net, quiet nets beside switching copper | `docs/core.md` |
 | `joins <run> [x0 y0 x1 y1]` | dry run of `routes.txt` (4 min, no KiCad): lays the taps and joins, tests every signal net on its own, prints the nets a tap or join shuts in; then the via-site check and a trial route on the planned board | `docs/core.md` |
+| `loss <run> [board]` | copper loss per power net beside the lowest a bench board reached (`LOSS_REF` of the board pack); `place` prints it; a marked net is long or narrow because of where its parts sit | `copper/losstab.py` |
 | `clean <run>` | shared trace cleanup (`tools/cleanup`) | `docs/core.md` |
 | `score <run> [board]`, `status <run>` | DRC and loss with the board's own copper; one line per stage | `docs/core.md` |
 | `view <run> x0 y0 x1 y1 [nets]` | picture of a window with net names and open connections | `docs/core.md` |
@@ -35,6 +40,7 @@ $L grade e1 --hot           # 8-15 min   gate.json, score.json, renders in e1/gr
 | `parts <run> [section \| REF \| --unplaced]` | the schematic for placing: sections, parts, what each pad connects to, what is not placed yet | `docs/place.md` |
 | `pinmap <ref>`, `check-place <run>`, `render-place <run>`, `yard`, `loose`, `apply-place` | placement helpers | `docs/place.md` |
 | `grade <run or board> [--hot]` | gate, metrics, rubric points, renders | `docs/grade.md` |
+| `look <run> [board] [--place] [--check]` | picture review: pictures and packet for a reviewer that did not lay the board out; `--check` turns its findings into a verdict and a to-do list the grade reads | `docs/grade.md` |
 
 ## Inputs per run
 
@@ -79,6 +85,46 @@ layer, `--hotpen` in `LOOK_OPTS`)
 and quiet (quiet nets away from switching copper). Each of these prices can be switched on in the passes too
 (`EROUTE_STAIR_PASSES=1`, `EROUTE_HOTPEN`, `EROUTE_QUIETPEN`); each then left one or two nets open on a bench board. `route/route.sh` has the switches; measured effects
 are in `docs/layout-bench/RESULTS.md`.
+
+## Route closure: rip-up loop and escapes (2026-12-11)
+
+Two steps run in every route pass when nets are still open after rip-up, swap and knots. Both are on by default;
+`route --no-rrr` and `route --no-esc` (or `EROUTE_RRR=0`, `EROUTE_ESC=0`) turn them off.
+
+- The rip-up loop (`eroute.negotiate`, `EROUTE_RRR`): an open net finds its cheapest way through other nets' loose
+  routes, those are pulled and laid again, and room that nets fight over gets dearer each round. Pinned power joins
+  and `routes.txt` joins may move, but only between the pieces that hold their own two ends. A guard checks that
+  every terminal pad, hot-loop pad and join end is still joined after each step; a step that cuts one off is undone.
+  The log has one `rrr guard:` line per pass, and `RRR GUARD FAIL` if the whole loop had to be undone.
+- Escapes (`eroute.escape_step`, `EROUTE_ESC`, only with the loop on): if the loop leaves nets open, the fine-pitch
+  IC pins of those nets (pitch up to 0.65 mm) and their neighbours within 2.5 mm get a short track out of the pad and
+  a via site, solved together per chip. The first round only reserves them; the second lays them as pinned copper
+  with exact clearances (off the 0.05 mm grid, so two lanes 0.3 mm apart fit). The loop then runs again. A board
+  that closes without escapes is not touched, and a round that leaves more open is undone. `escapes:` lines in
+  `route<i>.log` name every pin left without a site.
+- Planner copper: next to a pin with no escape, a plane-net stub that ends on nothing or a plane via with another
+  via of its net within 1.2 mm may be taken out (`drop_vias`, `drop_tracks` in routes.json), only when the pins then
+  get more escapes and the net is in no more pieces. `EROUTE_ESC_TRIM=0` keeps all planner copper.
+
+Measured on the five bench boards from L0 (no hand copper): the four Opus and Fable boards close to 0 open and
+0 DRC errors, loss at most 0.8 % over the old default, loop sums equal; seventh-sonnet does not close, because its
+CC protector U505 sits in front of the PD chip's pin row (`docs/layout-bench/RESULTS.md` "Route closure").
+When a net stays open, read the last `escapes:` line: a pin "without a site" is a placement fault at that chip.
+Move the part in front of the row, then route again; a hand track should be the last resort.
+
+## Planner rules added 2026-12-10
+
+- Late joins (`copper/planner/latejoin.py`, `--latejoin=1` in `PLAN_OPTS`): the pads named under `copper` / `late`
+  in the planner constraints (the PD chips' PP5V pin 34 with its capacitor, their second VBUS pin 32) get a checked
+  0/45/90 track to the net's planned copper over the top, the inner signal layers and the bottom, with a price on
+  the room in front of signal pins so a via wins there. One `late joins` line per net in the `place` output; a pad
+  it cannot free is named `boxed in` and left to the router as before.
+- The second PACK_P copy on In4 (`BUS4 ... --min_a=2`) runs its bands only between the via groups of terminals that
+  carry 2 A or more. The thin arms to capacitors and small loads cut the In4 ground sheet for nothing the solvers
+  could see (0.001 and 0.011 W on two bench boards).
+- A failing bus-copy step now stops `place` with its error instead of leaving the copy out silently (measured once
+  by accident: without the In4 copy the pack net lost 0.15 W more).
+- Placement check `HOTFIT` (first capacitor of a converter chip centred on its supply / ground pin pair; `place/pcheck.py`) and the `LOSS` table (`layout.sh loss`).
 
 ## What is still tied to Monolith
 

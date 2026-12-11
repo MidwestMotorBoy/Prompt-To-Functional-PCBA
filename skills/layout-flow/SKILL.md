@@ -31,7 +31,10 @@ These files plus the kit rebuild the board from nothing. Keep them tidy: they ar
    `skills/layout-verify-and-grade`).
 
 Loop area and power paths matter more than wire length. The owner judges by eye as well as by number: **look at the
-render before you call anything good**, and never report a stage as passed from numbers alone.
+render before you call anything good**, and never report a stage as passed from numbers alone. Your own eye is
+not enough either: you laid the board out and you will see what you meant. The picture review (stages 1b and 6)
+puts the pictures in front of a reviewer that did not, and its findings are work for you, not opinions
+(`skills/layout-verify-and-grade/references/picture-review.md`).
 
 ## Stages and gates
 
@@ -39,11 +42,13 @@ render before you call anything good**, and never report a stage as passed from 
 |---|---|---|---|---|
 | 0 | Set up | `L init <run>`; `L parts <run>`; read the board pack and constraints | start board renders, the power paths and the floorplan are written down | 30-45 min |
 | 1 | Placement | edit `moves.txt`; `L moves` (seconds, as often as needed), `L sites` (1 min) when a block is done, then `L place` | nothing `UNPLACED`, nothing movable on the bottom (`BOTTOM`), no FAIL in the check, no `SHUTIN` from `L sites` and every `NOSITE` line read; `power_open` clean; 0 DRC; `L loose` prints none; hot loops tier 1; picture orderly | 1-2 h; 12 `L place` screens at most |
+| 1b | Placement review | `L look <run> --place`; a fresh reviewer writes `findings.json`; `L look <run> --place --check` | no open `reject` (a power part away from its partner, a path through another block); each `fix` tried | 5 min |
 | 2 | Power copper | edit `copper.txt`, `plan.env`; `L place` | every current-carrying pad on copper; loss near the best known plan; Kelvin tap vias in place | 2-3 min per try |
 | 3 | Route | edit `routes.txt`; `L joins` (4 min dry run with a trial route: no `SHUT IN` or `SHUTIN` line, every `BOXED` and `NOSITE` line read); `L route` (`--keep` after a small change) | 0 unconnected, 0 DRC; `LOSS rt` line: about 0.15 W or less taken out of planned copper | 5 to 45 min per route |
 | 4 | Close | `L view`, hand lines in `copper.txt` / small moves; `L route` again | same as 3 | 8 routes at most |
 | 5 | Clean | `L clean` | still 0 / 0; loss within 0.01 W | 2-6 min |
-| 6 | Grade | `L grade <run> --hot`; read `gate.json`, `score.json`, renders | gate `pass`; report the points | 8-15 min, more on a shared machine |
+| 6 | Picture review | `L look <run>`; a fresh reviewer writes `findings.json`; `L look <run> --check`; work through `todo.md`, then review again with `--prev` | verdict `accept`, or `rework` with every finding tried; no open `reject` | 5 min per review; 3 reviews at most |
+| 7 | Grade | `L grade <run> --hot --need-look`; read `gate.json`, `score.json`, renders | gate `pass` including `picture_review`; report the points | 8-15 min, more on a shared machine |
 
 The start board decides the job. A clean-start pack (`monolith-clean`) has only the mechanically fixed parts on the
 board and every other part parked beside it: you place them all. A pack whose start board is already placed
@@ -79,8 +84,9 @@ Times quoted in the skills were measured on a busy 4-core machine; an idle one i
 
 ## What to hand over
 
-1. `clean.kicad_pcb` (the graded board) and the `grade_clean/` folder: `gate.json`, `score.json`, `place.png`,
-   `tracks.png`, `cu_<layer>.png`.
+1. `clean.kicad_pcb` (the graded board), the `grade_clean/` folder: `gate.json`, `score.json`, `place.png`,
+   `tracks.png`, `cu_<layer>.png`, and the `look_clean/` folder: pictures, `findings.json`, `look.json`, `todo.md`
+   (say for each finding what you did).
 2. `moves.txt`, `copper.txt`, `routes.txt`, `plan.env` if you wrote one (with any constraints file it names), and
    the last `rt.routes.json`: the rebuild recipe.
 3. A short report: gate result, nH sum, routed loss, open items if any, what was done by hand and why, what you would

@@ -20,8 +20,15 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
    adds the bus copy and your `copper.txt`, then KiCad DRC and the DC loss. Read the `SCORE cu` line:
    - `drc_errors` must be 0. `unconnected` is high here (no signals yet), that is normal.
    - `power_open`: every net listed must be closed by copper before routing, except paths routing will close:
-     the power pass closes power nets whose pieces it can join (Monolith: both ports' `PP5V`), pass 2 lands ground
+     the power pass closes power nets whose pieces it can join, pass 2 lands ground
      pins on the planes (Monolith: `GND` at J301, J302, U404). `3V3: [L201]` is a known scorecard false alarm.
+   - The `late joins` lines: the supply pins of the PD chips and their capacitors (the board pack's
+     `constraints_plan.json`, `copper` / `late`) are joined by the planner with checked tracks. `in the pour` or a
+     length means joined: do not draw that join by hand as well. `boxed in ...: left to the router` means it is
+     still open (it then shows in `power_open` or `L loose`): free the pin in the placement, or lay that one join
+     by hand in `copper.txt`.
+   - The `LOSS` table under the score: nets marked `over the best` are long or narrow because of where their parts
+     sit (layout-placement, section 5). Hand copper rarely wins that back; a move does.
    - Look at `cu.F.png` and `cu.B.png`. Power parts sprawling or a pour wandering 20 mm to a pad that carries no
      current is a planning fault even when the numbers look fine.
 2. **Override the planner where it is wrong**, in this order of preference:
@@ -61,14 +68,21 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
    out. Move or re-lay that join (a hand `track` in `copper.txt` along the far side of the channel) until no
    `SHUT IN` line names a tap or join, then route. A net shut in "with every tap and join lifted" is boxed by parts
    or planned copper: look at the spot (`L view`), it is a placement or copper-plan fault.
-4. **Route.** `L route <run>` (11 to 25 min on Monolith, by placement and machine). Pass 1: taps, then the power pass joins every piece that
+4. **Route.** `L route <run>` (20 to 40 min on Monolith with the rip-up loop, by placement and machine). Pass 1:
+   taps, then the power pass joins every piece that
    holds current-carrying pads with pinned tracks sized from current (0.4 mm to 1 A, 0.8 mm to 2 A, else 1.2 mm),
    widest current first, then all signals with rip-up, swap and knot re-ordering (plane nets wait). Passes 2..4:
    every net again, starting from the routes before, with every pour as KiCad filled it after the last pass; a
    connection KiCad reports open that the router counted as joined is pulled and laid again. Stops at 0
    unconnected, and also when two passes in a row leave the same nets open (a further pass rarely changes that;
    `STALL_STOP=0` runs them all), so there is no need to stop a route by hand. A route you do stop counts as a
-   route. Then the **improve step** (4 to 5 min): the loose routes that cut most across the current the copper
+   route. In each pass, nets still open after rip-up go to the **rip-up loop** (routes in the way are pulled and
+   laid again under a growing price; pinned power and `routes.txt` joins may move, but only between their own two
+   ends, and a guard undoes any step that cuts a terminal or hot-loop pad off), and if that leaves nets open, to
+   **escapes**: the fine-pitch pins of those nets and their neighbours get a track out and a via site solved
+   together per chip, reserved first, then laid as copper, and the loop runs again. Read the `rrr: done`,
+   `rrr guard:` and `escapes:` lines of `route<i>.log`. `--no-rrr` / `--no-esc` turn them off (for comparison only).
+   Then the **improve step** (4 to 5 min): the loose routes that cut most across the current the copper
    plan carries are pulled one at a time and laid again with that current priced (and the pack sheet priced
    higher than in the passes); a new route is kept only when it cuts clearly less and leaves every pour it crosses
    whole, and the whole step is taken only when KiCad finds the board no worse. It never opens a net.
@@ -119,6 +133,23 @@ signal by hand in `copper.txt` round the loop, then route with `--keep`. When a 
 
 ## Closing open connections
 
+With the rip-up loop and escapes on, a board from a sound placement should close with no hand copper; hand
+closures are now rare. When a net stays open after `L route`: read the last `escapes:` line. A pin named
+"without a site" has no room for a via next to it once its neighbours have theirs: that is a placement or
+copper-plan fault, fix it with the table below (move the part in front of the row, open a via site), then route
+again. Do not add a hand track first. If no `escapes:` line names the net's pins, the net is not boxed at a chip:
+look at the spot and treat it as below. If the `rrr iter` lines of `route<i>.log` say `0 routes pulled` round after
+round, no other net's route is in the way: planned copper or parts wall the net in (fix the copper plan or move
+the part). A `RRR GUARD FAIL` line means the loop was undone because a pinned join
+could not move without cutting a pad off: look at that join (`L joins`).
+The number after a pin is how many legal escapes it had: `(0)` means no track and via site fits next to the pin at
+all (boxed by parts or planned copper); a larger number means sites exist but the neighbours' escapes took them.
+Bench example (seventh-sonnet, 2026-12-11): `4 without a site (U501.8(507) U501.16(368) U501.19(0) U505.12(0))`,
+with Port 2 CC and I2CC_SCL open after every pass. The Port 2 PD cluster was copied from Port 1 shifted
+(-18, -4.8) mm, but its connector J501 sits only 13 mm west of J401. So the CC protector U505 landed west of hole
+H102, 3 mm in front of the PD chip U501's north pin row, with the VBUS join and PP5V copper between them. The fix
+is to move U505 (to its connector as U405 sits to J401), not to route by hand.
+
 Look first: `L view <run> x0 y0 x1 y1 [net substrings]` draws the window with pads, pad numbers, net names, tracks
 by layer and the DRC's open connections as black-yellow lines. For "why can this net not get through":
 `python3 tools/layout/route/edbg.py $RUNS/<run> rt '<net>' out.png x0,y0,x1,y1 40 --layer=0` (white = legal,
@@ -150,6 +181,9 @@ orange = blocked only by routes, green dots = via sites).
   that carries current needs `--softpen=NET:LAYER:PRICE` (Monolith default `PACK_P:2:1.0`, set in
   `EROUTE_OPTS_DEFAULT`): routed loss 1.27 W became 1.14 W. At 2.0 one I2C net stays open in every pass.
   Override per run with `EROUTE_OPTS="..." L route <run>`; several sheets: `--softpen=PACK_P:2:1.0,GND:5:0.5`.
+- Fewer stair steps: `EROUTE_STAIR_PASSES=1 L route <run>` prices stair steps while routing (stair runs about 40 to 10
+  on one bench board, 1 to 3 % more track), but on that board it left one or two nets open. Try it on one route and
+  keep it only if that route closes; otherwise route without it (the retree step after routing halves stairs safely).
 
 - **Price by planned current (the improve step).** `L place` writes `cu.jmap.npz`: for every power net and layer,
   the current per mm of width the planned copper carries, in x and in y. A track step across that flow pays
@@ -187,8 +221,8 @@ orange = blocked only by routes, green dots = via sites).
 - Start and end every hand track on a pad or via centre. An end 0.025 mm short of a pad counts as joined in the
   router's model and open in KiCad: the router then never routes it and the route is wasted.
 - Do not run `L place` on a run whose route is still trimming or scoring; use a new run name.
-- `power_open` lists both ports' PP5V after every `L place` on purpose (the power pass joins them). It is only a
-  fault if it is still listed after `L route`.
+- `power_open` no longer lists the ports' PP5V after `L place` when the planner's late joins reached the PD chip's
+  pin 34 (see step 1). If one is listed, its `late joins` line says why.
 - Stop a run by its process id. `pkill -f "layout.sh route <run>"` also kills another user's run of the same name.
 - Join pour pieces through hard copper (via-to-via, pad-to-via); a pour-to-pour link is cut again by the next refill.
 - A tap via inside a pour of its own net is not a tap (it senses the pour). The kit voids pours round tap vias.

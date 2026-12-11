@@ -2,10 +2,12 @@
 # grade.sh <board.kicad_pcb> [outdir] [options]      grade one routed board (outdir default: <board dir>/grade_<name>)
 # grade.sh <run> [board name] [options]              grade $RUNS/<run>/<board>.kicad_pcb (default: latest of clean, rt,
 #                                                    cu) into $RUNS/<run>/grade_<board>/   (this is `layout.sh grade`)
-# options: [--hot] [--no-coup] [--tag NAME] [--jobs N]
+# options: [--hot] [--no-coup] [--tag NAME] [--jobs N] [--look look.json] [--need-look]
 #          [--placement-points P] [--cost-usd USD] [--reuse-points R] [--ref-usd 77] [--allow-open 3V3:L201]
 # Grades the board with its own copper and saved fills. Netclasses and custom DRC rules always come from the board
 # pack's template (tools/score/template: JLC rules), whatever the board's own project says.
+# The picture review (layout.sh look -> <board dir>/look_<name>/look.json, or --look FILE) adds the gate line
+# picture_review; --need-look makes the gate incomplete without one.
 # Writes in outdir: gate.json, metrics.json, score.json, score.md, timing.json, place.png, tracks.png,
 # cu_<layer>.png, proxies.txt, plus the raw solver outputs (drc*.json, dc.json, thermal.json, hot.json, hot_gate.log,
 # clean_/tidy_/expo_/coup_/coup_sum_<tag>.json and their logs).
@@ -44,6 +46,7 @@ while [ $# -gt 0 ]; do
     --hot) HOT=1;; --no-coup) COUP=0;;
     --tag) TAG=$2; shift;; --jobs) JOBS=$2; shift;;
     --placement-points|--cost-usd|--reuse-points|--ref-usd|--allow-open) SCOREARGS+=("$1" "$2"); shift;;
+    --look) LOOK=$(readlink -f "$2"); shift;; --need-look) SCOREARGS+=(--need-look);;
     -h|--help) usage;;
     --*) echo "unknown option $1"; usage;;
     *) POS+=("$1");;
@@ -61,6 +64,8 @@ else                                              # run mode
   [ -f "$IN" ] || { echo "no $R/$NAME.kicad_pcb"; exit 2; }
   TAG=${TAG:-$(basename "$R")_$NAME}
 fi
+LOOK=${LOOK:-$(dirname "$IN")/look_$NAME/look.json}   # the picture review of this board, when there is one (layout.sh look)
+[ -f "$LOOK" ] && SCOREARGS+=(--look "$LOOK")
 TAG=${TAG:-$NAME}
 mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cd "$OUT" || exit 2
 export PYTHONPATH="$COMPARE${PYTHONPATH:+:$PYTHONPATH}"
