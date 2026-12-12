@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """bus4.py <spec.json> <bare.json> [--net=PACK_P] [--from=In2.Cu] [--layer=In4.Cu] [--mode=copy|strip] [--w=4]
-          [--join=1.5] [--prio=10] [--clip=0.6] [--box=x0,y0,x1,y1;...]
+          [--join=1.5] [--prio=10] [--clip=0.6] [--box=x0,y0,x1,y1;...] [--min_a=A [--reach=3]]
 Team A strapfix copper step (after split_spec.py, before write_copper.py): a second copy of a bus net on a layer the
 router never routes on (In1/In4 are the GND planes; router.py routes F, In2, In3, B only). Signal routes can cut the
 soft In2 PACK_P pour into islands, but on In4 only signal VIAS pass (KiCad refill clears them), so this copper stays
@@ -9,6 +9,9 @@ joined after routing whatever the router does, and it blocks no track or via of 
   --mode=strip: only bands of width --w along a minimum spanning tree over the net's via groups (straight lines
                 between group anchors, Kruskal), clipped to the board outline less --clip mm; one zone per polygon.
   --mode=fill: the whole board outline on --layer (use --prio=0 --soft=1 for a GND fill under hard zones).
+  --min_a=A (strip modes): bands only between the via groups within --reach mm of a terminal pad that carries A or
+                more; the arms to capacitors and small loads are left out (they cut the ground sheet on --layer for
+                a few milliamps: the picture review flagged them on every board).
   --box limits copy to the union of the boxes; --mode=strip+copy = the strip bands plus the copy inside --box.
 Every zone added is single-outline (KiCad keeps only the first outline of a zone on re-save)."""
 import sys, json, math
@@ -44,6 +47,15 @@ else:
             if math.dist(vs[i], vs[j]) < JOIN: grp[f(i)] = f(j)
     G = {}
     for i, v in enumerate(vs): G.setdefault(f(i), []).append(v)
+    if float(opt.get("min_a", 0)) > 0:          # arms only to the via groups of terminals that carry --min_a or more
+        import os
+        sys.path.insert(0, os.path.join(os.environ.get("REPO") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../.."), "tools/copper"))
+        from roles import Design
+        d = Design(a[1], os.environ.get("BUS4_CONSTRAINTS") or os.environ["BOARD_CONSTRAINTS"]); bn = next((n for n in d.board_nets if n.lstrip("/") == NET.lstrip("/")), NET)
+        big = [(p["x"], p["y"]) for t in d.terminals(bn) if t["current_a"] >= float(opt["min_a"]) for p in t["pads"]]
+        reach = float(opt.get("reach", 3.0)); n0 = len(G)
+        G = {k: g_ for k, g_ in G.items() if any(math.dist(v, b) <= reach for v in g_ for b in big)}
+        print("bus4 min_a: %d of %d via groups kept (terminals of %s A or more)" % (len(G), n0, opt["min_a"]))
     A = [min(g_, key=lambda v: math.dist(v, np.mean(g_, axis=0))) for g_ in G.values()]
     comp = list(range(len(A)))
     def cf(i):
@@ -52,7 +64,15 @@ else:
     lines = []
     for d, i, j in sorted((math.dist(A[i], A[j]), i, j) for i in range(len(A)) for j in range(i + 1, len(A))):
         if cf(i) != cf(j) and d <= MAXL: lines.append(LineString([A[i], A[j]])); comp[cf(i)] = cf(j)
-    g = unary_union([l.buffer(W / 2, 8) for l in lines] + [Point(p).buffer(W / 2, 8) for p in A]).intersection(board)
+    if opt.get("round", "0") == "1":        # the old look: straight bands at any angle with round ends
+        g = unary_union([l.buffer(W / 2, 8) for l in lines] + [Point(p).buffer(W / 2, 8) for p in A]).intersection(board)
+    else:                                   # drawn by hand: each band a dogleg on 45/90 with square ends
+        def dog(l):
+            (ax, ay), (bx, by) = l.coords[0], l.coords[-1]; dx, dy = bx - ax, by - ay; m = min(abs(dx), abs(dy))
+            if m < 1e-6 or abs(abs(dx) - abs(dy)) < 1e-6: return l
+            e = (bx - math.copysign(m, dx), by - math.copysign(m, dy))        # straight first, diagonal into the far end
+            return LineString([(ax, ay), e, (bx, by)])
+        g = unary_union([dog(l).buffer(W / 2, cap_style=3, join_style=2) for l in lines] + [_box(p[0] - W / 2, p[1] - W / 2, p[0] + W / 2, p[1] + W / 2) for p in A]).intersection(board)
     if MODE == "strip+copy":                # MST bands everywhere, plus the whole pour inside --box
         g = unary_union([g, src.intersection(board).intersection(boxes())])
 # keep the band off other nets' hard zones on the layer (there are none on In4 by default)

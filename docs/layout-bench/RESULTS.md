@@ -760,6 +760,489 @@ What the subjects reported about the kit and skills (their words shortened):
 - **Skills**: which nH sum is meant, a routes file and any constraints file in the hand-over, how to spend three
   hot grades, examples only where the checkout has them.
 
+### Why the cheaper model's boards ring more, and a one-minute loop screen (lead, 2026-12-08)
+
+Logan: "Go for it" (the hot-loop gap). What was found on the bench boards:
+
+- **Routing did not move the hot loops on the fourth run's boards** (planned copper against the finished board:
+  0.01 nH, one loop 0.05). Corrected by the fifth run: there routing added 0.08 and 0.23 nH. The placement and
+  the copper plan set the floor; signal routes across loop copper can add to it.
+- **The loop solve takes one minute, not 5 to 45.** All seven loops solve in 49 to 78 s on a free machine with no
+  KiCad. The skills quoted the times of a loaded bench machine and capped hot grades at three, so the agents
+  treated loops as something to look at once or twice. Opus screened its loops once (6.1 nH), did nothing about
+  them and froze the placement.
+- **New `L hot <run>`**: the loops alone, outside every cap, each beside the best a bench board reached, with the
+  change since the last solve and every capacitor's own loop.
+- **The cause of Opus's weak loops is one placement fault, on both of its weak boards.** Its pack-leg FETs (fourth
+  run) and its port-leg FETs (rerun) stand with their ground pins over the non-ground pad of a fixed back-side
+  capacitor (C421, C521; C456, C556), so no ground via fits in or beside those pins and the loop closes the long
+  way round. Those four loops solve 0.92 to 0.97 nH; the FET loops without the fault 0.71 to 0.85 nH, except
+  two (0.91 and 0.98 nH) that have another cause. On Opus's fourth board, moving FET and first capacitor 1.4 mm so that the planner's vias
+  fit: 0.97 to 0.79 nH and 0.95 to 0.80 nH (trial on its planned copper, 0.33 nH of the 0.68 nH between the two
+  boards; its hand copper was not redrawn for the move, so this is not a finished board).
+- **New check `HOTVIA`** in `L moves` (seconds): names a hot-loop switch or first capacitor whose return pad has no
+  via site. Over the eight solved bench placements it fires on exactly those four loops.
+- **The eye is not enough**: centring the first capacitor on its FET made that loop worse (0.97 to 1.04 nH); a via at
+  the capacitor alone gained 0.02 nH; two vias in the FET's ground pins 0.19 nH (not legal there, hence the move).
+- **A loop estimate from pad distances alone** (fitted on 56 solved loops) follows the second capacitor's distance
+  but not much else (0.07 nH rms on loops that span 0.71 to 1.13 nH): not put in the kit. With a one-minute solve
+  it is not needed.
+- The rest of the gap is the 5 V bucks (0.83 and 0.89 nH against 0.72 and 0.76 nH): second capacitor 10 mm from
+  the chip, and copper round the first one. Not worked through.
+
+## Fifth clean-start run: with the loop screen and the return-via check (2026-12-08 to 09)
+
+Logan: "Sounds good keep going." Same prompt, limits and checkout method as the fourth run, on the commit with
+`L hot`, `HOTVIA`, the keep-routes fix and the stall stop (a5b5a48). Leak scan against every earlier placement
+including the fourth run's: 0 hits. Read audit armed last, with no command of the lead's after it: no read of any
+folder with earlier boards (16 files of the lead's own `.claude/skills` were read by the lead's session at its
+restart). Boards and files: project files `layout-bench/fifth-opus` and `fifth-fable`.
+
+| | Opus 5.5 (run p1) | Fable 5.2 (run p8) |
+|---|---|---|
+| Gate | **pass**, unaided | **pass**, unaided |
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 |
+| Hot loops, sum (on the planned copper) | 5.97 nH (5.74) | 5.54 nH (5.46) |
+| Copper loss after cleanup (planned) | 1.145 W (0.979) | 0.918 W (0.846) |
+| Taken out of planned copper by routing | 0.119 W | 0.073 W |
+| Completion /15 | 14.87 | 14.92 |
+| Ringing /20 | 17.65 | 19.80 |
+| Losses /15 | 14.31 | 15 |
+| Noise /10 (analog and sense sum, worst I2C) | 6.24 (246 mV, 37 mV) | 5.29 (291 mV, 23 mV) |
+| Cleanliness /10 | 6.71 | 8.98 |
+| Manufacturability /5 | 4.91 | 4.94 |
+| **Computed lines /75** | **64.7** | **68.9** |
+| Placement by eye, blind /15 | 13.5 | 12 |
+| Placement screens / copper rebuilds / routes / hot grades | 8 / 7 / 5 / 2 | 8 / 6 / 7 / 3 (cap) |
+| First gate pass / final board | 3 h 30 / 4 h 15 | 3 h 39 / 5 h 01 |
+| Lead regrade | equal line for line | equal line for line |
+| Lead rebuild from text files and last routes file | 0 / 0, 1.145 W | 0 / 0, 0.919 W |
+
+What it shows:
+
+- **Both pass again**: five clean-start runs each, nine of ten gate passes. The scores repeat the fourth run's
+  almost exactly (64.6 and 69.2 then). The order by eye is again the other way round.
+- **The return-via fault did not come back.** Neither placement has a `HOTVIA` line; both put the pack-leg FETs
+  clear of the fixed back-side capacitors, as the placement skill now says. Opus's FET loops on the planned copper
+  are 0.74 to 0.79 nH (fourth run: two at 0.95 and 0.97 nH).
+- **Both used `L hot` after their placement screens and each changed a part by it**: Fable moved the 3V3 buck's
+  first capacitor (1.17 to 0.97 nH), Opus turned a 5 V buck's first capacitor (1.04 to 0.89 nH). Opus used 8
+  placement screens where it had used 1.
+- **Opus's ringing gap is half closed, and the lead's claim about routing was wrong.** On the planned copper Opus
+  is at 5.74 nH against Fable's 5.46 nH (fourth run 6.10 against 5.49 nH). But routing then added 0.23 nH on
+  Opus's board and 0.08 nH on Fable's (lead's own solves: 5.74 to 5.97 nH, 5.46 to 5.54 nH); the lead had
+  measured 0.01 nH on the fourth run's boards and written that into the skills. Opus traced it: a sense route on
+  In3 between the port-leg FET's ground pins and its second capacitor, and two filter routes across the same
+  loop, take the second and third capacitors' own loops from 0.82 to 1.46 nH. The router has no price for
+  crossing a hot loop's copper and the text files have no way to keep it out.
+- **One signal width is worth 2 points of Cleanliness.** Fable took its closed routes file, set every 0.2 mm router
+  track to 0.15 mm and laid it again with `--w=0.15 --neck=0.15`: width steps 89 to 0, Cleanliness 6.8 to 9.0. A
+  fresh route at one width left a net open; narrowing closed routes did not. The router's default mixes two widths
+  on most nets, which the Widths line scores as 0.
+- **Rebuilds are now exact in loss** (keep-routes fix): 408 of 409 and 422 of 425 routes kept, nothing open.
+- **Noise** went down on Fable's board (5.3 against 7.4 in the fourth run): one feedback divider beside a switch
+  node carries 140 of its 291 mV. The quiet step cannot move a part.
+
+Run incidents: two restarts of the lead's worker stopped both agents (resumed from their notes) and one machine
+restart cut a grade. Fable's first agent, stopping its own route by name pattern, also killed the wrapper script of
+Opus's route (same run name `p1`); Opus's router carried on and only lost two summary lines. No file of the other
+run was read or written. The skill already says to stop a run by process id.
+
+What the subjects reported about the kit and skills:
+
+- No way to keep the router out of an area, and no router price on hot-loop copper (Opus).
+- Nothing in the kit improves the Widths line; the default router widths score 0 there; no option to re-width kept
+  routes (both).
+- `L place <run>` needs the moves file path every time; `L grade` wipes the last grade at its start, so a cut
+  grade leaves nothing; `L hot U404` matches no loop (name parts only).
+- Planner: PP5V pin 34 of the PD chips left unjoined, VBUS pad pairs joined across the CC channels, no via strip
+  at one chip column, a shunt pad boxed in (Fable's notes); planner vias on top of tap vias (Opus).
+- How a run cut by a restart counts against the caps; what to do when docker is gone.
+
+## Boards that look drawn by hand: 45/90 everywhere, simpler pours (lead, 2026-12-09)
+
+Logan's request after the fifth run: the tracks should be on 45 and 90 degrees basically everywhere, and the wide
+complex pours look odd. He would withdraw it if it made the boards worse, so everything below is measured before
+and after on the two fifth-run boards, rebuilt from the same text files and the same kept routes.
+
+What was off, measured:
+
+- Signal tracks were already on 45/90. The odd angles were all in the planned copper: about 100 to 120 fat
+  pad-to-via stubs per board at any angle (2.4 % and 3.5 % of all track length).
+- Pour outlines were grown blobs: 21,700 and 24,500 outline points per board, 46 % of the outline length off
+  45/90, nine edges in ten shorter than 0.3 mm. The inner-layer sheets were hulls with long odd diagonals.
+- Opus's board changed track width 90 times along its signal tracks (the router laid 0.2 mm with 0.15 mm necks).
+
+What changed in the kit:
+
+- `tools/layout/copper/planner/ortho.py`, the last step of the copper plan (on by default, `ORTHO=0` skips,
+  `ORTHO_OPTS` tunes). An odd-angle track becomes a two-piece dogleg in the order that keeps clearance. A pour
+  outline is simplified, short or nearly straight edges turn about their middle onto the nearest of the eight
+  directions, longer ones get one corner, and a pad or via of the pour's own net that would fall outside is added
+  back as a box. Big sheets turn the corner outward where an inward corner would drop their own pads.
+- One signal width: the router default is now `--w=0.15 --neck=0.15`, and `route --keep` narrows the two-width
+  tracks of an older result to it (`one signal width: N tracks ... narrowed`).
+
+| | Fable's board before | after | Opus's board before | after | after, one width |
+|---|---|---|---|---|---|
+| Tracks off 45/90 (share of length) | 3.5 % | 0.02 % | 2.4 % | 0.03 % | 0.03 % |
+| Pour outline points | 24,474 | 1,739 | 21,656 | 2,236 | 2,236 |
+| Width steps along tracks | 0 | 0 | 90 | 90 | 3 |
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Loss, routed | 0.918 W | 0.922 W | 1.145 W | 1.148 W | 1.147 W |
+| Loss, planned copper only | 0.846 W | 0.845 W | 0.979 W | 0.984 W | 0.984 W |
+| Hot loops, sum of 7 | 5.54 nH | 5.51 nH | 5.97 nH | 5.92 nH | 5.92 nH |
+| Noise line /10 | 5.3 | 5.5 | 6.2 | 6.2 | 6.2 |
+| Clean line /10 | 9.0 | 9.0 | 6.7 | 6.7 | 8.9 |
+| Computed lines /75 | 68.9 | 69.1 | 64.7 | 64.8 | 66.9 |
+
+So the look costs nothing that the solvers can see: loss within 0.005 W, loops and noise the same or slightly
+better, both boards still pass the gate. Fable's board was already on one width (its agent had done by hand what
+the kit now does by default).
+
+Honest limits:
+
+- The first version pulled every long odd edge inward and cost 0.012 to 0.022 W of planned loss. Letting short
+  edges turn about their middle (up to 0.4 mm either way) took that back; the numbers above are the tuned step.
+- 1 and 5 outlines per board keep their old shape (a redraw would drop too much area or a pad of their own), and
+  one stub per board keeps its angle because neither dogleg clears its neighbours. The wide hand-drawn bus
+  tracks on In4 still have round ends.
+- The Clean score does not reward any of this (it never counted planned stubs or outlines), so the pictures are
+  the evidence: `handmade/top_fable.png`, `handmade/top_opus.png` in the project files.
+- 31 to 35 short stair runs remain in the signal routing, and no agent has run with the new defaults yet. A fresh
+  route at one width was only shown by Fable's fifth run; Opus's board here was narrowed from kept routes.
+- The big In2 sheet on Fable's board grew outward on its west side, where signal tracks run on In2. With kept
+  routes that cost nothing; a fresh route will pay the sheet price there.
+
+## Router changes after the hand-made look: stairs, hot-loop areas, quiet nets, trees (lead, 2026-12-09 to 10)
+
+Logan asked whether the router can be made to avoid stair steps instead of cleaning them up, then approved a list:
+a price on hot-loop copper, nets with several pads as one tree, quiet signals away from switch nodes while routing,
+one signal width, square ends on the In4 bus. All measured on fresh routes (no kept routes) of the two fifth-run
+placements, one change at a time where the machine time allowed. A fresh route differs from run to run in ways a
+kept route does not, so single-route differences under about 1 point of Noise or 0.05 nH are not findings.
+
+**What was built** (`tools/layout/route`): a staircase price in the path search (a bend less than 1 mm after the
+bend before it pays 12, `EROUTE_STAIR`); a price on the area between every hot loop's switch and its capacitors,
+on every layer, vias four times (`--hotpen`, `EROUTE_HOTPEN`); the quiet step's prices for the quiet nets from the
+first pass (`EROUTE_QUIETPEN`); a `retree` step that pulls a whole net and joins it again as one tree; the In4 bus
+bands as square-ended doglegs on 45/90 (`bus4.py`, `--round=1` gives the old shape).
+
+**What the first fresh routes showed before any of that**: with yesterday's one-width default the improve step was
+refused on every fresh route and the boards lost about 0.11 W more than Fable's own fifth-run route. Three causes,
+all in how the router's 0.05 mm grid decides that copper is joined, all fixed: a via within a cell of a pad of
+its net counted as joined; two 0.15 mm track ends that only touch (left when the via between them is pulled)
+counted as joined; and improve dropped a route it judged spare where that route was the pad's only real link (it
+now puts such a route back). With the fixes improve is taken again (GND share of the routed loss 0.14 W to 0.05 W).
+
+**Prices in the routing passes cost connections.** Fable's placement, fresh routes:
+
+| Route | Open at the end | Stair runs | Track mm | Loss W | Loops nH | Noise /10 |
+|---|---|---|---|---|---|---|
+| Baseline, new prices off | 0 | 41 | 3140 | 0.949 | 5.49 | 4.6 |
+| Stair price in the passes (before the fixes) | 6 | 10 | 2992 | - | - | - |
+| Stair price in the passes (after the fixes) | 2 | - | - | - | - | - |
+| Stair + hot-loop price in the passes (before the fixes) | 0 | 9 | 3032 | - | 5.48 | 7.2 |
+| Stair + quiet price in the passes (before the fixes) | 1 | 8 | 3007 | - | 5.49 | 9.6 |
+| Everything in the passes | 2 | 11 | 3219 | 0.946 | 5.49 | 7.0 |
+| Everything but the hot-loop price | 1 | - | - | - | - | - |
+| **Safe defaults: all of it after routing** | **0** | **21** | **3133** | **0.940** | **5.51** | **4.9** |
+
+The stair price in the passes does what Logan asked (41 runs to about 10, for 1 to 3 % more track), and the
+quiet price can lift Noise a lot (9.6 once). But the same board that closes without them ends with one or two
+connections open with them, the same nets on every try (an I2C line with the quiet price, a gate drive with the
+hot-loop price, a bootstrap net with the stair price), and letting failed nets retry without the prices did not
+close them. An open connection is a hard failure, so none of the three is on in the passes by default.
+
+**The safe form** does the same work after routing, where a net is put back when the new tree is not as whole as
+before: retree draws again every net that has stair steps, three or more routes, or tracks through a hot loop's
+area, with the staircase and hot-loop prices on, and KiCad has to find the board no worse. On Fable's board:
+88 nets tried, 38 kept, stair steps 281 to 224, paid in hot-loop areas 11,220 to 3,024; stair runs in the grade
+41 to 21. On Opus's board: 80 tried, 42 kept, steps 338 to 274, hot-loop pay 18,600 to 7,098; stair runs 32 to 24.
+
+| | Fable's board baseline | safe defaults | Opus's board baseline | safe defaults |
+|---|---|---|---|---|
+| Open connections | 0 | 0 | 1 | 1 |
+| Stair runs | 41 | 21 | 32 | 24 |
+| Loss | 0.949 W | 0.940 W | 1.151 W | 1.156 W |
+| Hot loops | 5.49 nH | 5.51 nH | 5.88 nH | 5.87 nH |
+| Noise /10 | 4.6 | 4.9 | 6.1 | 6.0 |
+| Clean /10 | 8.8 | 9.1 | 9.0 | 9.0 |
+| Computed lines /75 | 68.2 | 68.7 | fails the gate | fails the gate |
+
+Honest reading:
+
+- **Stairs: halved safely, quartered at a price.** `EROUTE_STAIR_PASSES=1` is there for an agent to try first and
+  keep when the route closes.
+- **Hot-loop price: no measured gain yet.** Tracks left the loop areas (pay down by 60 to 75 %), but the loop sums
+  did not move (5.88 to 5.87 nH on Opus's board; 5.83 with the price in the passes, 5.79 with it inside improve,
+  where it cut a switch-node pour and the step was refused). The fresh baseline route of Opus's placement is
+  itself at 5.88 nH, not the 5.97 nH of Opus's own route, so most of the 0.23 nH seen in the fifth run was that
+  route, and what is left is via holes more than tracks.
+- **Quiet nets: the after-routing quiet step stays the tool.** Noise moved between 4.6 and 6.4 on the same
+  placement with the same settings, so it is route luck more than any switch here.
+- **Trees:** the first version (only nets with three or more routes) kept 1 to 4 nets of 50. Its use is as the
+  carrier of the stair and hot-loop redraws.
+- **Opus's placement does not close on a fresh route** with or without the changes: one ground pad of C502
+  stays open (its own fifth-run route closed it at two widths). Not diagnosed.
+- **In4 bus:** square-ended doglegs; no change in routing or planned loss on either board. Not looked at in a
+  picture yet.
+- Lead's own slip, for the fourth time: editing a kit shell script while routes were running broke two of them.
+
+## Power planner and placement screens: supply-pin joins, converter loops, loss per net (lead, 2026-12-10)
+
+Logan approved the improvement list on 2026-12-09. This part covers the copper planner's PP5V terminals, the 5 V buck
+loops, and what a weaker agent needs at the placement screen. The router belongs to another thread and is not
+touched. Everything is measured on the two fifth-run boards rebuilt from their own text files and kept routes
+(before = the "hand-made look" state above). Boards and pictures: project files `layout-bench/planner-placement`.
+
+What was found:
+
+- **PP5V at the PD chip.** The planner's PP5V terminals were the buck's inductor and output capacitors only; the PD
+  chip's pin 34, its capacitor and the second VBUS pin 32 were left to the router's power pass, which joined them
+  on F.Cu through the CC and SBU lanes. Every bench agent redrew them by hand. New planner rule (`latejoin.py`):
+  the pads named in the planner constraints get a checked 0/45/90 track to the net's copper after all pours and
+  ground vias are placed, over the top, the inner signal layers and the bottom, with a price on the room in front
+  of signal pins so a via wins there. On the two placements it joins 5 of 8 such pads; the other 3 are boxed in by
+  the placement itself (a capacitor of another net in front of the pin) and are now named instead of silently
+  left open.
+- **5 V buck loops.** The gap to the best board was the first capacitor's position along the pin row. With one
+  pad level with its pin (the other 0.5 mm off): 0.88 and 0.74 nH. Centred on the VIN / GND pin pair with the
+  courtyards touching: 0.76 and 0.68 nH (0.68 is the lowest 5 V loop on any bench board). Centred but 0.12 mm
+  further out: 0.83 nH. On Fable's board, already centred, 0.09 mm closer changed nothing (+0.03 nH), and centring
+  the 3V3 buck's capacitor by 0.2 mm changed nothing (0.97 nH). The second capacitor is not the cause. The
+  placement check now prints `HOTFIT` with the move line for converter chips (not for FETs, where centring
+  measured worse).
+- **Opus's loss gap is placement, net by net.** Planned loss per net over five bench placements spreads widely:
+  fuse to charge FET 0.068 to 0.150 W, PD chip to input shunt 0.003 to 0.077 W, shunt to FET 0.005 to 0.054 W,
+  connector to PD chip 0.036 to 0.110 W. Opus's fifth board is 0.365 W over the per-net bests on six nets, Fable's
+  0.20 W on four. `layout.sh place` now prints that table (`layout.sh loss`), each net beside the best a bench
+  board reached, as `layout.sh hot` does for loops.
+- **The In4 PACK_P copy.** Its thin arms to capacitors and small loads (flagged in 8 of 8 picture reviews) are
+  gone: bands only between terminals of 2 A or more. Cost 0.001 W on Fable's board and 0.011 W on Opus's. A
+  crashed bus-copy step used to be skipped silently; without the In4 copy the pack net loses 0.15 W more, so
+  `place` now stops on it.
+
+| | Fable's board before | after | Opus's board before | after (with the two `HOTFIT` moves) |
+|---|---|---|---|---|
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Hot loops on planned copper | 5.43 nH | 5.43 nH | 5.74 nH | 5.55 nH |
+| Hot loops, routed | 5.51 nH | 5.51 nH | 5.92 nH | 5.65 nH |
+| Loss, planned copper | 0.845 W | 0.848 W | 0.984 W | 1.015 W |
+| Loss, routed | 0.922 W | 0.925 W | 1.147 W | 1.159 W |
+| Ringing /20 | 20.0 | 20.0 | 17.9 | 19.2 |
+| Noise /10 (analog sum, worst I2C) | 5.5 | 5.6 (287 mV, 16 mV) | 6.2 (246 mV, 37 mV) | 5.5 (276 mV, 52 mV) |
+| Completion /15 | 14.8 | 14.8 | 14.8 | 14.3 |
+| Computed lines /75 | 69.1 | 69.2 | 66.9 | 66.7 |
+
+Honest reading:
+
+- Fable's board is unchanged within noise: its agent had already done by hand what the planner now does.
+- Opus's board gains 1.3 points of Ringing and loses them again elsewhere. Its planned loss rises 0.03 W because
+  Port 1's PP5V is now joined and counted in the plan (it was an open net before, counted only after routing) and
+  the In4 arms are gone. Twelve of 410 kept routes had to be laid again round the new copper; one I2C net now runs
+  nearer a switch node (37 to 52 mV) and two stubs dangle (Completion). That is the router's spread on re-laid
+  routes, not a planner effect, but the board is not better overall.
+- The loss table and the `HOTFIT` line change nothing on a finished board. They are there for the agent that is
+  still placing, and no agent has run with them. The 0.2 to 0.4 W they point at is larger than what routing
+  costs, so that is where the next bench run should show a difference or not.
+
+Tried and dropped:
+
+- A loss estimate at the placement screen from pad distances alone (a tree over the series terminals, squares of
+  copper per link): correlation 0.65 to 0.78 with the solved loss on five placements, and it missed the worst
+  nets, where the pour has to wind round other parts. The two-minute copper plan stays the measure.
+- Checks for stray parts (distance to the rest of the schematic section; long nets inside one block): 16 to 22
+  hits per board, most of them legitimate (cell wires, I2C, thermistors). The picture review covers scatter.
+
+Still open from the picture review: the 3V3 sheet on In3 in five or six pieces on Fable's board; the VBUS pour
+that wraps the 5 V capacitors.
+
+## Sixth and seventh clean-start runs: the hand-made-look defaults, then the combined kit, and a cheaper model (2026-12-10)
+
+Logan approved the improvement list ("Yep, I approve all. Get to it."). This thread ran the benches for it. Same
+prompt, limits, checkout method and measures as the fifth run; run names now carry a prefix per subject. Leak scans
+against every earlier board (22, then 24): 0 hits. Read audits armed last: no read of any folder with earlier
+boards in either window (only the lead's own session files and, in the last part of the seventh run, the lead's
+own regrade jobs).
+
+**Sixth run**: commit ca0b7ab (PR 9 with the ortho step and one signal width as defaults), Opus 5.5 and Fable 5.2.
+**Seventh run**: a bench branch of PR 9 at 801db44 (retree after routing, stair / hot-loop / quiet prices off in the
+passes) merged with PR 10 (picture review, `grade --need-look`) and PR 12 (PP5V late joins, `HOTFIT`, loss per
+net), plus one routing-skill line on `EROUTE_STAIR_PASSES=1`. Three subjects at once on the 4-core machine: Opus 5.5,
+Fable 5.2 and, as the cheaper-model test, Sonnet 5.5. Boards and files: project files `layout-bench/sixth-*`,
+`seventh-*`, pictures in `sixth/` and `seventh/`.
+
+| | Opus 5.5, sixth (o61) | Fable 5.2, sixth (f61) | Opus 5.5, seventh (o73) | Fable 5.2, seventh (f75) | Sonnet 5.5, seventh (s75) |
+|---|---|---|---|---|---|
+| Gate | **pass**, unaided | **pass**, unaided | **pass**, unaided | **pass**, unaided | **fail**: 11 connections open |
+| Unconnected / DRC errors | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 11 / 0 |
+| Hot loops, sum | 5.60 nH | 5.67 nH | 5.63 nH | 5.59 nH | 5.73 nH |
+| Copper loss after cleanup | 0.832 W | 0.918 W | 1.160 W | 0.916 W | 1.451 W |
+| Completion /15 | 14.8 | 14.8 | 14.9 | 14.9 | 12.6 |
+| Ringing /20 | 19.5 | 19.1 | 19.4 | 19.6 | 18.9 |
+| Losses /15 | 15 | 15 | 14.0 | 15 | 9.4 |
+| Noise /10 (analog and sense sum, worst I2C) | 4.3 (325 mV, 52 mV) | 9.0 (73 mV, 6 mV) | 5.0 (220 mV, 88 mV) | 6.4 (404 mV, 5 mV) | 6.5 (185 mV, 42 mV) |
+| Cleanliness /10 (stair runs, width steps) | 9.0 (30, 1) | 9.1 (28, 2) | 9.2 (9, 7) | 9.2 (18, 3) | 9.1 (28, 1) |
+| Manufacturability /5 | 4.8 | 4.9 | 4.9 | 4.9 | 4.9 |
+| **Computed lines /75** | **67.5** | **71.8** | **67.3** | **69.9** | 61.3 (gate fail) |
+| Placement by eye, blind /15 | 13 | 12 | 12.5 | 13 | 11.5 |
+| Placement screens / copper rebuilds / routes / hot grades | 4 / 9 / 8 (cap) / 2 | 6 / 11 / 6 / 2 | 1 / 11 / 5 / 1 | 2 / 12 / 8 (cap) / 2 | 2 / 5 / 4 / 1 |
+| Wall time | 5 h 15 | 4 h 16 | 3 h 39 | 4 h 14 | 7 h 00 |
+| Lead regrade | equal line for line | equal line for line | equal (67.3) | equal (69.9) | equal (61.3, gate fail) |
+| Lead rebuild from text files and last routes file | 0 / 0, 0.832 W | 0 / 0, 0.918 W | 0 / 0, 1.159 W | 0 / 0, 0.917 W | not rebuilt |
+
+What the sixth run shows (hand-made look and one width as defaults):
+
+- **Best scores so far, both models**: 67.5 and 71.8 against 64.7 and 68.9 in the fifth run. Both unaided. Six
+  clean-start runs each: eleven of twelve gate passes.
+- **Cleanliness is 9 on both boards with no hand work on widths** (fifth run: 6.7 for Opus; Fable reached 9.0 only
+  by re-widthing its routes file). Width steps 1 and 2. This is the one-width default doing what it was built for.
+- **Opus's ringing gap is gone**: 5.60 nH against Fable's 5.67 nH (fifth run 5.97 against 5.54). Its loss is the
+  lowest of any bench board (0.832 W; 0.049 W taken out of planned copper by routing).
+- **What separates the two is Noise**, 4.3 against 9.0. Opus spent its last three routes on it (3.4 to 4.3: a
+  bootstrap net moved off In3 beside an enable line, thermistor tap vias moved clear of switch pours). Fable's 9.0
+  came with its first closed route. On the fifth run it was the other way round (6.2 against 5.3), so most of this
+  is where the router happened to put the sense nets, as the router thread also found.
+- **First routes still do not close.** Opus's first route left 18 connections open, Fable's 6; both needed four to
+  five `--keep` routes with hand copper at the PD-chip pin rows (CC, I2C, CHG_INT) and the charger's north pin row.
+  Opus used all 8 routes.
+- Fable lost 4.8 points to six isolated fill islands left by its own `dropz` lines until it wrote a helper to find
+  them; nothing in `place` or `route` prints them.
+
+What the seventh run shows (router changes, picture review, planner changes, all at once):
+
+- **No gain in the totals**: 67.3 and 69.9 against 67.5 and 71.8. Fable's own score has moved by up to 4 points
+  between runs on the same kit, so neither difference is a finding. Seven clean-start runs each: thirteen of
+  fourteen gate passes.
+- **Stair runs went down**: 9 on Opus's board and 18 on Fable's against 30 and 28 in the sixth run. That is the
+  retree step; neither notes file records a route with `EROUTE_STAIR_PASSES=1`. The Clean line hardly moves (9.0 to
+  9.2) because it was already near its top.
+- **Opus's loss went up to 1.160 W** (planned 1.00 W, routing took 0.159 W, 0.104 W of it in the pack sheet). It
+  used one placement screen and froze; the per-net loss table was on its screen, and it did not act on it. Fable's
+  loss is unchanged (0.916 W).
+- **The picture review ran only as a self-review.** A bench subject is itself a sub-agent and has no tool to start
+  a reviewer, so all three used the skill's fallback (same agent, one sitting). Each found 3 to 6 `fix` items and
+  no `reject`; Fable closed two of five and lost a 147 mm2 piece of its 3V3 sheet doing it. The independent
+  reviewer, which is the point of that stage, is not tested by this run.
+- **Planner late joins**: Fable's notes name one late PP5V join on In3 that crossed a hand strip and had to be
+  re-laid; Opus's board has no PP5V loss left to the router (+0.000 W in joined nets, 0.05 W in the sixth run).
+
+The cheaper model (Sonnet 5.5, same prompt, same kit, same limits):
+
+- **It placed all 245 parts legally on the top side in two placement screens, with every hot loop at tier 1
+  (5.73 nH)**, and its placement scored 11.5 by eye, between the earlier hand teams and the two stronger models.
+  The tools carried it through placement and copper planning without help.
+- **It could not close the route.** Four routes: 16, 12, 11 and 12 connections open. The knot is the same on every
+  try: the CC protector of Port 2 sits 6 mm off its connector pins and over the PD chip's pin row, with the wide
+  VBUS join between them. It named the cause correctly after the third route, said a placement change was needed,
+  and judged there was no time for another cycle (each route took 30 to 60 min with three jobs on the machine). It
+  stopped at 7 h with 4 routes, 10 screens and 10 rebuilds unused.
+- Its loss (1.451 W) is the open VBUS and the unfinished copper, not a placement result.
+- This is where Opus 5.5 stood in the first clean-start test (all parts placed, 7 connections open). What moved
+  Opus from there to thirteen passes was `L sites`, the join dry run with `BOXED` lines and the stall stop. Sonnet
+  had those and read them (its notes quote the `BOXED` line for the PD chip's pin 8) but moved the capacitors
+  rather than the protector chip. One run: a result, not a rate.
+
+Run incidents: three restarts of the lead's worker stopped the agents (resumed from their notes each time); docker
+had to be restarted once by a subject. Three jobs on four cores slowed every route. Costs are not measured (the
+sub-agent record gives tokens for the last segment only: 60 k to 285 k tokens, 35 to 156 tool calls); all runs are
+far below the $300 cap.
+
+What the subjects reported about the kit and skills (sixth and seventh run):
+
+- A lane that fits one 0.15 mm track only off the router's grid is reported as "open" with no hint (Fable).
+- `dropz` / `drop` leave isolated fill islands that only the grade counts (Fable).
+- A ground pad ringed by other nets' escapes gets no via in the pad and no `NOSITE` line at route time (Fable;
+  this is the C502 pad the router thread also saw).
+- `L hcheck` checks against planned copper only and flags rounded pads by their box (Opus).
+- `L grade` wipes the last grade at its start; `--tag` is not explained (Opus, again).
+- The skills do not say that a grade without `--hot` is uncapped, and noise is only visible after a 4-minute
+  grade; `L prox` shows 0 mm for coupling through vias and the next layer (Opus).
+- `route --keep` re-lays any net a hand line blocks without saying where it went (Opus).
+- `L place` on a run folder made by hand fails on a missing `base.e.json` with no pointer to `L init`; `NO PATH`
+  from `L joins` does not name the obstacle (Sonnet).
+- No tool to start the picture reviewer from inside a bench subject (all three).
+
+## Route closure: rip-up loop and escape reservation (lead, 2026-12-11)
+
+The question: can the router close a board from a sound placement with no hand copper? Before this, every bench
+board needed hand tracks to close the last 2 to 11 connections. Two steps were added to each route pass. Both run
+only on nets the pass still leaves open, so a board that closes without them is not touched.
+
+- **Rip-up loop** (`EROUTE_RRR`). An open net finds its cheapest way through other nets' loose routes. Those
+  routes are pulled and laid again. Room that nets fight over gets dearer each round. Pinned power joins and
+  `routes.txt` joins may move, but only between the pieces that hold their own two ends. A guard checks after each
+  step that every terminal pad, hot-loop pad and join end is still joined, and undoes the step if not.
+- **Escapes** (`EROUTE_ESC`). If the loop still leaves nets open, the fine-pitch pins of those nets (pitch up to
+  0.65 mm) and their neighbours within 2.5 mm get a short track out of the pad and a via site, solved together per
+  chip. Round 1 only reserves them. Round 2 lays them as pinned copper with exact clearances, off the 0.05 mm grid.
+  The loop then runs again. A round that leaves more open is undone.
+
+Inputs: the five L0 boards of the closure spike (bench placements and copper plans with the hand signal closures
+taken out). Same code for all rows (commit b7b9733), kit defaults otherwise, then `layout.sh clean`, `layout.sh hot`.
+Baseline: the kit before this change, same inputs (`baseline.md` of the spike). Shared 4-core box, three routes at
+a time, so minutes are inflated for both.
+
+| board | open (nets): baseline -> now | DRC err | route min (base) | loss W clean (base) | hot nH clean (base), tier 1 | stair runs (base) |
+|---|---|---|---|---|---|---|
+| sixth-opus | 7 -> **0** | 0 | 39 (48.6) | 0.870 (0.866, +0.5 %) | 5.57 (5.58), 7 of 7 | 13 (19) |
+| sixth-fable | 2 -> **0** | 0 | 28 (23.7) | 0.945 (0.956, -1.2 %) | 5.67 (5.67), 7 of 7 | 21 (20) |
+| seventh-opus | 5 -> **0** | 0 | 25 (32.8) | 1.053 (1.094, -3.7 %) | 5.59 (5.59), 7 of 7 | 10 (11) |
+| seventh-fable | 4 -> **0** | 0 | 21 (26.6) | 0.905 (0.898, +0.8 %) | 5.60 (5.59), 7 of 7 | 28 (28) |
+| seventh-sonnet | 11 -> 2 (Port 2 CC1, Port 2 I2CC_SCL) | 0 | 82 (67.1) | 1.471 (1.451, +1.4 %) | 5.73 (5.73), 7 of 7 | 29 (28) |
+
+Open = KiCad unconnected on the cleaned board. Loss = `SCORE clean`. nH = sum of the 7 hot loops; every hot-loop
+capacitor is still joined (each has its own loop figure). Stairs = `grade/clean.py` on `clean.kicad_pcb`. 0
+off-angle segments and one signal width on every board.
+
+**Pass on the four Opus and Fable boards.** All four close to 0 open and 0 DRC errors with no hand copper. Loss is
+at most 0.8 % over baseline (sixth-opus +0.5 %, seventh-fable +0.8 %) and lower on the other two. Loop sums equal
+baseline to 0.01 nH. Stair runs are fewer or equal (one more on sixth-fable). Route time is about the same. The
+loop and escapes are now on by default; `route --no-rrr` and `--no-esc` turn them off.
+
+**seventh-sonnet does not close by routing.** It goes from 11 open to 2, the same two after every pass. This is a
+placement fault. The router prints it in the last `escapes:` line of each pass:
+`21 fine-pitch pins: 17 escapes reserved, 4 without a site (U501.8(507) U501.16(368) U501.19(0) U505.12(0))`. The
+number after a pin is how many legal escapes it had; `(0)` means none fits at all. The Port 2 PD cluster was copied
+from Port 1 shifted (-18, -4.8) mm, but its connector J501 sits only 13 mm west of J401. So the CC protector U505
+landed west of hole H102, 3 mm in front of U501's north pin row, with the VBUS join and PP5V copper between them.
+U505.12 (CC1) has no way out. The fix is to move U505, not to route by hand. The hot-loop capacitor C544 stays
+joined (its own loop 2.85 nH, baseline 2.22 nH; the Port 2 5 V loop 0.84 against 0.83 nH). The loss is 1.4 %
+(0.02 W) up.
+
+Regression on the two worked examples (old kit against new defaults, same placed board):
+
+| example | old kit: open, DRC, W clean, nH | new defaults: open, DRC, W clean, nH |
+|---|---|---|
+| monolith-clean team-b | 3 (EN_5V1 x2, Net-(U102-V2)), 0, 0.979, 5.68 | 2 (EN_5V1 x2), 0, 0.986, 5.68 |
+| monolith team-e (README quick start) | 5 (Port 2 LG1, Port 2 CHG_INT, CELL_1N, SCL, GND), 1 zones_intersect, 1.189, 6.77 | 1 (Port 2 LG1), 1 zones_intersect, 1.211, 6.75 |
+
+Neither example closes on today's kit, old or new. The new defaults leave fewer nets open (team-e loss +1.9 %,
+from the four nets it now routes). In both, the net left open has no way even through other nets' routes ("0
+routes pulled" every round): it is walled by planned copper (team-b: U404.2, between the planned GND and PACK_P
+copper). The zones_intersect error is in the planned board before routing. Both examples are older than the
+planner changes and need their copper.txt brought up to date. That is not router work.
+
+What it took on the way:
+
+- A pulled power join used to be laid again between any two pieces of its net. On seventh-sonnet that cut the
+  Port 2 5 V capacitor C544 out of its hot loop. Now a join goes back only between its own two ends, on hard copper
+  first, and the guard undoes the step otherwise.
+- The kit's second chance in `route_all` dropped nets pulled while another pulled net was laid again. The pass said
+  0 failed while KiCad found the net open. Fixed.
+- Escapes reserved for every fine-pitch pin from the start made things worse (pass 1 on sixth-opus left 5 open
+  where the loop alone left 0): about 90 reservations wall in too much. They now run only after the loop has left
+  nets open, and only at those nets' chips.
+- Laid escapes were first checked against the grid only. DRC clearance errors followed (laid escapes inside the
+  0.25 mm rule to high-current copper). Every laid escape is now checked on its exact shape against pinned copper and reservations,
+  with the high-current rule where it applies.
+
+Freerouting was the other way tried (spike arm 2, Freerouting 2.5 as a finisher). It closed 1 of 29 open connections
+on the five boards and no board reached 0. KiCad's DSN export writes zone outlines as planes, and real fills crash it
+at load. Routing all signals itself, it left 34 connections open and 27 DRC errors on sixth-opus, against our 7 and 0.
+A second router is a dead end here.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -797,17 +1280,36 @@ What the subjects reported about the kit and skills (their words shortened):
   with 15 of 15 on Losses and 7 or more of 10 on Noise. The routing-loss and noise gains the lead measured reached
   the agents. Over four clean-start runs each, seven of eight pass the gate. What separates the two now is
   hot-loop inductance (6.2 against 5.5 nH), which is placement.
+- Fifth run, with a one-minute loop solve and a check for return vias in the kit: **64.7 and 68.9 of 75**, the
+  fourth run's result again. The placement fault behind Opus's weak loops is gone; half of its ringing gap is left
+  on the planned copper and the other half is signal routes the router lays across hot-loop copper.
+- Sixth run, with the hand-made look and one signal width as defaults: **67.5 and 71.8 of 75**, the best of both
+  models, Cleanliness 9 on both without hand work, Opus's ringing gap closed. Seventh run, with the router, picture
+  review and planner changes together: 67.3 and 69.9, fewer stair runs (9 and 18 against 30 and 28), no gain in
+  the totals. Thirteen of fourteen clean-start runs pass the gate.
+- A cheaper model (Sonnet 5.5) on the same kit places the whole board legally with every hot loop at tier 1, and
+  does not close the route (11 connections open after four routes, one knot at a CC protector chip). One run.
+- Route closure (2026-12-11): with the rip-up loop and escapes on, the router closes the four Opus and Fable
+  bench placements with no hand copper, loss and loops as before. Sonnet's placement stays at 2 open: a CC
+  protector in front of the PD chip's pin row, which the router names.
 - Everything is modelled. No board has been built.
 
 ## Next
 
-1. Hot loops on the cheaper model's boards (16.6 of 20): a cheap loop screen in `L moves`, so a placement is not
-   frozen after one screen.
-2. Planner: PP5V terminals at the PD chip in the board constraints; hand vias it drops; its copper over signal
-   pins named by a check.
-3. Width steps from hand copper (both boards near 0 of 2.5 on widths); `--keep` should refuse a route with a DRC
-   error of its own.
-4. Quiet parts beside switch nodes; via holes in the pack sheet; a step budget in place of the 60 s wall clock
-   per knot.
-5. A read audit that the lead cannot spoil (arm it last, no git command afterwards).
-6. Tier 3: a second board pack and the held-out board.
+1. Done 2026-12-09 (section above): boards that look hand-made. Left from it: the last stair runs in signal
+   routing, round ends on hand-drawn bus tracks, and a bench run with the new defaults.
+2. Router (section above): why a price in the passes costs the same one or two nets every time (then the stair
+   price could go on by default); via holes in hot-loop areas; Opus's placement's open ground pad on a fresh
+   route; a bench run with the new defaults.
+3. Planner: PP5V terminals at the PD chip; hand vias it drops; vias on tap vias; its copper over signal pins.
+4. Quiet parts beside switch nodes (a placement check); the 5 V buck loops (0.87 nH against 0.71 nH best).
+
+2. Router: a price or keep-out on hot-loop copper (0.15 to 0.23 nH on Opus's board).
+3. Done 2026-12-10 (section "Power planner and placement screens"): PP5V terminals at the PD chip, the 5 V buck
+   loops, loss per net at the placement screen. Left: hand vias the planner drops; vias on tap vias; its copper
+   over signal pins; the 3V3 sheet in pieces; the VBUS pour round the 5 V capacitors.
+4. Quiet parts beside switch nodes (a placement check).
+5. Small: `L place <run>` without the path; keep the last grade until the new one is done; `L hot` by part name.
+6. A second board pack and the held-out board (PR 11 has a first second board). Cheaper model: done once (Sonnet 5.5,
+   seventh run): get the CC protector placement into a check or the placement skill, then run it again alone on
+   the machine.

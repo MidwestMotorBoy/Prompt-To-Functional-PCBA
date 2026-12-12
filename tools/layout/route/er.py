@@ -24,6 +24,10 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 G = 0.05
+# staircase price: a bend that follows the bend before it by less than STAIR_RUN cells pays STAIR on top of `bend`
+# (EROUTE_STAIR="price:mm", "0" turns it off)
+_st = (os.environ.get("EROUTE_STAIR") or "12:1.0").split(":")
+STAIR = float(_st[0]); STAIR_RUN = int(round(float(_st[1]) / G)) if len(_st) > 1 else 20
 LAYERS = ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]
 NL = 6
 DMAX = 0.8
@@ -197,11 +201,13 @@ def paint_seg(mask, ax, ay, bx, by, r, X0, Y0, val):
 
 
 @njit(cache=True)
-def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, lcost, via_cost, bend, gap, maxn, flow, useflow):
+def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, lcost, via_cost, bend, gap, maxn, flow, useflow, stair, srun):
     """free/freed/tgt/pen: [NL, h, w]; vfree/through/vpen: [h, w]; src: node indices. Returns the path (node indices,
     source first) or an empty array. A node is L * h * w + y * w + x.
     flow [2, NL, h, w] (used when useflow): extra price of a step into a cell, [0] for a step that moves in x (the
-    track runs across current that flows in y), [1] for a step that moves in y; a diagonal step pays 0.71 of both."""
+    track runs across current that flows in y), [1] for a step that moves in y; a diagonal step pays 0.71 of both.
+    stair: extra price of a bend that comes fewer than srun cells after the bend before it (a staircase step or a
+    jog); the first bend of a path and bends after a long straight run pay only `bend`."""
     nl, h, w = free.shape
     A = h * w
     N = nl * A
@@ -209,11 +215,13 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
     par = np.full(N, -1, dtype=np.int32)
     pdir = np.full(N, -1, dtype=np.int8)
     sv = np.zeros(N, dtype=np.int16)
+    rl = np.zeros(N, dtype=np.int16)
     heap = [(np.float32(0.0), np.int64(-1))]
     heap.pop()
     for s in src:
         dist[s] = 0.0
         sv[s] = gap
+        rl[s] = srun
         heapq.heappush(heap, (np.float32(0.0), np.int64(s)))
     DX = np.array([1, -1, 0, 0, 1, 1, -1, -1])
     DY = np.array([0, 0, 1, -1, 1, -1, 1, -1])
@@ -262,14 +270,23 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
                         c += flow[0, L, Y, X]
                     else:
                         c += flow[1, L, Y, X]
-                if pd != -1 and pd != k:
+                turn = pd != -1 and pd != k
+                if turn:
                     c += bend
+                    if rl[idx] < srun:
+                        c += stair
                 ng = g + c
                 ni = L * A + Y * w + X
                 if ng < dist[ni]:
                     dist[ni] = ng
                     par[ni] = idx
                     pdir[ni] = k
+                    if turn:
+                        rl[ni] = 1
+                    elif rl[idx] < srun:
+                        rl[ni] = rl[idx] + 1
+                    else:
+                        rl[ni] = srun
                     s2 = sv[idx] + 1
                     if s2 > gap:
                         s2 = gap
@@ -289,6 +306,7 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
                     dist[ni] = ng
                     par[ni] = idx
                     pdir[ni] = -1
+                    rl[ni] = srun
                     sv[ni] = 0 if not th else sv[idx]
                     heapq.heappush(heap, (np.float32(ng), np.int64(ni)))
     if goal < 0:
@@ -371,10 +389,29 @@ class World:
         self.voids = []                # [dict(x, y, r)]: no pour within r of (x, y) on any layer
         self.softpen = None            # [NL, NY, NX] price per cell on a current-carrying soft pour (set_softpen)
         self.softpen_nets = {}         # net id -> [(L, y0, y1, x0, x1, price array)]: that net's own share (it does not pay it)
+        self.netpen = {}               # net id -> [NL, NY, NX] price per cell for that net only (quiet nets near switching copper)
+        self.allpen = None             # [NL, NY, NX] price per cell for every net but allpen_free (hot-loop areas); vias pay 4x
+        self.allpen_free = set()
+        self.stair_on = False          # True: connect() charges the staircase price (the after-routing steps set it)
+        self.look_off = False          # True: connect() drops the stair, hot-loop and quiet prices (nets that failed: closing comes first)
         self.price_off = False         # True: connect() ignores the flow prices (route_all sets it for nets that failed)
         self.flow = None               # [2, NL, NY, NX] price of a step across the planned current (set_flow)
         self.flow_nets = {}            # net id -> [(L, y0, y1, x0, x1, [2, h, w])]: that net's own share
         self.flow_via = None           # [NY, NX] price of a via through the planned current (all layers)
+        # negotiated rip-up and reroute (eroute.negotiate, EROUTE_RRR=1): a history price per cell that grows where
+        # nets fought for room, paid by every net in every search; the present-sharing price of crossing another net's
+        # loose route in a ghost search; and pinned routes (taps, power joins) as walls in a ghost search
+        self.hist = None               # [NL, NY, NX] float32 or None
+        self.pres = 25.0               # ghost: price per cell of a track over another net's loose route (vias 6x)
+        self.ghost_pins = False        # ghost: pinned routes of other nets cannot be crossed
+        self.soft_anchor = False       # cuts_pour: a plane net's pour piece holding one of its vias is not a split piece (negotiate)
+        self.ghost_power = 0.0         # > 0 (with ghost_pins): pinned power-pass routes may be crossed at this many times the present price
+        self.no_soft = False           # True: connectivity (pieces, connect) on hard copper only, the plane sheets left out
+        # escape reservation (eroute.reserve_escapes, EROUTE_ESC=1): the escape track and via site kept for a
+        # fine-pitch pin, as phantom copper of its net in a distance store of its own: every other net keeps its
+        # clearance from it (a wall), its own net does not see it. Not copper: no connectivity, nothing written out.
+        self.Rs = None                 # DS or None
+        self.resv = {}                 # net id -> [items] reserved
         self._nonet = 100000
         self.pad_cells = {}
         self.znet = np.full((NL, NY, NX), -1, np.int32)                       # hard pour at this cell: its net (pours give way to tracks)
@@ -392,6 +429,9 @@ class World:
         self.outside = outside
         dist = ndimage.distance_transform_edt(~outside).astype(np.float32) * G - (EDGE_CLR - CLR) - 0.035
         np.maximum(dist, 0, out=dist)
+        self._edist = dist
+        self.dropped = []              # [(net name, x, y)] planner vias taken out (drop_static_via)
+        self.dropped_t = []            # [(net name, L, ax, ay, bx, by, w)] planner tracks taken out (drop_static_track)
         for L in range(NL):
             ins_dist(self.As.d1, self.As.n1, self.As.d2, L, 0, 0, dist, EDGE_NET)
         # ---- pads
@@ -580,6 +620,121 @@ class World:
             self.net_items.setdefault(n, []).append(it)
         return it
 
+    def drop_static_via(self, n, x, y, tol=0.01):
+        """Take a planner (static) via of net n at (x, y) out of the board: its copper and hole leave the static
+        stores (rebuilt round it from what stays). Returns True when there was one."""
+        D = self.D; nm = self.netname.get(n)
+        hit = [v for v in D["vias"] if v["net"] == nm and abs(v["x"] - x) < tol and abs(v["y"] - y) < tol]
+        if not hit:
+            return False
+        D["vias"] = [v for v in D["vias"] if not any(v is h for h in hit)]
+        self.net_items[n] = [it for it in self.net_items.get(n, []) if not (it[0] == "V" and abs(it[2] - x) < tol and abs(it[3] - y) < tol)]
+        self.dropped.append((nm, round(x, 4), round(y, 4)))
+        r = max(h["size"] for h in hit) / 2 + DMAX + 0.5
+        x0, y0 = self.cell(x - r, y - r); x1, y1 = self.cell(x + r, y + r)
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1 + 1, self.NX), min(y1 + 1, self.NY)
+        self._rebuild_static((x0, y0, x1, y1))
+        return True
+
+    def drop_static_track(self, n, L, a, b, tol=0.01):
+        """Take a planner (static) track of net n on layer L from a to b out of the board (see drop_static_via)."""
+        nm = self.netname.get(n); LN = LAYERS[L]
+        same = lambda t: t["net"] == nm and t["layer"] == LN and ((abs(t["a"][0] - a[0]) < tol and abs(t["a"][1] - a[1]) < tol and abs(t["b"][0] - b[0]) < tol and abs(t["b"][1] - b[1]) < tol) or
+                                                                  (abs(t["a"][0] - b[0]) < tol and abs(t["a"][1] - b[1]) < tol and abs(t["b"][0] - a[0]) < tol and abs(t["b"][1] - a[1]) < tol))
+        hit = [t for t in self.D["tracks"] if same(t)]
+        if not hit:
+            return False
+        self.D["tracks"] = [t for t in self.D["tracks"] if not same(t)]
+        self.net_items[n] = [it for it in self.net_items.get(n, []) if not (it[0] == "T" and it[1] == L and same(dict(net=nm, layer=LN, a=it[2:4], b=it[4:6])))]
+        self.dropped_t.append((nm, L, round(a[0], 4), round(a[1], 4), round(b[0], 4), round(b[1], 4), hit[0]["w"]))
+        r = hit[0]["w"] / 2 + DMAX + 0.5
+        x0, y0 = self.cell(min(a[0], b[0]) - r, min(a[1], b[1]) - r); x1, y1 = self.cell(max(a[0], b[0]) + r, max(a[1], b[1]) + r)
+        self._rebuild_static((max(x0, 0), max(y0, 0), min(x1 + 1, self.NX), min(y1 + 1, self.NY)))
+        return True
+
+    def add_static_track(self, nm, L, a, b, w):
+        """Put a dropped planner track back (undo of drop_static_track)."""
+        n = self.netid[nm]
+        self.D["tracks"].append(dict(net=nm, layer=LAYERS[L], a=list(a), b=list(b), w=w))
+        self._ins_track(n, L, a, b, w, static=True)
+        self.dropped_t = [d for d in self.dropped_t if not (d[0] == nm and d[1] == L and abs(d[2] - a[0]) < 0.01 and abs(d[3] - a[1]) < 0.01 and abs(d[4] - b[0]) < 0.01 and abs(d[5] - b[1]) < 0.01)]
+
+    def _rebuild_static(self, box):
+        """Rebuild the static stores (all copper, HighCurrent, small-signal, holes) in a cell box from the board."""
+        x0, y0, x1, y1 = box
+        for ds in (self.As, self.Hs, self.Ss):
+            ds.clear(y0, y1, x0, x1)
+        self.hole_s[y0:y1, x0:x1] = BIG
+        for L in range(NL):
+            ins_dist(self.As.d1, self.As.n1, self.As.d2, L, y0, x0, np.ascontiguousarray(self._edist[y0:y1, x0:x1]), EDGE_NET)
+        bx0, by0 = self.xy(x0, y0); bx1, by1 = self.xy(x1, y1); m = DMAX + 1.0
+        inb = lambda xa, ya, xb, yb: max(xa, xb) >= bx0 - m and min(xa, xb) <= bx1 + m and max(ya, yb) >= by0 - m and min(ya, yb) <= by1 + m
+        for p in self.D["pads"]:
+            b = p["box"]
+            if not inb(b[0], b[1], b[2], b[3]):
+                continue
+            n = p["_n"]; drill = max(p["drill"])
+            if p["npth"]:
+                for L in range(NL):
+                    ins_seg(self.As.d1, self.As.n1, self.As.d2, L, p["x"], p["y"], p["x"], p["y"], drill / 2 + (EDGE_CLR - CLR), EDGE_NET, self.X0, self.Y0)
+                ins_min_disc(self.hole_s, p["x"], p["y"], drill / 2 + 0.25, self.X0, self.Y0)
+                continue
+            any_shape = None
+            for lname, recs in p["shapes"].items():
+                any_shape = recs
+            lays = range(NL) if drill > 0 else [LAYERS.index(l) for l in p["shapes"]]
+            for L in lays:
+                recs = p["shapes"].get(LAYERS[L], any_shape if drill > 0 else None)
+                for rec in recs or []:
+                    xs_ = np.array([q[0] for q in rec["ring"]], dtype=np.float64); ys_ = np.array([q[1] for q in rec["ring"]], dtype=np.float64)
+                    if len(xs_) >= 3:
+                        ins_poly(self.As.d1, self.As.n1, self.As.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
+            if drill > 0:
+                ins_min_disc(self.hole_s, p["x"], p["y"], drill / 2 + (0.25 if drill >= 0.5 else 0.0), self.X0, self.Y0)
+        for t in self.D["tracks"]:
+            if t["layer"] in LAYERS and inb(t["a"][0], t["a"][1], t["b"][0], t["b"][1]):
+                n = self.netid.get(t["net"], -1); L = LAYERS.index(t["layer"])
+                ins_seg(self.As.d1, self.As.n1, self.As.d2, L, t["a"][0], t["a"][1], t["b"][0], t["b"][1], t["w"] / 2, n, self.X0, self.Y0)
+                if n in self.hc: ins_seg(self.Hs.d1, self.Hs.n1, self.Hs.d2, L, t["a"][0], t["a"][1], t["b"][0], t["b"][1], t["w"] / 2, n, self.X0, self.Y0)
+                elif n in self.small: ins_seg(self.Ss.d1, self.Ss.n1, self.Ss.d2, L, t["a"][0], t["a"][1], t["b"][0], t["b"][1], t["w"] / 2, n, self.X0, self.Y0)
+        for v in self.D["vias"]:
+            if inb(v["x"], v["y"], v["x"], v["y"]):
+                n = self.netid.get(v["net"], -1)
+                for L in range(NL):
+                    ins_seg(self.As.d1, self.As.n1, self.As.d2, L, v["x"], v["y"], v["x"], v["y"], v["size"] / 2, n, self.X0, self.Y0)
+                    if n in self.hc: ins_seg(self.Hs.d1, self.Hs.n1, self.Hs.d2, L, v["x"], v["y"], v["x"], v["y"], v["size"] / 2, n, self.X0, self.Y0)
+                    elif n in self.small: ins_seg(self.Ss.d1, self.Ss.n1, self.Ss.d2, L, v["x"], v["y"], v["x"], v["y"], v["size"] / 2, n, self.X0, self.Y0)
+                ins_min_disc(self.hole_s, v["x"], v["y"], v["drill"] / 2, self.X0, self.Y0)
+
+    def add_static_via(self, nm, x, y, size=VIA_D, drill=VIA_DRILL):
+        """Put a dropped planner via back (undo of drop_static_via)."""
+        n = self.netid[nm]
+        self.D["vias"].append(dict(net=nm, x=x, y=y, size=size, drill=drill))
+        self._ins_via(n, x, y, size, drill, static=True)
+        self.dropped = [d for d in self.dropped if not (d[0] == nm and abs(d[1] - x) < 0.01 and abs(d[2] - y) < 0.01)]
+
+    def reserve(self, n, items):
+        """Escape reservation: phantom copper of net n (tracks, vias) that other nets keep their clearance from."""
+        if self.Rs is None:
+            self.Rs = DS(self.NY, self.NX)
+        for it in items:
+            if it[0] == "T":
+                ins_seg(self.Rs.d1, self.Rs.n1, self.Rs.d2, it[1], it[2], it[3], it[4], it[5], it[6] / 2, n, self.X0, self.Y0)
+            else:
+                for L in range(NL):
+                    ins_seg(self.Rs.d1, self.Rs.n1, self.Rs.d2, L, it[2], it[3], it[2], it[3], it[4] / 2, n, self.X0, self.Y0)
+        self.resv.setdefault(n, []).extend(items)
+
+    def release(self, nets):
+        """Drop the escape reservations of these nets (the store is rebuilt from the others)."""
+        if not any(m in self.resv for m in nets):
+            return
+        for m in nets:
+            self.resv.pop(m, None)
+        keep = self.resv; self.resv = {}; self.Rs = None
+        for m, its in keep.items():
+            self.reserve(m, its)
+
     # ---------------------------------------------------------------- routed copper
     def add_route(self, n, items, meta=None):
         """items: ("T", L, ax, ay, bx, by, w) / ("V", -1, x, y, size, drill). Returns the route id."""
@@ -718,7 +873,7 @@ class World:
         for rec in self.dyn.values():
             if rec["net"] == n:
                 out += rec["items"]
-        if with_soft:
+        if with_soft and not self.no_soft:
             src = self.fill_override if self.fill_override is not None else self.soft_fill
             for L, polys in src.get(n, []):
                 out.append(("Z", L, polys))
@@ -738,10 +893,14 @@ class World:
                 ImageDraw.Draw(im).polygon([((x - X0w) / G + 0.5, (y - Y0w) / G + 0.5) for x, y in zip(it[2], it[3])], fill=1)
                 cu[it[1]] |= np.array(im, dtype=np.uint8)
             elif it[0] == "T":
-                paint_seg(cu[it[1]], it[2], it[3], it[4], it[5], max(it[6] / 2 - 0.02, 0.03), X0w, Y0w, 1)
+                # 0.03 under the half width: two track ends that only touch (0.15 mm tracks whose ends are 0.15 mm
+                # apart, left when the via between them is pulled) are not joined in KiCad and must not be here
+                paint_seg(cu[it[1]], it[2], it[3], it[4], it[5], max(it[6] / 2 - 0.03, 0.03), X0w, Y0w, 1)
             elif it[0] == "V":
+                # a via one cell smaller than it is: a via that only comes within a cell of a pad of its net is not
+                # joined to it in KiCad (improve dropped the pad's own stub as a leftover and left the pad open)
                 for L in range(NL):
-                    paint_seg(cu[L], it[2], it[3], it[2], it[3], it[4] / 2 - 0.02, X0w, Y0w, 1)
+                    paint_seg(cu[L], it[2], it[3], it[2], it[3], it[4] / 2 - 0.07, X0w, Y0w, 1)
                 thr.append((it[2], it[3]))
             elif it[0] == "H":
                 thr.append((it[2], it[3]))
@@ -826,11 +985,13 @@ class World:
         return win, lab, k, cu, thr
 
     # ---------------------------------------------------------------- legality masks
-    def masks(self, n, win, hw, ghost=False):
+    def masks(self, n, win, hw, ghost=False, tol=None):
         """free (straight), freed (diagonal) for a track of half width hw; vfree for a new via. With ghost=True the
         routed copper is ignored and returned separately as blocked-by-routes masks."""
         x0, y0, x1, y1 = win
         os_ = self.As.other(n, y0, y1, x0, x1)
+        if self.Rs is not None:                   # escape reservations of other nets: walls, like static copper
+            os_ = np.minimum(os_, self.Rs.other(n, y0, y1, x0, x1))
         od = self.Ad.other(n, y0, y1, x0, x1)
         need = CLR + hw
         if n in self.small:
@@ -842,15 +1003,16 @@ class World:
             sd = self.Sd.other(n, y0, y1, x0, x1) - (HC_CLR - CLR)
             os_ = np.minimum(os_, ss); od = np.minimum(od, sd)
         ko = self.ko_trk[:, y0:y1, x0:x1]
-        fs = (os_ >= need + TOL_O) & ~ko
-        fsd = (os_ >= need + TOL_D) & ~ko
-        bd = od < need + TOL_O
-        bdd = od < need + TOL_D
-        vneed = CLR + VIA_D / 2 + TOL_O
-        vs = (os_.min(axis=0) >= vneed) & ~self.ko_via[y0:y1, x0:x1] & (self.hole_s[y0:y1, x0:x1] >= 0.2 + VIA_DRILL / 2 + TOL_O)
+        to, td = (TOL_O, TOL_D) if tol is None else (tol, tol)     # tol: exact copper on cell centres (escapes laid as copper)
+        fs = (os_ >= need + to) & ~ko
+        fsd = (os_ >= need + td) & ~ko
+        bd = od < need + to
+        bdd = od < need + td
+        vneed = CLR + VIA_D / 2 + to
+        vs = (os_.min(axis=0) >= vneed) & ~self.ko_via[y0:y1, x0:x1] & (self.hole_s[y0:y1, x0:x1] >= 0.2 + VIA_DRILL / 2 + to)
         sm = self.smd[y0:y1, x0:x1]
         vs &= (sm == 0)
-        vbd = (od.min(axis=0) < vneed) | (self.hole_d[y0:y1, x0:x1] < 0.2 + VIA_DRILL / 2 + TOL_O)
+        vbd = (od.min(axis=0) < vneed) | (self.hole_d[y0:y1, x0:x1] < 0.2 + VIA_DRILL / 2 + to)
         if ghost:
             return fs, fsd, vs, bd, bdd, vbd
         return fs & ~bd, fsd & ~bdd, vs & ~vbd, None, None, None
@@ -933,11 +1095,21 @@ class World:
         vpen = np.zeros((h, wd), np.float32)
         if hist is not None:
             pen += hist[:, y0:y1, x0:x1]
+        if self.hist is not None:
+            hh = self.hist[:, y0:y1, x0:x1]
+            pen += hh
+            vpen += 2.0 * hh.max(axis=0)
+        if ghost and self.ghost_pins:
+            pb, pvb, ppw, pvw = self.pin_block(n, win, hw_n)
+            fs = fs & ~pb; fsd = fsd & ~pb; vs = vs & ~pvb
+            if self.ghost_power > 0:
+                pen += np.where(ppw, self.ghost_power * self.pres, 0.0).astype(np.float32)
+                vpen += np.where(pvw, 6.0 * self.ghost_power * self.pres, 0.0).astype(np.float32)
         if extra_pen is not None:
             pen += extra_pen[:, y0:y1, x0:x1]
         if ghost:
-            pen += np.where(bd, 25.0, 0.0).astype(np.float32)
-            vpen += np.where(vbd, 150.0, 0.0).astype(np.float32)
+            pen += np.where(bd, self.pres, 0.0).astype(np.float32)
+            vpen += np.where(vbd, 6.0 * self.pres, 0.0).astype(np.float32)
         # other nets' pours give way to a track, at a price that grows with the depth into the pour
         zn = self.znet[:, y0:y1, x0:x1]
         zo = (zn >= 0) & (zn != n)
@@ -955,6 +1127,12 @@ class World:
                 a0, a1, b0, b1 = max(sy0, y0), min(sy1, y1), max(sx0, x0), min(sx1, x1)
                 if a1 > a0 and b1 > b0:
                     pen[Ls, a0 - y0:a1 - y0, b0 - x0:b1 - x0] -= add[a0 - sy0:a1 - sy0, b0 - sx0:b1 - sx0]
+        if self.allpen is not None and n not in self.allpen_free and not self.look_off:
+            ap = self.allpen[:, y0:y1, x0:x1]
+            pen += ap
+            vpen += 4.0 * ap.max(axis=0)
+        if n in self.netpen and extra_pen is None and not self.look_off:
+            pen += self.netpen[n][:, y0:y1, x0:x1]
         flow = _NOFLOW
         if self.flow is not None and not no_flow:
             flow = self.flow[:, :, y0:y1, x0:x1]
@@ -989,14 +1167,16 @@ class World:
         A = h * wd
         for attempt in range(6):
             path = dijkstra(free, freed, vs.astype(np.uint8), tg, through, pen, vpen, sidx.astype(np.int64), routable,
-                            np.array(pref, np.int64), np.array(lcost, np.float64), via_cost, bend, 16, maxn, flow, flow.shape[2] > 1)
+                            np.array(pref, np.int64), np.array(lcost, np.float64), via_cost, bend, 16, maxn, flow, flow.shape[2] > 1, STAIR if (self.stair_on and not self.look_off) else 0.0, STAIR_RUN)
             if len(path) == 0 and deep:
                 deep = False; sidx = sidx0; tg = tgt.astype(np.uint8); continue
             if len(path) == 0:
                 return None
             cells = [(int(p // A), int((p % A) // wd) + y0, int((p % A) % wd) + x0) for p in path]
-            if ghost:
+            if ghost and not self.ghost_pins:
                 break
+            # (a ghost search of negotiate checks pour cuts too: a way that only looks free because it splits a pour
+            # must not hide the route that is really in the way)
             items = self.emit(n, cells, w, neck, f2, win, through)
             cut = self.cuts_pour(n, items)
             if cut is None:
@@ -1016,10 +1196,47 @@ class World:
                 if bd[L, cy - y0, cx - x0]:
                     hit.add((L, cy, cx))
             vias = [(cells[i][1], cells[i][2]) for i in range(1, len(cells)) if cells[i][0] != cells[i - 1][0]]
+            for (cy, cx) in vias:
+                if vbd[cy - y0, cx - x0]:
+                    for L in layers:
+                        hit.add((L, cy, cx))
             res["blockers"] = self.routes_near(n, cells, vias, hw_n)
+            res["hit"] = sorted(hit)
             return res
         res["items"] = items
         return res
+
+    def pin_block(self, n, win, hw):
+        """Cells of the window where pinned routes of other nets (taps, joins, power) leave no room: (track [NL, h, w],
+        via [h, w]) masks. A ghost search with ghost_pins treats them as walls, so it never asks to pull them."""
+        x0, y0, x1, y1 = win
+        h, w = y1 - y0, x1 - x0
+        X0w, Y0w = self.X0 + x0 * G, self.Y0 + y0 * G
+        tb = np.zeros((NL, h, w), np.uint8)
+        vb = np.zeros((h, w), np.uint8)
+        tpw = np.zeros((NL, h, w), np.uint8)       # power-pass routes when ghost_power: priced, not walls
+        vpw = np.zeros((h, w), np.uint8)
+        bx0, by0 = X0w - 2.0, Y0w - 2.0
+        bx1, by1 = X0w + w * G + 2.0, Y0w + h * G + 2.0
+        for rec in self.dyn.values():
+            if rec["net"] == n or not rec["meta"].get("pin"):
+                continue
+            extra = (HC_CLR - CLR) if ((n in self.small and rec["net"] in self.hc) or (n in self.hc and rec["net"] in self.small)) else 0.0
+            soft = self.ghost_power > 0 and relayable(rec["meta"])
+            tb_, vb_ = (tpw, vpw) if soft else (tb, vb)
+            for it in rec["items"]:
+                if it[0] == "T":
+                    if max(it[2], it[4]) < bx0 or min(it[2], it[4]) > bx1 or max(it[3], it[5]) < by0 or min(it[3], it[5]) > by1:
+                        continue
+                    paint_seg(tb_[it[1]], it[2], it[3], it[4], it[5], it[6] / 2 + CLR + hw + TOL_D + extra, X0w, Y0w, 1)
+                    paint_seg(vb_, it[2], it[3], it[4], it[5], it[6] / 2 + CLR + VIA_D / 2 + TOL_O + extra, X0w, Y0w, 1)
+                else:
+                    if not (bx0 <= it[2] <= bx1 and by0 <= it[3] <= by1):
+                        continue
+                    for L in range(NL):
+                        paint_seg(tb_[L], it[2], it[3], it[2], it[3], it[4] / 2 + CLR + hw + TOL_D + extra, X0w, Y0w, 1)
+                    paint_seg(vb_, it[2], it[3], it[2], it[3], max(CLR + VIA_D / 2 + it[4] / 2, 0.2 + VIA_DRILL) + TOL_O + extra, X0w, Y0w, 1)
+        return tb.astype(bool), vb.astype(bool), tpw.astype(bool), vpw.astype(bool)
 
     def cuts_pour(self, n, items, margin=2.0, min_cells=150):
         """Would this route split a hard pour of another net (or cut one of that net's pads off its pour)?
@@ -1049,6 +1266,14 @@ class World:
                 if not ((zn[L] == M) & (hl > 0)).any():
                     continue
                 pads = self.padnet[L, y0:y1, x0:x1] == M
+                if self.soft_anchor and M in self.soft_ids:
+                    # a plane net's pour piece that keeps a via or plated hole of its own is still joined (through the
+                    # planes): count it like a piece with a pad, so cutting it off is no split
+                    am = np.zeros((h, w), np.uint8)
+                    for it2 in self.all_items(M, with_soft=False):
+                        if it2[0] in ("V", "H") and x0 * G + self.X0 - 1 <= it2[2] <= x1 * G + self.X0 + 1 and y0 * G + self.Y0 - 1 <= it2[3] <= y1 * G + self.Y0 + 1:
+                            paint_seg(am, it2[2], it2[3], it2[2], it2[3], (it2[4] if it2[0] == "V" else it2[4] + 0.2) / 2, X0w, Y0w, 1)
+                    pads = pads | (am > 0)
                 base = ((zn[L] == M) & self.zone_ok(M, L, (x0, y0, x1, y1))) | pads
 
                 def count(mask):
@@ -1142,6 +1367,16 @@ class World:
             ww = w if (wide and not allnarrow) else neck
             items.append(("T", L, round(self.X0 + a[2] * G, 4), round(self.Y0 + a[1] * G, 4), round(self.X0 + b[2] * G, 4), round(self.Y0 + b[1] * G, 4), ww))
         return items
+
+
+def relayable(meta):
+    """A pinned route that negotiate (EROUTE_RRR) may pull and lay again: a power-pass join, or a routes.txt join that
+    carries its layers and width (EROUTE_RRR_JOINS=0 keeps those fixed). Kelvin taps never."""
+    if not meta.get("pin") or meta.get("tap"):
+        return False
+    if meta.get("join"):
+        return "jl" in meta and os.environ.get("EROUTE_RRR_JOINS", "1") == "1"
+    return bool(meta.get("power"))
 
 
 @njit(cache=True)

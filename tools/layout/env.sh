@@ -34,4 +34,5 @@ kicad_run() {
 }
 [ -f "$BOARD/board.sh" ] && . "$BOARD/board.sh"
 export LAYOUT_SOFTNETS="${SOFTNETS:-GND}" NET_AT_FMT="${NET_AT_FMT:-%s/%s}"
+export BOARD_CONSTRAINTS
 true
