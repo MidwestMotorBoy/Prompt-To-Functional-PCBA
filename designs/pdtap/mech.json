@@ -1,0 +1,66 @@
+{
+ "_doc": "PD Tap mechanics: outline (mm, KiCad page coordinates), mounting holes, the parts whose spot the mechanics fix [x, y, turn]",
+ "outline": [
+  100,
+  100,
+  158,
+  136
+ ],
+ "hole_fp": "MountingHole:MountingHole_2.7mm_M2.5",
+ "holes": {
+  "H1": [
+   103.5,
+   103.5
+  ],
+  "H2": [
+   154.5,
+   103.5
+  ],
+  "H3": [
+   103.5,
+   132.5
+  ],
+  "H4": [
+   154.5,
+   132.5
+  ]
+ },
+ "fixed": {
+  "J101": [
+   104.2,
+   118,
+   270
+  ],
+  "J301": [
+   152.8,
+   120.5,
+   90
+  ],
+  "J401": [
+   109,
+   133.7,
+   90
+  ],
+  "J402": [
+   124,
+   133.7,
+   90
+  ],
+  "SW401": [
+   129,
+   102.2,
+   0
+  ]
+ },
+ "park": [
+  170,
+  100
+ ],
+ "fixed_why": {
+  "J101": "USB-C receptacle: mouth at the left edge, centred",
+  "J301": "output screw terminal: wire entry at the right edge",
+  "J401": "SWD header along the bottom edge",
+  "J402": "I2C/UART header along the bottom edge",
+  "SW401": "button at the top edge"
+ }
+}

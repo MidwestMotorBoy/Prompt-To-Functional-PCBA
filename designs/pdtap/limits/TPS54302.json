@@ -1,0 +1,63 @@
+{
+ "part": "TPS54302",
+ "pdf": "tps54302.pdf (SLVSDG6; not in the repo: ti.com is blocked from the cloud container)",
+ "abs_max": [
+  {
+   "pins": [
+    "VIN"
+   ],
+   "max_v": 30,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: VIN -0.3 30"
+  },
+  {
+   "pins": [
+    "SW"
+   ],
+   "max_v": 30,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: SW -0.3 30"
+  },
+  {
+   "pins": [
+    "BOOT"
+   ],
+   "max_v": 37,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: BOOT -0.3 SW+7"
+  },
+  {
+   "pins": [
+    "EN",
+    "FB"
+   ],
+   "max_v": 7,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: EN, FB -0.3 7"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VIN"
+   ],
+   "max_v": 28,
+   "page": 0,
+   "quote": "Input voltage range 4.5 28 V (section 5.5, read through the web viewer)"
+  }
+ ],
+ "facts": {
+  "VFB": {
+   "value": 0.596,
+   "unit": "V",
+   "page": 0,
+   "quote": "Feedback voltage 0.581 0.596 0.611 V, VIN = 12 V (section 5.5, web viewer)"
+  },
+  "IHS_LIMIT_MAX": {
+   "value": 6000,
+   "unit": "mA",
+   "page": 0,
+   "quote": "High-side current limit (max inductor peak current) 4 5 6 A (section 5.5, web viewer)"
+  }
+ }
+}

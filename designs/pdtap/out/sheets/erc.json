@@ -1,0 +1,118 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-10T00:36:33",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/802fd8b8-1938-5fe2-aa0c-9b4f32d8fe32",
+            "violations": []
+        },
+        {
+            "path": "/PD Input/",
+            "uuid_path": "/802fd8b8-1938-5fe2-aa0c-9b4f32d8fe32/4bb9e435-10cc-53ba-b5a3-04806c799fb9",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U101 Pin 1 [VDD, Power input, Line]",
+                            "pos": {
+                                "x": 157.48,
+                                "y": 50.8
+                            },
+                            "uuid": "1d18eb74-7b4e-5405-9c55-92657059a18e"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/Buck 5V/",
+            "uuid_path": "/802fd8b8-1938-5fe2-aa0c-9b4f32d8fe32/c2fdd23c-9edf-530d-895d-9a92e3a0bc7c",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U201 Pin 3 [VIN, Power input, Line]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 44.45
+                            },
+                            "uuid": "0c53f929-febd-503b-9c95-14672a23f9f3"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/Output/",
+            "uuid_path": "/802fd8b8-1938-5fe2-aa0c-9b4f32d8fe32/8ffd6b16-dd95-5fae-9606-05b18f795191",
+            "violations": []
+        },
+        {
+            "path": "/MCU/",
+            "uuid_path": "/802fd8b8-1938-5fe2-aa0c-9b4f32d8fe32/0268fc4d-aa1b-5915-b2e7-9d6a2b8ec83e",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U401 Pin 1 [VIN, Power input, Line]",
+                            "pos": {
+                                "x": 63.5,
+                                "y": 45.72
+                            },
+                            "uuid": "74004719-68ca-5a95-b7b6-402adad300c5"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR51001 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 71.12,
+                                "y": 55.88
+                            },
+                            "uuid": "a61ab21e-d7b0-528b-b921-11cc165d5bfb"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        }
+    ],
+    "source": "pdtap.kicad_sch"
+}

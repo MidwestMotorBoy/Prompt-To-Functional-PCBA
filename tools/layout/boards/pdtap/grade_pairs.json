@@ -1,0 +1,12 @@
+{
+ "ports": ["1"],
+ "pairs": [
+  ["U101", "J101", 8, "PD controller beside its USB-C connector"],
+  ["L201", "U201", 5, "buck inductor at its SW pin"],
+  ["C202", "U201", 2, "first hot-loop capacitor at VIN/GND"],
+  ["R301", "L201", 9, "shunt after the buck output capacitors"],
+  ["Q301", "R301", 4, "output switch right after the shunt"],
+  ["Q301", "J301", 8, "output switch at the terminal"],
+  ["U301", "R301", 5, "sense amplifier beside its shunt"]
+ ]
+}
