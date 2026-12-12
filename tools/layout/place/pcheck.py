@@ -18,6 +18,9 @@ FAIL lines (hard; fix before routing):
   HOTVIA     (warn) the return pins of a hot loop's switch, or the return pad of its first capacitor, have no spot
              for a through via in the pad or within 0.3 mm of it (a pad of another net on any layer is in the way,
              often a fixed back-side part). The loop then closes the long way round: about 0.2 nH per loop.
+  HOTFIT     (warn) the first capacitor of a converter IC's hot loop (supply and return pins side by side on one
+             package edge) is not centred on that pin pair with its pads facing the pins, or sits further out than
+             the courtyards need; the line gives the move that puts it there
   FAR        a power-path part further from its partner than the rules' 'near' list allows (courtyard gaps):
              PD chip under its connector, each 5 V buck beside its connector / PD chip, FETs at the inductor, shunts
 WARN lines (soft; each costs routing later):
@@ -137,6 +140,52 @@ def main():
         if B.side(cap) != B.side(swr): F("HOTCAP", line + ", other side of the board", (cap, swr))
         elif ds > lim or dr > lim: F("HOTCAP", line, (cap, swr))
         else: info.append("hot " + line)
+    # ---- hot loops: where the first capacitor of a converter IC's loop sits best. Measured on a bench board (5 V
+    # bucks, 2026-12-10): loop totals 0.88 and 0.74 nH with one capacitor pad level with its pin; 0.76 and 0.68 nH with
+    # the capacitor centred on the supply / return pin pair, courtyards touching. Centred but 0.12 mm out: 0.83 nH.
+    # On a second board, already centred, 0.09 mm closer changed nothing (+0.03 nH): centring is the rule, the last
+    # tenth of a millimetre is not.
+    # Only for a switch whose supply and return pins are neighbours on one package edge (not the FET loops: centring
+    # the capacitor on a FET measured worse).
+    fit_tol = R.get("hot_fit_mm", 0.15)
+    for name, hl in sorted(con.get("hot_loops", {}).items()):
+        cap = hl["caps"][0]; sup, ret = plib.norm_net(hl["supply"]), plib.norm_net(hl["ret"])
+        sw = hl["switch_pins"]; swr = sw[0].split(".")[0]
+        if cap not in B.fp or swr not in B.fp or cap in U or swr in U or swr.startswith("Q") or B.fixed(cap) or B.side(cap) != B.side(swr): continue
+        sp = B.pads(swr); s_pads = [p for p in sp if p["num"] in B.pin_pads(sw[0])]; r_pads = [p for p in sp if p["num"] in B.pin_pads(sw[1])]
+        if not (s_pads and r_pads): continue
+        d, s, r = min(((math.hypot(p["x"] - q["x"], p["y"] - q["y"]), p, q) for p in s_pads for q in r_pads), key=lambda t: t[0])
+        if d > 1.2 or d < 0.05: continue
+        ax, ay = (r["x"] - s["x"]) / d, (r["y"] - s["y"]) / d; mx, my = (s["x"] + r["x"]) / 2, (s["y"] + r["y"]) / 2
+        if abs(ax) > 0.01 and abs(ay) > 0.01: continue                      # pins on a diagonal: no rule
+        T = B.court(swr); tcx, tcy = (T[0] + T[2]) / 2, (T[1] + T[3]) / 2
+        nx, ny = (0.0, 1.0 if my > tcy else -1.0) if abs(ax) > abs(ay) else (1.0 if mx > tcx else -1.0, 0.0)
+        keep = list(B.P[cap]); best = None
+        def mids():
+            cp = B.pads(cap); cs = [p for p in cp if p["net"] == sup]; cr = [p for p in cp if p["net"] == ret]
+            if not (cs and cr): return None
+            sx, sy = sum(p["x"] for p in cs) / len(cs), sum(p["y"] for p in cs) / len(cs); rx, ry = sum(p["x"] for p in cr) / len(cr), sum(p["y"] for p in cr) / len(cr)
+            return sx, sy, rx, ry
+        now = mids()
+        if now is None: continue
+        for q in (0, 90, 180, 270):
+            B.P[cap] = [0.0, 0.0, q, keep[3]]; m = mids(); c = B.court(cap)
+            L = math.hypot(m[2] - m[0], m[3] - m[1]) or 1.0; dot = ((m[2] - m[0]) * ax + (m[3] - m[1]) * ay) / L
+            pmx, pmy = (m[0] + m[2]) / 2, (m[1] + m[3]) / 2
+            if nx > 0: ox, oy = T[2] + 0.01 - c[0], my - pmy
+            elif nx < 0: ox, oy = T[0] - 0.01 - c[2], my - pmy
+            elif ny > 0: ox, oy = mx - pmx, T[3] + 0.01 - c[1]
+            else: ox, oy = mx - pmx, T[1] - 0.01 - c[3]
+            if best is None or dot > best[0] + 1e-6: best = (dot, q, ox, oy, ox + pmx, oy + pmy)
+        B.P[cap] = keep
+        _, q, ox, oy, imx, imy = best
+        cmx, cmy = (now[0] + now[2]) / 2, (now[1] + now[3]) / 2
+        Ln = math.hypot(now[2] - now[0], now[3] - now[1]) or 1.0
+        turned = ((now[2] - now[0]) * ax + (now[3] - now[1]) * ay) / Ln > 0.9
+        off = abs((cmx - mx) * ax + (cmy - my) * ay); out = (cmx - imx) * nx + (cmy - imy) * ny
+        if turned and off <= fit_tol and out <= 2 * fit_tol: info.append("hot fit %s %s: %.2f mm off the pin pair's centre, %.2f mm out" % (name, cap, off, out)); continue
+        what = ("%.2f mm off the centre of %s's %s / %s pin pair, %.2f mm further out than the courtyards need" % (off, swr, sw[0].split(".")[1], sw[1].split(".")[1], max(out, 0.0))) if turned else "its pads do not face the %s / %s pins of %s" % (sw[0].split(".")[1], sw[1].split(".")[1], swr)
+        W("HOTFIT", "%s: %s is %s. Best spot if it is free: `%s %.2f %.2f r%d`; then solve it (layout.sh hot) and keep the move if the loop drops (bench board: 0.88 to 0.76 and 0.74 to 0.68 nH)" % (name, cap, what, cap, ox, oy, q), (cap,))
     # ---- hot loops: a via site for the return pins. The loop closes through the plane under the parts: on the
     # bench boards a switch whose return pins stood over a back-side pad of another net (no via possible) solved
     # 0.2 nH higher per loop than the same block 1.4 mm away with vias in those pins.

@@ -16,8 +16,8 @@ kicad_run "$O" "python3 apply.py in.kicad_pcb bare.kicad_pcb placement.json --st
 kicad_run "$O" "python3 cu_dump.py bare.kicad_pcb bare.json 2>&1 | grep -v swig" > /dev/null
 python3 ${PLANNER:-$HERE/planner/plan_copper_p.py} bare.json ${PLAN_C:-$BOARD_CONSTRAINTS} spec.json $PLAN_OPTS > plan.log 2>&1 || { echo "planner failed:"; tail -5 plan.log; exit 1; }
 python3 $HERE/planner/split_spec.py spec.json >> plan.log 2>&1
-[ -n "$BUS4" ] && python3 $HERE/planner/bus4.py spec.json bare.json $BUS4 >> plan.log 2>&1
-[ -n "$BUS4B" ] && python3 $HERE/planner/bus4.py spec.json bare.json $BUS4B >> plan.log 2>&1
+if [ -n "$BUS4" ]; then BOARD_CONSTRAINTS=$BOARD_CONSTRAINTS python3 $HERE/planner/bus4.py spec.json bare.json $BUS4 >> plan.log 2>&1 || { echo "bus copy step failed (BUS4):"; tail -3 plan.log; exit 1; }; fi
+if [ -n "$BUS4B" ]; then BOARD_CONSTRAINTS=$BOARD_CONSTRAINTS python3 $HERE/planner/bus4.py spec.json bare.json $BUS4B >> plan.log 2>&1 || { echo "bus copy step failed (BUS4B):"; tail -3 plan.log; exit 1; }; fi
 if [ -s copper.txt ]; then ECOPPER=$O/copper.txt python3 $HERE/ecopper.py spec.json bare.json >> plan.log 2>&1 || { echo "ecopper failed:"; tail -3 plan.log; exit 1; }; fi
 for st in $SPEC_STEPS; do python3 $st spec.json bare.json >> plan.log 2>&1; done
 # hand-made look: planned tracks and pour outlines on 0/45/90 (ORTHO=0 skips, ORTHO_OPTS e.g. "--tol=0.3 --zones=0")

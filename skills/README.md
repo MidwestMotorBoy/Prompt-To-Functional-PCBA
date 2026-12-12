@@ -9,7 +9,7 @@ commands. Start with `layout-flow`.
 | `layout-flow` | the stages, the gate after each, budget, hand-over |
 | `layout-placement` | placing every part from a clean start board (only the mechanically fixed parts on it) as a moves file; placement check, render, screen; adjusting an existing placement |
 | `layout-power-and-routing` | power copper plan and hand overrides, Kelvin taps, routing, closing, cleanup |
-| `layout-verify-and-grade` | the gate, the 100-point rubric, renders, solver caveats |
+| `layout-verify-and-grade` | the gate, the 100-point rubric, the picture review by a reviewer that did not lay the board out, solver caveats |
 
 To use them as Claude skills, copy or link the four folders into `.claude/skills/`. The older Battery-Bank skills in
 `.claude/skills/pcb-*` stay as background reading; where they differ, these win for the layout stage.

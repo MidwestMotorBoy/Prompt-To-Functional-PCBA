@@ -28,13 +28,24 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import er
 
+def _esc_on():
+    """Escapes (EROUTE_ESC, default 1) act only with the rip-up loop on (EROUTE_RRR=1)."""
+    return os.environ.get("EROUTE_ESC", "1") == "1" and os.environ.get("EROUTE_RRR") == "1"
+
 def load_routes(W, path, pin=False):
     J = json.load(open(path)); n = 0
+    for nm, x, y in J.get("drop_vias", []):          # planner vias an earlier pass took out for an escape
+        if nm in W.netid: W.drop_static_via(W.netid[nm], x, y)
+    for nm, L, ax_, ay_, bx_, by_, w_ in J.get("drop_tracks", []):
+        if nm in W.netid: W.drop_static_track(W.netid[nm], L, (ax_, ay_), (bx_, by_))
     W.voids += [v for v in J.get("voids", []) if (v["x"], v["y"]) not in {(u["x"], u["y"]) for u in W.voids}]
     for r in J["routes"]:
         nid = W.netid[r["net"]]
         rid = W.add_route(nid, [tuple(it) for it in r["items"]], dict(r.get("meta", {}), pin=pin or r.get("meta", {}).get("pin", False)))
         n += 1
+    if _esc_on():      # the escape reservations of the pass before stay
+        for e in J.get("escapes", []):
+            if e["net"] in W.netid: W.reserve(W.netid[e["net"]], [tuple(it) for it in e["items"]])
     return n
 
 def keep_routes(W, path, log=print, onew=None):
@@ -456,6 +467,12 @@ def save_routes(W, path):
             for it in rec["items"]:
                 if it[0] == "V": V.setdefault((it[2], it[3]), dict(x=it[2], y=it[3], r=0.52))
     J["voids"] = list(V.values())
+    if W.dropped:                    # planner vias taken out for an escape (trim_for_escapes): eapply.py removes them
+        J["drop_vias"] = [list(d) for d in W.dropped]
+    if W.dropped_t:                  # planner stubs that ended on nothing, taken out for an escape
+        J["drop_tracks"] = [list(d) for d in W.dropped_t]
+    if W.resv:                       # escape reservations: the next pass keeps them (reserve_escapes)
+        J["escapes"] = [dict(net=W.netname[m], items=[list(it) for it in its]) for m, its in sorted(W.resv.items())]
     json.dump(J, open(path, "w"))
 
 def net_span(W, n):
@@ -655,7 +672,7 @@ def power_pass(W, terms, opt, log=print):
             if sp not in ser and ln > 4.0:
                 bad.add((int(sizes[sp]), round(I, 2))); log("  power %s: a capacitor %.1f mm from its net's copper is left to the signal pass" % (net, ln)); continue
             if res and res.get("items"):
-                W.add_route(n, res["items"], dict(pin=True, power=I)); done += 1
+                W.add_route(n, res["items"], dict(pin=True, power=I, ends=cell_ends(W, res))); done += 1
                 log("  power %s: %.1f A piece joined, %.1f mm, %d vias, widths %s" % (net, I, ln, sum(1 for it in res["items"] if it[0] == "V"), sorted({it[6] for it in res["items"] if it[0] == "T"})))
             else:
                 bad.add((int(sizes[sp]), round(I, 2))); failed.append((net, I)); log("  power %s: NO PATH for a %.1f A piece" % (net, I))
@@ -704,7 +721,7 @@ def tap_pass(W, path, opt, log=print):
                 res = W.connect(n, src_piece=sp, w=wj, neck=neck, layers=ls, win=win, narrow_pen=4.0, pref=(0,) * 6, lcost=(1.0,) * 6) if sp and k > 1 else None
                 if res and res.get("items"): break
             if res and res.get("items"):
-                W.add_route(n, res["items"], dict(pin=True, join=a[1])); ok += 1
+                W.add_route(n, res["items"], dict(pin=True, join=a[1], jl=list(ls), jw=wj, ends=cell_ends(W, res))); ok += 1
                 log("  join %s at %s: %.1f mm, widths %s" % (a[0], a[1], sum(math.hypot(it[4] - it[2], it[5] - it[3]) for it in res["items"] if it[0] == "T"), sorted({it[6] for it in res["items"] if it[0] == "T"})))
             else: bad += 1; log("  join %s at %s: NO PATH" % (a[0], a[1]))
             continue
@@ -745,6 +762,728 @@ def alone_check(W, nets, opt, log=print):
         bad.append((n, k, why))
     return bad
 
+def cell_ends(W, res):
+    """The two ends of a laid connection, [[layer, x, y], [layer, x, y]]: the first and last cell of its search."""
+    c = res.get("cells") or []
+    if not c: return None
+    return [[int(c[0][0])] + list(W.xy(c[0][2], c[0][1])), [int(c[-1][0])] + list(W.xy(c[-1][2], c[-1][1]))]
+
+def route_ends(W, rec):
+    """The ends of a pinned route: meta 'ends', else the track ends that no other track or via of it meets."""
+    e = rec["meta"].get("ends")
+    if e: return [tuple(v) for v in e]
+    cnt = {}; vias = {(round(it[2], 3), round(it[3], 3)) for it in rec["items"] if it[0] == "V"}
+    for it in rec["items"]:
+        if it[0] == "T":
+            for q in ((it[2], it[3]), (it[4], it[5])):
+                k = (it[1], round(q[0], 3), round(q[1], 3)); cnt[k] = cnt.get(k, 0) + 1
+    ends = [k for k, v in cnt.items() if v == 1 and (k[1], k[2]) not in vias]
+    if len(ends) >= 2: return [ends[0], ends[-1]]
+    pts = [(it[1], it[2], it[3]) for it in rec["items"] if it[0] == "T"] + [(it[1], it[4], it[5]) for it in rec["items"] if it[0] == "T"]
+    pts += [(-1, it[2], it[3]) for it in rec["items"] if it[0] == "V"]
+    return [pts[0], pts[-1]] if len(pts) >= 2 else None
+
+def label_at(W, win, lab, L, x, y, r=3):
+    """Piece label of the copper at (x, y) on layer L (-1: any layer), looking up to r cells round it; 0 none."""
+    x0, y0 = win[0], win[1]; cx, cy = W.cell(x, y); cx -= x0; cy -= y0
+    Ls = range(er.NL) if L < 0 else [L]
+    for rr in range(r + 1):
+        for dy in range(-rr, rr + 1):
+            for dx in range(-rr, rr + 1):
+                if max(abs(dx), abs(dy)) != rr: continue
+                yy, xx = cy + dy, cx + dx
+                if not (0 <= yy < lab.shape[1] and 0 <= xx < lab.shape[2]): continue
+                for L2 in Ls:
+                    if lab[L2, yy, xx] > 0: return int(lab[L2, yy, xx])
+    return 0
+
+def hard_labels(W, m, pts):
+    """Pieces of net m on hard copper only (the plane sheets left out), one label per point (layer, x, y)."""
+    W.no_soft = True
+    try:
+        win, lab, k, cu, thr = W.pieces(m)
+        return [label_at(W, win, lab, L, x, y) for (L, x, y) in pts]
+    finally:
+        W.no_soft = False
+
+def guard_points(W, nets, opt):
+    """Points that must stay joined by hard copper while negotiate pulls and lays again pinned joins: the ends of
+    every relayable pinned route, the net's terminal pads (terms.json) and its hot-loop pads (BOARD_CONSTRAINTS)."""
+    pads = {}
+    for p in W.D["pads"]:
+        L = er.LAYERS.index(list(p["shapes"])[0]) if (max(p["drill"]) == 0 and p["shapes"]) else -1
+        pads[(p["ref"], p["num"])] = (L, p["x"], p["y"], p["net"])
+    out = {}
+    for m in nets:
+        nm = W.netname[m]; pts = []
+        for rec in W.dyn.values():
+            if rec["net"] == m and er.relayable(rec["meta"]):
+                pts += [tuple(e) for e in (route_ends(W, rec) or [])]
+        for g in opt.get("terms", {}).get(nm, []):
+            pts += [pads[(g["ref"], q)][:3] for q in g["pads"] if (g["ref"], q) in pads]
+        for ref in opt.get("hotrefs", ()):
+            pts += [v[:3] for k, v in pads.items() if k[0] == ref and v[3] == nm]
+        out[m] = sorted(set(pts))
+    return out
+
+def guard_broken(W, m, pts, before):
+    """Pairs of points that hard copper joined before (labels 'before') and no longer does: [(a, b)]."""
+    now = hard_labels(W, m, pts); bad = []
+    for i in range(len(pts)):
+        for j in range(i + 1, len(pts)):
+            if before[i] and before[i] == before[j] and now[i] != now[j]: bad.append((pts[i], pts[j]))
+    return bad
+
+def power_relay(W, m, meta, items, opt):
+    """Lay a pulled pinned join of net m (a power-pass join or a routes.txt join) again between the pieces that hold
+    its own two ends, at the width it had, with the power pass's prices; pinned. On hard copper first (the plane
+    sheets left out), so a capacitor's join to its loop comes back as copper and not as a via into a plane. False
+    (the caller undoes the step) when the ends cannot be found apart or no way is found: the join is never laid
+    between other pieces of the net."""
+    ends = meta.get("ends") or route_ends(W, dict(meta=meta, items=items))
+    if not ends: return False
+    w = max([it[6] for it in items if it[0] == "T"] or [0.4])
+    ls, lc, necks = opt["layers"], (1.0, 9, 2.2, 2.2, 9, 1.0), ([0.25] if w <= 0.4 else [0.4, 0.25, 0.2])
+    if meta.get("join"):                 # a routes.txt join: its own layers and width, as tap_pass lays it
+        w = meta["jw"]; ls = tuple(meta["jl"]); lc = (1.0,) * 6; necks = (min(w, 0.4), 0.25)
+    try:
+        for hard in (True, False):
+            W.no_soft = hard
+            win, lab, k, cu, thr = W.pieces(m)
+            la, lb = [label_at(W, win, lab, L, x, y) for (L, x, y) in ends[:2]]
+            if la and lb and la != lb: break
+        else:
+            return False                 # its two ends are joined without it (or gone): nothing to lay it between
+        res = None
+        for sp, tg in ((la, lb), (lb, la)):
+            for neck in necks:
+                res = W.connect(m, src_piece=sp, w=w, neck=neck, layers=ls, win=win, lcost=lc, only_target=[tg],
+                                via_cost=120.0, narrow_pen=4.0, pref=(0, 0, 0, 0, 0, 0))
+                if res and res.get("items"): break
+            if res and res.get("items"): break
+        if not (res and res.get("items")): return False
+        W.add_route(m, res["items"], dict(meta, pin=True, rrr_relaid=True, ends=cell_ends(W, res)))
+        return True
+    finally:
+        W.no_soft = False
+
+def _segd_v(P, A, B):
+    """Distance from points P [k, 2] to segments A-B ([k, 2] or [2]) (numpy, row by row)."""
+    AB = B - A; L2 = (AB * AB).sum(-1)
+    t = np.clip(((P - A) * AB).sum(-1) / np.where(L2 > 1e-12, L2, 1.0), 0.0, 1.0)
+    Q = A + AB * t[..., None]
+    return np.hypot(*(P - Q).T) if P.ndim > 1 else float(np.hypot(*(P - Q)))
+
+def _segseg_v(A, B, C, D):
+    """Distance between segments A-B and C-D, row by row (0 where they cross)."""
+    d = np.minimum(np.minimum(_segd_v(A, C, D), _segd_v(B, C, D)), np.minimum(_segd_v(C, A, B), _segd_v(D, A, B)))
+    cr = lambda P, Q, R: (Q[..., 0] - P[..., 0]) * (R[..., 1] - P[..., 1]) - (Q[..., 1] - P[..., 1]) * (R[..., 0] - P[..., 0])
+    x = (np.sign(cr(A, B, C)) * np.sign(cr(A, B, D)) < 0) & (np.sign(cr(C, D, A)) * np.sign(cr(C, D, B)) < 0)
+    return np.where(x, 0.0, d)
+
+def escape_pins(W, power_nets=(), log=print, whole=False):
+    """Fine-pitch IC pins on open signal nets that need an escape of their own: an SMD pad of a part with 8 or more
+    pads, narrow (<= 0.4 mm) and long, whose nearest neighbour on the part is at most EROUTE_ESC_PITCH (0.65 mm)
+    centre to centre, on a small-signal net (net class, not a plane or power net) that is not whole yet and that has a
+    pad farther than EROUTE_ESC_LOCAL (2.5 mm) away (a pin whose net ends next to it needs no via)."""
+    pitch_max = float(os.environ.get("EROUTE_ESC_PITCH", "0.65")); local = float(os.environ.get("EROUTE_ESC_LOCAL", "2.5"))
+    fpc = {f["ref"]: f for f in W.D.get("fps", [])}; byref = {}; bynet = {}
+    for p in W.D["pads"]:
+        byref.setdefault(p["ref"], []).append(p)
+        if p["net"]: bynet.setdefault(p["net"], []).append(p)
+    pins = []; isw = {}; whole_ok = whole
+    for ref, ps in sorted(byref.items()):
+        f = fpc.get(ref)
+        if f is None or f.get("npads", 0) < 8: continue
+        smd = [p for p in ps if max(p["drill"]) == 0 and p["shapes"]]
+        for p in smd:
+            nm = p["net"]; n = W.netid.get(nm)
+            if not nm or n is None or n not in W.small or n in W.soft_ids or nm in power_nets: continue
+            b = p["box"]; pw, ph = b[2] - b[0], b[3] - b[1]
+            if min(pw, ph) > 0.4 or max(pw, ph) < 1.5 * min(pw, ph): continue
+            d = min([math.hypot(q["x"] - p["x"], q["y"] - p["y"]) for q in smd if q is not p] or [9.0])
+            if d > pitch_max: continue
+            others = [q for q in bynet.get(nm, []) if q is not p]
+            if not others or all(math.hypot(q["x"] - p["x"], q["y"] - p["y"]) < local for q in others): continue
+            gap = lambda q: math.hypot(max(q["box"][0] - b[2], b[0] - q["box"][2], 0), max(q["box"][1] - b[3], b[1] - q["box"][3], 0))
+            if any(gap(q) < 0.5 for q in others): continue     # joins its own net's pad (an exposed pad, a neighbour) right there
+            if not whole_ok:
+                if n not in isw: isw[n] = W.pieces(n)[2] < 2
+                if isw[n]: continue
+            if ph > pw: ax = (0.0, 1.0 if p["y"] > f["y"] else -1.0); hl = ph / 2
+            else: ax = (1.0 if p["x"] > f["x"] else -1.0, 0.0); hl = pw / 2
+            L = er.LAYERS.index(sorted(p["shapes"])[0]) if "F.Cu" not in p["shapes"] else 0
+            pins.append(dict(n=n, p=p, L=L, ax=ax, part_xy=(f["x"], f["y"]), P=(p["x"], p["y"]), E=(p["x"] + ax[0] * hl, p["y"] + ax[1] * hl), name="%s.%s" % (ref, p["num"])))
+    return pins
+
+def escape_cands(W, pin, reach, stub=False):
+    """Escape candidates of one pin, each a path P (pad centre) - A - B - V (via) on the pad's layer, legal on the
+    board as it stands for that net (parts, planned and hand copper, pinned routes) with the router's clearances:
+      out and 45: straight out of the pad's end, then at most one 45 degree leg to the via;
+      lane: straight out 0.2 to 1 mm, then along the pin row (up to EROUTE_ESC_LANE, 3 mm) past the neighbours'
+            pins, then straight or one short 45 degree leg to the via (a person's two lanes between a chip and a
+            connector);
+      stub (stub=True, a pin with no via site at all): the longest straight run out of the pad up to `reach`, no via.
+    Returns (Q [k, 4, 2] the four points, cost [k])."""
+    n, L = pin["n"], pin["L"]; ax = np.array(pin["ax"]); pp = np.array([-ax[1], ax[0]]); E = np.array(pin["E"]); P = np.array(pin["P"])
+    lane = float(os.environ.get("EROUTE_ESC_LANE", "3.0"))
+    r = max(reach, lane) + 1.5; cx, cy = W.cell(*pin["P"]); rc = int(r / er.G) + 2
+    win = (max(cx - rc, 0), max(cy - rc, 0), min(cx + rc + 1, W.NX), min(cy + rc + 1, W.NY)); x0, y0 = win[0], win[1]
+    fs, fsd, vs, bd, bdd, vbd = W.masks(n, win, 0.075, ghost=True, tol=0.003 if getattr(W, "esc_lay", False) else None)
+    # pinned joins the negotiation may lay again (EROUTE_RRR=1, er.relayable) do not shut an escape out: an escape
+    # over one pays, and the join is moved later when the pin's net needs the room
+    gp0 = W.ghost_power; W.ghost_power = 1.0 if os.environ.get("EROUTE_RRR") == "1" and os.environ.get("EROUTE_RRR_POWER", "4") != "0" and not getattr(W, "esc_lay", False) else 0.0
+    try: pb, pvb, ppw, pvw = W.pin_block(n, win, 0.075)
+    finally: W.ghost_power = gp0
+    fs = fs[L] & ~pb[L]; fsd = fsd[L] & ~pb[L]; vs = vs & ~pvb; ppw = ppw[L]
+    lay = getattr(W, "esc_lay", False)
+    if lay:
+        # laid as copper: off the router's grid (5 um steps), checked against the exact distance store with the
+        # bound d(p) >= d(cell) - |p - cell| (a distance is 1-Lipschitz)
+        y0_, y1_, x0_, x1_ = win[1], win[3], win[0], win[2]
+        dd = W.As.other(n, y0_, y1_, x0_, x1_)
+        if W.Rs is not None: dd = np.minimum(dd, W.Rs.other(n, y0_, y1_, x0_, x1_))
+        if n in W.small: dd = np.minimum(dd, W.Hs.other(n, y0_, y1_, x0_, x1_) - (er.HC_CLR - er.CLR))
+        dT = np.where(W.ko_trk[L, y0_:y1_, x0_:x1_] | pb[L], -9.0, dd[L])
+        dV = np.where(W.ko_via[y0_:y1_, x0_:x1_] | pvb | (W.smd[y0_:y1_, x0_:x1_] != 0), -9.0, dd.min(axis=0))
+        dH = W.hole_s[y0_:y1_, x0_:x1_]
+    snap = (lambda Q: np.round(Q / 0.005) * 0.005) if lay else (lambda Q: np.round((Q - np.array([W.X0, W.Y0])) / er.G) * er.G + np.array([W.X0, W.Y0]))
+    cells = lambda Q: np.round((Q - np.array([W.X0, W.Y0])) / er.G).astype(int)
+    fam = []
+    if stub:
+        T = np.arange(0.2, reach + 1e-6, 0.05); V = snap(E + T[:, None] * ax)
+        fam.append((V, V, V, T * 0 + 3.0, False))
+    else:
+        T, O = np.meshgrid(np.arange(0.35, reach + 1e-6, 0.05), np.arange(-0.8, 0.8 + 1e-6, 0.05), indexing="ij")
+        T, O = T.ravel(), O.ravel(); k = np.abs(O) <= T - 0.05 + 1e-9; T, O = T[k], O[k]
+        V = snap(E + T[:, None] * ax + O[:, None] * pp); A = snap(V - np.abs(O)[:, None] * ax - O[:, None] * pp)
+        fam.append((A, A, V, T + 0.6 * np.abs(O), True))
+        T, O, D, S_ = [a.ravel() for a in np.meshgrid(np.arange(0.15 if lay else 0.2, 1.0 + 1e-6, 0.01 if lay else 0.05), np.concatenate([np.arange(-lane, -0.25, 0.1), np.arange(0.3, lane + 1e-6, 0.1)]),
+                                                      np.array([0.0, 0.25, 0.4]), np.array([1.0, -1.0]), indexing="ij")]
+        k = ~((D == 0) & (S_ < 0)); T, O, D, S_ = T[k], O[k], D[k], S_[k]
+        A = snap(E + T[:, None] * ax); B = snap(A + O[:, None] * pp); V = snap(B + D[:, None] * (np.sign(O)[:, None] * pp + S_[:, None] * ax))
+        fam.append((A, B, V, T + 0.5 * np.abs(O) + 0.5 * D + 0.3, True))
+        # out a little, one 45 degree step sideways, then along the row to the via (a pin between two neighbours'
+        # vias leaves at an angle before it turns)
+        T, Ee, O = [a.ravel() for a in np.meshgrid(np.arange(0.05, 0.3 + 1e-6, 0.05), np.arange(0.15, 0.5 + 1e-6, 0.05),
+                                                    np.concatenate([np.arange(-lane, -0.25, 0.1), np.arange(0.3, lane + 1e-6, 0.1)]), indexing="ij")]
+        A = snap(E + T[:, None] * ax); B = snap(A + Ee[:, None] * (ax + np.sign(O)[:, None] * pp)); V = snap(B + O[:, None] * pp)
+        fam.append((A, B, V, T + Ee * 1.2 + 0.5 * np.abs(O) + 0.4, True))
+    def look(mask, Q):
+        c = cells(Q) - np.array([x0, y0])
+        ok = (c[..., 0] >= 0) & (c[..., 0] < mask.shape[1]) & (c[..., 1] >= 0) & (c[..., 1] < mask.shape[0])
+        return ok & mask[np.clip(c[..., 1], 0, mask.shape[0] - 1), np.clip(c[..., 0], 0, mask.shape[1] - 1)]
+    def lookd(dist, Q, need):
+        c = cells(Q); off = np.hypot(*np.moveaxis(Q - (c * er.G + np.array([W.X0, W.Y0])), -1, 0)); c = c - np.array([x0, y0])
+        ok = (c[..., 0] >= 0) & (c[..., 0] < dist.shape[1]) & (c[..., 1] >= 0) & (c[..., 1] < dist.shape[0])
+        return ok & (dist[np.clip(c[..., 1], 0, dist.shape[0] - 1), np.clip(c[..., 0], 0, dist.shape[1] - 1)] - off >= need)
+    S = np.linspace(0, 1, 40)[None, :, None]; Qs, Cs = [], []
+    if lay: geo = _exact_geo(W, n, L, (W.X0 + x0 * er.G, W.Y0 + y0 * er.G, W.X0 + win[2] * er.G, W.Y0 + win[3] * er.G))
+    for A, B, V, C, via in fam:
+        Pk = np.broadcast_to(P, A.shape)
+        if lay:
+            # the raster bound first; what it rejects by less than 0.06 mm is measured exactly on the copper shapes
+            m = 0.06; vn, tn = er.CLR + er.VIA_D / 2 + 0.002, er.CLR + 0.075 + 0.002
+            gv = (lookd(dV, V, vn) & lookd(dH, V, 0.2 + er.VIA_DRILL / 2 + 0.002)) if via else np.ones(len(C), bool)
+            cv = (lookd(dV, V, vn - m) & lookd(dH, V, 0.2 + er.VIA_DRILL / 2 - m)) if via else np.ones(len(C), bool)
+            gt = np.ones(len(C), bool); ct = np.ones(len(C), bool)
+            for (a, b) in ((Pk, A), (A, B), (B, V)):
+                seg = a[:, None, :] + (b - a)[:, None, :] * S
+                gt &= lookd(dT, seg, tn).all(axis=1); ct &= lookd(dT, seg, tn - m).all(axis=1)
+            good = gv & gt
+            for i in np.flatnonzero(cv & ct & ~good)[:3000]:
+                good[i] = _exact_ok(geo, [tuple(P), tuple(A[i]), tuple(B[i]), tuple(V[i])], via, tn, vn)
+            if geo["dynL"] is not None or geo["dynA"] is not None:
+                # pinned routes and reservations of other nets are not in the raster bound: every survivor is
+                # measured on them exactly
+                gd = dict(onL=geo["dynL"], anyL=geo["dynA"] if via else None, holes=None)
+                for i in np.flatnonzero(good):
+                    good[i] = _exact_ok(gd, [tuple(P), tuple(A[i]), tuple(B[i]), tuple(V[i])], via, tn, vn)
+            Q = np.stack([Pk, A, B, V], 1)[good]; C = C[good]
+            if len(C) > 250:
+                k = np.argsort(C, kind="stable"); key = np.round(Q[k, 3] / 0.1).astype(np.int64)
+                _, first = np.unique(key[:, 0] * 100003 + key[:, 1], return_index=True)
+                k = k[np.sort(first)][:250]; Q, C = Q[k], C[k]
+            Qs.append(Q); Cs.append(C); continue
+        else: good = look(vs, V) if via else np.ones(len(C), bool)
+        for (a, b) in ((Pk, A), (A, B), (B, V)):
+            seg = a[:, None, :] + (b - a)[:, None, :] * S
+            dg = (np.abs(b - a) > 1e-6).all(axis=1)          # a 45 degree leg needs the diagonal margin
+            good &= look(fs, seg).all(axis=1) & (~dg | look(fsd, seg).all(axis=1))
+            C = C + np.where(look(ppw, seg).any(axis=1), 2.0, 0.0)
+        if via: C = C + np.where(look(pvw, V), 2.0, 0.0)
+        Q = np.stack([Pk, A, B, V], 1)[good]; C = C[good]
+        if not stub and len(C) > 250:
+            # spread, then cheap: the cheapest escape for each 0.1 mm via spot, then the 250 cheapest of those (a
+            # long lane that is the only way past two neighbours must not be crowded out by near copies of a short one)
+            k = np.argsort(C, kind="stable"); key = np.round(Q[k, 3] / 0.1).astype(np.int64)
+            _, first = np.unique(key[:, 0] * 100003 + key[:, 1], return_index=True)
+            k = k[np.sort(first)][:250]; Q, C = Q[k], C[k]
+        if stub and len(C): i = int(np.argmax(C * 0 + np.arange(len(C)))); Q, C = Q[i:i + 1], np.array([3.0])
+        Qs.append(Q); Cs.append(C)
+    return np.concatenate(Qs).reshape(-1, 4, 2), np.concatenate(Cs)
+
+def _exact_geo(W, n, L, box):
+    """Copper shapes of other nets near box (x0, y0, x1, y1): (on layer L, on any layer, drilled holes) as shapely
+    geometries; for escapes laid as copper (exact clearances)."""
+    from shapely.geometry import Polygon as _Pg, Point as _Pt, LineString as _Ls, box as _bx
+    from shapely.ops import unary_union
+    x0, y0, x1, y1 = box; bb = _bx(x0 - 1, y0 - 1, x1 + 1, y1 + 1); nm = W.netname[n]; onL, anyL, holes = [], [], []
+    LN = er.LAYERS[L]
+    for p in W.D["pads"]:
+        b = p["box"]
+        if b[2] < x0 - 1 or b[0] > x1 + 1 or b[3] < y0 - 1 or b[1] > y1 + 1: continue
+        if max(p["drill"]) > 0: holes.append(_Pt(p["x"], p["y"]).buffer(max(p["drill"]) / 2 + (0.25 if p["npth"] else 0.0)))
+        if p["net"] == nm and nm: continue
+        for ln, recs in p["shapes"].items():
+            for r in recs:
+                if len(r["ring"]) < 3: continue
+                g = _Pg(r["ring"]).buffer(0)
+                anyL.append(g)
+                if ln == LN or max(p["drill"]) > 0: onL.append(g)
+    small = n in W.small; dynL, dynA = [], []
+    def items(it, net, dyn=False):
+        # HighCurrent tracks and vias keep HC_CLR from a small signal: drawn that much wider
+        ex = (er.HC_CLR - er.CLR) if small and W.netid.get(net) in W.hc else 0.0
+        oL, aL = (dynL, dynA) if dyn else (onL, anyL)
+        if it[0] == "T":
+            g = _Ls([(it[2], it[3]), (it[4], it[5])]).buffer(it[6] / 2 + ex)
+            if not g.intersects(bb): return
+            aL.append(g)
+            if it[1] == L: oL.append(g)
+        else:
+            g = _Pt(it[2], it[3]).buffer(it[4] / 2 + ex)
+            if not g.intersects(bb): return
+            aL.append(g); oL.append(g); holes.append(_Pt(it[2], it[3]).buffer(it[5] / 2))
+    for t in W.D["tracks"]:
+        if t["net"] != nm and t["layer"] in er.LAYERS: items(("T", er.LAYERS.index(t["layer"]), t["a"][0], t["a"][1], t["b"][0], t["b"][1], t["w"]), t["net"])
+    for v in W.D["vias"]:
+        if v["net"] != nm: items(("V", -1, v["x"], v["y"], v["size"], v["drill"]), v["net"])
+    for rec in W.dyn.values():
+        if rec["net"] != n and rec["meta"].get("pin"):
+            for it in rec["items"]: items(it, W.netname[rec["net"]], dyn=True)
+    for m, its in W.resv.items():
+        if m != n:
+            for it in its: items(it, W.netname[m], dyn=True)
+    U = lambda gs: unary_union(gs) if gs else None
+    dL, dA = U(dynL), U(dynA)
+    return dict(onL=U(onL + dynL), anyL=U(anyL + dynA), holes=U(holes), edge=W.outside, dynL=dL, dynA=dA)
+
+def _exact_ok(geo, pts, via, tn, vn):
+    from shapely.geometry import LineString as _Ls, Point as _Pt
+    path = _Ls(pts) if len({tuple(p) for p in pts}) > 1 else _Pt(pts[0])
+    if geo["onL"] is not None and path.distance(geo["onL"]) < tn: return False
+    if via:
+        v = _Pt(pts[-1])
+        if geo["anyL"] is not None and v.distance(geo["anyL"]) < vn: return False
+        if geo["holes"] is not None and v.distance(geo["holes"]) < 0.2 + er.VIA_DRILL / 2: return False
+    return True
+
+def trim_for_escapes(W, pins, S, chosen, reach, reach2, budget, K, log=print):
+    """A fine-pitch pin left without an escape, beside planner copper of a plane net (board.sh SOFTNETS) that is not
+    needed: a stub track that ends on nothing (no pad, via, track or pour of its net at one end), or a via with another
+    via or plated hole of that net within 1.2 mm (the same copper reaches the planes). Take such copper out one piece
+    at a time, stubs first, nearest first, and keep a removal only when the pins round it then all find more escapes
+    and the net is in no more pieces than before (the copper check). EROUTE_ESC_TRIM=0 never takes one out. The
+    removals go into routes.json ("drop_vias"); eapply.py takes them off the board; loss is checked by the
+    scoring as usual. Returns the number of vias taken out."""
+    miss = [S[i] for i, c in chosen.items() if c is None]
+    if not miss: return 0
+    pn = {}
+    for q in pins: pn.setdefault(q["name"], q)
+    thr = {}
+    for v in W.D["vias"]:
+        thr.setdefault(v["net"], []).append((v["x"], v["y"]))
+    for p in W.D["pads"]:
+        if max(p["drill"]) > 0 and p["net"]: thr.setdefault(p["net"], []).append((p["x"], p["y"]))
+    cand = []
+    for v in W.D["vias"]:
+        n = W.netid.get(v["net"])
+        if n not in W.soft_ids: continue
+        d = min(math.hypot(v["x"] - s["E"][0][0], v["y"] - s["E"][0][1]) for s in miss)
+        if d > 2.5: continue
+        if not any(0.05 < math.hypot(v["x"] - x, v["y"] - y) < 1.2 for x, y in thr.get(v["net"], [])): continue
+        cand.append((d, v["net"], v["x"], v["y"], v["size"], v["drill"]))
+    # planner stubs of a plane net that end on nothing (a via a hand line took out, a pad that moved): no current
+    from shapely.geometry import Point as _P, Polygon as _Pg
+    zp = {}
+    for z in W.D["zones"]:
+        for f in z["fill"]:
+            if len(f["ring"]) >= 3: zp.setdefault((z["net"], z["layer"]), []).append(_Pg(f["ring"], f.get("holes", [])).buffer(0))
+    def dead(t, e):
+        x, y = e; nm = t["net"]
+        for p in W.D["pads"]:
+            if p["net"] == nm and t["layer"] in p["shapes"] or (p["net"] == nm and max(p["drill"]) > 0):
+                b = p["box"]
+                if b[0] - 0.01 <= x <= b[2] + 0.01 and b[1] - 0.01 <= y <= b[3] + 0.01: return False
+        for v in W.D["vias"]:
+            if v["net"] == nm and math.hypot(v["x"] - x, v["y"] - y) < v["size"] / 2: return False
+        for u in W.D["tracks"]:
+            if u is t or u["net"] != nm or u["layer"] != t["layer"]: continue
+            if er._segd(u["a"][0], u["a"][1], u["b"][0], u["b"][1], x, y) < u["w"] / 2 + 0.01: return False
+        if any(g.contains(_P(x, y)) for g in zp.get((nm, t["layer"]), [])): return False
+        return True
+    tcand = []
+    for t in W.D["tracks"]:
+        n = W.netid.get(t["net"])
+        if n not in W.soft_ids or t["layer"] not in er.LAYERS: continue
+        d = min(min(math.hypot(e[0] - s["E"][0][0], e[1] - s["E"][0][1]) for e in (t["a"], t["b"])) for s in miss)
+        if d > 2.5: continue
+        if dead(t, t["a"]) or dead(t, t["b"]): tcand.append((d, t["net"], er.LAYERS.index(t["layer"]), tuple(t["a"]), tuple(t["b"]), t["w"]))
+    done = 0; k0 = {}
+    for d, nm, L, a, b, w in sorted(tcand)[:8]:
+        loc = [q for q in pins if min(math.hypot(q["P"][0] - e[0], q["P"][1] - e[1]) for e in (a, b)) < 5.0]
+        if not loc: continue
+        S0, c0 = _escape_solve(W, loc, reach, reach2, budget, K); m0 = sum(1 for c in c0.values() if c is None)
+        if m0 == 0: continue
+        n = W.netid[nm]
+        if n not in k0: k0[n] = W.pieces(n)[2]
+        W.drop_static_track(n, L, a, b)
+        S1, c1 = _escape_solve(W, loc, reach, reach2, budget, K); m1 = sum(1 for c in c1.values() if c is None)
+        if os.environ.get("EROUTE_DEBUG"): log("    trim try stub %s %s-%s: missing %d -> %d" % (nm, a, b, m0, m1))
+        if m1 < m0 and W.pieces(n)[2] <= k0[n]:
+            done += 1; log("  escapes: planner stub %s %.3f,%.3f-%.3f,%.3f (ends on nothing) taken out (pins round it without an escape %d -> %d)" % (nm, a[0], a[1], b[0], b[1], m0, m1))
+        else:
+            W.add_static_track(nm, L, a, b, w)
+    for d, nm, x, y, size, drill in sorted(cand)[:8]:
+        loc = [q for q in pins if math.hypot(q["P"][0] - x, q["P"][1] - y) < 5.0]
+        if not loc: continue
+        S0, c0 = _escape_solve(W, loc, reach, reach2, budget, K); m0 = sum(1 for c in c0.values() if c is None)
+        if m0 == 0: continue
+        n = W.netid[nm]
+        if n not in k0: k0[n] = W.pieces(n)[2]
+        W.drop_static_via(n, x, y)
+        S1, c1 = _escape_solve(W, loc, reach, reach2, budget, K); m1 = sum(1 for c in c1.values() if c is None)
+        if os.environ.get("EROUTE_DEBUG"): log("    trim try %s %.3f,%.3f: missing %s -> %s" % (nm, x, y, [S0[i]["name"] for i, c in c0.items() if c is None], [S1[i]["name"] for i, c in c1.items() if c is None]))
+        if m1 < m0 and W.pieces(n)[2] <= k0[n]:
+            done += 1; log("  escapes: planner via %s at %.3f,%.3f taken out (pins round it without an escape %d -> %d)" % (nm, x, y, m0, m1))
+        else:
+            W.add_static_via(nm, x, y, size, drill)
+    return done
+
+def _escape_solve(W, pins, reach, reach2, budget, K):
+    """Candidates and the choice for these pins (reserve_escapes): returns (S, chosen {slot: candidate or None})."""
+    S = []
+    for q in pins:
+        Q, C = escape_cands(W, q, reach)
+        if not len(C): Q, C = escape_cands(W, q, reach2); C = C + 1.0
+        hv = np.ones(len(C), bool)
+        if not len(C):               # no via site at all: keep its way out on the surface (a stub straight out of the pad)
+            Q, C = escape_cands(W, q, 1.0, stub=True); hv = np.zeros(len(C), bool)
+        S.append(dict(n=q["n"], L=q["L"], name=q["name"], E=[q["E"]], Q=Q, V=Q[:, 3], C=C, hv=hv, part_xy=q["part_xy"], w=10 if q.get("seed") else 1))
+    # a via in front of another net's pin (within 0.7 mm of its pad end) shuts that pin's own way out: it pays; a
+    # track that runs past the end of another net's pin (within 0.45 mm) pays more, once per pin it passes
+    ends = [(s["n"], e) for s in S for e in s["E"]]
+    for s in S:
+        if len(s["C"]):
+            for m, e in ends:
+                if m == s["n"]: continue
+                ea = np.array(e)
+                if np.abs(s["Q"].reshape(-1, 2) - ea).min(axis=0).max() > 3.5: continue
+                s["C"] = s["C"] + np.where(np.hypot(*(s["V"] - ea).T) < 0.7, 0.5, 0.0)
+                eb = np.broadcast_to(ea, s["V"].shape)
+                near = np.zeros(len(s["C"]), bool)
+                for t in (1, 2):
+                    near |= _segd_v(eb, s["Q"][:, t], s["Q"][:, t + 1]) < 0.45
+                s["C"] = s["C"] + np.where(near, 1.5, 0.0)
+    tol = -0.001 if getattr(W, "esc_lay", False) else 0.03; cache = {}     # laid as copper: exact clearances (no raster margin)
+    def clash(i, j, cj):
+        """Mask over every candidate of slot i: clashes with candidate cj of slot j."""
+        key = (i, j, cj)
+        if key in cache: return cache[key]
+        a, b = S[i], S[j]
+        Qa, Qb = a["Q"], b["Q"][cj]; Va, Vb = Qa[:, 3], Qb[3]
+        bc = lambda x: np.broadcast_to(x, Va.shape)
+        ha, hb = a["hv"], bool(b["hv"][cj])
+        m = (np.hypot(*(Va - Vb).T) < er.VIA_D + er.CLR + tol) & ha & hb
+        for t in range(3):
+            if hb: m |= _segd_v(bc(Vb), Qa[:, t], Qa[:, t + 1]) < er.VIA_D / 2 + er.CLR + 0.075 + tol
+            m |= (_segd_v(Va, bc(Qb[t]), bc(Qb[t + 1])) < er.VIA_D / 2 + er.CLR + 0.075 + tol) & ha
+        if a["L"] == b["L"]:
+            for t in range(3):
+                for u in range(3):
+                    m |= _segseg_v(Qa[:, t], Qa[:, t + 1], bc(Qb[u]), bc(Qb[u + 1])) < 0.15 + er.CLR + tol
+        cache[key] = m
+        return m
+    # groups: slots whose escapes can touch
+    def close(a, b):
+        if a["n"] == b["n"] or not len(a["C"]) or not len(b["C"]): return False
+        pa = a["Q"].reshape(-1, 2); pb = b["Q"].reshape(-1, 2)
+        return (pa.min(0) - 1.0 <= pb.max(0)).all() and (pb.min(0) - 1.0 <= pa.max(0)).all()
+    near = [{j for j in range(len(S)) if j != i and close(S[i], S[j])} for i in range(len(S))]
+    par = list(range(len(S)))
+    def find(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    for i in range(len(S)):
+        for j in near[i]: par[find(i)] = find(j)
+    groups = {}
+    for i in range(len(S)): groups.setdefault(find(i), []).append(i)
+    chosen = {}
+    for g in groups.values():
+        # pins in ring order round their part (neighbours clash with neighbours), parts one after another; a beam
+        # search keeps the EROUTE_ESC_BEAM best partial choices (fewest pins without an escape, then the cheapest)
+        def ring(i):
+            q = S[i]; ref = q["name"].split(".")[0]; c = S[i]["part_xy"]
+            return (ref, math.atan2(q["E"][0][1] - c[1], q["E"][0][0] - c[0]))
+        order = sorted(g, key=lambda i: (-S[i]["w"],) + ring(i))      # the open nets' own pins first
+        beam = [(0, 0.0, {})]
+        for i in order:
+            nxt = []
+            for none, cost, asg in beam:
+                ok = np.ones(len(S[i]["C"]), bool)
+                for j in near[i]:
+                    cj = asg.get(j)
+                    if cj is not None and ok.any(): ok &= ~clash(i, j, cj)
+                idx = np.flatnonzero(ok); idx = idx[np.argsort(S[i]["C"][idx], kind="stable")][:K]
+                for c in idx:
+                    a2 = dict(asg); a2[i] = int(c); nxt.append((none, cost + float(S[i]["C"][c]), a2))
+                a2 = dict(asg); a2[i] = None; nxt.append((none + S[i]["w"], cost, a2))
+            nxt.sort(key=lambda t: (t[0], t[1])); beam = nxt[:budget]
+        best = [beam[0]]
+        asg = best[0][2]
+        if os.environ.get("EROUTE_ESC_DEBUG"):
+            print("    esc group %s: beam none %d, unassigned %s" % (",".join(S[i]["name"] for i in order), best[0][0], [S[i]["name"] for i in order if asg.get(i) is None]))
+        # repair: a slot left without an escape takes one of its own, cheapest first, when every neighbour in its
+        # way can move to another escape of its own that clashes with nothing
+        def free_of(i, c, skip):
+            return all(asg.get(j) is None or j in skip or not clash(i, j, asg[j])[c] for j in near[i])
+        for i in sorted(order, key=lambda i: -S[i]["w"]):    # the open nets' own pins first
+            if asg.get(i) is not None or not len(S[i]["C"]): continue
+            for c in np.argsort(S[i]["C"], kind="stable")[:int(os.environ.get("EROUTE_ESC_REPAIR", "400"))]:
+                c = int(c); way = [j for j in near[i] if asg.get(j) is not None and clash(i, j, asg[j])[c]]
+                if len(way) > 3: continue
+                old_ = {j: asg[j] for j in way}; asg[i] = c; ok = True
+                for j in way: asg[j] = None
+                for j in way:
+                    for cj in np.argsort(S[j]["C"], kind="stable"):
+                        if free_of(j, int(cj), ()): asg[j] = int(cj); break
+                    else: ok = False; break
+                if ok: break
+                asg[i] = None
+                for j, cj in old_.items(): asg[j] = cj
+        chosen.update(asg)
+    return S, chosen
+
+def reserve_escapes(W, opt, log=print, pins=None):
+    """EROUTE_ESC=1, before the signals: the fine-pitch IC pins of every open signal net (escape_pins) get an escape of
+    their own on each part, a short track out of one of the net's pads on that part and a via site, chosen together
+    with the neighbours' so that no two clash (via to via 0.6 mm, via to track 0.45 mm, track to track 0.3 mm on one
+    layer: the router's clearances). Escapes that can touch are solved as one group by a search with backtracking
+    (fewest nets left without an escape, then the shortest escapes; a via in front of another net's pin pays extra).
+    The chosen escapes are kept as reservations (er.World.reserve): every other net routes round them as if they were
+    copper of the pin's net; the pin's own net is free to use them or not. A reservation is dropped when its net is
+    whole (route_all). EROUTE_ESC_REACH (1.4 mm): how far out of the pad's end a via may sit; a pin with no site that
+    near looks again out to EROUTE_ESC_REACH2 (2.2 mm). Returns the number of escapes reserved."""
+    t0 = time.time(); reach = float(os.environ.get("EROUTE_ESC_REACH", "1.4")); reach2 = float(os.environ.get("EROUTE_ESC_REACH2", "2.2"))
+    budget = int(os.environ.get("EROUTE_ESC_BEAM", "48")); K = int(os.environ.get("EROUTE_ESC_BRANCH", "8"))
+    if pins is None: pins = escape_pins(W, opt.get("power_nets", ()), log)
+    if not pins: log("escapes: no fine-pitch pins on open signal nets"); return 0
+    S, chosen = _escape_solve(W, pins, reach, reach2, budget, K)
+    ntrim = trim_for_escapes(W, pins, S, chosen, reach, reach2, budget, K, log) if os.environ.get("EROUTE_ESC_TRIM", "1") == "1" else 0
+    if ntrim: S, chosen = _escape_solve(W, pins, reach, reach2, budget, K)
+    if W.dropped or W.dropped_t: opt["dropped"] = True
+    nres = 0; miss = []; W.esc = []
+    for i, c in sorted(chosen.items()):
+        s = S[i]
+        if c is None: miss.append("%s(%d)" % (s["name"], len(s["C"]))); continue
+        Q = [tuple(round(float(v), 4) for v in q_) for q_ in s["Q"][c]]; its = []
+        for t in range(3):
+            if math.hypot(Q[t + 1][0] - Q[t][0], Q[t + 1][1] - Q[t][1]) > 1e-6: its.append(("T", s["L"], Q[t][0], Q[t][1], Q[t + 1][0], Q[t + 1][1], 0.15))
+        if s["hv"][c]: its.append(("V", -1, Q[3][0], Q[3][1], er.VIA_D, er.VIA_DRILL))
+        W.reserve(s["n"], its); nres += 1; W.esc.append((s["name"], W.netname[s["n"]], its))
+        if getattr(W, "esc_lay", False): W.add_route(s["n"], its, dict(pin=True, esc=s["name"]))
+    log("escapes: %d fine-pitch pins: %d escapes reserved, %d without a site (%s), %d planner vias taken out, %.0f s" % (
+        len(pins), nres, len(miss), " ".join(miss[:40]) + (" ..." if len(miss) > 40 else ""), ntrim, time.time() - t0))
+    return nres
+
+def in_reserved(W, rec):
+    """Does this route come closer than the clearance to an escape reservation of another net?"""
+    if W.Rs is None: return False
+    n = rec["net"]; R = W.Rs
+    # reservations are small-signal nets: HighCurrent copper keeps HC_CLR from them; a margin for the raster
+    clr = (er.HC_CLR if n in W.hc else er.CLR) + 0.03
+    def d(L, x, y):
+        cx, cy = W.cell(x, y)
+        if not (0 <= cx < W.NX and 0 <= cy < W.NY): return er.BIG
+        return float(R.d2[L, cy, cx] if R.n1[L, cy, cx] == n else R.d1[L, cy, cx])
+    for it in rec["items"]:
+        if it[0] == "T":
+            k = max(1, int(math.hypot(it[4] - it[2], it[5] - it[3]) / er.G))
+            for i in range(k + 1):
+                x = it[2] + (it[4] - it[2]) * i / k; y = it[3] + (it[5] - it[3]) * i / k
+                if d(it[1], x, y) < clr + it[6] / 2: return True
+        elif any(d(L, it[2], it[3]) < clr + it[4] / 2 for L in range(er.NL)): return True
+    return False
+
+def escape_step(W, failed, opt, log=print, lay=False):
+    """EROUTE_ESC=1, after the negotiation left nets open: the fine-pitch pins of the open nets, and every fine-pitch
+    signal pin within EROUTE_ESC_NEAR (2.5 mm) of them, get escapes solved together (reserve_escapes); loose routes
+    of other nets that sit in those escapes are pulled. Returns the nets to lay again (the open ones and the pulled
+    ones), or None when there is nothing new to reserve."""
+    near_mm = float(os.environ.get("EROUTE_ESC_NEAR", "2.5"))
+    allp = escape_pins(W, opt.get("power_nets", ()), log, whole=True)
+    done = getattr(W, "esc_names", set())
+    seeds = [q for q in allp if q["n"] in set(failed)]
+    for q in seeds: q["seed"] = True              # the open nets' pins: an escape for one of them beats ten for neighbours
+    sel = [q for q in allp if (lay or q["name"] not in done) and any(math.hypot(q["P"][0] - s_["P"][0], q["P"][1] - s_["P"][1]) < near_mm for s_ in seeds)]
+    if not sel: log("  escapes: no fine-pitch pins at the open nets"); return None
+    if lay:
+        # the reservations alone did not do: the escapes of these pins are laid as copper (pinned), solved again with
+        # the exact clearances (two lanes 0.3 mm apart fit where the router's raster margin cannot lay them)
+        W.release(sorted({q["n"] for q in sel})); W.esc_lay = True
+        for r in [r for r, rec in W.dyn.items() if rec["meta"].get("esc") and rec["net"] in {q["n"] for q in sel}]: W.rip([r])
+    # the loose routes of these pins' own nets near the pins are pulled first, so the pins are solved together
+    # (a neighbour's via laid by the router does not wall a pin in); undone when nothing gets reserved
+    snap = W.snapshot(); seln = {q["n"] for q in sel}; rnear = float(os.environ.get("EROUTE_ESC_FREE", "1.5"))
+    def near_sel(rec):
+        for it in rec["items"]:
+            pts = [(it[2], it[3])]
+            if it[0] == "T":
+                for q in sel:
+                    if _segd_v(np.array(q["P"], float), np.array(it[2:4], float), np.array(it[4:6], float)) < rnear: return True
+            elif any(math.hypot(x - q["P"][0], y - q["P"][1]) < rnear for q in sel for x, y in pts): return True
+        return False
+    own = [r for r, rec in W.dyn.items() if rec["net"] in seln and not rec["meta"].get("pin") and near_sel(rec)]
+    ownn = {W.dyn[r]["net"] for r in own}; W.rip(own)
+    try: nres = reserve_escapes(W, opt, log, pins=sel)
+    finally: W.esc_lay = False
+    W.esc_names = done | {q["name"] for q in sel}
+    if not nres: W.restore(snap); return None
+    bad = [r for r, rec in W.dyn.items() if not rec["meta"].get("pin") and in_reserved(W, rec)]
+    nets = sorted({W.dyn[r]["net"] for r in bad} | ownn); W.rip(bad)
+    # pinned joins the negotiation may move (power-pass and routes.txt joins) that sit in an escape are laid again
+    # between their own two ends round the reservations; kept only when every guarded pad is still joined
+    nmv = [0, 0]
+    if os.environ.get("EROUTE_RRR") == "1" and os.environ.get("EROUTE_RRR_POWER", "4") != "0":
+        for r in [r for r, rec in W.dyn.items() if relayable_rec(rec) and in_reserved(W, rec)]:
+            if r not in W.dyn: continue
+            rec = W.dyn[r]; m = rec["net"]; gp = guard_points(W, [m], opt); gb = {k: hard_labels(W, k, gp[k]) for k in gp}
+            snap2 = W.snapshot(); W.rip([r])
+            if power_relay(W, m, rec["meta"], rec["items"], opt) and not any(guard_broken(W, k, gp[k], gb[k]) for k in gp): nmv[0] += 1
+            else: W.restore(snap2); nmv[1] += 1
+    if nmv[0] or nmv[1]: log("  escapes: pinned joins in the way laid again %d, left %d" % tuple(nmv))
+    log("  escapes: %d pins at %d open nets: %d routes of %d nets in their way pulled" % (len(sel), len(set(failed)), len(bad), len(nets)))
+    return sorted(set(failed) | set(nets))
+
+def release_whole(W):
+    """Drop the escape reservations of nets that are whole now and do not use them (their own vias are elsewhere):
+    that room is free for the others. A net that uses its reserved via keeps it, so the escape is still its own when
+    a later step pulls the net and lays it again."""
+    if not W.resv: return
+    drop = []
+    for m, its in W.resv.items():
+        if W.pieces(m)[2] > 1: continue
+        mine = [(it[2], it[3]) for rec in W.dyn.values() if rec["net"] == m for it in rec["items"] if it[0] == "V"]
+        if not any(math.hypot(it[2] - x, it[3] - y) < 0.2 for it in its if it[0] == "V" for x, y in mine): drop.append(m)
+    W.release(drop)
+
+def relayable_rec(rec, gpow=4.0):
+    return er.relayable(rec["meta"]) and gpow > 0
+
+def negotiate(W, failed, opt, log=print):
+    """EROUTE_RRR=1: negotiated-congestion rip-up and reroute (PathFinder style, kept legal at every step) for the nets
+    route_net, swap and knot left open. Each iteration, every open net looks for its cheapest way through the loose
+    routes of other nets (a ghost search: crossing another net's loose route costs the present-sharing price, which
+    grows each iteration; pinned taps, joins and power tracks are walls). The cells where it had to cross get a history
+    price that every net pays in every later search, the routes in the way are pulled, the open net is laid, and the
+    pulled nets are laid again under the history price (somewhere else if they can). Nets that cannot get back in are
+    the open nets of the next iteration. Stops when nothing is open, at the iteration cap or the time cap, and ends on
+    the iteration with the fewest open connections. Settings (environment):
+      EROUTE_RRR_ITERS (30)  iterations   EROUTE_RRR_S (900) seconds   EROUTE_RRR_HINC (3.0) history added per crossing
+      EROUTE_RRR_P0 (8) present price at iteration 0, x EROUTE_RRR_PGROW (1.3) each iteration (cap 400)
+      EROUTE_RRR_MAXBL (10) most routes one search may pull   EROUTE_RRR_SEED (7) order of the open nets"""
+    import random
+    iters = int(os.environ.get("EROUTE_RRR_ITERS", "30")); tmax = float(os.environ.get("EROUTE_RRR_S", "900"))
+    hinc = float(os.environ.get("EROUTE_RRR_HINC", "3.0")); p0 = float(os.environ.get("EROUTE_RRR_P0", "8"))
+    pgrow = float(os.environ.get("EROUTE_RRR_PGROW", "1.3")); maxbl = int(os.environ.get("EROUTE_RRR_MAXBL", "10"))
+    t0 = time.time(); rng = random.Random(int(os.environ.get("EROUTE_RRR_SEED", "7"))); npw = [0, 0]
+    gpow = float(os.environ.get("EROUTE_RRR_POWER", "4"))      # 0: power-pass joins stay walls
+    relayable = lambda b: relayable_rec(W.dyn[b], gpow)
+    if W.hist is None: W.hist = np.zeros((er.NL, W.NY, W.NX), np.float32)
+    pres0, gp0, gw0 = W.pres, W.ghost_pins, W.ghost_power
+    W.ghost_pins = True; W.ghost_power = gpow; sa0 = W.soft_anchor; W.soft_anchor = os.environ.get("EROUTE_RRR_ANCHOR", "1") == "1"
+    openc = lambda ns: sum(max(W.pieces(m)[2] - 1, 0) for m in ns)
+    touched = set(failed); cur = [m for m in failed if W.pieces(m)[2] > 1]
+    best = (openc(cur), W.snapshot(), list(cur), -1); start = best[1]
+    # guard: what hard copper joins at the start among the ends of the pinned joins negotiation may pull, the
+    # terminal pads and the hot-loop pads of their nets must still be joined after every step and at the end
+    gnets = sorted({rec["net"] for rec in W.dyn.values() if relayable_rec(rec, gpow)})
+    gpts = guard_points(W, gnets, opt) if gnets else {}
+    gbase = {m: hard_labels(W, m, gpts[m]) for m in gnets}
+    nguard = [0]
+    def guard_ok(ms):
+        for m in ms:
+            if m in gpts and guard_broken(W, m, gpts[m], gbase[m]): return False
+        return True
+    log("  rrr: start, %d nets open (%d connections)" % (len(cur), best[0]))
+    stuck = {}                            # net -> iterations with no way even through loose routes
+    for it in range(iters):
+        if not cur or time.time() - t0 > tmax: break
+        W.pres = min(p0 * pgrow ** it, 400.0)
+        rng.shuffle(cur)
+        queue = list(cur); later = []; pulled = 0; fought = set()
+        while queue:
+            if time.time() - t0 > tmax: later += queue; break
+            n = queue.pop(0)
+            if W.pieces(n)[2] < 2: continue
+            if join(W, n, opt): continue                 # room again (things moved): laid under the history price
+            if n in fought: later.append(n); continue   # one ghost search and rip-up per net and iteration (no ping-pong)
+            fought.add(n)
+            win, lab, k, cu, thr = W.pieces(n)
+            sizes = np.bincount(lab.ravel(), minlength=k + 1); order = [int(i) for i in np.argsort(sizes) if i > 0 and sizes[i] > 0]
+            got = None
+            for sp in order[:max(1, k - 1)]:
+                res = W.connect(n, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=opt["layers"], win=win, ghost=True)
+                if res and res.get("cells"):
+                    bl = [b for b in res.get("blockers", ()) if b in W.dyn and (not W.dyn[b]["meta"].get("pin") or relayable(b))]
+                    if len(bl) <= maxbl and (got is None or len(bl) < len(got[1])): got = (sp, bl, res.get("hit", []))
+                    if got and not got[1]: break
+            if got is None:
+                stuck[n] = stuck.get(n, 0) + 1; later.append(n); continue
+            sp, bl, hit = got
+            for (L, cy, cx) in hit:                       # the room fought over: dearer for everyone from now on
+                W.hist[L, max(cy - 2, 0):cy + 3, max(cx - 2, 0):cx + 3] += hinc
+            snap = W.snapshot()
+            pw = [(W.dyn[b]["net"], W.dyn[b]["meta"], W.dyn[b]["items"]) for b in bl if W.dyn[b]["meta"].get("pin")]
+            nets = sorted({W.dyn[b]["net"] for b in bl if not W.dyn[b]["meta"].get("pin")})
+            W.rip(bl); pulled += len(bl)
+            res = W.connect(n, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=opt["layers"], win=win)
+            if not (res and res.get("items")):
+                if os.environ.get("EROUTE_DEBUG"): log("    rrr %s: no way after pulling %s" % (W.netname[n], sorted({W.netname[W.dyn[b]['net']] if b in W.dyn else '?' for b in bl} | {W.netname[snap[b]['net']] for b in bl if b in snap})))
+                W.restore(snap); later.append(n); continue
+            W.add_route(n, res["items"], dict(t=time.time(), rrr=it))
+            if os.environ.get("EROUTE_DEBUG"): log("    rrr %s: laid, pulled %s" % (W.netname[n], sorted({W.netname[snap[b]['net']] for b in bl})))
+            if pw and not all(power_relay(W, m, meta, items, opt) for m, meta, items in pw):
+                W.restore(snap); later.append(n); npw[0] += 1; continue     # a power join that cannot be laid again: the step is undone
+            if pw and not guard_ok({p_[0] for p_ in pw}):
+                W.restore(snap); later.append(n); npw[0] += 1; nguard[0] += 1; continue   # laid again, but a terminal lost its copper: undone
+            npw[1] += len(pw)
+            for m in nets:
+                touched.add(m)
+                if m not in queue: queue.append(m)       # laid again in this iteration, after the open nets
+            if W.pieces(n)[2] > 1: queue.append(n)
+        cur = sorted({m for m in touched if W.pieces(m)[2] > 1})
+        oc = openc(cur)
+        log("  rrr iter %d: present %.1f, %d routes pulled, %d nets open (%d connections) %s, %.0f s" % (it, W.pres, pulled, len(cur), oc,
+            ", ".join(W.netname[m].split("/")[-1] for m in cur[:8]), time.time() - t0))
+        if oc < best[0]: best = (oc, W.snapshot(), list(cur), it)
+        if oc == 0: break
+    if openc(cur) > best[0]:
+        W.restore(best[1])
+    W.pres, W.ghost_pins, W.ghost_power, W.soft_anchor = pres0, gp0, gw0, sa0
+    broken = [(m, guard_broken(W, m, gpts[m], gbase[m])) for m in gnets]
+    broken = [(m, b) for m, b in broken if b]
+    if broken:          # never expected (every step is checked): fail loudly and hand back the board as it came in
+        for m, b in broken:
+            log("RRR GUARD FAIL %s: %s no longer joined by copper to %s; negotiation undone" % (W.netname[m], b[0][0], b[0][1]))
+        W.restore(start)
+    elif gnets:
+        log("  rrr guard: %d pinned-join nets, %d points, all still joined (%d steps undone by the guard)" % (len(gnets), sum(len(v) for v in gpts.values()), nguard[0]))
+    left = sorted({m for m in touched if W.pieces(m)[2] > 1})
+    log("  rrr: done, best at iteration %d: %d nets open (%d connections), %.0f s; power joins laid again %d, refused %d" % (best[3], len(left), openc(left), time.time() - t0, npw[1], npw[0]))
+    return left
+
 def route_all(W, nets, opt, log=print):
     stats = dict(routed=0, rips=0, ripcount={})
     queue = list(nets); failed = []; t0 = time.time(); it = 0
@@ -758,6 +1497,7 @@ def route_all(W, nets, opt, log=print):
             if n not in failed: failed.append(n)
             log("  FAIL %s (%d pieces left)" % (W.netname[n], W.pieces(n)[2]))
         if it % 25 == 0: log("  .. %d nets done, %d in queue, %d routes, %d rips, %d failed, %.0f s" % (it, len(queue), stats["routed"], stats["rips"], len(failed), time.time() - t0))
+    release_whole(W)                      # escape reservations of the nets that are whole now are not needed
     # second chance for failed nets (things have moved); from here on the flow prices (--flow in a routing pass) are
     # off: a closed board comes before the last milliwatts. The flat --softpen prices stay: taking them off here
     # left more nets open on the tight December board (the swaps and knots found worse orders).
@@ -765,12 +1505,17 @@ def route_all(W, nets, opt, log=print):
         log("  %d nets failed with the flow prices on: trying them without" % len(failed)); W.price_off = True
     if failed and ((er.STAIR > 0 and W.stair_on) or W.allpen is not None or W.netpen):
         log("  %d nets failed: trying them without the stair, hot-loop and quiet prices" % len(failed)); W.look_off = True
+    seen = set()
     for n in list(failed):
         ok, ripped = route_net(W, n, opt, stats, log)
         if ok: failed.remove(n)
         for m in ripped:
-            ok2, _ = route_net(W, m, opt, stats, log)
+            ok2, r2 = route_net(W, m, opt, stats, log); seen.update(r2)
             if not ok2 and m not in failed: failed.append(m)
+    # a net pulled while a pulled net was laid again is open too (it was dropped here before: KiCad then found it
+    # open after a pass that reported nothing failed)
+    for m in sorted(seen):
+        if W.pieces(m)[2] > 1 and m not in failed: failed.append(m)
     for rnd in range(2):
         for n in list(failed):
             if swap(W, n, opt, log=log): failed.remove(n); log("  swap closed %s" % W.netname[n])
@@ -781,6 +1526,24 @@ def route_all(W, nets, opt, log=print):
         for m in set(failed) | set(left):
             if W.pieces(m)[2] < 2 and m in failed: failed.remove(m)
             elif W.pieces(m)[2] > 1 and m not in failed: failed.append(m)
+    if failed and os.environ.get("EROUTE_RRR") == "1":
+        release_whole(W)
+        failed = negotiate(W, failed, opt, log)
+        openc = lambda ns: sum(max(W.pieces(m)[2] - 1, 0) for m in ns)
+        keep = lambda: (openc(failed), W.snapshot(), {m: list(v) for m, v in W.resv.items()}, list(failed))
+        best = keep() if failed and _esc_on() else None
+        for rnd in range(2 if _esc_on() else 0):
+            if not failed: break
+            again = escape_step(W, failed, opt, log, lay=rnd > 0 and os.environ.get("EROUTE_ESC_LAY", "1") == "1")
+            if again is None: break
+            failed = negotiate(W, again, opt, log)
+            if openc(failed) < best[0]: best = keep()
+        if best is not None and openc(failed) > best[0]:
+            # the escape steps left more open than before them: back to the best state (reservations too)
+            W.restore(best[1]); W.resv = {}; W.Rs = None
+            for m, its in best[2].items(): W.reserve(m, its)
+            failed = best[3]; log("  escapes: no gain, back to %d connections open" % best[0])
+        if os.environ.get("EROUTE_RRR_KEEPHIST") != "1": W.hist = None
     W.price_off = False; W.look_off = False
     return failed, stats
 
@@ -879,6 +1642,14 @@ if __name__ == "__main__":
         save_routes(W, "%s/%s.routes.json" % (d, out))
         if "noapply" not in O: subprocess.run(["bash", HERE + "/eapply.sh", d, base, "%s/%s.routes.json" % (d, out), out])
         sys.exit(0)
+    if os.path.exists(d + "/terms.json"):
+        opt["terms"] = json.load(open(d + "/terms.json")); opt["power_nets"] = set(opt["terms"])
+    if os.environ.get("BOARD_CONSTRAINTS") and os.path.exists(os.environ["BOARD_CONSTRAINTS"]):
+        hl_ = json.load(open(os.environ["BOARD_CONSTRAINTS"])).get("hot_loops", {})
+        opt["hotrefs"] = sorted({c for v in hl_.values() for c in v.get("caps", [])} | {v["switch_pins"][0].split(".")[0] for v in hl_.values() if v.get("switch_pins")})
+    if _esc_on():
+        if W.resv: print("escapes: %d kept from the pass before" % len(W.resv), flush=True)
+        elif os.environ.get("EROUTE_ESC_EARLY") == "1": reserve_escapes(W, opt, lambda s_: print(s_, flush=True))
     need = sum(W.pieces(n)[2] - 1 for n in nets)
     print("nets to route: %d, connections: %d" % (len(nets), need), flush=True)
     t0 = time.time()
