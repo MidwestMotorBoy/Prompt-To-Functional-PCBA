@@ -1243,6 +1243,42 @@ on the five boards and no board reached 0. KiCad's DSN export writes zone outlin
 at load. Routing all signals itself, it left 34 connections open and 27 DRC errors on sixth-opus, against our 7 and 0.
 A second router is a dead end here.
 
+## Eighth clean-start run: Opus 5.5 alone on main with the rip-up router (2026-12-13)
+
+Logan asked for one run of the merged kit (main b411d99: hand-made look, picture review, planner changes, rip-up
+loop and escapes on by default), Opus 5.5 only (no Fable tokens left, so no Fable subject and no Fable grader).
+Same prompt, limits and checkout method as the seventh run, prefix o8, alone on the 4-core machine. Leak scan
+against 25 earlier boards and both worked examples: 0 hits. Read audit: no read of any folder with earlier boards
+(only the lead session's own skill files). One worker restart at 3 h 50 min; resumed from PROGRESS.md, the
+running route job carried on.
+
+| run | gate | total /75 | Ringing | Losses | Noise | Clean | nH sum | loss W | time | place / rebuilds / routes / hot |
+|---|---|---|---|---|---|---|---|---|---|---|
+| eighth-opus (o82) | pass | 63.6 | 17.3 | 15.0 | 2.8 | 9.0 | 6.03 | 1.016 | 4 h 20 | 5 / 7 / 4 / 2 |
+| seventh-opus (o73) | pass | 67.3 | 19.4 | 14.0 | 5.0 | 9.2 | 5.63 | 1.160 | 3 h 39 | 1 / 11 / 5 / 1 |
+| sixth-opus (o61) | pass | 67.5 | 19.5 | 15.0 | 4.3 | 9.0 | 5.60 | 0.832 | 5 h 15 | 4 / 9 / 8 / 2 |
+
+- Lead regrade equals the subject's grade line for line. Rebuild from the text files (moves, copper, routes,
+  plan.env, route_env.sh, `route --keep` on rt.routes.json): 0 unconnected, 0 DRC, 1.020 W.
+- **Route closure worked as intended.** Route 1 left 8 open (charger gate-drive strip, CHG_INT, I2CC_SCL); the
+  agent spread the strip in moves.txt and route 2 closed 0 open / 0 DRC with no hand signal tracks. Sixth and
+  seventh runs both needed hand closures at PD-chip pins.
+- **The board is 4 points lower**: Ringing (6.03 nH; the 3V3 buck loop 1.26 nH against about 1.0 on both earlier
+  Opus boards, its HOTFIT spot blocked by fixed TP113; Port 1 5 V loop 0.88 against 0.65-0.74) and Noise (2.8;
+  the In3 3V3 sheet cut by signal bundles; a quiet-price reroute took Noise 2.2 to 2.8 for +0.03 W). Q401/Q402
+  and Q501/Q502 10.5 mm apart against the 9 mm proxy. One run: within the spread seen before (Fable 62.4-71.8).
+- Picture review ran only as self-review again (the subject had no sub-agent tool); the gate counts it.
+- Placement independence: median 4.1-9.0 mm from every earlier board, at most 4 parts within 0.1 mm of any one.
+
+Two open faults from the combined-kit check (fresh routes of the fifth-run placements on main, same day):
+
+- Fifth-opus placement: planned Port 1 PP5V late join crosses the CC1 track from its copper.txt. Still there:
+  3 DRC errors (1 tracks_crossing, 2 clearance) in planned copper, routed 0 open. Planner fault, not router.
+- Fifth-fable placement: Port 1 CC2 (U401) stays open (2 pieces) after the rip-up loop and escapes. 0 DRC, 0.940 W.
+- Neither appears on the eighth-run board (0 open, 0 DRC).
+
+Files: project files `layout-bench/eighth-opus`, pictures `layout-bench/eighth/`.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
