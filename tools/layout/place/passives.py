@@ -19,6 +19,10 @@ Order: served capacitors first, smallest value first (the smallest sits closest 
 the part with the most weight already placed next. Port 2 parts (rules 'twin') first try their Port 1 twin's spot +
 the port offset when their anchor chip is twinned too, so the ports stay copies.
 
+Tuning: --gap=MM keeps that much room between two tool-placed parts (a track's way between them, default 0);
+--strip_mm (1.0), --strip_price (2.0 per strip), --strip_pitch (0.65: chips with this pitch or finer get strips).
+--corridor_price (4): price per high-current band (minimum spanning tree of a 1 A+ net's placed pads, 0.4 mm per
+amp wide) a part on other nets covers, twice that for the 2.5 mm in front of a chip pin on such a net.
 --moves=FILE writes the placed parts as absolute move lines (REF x y rN) to append to a moves.txt.
 Last line: 'passives: <n> placed, <m> twin copies, <k> with strip cost, mean cost <c> mm'."""
 import sys, os, json, re, math, collections
@@ -130,7 +134,8 @@ def main():
         return None
 
     # fine-pitch access strips (1.0 mm out from each signal pin of fine-pitch chips)
-    fp_mm = R.get("fine_pitch_mm", 0.65)
+    fp_mm = float(opt.get("strip_pitch", 0.65)); SL = float(opt.get("strip_mm", 1.0)); SW = float(opt.get("strip_price", 2.0))
+    GAP = float(opt.get("gap", 0.0))
     strips = []          # (net, box, side)
     chips = [r for r in placed if re.match(r"U\d", r)]
     for chip in chips:
@@ -142,12 +147,48 @@ def main():
         for p, s in zip(cps, sides):
             if s == "C" or not p["net"] or p["net"].startswith("unconnected-"): continue
             b = p["box"]; nx, ny = NORM[s]
-            st = [b[0] if nx == 0 else (b[2] if nx > 0 else b[0] - 1.0), b[1] if ny == 0 else (b[3] if ny > 0 else b[1] - 1.0),
-                  b[2] if nx == 0 else (b[2] + 1.0 if nx > 0 else b[0]), b[3] if ny == 0 else (b[3] + 1.0 if ny > 0 else b[1])]
+            st = [b[0] if nx == 0 else (b[2] if nx > 0 else b[0] - SL), b[1] if ny == 0 else (b[3] if ny > 0 else b[1] - SL),
+                  b[2] if nx == 0 else (b[2] + SL if nx > 0 else b[0]), b[3] if ny == 0 else (b[3] + SL if ny > 0 else b[1])]
             strips.append((p["net"], st, B.side(chip)))
 
+    # power corridors: for every net of 1 A or more, the minimum spanning tree over the placed pads of its parts
+    # (two-pad parts the tool places excluded), each edge a band 0.4 mm per amp wide (0.8 to 2.5 mm). A part on other
+    # nets that stands in a band blocks that net's pour: --corridor_price (default 4) per band edge it covers.
+    CP = float(opt.get("corridor_price", 4.0))
+    cur = {plib.norm_net(k): float(v["current_a"]) for k, v in con.get("nets", {}).items() if v.get("current_a")}
+    corridors = []       # (net, x array, y array, radius)
+    if CP > 0:
+        netpads0 = B.nets()
+        for n, amps in cur.items():
+            if amps < 1.0 or n in plane: continue
+            P = [(q["x"], q["y"]) for q in netpads0.get(n, []) if q["ref"] in placed and q["ref"] not in Sset]
+            P = list(dict.fromkeys((round(x, 2), round(y, 2)) for x, y in P))
+            if len(P) < 2: continue
+            inn = {0}; edges = []
+            while len(inn) < len(P):
+                d, i, j = min((math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]), i, j) for i in inn for j in range(len(P)) if j not in inn)
+                inn.add(j); edges.append((P[i], P[j]))
+            rad = min(max(0.4 * amps, 0.8), 2.5) / 2
+            for (x0, y0), (x1, y1) in edges:
+                L = math.hypot(x1 - x0, y1 - y0)
+                if L < 0.3: continue
+                k = max(2, int(L / 0.25) + 1)
+                corridors.append((n, np.linspace(x0, x1, k), np.linspace(y0, y1, k), rad))
+
+    # power pin mouths: the 2.5 mm in front of every chip pin on a 1 A+ net, where its pour comes in
+    mouths = []
+    if CP > 0:
+        for chip in [q for q in placed if re.match(r"U\d", q) and q not in Sset]:
+            cps = B.pads(chip); sides = pad_side(B, chip, cps)
+            for p, sd in zip(cps, sides):
+                if sd == "C" or cur.get(p["net"], 0) < 1.0: continue
+                b = p["box"]; nx, ny = NORM[sd]; L = 2.5; e = 0.25
+                mouths.append((p["net"], [b[0] - e if nx == 0 else (b[2] if nx > 0 else b[0] - L), b[1] - e if ny == 0 else (b[3] if ny > 0 else b[1] - L),
+                                          b[2] + e if nx == 0 else (b[2] + L if nx > 0 else b[0]), b[3] + e if ny == 0 else (b[3] + L if ny > 0 else b[1])], B.side(chip)))
+
     def obstacles(r, side):
-        cb = [B.court(q) for q in placed if B.side(q) == side and q != r]
+        g = lambda c, q: [c[0] - GAP, c[1] - GAP, c[2] + GAP, c[3] + GAP] if q in Sset else c
+        cb = [g(B.court(q), q) for q in placed if B.side(q) == side and q != r]
         cb += [k["box"] for k in B.keepouts if side + ".Cu" in k.get("layers", [])]
         return cb
     TH = [q for r2 in B.fp if r2 not in Sset for q in B.pads(r2) if q["th"]]
@@ -219,9 +260,22 @@ def main():
         for vn, vx, vy in vias:
             ok &= ~((X0 < vx) & (vx < X1) & (Y0 < vy) & (vy < Y1))
         mynets = {p["net"] for p in pads}
+        if corridors:
+            mx, my = float(np.mean(X)), float(np.mean(Y)); span = float(np.ptp(X) + np.ptp(Y)) + 10
+            for n, cx_, cy_, rad in corridors:
+                if n in mynets: continue
+                sel = (np.abs(cx_ - mx) < span) & (np.abs(cy_ - my) < span)
+                if not sel.any(): continue
+                px, py = cx_[sel], cy_[sel]
+                hit = np.zeros(len(X), bool)
+                for qx, qy in zip(px, py):
+                    hit |= (X0 - rad < qx) & (qx < X1 + rad) & (Y0 - rad < qy) & (qy < Y1 + rad)
+                cost = cost + CP * hit
+        mb = [st for n, st, s in mouths if s == side and n not in mynets]
+        if mb: cost = cost + 2 * CP * boxes_count(X0, Y0, X1, Y1, mb)
         sb = [st for n, st, s in strips if s == side and n not in mynets]
         nstrip = boxes_count(X0, Y0, X1, Y1, sb)
-        cost = cost + 2.0 * nstrip
+        cost = cost + SW * nstrip
         return ok, cost, nstrip
 
     order_serve = sorted([r for r in S if r in serves], key=lambda r: (cap_uF(comps.get(r, {}).get("value") or B.value(r)) or 1.0, r))
