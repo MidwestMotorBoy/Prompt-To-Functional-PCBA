@@ -33,7 +33,7 @@ def main():
     pour -= plane
     nets = B.nets(); courts = {r: B.court(r) for r in B.fp}
     allpads = [p for r in B.fp if r not in U for p in B.pads(r)]
-    warns = []; feats = dict(fanout=[], stitch=[], mouth=[])
+    warns = []; feats = dict(fanout=[], stitch=[], mouth=[], mouths=[], ends=[])
     # ---- FANOUT
     worst = 0.0
     for chip in sorted(r for r in B.fp if re.match(r"U\d", r) and r not in U and len(B.fp[r]["pads"]) >= 8):
@@ -63,7 +63,7 @@ def main():
                 cov += ox * oy; who.append(r)
             frac = min(cov / area, 1.0) if area > 0 else 0.0
             worst = max(worst, frac)
-            feats["fanout"].append(dict(chip=chip, side=s, signals=len(out), depth=round(depth, 2), covered=round(frac, 3), parts=who))
+            feats["fanout"].append(dict(chip=chip, side=s, signals=len(out), depth=round(depth, 2), covered=round(frac, 3), parts=who, band=[round(v, 3) for v in band], layer=B.side(chip)))
             if frac > 0.25:
                 warns.append(("FANOUT", "%s side %s: %d signals leave here and need a %.1f mm band; %.0f %% of it is taken by %s" % (chip, s, len(out), depth, 100 * frac, ", ".join(who[:5])), who))
     # ---- ENDS / STITCH
@@ -74,6 +74,7 @@ def main():
         ps = B.pads(r); kinds = [("plane:" + p["net"]) if p["net"] in plane else "sig" for p in ps]
         cls = "two-sided" if all(k == "sig" for k in kinds) else ("/".join(sorted({k[6:] for k in kinds if k != "sig"})) + "-stitched")
         for p, k in zip(ps, kinds):
+            feats["ends"].append(dict(ref=r, pad=p["num"], x=p["x"], y=p["y"], kind=k, layer=B.side(r)))
             if k == "sig": continue
             k_ends += 1
             b = p["box"]
@@ -87,7 +88,7 @@ def main():
                 qb = q["box"]; d = np.hypot(np.maximum(np.maximum(qb[0] - X, X - qb[2]), 0), np.maximum(np.maximum(qb[1] - Y, Y - qb[3]), 0))
                 ok &= d >= (vr + (0.05 if q["net"] == p["net"] else vc))
             if not ok.any():
-                feats["stitch"].append(dict(ref=r, pad=p["num"], net=p["net"], cls=cls))
+                feats["stitch"].append(dict(ref=r, pad=p["num"], net=p["net"], cls=cls, x=p["x"], y=p["y"]))
                 warns.append(("STITCH", "%s pad %s (%s end, %s part) has no via spot within 0.8 mm: it cannot drop to its plane" % (r, p["num"], p["net"], cls), [r]))
     # ---- MOUTH
     for chip in sorted(r for r in B.fp if re.match(r"U\d", r) and r not in U):
@@ -97,6 +98,7 @@ def main():
             b = p["box"]; nx, ny = NORM[sd]; L = 2.5; e = 0.25
             mb = [b[0] - e if nx == 0 else (b[2] if nx > 0 else b[0] - L), b[1] - e if ny == 0 else (b[3] if ny > 0 else b[1] - L),
                   b[2] + e if nx == 0 else (b[2] + L if nx > 0 else b[0]), b[3] + e if ny == 0 else (b[3] + L if ny > 0 else b[1])]
+            feats["mouths"].append(dict(chip=chip, pad=p["num"], box=[round(v, 3) for v in mb], layer=B.side(chip)))
             for r, c in courts.items():
                 if r == chip or r in U or B.side(r) != B.side(chip): continue
                 if p["net"] in {q["net"] for q in B.pads(r)}: continue

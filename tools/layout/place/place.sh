@@ -16,6 +16,8 @@
 #                                    neighbours use up); --trial adds a trial route of the signals (WARN BOXED, +2 min);
 #                                    --cu tests the planned board <run>/cu.e.json (hand copper counts) -> <run>/sites.txt
 #   For a board file the outputs go beside it as <name>.placecheck.*, <name>.place.png.
+#   flow <run> [--min_a=0.5]         macro view: sections, power trees between them, data links between blocks ->
+#                                    <run>/flow.png; WARN CROSS / THROUGH / REPEAT (see flow.py), seconds
 #   parts <run> [section name | REF ... | --unplaced]
 #                                    the schematic for placing: sections and their parts, what each pad connects to,
 #                                    which pin a capacitor serves, what is still beside the board
@@ -79,8 +81,11 @@ case $sub in
     for x in "$@"; do case $x in --out=*) out=${x#--out=};; --window=*) w=${x#--window=}; extra+=("$x"); out=${out:-$OUTD/${PRE}place_${w//,/_}.png};; *) extra+=("$x");; esac; done
     out=${out:-$OUTD/${PRE}place.png}; CK=$OUTD/${PRE}placecheck
     python3 "$PLACE/pcheck.py" "$BASE" $PL --json="$CK.json" > "$CK.txt"
-    python3 "$PLACE/render.py" "$BASE" $PL "$out" --check="$CK.json" --title="$TAG" "${extra[@]}"
+    python3 "$PLACE/room.py" "$BASE" $PL --json="$OUTD/${PRE}room.json" --quiet > /dev/null 2>&1 || true
+    python3 "$PLACE/render.py" "$BASE" $PL "$out" --check="$CK.json" --room="$OUTD/${PRE}room.json" --title="$TAG" "${extra[@]}"
     tail -1 "$CK.txt" ;;
+  flow)
+    src "$1"; shift; python3 "$PLACE/flow.py" "$BASE" $PL --png="$OUTD/${PRE}flow.png" --json="$OUTD/${PRE}flow.json" --title="$TAG" "$@" ;;
   parts)
     src "$1"; shift; python3 "$PLACE/parts.py" "$BASE" ${PL:+--p "$PL"} "$@" ;;
   yard)

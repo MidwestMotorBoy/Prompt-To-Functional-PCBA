@@ -75,6 +75,28 @@ written down, as a cross-check, not as a source of coordinates.
 - Radio modules keep their antenna keep-out; quiet analog (gauge, sense filters) stays away from switch nodes and
   inductors.
 
+### How the owner places, stage by stage, and the picture for each stage
+
+1. **Macro first: power flow and data flow from the connectors.** Find where power enters and leaves (Monolith: cell
+   wires at the bottom, USB ports at the top, so power runs bottom to top) and where data links cross between
+   blocks. Park each section as a rough cluster of its big parts, then run `L flow <run>`: `<run>/flow.png` shows
+   every section as a shaded area, each power net as a tree between sections as thick as its current, and the data
+   links between blocks. Power should run one way, without doubling back or one power tree crossing another
+   (`WARN CROSS`). Repeated circuits (Port 1 / Port 2) go in parallel, shifted or mirrored, not necessarily side by
+   side (`NOTE REPEAT` says which section breaks the pattern). Fix the macro picture before any small part.
+2. **Inside each block, most sensitive to least sensitive, around its core chip**: hot-loop capacitors, then
+   decoupling, then sense filters and feedback, then programming resistors and pull-ups.
+3. **Short paths, but budget fan-out room.** The more signals leave one spot, the further the neighbours stand back,
+   including parts of the chip's own circuit. `L render-place` draws an amber band in front of each busy chip edge,
+   sized for the signals leaving it; it turns red when other parts cover more than a quarter of it. Test a "move these
+   back" idea with `L try <run> snippet.txt` (a local trial route, about 30 s) before keeping it.
+4. **Know what each passive's ends do.** Both ends back to the chip: place it tight, no via. One end on GND or 3V3:
+   that end just stitches to the plane, so it needs a via spot beside it (a black dot for GND, blue for 3V3 in the
+   picture; a red ring means no via fits there).
+5. **Know the pours underneath, planned or present.** Violet areas in the picture are the mouths where a 1 A+ pour
+   reaches a chip pin: keep other parts out. After `L place`, read the copper pictures before tightening a block
+   that sits over a pour.
+
 ## 3. Order of work
 
 Blocks in order of current: the main stages, then the switch chips at the connectors, the pack side, the small
