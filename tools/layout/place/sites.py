@@ -13,6 +13,8 @@ WARN NOSITE   a pin's route needs a via within reach of the pin and its neighbou
               holes, keep-outs). The line says what removes the sites: board edge, connector / hole (drilled pads),
               back-side part, top-side part, keep-out, or the pins it shares the gap with (percent of the cells the pin's
               track can reach that each one blocks; they overlap).
+--window=x0,y0,x1,y1   only the signal nets with a pad in the box (with --trial: a local trial route)
+--noalone     skip the one-net-at-a-time routes and the via-site hand-out (with --trial: only the trial route)
 --trial       also lays every signal net one after another with a small rip-up budget (a trial route of the bare
               placement, a few minutes) and prints the nets left open as WARN BOXED with the nets in their way.
 Last line: 'SITES fail <n> warn <m> | nets <k> tested | pins needing a via <a>, sited <b>'. Exit 1 with --strict on FAIL."""
@@ -86,8 +88,12 @@ def main():
         if p["net"] and not p["net"].startswith("unconnected-"): padsof[p["net"]].append(p)
     sig = [W.netid[nm] for nm, ps in sorted(padsof.items()) if nn(nm) not in skipn and len(ps) > 1 and nm in W.netid and W.net_window(W.netid[nm]) is not None]
     sig = [n for n in sig if W.pieces(n)[2] > 1]
+    if opt.get("window"):          # only nets with a pad in the window (the what-if of layout.sh try)
+        wx0, wy0, wx1, wy1 = map(float, opt["window"].split(","))
+        sig = [n for n in sig if any(wx0 <= p["x"] <= wx1 and wy0 <= p["y"] <= wy1 for p in padsof[W.netname[n]])]
     jobs = int(opt.get("jobs") or os.cpu_count() or 1)
-    if jobs > 1:
+    if "noalone" in opt: res = []
+    elif jobs > 1:
         import multiprocessing as mp
         with mp.get_context("fork").Pool(jobs) as pool: res = pool.map(_alone, sig, chunksize=4)
     else: res = [_alone(n) for n in sig]

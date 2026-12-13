@@ -117,6 +117,13 @@ do_moves() {   # the seconds-fast placement screen: moves -> placement.json -> c
   bash $LAYOUT/place/place.sh render-place "$R" "$@" > /dev/null 2>&1 && echo "picture: $R/place.png (render-place --window=x0,y0,x1,y1 zooms)"
 }
 
+do_try() {     # what-if of a few move lines: local trial route, room and placement checks, before / after (about 30 s)
+  local R; R=$(rundir "$1"); shift; local S=$1; shift
+  [ -f "$S" ] || { echo "usage: layout.sh try <run> <snippet moves file> [--window=x0,y0,x1,y1] [--keep]"; exit 1; }
+  [ -f "$R/base.e.json" ] || { echo "run layout.sh moves first"; exit 1; }
+  useboard "$R"; python3 $LAYOUT/place/try.py "$R" "$S" "$@"
+}
+
 do_route() {
   local R; R=$(rundir "$1"); useboard "$R"; shift
   local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;; --no-retree) export RETREE=0;; --no-rrr) export EROUTE_RRR=0;; --rrr) export EROUTE_RRR=1;; --no-esc) export EROUTE_ESC=0;;
@@ -181,7 +188,7 @@ do_helper() {   # the bench agents' own helpers (tools/layout/helpers)
 
 case $SUB in
   pads|win|free|hcheck|pieces|prox) do_helper "$@";;
-  init) do_init "$@";; moves) do_moves "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
+  init) do_init "$@";; moves) do_moves "$@";; try) do_try "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
   view) do_view "$@";; score) do_score "$@";; loss) R=$(rundir "$1"); useboard "$R"; python3 $LAYOUT/copper/losstab.py "$R" ${2:-cu};; status) do_status "$@";;
   -h|--help|help) usage;;
   *) for d in grade place copper route clean; do [ -f "$LAYOUT/$d/$SUB.sh" ] && exec bash "$LAYOUT/$d/$SUB.sh" "$@"; done
