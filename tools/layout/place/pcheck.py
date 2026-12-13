@@ -21,6 +21,8 @@ FAIL lines (hard; fix before routing):
   HOTFIT     (warn) the first capacitor of a converter IC's hot loop (supply and return pins side by side on one
              package edge) is not centred on that pin pair with its pads facing the pins, or sits further out than
              the courtyards need; the line gives the move that puts it there
+  FIXBLOCK   (warn) the HOTFIT spot of a converter's first capacitor is covered by a fixed part (a test point, a
+             hole): move or turn the converter so that edge is free, or ask the owner whether the fixed part may move
   FAR        a power-path part further from its partner than the rules' 'near' list allows (courtyard gaps):
              PD chip under its connector, each 5 V buck beside its connector / PD chip, FETs at the inductor, shunts
 WARN lines (soft; each costs routing later):
@@ -177,14 +179,23 @@ def main():
             elif ny > 0: ox, oy = mx - pmx, T[3] + 0.01 - c[1]
             else: ox, oy = mx - pmx, T[1] - 0.01 - c[3]
             if best is None or dot > best[0] + 1e-6: best = (dot, q, ox, oy, ox + pmx, oy + pmy)
-        B.P[cap] = keep
         _, q, ox, oy, imx, imy = best
+        B.P[cap] = [ox, oy, q, keep[3]]; cb = B.court(cap)
+        inway = sorted(r2 for r2 in B.fp if r2 not in (cap, swr) and r2 not in U and B.side(r2) == keep[3]
+                       and min(box_overlap(cb, B.court(r2))) > 0.06)
+        B.P[cap] = keep
+        fixed_inway = [r2 for r2 in inway if B.fixed(r2)]
+        if fixed_inway:
+            W("FIXBLOCK", "%s: the best spot of %s (%s %.2f %.2f r%d) is covered by fixed part%s %s. Move %s or turn it so that "
+              "edge is free; if it cannot, ask the owner whether %s may move (eighth bench board: TP113 here cost about 0.25 nH)"
+              % (name, cap, cap, ox, oy, q, "s" if len(fixed_inway) > 1 else "", ", ".join(fixed_inway), swr, ", ".join(fixed_inway)), (swr,) + tuple(fixed_inway))
         cmx, cmy = (now[0] + now[2]) / 2, (now[1] + now[3]) / 2
         Ln = math.hypot(now[2] - now[0], now[3] - now[1]) or 1.0
         turned = ((now[2] - now[0]) * ax + (now[3] - now[1]) * ay) / Ln > 0.9
         off = abs((cmx - mx) * ax + (cmy - my) * ay); out = (cmx - imx) * nx + (cmy - imy) * ny
         if turned and off <= fit_tol and out <= 2 * fit_tol: info.append("hot fit %s %s: %.2f mm off the pin pair's centre, %.2f mm out" % (name, cap, off, out)); continue
         what = ("%.2f mm off the centre of %s's %s / %s pin pair, %.2f mm further out than the courtyards need" % (off, swr, sw[0].split(".")[1], sw[1].split(".")[1], max(out, 0.0))) if turned else "its pads do not face the %s / %s pins of %s" % (sw[0].split(".")[1], sw[1].split(".")[1], swr)
+        if inway and not fixed_inway: what += "; in the way there: " + ", ".join(inway[:4])
         W("HOTFIT", "%s: %s is %s. Best spot if it is free: `%s %.2f %.2f r%d`; then solve it (layout.sh hot) and keep the move if the loop drops (bench board: 0.88 to 0.76 and 0.74 to 0.68 nH)" % (name, cap, what, cap, ox, oy, q), (cap,))
     # ---- hot loops: a via site for the return pins. The loop closes through the plane under the parts: on the
     # bench boards a switch whose return pins stood over a back-side pad of another net (no via possible) solved
