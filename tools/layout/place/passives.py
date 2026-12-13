@@ -23,6 +23,8 @@ Tuning: --gap=MM keeps that much room between two tool-placed parts (a track's w
 --strip_mm (1.0), --strip_price (2.0 per strip), --strip_pitch (0.65: chips with this pitch or finer get strips).
 --corridor_price (4): price per high-current band (minimum spanning tree of a 1 A+ net's placed pads, 0.4 mm per
 amp wide) a part on other nets covers, twice that for the 2.5 mm in front of a chip pin on such a net.
+--avoid=FILE: JSON list of [x, y, r]: no courtyard of a placed part within r mm of the point (repair.py writes it
+from the trial route's blocked pins).
 --moves=FILE writes the placed parts as absolute move lines (REF x y rN) to append to a moves.txt.
 Last line: 'passives: <n> placed, <m> twin copies, <k> with strip cost, mean cost <c> mm'."""
 import sys, os, json, re, math, collections
@@ -136,6 +138,7 @@ def main():
     # fine-pitch access strips (1.0 mm out from each signal pin of fine-pitch chips)
     fp_mm = float(opt.get("strip_pitch", 0.65)); SL = float(opt.get("strip_mm", 1.0)); SW = float(opt.get("strip_price", 2.0))
     GAP = float(opt.get("gap", 0.0))
+    AVOID = [tuple(v) for v in json.load(open(opt["avoid"]))] if opt.get("avoid") else []
     strips = []          # (net, box, side)
     chips = [r for r in placed if re.match(r"U\d", r)]
     for chip in chips:
@@ -256,6 +259,10 @@ def main():
                 bx0, by0, bx1, by1 = X + pb[0], Y + pb[1], X + pb[2], Y + pb[3]
                 dx = np.maximum(np.maximum(bx0 - tx, tx - bx1), 0); dy = np.maximum(np.maximum(by0 - ty, ty - by1), 0)
                 ok &= np.hypot(dx, dy) >= tr
+        # --avoid discs (repair loop): no courtyard within r of the point
+        for ax, ay, ar in AVOID:
+            dx = np.maximum(np.maximum(X0 - ax, ax - X1), 0); dy = np.maximum(np.maximum(Y0 - ay, ay - Y1), 0)
+            ok &= np.hypot(dx, dy) >= ar
         # vias under the courtyard
         for vn, vx, vy in vias:
             ok &= ~((X0 < vx) & (vx < X1) & (Y0 < vy) & (vy < Y1))
