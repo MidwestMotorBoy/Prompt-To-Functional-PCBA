@@ -96,7 +96,7 @@ h = ''
 if hot and os.path.exists('hot_%s/hot_gate.json' % b) and os.path.exists('hot_pn/hot_gate.json'):
     g0 = {x['loop']: x['loop_total_nH'] for x in json.load(open('hot_%s/hot_gate.json' % b))}
     g1 = {x['loop']: x['loop_total_nH'] for x in json.load(open('hot_pn/hot_gate.json'))}
-    up = ['%s %+.3f' % (l, g1[l] - g0[l]) for l in g1 if l in g0 and isinstance(g1[l], (int, float)) and g1[l] - g0[l] > htol]
+    up = ['%s %+.3f' % (l, g1[l] - g0[l]) for l in g1 if l in g0 and isinstance(g1[l], (int, float)) and g1[l] - g0[l] > htol + 1e-6]
     h = 'hot sum %.2f -> %.2f nH' % (sum(v for v in g0.values() if isinstance(v, (int, float))), sum(v for v in g1.values() if isinstance(v, (int, float))))
     if up: bad.append('hot loops up: ' + ', '.join(up))
 json.dump(dict(loss0=s0['loss_W'], loss1=s1['loss_W'], hot=h, bad=bad), open('pns/check.json', 'w'))

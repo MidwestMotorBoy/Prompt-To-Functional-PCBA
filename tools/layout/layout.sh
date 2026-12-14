@@ -33,7 +33,9 @@
 #                                 (SHUT IN lines name the join to move). Picture <run>/joins.png (window optional)
 #   pns   <run> [board]           opt-in open-net closer: KiCad's push-and-shove router (live pcbnew over the IPC API) on
 #                                 the signal connections <board> (default rt) leaves open, each kept only when KiCad's DRC
-#                                 finds fewer opens and nothing new; -> pn.kicad_pcb, scored, hot loops checked (pns/pns.sh).
+#                                 finds fewer opens and nothing new; walk around, shove, then a via session (router's via
+#                                 sites next to boxed pads, NOSITE/FENCED lines for pads it cannot serve);
+#                                 -> pn.kicad_pcb, scored, hot loops checked (pns/pns.sh).
 #                                 ROUTE_PNS=1 runs it at the end of route when nets are still open
 #   clean <run> [board]           shared trace cleanup on rt.kicad_pcb (pn.kicad_pcb when pns made a newer one)
 #                                 -> clean.kicad_pcb, scored (clean.score.json)

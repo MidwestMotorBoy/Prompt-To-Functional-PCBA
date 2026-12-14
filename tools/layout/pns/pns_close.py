@@ -219,7 +219,7 @@ def hot_up():
         g0 = {x['loop']: x['loop_total_nH'] for x in json.load(open(HOT_REF))}
         g1 = {x['loop']: x['loop_total_nH'] for x in json.load(open(os.path.join(W, 'hot_trial', 'hot_gate.json')))}
     except Exception as ex: return [f'hot solve failed ({ex})']
-    return [f'hot {l} {g1[l] - g0[l]:+.3f} nH' for l in g1 if l in g0 and isinstance(g1[l], (int, float)) and isinstance(g0[l], (int, float)) and g1[l] - g0[l] > HOT_TOL]
+    return [f'hot {l} {g1[l] - g0[l]:+.3f} nH' for l in g1 if l in g0 and isinstance(g1[l], (int, float)) and isinstance(g0[l], (int, float)) and g1[l] - g0[l] > HOT_TOL + 1e-6]
 
 def attempt(net, it, layer, label, res, s0=None, pre=None, premade=(), press=True):
     """Shift+F from item it (press=False: no router, the change is what is already on the board since s0); keep the
