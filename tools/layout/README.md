@@ -122,8 +122,7 @@ pcbnew in docker on a host Xvfb, talks to it over the IPC API (kicad-python) and
 - For each open connection KiCad's DRC lists on a signal net (nets of the HighCurrent, Power and GND classes, nets
   with a copper pour and the plane nets are left to the planner), one end is selected over the API and Shift+F
   ("Attempt Finish Selected") is pressed through XTEST; then the other end. A stuck router gets Escape after 8 s.
-  Walk around first; what stays open gets a second session in Shove mode. (`PNS_VIA=1`, experimental: an SMD pad
-  whose other end is a track on another layer also gets a via at that track's end; it closed nothing in the tests.)
+  Walk around first; what stays open gets a second session in Shove mode, then a via session (below).
 - Signal classes are drawn at the kit's one width (0.15 mm, the `--w` of `EROUTE_OPTS`) through a `.kicad_pro` copy;
   the result keeps the run's own project (class widths unchanged).
 - PNS does not route round copper pours (KiCad refills after routing), so each change is saved, refilled the way the
@@ -133,11 +132,24 @@ pcbnew in docker on a host Xvfb, talks to it over the IPC API (kicad-python) and
 - Result `pn.kicad_pcb`, scored, hot loops solved; any loop up (0.01 nH, the solve's step) drops the last closed net
   and runs again. One `PNS` line: opens before and after, DRC, loss, loop sum, minutes; `pn.pns.json` per net.
 
+- Via session (`PNS_VIA=0` skips it): "Attempt Finish" never changes layer, so for what is still open
+  `pns/vsites.py` takes the via sites next to each boxed pad from the kit router (`route/er.py` rules,
+  `eroute.escape_cands` laid exact as `EROUTE_ESC` lays them, every side of the pad; no via in another net's pour or
+  in a hot-loop area) and asks the router's own search whether the far end is reachable from each site, or from a
+  via at both ends. Per plan, best first: stub + via over the API, Shift+F from the via on the layer the search
+  took. Attempt Finish routes the ratsnest edge between the two pieces' nearest anchors, which is rarely the new
+  via (that is why the old experimental bridge closed nothing), so next the router's path is laid without its
+  middle 80 % (then 50 %) and PNS closes the gap; last the router's whole path. Same accept rule, plus the hot loops
+  of each kept change (1 min). A pad with no site prints `NOSITE <pin> ...: needs placement change near <REF>`; a
+  pad whose sites exist on the placement but are taken by other nets' routes prints `FENCED <pin> ... the routes of
+  <nets>` (a rip-up case, not a placement one). `PNS_MODES=via` runs only this session.
+
 What it closes and what not (`kicad-integrations/pns/RESULTS.md` in the project files): short single-layer gaps,
 including GateDrive nets at 0.15 mm (13 of 15 ripped connections on eighth-opus; team-e's last open net, Port 2 LG1;
-0 new DRC, loss and loops equal). "Attempt Finish" never
-changes layer, so a connection that needs a via (a pad boxed in on F.Cu) stays open; Shove mode does not shove
-planner power copper (refused). About 35 s per connection tried (refill, DRC and loss on each), 40 s per pcbnew start.
+0 new DRC, loss and loops equal); with the via session the last 2 of eighth-opus's ripped connections (SWDIO,
+UART_TX: 15 -> 0 open). Pins fenced on F.Cu by power copper or other routes stay open and are named. Shove mode
+does not shove planner power copper (refused). About 35 s per connection tried (refill, DRC and loss on each),
+40 s per pcbnew start, 1.5-3 min per connection in the via session.
 Setup: `pns/setup.sh` (venv with kicad-python and python-xlib, Xvfb on the host); `PNS_*` variables in `pns/pns.sh`.
 
 ## Planner rules added 2026-12-10

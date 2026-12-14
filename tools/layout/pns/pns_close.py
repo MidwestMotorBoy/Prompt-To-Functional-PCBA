@@ -24,7 +24,7 @@ KICAD_IMAGE for kicad-cli. Writes --out: per connection {net, result, time_s, ..
 import sys, os, json, time, subprocess, shutil, math, collections
 from kipy import KiCad
 from kipy.errors import ApiError
-from kipy.board_types import BoardLayer, Via
+from kipy.board_types import BoardLayer, Via, Track
 from kipy.geometry import Vector2
 
 A = {kv[0].replace('-', '_'): kv[1] for kv in (x[2:].split('=', 1) for x in sys.argv[1:] if x.startswith('--') and '=' in x)}
@@ -40,7 +40,8 @@ PROTECT_CLASSES = set(A.get('protect_classes', 'HighCurrent,Power,GND').split(',
 k = KiCad(socket_path=A['sock'], timeout_ms=300000); b = k.get_board()
 NM = 1e6
 VIA_D, VIA_DRILL = int(float(A.get('via', '0.45')) * NM), int(float(A.get('via_drill', '0.3')) * NM)
-VIA_BRIDGE = A.get('via_bridge', os.environ.get('PNS_VIA', '0')) == '1'   # experimental: closed nothing in the tests
+VIA_TRIES = int(A.get('via_tries', os.environ.get('PNS_VIA_TRIES', '4')))      # via plans tried per connection
+VIA_KIT = A.get('via_kit', os.environ.get('PNS_VIA_KIT', '1')) == '1'          # when PNS lays nothing from the via: the router's own path
 
 def log(*a):
     print(*a, flush=True)
@@ -152,6 +153,12 @@ def press_finish(item, layer):
     k.run_action('common.Control.zoomFitSelection'); time.sleep(0.2)
     subprocess.run(XC + ['m:670,400', 'key:shift+F'], check=True); time.sleep(0.3)
     ok = wait_idle(TIMEOUT)
+    if os.environ.get('PNS_SHOTS') == '1':
+        try:
+            from PIL import ImageGrab
+            global SHOT; SHOT = globals().get('SHOT', 0) + 1
+            ImageGrab.grab(xdisplay=os.environ.get('DISPLAY')).save(os.path.join(W, f'shot_{MODE}_{SHOT:02d}.png'))
+        except Exception as ex: log(f'  (screenshot failed: {ex})')
     if not ok:
         subprocess.run(XC + ['key:Escape', 'sleep:0.4', 'key:Escape'], check=True)
         if not wait_idle(10):
@@ -188,6 +195,8 @@ for z in b.get_zones():   # copper pours only (teardrops are zones too, on almos
         if z.type == ZT_COPPER and z.net and z.net.name: PROTECT.add(z.net.name)
     except Exception: pass
 # the reference every trial is compared with: the board as this pcbnew saves it (fills as the kit made them)
+for f in ('filled.kicad_pcb', 'filled.drc.json', 'vsites.json'):   # left by an earlier session
+    if os.path.exists(os.path.join(W, f)): os.remove(os.path.join(W, f))
 b.save_as(CW + '/start.kicad_pcb', overwrite=True, include_project=False); base = run_drc('start.kicad_pcb')
 A['base_drc'] = os.path.join(W, 'start.drc.json'); LOSS0 = base['loss_W']
 LOSS_REF = float(A['loss_ref']) if A.get('loss_ref') else LOSS0   # the routed board's loss: the tolerance holds for all sessions together
@@ -200,17 +209,31 @@ for c in open_conns(A['base_drc']):
 results = []
 log(f'pns {MODE}: {len(conns)} open connections, start: {base["n_un"]} unconnected, {base["n_err"]} DRC errors, loss {LOSS0} W')
 
-def attempt(net, it, layer, label, res, s0=None, pre=None):
-    """Shift+F from item it; keep the change when it passes the checks (returns True), else revert"""
+HOT_REF = A.get('hot_ref') if A.get('hot_ref') and os.path.exists(A.get('hot_ref')) else None
+HOT_TOL = float(os.environ.get('PNS_HOT_TOL', '0.005'))
+
+def hot_up():
+    """the hot loops of the filled trial board (grade/hot.sh, about 1 min) against --hot-ref: ['hot <loop> +x nH', ...]"""
+    subprocess.run(['bash', os.path.join(REPO, 'tools/layout/grade/hot.sh'), W, 'trial'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        g0 = {x['loop']: x['loop_total_nH'] for x in json.load(open(HOT_REF))}
+        g1 = {x['loop']: x['loop_total_nH'] for x in json.load(open(os.path.join(W, 'hot_trial', 'hot_gate.json')))}
+    except Exception as ex: return [f'hot solve failed ({ex})']
+    return [f'hot {l} {g1[l] - g0[l]:+.3f} nH' for l in g1 if l in g0 and isinstance(g1[l], (int, float)) and isinstance(g0[l], (int, float)) and g1[l] - g0[l] > HOT_TOL]
+
+def attempt(net, it, layer, label, res, s0=None, pre=None, premade=(), press=True):
+    """Shift+F from item it (press=False: no router, the change is what is already on the board since s0); keep the
+    change when it passes the checks (returns True), else revert. premade: snap entries laid before (stub and via)
+    that do not count as the router's work."""
     global base
     s0 = s0 or snap()
     if pre: pre()
-    finished = press_finish(it, layer)
+    finished = press_finish(it, layer) if press else True
     s1 = snap(); add, rem = diff(s0, s1)
     if not add and not rem:
         res.setdefault('notes', []).append(f'{label}: ' + ('nothing laid' if finished else 'stuck, Escape')); return False
-    if not any(x[0] == 'T' and x[1] == net for x in add):
-        res.setdefault('notes', []).append(f'{label}: no track laid'); revert(); return False
+    if press and not any(x[0] == 'T' and x[1] == net and x not in premade for x in add):
+        res.setdefault('notes', []).append(f'{label}: ' + ('nothing laid from it' if finished else 'stuck, Escape')); revert(); return False
     others = sorted({x[1] for x in add + rem if x[1] != net})
     prot = [n for n in others if n in PROTECT]
     if prot:
@@ -225,6 +248,8 @@ def attempt(net, it, layer, label, res, s0=None, pre=None):
     worse = sorted(t for t in set(d['err']) | set(d['warn']) if d['err'][t] > base['err'][t] or d['warn'][t] > base['warn'][t])
     if LOSS_REF is not None and d['loss_W'] is not None and d['loss_W'] > LOSS_REF * (1 + LTOL):
         worse.append(f'loss {LOSS_REF:.3f}->{d["loss_W"]:.3f} W')
+    if d['n_un'] < base['n_un'] and d['un'].get(net, 0) < base['un'].get(net, 0) and not worse and MODE == 'via' and HOT_REF:
+        worse += hot_up()        # a via and an inner-layer track can cut the return copper under a hot loop
     if d['n_un'] < base['n_un'] and d['un'].get(net, 0) < base['un'].get(net, 0) and not worse:
         b.save(); wait_idle(30)
         L = sum(math.hypot(x[5] - x[3], x[6] - x[4]) for x in add if x[0] == 'T' and x[1] == net) / NM
@@ -232,6 +257,7 @@ def attempt(net, it, layer, label, res, s0=None, pre=None):
                    vias=sum(1 for x in add if x[0] == 'V'), len_mm=round(L, 2), moved_nets=others,
                    unconnected=f'{base["n_un"]}->{d["n_un"]}', loss_W=d['loss_W'])
         shutil.copy(os.path.join(W, 'trial.kicad_pcb'), os.path.join(W, 'filled.kicad_pcb'))
+        shutil.copy(os.path.join(W, 'trial.drc.json'), os.path.join(W, 'filled.drc.json')); VS.clear()   # via sites change with the board
         base = d; return True
     rej = os.path.join(W, 'rejected'); os.makedirs(rej, exist_ok=True)
     tag = ''.join(ch if ch.isalnum() else '_' for ch in net) + '_' + ''.join(ch if ch.isalnum() else '_' for ch in label)
@@ -240,22 +266,138 @@ def attempt(net, it, layer, label, res, s0=None, pre=None):
     res.setdefault('notes', []).append(f'{label}: not kept ({"; ".join(why)}; unconnected {base["n_un"]}->{d["n_un"]})')
     revert(); return False
 
-def via_bridge(net, pad_end, trk_end, res):
-    """an SMD pad and a track on another layer: a via at either end of that track (nearest first), then Shift+F
-    from the pad on its own layer to the via; DRC decides whether the via fits"""
-    t = find_item(trk_end, net); p = find_item(pad_end, net)
-    if t is None or p is None: return False
+VS = {}
+# ---- via step (--mode=via): a stub and a via at a legal site next to a boxed pad, then PNS from the via on the layer
+# the kit router's search says gets through; vsites.py (the router's rules and escape search) gives the sites
+
+def vsites(pcb, drc, nets=None):
+    """dump <W>/<pcb> (edump.py in KiCad's python) and run vsites.py on it with <W>/<drc>: {(net, a xy, b xy): record}"""
+    stem = pcb[:-len('.kicad_pcb')]
+    shutil.copy(os.path.join(REPO, 'tools/layout/route/edump.py'), W)
+    subprocess.run(['docker', 'run', '--rm', '-u', '0', '--cpus', os.environ.get('PNS_CPUS', '2'), '-v', W + ':/w', '-w', '/w', IMG,
+                    'sh', '-c', f'python3 edump.py {pcb} {stem}.e.json'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+    cmd = ['python3', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vsites.py'), os.path.join(W, stem + '.e.json'), os.path.join(W, drc),
+           '--json=' + os.path.join(W, 'vsites.json'), '--protect-classes=' + ','.join(sorted(PROTECT_CLASSES))]
+    json.dump(sorted(PROTECT), open(os.path.join(W, 'vprotect.json'), 'w')); cmd.append('--protect=' + os.path.join(W, 'vprotect.json'))
+    if nets: cmd.append('--nets=' + ','.join(nets))
+    with open(os.path.join(W, 'vsites.txt'), 'a') as f:
+        subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT)
+    out = {}
+    try:
+        for r in json.load(open(os.path.join(W, 'vsites.json'))): out[ckey(r)] = r
+    except Exception: pass
+    return out
+
+def ckey(c):
+    return (c['net'],) + tuple(sorted(((round(c['a']['x'], 2), round(c['a']['y'], 2)), (round(c['b']['x'], 2), round(c['b']['y'], 2)))))
+
+def via_plans(r):
+    """(label, [sites], finish layer, router path items) best first: one via that gets through on one layer, then a
+    via at both ends, then plans whose rest needs the router's own vias (only its path can lay those)"""
+    plans = []
+    for e in r['ends']:
+        for s in e['sites']:
+            q = s.get('reach')
+            if q and q.get('items'): plans.append((f'via {e.get("ref")}.{e.get("pad")} {s["via"][0]:.2f},{s["via"][1]:.2f}', [s], q['layer'], q['items'],
+                                                   sum(1 for it in q['items'] if it[0] == 'V'), s['dist'] + 0.2 * q['len']))
+    q = r.get('both')
+    if q and q.get('items'):
+        sa, sb = r['ends'][0]['sites'][0], r['ends'][1]['sites'][0]
+        plans.append((f'vias at both ends {sa["via"][0]:.2f},{sa["via"][1]:.2f} + {sb["via"][0]:.2f},{sb["via"][1]:.2f}', [sa, sb], q['layer'], q['items'],
+                      sum(1 for it in q['items'] if it[0] == 'V'), sa['dist'] + sb['dist'] + 0.2 * q['len']))
+    plans.sort(key=lambda p: (p[4], p[5]))
+    return plans
+
+def lay(items, net_obj):
+    """create tracks ("T", L, ax, ay, bx, by, w) and vias ("V", -1, x, y, d, drill) of the kit's form on the board"""
     tv = [v for v in b.get_vias() if abs(v.diameter - VIA_D) < 1000] or b.get_vias()
-    pts = sorted([t.start, t.end], key=lambda q: math.hypot(q.x - p.position.x, q.y - p.position.y))
-    for q in pts:
-        if any(math.hypot(v.position.x - q.x, v.position.y - q.y) < 1000 for v in b.get_vias() if v.net.name == net): continue
+    new = []
+    for it in items:
+        if it[0] == 'T':
+            t = Track(); t.start = Vector2.from_xy(int(round(it[2] * NM)), int(round(it[3] * NM))); t.end = Vector2.from_xy(int(round(it[4] * NM)), int(round(it[5] * NM)))
+            t.width = int(round(it[6] * NM)); t.layer = LAYERS[LNAMES[it[1]]]; t.net = net_obj
+            if t.start.x == t.end.x and t.start.y == t.end.y: continue
+            new.append(t)
+        else:
+            v = Via(); v.position = Vector2.from_xy(int(round(it[2] * NM)), int(round(it[3] * NM))); v.net = net_obj
+            if tv: v.type = tv[0].type
+            v.diameter = VIA_D; v.drill_diameter = VIA_DRILL; new.append(v)
+    if new: b.create_items(new)
+    wait_idle(10)
+
+LNAMES = ['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu']
+
+def stub(s, via=True):
+    its = [('T', s['L'], s['pts'][j][0], s['pts'][j][1], s['pts'][j + 1][0], s['pts'][j + 1][1], SIG_W) for j in range(len(s['pts']) - 1)]
+    return its + ([('V', -1, s['via'][0], s['via'][1], VIA_D / NM, VIA_DRILL / NM)] if via else [])
+
+VIA_GAP = [float(g) for g in A.get('via_gap', os.environ.get('PNS_VIA_GAP', '0.8,0.5')).split(',') if float(g) > 0]
+
+def split_path(path, gap):
+    """a one-layer path of the router (tracks in order) without its middle <gap> share: (head items, tail items)"""
+    ts = [it for it in path if it[0] == 'T']
+    if not ts or any(it[0] == 'V' for it in path) or len({it[1] for it in ts}) > 1: return [], []
+    L = [math.hypot(t[4] - t[2], t[5] - t[3]) for t in ts]; tot = sum(L)
+    if tot < 0.8: return [], []
+    a, z = tot * (1 - gap) / 2, tot * (1 + gap) / 2
+    head, tail, acc = [], [], 0.0
+    for t, l in zip(ts, L):
+        s0, s1 = acc, acc + l; acc = s1
+        def pt(d):
+            u = 0 if l == 0 else (d - s0) / l; return (round(t[2] + u * (t[4] - t[2]), 4), round(t[3] + u * (t[5] - t[3]), 4))
+        if s0 < a: q = pt(min(s1, a)); head.append((t[0], t[1], t[2], t[3], q[0], q[1], t[6]))
+        if s1 > z: q = pt(max(s0, z)); tail.append((t[0], t[1], q[0], q[1], t[4], t[5], t[6]))
+    return [h for h in head if math.hypot(h[4] - h[2], h[5] - h[3]) > 1e-3], [h for h in tail if math.hypot(h[4] - h[2], h[5] - h[3]) > 1e-3]
+
+SIG_W = float(A.get('w', os.environ.get('PNS_W', '0.15')))
+
+def via_step(c, res):
+    """the via plans of connection c, best first, PNS_VIA_TRIES of them: stub + via (+ the far end's), Shift+F from the
+    via on the plan's layer; when PNS lays nothing, the router's own path for the rest (PNS_VIA_KIT=1)"""
+    global VS
+    net = c['net']; r = VS.get(ckey(c))
+    if r is None:
+        VS.update(vsites('start.kicad_pcb' if not os.path.exists(os.path.join(W, 'filled.kicad_pcb')) else 'filled.kicad_pcb',
+                         'start.drc.json' if not os.path.exists(os.path.join(W, 'filled.drc.json')) else 'filled.drc.json', [net]))
+        r = VS.get(ckey(c))
+    if r is None: res.setdefault('notes', []).append('vsites: connection not found'); return False
+    for e in r['ends']:
+        for k in ('nosite', 'fenced'):
+            if e.get(k): res.setdefault('findings', []).append(e[k])
+    netobj = next((p.net for p in b.get_pads() if p.net.name == net), None)
+    plans = via_plans(r)
+    if not plans: res.setdefault('notes', []).append('via: no site gets through (vsites)'); return False
+    for label, sites, layer, path, nv, _ in plans[:VIA_TRIES]:
+        if nv == 0 and len(sites) == 1 and layer == sites[0]['layer'] and all(it[1] == sites[0]['L'] for it in path if it[0] == 'T'):
+            # the router's way from the site stays on the pad's layer: the stub and that path without the via (an
+            # escape PNS's walk-around did not find from the pad)
+            s0 = snap(); lay(stub(sites[0], via=False) + path, netobj)
+            if attempt(net, None, None, f'{label.replace("via", "escape", 1)} + router path on {layer}, no via', res, s0=s0, press=False): return True
+            continue
+        # 1. stub + via, Shift+F from the via on the plan's layer
+        if nv == 0:
+            s0 = snap()
+            for s in sites: lay(stub(s), netobj)
+            pre = snap(); premade = set(diff(s0, pre)[0])
+            v = min((x for x in b.get_vias() if x.net.name == net), key=lambda x: math.hypot(x.position.x - sites[0]['via'][0] * NM, x.position.y - sites[0]['via'][1] * NM))
+            if attempt(net, v, layer, f'{label}, PNS from the via on {layer}', res, s0=s0, premade=premade): return True
+        # 2. Attempt Finish routes a ratsnest edge, and the edge between two pieces runs between their nearest
+        #    anchors, rarely from the new via: lay the router's path but its middle (PNS_VIA_GAP, 50 %) so the two
+        #    ends of the gap are the nearest anchors, then Shift+F from the first piece on that layer
+        for gap in (VIA_GAP if nv == 0 else []):
+            head, tail = split_path(path, gap)
+            if head and tail:
+                s0 = snap()
+                for s in sites: lay(stub(s), netobj)
+                lay(head + tail, netobj); pre = snap(); premade = set(diff(s0, pre)[0])
+                e = head[-1]; t = min((x for x in b.get_tracks() if x.net.name == net and x.layer == LAYERS[layer]),
+                                      key=lambda x: math.hypot(x.end.x - e[4] * NM, x.end.y - e[5] * NM) + math.hypot(x.start.x - e[2] * NM, x.start.y - e[3] * NM))
+                if attempt(net, t, layer, f'{label}, router path with a {gap:.0%} gap, PNS on {layer}', res, s0=s0, premade=premade): return True
+        if not VIA_KIT: continue
+        # 3. the router's whole path
         s0 = snap()
-        v = Via(); v.position = Vector2.from_xy(q.x, q.y); v.net = t.net
-        if tv: v.type = tv[0].type
-        v.diameter = VIA_D; v.drill_diameter = VIA_DRILL
-        b.create_items([v])
-        if attempt(net, find_item(pad_end, net), pad_end.get('layer'), f'via at {q.x / NM:.2f},{q.y / NM:.2f} + pad', res, s0=s0):
-            return True
+        lay([it for s in sites for it in stub(s)] + list(path), netobj)
+        if attempt(net, None, None, f'{label} + router path on {layer} ({len(path)} items)', res, s0=s0, press=False): return True
     return False
 
 for c in conns:
@@ -263,21 +405,19 @@ for c in conns:
     if base['un'].get(net, 0) == 0:
         res.update(result='closed before'); results.append(res); continue
     done = False
-    for ei, e in enumerate((c['a'], c['b'])):
+    for ei, e in enumerate((c['a'], c['b']) if MODE != 'via' else ()):
         it = find_item(e, net)
         if it is None:
             res.setdefault('notes', []).append(f'no item for {e["kind"]} at {e["x"]},{e["y"]}'); continue
         if attempt(net, it, e.get('layer'), f'from {e["kind"]} {e["x"]:.2f},{e["y"]:.2f}', res): done = True; break
-    if not done and VIA_BRIDGE:
-        for pe, te in ((c['a'], c['b']), (c['b'], c['a'])):
-            if pe['kind'] == 'pad' and te['kind'] == 'track' and te.get('layer') != pe.get('layer') and pe.get('layer') in ('F.Cu', 'B.Cu'):
-                if via_bridge(net, pe, te, res): done = True
-                break
+    if not done and MODE == 'via':
+        done = via_step(c, res)
     if not done: res['result'] = 'open'
     res['time_s'] = round(time.time() - t0, 1); results.append(res)
     log(f'  {net:40s} {res["result"]:6s} {res["time_s"]:5.1f} s  ' +
         (f'{res.get("how")}: {res.get("segs")} segs {res.get("len_mm")} mm' + (f', {res["vias"]} via' if res.get('vias') else '') + (f', moved {",".join(res["moved_nets"])}' if res.get('moved_nets') else '') if done
          else '; '.join(res.get('notes', []))))
+    for f in res.get('findings', []): log('    ' + f)
 if any(r['result'] == 'closed' for r in results):   # the kept state, with its pours filled, becomes the work board
     shutil.copy(os.path.join(W, 'filled.kicad_pcb'), os.path.join(W, BOARD))
 json.dump(dict(results=results, n_un=base['n_un'], n_err=base['n_err'], loss0=LOSS0, loss=base['loss_W']), open(A.get('out', os.path.join(W, f'pns_{MODE}.json')), 'w'), indent=1)
