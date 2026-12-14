@@ -31,7 +31,12 @@
 #   joins <run> [x0 y0 x1 y1]     dry run of routes.txt on cu.kicad_pcb, about 2 min, no KiCad: lays the taps and joins,
 #                                 then tests every signal net on its own and prints the nets a tap or join shuts in
 #                                 (SHUT IN lines name the join to move). Picture <run>/joins.png (window optional)
-#   clean <run> [board]           shared trace cleanup on rt.kicad_pcb -> clean.kicad_pcb, scored (clean.score.json)
+#   pns   <run> [board]           opt-in open-net closer: KiCad's push-and-shove router (live pcbnew over the IPC API) on
+#                                 the signal connections <board> (default rt) leaves open, each kept only when KiCad's DRC
+#                                 finds fewer opens and nothing new; -> pn.kicad_pcb, scored, hot loops checked (pns/pns.sh).
+#                                 ROUTE_PNS=1 runs it at the end of route when nets are still open
+#   clean <run> [board]           shared trace cleanup on rt.kicad_pcb (pn.kicad_pcb when pns made a newer one)
+#                                 -> clean.kicad_pcb, scored (clean.score.json)
 #   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,In3,B] [--scale=PX_PER_MM]
 #                                 picture of a window with net names: <run>/view_<board>_<x0>_<y0>.png
 #   hot   <run> [board] [loop]    hot loops only (3-D loop solve), 1 min, no KiCad: per loop nH, limit, best bench
@@ -51,13 +56,13 @@ LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 . "$LAYOUT/env.sh"
 SUB=$1; shift
-usage() { sed -n '2,48p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,53p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
   if [ -z "$LAYOUT_BOARD_FIXED" ] && [ -f "$1/board.path" ] && [ "$(cat "$1/board.path")" != "$BOARD" ]; then
     export BOARD=$(cat "$1/board.path"); . "$LAYOUT/env.sh"; fi; }
-latest() { for b in clean rt cu bare; do [ -f "$1/$b.kicad_pcb" ] && { echo $b; return; }; done; }
+latest() { for b in clean pn rt cu bare; do [ -f "$1/$b.kicad_pcb" ] && { echo $b; return; }; done; }
 t0=$(date +%s); took() { echo "[$SUB] $(( ($(date +%s) - t0) / 60 )) min $(( ($(date +%s) - t0) % 60 )) s"; }
 
 do_init() {
@@ -123,7 +128,8 @@ do_route() {
     [0-9]*) N=$a;; *) echo "unknown option $a"; exit 1;; esac; done
   bash $LAYOUT/route/route.sh "$R" "$N" || exit 1
   [ -f "$R/rt.kicad_pcb" ] || { echo "no rt.kicad_pcb"; exit 1; }
-  bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; python3 $LAYOUT/copper/losscmp.py "$R" rt; took
+  bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; python3 $LAYOUT/copper/losscmp.py "$R" rt
+  if [ "${ROUTE_PNS:-0}" = 1 ] && ! grep -q '"unconnected": 0' "$R/rt.score.json"; then bash $LAYOUT/pns/pns.sh "$R" rt; fi; took
 }
 
 do_joins() {
@@ -140,7 +146,8 @@ do_joins() {
 
 do_clean() {
   local R; R=$(rundir "$1"); useboard "$R"
-  bash $LAYOUT/clean/clean.sh "$R" "${2:-rt}" || exit 1
+  local B=${2:-rt}; [ -z "$2" ] && [ -f "$R/pn.kicad_pcb" ] && [ "$R/pn.kicad_pcb" -nt "$R/rt.kicad_pcb" ] && { B=pn; echo "clean: taking pn (layout.sh pns result; layout.sh clean <run> rt for the router's board)"; }
+  bash $LAYOUT/clean/clean.sh "$R" "$B" || exit 1
   bash $LAYOUT/copper/score.sh "$R" clean --render | tail -1; python3 $LAYOUT/copper/losscmp.py "$R" clean; took
 }
 
@@ -181,6 +188,7 @@ do_helper() {   # the bench agents' own helpers (tools/layout/helpers)
 
 case $SUB in
   pads|win|free|hcheck|pieces|prox) do_helper "$@";;
+  pns) R=$(rundir "$1"); useboard "$R"; bash $LAYOUT/pns/pns.sh "$R" "${2:-rt}"; took;;
   init) do_init "$@";; moves) do_moves "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
   view) do_view "$@";; score) do_score "$@";; loss) R=$(rundir "$1"); useboard "$R"; python3 $LAYOUT/copper/losstab.py "$R" ${2:-cu};; status) do_status "$@";;
   -h|--help|help) usage;;

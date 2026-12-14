@@ -59,7 +59,7 @@ if [ -f "${POS[0]}" ]; then                       # board mode
 else                                              # run mode
   case ${POS[0]} in */*) R=${POS[0]};; *) R=$RUNS/${POS[0]};; esac
   [ -d "$R" ] || { echo "no board file or run folder: ${POS[0]}"; exit 2; }
-  NAME=${POS[1]:-}; if [ -z "$NAME" ]; then for b in clean rt cu; do [ -f "$R/$b.kicad_pcb" ] && { NAME=$b; break; }; done; fi
+  NAME=${POS[1]:-}; if [ -z "$NAME" ]; then for b in clean pn rt cu; do [ -f "$R/$b.kicad_pcb" ] && { NAME=$b; break; }; done; fi
   IN=$(readlink -f "$R/$NAME.kicad_pcb"); OUT=$R/grade_$NAME
   [ -f "$IN" ] || { echo "no $R/$NAME.kicad_pcb"; exit 2; }
   TAG=${TAG:-$(basename "$R")_$NAME}

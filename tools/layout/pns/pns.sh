@@ -1,0 +1,123 @@
+#!/bin/bash
+# pns.sh <run dir> [board, default rt]     open-net closer: KiCad 10's push-and-shove router (PNS) on the connections a
+#   routed board still leaves open (`layout.sh pns`). Opt-in, after `route` and before `clean`.
+#   1. <run>/pns/work.kicad_pcb = a copy of <board>; its .kicad_pro copy draws every signal class (all classes but
+#      PNS_PROTECT_CLASSES) at the kit's one signal width (PNS_W, default the --w of EROUTE_OPTS_DEFAULT, 0.15 mm),
+#      so a GateDrive net (0.4 mm class width) can still be laid where only a 0.15 mm track fits.
+#   2. pcbnew (docker, host Xvfb, IPC API) in Walk around mode: pns_close.py takes every open connection KiCad's DRC
+#      lists on a signal net (nets of PNS_PROTECT_CLASSES, nets with a zone and the plane nets are skipped), selects
+#      one end and presses Shift+F ("Attempt Finish Selected"), then the other end; a stuck router gets Escape after
+#      PNS_TIMEOUT s. Each change is kept only when it touches no protected copper and kicad-cli DRC shows fewer open
+#      connections, fewer on that net, and no error or warning type grown; otherwise the board is reverted.
+#   3. The connections still open get a second session in Shove mode under the same rule (PNS_SHOVE=0 skips it).
+#   4. Result <run>/pn.kicad_pcb with the run's own .kicad_pro/.kicad_dru (class widths as before), scored like
+#      every board (pn.score.json, DC loss) and its hot loops solved (pn hot_pn/, PNS_HOT=0 skips). If the loss rose
+#      more than PNS_LOSS_TOL (1 %) or a hot loop by more than PNS_HOT_TOL nH (0.01), the closed nets are dropped one
+#      at a time, last first, and the closing is run again without them until both hold.
+#   `layout.sh clean <run>` then takes pn (it takes pn when pn is newer than rt), and `grade` the clean board.
+# Setup (once per container): pns/setup.sh (venv with kicad-python and python-xlib; Xvfb on the host; docker image).
+# Environment: PNS_DISPLAY (X display number, 95), PNS_CPUS (2), PNS_TIMEOUT (8 s), PNS_W, PNS_SHOVE, PNS_HOT,
+#   PNS_PROTECT_CLASSES (HighCurrent,Power,GND), PNS_VENV (~/.cache/layout-pns/venv), PNS_KEEP_X=1 leaves pcbnew running.
+set -o pipefail
+HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/../env.sh"
+R=$(cd "$1" && pwd) || exit 1; B=${2:-rt}; cd "$R"
+[ -f "$B.kicad_pcb" ] || { echo "no $R/$B.kicad_pcb: run layout.sh route first"; exit 1; }
+: "${PNS_VENV:=$HOME/.cache/layout-pns/venv}"; PY=$PNS_VENV/bin/python
+[ -x "$PY" ] || bash "$HERE/setup.sh" || exit 1
+N=${PNS_DISPLAY:-95}; export PNS_CPUS=${PNS_CPUS:-2}
+PW=${PNS_W:-$(echo "${EROUTE_OPTS-$EROUTE_OPTS_DEFAULT}" | grep -o -- '--w=[0-9.]*' | cut -d= -f2)}; PW=${PW:-0.15}
+PC=${PNS_PROTECT_CLASSES:-HighCurrent,Power,GND}
+PROT=$(python3 -c "import json,sys,os; print(json.dumps(sorted(set(os.environ.get('SOFTNETS','').split(',')) | set(json.load(open(sys.argv[1])) if os.path.exists(sys.argv[1]) else []) - {''})))" "$R/terms.json")
+t0=$(date +%s)
+
+prep() {   # prep <skip nets json>: fresh work folder from <board>
+  rm -rf pns; mkdir -p pns; cp $B.kicad_pcb pns/work.kicad_pcb
+  for e in kicad_pro kicad_dru; do if [ -f $B.$e ]; then cp $B.$e pns/orig.$e; else cp $BOARD_TEMPLATE_DIR/board.$e pns/orig.$e; fi; done
+  cp pns/orig.kicad_dru pns/work.kicad_dru
+  echo "$PROT" > pns/protect.json; echo "$1" > pns/skip.json
+  python3 - pns/orig.kicad_pro pns/work.kicad_pro "$PW" "$PC" <<'P'
+import json, sys
+d = json.load(open(sys.argv[1])); w = float(sys.argv[3]); prot = set(sys.argv[4].split(','))
+for c in d['net_settings']['classes']:
+    if c.get('name') not in prot and c.get('track_width', 0) > w: c['track_width'] = w
+json.dump(d, open(sys.argv[2], 'w'), indent=2)
+P
+}
+session() {   # session <walk|shove>: one pcbnew, pns_close.py over the open connections of the work board
+  local S; S=$(bash "$HERE/pcbnew_ipc.sh" start "$R/pns" work.kicad_pcb $N $1 | tail -1)
+  case $S in ipc://*) ;; *) echo "pcbnew did not start: $S"; bash "$HERE/pcbnew_ipc.sh" stop $N; return 1;; esac
+  DISPLAY=:$N "$PY" "$HERE/pns_close.py" --sock=$S --dir="$R/pns" --board=work.kicad_pcb --pro="$R/pns/orig.kicad_pro" \
+    --mode=$1 --protect="$R/pns/protect.json" --skip="$R/pns/skip.json" --protect-classes=$PC --constraints="$BOARD_CONSTRAINTS" --loss-ref=$LREF --loss-tol=${PNS_LOSS_TOL:-0.01} --out="$R/pns/$1.json" 2>&1 | tee -a pns/pns.log | grep -v "^  .*skipped"
+  local rc=$?; [ "$PNS_KEEP_X" = 1 ] || bash "$HERE/pcbnew_ipc.sh" stop $N; return $rc
+}
+closeall() {   # closeall <skip nets json>
+  prep "$1"
+  session walk || return 1
+  if [ "${PNS_SHOVE:-1}" != 0 ] && python3 -c "import json,sys; d=json.load(open('pns/walk.json')); sys.exit(0 if any(r['result']=='open' for r in d['results']) else 1)"; then
+    session shove || return 1; fi
+  cp pns/work.kicad_pcb pn.kicad_pcb; cp pns/orig.kicad_pro pn.kicad_pro; cp pns/orig.kicad_dru pn.kicad_dru
+  bash $LAYOUT/copper/score.sh "$R" pn --render > pns/score.log 2>&1
+}
+closed() { python3 -c "
+import json, os
+r = []
+for m in ('walk', 'shove'):
+    p = 'pns/%s.json' % m
+    if os.path.exists(p): r += [x['net'] for x in json.load(open(p))['results'] if x['result'] == 'closed']
+print(json.dumps(r))"; }
+check() {   # loss and hot loops of pn against <board>; prints the verdict line, exit 1 when worse
+  [ -f $B.score.json ] || bash $LAYOUT/copper/score.sh "$R" $B > /dev/null 2>&1
+  if [ "${PNS_HOT:-1}" != 0 ]; then
+    [ -f hot_$B/hot_gate.json ] || bash $LAYOUT/grade/hot.sh "$R" $B > /dev/null 2>&1
+    bash $LAYOUT/grade/hot.sh "$R" pn > pns/hot.log 2>&1; fi
+  python3 - $B "${PNS_LOSS_TOL:-0.01}" "${PNS_HOT_TOL:-0.01}" "${PNS_HOT:-1}" <<'P'
+import json, sys, os
+b, ltol, htol, hot = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4] != '0'
+s0 = json.load(open(b + '.score.json')); s1 = json.load(open('pn.score.json'))
+bad = []
+if s1['loss_W'] > s0['loss_W'] * (1 + ltol) + 1e-9: bad.append('loss %.3f -> %.3f W' % (s0['loss_W'], s1['loss_W']))
+h = ''
+if hot and os.path.exists('hot_%s/hot_gate.json' % b) and os.path.exists('hot_pn/hot_gate.json'):
+    g0 = {x['loop']: x['loop_total_nH'] for x in json.load(open('hot_%s/hot_gate.json' % b))}
+    g1 = {x['loop']: x['loop_total_nH'] for x in json.load(open('hot_pn/hot_gate.json'))}
+    up = ['%s %+.3f' % (l, g1[l] - g0[l]) for l in g1 if l in g0 and isinstance(g1[l], (int, float)) and g1[l] - g0[l] > htol]
+    h = 'hot sum %.2f -> %.2f nH' % (sum(v for v in g0.values() if isinstance(v, (int, float))), sum(v for v in g1.values() if isinstance(v, (int, float))))
+    if up: bad.append('hot loops up: ' + ', '.join(up))
+json.dump(dict(loss0=s0['loss_W'], loss1=s1['loss_W'], hot=h, bad=bad), open('pns/check.json', 'w'))
+print('check: loss %.3f -> %.3f W, %s%s' % (s0['loss_W'], s1['loss_W'], h or 'hot loops not solved', ('; WORSE: ' + '; '.join(bad)) if bad else ''))
+sys.exit(1 if bad else 0)
+P
+}
+
+[ -f $B.score.json ] || bash $LAYOUT/copper/score.sh "$R" $B > /dev/null 2>&1
+LREF=$(python3 -c "import json; print(json.load(open('$B.score.json'))['loss_W'])")
+echo "pns: $B -> pn, signal width $PW mm, protected classes $PC"
+SKIP='[]'
+closeall "$SKIP" || exit 1
+until check; do
+  C=$(closed); [ "$C" = "[]" ] && break
+  SKIP=$(python3 -c "import json,sys; s=json.loads(sys.argv[1]); c=json.loads(sys.argv[2]); print(json.dumps(s+[c[-1]]))" "$SKIP" "$C")
+  echo "dropping $(python3 -c "import json,sys; print(json.loads(sys.argv[1])[-1])" "$SKIP") and closing again"
+  closeall "$SKIP" || exit 1
+done
+[ "$PNS_KEEP_X" = 1 ] || bash "$HERE/pcbnew_ipc.sh" stopx $N
+python3 - $B $(( $(date +%s) - t0 )) <<'P'
+import json, sys, os
+b, dt = sys.argv[1], int(sys.argv[2])
+s0 = json.load(open(b + '.score.json')); s1 = json.load(open('pn.score.json')); ck = json.load(open('pns/check.json'))
+res = []
+for m in ('walk', 'shove'):
+    p = 'pns/%s.json' % m
+    if os.path.exists(p): res += json.load(open(p))['results']
+done = [r for r in res if r['result'] == 'closed']; still = sorted({r['net'] for r in res if r['result'] == 'open'} - {r['net'] for r in done})
+print('PNS %s -> pn: unconnected %d -> %d, DRC errors %d -> %d, loss %.3f -> %.3f W%s, %d min %d s' % (
+    b, s0['unconnected'], s1['unconnected'], s0['drc_errors'], s1['drc_errors'], s0['loss_W'], s1['loss_W'],
+    (', ' + ck['hot']) if ck.get('hot') else '', dt // 60, dt % 60))
+for r in done: print('  closed %-34s %-5s %s segs %s mm%s' % (r['net'], r['mode'], r.get('segs'), r.get('len_mm'), (', moved ' + ','.join(r['moved_nets'])) if r.get('moved_nets') else ''))
+for n in still: print('  open   %s' % n)
+if ck.get('bad'): print('  WORSE: ' + '; '.join(ck['bad']))
+json.dump(dict(board=b, unconnected=[s0['unconnected'], s1['unconnected']], drc_errors=[s0['drc_errors'], s1['drc_errors']],
+               loss_W=[s0['loss_W'], s1['loss_W']], hot=ck.get('hot'), closed=[r['net'] for r in done], open=still, seconds=dt, results=res),
+          open('pn.pns.json', 'w'), indent=1)
+P
+echo "next: layout.sh clean $(basename "$R")   (takes pn)"

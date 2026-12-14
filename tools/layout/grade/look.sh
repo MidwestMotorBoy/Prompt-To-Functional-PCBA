@@ -32,7 +32,7 @@ else
     [ -f "$R/placement.json" ] && [ -f "$R/base.e.json" ] || { echo "no $R/placement.json: run layout.sh moves first"; exit 2; }
     OUT=$R/look_place
   else
-    if [ -z "$NAME" ]; then for b in clean rt cu; do [ -f "$R/$b.kicad_pcb" ] && { NAME=$b; break; }; done; fi
+    if [ -z "$NAME" ]; then for b in clean pn rt cu; do [ -f "$R/$b.kicad_pcb" ] && { NAME=$b; break; }; done; fi
     IN=$R/$NAME.kicad_pcb; [ -f "$IN" ] || { echo "no $IN"; exit 2; }; OUT=$R/look_$NAME
   fi
 fi
