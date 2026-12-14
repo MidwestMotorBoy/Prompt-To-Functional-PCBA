@@ -16,7 +16,7 @@ A change is checked at once and taken net by net:
   - the board is saved as a copy (trial.kicad_pcb) and kicad-cli DRC runs on it: the change is kept only when the
     open connections drop, the net's own open connections drop, and no DRC error or warning type grows. Kept: the
     work board is saved. Not kept: the work board is reverted from disk. PNS does not route round copper pours
-    (KiCad expects a refill after routing), so every trial is refilled first, and with --constraints its DC loss
+    (KiCad expects a refill after routing), so the saved copy is refilled the way the kit fills (pcbnew python), and with --constraints its DC loss
     (the kit's dc_score.py) may not exceed --loss-ref by more than --loss-tol (1 %).
 Needs DISPLAY (the X server pcbnew draws on), kicad-python and python-xlib, xclick.py beside this file, docker with
 KICAD_IMAGE for kicad-cli. Writes --out: per connection {net, result, time_s, ...} and the last DRC summary.
@@ -55,7 +55,11 @@ def drc_summary(path):
             s = it['description']; un[s[s.find('[') + 1:s.find(']')] if '[' in s else '?'] += 1
     return dict(err=err, warn=warn, un=un, n_un=sum(un.values()), n_err=sum(err.values()))
 
-def run_drc(pcb):
+FILL_PY = '''import pcbnew, sys
+b = pcbnew.LoadBoard(sys.argv[1]); b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save(sys.argv[1])
+'''
+
+def run_drc(pcb, fill=False):
     """kicad-cli DRC on <W>/<pcb> with the original project rules beside it, and its DC loss (cu_dump.py in KiCad's
     python, then the kit's dc_score.py with --constraints) when --constraints is given; returns the DRC summary + loss_W"""
     stem = pcb[:-len('.kicad_pcb')]
@@ -64,6 +68,9 @@ def run_drc(pcb):
     if os.path.exists(dru): shutil.copy(dru, os.path.join(W, stem + '.kicad_dru'))
     out = stem + '.drc.json'; dc = A.get('constraints')
     cmd = f'kicad-cli pcb drc --severity-all --format json -o {out} {pcb} >/dev/null 2>&1'
+    if fill:
+        open(os.path.join(W, 'pns_fill.py'), 'w').write(FILL_PY)
+        cmd = f'python3 pns_fill.py {pcb} >/dev/null 2>&1; ' + cmd
     if dc:
         shutil.copy(os.path.join(REPO, 'tools/copper/cu_dump.py'), W)
         cmd += f'; python3 cu_dump.py {pcb} {stem}.json >/dev/null 2>&1'
@@ -180,8 +187,7 @@ for z in b.get_zones():   # copper pours only (teardrops are zones too, on almos
     try:
         if z.type == ZT_COPPER and z.net and z.net.name: PROTECT.add(z.net.name)
     except Exception: pass
-# the reference every trial is compared with: the board as this pcbnew fills and saves it
-b.refill_zones(max_poll_seconds=120); wait_idle(60); b.save(); wait_idle(30)
+# the reference every trial is compared with: the board as this pcbnew saves it (fills as the kit made them)
 b.save_as(CW + '/start.kicad_pcb', overwrite=True, include_project=False); base = run_drc('start.kicad_pcb')
 A['base_drc'] = os.path.join(W, 'start.drc.json'); LOSS0 = base['loss_W']
 LOSS_REF = float(A['loss_ref']) if A.get('loss_ref') else LOSS0   # the routed board's loss: the tolerance holds for all sessions together
@@ -192,7 +198,7 @@ for c in open_conns(A['base_drc']):
     if c['a']['kind'] == 'zone' or c['b']['kind'] == 'zone': log(f'  {c["net"]:40s} skipped (zone end)'); continue
     conns.append(c)
 results = []
-log(f'pns {MODE}: {len(conns)} open connections, start (refilled): {base["n_un"]} unconnected, {base["n_err"]} DRC errors, loss {LOSS0} W')
+log(f'pns {MODE}: {len(conns)} open connections, start: {base["n_un"]} unconnected, {base["n_err"]} DRC errors, loss {LOSS0} W')
 
 def attempt(net, it, layer, label, res, s0=None, pre=None):
     """Shift+F from item it; keep the change when it passes the checks (returns True), else revert"""
@@ -209,10 +215,11 @@ def attempt(net, it, layer, label, res, s0=None, pre=None):
     prot = [n for n in others if n in PROTECT]
     if prot:
         res.setdefault('notes', []).append(f'{label}: moved protected copper of ' + ', '.join(prot)); revert(); return False
-    # PNS does not route round copper pours (KiCad refills them after routing): refill, then check
-    b.refill_zones(max_poll_seconds=120); wait_idle(60)
+    # PNS does not route round copper pours (KiCad refills them after routing): the saved copy is refilled the way
+    # the kit fills (pcbnew python ZONE_FILLER, as eapply.py), then checked. pcbnew's own refill over the API gave
+    # other fills than the kit's on an untouched board (a hot loop 0.07 nH up), so the live board is not refilled.
     b.save_as(CW + '/trial.kicad_pcb', overwrite=True, include_project=False)
-    d = run_drc('trial.kicad_pcb')
+    d = run_drc('trial.kicad_pcb', fill=True)
     worse = sorted(t for t in set(d['err']) | set(d['warn']) if d['err'][t] > base['err'][t] or d['warn'][t] > base['warn'][t])
     if LOSS_REF is not None and d['loss_W'] is not None and d['loss_W'] > LOSS_REF * (1 + LTOL):
         worse.append(f'loss {LOSS_REF:.3f}->{d["loss_W"]:.3f} W')
@@ -222,6 +229,7 @@ def attempt(net, it, layer, label, res, s0=None, pre=None):
         res.update(result='closed', how=label, segs=sum(1 for x in add if x[0] == 'T' and x[1] == net),
                    vias=sum(1 for x in add if x[0] == 'V'), len_mm=round(L, 2), moved_nets=others,
                    unconnected=f'{base["n_un"]}->{d["n_un"]}', loss_W=d['loss_W'])
+        shutil.copy(os.path.join(W, 'trial.kicad_pcb'), os.path.join(W, 'filled.kicad_pcb'))
         base = d; return True
     rej = os.path.join(W, 'rejected'); os.makedirs(rej, exist_ok=True)
     tag = ''.join(ch if ch.isalnum() else '_' for ch in net) + '_' + ''.join(ch if ch.isalnum() else '_' for ch in label)
@@ -268,4 +276,6 @@ for c in conns:
     log(f'  {net:40s} {res["result"]:6s} {res["time_s"]:5.1f} s  ' +
         (f'{res.get("how")}: {res.get("segs")} segs {res.get("len_mm")} mm' + (f', {res["vias"]} via' if res.get('vias') else '') + (f', moved {",".join(res["moved_nets"])}' if res.get('moved_nets') else '') if done
          else '; '.join(res.get('notes', []))))
+if any(r['result'] == 'closed' for r in results):   # the kept state, with its pours filled, becomes the work board
+    shutil.copy(os.path.join(W, 'filled.kicad_pcb'), os.path.join(W, BOARD))
 json.dump(dict(results=results, n_un=base['n_un'], n_err=base['n_err'], loss0=LOSS0, loss=base['loss_W']), open(A.get('out', os.path.join(W, f'pns_{MODE}.json')), 'w'), indent=1)

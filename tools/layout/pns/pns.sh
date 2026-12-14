@@ -12,7 +12,7 @@
 #   3. The connections still open get a second session in Shove mode under the same rule (PNS_SHOVE=0 skips it).
 #   4. Result <run>/pn.kicad_pcb with the run's own .kicad_pro/.kicad_dru (class widths as before), scored like
 #      every board (pn.score.json, DC loss) and its hot loops solved (pn hot_pn/, PNS_HOT=0 skips). If the loss rose
-#      more than PNS_LOSS_TOL (1 %) or a hot loop by more than PNS_HOT_TOL nH (0.01), the closed nets are dropped one
+#      more than PNS_LOSS_TOL (1 %) or any hot loop rose (by more than PNS_HOT_TOL, 0.005 nH: the solve reports 0.01 steps), the closed nets are dropped one
 #      at a time, last first, and the closing is run again without them until both hold.
 #   `layout.sh clean <run>` then takes pn (it takes pn when pn is newer than rt), and `grade` the clean board.
 # Setup (once per container): pns/setup.sh (venv with kicad-python and python-xlib; Xvfb on the host; docker image).
@@ -70,7 +70,7 @@ check() {   # loss and hot loops of pn against <board>; prints the verdict line,
   if [ "${PNS_HOT:-1}" != 0 ]; then
     [ -f hot_$B/hot_gate.json ] || bash $LAYOUT/grade/hot.sh "$R" $B > /dev/null 2>&1
     bash $LAYOUT/grade/hot.sh "$R" pn > pns/hot.log 2>&1; fi
-  python3 - $B "${PNS_LOSS_TOL:-0.01}" "${PNS_HOT_TOL:-0.01}" "${PNS_HOT:-1}" <<'P'
+  python3 - $B "${PNS_LOSS_TOL:-0.01}" "${PNS_HOT_TOL:-0.005}" "${PNS_HOT:-1}" <<'P'
 import json, sys, os
 b, ltol, htol, hot = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4] != '0'
 s0 = json.load(open(b + '.score.json')); s1 = json.load(open('pn.score.json'))

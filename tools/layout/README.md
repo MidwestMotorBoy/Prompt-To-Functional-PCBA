@@ -126,11 +126,12 @@ pcbnew in docker on a host Xvfb, talks to it over the IPC API (kicad-python) and
   whose other end is a track on another layer also gets a via at that track's end; it closed nothing in the tests.)
 - Signal classes are drawn at the kit's one width (0.15 mm, the `--w` of `EROUTE_OPTS`) through a `.kicad_pro` copy;
   the result keeps the run's own project (class widths unchanged).
-- PNS does not route round copper pours (KiCad refills after routing), so each change is refilled and then kept
+- PNS does not route round copper pours (KiCad refills after routing), so each change is saved, refilled the way the
+  kit fills (pcbnew python; pcbnew's own refill over the API gave other fills, a loop 0.07 nH up) and then kept
   only when it touches no power copper, kicad-cli DRC shows fewer open connections (fewer on that net) and no error
   or warning type grown, and the DC loss stays within 1 % of the routed board's. Otherwise pcbnew reverts it.
-- Result `pn.kicad_pcb`, scored, hot loops solved; a loop up by more than 0.01 nH drops the last closed net and runs
-  again. One `PNS` line: opens before and after, DRC, loss, loop sum, minutes; `pn.pns.json` per net.
+- Result `pn.kicad_pcb`, scored, hot loops solved; any loop up (0.01 nH, the solve's step) drops the last closed net
+  and runs again. One `PNS` line: opens before and after, DRC, loss, loop sum, minutes; `pn.pns.json` per net.
 
 What it closes and what not (`pns/RESULTS` in the project files): short single-layer gaps, including GateDrive nets
 at 0.15 mm (13 of 15 ripped connections on eighth-opus, 0 new DRC, loss and loops equal). "Attempt Finish" never
