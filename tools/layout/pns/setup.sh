@@ -8,7 +8,7 @@
 set -e
 : "${PNS_VENV:=$HOME/.cache/layout-pns/venv}"
 if [ ! -x "$PNS_VENV/bin/python" ] || ! "$PNS_VENV/bin/python" -c "import kipy, Xlib" 2>/dev/null; then
-  python3 -m venv "$PNS_VENV"; "$PNS_VENV/bin/pip" install -q "kicad-python==0.9.3" python-xlib; fi
+  python3 -m venv "$PNS_VENV"; "$PNS_VENV/bin/pip" install -q -r "$(dirname "$0")/requirements.txt"; fi
 command -v Xvfb >/dev/null || { echo "no Xvfb on the host: install the xvfb package (apt-get install -y xvfb)"; exit 1; }
 docker info >/dev/null 2>&1 || { (sudo dockerd >/tmp/dockerd.log 2>&1 &); sleep 5; }
 docker image inspect ${KICAD_IMAGE:-kicad/kicad:10.0} >/dev/null 2>&1 || docker pull ${KICAD_IMAGE:-kicad/kicad:10.0}

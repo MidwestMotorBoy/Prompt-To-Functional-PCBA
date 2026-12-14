@@ -17,7 +17,7 @@
 #   `layout.sh clean <run>` then takes pn (it takes pn when pn is newer than rt), and `grade` the clean board.
 # Setup (once per container): pns/setup.sh (venv with kicad-python and python-xlib; Xvfb on the host; docker image).
 # Environment: PNS_DISPLAY (X display number, 95), PNS_CPUS (2), PNS_TIMEOUT (8 s), PNS_W, PNS_SHOVE, PNS_HOT,
-#   PNS_PROTECT_CLASSES (HighCurrent,Power,GND), PNS_VENV (~/.cache/layout-pns/venv), PNS_KEEP_X=1 leaves pcbnew running.
+#   PNS_PROTECT_CLASSES (HighCurrent,Power,GND), PNS_VIA=1 (experimental via at an inner track's end, off), PNS_VENV (~/.cache/layout-pns/venv), PNS_KEEP_X=1 leaves pcbnew running.
 set -o pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/../env.sh"
 R=$(cd "$1" && pwd) || exit 1; B=${2:-rt}; cd "$R"

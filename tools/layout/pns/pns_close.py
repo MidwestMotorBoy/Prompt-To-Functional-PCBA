@@ -24,7 +24,8 @@ KICAD_IMAGE for kicad-cli. Writes --out: per connection {net, result, time_s, ..
 import sys, os, json, time, subprocess, shutil, math, collections
 from kipy import KiCad
 from kipy.errors import ApiError
-from kipy.board_types import BoardLayer
+from kipy.board_types import BoardLayer, Via
+from kipy.geometry import Vector2
 
 A = {kv[0].replace('-', '_'): kv[1] for kv in (x[2:].split('=', 1) for x in sys.argv[1:] if x.startswith('--') and '=' in x)}
 W = os.path.abspath(A['dir']); CW = A.get('cdir', '/w'); BOARD = A['board']; MODE = A.get('mode', 'walk')
@@ -38,6 +39,8 @@ SKIP = set(json.load(open(A['skip']))) if A.get('skip') else set()
 PROTECT_CLASSES = set(A.get('protect_classes', 'HighCurrent,Power,GND').split(','))
 k = KiCad(socket_path=A['sock'], timeout_ms=300000); b = k.get_board()
 NM = 1e6
+VIA_D, VIA_DRILL = int(float(A.get('via', '0.45')) * NM), int(float(A.get('via_drill', '0.3')) * NM)
+VIA_BRIDGE = A.get('via_bridge', os.environ.get('PNS_VIA', '0')) == '1'   # experimental: closed nothing in the tests
 
 def log(*a):
     print(*a, flush=True)
@@ -115,6 +118,11 @@ def find_item(end, net):
     elif kind == 'via':
         c = [v for v in b.get_vias() if v.net.name == net]
         key = lambda v: math.hypot(v.position.x - x, v.position.y - y)
+    elif kind == 'teardrop':   # DRC names a pad's teardrop as the end once the board is refilled: take the pad or via under it
+        c = [p for p in b.get_pads() if p.net.name == net] + [v for v in b.get_vias() if v.net.name == net]
+        key = lambda p: math.hypot(p.position.x - x, p.position.y - y)
+        best = min(c, key=key) if c else None
+        return best if best is not None and key(best) < 1.5 * NM else None
     elif kind == 'track':
         L = LAYERS.get(end.get('layer'))
         c = [t for t in b.get_tracks() if t.net.name == net and (L is None or t.layer == L)]
@@ -185,6 +193,61 @@ for c in open_conns(A['base_drc']):
     conns.append(c)
 results = []
 log(f'pns {MODE}: {len(conns)} open connections, start (refilled): {base["n_un"]} unconnected, {base["n_err"]} DRC errors, loss {LOSS0} W')
+
+def attempt(net, it, layer, label, res, s0=None, pre=None):
+    """Shift+F from item it; keep the change when it passes the checks (returns True), else revert"""
+    global base
+    s0 = s0 or snap()
+    if pre: pre()
+    finished = press_finish(it, layer)
+    s1 = snap(); add, rem = diff(s0, s1)
+    if not add and not rem:
+        res.setdefault('notes', []).append(f'{label}: ' + ('nothing laid' if finished else 'stuck, Escape')); return False
+    if not any(x[0] == 'T' and x[1] == net for x in add):
+        res.setdefault('notes', []).append(f'{label}: no track laid'); revert(); return False
+    others = sorted({x[1] for x in add + rem if x[1] != net})
+    prot = [n for n in others if n in PROTECT]
+    if prot:
+        res.setdefault('notes', []).append(f'{label}: moved protected copper of ' + ', '.join(prot)); revert(); return False
+    # PNS does not route round copper pours (KiCad refills them after routing): refill, then check
+    b.refill_zones(max_poll_seconds=120); wait_idle(60)
+    b.save_as(CW + '/trial.kicad_pcb', overwrite=True, include_project=False)
+    d = run_drc('trial.kicad_pcb')
+    worse = sorted(t for t in set(d['err']) | set(d['warn']) if d['err'][t] > base['err'][t] or d['warn'][t] > base['warn'][t])
+    if LOSS_REF is not None and d['loss_W'] is not None and d['loss_W'] > LOSS_REF * (1 + LTOL):
+        worse.append(f'loss {LOSS_REF:.3f}->{d["loss_W"]:.3f} W')
+    if d['n_un'] < base['n_un'] and d['un'].get(net, 0) < base['un'].get(net, 0) and not worse:
+        b.save(); wait_idle(30)
+        L = sum(math.hypot(x[5] - x[3], x[6] - x[4]) for x in add if x[0] == 'T' and x[1] == net) / NM
+        res.update(result='closed', how=label, segs=sum(1 for x in add if x[0] == 'T' and x[1] == net),
+                   vias=sum(1 for x in add if x[0] == 'V'), len_mm=round(L, 2), moved_nets=others,
+                   unconnected=f'{base["n_un"]}->{d["n_un"]}', loss_W=d['loss_W'])
+        base = d; return True
+    rej = os.path.join(W, 'rejected'); os.makedirs(rej, exist_ok=True)
+    tag = ''.join(ch if ch.isalnum() else '_' for ch in net) + '_' + ''.join(ch if ch.isalnum() else '_' for ch in label)
+    for ext in ('.kicad_pcb', '.drc.json'): shutil.copy(os.path.join(W, 'trial' + ext), os.path.join(rej, f'{MODE}_{tag}{ext}'))
+    why = (['new ' + ','.join(worse)] if worse else []) + ([] if d['un'].get(net, 0) < base['un'].get(net, 0) else ['net still open'])
+    res.setdefault('notes', []).append(f'{label}: not kept ({"; ".join(why)}; unconnected {base["n_un"]}->{d["n_un"]})')
+    revert(); return False
+
+def via_bridge(net, pad_end, trk_end, res):
+    """an SMD pad and a track on another layer: a via at either end of that track (nearest first), then Shift+F
+    from the pad on its own layer to the via; DRC decides whether the via fits"""
+    t = find_item(trk_end, net); p = find_item(pad_end, net)
+    if t is None or p is None: return False
+    tv = [v for v in b.get_vias() if abs(v.diameter - VIA_D) < 1000] or b.get_vias()
+    pts = sorted([t.start, t.end], key=lambda q: math.hypot(q.x - p.position.x, q.y - p.position.y))
+    for q in pts:
+        if any(math.hypot(v.position.x - q.x, v.position.y - q.y) < 1000 for v in b.get_vias() if v.net.name == net): continue
+        s0 = snap()
+        v = Via(); v.position = Vector2.from_xy(q.x, q.y); v.net = t.net
+        if tv: v.type = tv[0].type
+        v.diameter = VIA_D; v.drill_diameter = VIA_DRILL
+        b.create_items([v])
+        if attempt(net, find_item(pad_end, net), pad_end.get('layer'), f'via at {q.x / NM:.2f},{q.y / NM:.2f} + pad', res, s0=s0):
+            return True
+    return False
+
 for c in conns:
     net = c['net']; t0 = time.time(); res = dict(net=net, mode=MODE, a=c['a'], b=c['b'])
     if base['un'].get(net, 0) == 0:
@@ -194,38 +257,15 @@ for c in conns:
         it = find_item(e, net)
         if it is None:
             res.setdefault('notes', []).append(f'no item for {e["kind"]} at {e["x"]},{e["y"]}'); continue
-        s0 = snap(); finished = press_finish(it, e.get('layer'))
-        s1 = snap(); add, rem = diff(s0, s1)
-        if not add and not rem:
-            res.setdefault('notes', []).append(f'from {e["kind"]} {e["x"]},{e["y"]}: ' + ('nothing laid' if finished else 'stuck, Escape'))
-            continue
-        others = sorted({x[1] for x in add + rem if x[1] != net})
-        prot = [n for n in others if n in PROTECT]
-        if prot:
-            res.setdefault('notes', []).append('moved protected copper of ' + ', '.join(prot)); revert(); continue
-        # PNS does not route round copper pours (KiCad refills them after routing): refill, then check
-        b.refill_zones(max_poll_seconds=120); wait_idle(60)
-        b.save_as(CW + '/trial.kicad_pcb', overwrite=True, include_project=False)
-        d = run_drc('trial.kicad_pcb')
-        worse = sorted(t for t in set(d['err']) | set(d['warn'])
-                       if d['err'][t] > base['err'][t] or d['warn'][t] > base['warn'][t])
-        if LOSS_REF is not None and d['loss_W'] is not None and d['loss_W'] > LOSS_REF * (1 + LTOL):
-            worse.append(f'loss {LOSS_REF:.3f}->{d["loss_W"]:.3f} W')
-        if d['n_un'] < base['n_un'] and d['un'].get(net, 0) < base['un'].get(net, 0) and not worse:
-            b.save(); wait_idle(30)
-            L = sum(math.hypot(x[5] - x[3], x[6] - x[4]) for x in add if x[0] == 'T' and x[1] == net) / NM
-            res.update(result='closed', from_end=e['kind'], segs=sum(1 for x in add if x[0] == 'T' and x[1] == net),
-                       vias=sum(1 for x in add if x[0] == 'V'), len_mm=round(L, 2), moved_nets=others,
-                       unconnected=f'{base["n_un"]}->{d["n_un"]}', loss_W=d['loss_W'])
-            base = d; done = True; break
-        rej = os.path.join(W, 'rejected'); os.makedirs(rej, exist_ok=True); tag = ''.join(ch if ch.isalnum() else '_' for ch in net)
-        for ext in ('.kicad_pcb', '.drc.json'): shutil.copy(os.path.join(W, 'trial' + ext), os.path.join(rej, f'{MODE}_{tag}_{ei}{ext}'))
-        why = (['new ' + ','.join(worse)] if worse else []) + ([] if d['un'].get(net, 0) < base['un'].get(net, 0) else ['net still open'])
-        res.setdefault('notes', []).append(f'from {e["kind"]}: not kept ({"; ".join(why)}; unconnected {base["n_un"]}->{d["n_un"]})')
-        revert()
+        if attempt(net, it, e.get('layer'), f'from {e["kind"]} {e["x"]:.2f},{e["y"]:.2f}', res): done = True; break
+    if not done and VIA_BRIDGE:
+        for pe, te in ((c['a'], c['b']), (c['b'], c['a'])):
+            if pe['kind'] == 'pad' and te['kind'] == 'track' and te.get('layer') != pe.get('layer') and pe.get('layer') in ('F.Cu', 'B.Cu'):
+                if via_bridge(net, pe, te, res): done = True
+                break
     if not done: res['result'] = 'open'
     res['time_s'] = round(time.time() - t0, 1); results.append(res)
     log(f'  {net:40s} {res["result"]:6s} {res["time_s"]:5.1f} s  ' +
-        (f'{res.get("segs")} segs {res.get("len_mm")} mm' + (f', moved {",".join(res["moved_nets"])}' if res.get('moved_nets') else '') if done
+        (f'{res.get("how")}: {res.get("segs")} segs {res.get("len_mm")} mm' + (f', {res["vias"]} via' if res.get('vias') else '') + (f', moved {",".join(res["moved_nets"])}' if res.get('moved_nets') else '') if done
          else '; '.join(res.get('notes', []))))
 json.dump(dict(results=results, n_un=base['n_un'], n_err=base['n_err'], loss0=LOSS0, loss=base['loss_W']), open(A.get('out', os.path.join(W, f'pns_{MODE}.json')), 'w'), indent=1)
