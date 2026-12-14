@@ -133,8 +133,9 @@ pcbnew in docker on a host Xvfb, talks to it over the IPC API (kicad-python) and
 - Result `pn.kicad_pcb`, scored, hot loops solved; any loop up (0.01 nH, the solve's step) drops the last closed net
   and runs again. One `PNS` line: opens before and after, DRC, loss, loop sum, minutes; `pn.pns.json` per net.
 
-What it closes and what not (`pns/RESULTS` in the project files): short single-layer gaps, including GateDrive nets
-at 0.15 mm (13 of 15 ripped connections on eighth-opus, 0 new DRC, loss and loops equal). "Attempt Finish" never
+What it closes and what not (`kicad-integrations/pns/RESULTS.md` in the project files): short single-layer gaps,
+including GateDrive nets at 0.15 mm (13 of 15 ripped connections on eighth-opus; team-e's last open net, Port 2 LG1;
+0 new DRC, loss and loops equal). "Attempt Finish" never
 changes layer, so a connection that needs a via (a pad boxed in on F.Cu) stays open; Shove mode does not shove
 planner power copper (refused). About 35 s per connection tried (refill, DRC and loss on each), 40 s per pcbnew start.
 Setup: `pns/setup.sh` (venv with kicad-python and python-xlib, Xvfb on the host); `PNS_*` variables in `pns/pns.sh`.
