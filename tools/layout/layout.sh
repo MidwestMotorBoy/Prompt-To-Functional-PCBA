@@ -114,7 +114,12 @@ do_moves() {   # the seconds-fast placement screen: moves -> placement.json -> c
   [ "$(readlink -f "$M")" = "$R/moves.txt" ] || cp "$M" "$R/moves.txt"
   python3 $LAYOUT/place/eplace.py "$R/base.e.json" "$R/moves.txt" "$R/placement.json" | tee "$R/place.log" | tail -${MOVES_LINES:-25} || { echo "eplace failed"; exit 1; }
   bash $LAYOUT/place/place.sh check-place "$R" 2>&1 | tail -${MOVES_LINES:-25}
-  bash $LAYOUT/place/place.sh render-place "$R" "$@" > /dev/null 2>&1 && echo "picture: $R/place.png (render-place --window=x0,y0,x1,y1 zooms)"
+  # the room the copper needs and the macro flow, as text (every warning in room.txt; the map in flow.txt)
+  python3 $LAYOUT/place/room.py "$R/base.e.json" "$R/placement.json" --json="$R/room.json" > "$R/room.txt" 2>&1 \
+    && { grep '^WARN' "$R/room.txt" | head -${ROOM_LINES:-6}; tail -1 "$R/room.txt"; echo "  all room warnings: $R/room.txt"; }
+  bash $LAYOUT/place/place.sh flow "$R" > /dev/null 2>&1 \
+    && { grep '^WARN' "$R/flow.txt" | head -6; tail -1 "$R/flow.txt"; echo "  macro map, power trees, data links as text: $R/flow.txt"; }
+  bash $LAYOUT/place/place.sh render-place "$R" "$@" > /dev/null 2>&1 && echo "picture: $R/place.png (render-place --window=x0,y0,x1,y1 zooms; room overlay drawn), $R/flow.png"
 }
 
 do_try() {     # what-if of a few move lines: local trial route, room and placement checks, before / after (about 30 s)

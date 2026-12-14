@@ -1,4 +1,4 @@
-"""flow.py <base dump.json> [placement.json] [--png=out.png] [--json=out.json] [--min_a=0.5] [--quiet]
+"""flow.py <base dump.json> [placement.json] [--png=out.png] [--json=out.json] [--txt=out.txt] [--min_a=0.5] [--quiet]
 The macro view of a placement (seconds, no KiCad): where each schematic section sits, how power flows between them and
 how much data crosses between blocks. Use it before detail placement (sections parked as rough clusters are enough)
 and again after: power should run one way across the board, from where it enters (cell wires, USB ports) to where it
@@ -16,6 +16,9 @@ lower total score (-0.51); THROUGH and REPEAT showed no link to the scores, so t
 things to fix by themselves.
 Picture: sections as shaded areas with labels, power trees as lines as thick as their current, data links between
 blocks (2+ signal nets) as thin dashed lines with their count.
+--txt writes the same view as text: a character map of the board (one letter per section, '#' connectors, '+' fixed
+parts, '.' free board, ' ' off the board), the legend with each section's centre and part count, then every power
+tree edge (net, current, from section -> to section, length) and the data links between blocks.
 Last line: 'FLOW power <A*mm> A*mm | cross <n> | through <m> | repeat <k> of <j> sections off (<transform>)'."""
 import sys, os, json, re, math, collections, itertools
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -151,8 +154,55 @@ def main():
     if opt.get("json"):
         json.dump(dict(warn=[dict(kind=k, what=s, refs=p) for k, s, p in warns], amm={plib.norm_net(n): round(v, 1) for n, v in amm.items()},
                        repeat=rep, summary=summ), open(opt["json"], "w"), indent=1)
+    if opt.get("txt"):
+        open(opt["txt"], "w").write(textmap(B, secs, area, cen, trees, links, warns, summ, float(opt.get("cell", 1.5))))
     if opt.get("png"):
         draw(B, opt["png"], secs, area, cen, trees, links, warns, opt.get("title", ""))
+
+
+def textmap(B, secs, area, cen, trees, links, warns, summ, cell):
+    from shapely.geometry import Point
+    order = sorted(area, key=lambda s: (cen[s][1], cen[s][0]))
+    sym = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+    key = {s: sym[i % len(sym)] for i, s in enumerate(order)}
+    outline = B.outline_poly()
+    X0, Y0, X1, Y1 = B.box
+    nx, ny = int((X1 - X0) / cell) + 1, int((Y1 - Y0) / cell) + 1
+    U = set(B.unplaced())
+    conn = [B.court(r) for r in B.fp if r[0] == "J" and r not in U]
+    fixed = [B.court(r) for r in B.fp if B.fixed(r) and r[0] != "J" and r not in U]
+    inb = lambda c, x, y: c[0] <= x <= c[2] and c[1] <= y <= c[3]
+    rows = []
+    for j in range(ny):
+        y = Y0 + (j + 0.5) * cell; row = ""
+        for i in range(nx):
+            x = X0 + (i + 0.5) * cell; pt = Point(x, y)
+            if not outline.contains(pt): row += " "; continue
+            if any(inb(c, x, y) for c in conn): row += "#"; continue
+            hit = [s for s in order if area[s].contains(pt)]
+            if hit: row += key[min(hit, key=lambda s: area[s].area)]; continue
+            row += "+" if any(inb(c, x, y) for c in fixed) else "."
+        rows.append(row)
+    out = ["# macro map, %.1f mm per character, x %.0f..%.0f left to right, y %.0f..%.0f top to bottom" % (cell, X0, X1, Y0, Y1)]
+    out += ["%5.1f |%s|" % (Y0 + j * cell, r) for j, r in enumerate(rows)]
+    out.append("")
+    out.append("# sections (letter, block / section, centre x y, parts placed)")
+    for s in order:
+        out.append("%s  %-60s %6.1f %6.1f  %d" % (key[s], (s[0] + " / " + s[1])[:60], cen[s][0], cen[s][1], len(secs[s])))
+    out.append("")
+    out.append("# power trees (net, A, from -> to, mm)")
+    for n, t in sorted(trees.items(), key=lambda kv: -kv[1]["cur"]):
+        for p, q, a, b in t["segs"]:
+            ka = key.get(a, "?"); kb = key.get(b, "?")
+            out.append("%-24s %4.1f  %s -> %s  %5.1f" % (plib.norm_net(n), t["cur"], ka, kb, math.hypot(p[0] - q[0], p[1] - q[1])))
+    out.append("")
+    out.append("# data links between blocks (signal nets shared, 2 or more)")
+    for (a, b), k in sorted(links.items(), key=lambda kv: -kv[1]):
+        if k >= 2: out.append("%s <-> %s  %d nets  %.1f mm" % (key.get(a, "?"), key.get(b, "?"), k, math.hypot(cen[a][0] - cen[b][0], cen[a][1] - cen[b][1])))
+    out.append("")
+    out += ["%s %s %s" % ("WARN" if k == "CROSS" else "NOTE", k, w) for k, w, _ in warns]
+    out.append(summ)
+    return "\n".join(out) + "\n"
 
 
 def draw(B, out, secs, area, cen, trees, links, warns, title):

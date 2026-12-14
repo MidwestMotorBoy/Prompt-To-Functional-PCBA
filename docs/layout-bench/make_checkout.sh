@@ -17,6 +17,8 @@ find tools/floorplan/example/monolith -mindepth 1 ! -name constraints.json ! -na
 find tools/battery-bank/groundup/compare -type f ! -name '*.py' -delete
 find tools/copper tools/cleanup -type f \( -name '*.kicad_pcb' -o -name '*.json' -o -name '*.png' -o -name '*.md' \) -delete
 find . -name '*.md' -path './tools/*' ! -path './tools/layout/*' -delete
+# no rules placers (stopped 2026-12-13: Logan wants aids that make the agent place better, not tools that place for it)
+rm -f tools/layout/place/passives.py tools/layout/place/intent.py tools/layout/place/intent_from_board.py tools/layout/place/repair.py
 # no switch for bottom-side parts in a bench checkout (it exists for the examples older than the rule, which are not here)
 sed -i "s/ && ! grep -q '^ALLOW_BOTTOM=1' \"\$R\/plan.env\" 2>\/dev\/null//" tools/layout/layout.sh
 sed -i '/ALLOW_BOTTOM/d' tools/layout/README.md tools/layout/docs/place.md

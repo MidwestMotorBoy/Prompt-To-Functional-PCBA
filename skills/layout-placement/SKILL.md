@@ -79,7 +79,9 @@ written down, as a cross-check, not as a source of coordinates.
 
 1. **Macro first: power flow and data flow from the connectors.** Find where power enters and leaves (Monolith: cell
    wires at the bottom, USB ports at the top, so power runs bottom to top) and where data links cross between
-   blocks. Park each section as a rough cluster of its big parts, then run `L flow <run>`: `<run>/flow.png` shows
+   blocks. Park each section as a rough cluster of its big parts, then run `L flow <run>` (also part of every
+   `L moves`). Read `<run>/flow.txt` first: a character map with one letter per section, then the power tree edges
+   with current and length and the data links; `<run>/flow.png` shows
    every section as a shaded area, each power net as a tree between sections as thick as its current, and the data
    links between blocks. Power should run one way, without doubling back or one power tree crossing another
    (`WARN CROSS`). Repeated circuits (Port 1 / Port 2) go in parallel, shifted or mirrored, not necessarily side by
@@ -88,7 +90,8 @@ written down, as a cross-check, not as a source of coordinates.
    decoupling, then sense filters and feedback, then programming resistors and pull-ups.
 3. **Short paths, but budget fan-out room.** The more signals leave one spot, the further the neighbours stand back,
    including parts of the chip's own circuit. `L render-place` draws an amber band in front of each busy chip edge,
-   sized for the signals leaving it; it turns red when other parts cover more than a quarter of it. Test a "move these
+   sized for the signals leaving it; it turns red when other parts cover more than a quarter of it. The same findings
+   are text: `WARN FANOUT` / `STITCH` / `MOUTH` lines after every `L moves`, all of them in `<run>/room.txt`. Test a "move these
    back" idea with `L try <run> snippet.txt` (a local trial route, about 30 s) before keeping it.
 4. **Know what each passive's ends do.** Both ends back to the chip: place it tight, no via. One end on GND or 3V3:
    that end just stitches to the plane, so it needs a via spot beside it (a black dot for GND, blue for 3V3 in the

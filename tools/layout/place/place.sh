@@ -85,7 +85,7 @@ case $sub in
     python3 "$PLACE/render.py" "$BASE" $PL "$out" --check="$CK.json" --room="$OUTD/${PRE}room.json" --title="$TAG" "${extra[@]}"
     tail -1 "$CK.txt" ;;
   flow)
-    src "$1"; shift; python3 "$PLACE/flow.py" "$BASE" $PL --png="$OUTD/${PRE}flow.png" --json="$OUTD/${PRE}flow.json" --title="$TAG" "$@" ;;
+    src "$1"; shift; python3 "$PLACE/flow.py" "$BASE" $PL --png="$OUTD/${PRE}flow.png" --json="$OUTD/${PRE}flow.json" --txt="$OUTD/${PRE}flow.txt" --title="$TAG" "$@" ;;
   parts)
     src "$1"; shift; python3 "$PLACE/parts.py" "$BASE" ${PL:+--p "$PL"} "$@" ;;
   yard)

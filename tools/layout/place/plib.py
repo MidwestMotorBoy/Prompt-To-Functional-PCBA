@@ -224,3 +224,16 @@ class Board:
         prev = start
         for r in refs:
             self.beside(r, prev, side, gap=gap, rot=rot if rot is not None else self.P[r][2]); prev = r
+
+
+NORM = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}
+
+
+def pad_side(B, r, pads):
+    """N/E/S/W per pad from its position in the courtyard; C for a centre pad"""
+    c = B.court(r); cx, cy = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2; out = []
+    for p in pads:
+        dx, dy = p["x"] - cx, p["y"] - cy; hw, hh = (c[2] - c[0]) / 2, (c[3] - c[1]) / 2
+        if abs(dx) < 0.35 * hw and abs(dy) < 0.35 * hh: out.append("C"); continue
+        out.append(("E" if dx > 0 else "W") if abs(dx) / max(hw, 1e-6) > abs(dy) / max(hh, 1e-6) else ("S" if dy > 0 else "N"))
+    return out

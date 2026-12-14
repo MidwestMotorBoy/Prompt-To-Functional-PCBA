@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import plib
 from plib import box_gap, box_overlap
-from passives import pad_side, NORM
+from plib import pad_side, NORM
 
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
@@ -56,7 +56,7 @@ def main():
             mine = {p["net"] for p in row}
             area = (band[2] - band[0]) * (band[3] - band[1]); cov = 0.0; who = []
             for r, c in courts.items():
-                if r == chip or r in U or B.side(r) != B.side(chip): continue
+                if r == chip or r in U or B.fixed(r) or B.side(r) != B.side(chip): continue   # fixed parts cannot move
                 ox, oy = box_overlap(c, band)
                 if ox <= 0 or oy <= 0: continue
                 if {p["net"] for p in B.pads(r)} & mine and len(B.fp[r]["pads"]) <= 2: continue   # a part on those pins
@@ -100,7 +100,7 @@ def main():
                   b[2] + e if nx == 0 else (b[2] + L if nx > 0 else b[0]), b[3] + e if ny == 0 else (b[3] + L if ny > 0 else b[1])]
             feats["mouths"].append(dict(chip=chip, pad=p["num"], box=[round(v, 3) for v in mb], layer=B.side(chip)))
             for r, c in courts.items():
-                if r == chip or r in U or B.side(r) != B.side(chip): continue
+                if r == chip or r in U or B.fixed(r) or B.side(r) != B.side(chip): continue   # fixed parts cannot move
                 if p["net"] in {q["net"] for q in B.pads(r)}: continue
                 ox, oy = box_overlap(c, mb)
                 if ox > 0.05 and oy > 0.05:
