@@ -218,6 +218,8 @@ def attempt(net, it, layer, label, res, s0=None, pre=None):
     # PNS does not route round copper pours (KiCad refills them after routing): the saved copy is refilled the way
     # the kit fills (pcbnew python ZONE_FILLER, as eapply.py), then checked. pcbnew's own refill over the API gave
     # other fills than the kit's on an untouched board (a hot loop 0.07 nH up), so the live board is not refilled.
+    for f in ('trial.kicad_pcb', 'trial.kicad_prl'):   # the fill (root in docker) leaves a file pcbnew may not overwrite
+        if os.path.exists(os.path.join(W, f)): os.remove(os.path.join(W, f))
     b.save_as(CW + '/trial.kicad_pcb', overwrite=True, include_project=False)
     d = run_drc('trial.kicad_pcb', fill=True)
     worse = sorted(t for t in set(d['err']) | set(d['warn']) if d['err'][t] > base['err'][t] or d['warn'][t] > base['warn'][t])
