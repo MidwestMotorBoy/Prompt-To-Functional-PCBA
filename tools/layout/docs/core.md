@@ -53,7 +53,10 @@ A new board: copy the folder, point the template and constraints at the new boar
 
 Helpers (from the bench agents' own scripts, `helpers/`): `pads <run> REF...`, `win <run> x0 y0 x1 y1`,
 `free <run> W H [x0 y0 x1 y1] [REF,..]` read the placement; `hcheck <run> [copper.txt]` tests hand tracks and vias
-against `cu.e.json` before a rebuild (pads by bounding box: a line can be a false alarm at a round pad);
+against `cu.e.json` (the board of the last `place`) before a rebuild: it first applies the file's `drop`, `dropz`,
+`unvia` lines as `ecopper.py` does, measures to the pads' real outlines, and uses the net class clearances of the
+run's `cu.kicad_pro` and the net class clearance rules of `cu.kicad_dru` (Monolith: 0.15 mm, 0.25 mm HighCurrent
+to small-signal tracks and vias), which it prints;
 `pieces <run> NET... [--board=B]` lists the pieces of a net on a routed board; `prox <run> VICTIM AGGR,AGGR [gap]
 [--board=B]` lists where a net runs within `gap` mm of the named nets' copper.
 
@@ -88,14 +91,16 @@ zone  NET LAYER PRIO  x,y x,y x,y ...      pour outline (KiCad fills it with cle
 box   NET LAYER PRIO  x0,y0,x1,y1          rectangle pour
 track NET LAYER W     x,y x,y ...          hard track (pinned; the router routes round it)
 via   NET x,y [x,y ...]                    0.45/0.3 through via
-drop  NET LAYER|*  x0,y0,x1,y1             remove the planner's tracks+vias of NET in the box (its zones clipped)
-dropz NET LAYER|*  x0,y0,x1,y1             same, vias stay
+drop  NET LAYER|*  x0,y0,x1,y1             remove the planner's tracks of NET touching the box AND its vias inside
+                                           the box (on every layer: LAYER picks tracks and pours only); zones clipped
+dropz NET LAYER|*  x0,y0,x1,y1             same, but the planner's vias stay (the pads they feed stay joined)
 unvia NET x,y ...                          remove the planner via at the point (one a hand via replaces)
 shift dx dy                                add to every coordinate below (shift 0 0 ends it): mirrored ports
 ```
 
 NET: full name (spaces allowed, with or without quotes) or the end of it; `NAME@N` = `printf(NET_AT_FMT, N, NAME)`. Planner tracks of other nets crossing a
-hand zone on its layer are removed (the router reconnects them). Priority 40+ beats planner pours.
+hand zone on its layer are removed (the router reconnects them). Priority 40+ beats planner pours. `drop`, `dropz`
+and `unvia` remove planner and bus-copy copper only, never the tracks and vias of the same file.
 
 **routes.txt** (router pre-pass, `eroute.py --taps=`):
 

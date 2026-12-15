@@ -17,16 +17,19 @@ zone  NET LAYER PRIO  x,y x,y x,y ...      pour outline; KiCad fills it with the
 box   NET LAYER PRIO  x0,y0,x1,y1          rectangular pour
 track NET LAYER W     x,y x,y ...          hard track, width W (a polyline: one segment per pair of points)
 via   NET x,y [x,y ...]                    0.45/0.3 mm through via(s)
-drop  NET LAYER|*  x0,y0,x1,y1             remove the planner's tracks and vias of NET in the box; its zones on
-                                           that layer are clipped to outside the box
-dropz NET LAYER|*  x0,y0,x1,y1             the same, but the vias stay
+drop  NET LAYER|*  x0,y0,x1,y1             remove the planner's tracks of NET that touch the box AND its vias
+                                           inside the box; its zones on that layer are clipped to outside the box
+dropz NET LAYER|*  x0,y0,x1,y1             the same, but the planner's vias stay
 unvia NET x,y ...                          remove the planner's via of NET at each point (within 0.06 mm)
 shift dx dy                                add dx, dy to every coordinate on the lines below; `shift 0 0` ends it
 ```
 
 - Widths and clearances (Monolith rules): tracks at least 0.15 mm (the router lays every signal at 0.15 mm; draw
-  hand signal tracks at 0.15 mm too, a net with mixed widths costs Cleanliness); 0.15 mm copper to copper; 0.25 mm between HighCurrent
-  nets (VBUS, PPHV, PACK_P, cell taps such as CELL_1N) and anything else, vias included; 0.25 mm to the edge.
+  hand signal tracks at 0.15 mm too, a net with mixed widths costs Cleanliness); 0.15 mm copper to copper, pads
+  included (every net class's clearance in the board's `.kicad_pro`); 0.25 mm between the tracks, vias and pours
+  of HighCurrent nets (VBUS, PPHV, PACK_P, cell taps such as CELL_1N) and the tracks and vias of small signals
+  (nets in no class), not to pads (the rule in the board's `.kicad_dru`); 0.25 mm to the edge. KiCad DRC, the
+  router and `L hcheck` all use these numbers; `L hcheck` prints them.
 - `unvia` removes any via the copper plan has laid by the time the hand copper is applied, the ground-escape vias
   at small parts' ground pads included (they are planned before your file is read). Twin ports do not get the same
   ground-escape vias, so a block of hand copper copied to the other port with `shift` can land on one there: run
@@ -34,7 +37,17 @@ shift dx dy                                add dx, dy to every coordinate on the
 - Planner vias move when a part near them moves, so an `unvia` written for one placement can miss on the next.
   `L place` then prints `hand copper: unvia NET ... MISSED (nearest via of the net: x,y, d mm off)`: correct the
   point; never leave a missed line in the file.
-- `drop` removes a track when one of its end points lies in the box; a track that only crosses the box stays.
+- **`drop` deletes the planner's vias in the box, `dropz` keeps them.** A via joins every layer, so the LAYER word
+  of a `drop` does not protect it: `drop NET F.Cu box` takes the F.Cu tracks and pour of NET in the box and every
+  planner via of NET inside it, and the pads those vias fed are open afterwards (`power_open`, `L loose`). Use
+  `dropz` when you only want copper off one layer (a pour off a filter resistor pad, a tree out of an escape
+  channel) and `drop` only when the vias must go too; then check the `ecopper` line of `L place`
+  (`drop NET: n tracks, m vias`) against what you meant to remove.
+- `drop` / `dropz` remove a planner track when any part of it touches the box (a track that only crosses the box
+  goes too, whole: its ends outside the box are then loose). Keep the box tight.
+- `drop`, `dropz` and `unvia` never remove the tracks and vias your own file lays, wherever in the file they stand.
+- `L hcheck <run>` applies the `drop`, `dropz`, `unvia` lines (and the planner tracks a hand zone removes) before
+  it measures, so it does not report copper the rebuild will remove. It reads the board of the last `L place`.
 - LAYER: `F.Cu`, `In1.Cu` ... `B.Cu`. PRIO: zone priority; 40+ is above every planner pour.
 - A hand zone or box removes planner tracks of OTHER nets on its layer that cross it (the router reconnects
   those pads); their vias stay and the pour fills round them.

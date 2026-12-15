@@ -44,8 +44,9 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
      chargers' sense pins and onto a Kelvin filter pad (if you use it, `dropz` those). Set the `BUS4 --box` (in `plan.env`) to
      the rectangle that holds your pack FETs, fuse and shunt, where the pack switch's vias land.
    - Hand copper in `copper.txt`: `zone`/`box` at priority 40+ beats planner pours; `drop`/`dropz` removes planner
-     copper in a box; `unvia` removes a planner via that a hand via replaces; `shift dx dy` repeats a block for a
-     mirrored port. Planner tracks of other nets crossing a hand zone are removed and re-routed later.
+     copper in a box (`drop` also deletes the planner's vias inside the box, whatever layer you name; `dropz`
+     keeps them: use `dropz` unless the vias must go); `unvia` removes a planner via that a hand via replaces;
+     `shift dx dy` repeats a block for a mirrored port. Planner tracks of other nets crossing a hand zone are removed and re-routed later.
    - A net with no current in the constraints gets no planner copper and no power-pass track (Monolith: the 5 V
      bucks' switch nodes): pour it by hand between the switch pins and the inductor pad.
    - Connector pad pairs of one power net (USB-C VBUS): join them by hand on the far layer before routing. Left to
@@ -232,7 +233,9 @@ orange = blocked only by routes, green dots = via sites).
   a result while you change one thing, route with `--keep`. (Until December two builds of the same text files
   reached the router with their copper in a different order, KiCad's random ids; the dump is sorted now.)
 - Before a copper rebuild run `L hcheck <run>` (seconds): it tests the hand tracks and vias of `copper.txt` against
-  pads, planned copper and each other. `L pieces <run> NET` lists the pieces an open net is in after a route;
+  pads, planned copper and each other, with the board's own clearances (it prints them: Monolith 0.15 mm, 0.25 mm
+  HighCurrent to small-signal tracks and vias), pads by their real outline, after applying the file's `drop`,
+  `dropz` and `unvia` lines. `L pieces <run> NET` lists the pieces an open net is in after a route;
   `L prox <run> VICTIM AGGR,AGGR` lists where a quiet net runs beside switching copper.
 - Do not shrink protected copper for tidiness: the cleanup pass leaves pour nets, switch nodes, Kelvin and
   gate-drive pairs (tidied only within 0.35 mm) alone on purpose.
