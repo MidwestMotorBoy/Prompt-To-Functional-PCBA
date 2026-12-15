@@ -1,12 +1,14 @@
 # Layout skills
 
-Plain-markdown skills for laying out a power board with the kit in `tools/layout/`. They are written for a cheaper
+Plain-markdown skills for laying out a power board of any board pack with the kit in `tools/layout/`. They were
+learned on Monolith (289 parts, 6 layers) and checked on PD Tap (60 parts); Monolith's own facts are worked examples
+in `layout-placement/references/monolith.md`. They are written for a cheaper
 model working alone, and for any agent framework: each `SKILL.md` has a `name` and `description` header and exact
 commands. Start with `layout-flow`.
 
 | Skill | Covers |
 |---|---|
-| `layout-flow` | the stages, the gate after each, budget, hand-over |
+| `layout-flow` | reading a board you have not seen, the stages, the gate after each, budget by board size, hand-over |
 | `layout-placement` | placing every part from a clean start board (only the mechanically fixed parts on it) as a moves file; placement check, render, screen; adjusting an existing placement |
 | `layout-power-and-routing` | power copper plan and hand overrides, Kelvin taps, routing, closing, cleanup |
 | `layout-verify-and-grade` | the gate, the 100-point rubric, the picture review by a reviewer that did not lay the board out, solver caveats |

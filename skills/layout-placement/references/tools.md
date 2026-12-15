@@ -21,7 +21,7 @@ when the run is made (`LAYOUT_BOARD=<pack> L init <run>`); the run remembers it.
 | `L yard <run> x0,y0,x1,y1` | 2 s | whether planned power copper can leak into an escape yard |
 | `L apply-place <run>` | 5 s | `bare.kicad_pcb`: the start board with the parts moved and flipped, no copper |
 | `L view <run> x0 y0 x1 y1 [nets]` | 5 s | copper picture of a window with net names (after `L place`) |
-| `L grade <run> cu --hot --no-coup --jobs 2` | 5-25 min | hot loops of the planned copper: `grade_cu/gate.json` check `hot_loops_tier1` ("7 of 7 pass tier 1, sum 5.59 nH"), per loop in `metrics.json` `hot_rows`; the unconnected check fails on an unrouted board |
+| `L grade <run> cu --hot --no-coup --jobs 2` | 5-25 min | hot loops of the planned copper: `grade_cu/gate.json` check `hot_loops_tier1` (e.g. Monolith "7 of 7 pass tier 1, sum 5.59 nH"), per loop in `metrics.json` `hot_rows`; the unconnected check fails on an unrouted board |
 
 `check-place` and `render-place` also take a board file (`<name>.kicad_pcb`); outputs go beside it.
 `python3 tools/layout/place/fromboard.py <start dump> <board dump> out.json` then `place/tomoves.py out.json moves.txt`
@@ -41,7 +41,7 @@ U12 14.7 46.5 r270 B            # flip to the bottom side (only where the board'
 beside C93 U9.38 N              # C93's pad on pin 38's net straight north of that pin, courtyards 0.15 mm apart
 beside R91 C93 E 0.1            # east of C93, centred on it
 row R92,R93 R91 E               # a row continuing east
-twin Q401,Q402,C430,C438,U403   # the other port's copies at the rules' offset (R4xx -> R5xx)
+twin Q401,Q402,C430,C438,U403   # the parallel copy at the rules' twin offset (Monolith: R4xx -> R5xx)
 twin U405,C401,C402 -13 0       # copies at another offset
 R402,R403 +0 +1.9               # group shift from the START board's spots (only useful on a placed start board)
 ```
@@ -80,4 +80,4 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
   pins with one way out.
 - `L pads <run> REF...` (pad boxes and centres as placed), `L win <run> x0 y0 x1 y1` (courtyards in a window),
   `L free <run> W H [x0 y0 x1 y1] [REF,..]` (top-side spots where a W x H courtyard fits): seconds.
-- `twins n of m`: how many Port 2 parts repeat Port 1 at the default offset; `bottom n`: movable parts on the bottom (0 on a top-side-only board).
+- `twins n of m`: how many second-copy parts repeat the first at the rules' twin offset (boards with one); `bottom n`: movable parts on the bottom (0 on a top-side-only board).
