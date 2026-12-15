@@ -1,0 +1,103 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-15T23:45:53",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/d23dc2bf-bf02-5a3c-8dbe-3994ad8fbed5",
+            "violations": []
+        },
+        {
+            "path": "/Power Input/",
+            "uuid_path": "/d23dc2bf-bf02-5a3c-8dbe-3994ad8fbed5/f56f5e8e-1d94-5806-89bf-806b1011644b",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR15001 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 48.26
+                            },
+                            "uuid": "2764bff2-2810-51d4-9728-0c6e60faa317"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/H-Bridge/",
+            "uuid_path": "/d23dc2bf-bf02-5a3c-8dbe-3994ad8fbed5/7c7ffed2-a24c-5cf4-8e5d-99a8f7c4aaad",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U201 Pin 1 [VM, Power input, Line]",
+                            "pos": {
+                                "x": 191.77,
+                                "y": 45.72
+                            },
+                            "uuid": "d029f031-e28f-58e1-a6ac-0a7011ed7696"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/Buck 3V3/",
+            "uuid_path": "/d23dc2bf-bf02-5a3c-8dbe-3994ad8fbed5/080ef12b-c3cf-56a6-b601-2bea24fffd4e",
+            "violations": []
+        },
+        {
+            "path": "/MCU/",
+            "uuid_path": "/d23dc2bf-bf02-5a3c-8dbe-3994ad8fbed5/0268fc4d-aa1b-5915-b2e7-9d6a2b8ec83e",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U401 Pin 4 [VDD, Power input, Line]",
+                            "pos": {
+                                "x": 91.44,
+                                "y": 48.26
+                            },
+                            "uuid": "84bf06a7-fe53-5628-b50a-0127b810f84e"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        }
+    ],
+    "source": "hbridge.kicad_sch"
+}
