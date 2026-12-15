@@ -44,34 +44,50 @@ puts the pictures in front of a reviewer that did not, and its findings are work
 | 1 | Placement | edit `moves.txt`; `L moves` (seconds, as often as needed), `L sites` (1 min) when a block is done, then `L place` | nothing `UNPLACED`, nothing movable on the bottom (`BOTTOM`), no FAIL in the check, no `SHUTIN` from `L sites` and every `NOSITE` line read; `power_open` clean; 0 DRC; `L loose` prints none; hot loops tier 1; picture orderly | 1-2 h; 12 `L place` screens at most |
 | 1b | Placement review | `L look <run> --place`; a fresh reviewer writes `findings.json`; `L look <run> --place --check` | no open `reject` (a power part away from its partner, a path through another block); each `fix` tried | 5 min |
 | 2 | Power copper | edit `copper.txt`, `plan.env`; `L place` | every current-carrying pad on copper; loss near the best known plan; Kelvin tap vias in place | 2-3 min per try |
-| 3 | Route | edit `routes.txt`; `L joins` (4 min dry run with a trial route: no `SHUT IN` or `SHUTIN` line, every `BOXED` and `NOSITE` line read); `L route` (`--keep` after a small change) | 0 unconnected, 0 DRC; `LOSS rt` line: about 0.15 W or less taken out of planned copper | 5 to 45 min per route |
-| 4 | Close | `L view`, hand lines in `copper.txt` / small moves; `L route` again | same as 3 | 8 routes at most |
+| 3 | Route | edit `routes.txt`; `L joins` (4 min dry run with a trial route: no `SHUT IN` or `SHUTIN` line, every `BOXED` and `NOSITE` line read); `L route` (`--keep` after a small change) | 0 unconnected, 0 DRC; `LOSS rt` line: about 0.15 W or less taken out of planned copper | 50 min to 2 h per full route |
+| 4 | Close | `L fork <old> <new>`; `L view`, hand lines in `copper.txt` / small moves; `L place`, `L route <new> --keep=...` | same as 3 | 8 routes at most |
 | 5 | Clean | `L clean` | still 0 / 0; loss within 0.01 W | 2-6 min |
 | 6 | Picture review | `L look <run>`; a fresh reviewer writes `findings.json`; `L look <run> --check`; work through `todo.md`, then review again with `--prev` | verdict `accept`, or `rework` with every finding tried; no open `reject` | 5 min per review; 3 reviews at most |
 | 7 | Grade | `L grade <run> --hot --need-look`; read `gate.json`, `score.json`, renders | gate `pass` including `picture_review`; report the points | 8-15 min, more on a shared machine |
 
 The start board decides the job. A clean-start pack (`monolith-clean`) has only the mechanically fixed parts on the
 board and every other part parked beside it: you place them all. A pack whose start board is already placed
-(`monolith`) is for adjusting that placement. If the pack carries worked examples (`$BOARD/examples/`), they show the
-file formats and one finished route; your own board must meet the gates with your own placement.
+(`monolith`) is for adjusting that placement. A clean-start checkout carries no worked examples and no earlier
+board (`L init <run> example` finds nothing there): the file formats, each with a short example, are in
+`skills/layout-power-and-routing/references/file-formats.md` and `skills/layout-placement/references/tools.md`.
 
 Rules of the road:
 - Go back, not forward, on a failed gate. A connection that will not close after two honest tries at stage 4 is
-  usually a placement fault 0.1 to 1 mm in size: fix it in `moves.txt` and re-run from `L place` (about 15 to 30 min with the route).
+  usually a placement fault 0.1 to 1 mm in size: fix it in `moves.txt` and re-run from `L place` (1 to 2 h with the route).
 - Quick checks inside a loop, slow checks at the end: `L grade <run> --no-coup` (1 min) after a route you might keep;
   `--hot` once before placement is frozen (when a stage part moved) and once on the final board.
 - At most two CPU-heavy jobs at once (router, hot loops). Never edit a script or the text files while a run reads them.
-- Use a new run name for each real change of direction (`L place <new> $RUNS/<old>/moves.txt`), so the last good
-  board is never overwritten.
+- Use a new run name for each real change of direction, so the last good board is never overwritten:
+  `L fork <old> <new>` copies the text inputs and nothing else (`moves.txt`, `copper.txt`, `routes.txt`,
+  `plan.env`, any `constraints_plan*.json`, `route_env.sh`, the board pack, and the old run's last routes as
+  `<new>/keep_<old>.routes.json`). Edit the copies, then `L moves <new>`, `L place <new> $RUNS/<new>/moves.txt`,
+  and `L route <new> --keep=$RUNS/<new>/keep_<old>.routes.json` to start from the old routes. `L place` reads
+  `copper.txt`, `routes.txt` and `plan.env` from beside the moves file you name, so name the one in the new run.
 - Never hand-edit the `.kicad_pcb`. Every fix is a line in one of the text files, with its reason.
 
 ## Budget and stopping
 
 - Placement screens: 12 `L place` runs while parts still move (stage 1). Copper rebuilds: 15 more `L place` runs
   once the placement is frozen (stages 2 to 4: a `copper.txt` or `plan.env` change, or a small move of one small
-  part to open a connection). Keep the two counts apart in your notes. `L moves`, `L sites`, `L joins`, `L hcheck` and `L hot` (hot loops only, 1 min) are free: use them
-  to settle a change before you spend a rebuild or a route on it.
-- Routing: 8 `L route` runs. Grading with `--hot`: 3 runs (the first finished board and two improved ones; loops on the
+  part to open a connection). Keep the two counts apart in your notes.
+- How to count: every `L place` that finishes counts once, by the stage you are in and not by which file changed.
+  Until you write "placement frozen" in your notes it is a placement screen, also when the only change was
+  `plan.env` or `copper.txt` (you were still judging the placement with it). After that line it is a copper
+  rebuild, also when one small part moved. A run that stops before the copper plan (`UNPLACED`, `BOTTOM`, a
+  failed `eplace`) counts as nothing. Unfreezing the placement (a block moves again) puts you back on the
+  placement count; say so in your notes.
+- `L moves`, `L sites`, `L joins`, `L hcheck`, `L fork` and `L hot` (hot loops only, 1 min) are free: use them to
+  settle a change before you spend a rebuild or a route on it.
+- Routing: 8 `L route` runs. Plan the session round them: a full route of a clean-start Monolith placement took
+  50 min to 2 h 10 min on the 4-core bench machine (tenth run: 131 and about 125 min from nothing, about 2 h with
+  `--keep` after a copper change), so eight routes do not fit a working day and three or four are usual. A route
+  with nets still open after pass 1 runs all four passes and is the slow case; `L joins` and `L block` are how
+  you find those nets in minutes instead. Grading with `--hot`: 3 runs (the first finished board and two improved ones; loops on the
   planned copper are screened with `L hot`, which is not a grade and not capped). If you hit a cap, stop and report where the board
   stands rather than widening the search.
 - Stop when the gate passes, the renders are orderly, and the last two changes moved the total by less than a point.

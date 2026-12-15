@@ -4,7 +4,10 @@ Takes a board from its starting placement to a routed, cleaned and graded KiCad 
 `tools/layout/layout.sh`, and four plain-text input files per run. The method is in `skills/` (start with
 `skills/layout-flow/SKILL.md`).
 
-## Quick start (Monolith worked example, about 45 min on 4 cores)
+## Quick start (Monolith worked example; full repository only)
+
+A clean-start (bench) checkout has no example folder and no earlier board: there, start with `$L init <run>` and
+`skills/layout-flow/SKILL.md`. In the full repository:
 
 ```
 pip install -r tools/layout/requirements.txt        # host python; KiCad 10 runs in docker (kicad/kicad:10.0)
@@ -12,7 +15,7 @@ export LAYOUT_RUNS=$HOME/runs                        # where run folders go (def
 L=tools/layout/layout.sh
 $L init e1 example          # run folder with the example's moves.txt, copper.txt, routes.txt
 $L place e1 $LAYOUT_RUNS/e1/moves.txt    # 2-3 min   parts moved, power copper planned: 0.923 W, 0 DRC errors
-$L route e1                 # 15-40 min  0 unconnected, 0 DRC errors, 1.144 W with its own copper
+$L route e1                 # 15-40 min on the example (50 min to 2 h for a clean-start placement)  0 unconnected, 0 DRC errors, 1.144 W
 $L clean e1                 # 2 min      tracks redrawn at 0/45/90: still 0 / 0, 1.154 W
 $L hot e1 cu                # 1 min      hot loops only on the planned copper, no KiCad (grade/hot.sh)
 $L grade e1 --hot           # 8-15 min   gate.json, score.json, renders in e1/grade_clean/
@@ -20,13 +23,17 @@ $L grade e1 --hot           # 8-15 min   gate.json, score.json, renders in e1/gr
 
 The figures in the comments are from when the example was made. On the kit of 2026-12-11 the example plans with one
 zones_intersect error and routes with one net open (Port 2 LG1, walled by planned copper; five with the old defaults): its
-copper.txt needs updating (`docs/layout-bench/RESULTS.md` "Route closure").
+copper.txt needs updating (bench record, "Route closure").
+
+Files named in this folder's docs that only the full repository has: `docs/layout-bench/` (the bench record:
+RESULTS.md, PICTURE-REVIEW.md) and `boards/*/examples/`. Nothing the kit runs needs them.
 
 ## Subcommands
 
 | Command | Does | Details |
 |---|---|---|
 | `init <run> [example dir]` | new run folder for the board pack | `docs/core.md` |
+| `fork <old run> <new run>` | new run from an old run's text inputs only (moves, copper, routes, plan.env, planner constraints, route_env.sh, board pack, last routes as a keep file) | `docs/core.md` |
 | `place <run> <moves.txt>` | moves, placement check, copper plan, DRC, DC loss, loose-pad check | `docs/core.md` |
 | `route <run> [passes] [--keep[=routes.json]] [--no-improve] [--no-quiet] [--no-rrr] [--no-esc]` | Kelvin taps, power pieces, signals, rip-up loop and escapes for nets still open, passes with real fills, the improve step (tracks that cut the loaded ground and supply sheets laid again), the quiet step (sense, feedback and I2C nets laid again away from switching copper), stub trim; `LOSS` line: loss against the plan, cuts apart from joins | `docs/core.md` |
 | `sites <run> [--trial] [--cu]` | via-site check with the router's rules (1 min, no KiCad): nets with no path, pins whose via sites their neighbours use up | `docs/place.md` |
@@ -49,19 +56,19 @@ copper.txt needs updating (`docs/layout-bench/RESULTS.md` "Route closure").
 
 `moves.txt` (placement), `copper.txt` (hand copper), `routes.txt` (Kelvin taps and joins), optional `plan.env`
 (copper recipe overrides). Formats: `skills/layout-power-and-routing/references/file-formats.md` and
-`skills/layout-placement/references/tools.md`. Worked examples: `boards/monolith/examples/`.
+`skills/layout-placement/references/tools.md`. Worked examples: `boards/monolith/examples/` (full repository only).
 
 ## Layout of this folder
 
 `layout.sh`, `env.sh` (paths, docker or native KiCad), `place/`, `copper/` (planner and recipe), `route/` (router),
-`clean/`, `grade/`, `boards/<name>/` (board pack: template, constraints, recipe, examples).
+`clean/`, `grade/`, `boards/<name>/` (board pack: template, constraints, recipe; examples in the full repository only).
 
 Two Monolith packs. `boards/monolith-clean` is the clean start: its start board holds only the 44 mechanically fixed
 parts, the other 245 are parked east of the outline at 0 degrees (`place/park.py` made it from the hand board), and
 a placement names every one of them (`LAYOUT_BOARD=monolith-clean layout.sh init <run>`; a run remembers its pack).
 `boards/monolith` starts from the earlier complete hand placement and is for adjusting it; the proofs and worked
-examples were made on it. `boards/monolith-clean/examples/team-b` is the same team B board carried over as absolute
-moves: it rebuilds pad for pad (0.903 W planned, 0 DRC).
+examples were made on it. In the full repository `boards/monolith-clean/examples/team-b` is the same team B board
+carried over as absolute moves: it rebuilds pad for pad (0.903 W planned, 0 DRC).
 
 Top side only (owner's rule, 2026-12-07; `place/rules/monolith.json` `top_only`): a movable part on the bottom side
 is `FAIL BOTTOM` in the placement check, `place` plans no copper for it, and the grade's gate has a `top_side_only`
@@ -76,8 +83,7 @@ Two defaults make a board read as drawn by a person. The copper plan ends with `
 and hand tracks and every pour outline go onto 0, 45 and 90 degrees (`ORTHO=0` skips it, `ORTHO_OPTS` tunes it,
 one `ortho:` line in the `place` output says what was redrawn and what was kept). The router lays every signal at
 one width (`EROUTE_OPTS_DEFAULT` has `--w=0.15 --neck=0.15`), and `route --keep` narrows the tracks of an older
-two-width result. Measured on two bench boards: loss within 0.005 W, loops and noise unchanged
-(`docs/layout-bench/RESULTS.md`).
+two-width result. Measured on two bench boards: loss within 0.005 W, loops and noise unchanged.
 
 ## What the router is asked to avoid
 
@@ -86,8 +92,7 @@ comes first. The rest is done after routing, where a route with no better way si
 one tree, with a price on a bend within 1 mm of the bend before it, `EROUTE_STAIR`, and on the loop areas of every
 layer, `--hotpen` in `LOOK_OPTS`)
 and quiet (quiet nets away from switching copper). Each of these prices can be switched on in the passes too
-(`EROUTE_STAIR_PASSES=1`, `EROUTE_HOTPEN`, `EROUTE_QUIETPEN`); each then left one or two nets open on a bench board. `route/route.sh` has the switches; measured effects
-are in `docs/layout-bench/RESULTS.md`.
+(`EROUTE_STAIR_PASSES=1`, `EROUTE_HOTPEN`, `EROUTE_QUIETPEN`); each then left one or two nets open on a bench board. `route/route.sh` has the switches.
 
 ## Route closure: rip-up loop and escapes (2026-12-11)
 
@@ -111,7 +116,7 @@ Two steps run in every route pass when nets are still open after rip-up, swap an
 
 Measured on the five bench boards from L0 (no hand copper): the four Opus and Fable boards close to 0 open and
 0 DRC errors, loss at most 0.8 % over the old default, loop sums equal; seventh-sonnet does not close, because its
-CC protector U505 sits in front of the PD chip's pin row (`docs/layout-bench/RESULTS.md` "Route closure").
+CC protector U505 sits in front of the PD chip's pin row.
 When a net stays open, read the last `escapes:` line: a pin "without a site" is a placement fault at that chip.
 Move the part in front of the row, then route again; a hand track should be the last resort.
 
