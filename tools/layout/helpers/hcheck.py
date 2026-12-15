@@ -153,5 +153,5 @@ for i, (k, net, lay, w, pts, ln) in enumerate(H):
         if k == 'trk' and k2 == 'trk' and lay != lay2: continue
         dd = segseg(pts[0], pts[-1], pts2[0], pts2[-1]) - w / 2 - w2 / 2
         if dd < need(net, net2) - 1e-3: print(f'L{ln} {k} {net} vs L{ln2} {k2} {net2} gap {dd:.3f}'); bad += 1
-if gone_t or gone_v: print('drop / dropz / unvia / zone lines take %d planned tracks and %d planned vias: not counted' % (gone_t, gone_v))
+if gone_t or gone_v: print('drop / dropz / unvia / zone lines take %d tracks and %d vias of the last build (planner copper, or the net\'s own hand copper): not counted' % (gone_t, gone_v))
 print('hand items', len(H), 'problems', bad)
