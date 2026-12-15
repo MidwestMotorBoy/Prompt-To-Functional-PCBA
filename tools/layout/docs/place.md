@@ -32,7 +32,10 @@ Base dump: the run's `base.e.json` (made by `layout.sh init`) when the run has o
 layout.sh pinmap <REF|glob...> [run]       # pads by side with nets, in <run>'s placement (else the template)
 layout.sh check-place <run|board.kicad_pcb> [--refs=U401,U403]
                                            # -> placecheck.txt / placecheck.json; prints FAIL lines, 15 WARN lines,
-                                           #    and 'PLACECHECK fail n warn m | ...' (PLACE_WARN_LINES=N for more)
+                                           #    and 'PLACECHECK fail n warn m | ...' (PLACE_WARN_LINES=N for more).
+                                           #    WALLED and FRONT print as one count line each when there are 10 or
+                                           #    more of the kind (PLACE_FEW=N moves the limit); the lines stay in
+                                           #    placecheck.txt
 layout.sh render-place <run|board.kicad_pcb> [--window=x0,y0,x1,y1] [--out=file.png]
                                            # -> place.png (window: place_<x0>_<y0>_<x1>_<y1>.png); runs the check first
 layout.sh yard <run> x0,y0,x1,y1 [--side=F] [--png=out.png]

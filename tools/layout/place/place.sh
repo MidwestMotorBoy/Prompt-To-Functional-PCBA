@@ -6,7 +6,8 @@
 #                                    copper stripped) with KiCad; then <run>/bare.place.json (dump of what KiCad made)
 #   check-place <run|board.kicad_pcb> [--refs=U401,...]
 #                                    placement check -> <run>/placecheck.txt, placecheck.json; prints FAIL lines,
-#                                    the first WARN lines and the PLACECHECK summary
+#                                    the first WARN lines (WALLED and FRONT as one count each when there are 10
+#                                    or more of the kind) and the PLACECHECK summary
 #   render-place <run|board.kicad_pcb> [--window=x0,y0,x1,y1] [--out=file.png]
 #                                    picture -> <run>/place.png (a --window crop: place_<x0>_<y0>_<x1>_<y1>.png); power
 #                                    parts in colour, FAIL parts red, WARN parts magenta (runs the check first)
@@ -70,7 +71,12 @@ case $sub in
     src "$1"; shift
     CK=$OUTD/${PRE}placecheck
     python3 "$PLACE/pcheck.py" "$BASE" $PL --json="$CK.json" "$@" > "$CK.txt"; rc=$?
-    grep "^FAIL" "$CK.txt"; grep "^WARN" "$CK.txt" | head -${PLACE_WARN_LINES:-15}
+    grep "^FAIL" "$CK.txt"
+    # WALLED and FRONT come by the dozen on a dense board: a count per kind unless there are few (PLACE_FEW, default
+    # under 10 of a kind are listed); the other kinds as lines, the first PLACE_WARN_LINES. Every line is in $CK.txt
+    grep "^WARN" "$CK.txt" | grep -v "^WARN \(WALLED\|FRONT\) " | head -${PLACE_WARN_LINES:-15}
+    for k in WALLED FRONT; do n=$(grep -c "^WARN $k " "$CK.txt")
+      if [ "$n" -ge "${PLACE_FEW:-10}" ]; then echo "WARN $k x $n (count only; the lines: grep 'WARN $k' $CK.txt)"; else grep "^WARN $k " "$CK.txt"; fi; done
     n=$(grep -c "^WARN" "$CK.txt"); [ "$n" -gt "${PLACE_WARN_LINES:-15}" ] && echo "... $n WARN lines in all: $CK.txt"
     tail -1 "$CK.txt"; exit $rc ;;
   sites)

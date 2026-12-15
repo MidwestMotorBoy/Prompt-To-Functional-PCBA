@@ -67,7 +67,9 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
 - WARN `NOVIA`: a pin with nowhere to drop its via; `WALLED`: a pin with no straight 1 mm way out; `FRONT`: a two-pad
   part parked in front of pins it does not serve; `DECAP`: a served capacitor too far from its pin.
   A finished good placement still shows some tens of `WALLED` lines on pins whose own capacitor stands at them;
-  read them for pins whose net has to leave.
+  read them for pins whose net has to leave. `L moves` prints `WALLED` and `FRONT` as one count line each when
+  there are 10 or more of the kind; the lines are in `<run>/placecheck.txt` (`grep 'WARN WALLED' ...`, or
+  `L check-place <run> --refs=U401` for one chip).
 - `L sites <run>` (1 min, no KiCad; also run by `L place`, and by `L joins` on the planned board with `--trial`: `WARN BOXED` lines): the router's
   own masks on the bare placement. Every signal net is routed on its own, then the vias those routes want are
   handed out one site per pin. `FAIL SHUTIN <net>`: no path whatever the order, with the boxed pad and what takes
