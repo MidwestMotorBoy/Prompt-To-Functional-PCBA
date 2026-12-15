@@ -2,7 +2,8 @@
 
 Sources: team reports on branches `layout-team-B`, `layout-team-D`, `layout-team-E`, `layout-team-F`
 (`docs/layout-teams/<X>/REPORT.md`, `SKILL-NOTES.md`, `WORKER-GUIDE.md`, `LOG.md`), grading
-`/mnt/project-files/layout-grading/REPORT.md`, and this kit's own runs (2026-12-06).
+`/mnt/project-files/layout-grading/REPORT.md`, and this kit's own runs (2026-12-06). The files named as sources are in the full repository, its team branches or the owner's project files; a bench
+checkout carries none of them and nothing here needs them: the rule and its number are on this page.
 
 ## Floorplan
 

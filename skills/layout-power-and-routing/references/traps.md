@@ -2,7 +2,8 @@
 
 Each rule, then the number that proved it and where. Paths: team notes on branches `layout-team-<X>`
 (`docs/layout-teams/<X>/SKILL-NOTES.md`, `REPORT.md`), cleanup `docs/layout-cleanup/REPORT.md`, grading
-`/mnt/project-files/layout-grading/REPORT.md`.
+`/mnt/project-files/layout-grading/REPORT.md`. The files named as sources are in the full repository, its team branches or the owner's project files; a bench
+checkout carries none of them and nothing here needs them: the rule and its number are on this page.
 
 ## Power copper
 

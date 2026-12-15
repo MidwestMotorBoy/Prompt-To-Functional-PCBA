@@ -63,6 +63,8 @@ staircases.
 
 ## Check against stored grades (2026-12-06, this kit)
 
+(A record of a check made in the full repository; the stored boards and grades are not in a bench checkout.)
+
 Board E (`/mnt/project-files/layout-cleanup/E_clean.kicad_pcb`, `--hot`, `COUP_RASTER=peec`, placement 10,
 cost $77, reuse 4) against `docs/layout-cleanup/scores_clean.json` E2: see `tools/layout/docs/grade.md`
 for the table: every line identical on E; on B identical except Noise (old solve box, see solvers.md). With the

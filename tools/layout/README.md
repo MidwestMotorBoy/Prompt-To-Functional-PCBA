@@ -26,7 +26,9 @@ zones_intersect error and routes with one net open (Port 2 LG1, walled by planne
 copper.txt needs updating (bench record, "Route closure").
 
 Files named in this folder's docs that only the full repository has: `docs/layout-bench/` (the bench record:
-RESULTS.md, PICTURE-REVIEW.md) and `boards/*/examples/`. Nothing the kit runs needs them.
+RESULTS.md, PICTURE-REVIEW.md), `docs/layout-teams/`, `docs/layout-cleanup/`, `boards/*/examples/`, the older tools
+the kit's scripts were ported from (`tools/grade/`, `tools/score/score_board.sh`, `tools/floorplan/apply_placement.py`)
+and the spike READMEs. They are named as provenance; nothing the kit runs needs them.
 
 ## Subcommands
 

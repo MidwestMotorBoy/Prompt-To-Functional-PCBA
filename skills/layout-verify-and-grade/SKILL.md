@@ -147,6 +147,9 @@ Details and evidence: `references/solvers.md`.
 
 ## 7. Evidence
 
+Provenance only: these files are in the full repository or the owner's project files, not in a bench checkout,
+and no step of this skill reads them.
+
 - Grading method and placement points: `/mnt/project-files/layout-grading/REPORT.md` (11-18 grading).
 - Cleanup regrade and the staircase line: `docs/layout-cleanup/REPORT.md`, `scores_clean.*`, `summary_clean.json`.
 - Coupling calibration: `spikes/07-coupling-calibration/README.md`. Loop and DC calibration:
