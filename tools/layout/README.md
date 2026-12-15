@@ -143,6 +143,23 @@ pcbnew in docker on a host Xvfb, talks to it over the IPC API (kicad-python) and
   of each kept change (1 min). A pad with no site prints `NOSITE <pin> ...: needs placement change near <REF>`; a
   pad whose sites exist on the placement but are taken by other nets' routes prints `FENCED <pin> ... the routes of
   <nets>` (a rip-up case, not a placement one). `PNS_MODES=via` runs only this session.
+- Fence session (`PNS_FENCE=0` skips it), for the connections the via session called FENCED: `pns/fence.py` builds
+  the kit router's world on the board, makes the fence nets' routes loose (one route per branch: the chain of tracks
+  and vias between pads and junctions) and lets the router's own negotiated rip-up (`eroute.negotiate`, then its
+  escape step) close the boxed connection, from the board as it stands or from a stub + via at a site of the fenced
+  pad. Never pulled: power, plane and protected-class nets, Kelvin nets, nets with a pour, nets with a tap, join or
+  power join in `<board>.routes.json`; planner copper never moves (`EROUTE_ESC_TRIM=0`). Groups, cheapest first:
+  each fence net alone (least copper in the pin's room first), then the first two, three, ..., then every pullable
+  signal net within 3 mm and 6 mm of the pin (`PNS_FENCE_GROUPS`, `PNS_FENCE_WIDE`). A group is a plan only when
+  the boxed net has fewer pieces and every pulled net is whole again in the world. On the board, per plan
+  (`PNS_FENCE_TRIES`, 2): the branches the router pulled (and what dangles after them) and their teardrops come off,
+  the boxed route goes in, then PNS Attempt Finish from every cut end of the pulled nets, the router (rip-up among
+  the pulled nets' new copper) for what PNS left open; if that version is rejected, the router's own routes. One
+  check for the whole group: fewer opens, the boxed net fewer, no pulled net more, nothing outside the group moved,
+  no DRC type grown, loss within 1 %, no hot loop up (`PNS_HOT_TOL`); otherwise the whole group is reverted. Prints
+  per pin: `FENCE <net> <pins>: fence <nets> (mm in the pin's room)`, one `pull <group>: ...` line per group (what
+  it pulled and laid again, or why the router could not: "boxed net still open", "<net> not laid again", no via
+  site), then `try ...` and the kept or `not kept (...)` verdict per plan.
 
 What it closes and what not (`kicad-integrations/pns/RESULTS.md` in the project files): short single-layer gaps,
 including GateDrive nets at 0.15 mm (13 of 15 ripped connections on eighth-opus; team-e's last open net, Port 2 LG1;

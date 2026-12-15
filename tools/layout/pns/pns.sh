@@ -19,6 +19,18 @@
 #      80 % then 50 %) and PNS closes the gap; last the router's own whole path (PNS_VIA_KIT=1). Same accept rule plus
 #      the hot loops of each kept change at once (1 min). A pad with no site prints 'NOSITE ...: needs placement change
 #      near REF'; one whose sites only other nets' routes take prints 'FENCED ...' with those nets.
+#   3c. Then a fence session (PNS_FENCE=0 skips it) for the connections still open whose pins are FENCED (sites on the
+#      placement that other signal nets' routes take): fence.py builds the kit router's world on the board, makes the
+#      fence nets' routes loose (signal nets only: never power / plane / protected-class / Kelvin nets, nets with a
+#      pour, nor nets with a tap, join or power join in <board>.routes.json) and closes the boxed connection with the
+#      router's negotiated rip-up (eroute.negotiate, then its escape step), from the board or from a stub + via at a
+#      site; groups tried: each fence net alone, least pulled copper first, then the first two, three, ... all
+#      (PNS_FENCE_GROUPS, 7). A group the world closes with every pulled net laid again is a plan. On the board, per
+#      plan (PNS_FENCE_TRIES, 2): the pulled copper off, the boxed route laid, the pulled nets laid again by PNS Attempt
+#      Finish from the cut ends and the router for what PNS leaves open (rip-up among them; PNS_FENCE_PNS=0: the
+#      router's own routes at once; when PNS's version is rejected the router's is tried), then one check for the
+#      whole group: fewer opens, no pulled net more open, nothing outside the group moved, no new DRC type, loss within
+#      PNS_LOSS_TOL, no hot loop up by more than PNS_HOT_TOL; else the whole group is reverted.
 #   4. Result <run>/pn.kicad_pcb with the run's own .kicad_pro/.kicad_dru (class widths as before), scored like
 #      every board (pn.score.json, DC loss) and its hot loops solved (pn hot_pn/, PNS_HOT=0 skips). If the loss rose
 #      more than PNS_LOSS_TOL (1 %) or any hot loop rose (by more than PNS_HOT_TOL, 0.005 nH: the solve reports 0.01 steps), the closed nets are dropped one
@@ -26,7 +38,8 @@
 #   `layout.sh clean <run>` then takes pn (it takes pn when pn is newer than rt), and `grade` the clean board.
 # Setup (once per container): pns/setup.sh (venv with kicad-python and python-xlib; Xvfb on the host; docker image).
 # Environment: PNS_DISPLAY (X display number, 95), PNS_CPUS (2), PNS_TIMEOUT (8 s), PNS_W, PNS_SHOVE, PNS_HOT,
-#   PNS_PROTECT_CLASSES (HighCurrent,Power,GND), PNS_MODES (walk,shove,via), PNS_VIA, PNS_VIA_TRIES, PNS_VIA_GAP,
+#   PNS_PROTECT_CLASSES (HighCurrent,Power,GND), PNS_MODES (walk,shove,via,fence), PNS_VIA, PNS_VIA_TRIES, PNS_VIA_GAP,
+#   PNS_FENCE, PNS_FENCE_GROUPS, PNS_FENCE_TRIES, PNS_FENCE_PNS, PNS_FENCE_S (world search s per group, 120),
 #   PNS_VIA_KIT, PNS_VIA_POURS, PNS_SHOTS=1 (screenshot after each Shift+F, needs pillow in the venv),
 #   PNS_VENV (~/.cache/layout-pns/venv), PNS_KEEP_X=1 leaves pcbnew running.
 set -o pipefail
@@ -58,15 +71,15 @@ session() {   # session <walk|shove>: one pcbnew, pns_close.py over the open con
   local S; S=$(bash "$HERE/pcbnew_ipc.sh" start "$R/pns" work.kicad_pcb $N $1 | tail -1)
   case $S in ipc://*) ;; *) echo "pcbnew did not start: $S"; bash "$HERE/pcbnew_ipc.sh" stop $N; return 1;; esac
   DISPLAY=:$N "$PY" "$HERE/pns_close.py" --sock=$S --dir="$R/pns" --board=work.kicad_pcb --pro="$R/pns/orig.kicad_pro" \
-    --mode=$1 --protect="$R/pns/protect.json" --skip="$R/pns/skip.json" --protect-classes=$PC --constraints="$BOARD_CONSTRAINTS" --loss-ref=$LREF --loss-tol=${PNS_LOSS_TOL:-0.01} --hot-ref="$([ "${PNS_HOT:-1}" != 0 ] && echo "$R/hot_$B/hot_gate.json")" --out="$R/pns/$1.json" 2>&1 | tee -a pns/pns.log | grep -v "^  .*skipped"
+    --mode=$1 --protect="$R/pns/protect.json" --skip="$R/pns/skip.json" --protect-classes=$PC --constraints="$BOARD_CONSTRAINTS" --loss-ref=$LREF --loss-tol=${PNS_LOSS_TOL:-0.01} --hot-ref="$([ "${PNS_HOT:-1}" != 0 ] && echo "$R/hot_$B/hot_gate.json")" --routes="$([ -f "$R/$B.routes.json" ] && echo "$R/$B.routes.json" || echo "$R/rt.routes.json")" --out="$R/pns/$1.json" 2>&1 | tee -a pns/pns.log | grep -v "^  .*skipped"
   local rc=$?; [ "$PNS_KEEP_X" = 1 ] || bash "$HERE/pcbnew_ipc.sh" stop $N; return $rc
 }
 closeall() {   # closeall <skip nets json>
   prep "$1"
   # the via step checks each change's hot loops at once (a via or an inner track under a loop): the reference first
   if [ "${PNS_HOT:-1}" != 0 ] && [ ! -f hot_$B/hot_gate.json ]; then bash $LAYOUT/grade/hot.sh "$R" $B > /dev/null 2>&1; fi
-  local M=${PNS_MODES:-walk,shove,via} last=""
-  [ "${PNS_SHOVE:-1}" = 0 ] && M=${M//shove/}; [ "${PNS_VIA:-1}" = 0 ] && M=${M//via/}
+  local M=${PNS_MODES:-walk,shove,via,fence} last=""
+  [ "${PNS_SHOVE:-1}" = 0 ] && M=${M//shove/}; [ "${PNS_VIA:-1}" = 0 ] && M=${M//via/}; [ "${PNS_FENCE:-1}" = 0 ] && M=${M//fence/}
   for m in ${M//,/ }; do
     if [ -z "$last" ] || stillopen $last; then session $m || return 1; last=$m; fi
   done
@@ -77,7 +90,7 @@ stillopen() { python3 -c "import json,sys; d=json.load(open('pns/$1.json')); sys
 closed() { python3 -c "
 import json, os
 r = []
-for m in ('walk', 'shove', 'via'):
+for m in ('walk', 'shove', 'via', 'fence'):
     p = 'pns/%s.json' % m
     if os.path.exists(p): r += [x['net'] for x in json.load(open(p))['results'] if x['result'] == 'closed']
 print(json.dumps(r))"; }
@@ -122,7 +135,7 @@ import json, sys, os
 b, dt = sys.argv[1], int(sys.argv[2])
 s0 = json.load(open(b + '.score.json')); s1 = json.load(open('pn.score.json')); ck = json.load(open('pns/check.json'))
 res = []
-for m in ('walk', 'shove', 'via'):
+for m in ('walk', 'shove', 'via', 'fence'):
     p = 'pns/%s.json' % m
     if os.path.exists(p): res += json.load(open(p))['results']
 done = [r for r in res if r['result'] == 'closed']; still = sorted({r['net'] for r in res if r['result'] == 'open'} - {r['net'] for r in done})
