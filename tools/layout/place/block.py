@@ -7,6 +7,7 @@ target   a part (U403: its schematic section, every placed part of it), a sectio
          or a box x0,y0,x1,y1. The window is the parts' courtyards plus 1.5 mm.
 --cu     route on the planned board <run>/cu.e.json (power copper counts as an obstacle); fixes are not tried then
 --nofix  only the open pins, no tested moves
+--edges=U403:W,U403:N   also try spreading these chip edges (the row in front pushed out 0.5 and 1.0 mm)
 
 OPEN  <net> at <pin> (x, y): <what fills its way out> | parts at the pin: <part (gap mm, side)> ...
       the routes in its way belong to the nets named; the parts listed are the movable parts nearest the pin.
@@ -167,10 +168,14 @@ def main():
                 jobs.append((i, [(r, 0.0, 0.0, (t + 90) % 360)]))
         # a whole chip edge given more room: every small part in front of the edge pushed out together
         spreads = {}
+        edges = []
         for i, o in enumerate(opens):
             chip = o["ref"]
             if len(B.fp[chip]["pads"]) < 8: continue
-            p = next(q for q in B.pads(chip) if q["num"] == o["pad"]); s_ = plib.pad_side(B, chip, [p])[0]
+            p = next(q for q in B.pads(chip) if q["num"] == o["pad"]); edges.append((i, chip, plib.pad_side(B, chip, [p])[0]))
+        for e in (opt.get("edges") or "").split(","):          # --edges=U403:W,U403:N : edges to try whatever opens
+            if ":" in e: edges.append((0, e.split(":")[0], e.split(":")[1].upper()))
+        for i, chip, s_ in edges:
             if s_ == "C" or (chip, s_) in spreads: continue
             cc = B.court(chip); dx, dy = plib.NORM[s_]; band = []
             for r in B.fp:
@@ -181,7 +186,7 @@ def main():
                 if -0.05 <= gap <= 3.0 and along: band.append(r)
             spreads[(chip, s_)] = (i, band)
             for d in (0.5, 1.0):
-                if band: jobs.append((i, [(r, dx * d, dy * d, None) for r in sorted(band)], "spread"))
+                if band: jobs.append((i, [(r, dx * d, dy * d, None) for r in sorted(band)], "spread", "%s side %s" % (chip, s_)))
         def push(r, ddx, ddy, turn=None, depth=0, acc=None, cap=4):
             """move r; parts its courtyard lands on are pushed the same way (up to 2 deep). {ref: new} or None"""
             acc = dict(acc or {})
@@ -212,7 +217,7 @@ def main():
             if acc is None: crowded[i] += 1; continue
             r = mv[0][0]
             text = "; ".join(("nudge %s %.2f %.2f" % (q, nv[0] - B.P[q][0], nv[1] - B.P[q][1])) if nv[2] == B.P[q][2] else ("%s %.4f %.4f r%d" % (q, nv[0], nv[1], nv[2])) for q, nv in acc.items())
-            if kind == "spread": text = "spread %s side %s by %.1f mm (%d parts): %s" % (opens[i]["ref"], plib.pad_side(B, opens[i]["ref"], [next(q for q in B.pads(opens[i]["ref"]) if q["num"] == opens[i]["pad"])])[0], abs(mv[0][1] or mv[0][2]), len(acc), text)
+            if kind == "spread": text = "spread %s by %.1f mm (%d parts): %s" % (job[3], abs(mv[0][1] or mv[0][2]), len(acc), text)
             ok.append((i, text, r, acc))
         base_open = {o["net"] for o in opens}
         frips = int(opt.get("fixrips") or 40)
@@ -237,7 +242,7 @@ def main():
                 lines.append("NOFIX %s: %d moves tried (pushing up to 2 neighbours), %d more had no room; the block needs more room here (spread the row, turn the chip)" % (
                     nm, sum(1 for j in ok if j[0] == i), crowded[i]))
     if opens and "nofix" not in opt and "cu" not in opt:
-        for k, line, new in sorted(spread_res)[:3]:
+        for k, line, new in sorted(spread_res)[:4]:
             lines.append("SPREAD %s -> block opens %d -> %d%s" % (line, len(base_open), k, ("; newly open: " + ", ".join(x.split("/")[-1] for x in new)) if new else ""))
     if elsewhere:
         lines.append("ALSO  open outside the block (a net of the block that leaves it): " + ", ".join("%s at %s.%s" % (o["net"].split("/")[-1], o["ref"], o["pad"]) for o in elsewhere))

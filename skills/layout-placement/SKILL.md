@@ -90,8 +90,10 @@ written down, as a cross-check, not as a source of coordinates.
    decoupling, then sense filters and feedback, then programming resistors and pull-ups.
 3. **Route each block before the next one** (`L block <run> <chip>`, 1-3 min). The pins a trial route leaves open
    at a block are where the real route leaves nets open hours later; on the tenth bench board it named the same
-   charger and PD-chip pins three real routes left open. Take a `FIX` or `SPREAD` line, or give the chip edge more
-   room, until the block shows no `OPEN` line, then go on.
+   charger and PD-chip pins three real routes left open. Give that chip edge room while the neighbours are not
+   placed yet: a `SPREAD` (the whole row in front of the edge pushed out) cleared Port 2's three real opens on that
+   board, while single-part `FIX` nudges on a full board mostly moved the trouble to the next block (10 opens
+   against 6 to 10 before). Then go on.
 4. **Short paths, but budget fan-out room.** The more signals leave one spot, the further the neighbours stand back,
    including parts of the chip's own circuit. `L render-place` draws an amber band in front of each busy chip edge,
    sized for the signals leaving it; it turns red when other parts cover more than a quarter of it. The same findings
