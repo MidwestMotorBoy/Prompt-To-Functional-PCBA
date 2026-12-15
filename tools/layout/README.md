@@ -164,9 +164,13 @@ pcbnew in docker on a host Xvfb, talks to it over the IPC API (kicad-python) and
 What it closes and what not (`kicad-integrations/pns/RESULTS.md` in the project files): short single-layer gaps,
 including GateDrive nets at 0.15 mm (13 of 15 ripped connections on eighth-opus; team-e's last open net, Port 2 LG1;
 0 new DRC, loss and loops equal); with the via session the last 2 of eighth-opus's ripped connections (SWDIO,
-UART_TX: 15 -> 0 open). Pins fenced on F.Cu by power copper or other routes stay open and are named. Shove mode
-does not shove planner power copper (refused). About 35 s per connection tried (refill, DRC and loss on each),
-40 s per pcbnew start, 1.5-3 min per connection in the via session.
+UART_TX: 15 -> 0 open); with the fence session 3 more on seventh-sonnet (13 -> 10, two groups: 4 FSW tracks, 7 CC2
+tracks/vias pulled and laid again; +1 % loss from one 56 mm route). On a board our router routed (eighth-opus with
+`--no-rrr --no-esc`) the fence session closes nothing that `route` with rip-up and escapes does not close from the
+start (0 open there): use it on boards whose routes are a given. Pins fenced on F.Cu by power copper stay open and
+are named. Shove mode does not shove planner power copper (refused). About 35 s per connection tried (refill, DRC
+and loss on each), 40 s per pcbnew start, 1.5-3 min per connection in the via session, 1-7 min of world search per
+fenced connection plus 1.5-3 min per plan tried on the board in the fence session.
 Setup: `pns/setup.sh` (venv with kicad-python and python-xlib, Xvfb on the host); `PNS_*` variables in `pns/pns.sh`.
 
 ## Planner rules added 2026-12-10
