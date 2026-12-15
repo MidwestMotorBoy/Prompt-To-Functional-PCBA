@@ -50,3 +50,8 @@ export HOT_REF
 # target `layout.sh place` and `layout.sh loss` print beside each net (five bench placements, 2026-12-10)
 : "${LOSS_REF=CELL_P=0.068 CELL_P_RAW=0.021 FET_MID=0.004 AC_SNS_N=0.005 BAT_SNS_P=0.006 PP5V=0.003 PPHV=0.003 SW1=0.010 SW2=0.009 VBUS=0.036 CELL_N=0.007 PACK_P=0.167 GND=0.190}"
 export LOSS_REF
+# power nets (short names) that may still show in power_open after the copper plan: they land on their planes by via
+# in the route (GND at the cell connectors) or are a known false alarm of the scorecard (3V3 at L201). Any other
+# power net open after `layout.sh place` gets a WARN POWEROPEN line: hand copper before routing
+: "${POWER_OPEN_OK=GND 3V3}"
+export POWER_OPEN_OK

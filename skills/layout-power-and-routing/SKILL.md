@@ -19,9 +19,16 @@ Keep them in the run folder and re-run from there: `L place <run> $RUNS/<run>/mo
 1. **Plan the power copper.** `L place <run> <moves.txt>` (2-3 min). It moves the parts, runs the copper planner,
    adds the bus copy and your `copper.txt`, then KiCad DRC and the DC loss. Read the `SCORE cu` line:
    - `drc_errors` must be 0. `unconnected` is high here (no signals yet), that is normal.
-   - `power_open`: every net listed must be closed by copper before routing, except paths routing will close:
-     the power pass closes power nets whose pieces it can join, pass 2 lands ground
-     pins on the planes (Monolith: `GND` at J301, J302, U404). `3V3: [L201]` is a known scorecard false alarm.
+   - `power_open`: every net listed must be closed by copper before routing. The only ones to leave are the
+     board pack's plane nets (Monolith: `GND` at J301, J302, U404, which pass 2 lands on the planes by via, and
+     `3V3: [L201]`, a known scorecard false alarm). For any other power net left open, `L place` prints under the
+     LOSS table
+     `WARN POWEROPEN <net>: <part> pad N at x,y (A) has no copper path to <source> pad M at x,y; island ...`.
+     That is hand-copper work now: a `box` / `zone` on a layer with room between the two pads (with vias in or
+     beside each pad), or a wide `track`, in `copper.txt`; `L place` again until the line is gone. Do not leave
+     it to the route: the power pass joins the pieces with one signal-width track (tenth bench run: the planner
+     left CELL_N open between the shunt RS101 and the cell pad J108, the router closed 10 A with a 0.15 mm
+     track, +0.23 W; a hand sheet on three layers took it back).
    - The `late joins` lines: the supply pins of the PD chips and their capacitors (the board pack's
      `constraints_plan.json`, `copper` / `late`) are joined by the planner with checked tracks. `in the pour` or a
      length means joined: do not draw that join by hand as well. `boxed in ...: left to the router` means it is

@@ -189,7 +189,8 @@ picture-review.md`); read `parts.png` yourself every round as well.
 `L moves` costs nothing: run it as often as you like. `L place` refuses while any part is still beside the board
 or on the bottom side.
 Budget 12 `L place` screens for placement. Read the SCORE line in this order: `power_open` (empty, or only what the
-board allows), `drc_errors` 0, then loss. Under it `L place` prints a `LOSS` table: the loss of every power net
+board allows; any other open power net also prints a `WARN POWEROPEN` line with its pads under the LOSS table),
+`drc_errors` 0, then loss. Under it `L place` prints a `LOSS` table: the loss of every power net
 beside the lowest a bench board reached, with `<- ... over the best` on the nets more than 0.02 W over
 (`L loss <run>` prints it again). A marked net is a placement matter: the two parts its current runs between
 (the table names the lossy terminal) sit far apart or have other parts between them, so the planner's copper is

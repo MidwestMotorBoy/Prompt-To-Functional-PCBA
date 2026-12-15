@@ -31,6 +31,7 @@ Everything board-specific. Each value can be overridden from the environment.
 | `PLANNER`, `PLAN_C`, `PLAN_OPTS` | planner P, `constraints_plan.json`, rule switches | power copper plan |
 | `BUS4`, `BUS4B` | PACK_P strip+copy on In4 with box `88,100,122,140`; soft GND fill on B.Cu | extra copper steps (`copper/planner/bus4.py`) |
 | `EROUTE_OPTS_DEFAULT` | `--softpen=PACK_P:2:1.0 --w=0.15 --neck=0.15` | router options for every pass, one signal width (override with `EROUTE_OPTS`) |
+| `POWER_OPEN_OK` | `GND 3V3` | power nets (short names) that may stay in `power_open` after the copper plan; any other open power net gets `WARN POWEROPEN` from `place` / `loss` |
 | `QUIET_AGG`, `QUIET_NETS` | switch-node and quiet net patterns | the quiet step after routing (and `EROUTE_QUIETPEN` in the passes, off by default) |
 | `LOOK_OPTS` | `--hotpen=6` | retree and quiet steps: price on every hot loop's area (`hot_loops` in `BOARD_CONSTRAINTS`) |
 | `BOARD_EXAMPLE` | `$BOARD/examples/team-e` | worked example for `init <run> example` (moves.txt, copper.txt, routes.txt); the folder is in the full repository only, a clean-start checkout has none |
@@ -75,6 +76,10 @@ mm of width, in x and in y; the improve step needs it.
 
 Latest board of a run (used by `view`/`score` without `--board`): `clean` > `rt` > `cu` > `bare`.
 Unknown subcommands go to `{grade,place}/<name>.sh` (grade, pinmap, render-place).
+
+After `place` (and `loss <run> [board]`) the LOSS table ends with one `WARN POWEROPEN` line per power net left open
+other than the pack's `POWER_OPEN_OK` nets (Monolith `GND 3V3`): the open part's pads, the source's pads, the island.
+On the planned board that net needs hand copper before routing (the router would close it with a 0.15 mm track).
 
 `<run>.score.json` keys: `loss_W` (DC loss, all power nets), `power_open` (net -> parts the copper leaves
 unjoined; `3V3: [L201]` is a known scorecard false alarm, KiCad shows it connected), `drc_errors`,
