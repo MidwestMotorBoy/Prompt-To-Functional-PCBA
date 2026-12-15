@@ -22,7 +22,7 @@ The 11-18 grading gated on saved-fill DRC and unconnected only and allowed any 3
 | Line | Max | Formula | Facts used |
 |---|---|---|---|
 | Completion | 15 | 15 - 0.2 unc - 0.5 drc - 0.015 cw - 0.02 dangling - 0.5 isolated | unc = KiCad unconnected, drc = errors (saved fills), cw = `connection_width` warnings, dangling = track + via dangling, isolated = `isolated_copper` |
-| Ringing | 20 | 20 - 5 (nH - 5.5) | nH = sum of the 7 loop totals (tier-2 score in `hot_gate.log`) |
+| Ringing | 20 | 20 - 5.65 (nH - 4.87) | nH = sum of the 7 loop totals (tier-2 score in `hot_gate.log`). Rescaled 2026-12-15 with the loop-solver fix: the same boards' sums read 0.885 times the old ones (0.864 to 0.898 over 10 bench boards), so 4.87 now means what 5.5 meant. Scores from before that date used 20 - 5 (nH - 5.5) on the old solver |
 | Losses | 15 | 15 - 15 (W - 1.1) - 0.05 max(0, rise - 290) | W = all-copper DC loss, rise = peak of the thermal model (K) |
 | Placement | 15 | input `--placement-points` | judged from `place.png` (placement-checklist.md) |
 | Noise | 10 | 10 - sum_mV/150 - i2c_max/40 - 0.2 n10 - 0.5 cross_mm | over analog, sense, feedback and I2C nodes: sum of worst steps, worst I2C step, count over 10 mV; cross_mm = analog/I2C track directly over/under switch copper on the next layer (`expo.py`) |

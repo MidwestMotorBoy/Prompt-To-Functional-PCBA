@@ -74,7 +74,7 @@ if unc is not None and drc is not None:
     r['completion'] = clip(15 - 0.2 * unc - 0.5 * drc - 0.01 * w.get('connection_width', 0) * 1.5 - 0.02 * (w.get('track_dangling', 0) + w.get('via_dangling', 0)) - 0.5 * w.get('isolated_copper', 0), 0, 15)
     r['manuf'] = clip(5 - 0.01 * w.get('connection_width', 0) - 0.02 * (w.get('track_dangling', 0) + w.get('via_dangling', 0)) - 0.3 * w.get('isolated_copper', 0) - 0.5 * drc, 0, 5)
 else: r['completion'] = r['manuf'] = None
-r['ringing'] = clip(20 - (hot[2] - 5.5) * 5, 0, 20) if hot else None
+r['ringing'] = clip(20 - (hot[2] - 4.87) * 5.65, 0, 20)   # 2026-12-15 solver fix: sums read 0.885x the old ones (10 bench boards, 0.864-0.898); was 20 - 5 (nH - 5.5) if hot else None
 r['losses'] = clip(15 - (s['loss_W'] - 1.1) * 15 - max(0, s['max_rise_K'] - 290) * 0.05, 0, 15) if 'loss_W' in s and s.get('max_rise_K') is not None else None
 r['placement'] = a.placement_points
 an = []

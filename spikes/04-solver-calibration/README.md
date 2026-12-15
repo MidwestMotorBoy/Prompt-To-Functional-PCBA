@@ -109,11 +109,43 @@ What it says:
 - FastHenry lands at the low end of the bracket. The old rasteriser is within about 5 % of it at 0.2 mm cells
   and finer on all three loops. The new (centre) rasteriser reads 4 to 8 % high on the plates and the via loop,
   and 14 to 26 % high on the small loop.
-- So the earlier "plus or minus 20 %, truth unknown" becomes: the truth is near the old value, and the new
-  value is a safe upper bound. A hot-loop limit should still be checked against the new value. Comparisons
-  between layouts should use the old one.
+- ~~So the truth is near the old value / FastHenry.~~ **Superseded (2026-12-15).** FastHenry, like this solver
+  until then, puts the current in the middle of the copper thickness (the DC-like answer). At the frequencies
+  of switching edges the current runs on the copper faces, and openEMS (thick PEC) reads 9 to 13 % below
+  FastHenry on these loops. The solver is now fixed to that answer and to the cell size; see 'Cell-size fix'
+  below.
 - The new rasteriser's jump at coarse cells (0.606 nH on the plates at 0.5 mm) is a grid-alignment error: the
   18.6 mm plate does not sit on a 0.5 mm grid. Loop work should use cells of 0.25 mm or less.
 - FastHenry itself moved 1 to 3 % when its cells were halved, so these are good to a few percent, not exact.
 - The vias in the loop solver agree with FastHenry's to within the same few percent.
 - Still open: these loops have no capacitors or pads smaller than a cell, and the coupling solver is untested.
+
+## Cell-size fix (2026-12-15)
+
+The loop solver moved 20 to 30 % between 0.2 and 0.1 mm cells on real hot loops (openEMS check,
+`kicad-integrations/ems.md`), and up to 33 % with the grid's position at a fixed cell. Four causes, all fixed in
+`compare/peec.py` (each can be switched off for comparison):
+
+| Cause | Fix | Switch |
+|---|---|---|
+| A pad is one ideal node, but its cells end up to half a cell inside or outside the pad; the branch leaving it started at a cell centre. On a 0.5 mm loop that is most of the loop | branches leaving a pad group are cut to the part of their centre line outside the real pad outline | `PEEC_EDGE` |
+| Copper widths and gaps were whole cells (a 0.25 mm pin is 0.2 or 0.4 mm); near pairs used a GMD for full cells | each in-plane branch carries the width and lateral centre of the real copper it stands for (0.0125 mm fine grid); near pairs use the exact GMD of two flat strips | `PEEC_SUB` |
+| Current spread through the copper thickness at the layer centre (DC-like, 14 % high on plates against thick PEC) | current sheets on the copper face that looks at the loop (F.Cu lower face, the other layers upper face; mirrored for a loop on B.Cu); vias run between the faces | `PEEC_HF` |
+| Grid-position noise that is left (thin pads, which cell owns a contested cell) | a pad thinner than a cell keeps the cells it covers best; a contested cell goes to the net that covers half of it; `hot_score.py` solves each loop on two grids half a cell apart and averages | `HOT_AVG` |
+
+Calibration loops (nH), new solver at 0.4 / 0.3 / 0.2 / 0.15 / 0.1 mm against openEMS thick PEC (port at the pad
+edge, the like-for-like case):
+
+| Loop | openEMS thick | old solver | new solver | new vs openEMS |
+|---|---|---|---|---|
+| plates | 0.429 | 0.495 / 0.483 / 0.490 | 0.427 / 0.427 / 0.428 | -0.5 % |
+| small | 0.498 | 0.651 / 0.518 / 0.544 / 0.572 / 0.519 | 0.487 / 0.483 / 0.482 / 0.482 / 0.477 | -2 to -4 % |
+| via | 0.611 | 0.736 / 0.696 / 0.722 / 0.720 / 0.697 | 0.614 / 0.623 / 0.631 / 0.634 / 0.626 | +1 to +4 % |
+
+Real loops, the production definition (pads ideal, per-capacitor board L): 0.2 mm and 0.1 mm now agree to
+within 5 % on four loops of two boards (was 12 to 25 %), and 0.2 mm on one grid moves +/-4 to 7 % with the
+grid's position (was +/-13 to 33 %). Full tables, the openEMS check of the real loops and the bench effect:
+`hot-solver-fix/RESULTS.md` in the project files.
+
+What it means for numbers made before the fix: per-capacitor board values drop 10 to 45 % (most on the
+smallest loops, where the pad error was largest), loop totals with package inductance 5 to 20 %.
