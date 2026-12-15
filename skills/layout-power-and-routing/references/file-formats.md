@@ -107,7 +107,7 @@ Example (form only): `PPHV@1 49.0,43.95 R425.1` and, for a tap with a hand via, 
 ## board.sh (board pack) keys used by this skill
 
 `BOARD_TEMPLATE_DIR`, `BOARD_CONSTRAINTS`, `SOFTNETS`, `ROUTE_SKIP`, `NET_AT_FMT`, `PLANNER`, `PLAN_C`,
-`PLAN_OPTS`, `BUS4`, `BUS4B`, `EROUTE_OPTS_DEFAULT`, `BOARD_EXAMPLE`. Any of them can be overridden by setting it
+`PLAN_OPTS`, `BUS4`, `BUS4B`, `EROUTE_OPTS_DEFAULT`. Any of them can be overridden by setting it
 in the environment before calling `layout.sh`. See `tools/layout/README.md` for the full table.
 
 ## plan.env (optional, beside moves.txt)

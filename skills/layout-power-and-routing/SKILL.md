@@ -240,28 +240,16 @@ orange = blocked only by routes, green dots = via sites).
 - Do not shrink protected copper for tidiness: the cleanup pass leaves pour nets, switch nodes, Kelvin and
   gate-drive pairs (tidied only within 0.35 mm) alone on purpose.
 
-## Worked examples (in the `monolith` pack, when the checkout carries them; expected numbers)
+## Worked examples
 
-Both are finished routes on earlier placements. They show the file formats in use and what a closed board's
-hand lines look like; their coordinates belong to their own placements and do not transfer to yours.
+A clean-start checkout carries none (no `examples` folder in any board pack, no earlier board, and
+`L init <run> example` copies nothing): you do not need them. The file formats with a short example of every line
+kind are in `references/file-formats.md`; what a closed board's hand copper has to hold is the list in this skill
+(Kelvin tap vias and taps, connector VBUS pairs joined on the far layer, a hand escape where three fine-pitch pins
+share one gap, one port's hand lines repeated for the other with `shift`).
 
-```
-L init e1 example                                     # copies moves/copper/routes.txt into the run
-L place e1 $RUNS/e1/moves.txt                         # 2-3 min: loss 0.923 W, 0 DRC errors, PP5V x2 + GND open
-L route e1                                            # 11.5 min: 3 passes, 0 unconnected, 0 DRC, 1.144 W
-L clean e1                                            # 2 min: 128 chains redrawn, 0 / 0, 1.154 W
-```
-
-Pass 1 leaves 2 nets open (SDA, Port 2 I2CC_SCL; 27 KiCad items with pour pieces), pass 2 one, pass 3 none.
-304 DRC warnings remain (mostly pour-neck "connection width"); read them before fab.
-
-Both examples are older than the top-side-only rule: the second has 18 small parts on the bottom side, the check
-reports `BOTTOM` for it, and its `plan.env` carries a switch so the kit still builds it. Read them for the file
-formats and the copper technique, not for where parts go.
-
-A second worked example, on a different placement with no pin-escape recipe (only where the checkout has an
-`examples` folder; a clean-start checkout has none and you do not need it):
-`tools/layout/boards/monolith/examples/team-b/` (`L init b1 tools/layout/boards/monolith/examples/team-b`, then
-place, route, clean: 0 unconnected, 0 DRC, 1.053 W, hot loops 5.60 nH). Its `copper.txt` shows tap vias beside
-bottom-side parts, connector VBUS pairs joined on B.Cu, a three-pin CC escape laid in lanes, and one port's hand
-lines copied to the other.
+In the full repository the `monolith` pack (the earlier hand placement) has two finished routes under
+`tools/layout/boards/monolith/examples/` (`team-e`, `team-b`) for the file formats in use. Both are older than the
+top-side-only rule and than the present router defaults; their coordinates belong to their own placements and do
+not transfer. Expected numbers when they were made: team E 0.923 W planned, 1.144 W routed in 3 passes, 0
+unconnected, 0 DRC; team B 1.053 W routed, hot loops 5.60 nH.

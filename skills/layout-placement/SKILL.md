@@ -20,8 +20,9 @@ The owner judges placement by eye from the picture and rejects a board whose pow
 doubles back, even when every number passes. **Look at the render before calling anything good.**
 
 There is no earlier placement to lean on and none to copy. The fixed parts, the schematic and the rules below decide
-where things go. If the pack carries finished examples (`$BOARD/examples/`), read them after your own floorplan is
-written down, as a cross-check, not as a source of coordinates.
+where things go. A clean-start checkout has no finished examples (no `examples` folder in the board pack); in a
+full repository that has them, read them only after your own floorplan is written down, as a cross-check, not as
+a source of coordinates.
 
 ## 1. Read before you place anything (30 to 45 min, no moves yet)
 
@@ -145,7 +146,7 @@ only then fill in the small parts. A floorplan that does not fit is cheap to cha
   planned board with a trial route of the signals (4 min in all). On the third bench run both placements passed
   bare and the first routes left 10 to 17 connections open; on the planned board the check names them
   (`SHUTIN` for three nets at a CC protector, `BOXED` with the nets in the way for the rest). Fix what it names
-  before the first `L route`: a route costs 10 to 45 minutes and tells you the same thing. Treat every `BOXED`
+  before the first `L route`: a route costs 50 minutes to 2 hours and tells you the same thing. Treat every `BOXED`
   line as a net the full route will leave open, together with the nets it lists as in its way: on the fourth
   bench run the dry runs named four nets at fine-pitch pins of the PD chips and the gauge filter that the routes
   then left open one at a time, each costing a route. Give the whole group its escape at once (a fan of short

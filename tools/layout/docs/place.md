@@ -84,10 +84,10 @@ Reference numbers (`PLACECHECK` line):
 | Placement | fail | warn | notes |
 |---|---|---|---|
 | template (hand) | 4: HOTCAP C206, C546; FAR U404 27.3 mm, U504 34.5 mm | 87 (WALLED 61, FRONT 15, DECAP 11) | |
-| team E moves (`examples/team-e`) | 4: same | 64 | E kept the hand bucks (graded 10/15 for placement) |
+| team E moves (`examples/team-e`, full repository only) | 4: same | 64 | E kept the hand bucks (graded 10/15 for placement) |
 | team B r5 (`examples/team-b`) | 1: BOTTOM (18 parts; 0 before the top-side-only rule) | 63 (WALLED 50, FRONT 11, DECAP 2) | 33 twins written as `twin` lines |
 
-## Worked examples (`boards/monolith/examples/`)
+## Worked examples (`boards/monolith/examples/`, full repository only; a clean-start checkout has none)
 
 - `team-e/moves.txt` (the routing example): 27 moves on the hand board.
 - `team-b/moves.txt`: team B's best placement (layout-team-B `docs/layout-teams/B/best_placement.json` = r5), 244 parts,

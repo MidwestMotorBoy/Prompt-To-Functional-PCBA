@@ -41,7 +41,8 @@ Sources: team reports on branches `layout-team-B`, `layout-team-D`, `layout-team
 
 ## This kit's runs (reproduction of the best placement)
 
-- `examples/team-b/moves.txt` -> `eplace.py`: B's `best_placement.json` to 1e-6 mm (244 parts, 18 flipped, 33 Port 2
+- Team B's best placement as a moves file (`examples/team-b/moves.txt` of the `monolith` pack, in the full
+  repository only) -> `eplace.py`: B's `best_placement.json` to 1e-6 mm (244 parts, 18 flipped, 33 Port 2
   parts as `twin` lines). KiCad (`place/apply.py`) puts every courtyard where `plib.py` computes it (0 mismatches).
 - Check: `PLACECHECK fail 0 warn 59`; template `fail 4 warn 87`; E's moves `fail 4 warn 64`.
 - Shared scorecard on the applied board (`score_board.sh --no-hot --route=0`, 6.6 min): loss 1.124 W, power_open only

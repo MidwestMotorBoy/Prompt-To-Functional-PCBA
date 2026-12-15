@@ -17,8 +17,9 @@ To use them as Claude skills, copy or link the four folders into `.claude/skills
 Proven so far (2026-12-07): the kit rebuilds the reference routed boards from their text files (0 unconnected,
 0 DRC errors) and regrades stored boards to the stored points; from a clean start board the same placement rebuilds
 pad for pad. A cheaper model following these skills took a finished hand placement to a board that passes every
-hard limit five times out of five (`docs/layout-bench/RESULTS.md`). From a clean start one model of two reached a
+hard limit five times out of five. From a clean start one model of two reached a
 board that passes the earlier gate; both used the bottom side, which the owner has since ruled out (top side only,
 a hard failure in the check and the grade). In the rerun under that rule both models reached a board that
 passes every hard limit with all parts on top, one run each; the cheaper model's board is the weaker one on
-ringing and loss (`docs/layout-bench/RESULTS.md`).
+ringing and loss. (The bench record these figures come from, `docs/layout-bench/RESULTS.md`, is in the full
+repository only; a bench checkout does not carry it and the skills do not need it.)
