@@ -44,7 +44,8 @@ export QUIET_AGG QUIET_NETS
 # worked example (team E placement, hand copper, Kelvin taps)
 : "${BOARD_EXAMPLE=$BOARD/examples/team-e}"
 # lowest loop total a bench board has reached, per kind of hot loop (nH): the target `layout.sh hot` prints beside each loop
-: "${HOT_REF=HL_3V3=0.99 HL_5V=0.71 HL_IN=0.71 HL_OUT=0.72}"
+# (re-solved 2026-12-15 with the fixed solver over 10 bench boards; before: HL_3V3=0.99 HL_5V=0.71 HL_IN=0.71 HL_OUT=0.72)
+: "${HOT_REF=HL_3V3=0.91 HL_5V=0.59 HL_IN=0.66 HL_OUT=0.68}"
 export HOT_REF
 # lowest planned copper loss a bench board has reached, per kind of power net (W, last part of the net name): the
 # target `layout.sh place` and `layout.sh loss` print beside each net (five bench placements, 2026-12-10)

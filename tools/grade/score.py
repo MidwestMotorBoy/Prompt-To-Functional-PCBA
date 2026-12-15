@@ -20,7 +20,7 @@ for t in S:
     w = s.get('warn_types', {})
     r['completion'] = clip(15 - 0.2 * unc - 0.5 * drc - 0.01 * w.get('connection_width', 0) * 1.5 - 0.02 * (w.get('track_dangling', 0) + w.get('via_dangling', 0)) - 0.5 * w.get('isolated_copper', 0), 0, 15)
     nh = s['hot'][2]
-    r['ringing'] = clip(20 - (nh - 5.5) * 5, 0, 20)
+    r['ringing'] = clip(20 - (nh - 4.87) * 5.65, 0, 20)   # rescaled with the 2026-12-15 solver fix (sums 0.885x); was 20 - 5 (nH - 5.5)
     r['losses'] = clip(15 - (s['loss_W'] - 1.1) * 15 - max(0, s['max_rise_K'] - 290) * 0.05, 0, 15)
     r['placement'] = PLACE[t[0]]
     an = [x for x in v.values() if x['cat'] in CATS]

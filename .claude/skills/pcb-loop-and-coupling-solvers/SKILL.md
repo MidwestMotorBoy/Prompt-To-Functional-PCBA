@@ -21,7 +21,12 @@ one method. They are not absolute.
 ## 1. Loop inductance (`peec.py`)
 
 Method: rasterise the copper of the loop's nets layer by layer on a square grid; each pair of neighbouring cells
-of one net becomes a current branch in x or y, each via a branch in z. Partial self and mutual inductances of
+of one net becomes a current branch in x or y, each via a branch in z. Since 2026-12-15 the grid only decides what
+connects: each branch carries the real copper's width and position (sub-cell), branches leaving a pad start at
+the real pad edge, and the current runs on the copper face that looks at the loop (the high-frequency answer).
+The result then holds to about 5 % between 0.2 and 0.1 mm cells and lands within 4 % of openEMS (thick copper)
+on calibration loops; before, it moved 20 to 30 % with the cell and sat 10 to 15 % above the HF answer, near
+FastHenry's DC-like one. Numbers from before that date are not comparable with new ones. Partial self and mutual inductances of
 all branches come from the filament formula. Ideal parts close the loop: a short across the FET or IC pins, each
 capacitor as its package inductance. The result is the inductance seen at the port for the current distribution
 the high-frequency limit picks (inductance only, no resistance).
