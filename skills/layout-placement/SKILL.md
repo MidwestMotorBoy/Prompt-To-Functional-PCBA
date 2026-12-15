@@ -88,15 +88,19 @@ written down, as a cross-check, not as a source of coordinates.
    side (`NOTE REPEAT` says which section breaks the pattern). Fix the macro picture before any small part.
 2. **Inside each block, most sensitive to least sensitive, around its core chip**: hot-loop capacitors, then
    decoupling, then sense filters and feedback, then programming resistors and pull-ups.
-3. **Short paths, but budget fan-out room.** The more signals leave one spot, the further the neighbours stand back,
+3. **Route each block before the next one** (`L block <run> <chip>`, 1-3 min). The pins a trial route leaves open
+   at a block are where the real route leaves nets open hours later; on the tenth bench board it named the same
+   charger and PD-chip pins three real routes left open. Take a `FIX` or `SPREAD` line, or give the chip edge more
+   room, until the block shows no `OPEN` line, then go on.
+4. **Short paths, but budget fan-out room.** The more signals leave one spot, the further the neighbours stand back,
    including parts of the chip's own circuit. `L render-place` draws an amber band in front of each busy chip edge,
    sized for the signals leaving it; it turns red when other parts cover more than a quarter of it. The same findings
    are text: `WARN FANOUT` / `STITCH` / `MOUTH` lines after every `L moves`, all of them in `<run>/room.txt`. Test a "move these
    back" idea with `L try <run> snippet.txt` (a local trial route, about 30 s) before keeping it.
-4. **Know what each passive's ends do.** Both ends back to the chip: place it tight, no via. One end on GND or 3V3:
+5. **Know what each passive's ends do.** Both ends back to the chip: place it tight, no via. One end on GND or 3V3:
    that end just stitches to the plane, so it needs a via spot beside it (a black dot for GND, blue for 3V3 in the
    picture; a red ring means no via fits there).
-5. **Know the pours underneath, planned or present.** Violet areas in the picture are the mouths where a 1 A+ pour
+6. **Know the pours underneath, planned or present.** Violet areas in the picture are the mouths where a 1 A+ pour
    reaches a chip pin: keep other parts out. After `L place`, read the copper pictures before tightening a block
    that sits over a pour.
 

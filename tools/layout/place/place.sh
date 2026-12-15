@@ -16,6 +16,9 @@
 #                                    neighbours use up); --trial adds a trial route of the signals (WARN BOXED, +2 min);
 #                                    --cu tests the planned board <run>/cu.e.json (hand copper counts) -> <run>/sites.txt
 #   For a board file the outputs go beside it as <name>.placecheck.*, <name>.place.png.
+#   block <run> <REF | section | x0,y0,x1,y1> [--cu] [--nofix]
+#                                    trial route of one block right after you place it (about 1 min): every pin left
+#                                    open, why, and tested moves that close it (FIX lines to paste) -> <run>/block.txt
 #   flow <run> [--min_a=0.5]         macro view: sections, power trees between them, data links between blocks ->
 #                                    <run>/flow.png; WARN CROSS / THROUGH / REPEAT (see flow.py), seconds
 #   parts <run> [section name | REF ... | --unplaced]
@@ -84,6 +87,9 @@ case $sub in
     python3 "$PLACE/room.py" "$BASE" $PL --json="$OUTD/${PRE}room.json" --quiet > /dev/null 2>&1 || true
     python3 "$PLACE/render.py" "$BASE" $PL "$out" --check="$CK.json" --room="$OUTD/${PRE}room.json" --title="$TAG" "${extra[@]}"
     tail -1 "$CK.txt" ;;
+  block)
+    src "$1"; shift; [ -f "$OUTD/base.e.json" ] || { echo "block needs a run folder (layout.sh init / moves first)"; exit 1; }
+    python3 "$PLACE/block.py" "$OUTD" "$@" --json="$OUTD/${PRE}block.json" | tee "$OUTD/${PRE}block.txt" ;;
   flow)
     src "$1"; shift; python3 "$PLACE/flow.py" "$BASE" $PL --png="$OUTD/${PRE}flow.png" --json="$OUTD/${PRE}flow.json" --txt="$OUTD/${PRE}flow.txt" --title="$TAG" "$@" ;;
   parts)

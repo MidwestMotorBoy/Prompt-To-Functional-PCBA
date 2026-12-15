@@ -39,6 +39,7 @@ copper.txt needs updating (`docs/layout-bench/RESULTS.md` "Route closure").
 | `moves <run> [moves.txt]` | placement screen in seconds: moves -> placement, check, picture (no KiCad, no copper) | `docs/place.md` |
 | `try <run> <snippet>` | what-if of a few move lines in 6-30 s: local trial route (nets boxed / freed), room check (`place/room.py`), new FAIL lines; `--keep` appends the snippet when nothing got worse | `place/try.py` |
 | `flow <run>` | macro view in 1 s: sections, power trees between them (width = current), data links between blocks -> `<run>/flow.png`; WARN CROSS when two power trees cross | `place/flow.py` |
+| `block <run> <REF/section/box>` | trial route of one block in 1-3 min: OPEN per pin left open (routes and parts in its way), FIX / SPREAD moves the trial tested | `place/block.py` |
 | `parts <run> [section \| REF \| --unplaced]` | the schematic for placing: sections, parts, what each pad connects to, what is not placed yet | `docs/place.md` |
 | `pinmap <ref>`, `check-place <run>`, `render-place <run>`, `yard`, `loose`, `apply-place` | placement helpers | `docs/place.md` |
 | `grade <run or board> [--hot]` | gate, metrics, rubric points, renders | `docs/grade.md` |
