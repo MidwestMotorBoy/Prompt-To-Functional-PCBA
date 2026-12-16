@@ -65,6 +65,10 @@ _pf() { [ -f "$BOARD/$1" ] && echo "$BOARD/$1"; }
 # the grade's limits for the hot-loop gate: a design keeps them in designs/<x>/limits beside designs/<x>/out/constraints.json
 if [ -z "${GRADE_LIMITS+x}" ] && [ -n "$BOARD_CONSTRAINTS" ]; then
   _ld=$(dirname "$(dirname "$BOARD_CONSTRAINTS")")/limits; [ -d "$_ld" ] && GRADE_LIMITS=$_ld; fi
+# the design's own budgets (docs/budgets.md): budgets.json in the design folder designs/<x> that holds out/constraints.json.
+# BOARD_BUDGETS set to nothing: grade without budgets (the pack's rubric.json or the derived scales)
+if [ -z "${BOARD_BUDGETS+x}" ] && [ -n "$BOARD_CONSTRAINTS" ] && [ "$(basename "$(dirname "$BOARD_CONSTRAINTS")")" = out ]; then
+  _bd=$(dirname "$(dirname "$BOARD_CONSTRAINTS")")/budgets.json; [ -f "$_bd" ] && BOARD_BUDGETS=$_bd; fi
 : "${PLACE_RULES:=$(_pf place_rules.json)}"
 : "${GRADE_PAIRS:=$(_pf grade_pairs.json)}"
 : "${RUBRIC:=$(_pf rubric.json)}"
@@ -72,5 +76,6 @@ if [ -z "${GRADE_LIMITS+x}" ] && [ -n "$BOARD_CONSTRAINTS" ]; then
 : "${COUP_VICTIMS:=$(_pf coup_victims.json)}"
 export LAYOUT_SOFTNETS="${SOFTNETS:-GND}" NET_AT_FMT="${NET_AT_FMT:-%s/%s}"
 export BOARD_CONSTRAINTS BOARD_NETLIST BOARD_NAME BOARD_TEMPLATE_DIR GRADE_LIMITS GRADE_PAIRS PLACE_RULES RUBRIC COUP_GROUPS COUP_VICTIMS
+[ -n "${BOARD_BUDGETS+x}" ] && export BOARD_BUDGETS
 export HOT_LOOPS QUIET_AGG QUIET_NETS GRADE_ALLOW_OPEN PLANE_LAYERS ROUTE_LAYERS ROUTE_RULES POWER_PARTS PACK_NOTE PACK_CONFLICT
 true

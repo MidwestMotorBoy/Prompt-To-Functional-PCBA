@@ -15,6 +15,9 @@ answer from BOARD_CONSTRAINTS (the circuit code's constraints.json) and the pack
                       Analog (the other QUIET_NETS matches and nets kind "sensitive"). All derived categories are scored.
   rubric()            point scales of the rubric lines that depend on the board: $RUBRIC (json) or <pack>/rubric.json,
                       else defaults derived from the loop count and the declared heat (see RUBRIC_DEFAULT_DOC).
+  budgets()           the design's own budgets (tools/layout/docs/budgets.md): $BOARD_BUDGETS (json), else budgets.json in
+                      the design folder designs/<x> that holds out/constraints.json; None when there is no file (the
+                      grade then uses rubric()). BOARD_BUDGETS set to nothing turns the default off.
 """
 import os, re, json
 
@@ -24,6 +27,21 @@ I2C = 'I2C / SMBus'
 def constraints():
     p = os.environ.get('BOARD_CONSTRAINTS')
     return json.load(open(p)) if p and os.path.exists(p) else {}
+
+
+def budgets_path():
+    p = os.environ.get('BOARD_BUDGETS')
+    if p is None:
+        c = os.environ.get('BOARD_CONSTRAINTS')
+        if c and os.path.basename(os.path.dirname(os.path.abspath(c))) == 'out':
+            p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(c))), 'budgets.json')
+    return p if p and os.path.isfile(p) else None
+
+
+def budgets():
+    """-> (dict, path) of the design's budgets.json, or (None, None)"""
+    p = budgets_path()
+    return (json.load(open(p)), p) if p else (None, None)
 
 
 def _boardname(n, nets):

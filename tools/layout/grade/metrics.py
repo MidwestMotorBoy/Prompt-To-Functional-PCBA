@@ -38,6 +38,8 @@ if dc is not None:
     s['loss_W'] = round(sum(v.get('loss_W', 0) for v in nets.values() if isinstance(v, dict)), 3)
     s['power_open'] = {k: v.get('open') for k, v in nets.items() if isinstance(v, dict) and v.get('open')}
     s['loss_by_net'] = {k: round(v.get('loss_W', 0), 3) for k, v in sorted(nets.items(), key=lambda kv: -(kv[1].get('loss_W', 0) if isinstance(kv[1], dict) else 0))[:6] if isinstance(v, dict)}
+dm = J('dc.modes.json')      # operating modes of the design's budgets.json (dc_score.py): loss per mode and how they were combined
+if dm is not None: s['loss_modes'] = dict(combine=dm.get('combine'), loss_W={k: v.get('loss_W') for k, v in dm.get('modes', {}).items()}, share={k: v.get('share') for k, v in dm.get('modes', {}).items()})
 th = J('thermal.json')
 if th is not None:
     s['max_rise_K'] = th.get('max_rise_K'); s['mean_rise_K'] = th.get('mean_rise_K'); s['hot_at'] = th.get('at')

@@ -21,6 +21,9 @@
 #   GRADE_PAIRS        placement-proxy pairs file (pack grade_pairs.json; none: no pair lines)
 #   PLACE_RULES        placement rules (pack place_rules.json): the top_side_only gate line
 #   RUBRIC, COUP_GROUPS, COUP_VICTIMS, GRADE_ALLOW_OPEN, POWER_PARTS   pack values (tools/layout/docs/board-pack.md)
+#   BOARD_BUDGETS      the design's budgets.json (default: beside the design's out/ folder; tools/layout/docs/budgets.md):
+#                      points against the design's own limits, operating modes of the DC loss, layout rules
+#                      (rules_check.py -> rules.json, rules.txt; gate line design_rules, line Rules /10)
 #   template/hand_hot.json of the pack: optional reference loops for the hot-loop table
 #   KICAD_MODE         docker (default, image $KICAD_IMAGE, default kicad/kicad:10.0) or native (kicad-cli and
 #                      $KICAD_PY, a python that imports pcbnew, on PATH)
@@ -77,7 +80,7 @@ log() { echo "[grade $TAG] $(date +%H:%M:%S) $*"; }
 step() { TS[$1]=$(( $(date +%s) - ${TS0:-$T0} )); TS0=$(date +%s); }
 TS0=$T0
 
-rm -f gate.json score.json score.md metrics.json timing.json drc.json drc_refill.json cu.json dc.json thermal.json loss.npz hot.json hot_gate.log hot_part_*.log \
+rm -f gate.json score.json score.md metrics.json timing.json drc.json drc_refill.json cu.json dc.json dc.modes.json rules.json rules.txt rules.log thermal.json loss.npz hot.json hot_gate.json hot_gate.log hot_part_*.log \
       clean_*.json tidy_*.json expo_*.json coup_*.json proxies.txt proxies.json place.png tracks.png cu_*.png   # never mix in an older grade
 cp "$IN" cu.kicad_pcb; cp "$TPL/board.kicad_pro" cu.kicad_pro; cp "$TPL/board.kicad_dru" cu.kicad_dru
 cp cu.kicad_pcb rf.kicad_pcb; cp cu.kicad_pro rf.kicad_pro; cp cu.kicad_dru rf.kicad_dru
@@ -107,6 +110,15 @@ PCB=$OUT/cu.kicad_pcb TAG=$TAG PRO=$TPL/board.kicad_pro $PY "$HERE/clean.py" > c
 PCB=$OUT/cu.kicad_pcb TAG=$TAG $PY "$HERE/tidy.py" 40 > tidy.log 2>&1 || log "tidy.py failed"
 PCB=$OUT/cu.kicad_pcb TAG=$TAG $PY "$HERE/expo.py" > expo.log 2>&1 || log "expo.py failed"
 PCB=$OUT/cu.kicad_pcb $PY "$HERE/place_proxy.py" ${GRADE_PAIRS:+"$GRADE_PAIRS"} > proxies.txt 2>&1 || log "place_proxy.py failed"
+BUD=$($PY -c "import sys; sys.path.insert(0, sys.argv[1]); import boardpack; print(boardpack.budgets_path() or '')" "$T/copper" 2>/dev/null)
+if [ -n "$BUD" ]; then
+  log "budgets of the design: $BUD"
+  if $PY -c "import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get('rules') else 1)" "$BUD" 2>/dev/null; then
+    $PY "$HERE/rules_check.py" cu.kicad_pcb "$BUD" --constraints "$C" --out rules.json > rules.txt 2> rules.log; RC=$?
+    [ $RC -le 1 ] || log "rules_check.py failed (exit $RC), see rules.log"
+    sed 's/^/  /' rules.txt
+  fi
+fi
 step clean_expo
 
 if [ $COUP = 1 ]; then
@@ -121,7 +133,8 @@ if [ $HOT = 1 ]; then
   log "hot loops (3-D loop solver), $JOBS job(s)"
   rm -f hot_part_*.log hot_part_*.out
   if [ -n "${HOT_LOOPS:-}" ]; then IFS=';' read -ra LOOPS <<< "$HOT_LOOPS"
-  else mapfile -t LOOPS < <($PY -c "import json,sys; print('\n'.join(json.load(open(sys.argv[1]))['hot_loops']))" "$C"); fi
+  else mapfile -t LOOPS < <($PY -c "import json,sys; print('\n'.join(json.load(open(sys.argv[1])).get('hot_loops', {})))" "$C"); fi
+  if [ ${#LOOPS[@]} -eq 0 ] || [ -z "${LOOPS[0]}" ]; then log "no hot loops declared for this board: nothing to solve"; else
   i=0
   for L in "${LOOPS[@]}"; do
     i=$((i+1))
@@ -144,6 +157,7 @@ P
   if [ -n "$LIMITS" ] && [ -f "${LIMITS%/}map.json" ]; then
     (cd "$REPO" && $PY tools/floorplan/power_gate.py "$C" "$NETLIST" "${LIMITS%/}" "${LIMITS%/}map.json" "$OUT/hot.json" $HREF) > hot_gate.log 2>&1
   else echo "no part limits for the hot-loop gate: the board pack's GRADE_LIMITS ('$LIMITS') has no <dir>map.json" > hot_gate.log; log "hot-loop gate: no limits (GRADE_LIMITS)"; fi
+  fi
   step hot
 fi
 

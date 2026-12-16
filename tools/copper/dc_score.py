@@ -1,4 +1,4 @@
-"""dc_score.py <board.kicad_pcb, zones filled> <cu_dump.json of that board> <constraints.json> [out.json] [--res=0.1] [--net=substring] [--lossmap=out.npz] [--jmap=out.npz]
+"""dc_score.py <board.kicad_pcb, zones filled> <cu_dump.json of that board> <constraints.json> [out.json] [--res=0.1] [--net=substring] [--lossmap=out.npz] [--jmap=out.npz] [--budgets=budgets.json]
 DC resistance, drop, I2R loss, current density and per-via current of every power net and the return net, on the
 board's real copper (pads, filled zones, tracks, vias, plated holes), with the terminals roles.py derives.
 
@@ -8,6 +8,17 @@ at its current; per net: the worst drop, the sum of losses (each path alone at i
 since paths that share copper do not all peak at once), the peak current density on each layer (A per mm of
 width, with where) and the via or plated hole with the most current. A terminal with no copper path to the source
 is "open": that net is not finished by power copper (the router has to finish it, or the copper is wrong).
+
+Operating modes (the design's budgets.json, `modes`; --budgets=FILE, default the board pack's BOARD_BUDGETS or
+budgets.json beside the design's out/ folder; --budgets= turns it off): the whole solve is run once per mode with
+the mode's net currents (`currents`: constraints net name -> A) and without the terminals of the parts the mode
+switches off (`off`). Per net and in total the loss is the share-weighted sum over the modes when every mode has a
+`share`, else the loss of the mode with the largest total. out.json keeps one record per net (the record of the
+net's heaviest mode, with the combined loss_W, the union of the opens, the largest drop and `modes`: loss per mode);
+<out>.modes.json has every mode in full. The loss map is combined the same way, the current map (--jmap) is the
+largest over the modes. A mode is steady current through the parts left on: what happens inside a PWM period (the
+other FET of a leg carrying the current for part of the time) is not modelled unless it is written as modes of its
+own. tools/layout/docs/budgets.md.
 
 The grid solver is the Battery-Bank one (pcb-copper-resistance skill), checked to 0.2 % on strips (spike 04),
 generalised: sheet resistance and layer heights come from the board's stack-up, pads from exact polygons."""
@@ -106,13 +117,13 @@ class Grid:
                     m = np.array(im, dtype=bool) & (self.idx[L] >= 0); out += list(self.idx[L][m])
         return sorted(set(out))
 
-def score_net(D, Z, S, V, net, res, layers, rs, zpos, acc=None, jacc=None):
+def score_net(D, Z, S, V, net, res, layers, rs, zpos, acc=None, jacc=None, off=()):
     """acc: optional (array, x0, y0, step) to which the net's copper loss is added, W per bin (all terminals at their
     own current at once, the same upper bound as loss_W).
     jacc: optional dict; gets net -> dict(x0, y0, res, layers={layer: (jx, jy)}): current per mm of width that flows
     in x (jx) and in y (jy) at each cell, every terminal at its own current summed (the router prices a track that
     runs across the flow with it)."""
-    T = [g for g in D.terminals(net) if g["kind"] == "series"]
+    T = [g for g in D.terminals(net) if g["kind"] == "series" and g["ref"] not in off]      # off: parts a mode switches off
     if len(T) < 2: return None
     T.sort(key=lambda g: (-g["current_a"], -len(g["pads"]), g["ref"])); src = T[0]
     t0 = time.time(); B = Grid(D, Z, S, V, net, res, layers, rs, zpos)
@@ -186,13 +197,65 @@ if __name__ == "__main__":
     res_all = {}
     nets = sorted(D.power) + sorted(D.ret)
     if "net" in opt: nets = [n for n in nets if opt["net"] in n]
-    for net in nets:
-        r = score_net(D, Z, S, V, net, res, layers, rs, zpos, acc, jacc)
-        if r is None: continue
-        res_all[net] = r
-        print(f"{net}: from {r.get('source')} worst drop {r.get('worst_drop_mV')} mV, loss {r.get('loss_W')} W, open {r.get('open')}, "
-              f"peak {max([v['A_per_mm'] for v in r.get('peak_A_per_mm', {}).values()] or [0])} A/mm, top via {r['top_vias'][0]['A'] if r.get('top_vias') else '-'} A ({r.get('seconds')} s)", flush=True)
-        if outf: json.dump(res_all, open(outf, "w"), indent=1)
+    import boardpack
+    budf = opt["budgets"] if "budgets" in opt else boardpack.budgets_path()
+    modes = (json.load(open(budf)).get("modes") or []) if budf and os.path.isfile(budf) else []
+    def solve_all(acc, jacc, off=(), tag="", out=None):
+        out = {} if out is None else out
+        for net in nets:
+            r = score_net(D, Z, S, V, net, res, layers, rs, zpos, acc, jacc, off)
+            if r is None: continue
+            out[net] = r
+            print(f"{tag}{net}: from {r.get('source')} worst drop {r.get('worst_drop_mV')} mV, loss {r.get('loss_W')} W, open {r.get('open')}, "
+                  f"peak {max([v['A_per_mm'] for v in r.get('peak_A_per_mm', {}).values()] or [0])} A/mm, top via {r['top_vias'][0]['A'] if r.get('top_vias') else '-'} A ({r.get('seconds')} s)", flush=True)
+            if outf and not tag: json.dump(out, open(outf, "w"), indent=1)
+        return out
+    if not modes: solve_all(acc, jacc, out=res_all)
+    else:
+        # one full solve per operating mode, then combined (see the module text)
+        per = {}; accs = {}; jaccs = {}; base = {n: v["current_a"] for n, v in D.power.items()}
+        for k, m in enumerate(modes):
+            name = m.get("name") or "mode%d" % (k + 1)
+            for n, v in D.power.items(): v["current_a"] = base[n]
+            for n, i in (m.get("currents") or {}).items():
+                b = D.board(n, None)
+                if b in D.power: D.power[b]["current_a"] = float(i)
+                else: print(f"WARN MODE {name}: net {n} declares no current_a in the constraints (or is not on the board): its mode current is ignored", flush=True)
+            off = set(m.get("off") or [])
+            for r_ in sorted(off - set(D.fp)): print(f"WARN MODE {name}: part {r_} (off) is not on the board", flush=True)
+            a_ = (np.zeros_like(acc[0]),) + tuple(acc[1:]) if acc is not None else None; j_ = {} if jacc is not None else None
+            per[name] = solve_all(a_, j_, off, f"[mode {name}] "); accs[name] = a_; jaccs[name] = j_
+        for n, v in D.power.items(): v["current_a"] = base[n]
+        names = list(per); tot = {nm: round(sum(r.get("loss_W", 0) for r in per[nm].values()), 4) for nm in names}
+        shares = [m.get("share") for m in modes]; weighted = all(x is not None for x in shares)
+        if weighted:
+            w = dict(zip(names, map(float, shares))); combine = "share-weighted sum"
+            if sum(w.values()) > 1.001: print(f"WARN MODE shares add to {sum(w.values()):g}, more than 1", flush=True)
+        else: worst = max(names, key=lambda nm: tot[nm]); w = {nm: 1.0 if nm == worst else 0.0 for nm in names}; combine = "worst mode (" + worst + "); give every mode a share for a weighted sum"
+        for net in nets:
+            recs = {nm: per[nm][net] for nm in names if net in per[nm]}
+            if not recs: continue
+            top = max(recs, key=lambda nm: recs[nm].get("loss_W", 0)); r = dict(recs[top])
+            r["loss_W"] = round(sum(w[nm] * x.get("loss_W", 0) for nm, x in recs.items()), 4)
+            r["modes"] = {nm: x.get("loss_W", 0) for nm, x in recs.items()}; r["record_of_mode"] = top
+            r["open"] = sorted({o for x in recs.values() for o in x.get("open", [])}); r["worst_drop_mV"] = max(x.get("worst_drop_mV", 0) for x in recs.values())
+            res_all[net] = r
+        total = round(sum(r["loss_W"] for r in res_all.values()), 4)
+        print(f"modes: {', '.join('%s %.4f W' % (nm, tot[nm]) for nm in names)}; {combine}: {total} W", flush=True)
+        if outf:
+            json.dump(res_all, open(outf, "w"), indent=1)
+            json.dump(dict(combine=combine, loss_W=total, budgets=budf, modes={nm: dict(share=m.get("share"), weight=w[nm], loss_W=tot[nm], currents=m.get("currents") or {}, off=sorted(m.get("off") or []), nets=per[nm])
+                                                                 for nm, m in zip(names, modes)}), open(os.path.splitext(outf)[0] + ".modes.json", "w"), indent=1)
+        if acc is not None:
+            for nm in names: acc[0][...] += w[nm] * accs[nm][0]
+        if jacc is not None:      # the router prices a track across the flow: the largest density over the modes
+            for nm in names:
+                for net, e in jaccs[nm].items():
+                    t = jacc.setdefault(net, dict(x0=e["x0"], y0=e["y0"], res=e["res"], layers={}))["layers"]
+                    for L, (jx, jy) in e["layers"].items():
+                        if L in t and t[L][0].shape == jx.shape: t[L][0] = np.maximum(t[L][0], jx); t[L][1] = np.maximum(t[L][1], jy)
+                        elif L not in t: t[L] = [jx, jy]
+    if outf and not modes: json.dump(res_all, open(outf, "w"), indent=1)
     if jacc is not None:      # one array pair per net and layer: "<net>|<layer>|x" and "|y" (A/mm), "<net>|org" = x0, y0, res
         out = {}
         for net, e in jacc.items():
