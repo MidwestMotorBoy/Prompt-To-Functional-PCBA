@@ -1,25 +1,25 @@
 {
  "_doc": "USB Dev mechanics: outline (mm, KiCad page coordinates), mounting holes, the parts whose spot the mechanics fix [x, y, KiCad orientation in degrees]",
- "outline": [100, 100, 154, 128],
+ "outline": [100, 100, 155, 130],
  "hole_fp": "MountingHole:MountingHole_2.2mm_M2",
- "holes": {"H1": [102.5, 102.5], "H2": [151.5, 102.5], "H3": [102.5, 125.5], "H4": [151.5, 125.5]},
+ "holes": {"H1": [102.5, 102.5], "H2": [152.5, 102.5], "H3": [102.5, 127.5], "H4": [152.5, 127.5]},
  "fixed": {
-  "J101": [104.2, 114.0, 270],
-  "J301": [107.0, 102.57, 90],
-  "J302": [107.0, 125.43, 90],
-  "J303": [152.1, 107.3, 0],
-  "J304": [150.6, 118.6, 90],
-  "SW301": [146.0, 102.6, 0],
-  "SW302": [146.0, 125.4, 0]
+  "J101": [104.2, 115.0, 270],
+  "J301": [107.0, 127.7, 90],
+  "J302": [107.0, 102.3, 90],
+  "J303": [153.1, 107.0, 0],
+  "J304": [151.6, 119.0, 90],
+  "SW301": [147.0, 102.4, 0],
+  "SW302": [147.0, 127.6, 0]
  },
- "park": [165, 100],
+ "park": [166, 100],
  "fixed_why": {
   "J101": "USB-C receptacle: mouth at the left edge, centred (same offset from the edge as PD Tap's)",
-  "J301": "header row A (GND, GP0-GP11, 3V3) along the top edge, pin 1 at the left; 22.86 mm (nine 2.54 mm steps) from row B, so the board plugs into a breadboard",
-  "J302": "header row B (5V, GND, 3V3, RUN, ADC3-ADC0, GP21-GP16) along the bottom edge, pin 1 at the left",
+  "J301": "header row A (GND, GP0-GP11, 3V3) along the bottom edge, pin 1 at the left; 25.4 mm (ten 2.54 mm steps) from row B, so the board plugs into a breadboard",
+  "J302": "header row B (5V, GND, 3V3, RUN, ADC3-ADC0, GP21-GP16) along the top edge, pin 1 at the left",
   "J303": "SWD header (SWCLK, GND, SWDIO) at the right edge, upper half",
   "J304": "Qwiic connector, mouth at the right edge, lower half",
-  "SW301": "BOOTSEL button at the top edge, right of header row A",
-  "SW302": "RESET button at the bottom edge, right of header row B"
+  "SW301": "BOOTSEL button at the top edge, right of header row B",
+  "SW302": "RESET button at the bottom edge, right of header row A"
  }
 }

@@ -1,6 +1,6 @@
 # Board pack: USB Dev (designs/usbdev): RP2040 (QFN-56, 0.4 mm pitch) development board. USB-C full-speed pair through
 # an ESD array and 27 ohm resistors, 12 MHz crystal, QSPI flash, 3.3 V LDO from VBUS, two header rows, SWD, Qwiic,
-# SHT40, two buttons, two LEDs. 53 parts, 54 x 28 mm, 4 layers (JLC04161H-7628: F.Cu 1 oz, In1.Cu GND plane, In2.Cu
+# SHT40, two buttons, two LEDs. 53 parts, 55 x 30 mm, 4 layers (JLC04161H-7628: F.Cu 1 oz, In1.Cu GND plane, In2.Cu
 # power + signal, B.Cu 1 oz; 1.6 mm). Test-set board (2026-12-16): the hard part is digital, not power.
 # Clean start: the template holds only the connectors, the two buttons and the four holes; the other 46 parts are
 # parked east of the outline at 0 degrees. There is no worked example.
