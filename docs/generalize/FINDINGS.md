@@ -23,6 +23,8 @@ on PD Tap and the new board with only the skills and kit, and list what did not 
   For scale: the kit author's own rough H-bridge placement (to prove the kit ran) got 9.6 nH and 0.84 W; PD Tap's
   hand-guided example 0.69-0.70 nH and 0.038-0.043 W. The H-bridge's 0 loss points are the rubric's fault, not the
   board's (strategy 3).
+- Regraded after merging main's fixed hot-loop solver (PR 17): both still pass; H-bridge loop sum 5.5 nH (was 5.9),
+  PD Tap 0.67 nH (was 0.72), other lines unchanged. Monolith's ringing scale moved with the solver (4.87 nH, 5.65).
 - Boards and grades: `/mnt/project-files/generalize/bench-{pdtap,hbridge}/`.
 
 ## What broke or did not carry over, as strategies to generalize
