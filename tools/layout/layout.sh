@@ -175,6 +175,10 @@ do_try() {     # what-if of a few move lines: local trial route, room and placem
 
 do_route() {
   local R; R=$(rundir "$1"); useboard "$R"; shift
+  if [ -f "$R/route_env.sh" ]; then   # the run's own router settings (QUIET_NETS, EROUTE_* ...) after the pack's
+    set -a; . "$R/route_env.sh"; set +a
+    echo "route_env.sh applied: $(grep -oE '^[[:space:]]*(export[[:space:]]+)?[A-Z_][A-Z0-9_]*=' "$R/route_env.sh" | sed -E 's/export|=|[[:space:]]//g' | tr '\n' ' ')"
+  fi
   local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;; --no-retree) export RETREE=0;; --no-rrr) export EROUTE_RRR=0;; --rrr) export EROUTE_RRR=1;; --no-esc) export EROUTE_ESC=0;;
     [0-9]*) N=$a;; *) echo "unknown option $a"; exit 1;; esac; done
   bash $LAYOUT/route/route.sh "$R" "$N" || exit 1

@@ -51,3 +51,20 @@ if nopen and b == "cu":
           "centre to pad or via centre), run place again and see the line gone BEFORE routing. Left open, the router joins it with one signal-width track.")
 elif nopen:
     print("  -> a power path is open on this board: the gate fails on it (power_opens)")
+
+# ---- pours that filled nothing: KiCad drops a pour piece no pad, via or track of its net touches, and the plane of
+# that layer fills the spot instead (twelfth bench runs: hand In3 / B.Cu boxes whose anchor via had moved, 2.5-7.7 mm2)
+try:
+    from shapely.geometry import Polygon
+    E = json.load(open(os.path.join(R, b + ".e.json")))
+    for z in E.get("zones", []):
+        if z.get("fill") or z.get("name", "").startswith("plane"): continue
+        for p in z.get("outline", []):
+            g = Polygon(p["ring"], p.get("holes", [])).buffer(0)
+            if g.area < float(os.environ.get("EMPTYZONE_MM2", 1.0)): continue
+            c = g.centroid
+            print("WARN EMPTYZONE %s %s: a %.1f mm2 pour round %.2f,%.2f filled nothing: no pad, via or track of its net touches it, "
+                  "so KiCad dropped it (the layer's plane fills the spot). Tie it to its net (a via or track end inside it), or drop the zone or box line in copper.txt if it is yours"
+                  % (z["net"].lstrip("/"), z["layer"], g.area, c.x, c.y))
+except Exception as ex:
+    print("(empty-pour check skipped: %s)" % ex)
