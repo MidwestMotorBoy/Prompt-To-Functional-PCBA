@@ -1,0 +1,46 @@
+(version 1)
+
+# HV Boost: JLC 4-layer (JLC04161H-7628: 1 oz outer, 0.5 oz inner, 1.6 mm). Component-hole annular ring >= 0.25 mm.
+# Holes under 0.5 mm are vias (including thermal vias in exposed pads) and follow the via rules.
+(rule "PTH annular ring"
+	(constraint annular_width (min 0.25mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.Hole_Size_X >= 0.5mm"))
+
+# 0.25 mm copper-to-edge margin everywhere (no edge-mounted connector pads on this board).
+(rule "Edge margin"
+	(constraint edge_clearance (min 0.25mm))
+	(condition "A.Type != 'Pad' || A.Pad_Type != 'NPTH, mechanical'"))
+
+# JLC: non-plated holes >= 0.5 mm.
+(rule "NPTH minimum"
+	(constraint hole_size (min 0.5mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
+
+# Tracks and pours that carry current (VIN, V12, the switch node, SW_SRC) a little further from small-signal copper
+# (pads keep their footprints' own spacing). "Small signals" = nets in no other class (Default): KiCad 10 flags a rule
+# that names 'Default' as an undefined netclass, so it is written as the complement.
+(rule "HighCurrent copper to small signals"
+	(constraint clearance (min 0.25mm))
+	(condition "A.hasNetclass('HighCurrent') && !B.hasNetclass('HighCurrent') && !B.hasNetclass('Power') && !B.hasNetclass('GND') && !B.hasNetclass('GateDrive') && !B.hasNetclass('Kelvin') && !B.hasNetclass('HV') && !B.hasNetclass('HVmid') && A.Type != 'Pad' && B.Type != 'Pad'"))
+
+# JLC hole-to-hole: 0.2 mm between via holes (board setup minimum) and 0.45 mm where either hole is a pad
+# hole of 0.5 mm or more (terminal and header pins, mounting holes).
+(rule "Pad hole spacing"
+	(constraint hole_to_hole (min 0.45mm))
+	(condition "(A.Type == 'Pad' && A.Hole_Size_X >= 0.5mm) || (B.Type == 'Pad' && B.Hole_Size_X >= 0.5mm)"))
+
+# ---- high-voltage spacing (functional spacing, IPC-2221B table 6-1; designs/hvboost/budgets.json has the arithmetic).
+# These two rules repeat the clearance of the net classes HVmid (0.6 mm) and HV (1.25 mm) so that no rule above can
+# lower it: a custom rule outranks a net class, and of two custom rules that match the later one wins. They apply to
+# every copper item of the net on every layer: pads, tracks, vias and pour fills, against every other net, including
+# another high-voltage net (HV against the switch node or an output is the full output voltage).
+# Divider, bleeder and monitor mid-points, 57 to 150 V: B2 (external, uncoated) 0.6 mm for 31 to 150 V.
+(rule "Mid-voltage nodes to all other copper"
+	(constraint clearance (min 0.6mm))
+	(condition "A.hasNetclass('HVmid') && A.Net != B.Net"))
+
+# HV, the switch node, OUT1, OUT2, OVP_A: 171 V working, 225 V in the limited fault, 250 V switch-node peak:
+# B2 (external, uncoated) 1.25 mm for 171 to 250 V. Held on the inner layers as well (B1 asks for 0.2 mm there).
+(rule "High-voltage nets to all other copper"
+	(constraint clearance (min 1.25mm))
+	(condition "A.hasNetclass('HV') && A.Net != B.Net"))
