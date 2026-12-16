@@ -18,11 +18,17 @@ Scratch: `/home/scratch-grading/` (boards copied from /mnt/project-files, `base-
 - No-hot-loops check: /home/scratch-grading/noloops (PD Tap pack with hot_loops emptied): init, moves, place, hot,
   rules, grade --hot --no-coup all run.
 
-## Running
-- "after" grades with the worktree kit: `/home/scratch-grading/run_after.sh` (status `after.status`; pdtap, hbridge,
-  monolith in turn, `<board>/after/`). If the container restarted: `BOARDS="<the ones missing>" run_after.sh`.
+- "after" grades done: /home/scratch-grading/<board>/after/. Monolith before = after (70.82, 4.91 nH, 0.822 W;
+  differences only in the coupling solve at the 10th digit, which is not bit-repeatable). H-bridge 58.81/75 ->
+  76.53/85 (loss 0.452 -> 0.280 W with modes, Losses 0 -> 15). PD Tap 73.63/75 -> 79.14/85 (Noise 8.99 -> 5.0: FB
+  14.3 mV over its 12 mV limit).
+- Results and grade files: /mnt/project-files/testset/grading/ (RESULTS.md, <board>/before, <board>/after,
+  noloops/, whatif/).
 
-## Next
-1. Compare before / after (Monolith score.json must be identical), write
-   `/mnt/project-files/testset/grading/RESULTS.md`, copy before/after grade folders there (small files only).
-2. Final report.
+## Running
+- nothing.
+
+## Not done / open
+- `layout.sh place` / `score` on the H-bridge with modes was not run end to end (dc_score.py with modes, loss map
+  and current map was run by hand on the stored board; the grade ran it in full).
+- No run of a layout agent has used `layout.sh rules` yet.
