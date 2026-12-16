@@ -18,7 +18,7 @@ A capacitor (or a diode) between the net and the return net, or between two powe
 needs low-impedance copper but no DC current. Any other pad of the net (dividers, filter resistors, IC sense pins)
 is not a terminal: the router connects it later, and a Kelvin tap must not be joined by a pour anyway.
 The circuit code can override with constraints["copper"]["terminals"][net] = ["REF.PAD", ...]."""
-import json, math, re, statistics
+import json, math, os, re, statistics
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
@@ -139,6 +139,11 @@ class Design:
         net carries the whole net current; an IC with none, 1 A. On the return net the same rule with no net limit,
         except that an IC's return pins count 1 A."""
         I = self.current(net) if net not in self.ret else float("inf")
+        if net in self.ret and os.environ.get("RETURN_TERMINAL_A", "derived") == "derived":
+            # the return net (FINDINGS #14): a part's return current from the currents the circuit code declares
+            pre_ = re.match(r"[A-Z]*", ref).group(0)
+            if kind == "shunt" or pre_ in ("U", "IC", "D") or not any(q["net"] in self.power for q in self.by_ref[ref] if q["net"] != net):
+                return self.return_current(ref, net)
         if kind == "shunt": return min(I, 1.0)
         if any(q["key"] in self.ic_sw_pins and q["net"] == net for q in self.by_ref[ref]): return I     # the switch pin of a buck: the inductor current
         others = [self.power[q["net"]]["current_a"] for q in self.by_ref[ref] if q["net"] in self.power and q["net"] != net]
@@ -146,6 +151,24 @@ class Design:
         if net in self.ret and pre in ("U", "IC", "D"): return 1.0     # an IC's ground pins: its own supply current
         if others: return min(I, max(others))
         return min(I, 1.0) if pre in ("U", "IC", "D") or I == float("inf") else I
+
+    def return_current(self, ref, net):
+        """Return-net current of a small part (a capacitor, an IC's ground pins, an LED, a connector's ground pin): the
+        largest current declared on a power net the part touches, else on a power net one part away (an LED through
+        its resistor, a connector through its transceiver), at most 1 A (a capacitor's ripple, an IC's own supply);
+        0.05 A when no declared current is in reach. RETURN_TERMINAL_A=1 (board pack) keeps the older rule: 1 A each."""
+        if not hasattr(self, "_net_refs"):
+            self._net_refs = {}
+            for p in self.pads: self._net_refs.setdefault(p["net"], set()).add(p["ref"])
+        mine = {q["net"] for q in self.by_ref[ref]} - {net}
+        dec = [self.power[n]["current_a"] for n in mine if n in self.power]
+        if not dec:
+            for n in mine - self.ret:
+                if len(self._net_refs.get(n, ())) > 12: continue       # a bus or plane, not a neighbour
+                for r2 in self._net_refs.get(n, ()):
+                    if r2 == ref: continue
+                    dec += [self.power[q["net"]]["current_a"] for q in self.by_ref[r2] if q["net"] in self.power and q["net"] not in self.ret]
+        return min(max(dec), 1.0) if dec else 0.05
 
     def C_name(self, net):
         return self.power.get(net, {}).get("decl", net.lstrip("/"))

@@ -4,7 +4,7 @@ A board pack is a folder `tools/layout/boards/<name>/` of data files. The kit's 
 layer of any board: everything board-specific comes from the pack, from the circuit code's `constraints.json` and
 `netlist.json` the pack points to, and from the pack's template board files. A new board needs a new pack, not code
 edits. Packs in this repository: `monolith` (the hand placement), `monolith-clean` (clean start; sources `monolith`),
-`pdtap` (4 layers, a pack of data only).
+`pdtap` (4 layers, a pack of data only), `hbridge` (4 layers, discrete H-bridge, clean start).
 
 Pick a pack with `LAYOUT_BOARD=<name>` (or a path) at `layout.sh init`. A run records its pack (`<run>/board.path`) and
 every later subcommand uses it; `LAYOUT_BOARD` naming another pack for an existing run is refused, and so is `init`
@@ -59,6 +59,7 @@ variable in the next table (a pack that sources another pack's `board.sh` must, 
 | `QUIET_AGG`, `QUIET_NETS` | empty | regexes on full net names: switching nets and the nets to keep away from them (route quiet step, cleanup, coupling groups and victims when derived) |
 | `NET_AT_FMT` | `%s/%s` | `NAME@N` short names in `copper.txt` / `routes.txt` (Monolith `/USB Port %s/%s`) |
 | `HOT_REF`, `LOSS_REF` | empty | best bench values per loop kind / power net, printed beside the results |
+| `RETURN_TERMINAL_A` | `derived` | current of a small part's return-net pads in the DC score: the largest declared current on its own or a neighbour's power net, at most 1 A (`1`: 1 A each, Monolith's older rule) |
 | `POWER_OPEN_OK` | the `SOFTNETS` nets | power nets that may stay open after the copper plan without `WARN POWEROPEN` |
 | `BOARD_EXAMPLE` | none | the worked example folder |
 
@@ -90,7 +91,8 @@ signal typed `mixed`, B; 1 oz outer, 0.5 oz inner). A 2-layer board has no plane
   name, or by net name on a board made from the netlist), I2C / SMBus (SCL, SDA, SMBC, SMBD by name), Analog (other
   `QUIET_NETS` matches and nets of kind `sensitive`); all scored; aggressors are never victims.
 - **Rubric**: Ringing on the mean loop: `20 - (mean nH - 5.5/7) * 35` (Monolith's `20 - (sum - 5.5) * 5` over seven
-  loops, per loop). Losses: `ref_W = 0.074 x declared heat` (Monolith 1.1 W on 14.85 W), slope `16.5 / ref_W`. Noise:
+  loops, per loop); loops whose switch is several parts (a discrete half bridge) take that reference times the mean
+  number of parts on their paths and the slope divided by it (H-Bridge: 2.10 nH, 13.1 per nH). Losses: `ref_W = 0.074 x declared heat` (Monolith 1.1 W on 14.85 W), slope `16.5 / ref_W`. Noise:
   `an_mV = 8.8 mV x scored victims` (Monolith 150 mV on 17). The grade's `score.json` has the scales used
   (`scales`).
 - **Switch-node copper**: a converter with built-in switches (`draw[REF].sw` on an IC) has its switch pin as a
@@ -100,7 +102,13 @@ signal typed `mixed`, B; 1 oz outer, 0.5 oz inner). A 2-layer board has no plane
 ## Checklist for a new board
 
 1. Circuit code: every power net with `current_a` and `kind`; switch nodes `kind: switching` with `current_a`,
-   `swing_v`, `edge_ns`; `hot_loops`, `kelvin`, `draw` for each converter; `heat` per hot part. Build
+   `swing_v`, `edge_ns`; `hot_loops`, `kelvin`, `draw` for each converter; `heat` per hot part. A hot loop's
+   `switch_pins` are the pins its current passes from supply to return, in order: `["U1.VIN", "U1.PGND"]` for one
+   package; for a switch of several parts each part's way in and way out, e.g. a discrete half bridge with a
+   low-side shunt `["Q1.D", "Q1.S", "Q2.D", "Q2.S", "R1.1", "R1.2"]`, a buck with a catch diode
+   `["U1.VIN", "U1.SW", "D1.K", "D1.A"]` (`tools/floorplan/hotpath.py`; the kernel checks the path). The loop solve
+   (`hot`, `grade --hot`) takes the first part as the switch and the others as conducting; the gate takes the first
+   part's limits and the switch node's current and edge time. Build
    `out/constraints.json` and `out/netlist.json`; `limits/` + `limitsmap.json` for the hot-loop gate.
 2. Start board (`tools/import/netlist_to_board.py` with `mech.json`), then `park.py`: fixed parts placed, the rest
    parked. Set the stack in it: layer count, layer types (`power` for each GND plane, `mixed` for an inner layer that

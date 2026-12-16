@@ -26,6 +26,26 @@ def box_overlap(a, b):
 def norm_net(n):
     return (n or "").lstrip("/")
 
+def block_short(block):
+    """short label of a schematic block for pictures and pin lists: a block of a repeated circuit ending in a number
+    gives the initial of the word before it and the number ("USB Port 1" -> "P1", "Channel 2" -> "C2"), any other
+    block its first word, at most 8 characters ("Cells and Gauge" -> "Cells", "Power Input" -> "Power")"""
+    import re as _re
+    w = (block or "").split()
+    if not w: return ""
+    if len(w) >= 2 and _re.fullmatch(r"\d+", w[-1]): return w[-2][0].upper() + w[-1]
+    return w[0][:8]
+
+def short_net(n):
+    """'/USB Port 1/VBUS' -> 'P1:VBUS' (block_short of the hierarchy), a flat net unchanged; '' -> 'nc'"""
+    n = norm_net(n)
+    if not n: return "nc"
+    if "/" in n:
+        b, rest = n.split("/", 1); return block_short(b) + ":" + rest
+    return n
+
+PALETTE = ["#4dabf7", "#69db7c", "#ffd43b", "#f783ac", "#748ffc", "#ff922b", "#38d9a9", "#da77f2", "#a9e34b", "#ffa8a8"]
+
 def load_rules(path=None):
     path = path or os.environ.get("PLACE_RULES")      # the board pack's rules file (env.sh); none: no rules
     return json.load(open(path)) if path and os.path.exists(path) else {}

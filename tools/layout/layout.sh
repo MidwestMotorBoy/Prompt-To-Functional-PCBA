@@ -53,6 +53,10 @@
 set -o pipefail
 LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
+if [ "$1" = pinmap ]; then              # pinmap <REF...> [run]: the run is the argument that names a run folder
+  _rr=${LAYOUT_RUNS:-$(cd "$LAYOUT/../../.." && pwd)/runs}; unset LAYOUT_RUN
+  for _a in "${@:2}"; do if [ -d "${RUNS:-$_rr}/$_a" ] || [[ $_a == */* && -d $_a ]]; then export LAYOUT_RUN=$_a; fi; done
+fi
 . "$LAYOUT/env.sh"
 SUB=$1; shift
 if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi

@@ -55,6 +55,10 @@ export LOSS_REF
 # power net open after `layout.sh place` gets a WARN POWEROPEN line: hand copper before routing
 : "${POWER_OPEN_OK=GND 3V3}"
 export POWER_OPEN_OK
+# return-net terminals of small parts (capacitors, IC ground pins, LEDs) at 1 A each, the rule every Monolith bench
+# board was scored with; new packs leave it unset and get currents derived from the declared nets (copper/roles.py)
+: "${RETURN_TERMINAL_A=1}"
+export RETURN_TERMINAL_A
 # --- grading and checks: every file the kit reads for this board comes from here (nothing in the kit falls back to it)
 # placement rules (fixed parts, clearances, top_only, plane nets ...), the placement-proxy pairs of the grade
 : "${PLACE_RULES=$LAYOUT/boards/monolith/place_rules.json}"

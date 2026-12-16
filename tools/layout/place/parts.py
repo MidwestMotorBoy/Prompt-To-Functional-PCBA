@@ -6,15 +6,14 @@ The schematic as a placer needs it (netlist: BOARD_NETLIST, roles: BOARD_CONSTRA
   REF [REF ...]    one part: per pad the net and the other pads on it (up to 8, nearest first when placed), the pin
                    it serves, its hot loop, its Kelvin pair
   --unplaced       only the parts still beside the board, by section
-Net names are shortened ('/USB Port 1/' -> 'P1:'). Planes and power nets with more than 14 parts are named but
+Net names of a hierarchy are shortened ('/USB Port 1/' -> 'P1:', plib.short_net). Planes and power nets with more than 14 parts are named but
 their pads are not listed."""
 import sys, os, json, re, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plib
 
 def short(n):
-    n = n or "nc"
-    return re.sub(r"^/?USB Port (\d)/", r"P\1:", n).lstrip("/")
+    return plib.short_net(n)
 
 def main():
     a = sys.argv[1:]

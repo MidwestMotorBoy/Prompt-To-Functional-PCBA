@@ -31,7 +31,8 @@
 # placement relative to the template written beside it (<board>.placement.json, fromboard.py).
 set -o pipefail
 HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
-[ -z "$LAYOUT_RUN" ] && [ -n "$2" ] && export LAYOUT_RUN=$2
+if [ -z "$LAYOUT_RUN" ] && [ "$1" = pinmap ]; then for _a in "${@:2}"; do if [ -d "${RUNS:-${LAYOUT_RUNS:-/nonexistent}}/$_a" ] || [[ $_a == */* && -d $_a ]]; then export LAYOUT_RUN=$_a; fi; done
+elif [ -z "$LAYOUT_RUN" ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi
 . "$HERE/../env.sh"; . "$HERE/common.sh"
 sub=$1; shift
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; *) echo "$RUNS/$1";; esac; }

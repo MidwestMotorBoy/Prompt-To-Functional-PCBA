@@ -6,8 +6,8 @@ reference is marked: that copper is long or narrow because the parts it joins si
 between them, which is a placement matter (the planner cannot shorten it). Same idea as the per-loop table of
 `layout.sh hot`. Printed by `layout.sh place` and by `layout.sh loss <run> [board]`.
 Last, one `WARN POWEROPEN` line per power net the copper leaves open (dc.json `open`), other than the nets the
-board pack lists in POWER_OPEN_OK (short names; Monolith: GND and 3V3, which land on their planes by via in the
-route): the open part's pads, the source's pads and the island the part sits on. On the planned board (cu) such a
+board pack lists in POWER_OPEN_OK (short names; default the pack's SOFTNETS, its plane nets; Monolith sets GND and
+3V3, which land on their planes by via in the route): the open part's pads, the source's pads and the island the part sits on. On the planned board (cu) such a
 net is hand-copper work before routing: left open, the router closes it with a signal-width track (tenth bench
 run: CELL_N between RS101 and J108, 10 A through 0.15 mm, +0.23 W)."""
 import sys, os, json
@@ -23,6 +23,7 @@ for net, v in dc.items():
     rows.append((l, net, k, w))
 rows.sort(key=lambda r: -r[0]); tot = sum(r[0] for r in rows); gain = 0.0; work = []
 print("LOSS %s: W per power net | best bench board | largest terminal (mohm from the net's source)" % b)
+if not ref: print("  (no bench reference for this board: LOSS_REF is not set in its pack, so the middle column is empty; the grade scores the sum, see its rubric's ref_W)")
 for l, net, k, w in rows:
     r = float(ref[k]) if k in ref else None; mark = ""
     if r is not None and l > r + over: mark = "  <- %.3f over the best" % (l - r); gain += l - r; work.append(net.lstrip("/"))

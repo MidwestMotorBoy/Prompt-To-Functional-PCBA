@@ -10,7 +10,8 @@ FANOUT  per chip edge (chips with 8+ pads): the signals that must leave that edg
 ENDS    every two-pad C/R: 'two-sided' (both ends on signal/power nets: place tight, no via), 'GND' / '3V3' (one end
         stitched to a plane: needs a via spot beside that pad). WARN STITCH when a stitched end has no free via spot
         (0.45 mm via + 0.15 mm clearance) within 0.8 mm of its pad.
-MOUTH   the 2.5 mm in front of a chip pin on a 1 A+ net, where its pour comes in. WARN when a part on other nets sits
+MOUTH   the 2.5 mm in front of a power-path chip's pin (rules power_parts, drawn converters, hot-loop switches) on a
+        1 A+ net, where its pour comes in. WARN when a part on other nets sits
         in it.
 Last line: 'ROOM fanout <n> warn (<worst %>) | stitch <m> of <k> ends without a via spot | mouth <j> | parts <p>'."""
 import sys, os, json, re, math, collections
@@ -91,7 +92,10 @@ def main():
                 feats["stitch"].append(dict(ref=r, pad=p["num"], net=p["net"], cls=cls, x=p["x"], y=p["y"]))
                 warns.append(("STITCH", "%s pad %s (%s end, %s part) has no via spot within 0.8 mm: it cannot drop to its plane" % (r, p["num"], p["net"], cls), [r]))
     # ---- MOUTH
-    for chip in sorted(r for r in B.fp if re.match(r"U\d", r) and r not in U):
+    # only chips in the power path carry a pour's current into a pin (rules power_parts, converters drawn in the
+    # constraints, hot-loop switches); a gate driver's sense pin on a 10 A switch node carries none
+    pchips = set(R.get("power_parts", [])) | set(con.get("draw", {})) | {t.split(".")[0] for h in con.get("hot_loops", {}).values() for t in h["switch_pins"]}
+    for chip in sorted(r for r in B.fp if re.match(r"U\d", r) and r not in U and (r in pchips or "power_parts" not in R)):
         cps = B.pads(chip); sides = pad_side(B, chip, cps)
         for p, sd in zip(cps, sides):
             if sd == "C" or cur.get(p["net"], 0) < 1.0: continue

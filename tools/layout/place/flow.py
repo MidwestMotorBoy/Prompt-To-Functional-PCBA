@@ -29,7 +29,7 @@ from shapely.ops import unary_union
 
 
 def short(block, section):
-    b = {"USB Port 1": "P1", "USB Port 2": "P2", "Cells and Gauge": "Cells", "3V3 Rail": "3V3", "MCU": "MCU"}.get(block, block[:6])
+    b = plib.block_short(block)
     s = re.sub(r"\(.*?\)|[:,.]", " ", section).split()
     return b + " " + " ".join(s[:3])
 
@@ -75,7 +75,7 @@ def main():
             if d.get(f): pw.add(d[f])
         pw |= set(d.get("cin", [])) | set(d.get("cout", []))
     pw |= {k["resistor"] for k in (con.get("kelvin") or {}).values() if k.get("resistor")}
-    pw |= {r for r in B.fp if r[0] == "J"}
+    pw |= {r for r in B.fp if re.match(r"J\d", r)}
     def carries(p):
         b = p["box"]
         return p["ref"] in pw or (b[2] - b[0]) * (b[3] - b[1]) >= 0.5
@@ -169,7 +169,7 @@ def textmap(B, secs, area, cen, trees, links, warns, summ, cell):
     X0, Y0, X1, Y1 = B.box
     nx, ny = int((X1 - X0) / cell) + 1, int((Y1 - Y0) / cell) + 1
     U = set(B.unplaced())
-    conn = [B.court(r) for r in B.fp if r[0] == "J" and r not in U]
+    conn = [B.court(r) for r in B.fp if re.match(r"J\d", r) and r not in U]
     fixed = [B.court(r) for r in B.fp if B.fixed(r) and r[0] != "J" and r not in U]
     inb = lambda c, x, y: c[0] <= x <= c[2] and c[1] <= y <= c[3]
     rows = []
@@ -213,7 +213,7 @@ def draw(B, out, secs, area, cen, trees, links, warns, title):
     fig, ax = plt.subplots(figsize=(10.0 * (X1 - X0) / (Y1 - Y0) + 0.6, 10.6))
     for ring in B.outline:
         xs = [p[0] for p in ring] + [ring[0][0]]; ys = [p[1] for p in ring] + [ring[0][1]]; ax.plot(xs, ys, "k-", lw=0.8)
-    bcol = {"USB Port 1": "#4dabf7", "USB Port 2": "#748ffc", "Cells and Gauge": "#69db7c", "3V3 Rail": "#ffd43b", "MCU": "#f783ac"}
+    blocks = sorted({s[0] for s in area}); bcol = {b: plib.PALETTE[i % len(plib.PALETTE)] for i, b in enumerate(blocks)}   # one colour per schematic block
     for s, g in area.items():
         gs = getattr(g, "geoms", [g])
         for gg in gs:
@@ -221,7 +221,7 @@ def draw(B, out, secs, area, cen, trees, links, warns, title):
         ax.text(cen[s][0], cen[s][1], short(*s).replace(" ", "\n", 1), fontsize=5.5, ha="center", va="center", zorder=5,
                 bbox=dict(fc="white", ec="none", alpha=0.6, pad=0.5))
     for r in B.fp:                                         # connectors: where power and data enter and leave
-        if r[0] == "J" and r not in B.unplaced():
+        if re.match(r"J\d", r) and r not in B.unplaced():
             c = B.court(r); ax.add_patch(Polygon([(c[0], c[1]), (c[2], c[1]), (c[2], c[3]), (c[0], c[3])], fc="#d9480f", ec="none", alpha=0.5, zorder=2))
             ax.text((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, r, fontsize=5, ha="center", va="center", zorder=6)
     pal = ["#e03131", "#f76707", "#ae3ec9", "#1971c2", "#0c8599", "#2f9e44", "#5c940d", "#c2255c", "#862e9c", "#364fc7"]
@@ -230,7 +230,7 @@ def draw(B, out, secs, area, cen, trees, links, warns, title):
         for p, q, _, _ in t["segs"]:
             ax.plot([p[0], q[0]], [p[1], q[1]], "-", color=col, lw=0.6 + 0.45 * t["cur"], alpha=0.75, zorder=3, solid_capstyle="round")
         p, q = t["segs"][0][0], t["segs"][0][1]
-        ax.text((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, plib.norm_net(n).split("/")[-1].replace("USB Port ", "P"), fontsize=5, color=col, zorder=6, weight="bold")
+        ax.text((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, plib.norm_net(n).split("/")[-1], fontsize=5, color=col, zorder=6, weight="bold")
     for (x, y), k in links.items():
         if k < 2: continue
         p, q = cen[x], cen[y]
