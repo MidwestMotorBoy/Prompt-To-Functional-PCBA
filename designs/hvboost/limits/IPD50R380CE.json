@@ -1,0 +1,10 @@
+{"part": "IPD50R380CE", "pdf": "Infineon-IPD50R380CE-DS-v02_01-en.pdf (not in the repo; infineon.com returned only the qualification report)",
+ "abs_max": [
+  {"pins": ["D"], "max_v": 500, "page": 0, "quote": "KiCad library description: 14.1A Id, 500V Vds, CoolMOS N-Channel Power MOSFET, 380mOhm Ron, 24.8nC Qg (typ), TO-252-2"},
+  {"pins": ["G"], "ref": "S", "max_v": 20, "page": 0, "quote": "UNVERIFIED from memory: VGS static +-20 V (the qualification report's gate-bias test runs at VGS = +/-20V)"}],
+ "no_limit": [{"pins": ["S"], "why": "source is the reference terminal: the drain and gate rows are relative to it"}],
+ "facts": {
+  "RDS_ON": {"value": 380, "unit": "mohm", "page": 0, "quote": "KiCad library description: 380mOhm Ron (at VGS = 10 V per the datasheet, UNVERIFIED; this design drives the gate at 7.2 V)"},
+  "QG": {"value": 24.8, "unit": "nC", "page": 0, "quote": "KiCad library description: 24.8nC Qg (typ)"},
+  "COSS_ER_PF": {"value": 45, "unit": "pF", "page": 0, "quote": "UNVERIFIED from memory, order of magnitude only: energy-related output capacitance about 45 pF (0 to 400 V). Used for the loop-inductance budget in budgets.json, not by the gate"},
+  "VGS_TH_MAX": {"value": 3.5, "unit": "V", "page": 0, "quote": "UNVERIFIED from memory: VGS(th) 2.5 3 3.5 V"}}}

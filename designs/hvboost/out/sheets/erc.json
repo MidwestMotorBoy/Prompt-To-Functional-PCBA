@@ -1,0 +1,2625 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-16T22:32:26",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/6e30303a-7eac-51ff-ace3-1c734b34e3a7",
+            "violations": [
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR33001 [GND]",
+                            "pos": {
+                                "x": 29.21,
+                                "y": 46.99
+                            },
+                            "uuid": "6bd1cbcf-456e-588c-afdc-e72930eab595"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Fuse'",
+                    "items": [
+                        {
+                            "description": "Symbol F101 [Fuse]",
+                            "pos": {
+                                "x": 29.21,
+                                "y": 73.66
+                            },
+                            "uuid": "6fcaa013-7577-528d-bebf-74dc5b864269"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol F101 [Fuse]",
+                            "pos": {
+                                "x": 29.21,
+                                "y": 73.66
+                            },
+                            "uuid": "6fcaa013-7577-528d-bebf-74dc5b864269"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'TerminalBlock_Phoenix'",
+                    "items": [
+                        {
+                            "description": "Symbol J101 [Screw_Terminal_01x02]",
+                            "pos": {
+                                "x": 34.29,
+                                "y": 44.45
+                            },
+                            "uuid": "a1160e06-ee12-5030-8db6-3c4ee41872d3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J101 [Screw_Terminal_01x02]",
+                            "pos": {
+                                "x": 34.29,
+                                "y": 44.45
+                            },
+                            "uuid": "a1160e06-ee12-5030-8db6-3c4ee41872d3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Diode_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol D101 [D_TVS]",
+                            "pos": {
+                                "x": 59.69,
+                                "y": 73.66
+                            },
+                            "uuid": "25d0e1ea-006a-5b8c-a1ee-a11f595734ec"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol D101 [D_TVS]",
+                            "pos": {
+                                "x": 59.69,
+                                "y": 73.66
+                            },
+                            "uuid": "25d0e1ea-006a-5b8c-a1ee-a11f595734ec"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR33002 [GND]",
+                            "pos": {
+                                "x": 59.69,
+                                "y": 77.47
+                            },
+                            "uuid": "404ca2aa-95f8-5d6f-82e2-46591de724f5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C101 [C]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 73.66
+                            },
+                            "uuid": "3e09558d-af2a-577b-8321-4b117c8c9d77"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C101 [C]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 73.66
+                            },
+                            "uuid": "3e09558d-af2a-577b-8321-4b117c8c9d77"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR33003 [GND]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 77.47
+                            },
+                            "uuid": "f009d662-27a4-5da6-bbbf-8d5a75fae041"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C102 [C]",
+                            "pos": {
+                                "x": 87.63,
+                                "y": 73.66
+                            },
+                            "uuid": "c52e3b72-5341-5cc4-980b-af0964d60beb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C102 [C]",
+                            "pos": {
+                                "x": 87.63,
+                                "y": 73.66
+                            },
+                            "uuid": "c52e3b72-5341-5cc4-980b-af0964d60beb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR33004 [GND]",
+                            "pos": {
+                                "x": 87.63,
+                                "y": 77.47
+                            },
+                            "uuid": "261957fd-c8ff-5f00-ab74-1f8d7e371f8e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C103 [C_Polarized]",
+                            "pos": {
+                                "x": 101.6,
+                                "y": 73.66
+                            },
+                            "uuid": "ad435a5f-7793-543a-a310-1ccbcf2bf55d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C103 [C_Polarized]",
+                            "pos": {
+                                "x": 101.6,
+                                "y": 73.66
+                            },
+                            "uuid": "ad435a5f-7793-543a-a310-1ccbcf2bf55d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR33005 [GND]",
+                            "pos": {
+                                "x": 101.6,
+                                "y": 77.47
+                            },
+                            "uuid": "51499444-2222-5f8a-85f5-55af8aa7eb0e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C401 [C]",
+                            "pos": {
+                                "x": 36.83,
+                                "y": 52.07
+                            },
+                            "uuid": "daf186f4-cad6-514b-ab76-591d4eedef25"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C401 [C]",
+                            "pos": {
+                                "x": 36.83,
+                                "y": 52.07
+                            },
+                            "uuid": "daf186f4-cad6-514b-ab76-591d4eedef25"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11002 [GND]",
+                            "pos": {
+                                "x": 36.83,
+                                "y": 55.88
+                            },
+                            "uuid": "ac3e5e0e-5eca-54ab-b6a0-cfbd1da526ab"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_TO_SOT_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol U401 [HT75xx-1-SOT89]",
+                            "pos": {
+                                "x": 71.12,
+                                "y": 48.26
+                            },
+                            "uuid": "c466459a-b0df-53bb-8530-24af6e3acbd8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Regulator_Linear'",
+                    "items": [
+                        {
+                            "description": "Symbol U401 [HT75xx-1-SOT89]",
+                            "pos": {
+                                "x": 71.12,
+                                "y": 48.26
+                            },
+                            "uuid": "c466459a-b0df-53bb-8530-24af6e3acbd8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11001 [GND]",
+                            "pos": {
+                                "x": 71.12,
+                                "y": 53.34
+                            },
+                            "uuid": "b8b37f04-0785-5aed-bd9c-4b84af01b443"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C402 [C]",
+                            "pos": {
+                                "x": 92.71,
+                                "y": 52.07
+                            },
+                            "uuid": "1947ed0b-f0ed-5681-b1db-9e80dc78b167"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C402 [C]",
+                            "pos": {
+                                "x": 92.71,
+                                "y": 52.07
+                            },
+                            "uuid": "1947ed0b-f0ed-5681-b1db-9e80dc78b167"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11003 [GND]",
+                            "pos": {
+                                "x": 92.71,
+                                "y": 55.88
+                            },
+                            "uuid": "7a726042-6681-5a3c-9305-915261dba1b3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C403 [C]",
+                            "pos": {
+                                "x": 106.68,
+                                "y": 52.07
+                            },
+                            "uuid": "f5b89583-98d2-51e3-b361-3c02f343d2d0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C403 [C]",
+                            "pos": {
+                                "x": 106.68,
+                                "y": 52.07
+                            },
+                            "uuid": "f5b89583-98d2-51e3-b361-3c02f343d2d0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11004 [GND]",
+                            "pos": {
+                                "x": 106.68,
+                                "y": 55.88
+                            },
+                            "uuid": "efe14364-9645-5af7-8707-fdb7512a528f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C404 [C]",
+                            "pos": {
+                                "x": 120.65,
+                                "y": 52.07
+                            },
+                            "uuid": "7d20fe04-a851-534c-91d6-0d6ae7aec3bf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C404 [C]",
+                            "pos": {
+                                "x": 120.65,
+                                "y": 52.07
+                            },
+                            "uuid": "7d20fe04-a851-534c-91d6-0d6ae7aec3bf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11005 [GND]",
+                            "pos": {
+                                "x": 120.65,
+                                "y": 55.88
+                            },
+                            "uuid": "8ef86826-2683-52dc-b949-7a8ea2b20e57"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R401 [R]",
+                            "pos": {
+                                "x": 177.8,
+                                "y": 120.65
+                            },
+                            "uuid": "3e4dd58a-296d-5840-b44b-b5200111e323"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R401 [R]",
+                            "pos": {
+                                "x": 177.8,
+                                "y": 120.65
+                            },
+                            "uuid": "3e4dd58a-296d-5840-b44b-b5200111e323"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R402 [R]",
+                            "pos": {
+                                "x": 177.8,
+                                "y": 133.35
+                            },
+                            "uuid": "f8d30e2d-7cf6-56e5-895f-5bd5046d2b0e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R402 [R]",
+                            "pos": {
+                                "x": 177.8,
+                                "y": 133.35
+                            },
+                            "uuid": "f8d30e2d-7cf6-56e5-895f-5bd5046d2b0e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R403 [R]",
+                            "pos": {
+                                "x": 177.8,
+                                "y": 146.05
+                            },
+                            "uuid": "e23fd618-f62a-59c1-80ba-344de9332785"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R403 [R]",
+                            "pos": {
+                                "x": 177.8,
+                                "y": 146.05
+                            },
+                            "uuid": "e23fd618-f62a-59c1-80ba-344de9332785"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11006 [GND]",
+                            "pos": {
+                                "x": 193.04,
+                                "y": 53.34
+                            },
+                            "uuid": "fa685ef4-b167-54f0-94a7-05a709020667"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C405 [C]",
+                            "pos": {
+                                "x": 199.39,
+                                "y": 53.34
+                            },
+                            "uuid": "ac10542d-934b-5488-bcdf-3af0d8691fba"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C405 [C]",
+                            "pos": {
+                                "x": 199.39,
+                                "y": 53.34
+                            },
+                            "uuid": "ac10542d-934b-5488-bcdf-3af0d8691fba"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_SO'",
+                    "items": [
+                        {
+                            "description": "Symbol U402 [STM32G030F6Px]",
+                            "pos": {
+                                "x": 236.22,
+                                "y": 68.58
+                            },
+                            "uuid": "5ca96731-eb75-5184-a9b1-d01dc4a2cfc2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'MCU_ST_STM32G0'",
+                    "items": [
+                        {
+                            "description": "Symbol U402 [STM32G030F6Px]",
+                            "pos": {
+                                "x": 236.22,
+                                "y": 68.58
+                            },
+                            "uuid": "5ca96731-eb75-5184-a9b1-d01dc4a2cfc2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11007 [GND]",
+                            "pos": {
+                                "x": 236.22,
+                                "y": 91.44
+                            },
+                            "uuid": "d0cb833a-8e6f-514b-88bd-86aab7ba3c1b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R405 [R]",
+                            "pos": {
+                                "x": 267.97,
+                                "y": 63.5
+                            },
+                            "uuid": "06c428c0-73b7-51ac-bd5f-82462b844ea8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R405 [R]",
+                            "pos": {
+                                "x": 267.97,
+                                "y": 63.5
+                            },
+                            "uuid": "06c428c0-73b7-51ac-bd5f-82462b844ea8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R404 [R]",
+                            "pos": {
+                                "x": 311.15,
+                                "y": 59.69
+                            },
+                            "uuid": "be234990-9051-56d2-934e-8776aa9081e7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R404 [R]",
+                            "pos": {
+                                "x": 311.15,
+                                "y": 59.69
+                            },
+                            "uuid": "be234990-9051-56d2-934e-8776aa9081e7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11008 [GND]",
+                            "pos": {
+                                "x": 311.15,
+                                "y": 63.5
+                            },
+                            "uuid": "6c13519c-037a-5f4f-a2f7-6a8b3cc6b2b5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C406 [C]",
+                            "pos": {
+                                "x": 321.31,
+                                "y": 59.69
+                            },
+                            "uuid": "ce5d7a09-705b-5d59-af28-c442689ad557"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C406 [C]",
+                            "pos": {
+                                "x": 321.31,
+                                "y": 59.69
+                            },
+                            "uuid": "ce5d7a09-705b-5d59-af28-c442689ad557"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11009 [GND]",
+                            "pos": {
+                                "x": 321.31,
+                                "y": 63.5
+                            },
+                            "uuid": "0c3e1999-0e5b-5903-a862-adf727e9dee6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11011 [GND]",
+                            "pos": {
+                                "x": 361.95,
+                                "y": 80.01
+                            },
+                            "uuid": "f41b8b82-8717-56be-9437-8c41f0c7dc38"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11010 [GND]",
+                            "pos": {
+                                "x": 363.22,
+                                "y": 49.53
+                            },
+                            "uuid": "4b243f7d-7599-58dd-b859-a83524165936"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_PinHeader_2.54mm'",
+                    "items": [
+                        {
+                            "description": "Symbol J402 [Conn_01x04]",
+                            "pos": {
+                                "x": 367.03,
+                                "y": 82.55
+                            },
+                            "uuid": "73e0f225-040a-5ec5-8eb4-8302c9d48e38"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Connector_Generic'",
+                    "items": [
+                        {
+                            "description": "Symbol J402 [Conn_01x04]",
+                            "pos": {
+                                "x": 367.03,
+                                "y": 82.55
+                            },
+                            "uuid": "73e0f225-040a-5ec5-8eb4-8302c9d48e38"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'LED_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol D401 [LED]",
+                            "pos": {
+                                "x": 367.03,
+                                "y": 114.3
+                            },
+                            "uuid": "89d1c2dd-26db-5c5a-a29e-fb7f1df0b29e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol D401 [LED]",
+                            "pos": {
+                                "x": 367.03,
+                                "y": 114.3
+                            },
+                            "uuid": "89d1c2dd-26db-5c5a-a29e-fb7f1df0b29e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11012 [GND]",
+                            "pos": {
+                                "x": 367.03,
+                                "y": 118.11
+                            },
+                            "uuid": "9caacc92-8ed2-5a8b-ba71-378f056f708c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_PinHeader_2.54mm'",
+                    "items": [
+                        {
+                            "description": "Symbol J401 [Conn_01x05]",
+                            "pos": {
+                                "x": 368.3,
+                                "y": 49.53
+                            },
+                            "uuid": "e235fce2-b4aa-5ef2-8568-9a6d2e6e6b27"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Connector_Generic'",
+                    "items": [
+                        {
+                            "description": "Symbol J401 [Conn_01x05]",
+                            "pos": {
+                                "x": 368.3,
+                                "y": 49.53
+                            },
+                            "uuid": "e235fce2-b4aa-5ef2-8568-9a6d2e6e6b27"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R209 [R]",
+                            "pos": {
+                                "x": 30.48,
+                                "y": 102.87
+                            },
+                            "uuid": "6109f2d0-5abb-523a-840f-3d52f6f0682b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R209 [R]",
+                            "pos": {
+                                "x": 30.48,
+                                "y": 102.87
+                            },
+                            "uuid": "6109f2d0-5abb-523a-840f-3d52f6f0682b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R210 [R]",
+                            "pos": {
+                                "x": 30.48,
+                                "y": 115.57
+                            },
+                            "uuid": "bc1b50c1-7b6a-51b0-b6ca-210d562648b1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R210 [R]",
+                            "pos": {
+                                "x": 30.48,
+                                "y": 115.57
+                            },
+                            "uuid": "bc1b50c1-7b6a-51b0-b6ca-210d562648b1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R211 [R]",
+                            "pos": {
+                                "x": 30.48,
+                                "y": 128.27
+                            },
+                            "uuid": "dcbcd13c-48d9-52b4-b0dd-d1e8c587716f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R211 [R]",
+                            "pos": {
+                                "x": 30.48,
+                                "y": 128.27
+                            },
+                            "uuid": "dcbcd13c-48d9-52b4-b0dd-d1e8c587716f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C206 [C]",
+                            "pos": {
+                                "x": 31.75,
+                                "y": 156.21
+                            },
+                            "uuid": "6e1f15ee-e73c-5ad7-91f1-1f26090aac64"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C206 [C]",
+                            "pos": {
+                                "x": 31.75,
+                                "y": 156.21
+                            },
+                            "uuid": "6e1f15ee-e73c-5ad7-91f1-1f26090aac64"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61012 [GND]",
+                            "pos": {
+                                "x": 31.75,
+                                "y": 160.02
+                            },
+                            "uuid": "d724d447-7c12-5df1-9083-d47f36c600db"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R213 [R]",
+                            "pos": {
+                                "x": 31.75,
+                                "y": 199.39
+                            },
+                            "uuid": "7ccbfe62-78c9-5994-bfc6-7be8134e1869"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R213 [R]",
+                            "pos": {
+                                "x": 31.75,
+                                "y": 199.39
+                            },
+                            "uuid": "7ccbfe62-78c9-5994-bfc6-7be8134e1869"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R214 [R]",
+                            "pos": {
+                                "x": 31.75,
+                                "y": 212.09
+                            },
+                            "uuid": "8bdbd783-2c4a-5cc8-969a-ce8f68a49775"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R214 [R]",
+                            "pos": {
+                                "x": 31.75,
+                                "y": 212.09
+                            },
+                            "uuid": "8bdbd783-2c4a-5cc8-969a-ce8f68a49775"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61017 [GND]",
+                            "pos": {
+                                "x": 31.75,
+                                "y": 215.9
+                            },
+                            "uuid": "c48c90b0-e688-5025-a2d5-c51e99e042bc"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R201 [R]",
+                            "pos": {
+                                "x": 41.91,
+                                "y": 55.88
+                            },
+                            "uuid": "578a6a69-95f1-5b1d-8f82-55edeca4c507"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R201 [R]",
+                            "pos": {
+                                "x": 41.91,
+                                "y": 55.88
+                            },
+                            "uuid": "578a6a69-95f1-5b1d-8f82-55edeca4c507"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C204 [C]",
+                            "pos": {
+                                "x": 50.8,
+                                "y": 62.23
+                            },
+                            "uuid": "6b24697b-a0ab-5243-8fac-c504a8936af7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C204 [C]",
+                            "pos": {
+                                "x": 50.8,
+                                "y": 62.23
+                            },
+                            "uuid": "6b24697b-a0ab-5243-8fac-c504a8936af7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61007 [GND]",
+                            "pos": {
+                                "x": 50.8,
+                                "y": 66.04
+                            },
+                            "uuid": "f84d4218-d3d4-5a9a-807b-a88804db9737"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C201 [C]",
+                            "pos": {
+                                "x": 57.15,
+                                "y": 102.87
+                            },
+                            "uuid": "f7c9bd95-1796-523c-95c7-1d68a1dd833d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C201 [C]",
+                            "pos": {
+                                "x": 57.15,
+                                "y": 102.87
+                            },
+                            "uuid": "f7c9bd95-1796-523c-95c7-1d68a1dd833d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61010 [GND]",
+                            "pos": {
+                                "x": 57.15,
+                                "y": 106.68
+                            },
+                            "uuid": "12452e9c-2653-5711-ae9e-84fcaf0ea81e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R215 [R]",
+                            "pos": {
+                                "x": 62.23,
+                                "y": 199.39
+                            },
+                            "uuid": "53d211ed-d9f4-51ef-9e75-269deb91ae23"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R215 [R]",
+                            "pos": {
+                                "x": 62.23,
+                                "y": 199.39
+                            },
+                            "uuid": "53d211ed-d9f4-51ef-9e75-269deb91ae23"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R216 [R]",
+                            "pos": {
+                                "x": 62.23,
+                                "y": 212.09
+                            },
+                            "uuid": "b4c38b34-2027-53b7-9a68-6f33125c2d99"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R216 [R]",
+                            "pos": {
+                                "x": 62.23,
+                                "y": 212.09
+                            },
+                            "uuid": "b4c38b34-2027-53b7-9a68-6f33125c2d99"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R202 [R]",
+                            "pos": {
+                                "x": 67.31,
+                                "y": 62.23
+                            },
+                            "uuid": "04d9499f-8b3c-5c6e-b5db-e0ce29856ff4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R202 [R]",
+                            "pos": {
+                                "x": 67.31,
+                                "y": 62.23
+                            },
+                            "uuid": "04d9499f-8b3c-5c6e-b5db-e0ce29856ff4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61006 [GND]",
+                            "pos": {
+                                "x": 67.31,
+                                "y": 66.04
+                            },
+                            "uuid": "a55b6e47-58aa-5cd9-a6ce-5250627d7998"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C202 [C]",
+                            "pos": {
+                                "x": 71.12,
+                                "y": 102.87
+                            },
+                            "uuid": "393c4367-d944-5666-a698-a1b6e5f37685"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C202 [C]",
+                            "pos": {
+                                "x": 71.12,
+                                "y": 102.87
+                            },
+                            "uuid": "393c4367-d944-5666-a698-a1b6e5f37685"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61011 [GND]",
+                            "pos": {
+                                "x": 71.12,
+                                "y": 106.68
+                            },
+                            "uuid": "51b96389-4482-5898-9fc2-66357fc4fef1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'LED_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol D204 [LED]",
+                            "pos": {
+                                "x": 93.98,
+                                "y": 199.39
+                            },
+                            "uuid": "25e09487-d4a6-5a68-a375-656dbeb9f8d9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol D204 [LED]",
+                            "pos": {
+                                "x": 93.98,
+                                "y": 199.39
+                            },
+                            "uuid": "25e09487-d4a6-5a68-a375-656dbeb9f8d9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61018 [GND]",
+                            "pos": {
+                                "x": 93.98,
+                                "y": 203.2
+                            },
+                            "uuid": "4310665d-3dc6-53e7-a61a-6ce868ef7e82"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61003 [GND]",
+                            "pos": {
+                                "x": 115.57,
+                                "y": 63.5
+                            },
+                            "uuid": "00e1c9b9-fdbc-5f5f-8042-965ae7bb6667"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C205 [C]",
+                            "pos": {
+                                "x": 121.92,
+                                "y": 63.5
+                            },
+                            "uuid": "35144758-5544-52ea-b348-f61f3897a8d3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C205 [C]",
+                            "pos": {
+                                "x": 121.92,
+                                "y": 63.5
+                            },
+                            "uuid": "35144758-5544-52ea-b348-f61f3897a8d3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R217 [R]",
+                            "pos": {
+                                "x": 125.73,
+                                "y": 199.39
+                            },
+                            "uuid": "8900517a-5780-52ce-865b-6ba0e9fbd351"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R217 [R]",
+                            "pos": {
+                                "x": 125.73,
+                                "y": 199.39
+                            },
+                            "uuid": "8900517a-5780-52ce-865b-6ba0e9fbd351"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61019 [GND]",
+                            "pos": {
+                                "x": 125.73,
+                                "y": 203.2
+                            },
+                            "uuid": "620d4bf3-8223-5f13-bfe1-f875070f56d4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61002 [GND]",
+                            "pos": {
+                                "x": 128.27,
+                                "y": 60.96
+                            },
+                            "uuid": "345240a0-0a4d-56a6-a610-774104541bb8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R203 [R]",
+                            "pos": {
+                                "x": 134.62,
+                                "y": 60.96
+                            },
+                            "uuid": "595463c0-e001-5d48-b24d-5ab407e6503b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R203 [R]",
+                            "pos": {
+                                "x": 134.62,
+                                "y": 60.96
+                            },
+                            "uuid": "595463c0-e001-5d48-b24d-5ab407e6503b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R204 [R]",
+                            "pos": {
+                                "x": 134.62,
+                                "y": 68.58
+                            },
+                            "uuid": "24d76391-53ae-57bd-a662-1c8a8c86cc66"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R204 [R]",
+                            "pos": {
+                                "x": 134.62,
+                                "y": 68.58
+                            },
+                            "uuid": "24d76391-53ae-57bd-a662-1c8a8c86cc66"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61004 [GND]",
+                            "pos": {
+                                "x": 140.97,
+                                "y": 58.42
+                            },
+                            "uuid": "67db53bc-cde2-5cc9-863b-fa0271d522b7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_SO'",
+                    "items": [
+                        {
+                            "description": "Symbol U201 [LT3757EMSE]",
+                            "pos": {
+                                "x": 151.13,
+                                "y": 58.42
+                            },
+                            "uuid": "e702f973-52a1-564b-9036-ae8033304062"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Regulator_Switching'",
+                    "items": [
+                        {
+                            "description": "Symbol U201 [LT3757EMSE]",
+                            "pos": {
+                                "x": 151.13,
+                                "y": 58.42
+                            },
+                            "uuid": "e702f973-52a1-564b-9036-ae8033304062"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61005 [GND]",
+                            "pos": {
+                                "x": 151.13,
+                                "y": 73.66
+                            },
+                            "uuid": "bd71654d-7f06-5324-a0e9-990468a54de4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C203 [C]",
+                            "pos": {
+                                "x": 170.18,
+                                "y": 68.58
+                            },
+                            "uuid": "329c7883-8c78-582f-aa29-23014468a35e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C203 [C]",
+                            "pos": {
+                                "x": 170.18,
+                                "y": 68.58
+                            },
+                            "uuid": "329c7883-8c78-582f-aa29-23014468a35e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61001 [GND]",
+                            "pos": {
+                                "x": 176.53,
+                                "y": 68.58
+                            },
+                            "uuid": "808c2ba7-5eff-5dbb-a715-5d7e2780bdce"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R212 [R]",
+                            "pos": {
+                                "x": 215.9,
+                                "y": 74.93
+                            },
+                            "uuid": "c29b6d53-09da-5a2d-9886-496bfa57e033"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R212 [R]",
+                            "pos": {
+                                "x": 215.9,
+                                "y": 74.93
+                            },
+                            "uuid": "c29b6d53-09da-5a2d-9886-496bfa57e033"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61009 [GND]",
+                            "pos": {
+                                "x": 215.9,
+                                "y": 78.74
+                            },
+                            "uuid": "c1b2a5a6-6b05-5f4a-a3f4-0f20fdf341e5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C207 [C]",
+                            "pos": {
+                                "x": 217.17,
+                                "y": 59.69
+                            },
+                            "uuid": "884a6c25-3b05-5998-868f-0795a914add3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C207 [C]",
+                            "pos": {
+                                "x": 217.17,
+                                "y": 59.69
+                            },
+                            "uuid": "884a6c25-3b05-5998-868f-0795a914add3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61008 [GND]",
+                            "pos": {
+                                "x": 217.17,
+                                "y": 63.5
+                            },
+                            "uuid": "bcaa4862-b3ac-5ef9-9b9c-0a6504858b92"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R208 [R]",
+                            "pos": {
+                                "x": 236.22,
+                                "y": 53.34
+                            },
+                            "uuid": "d1c3ced7-7a81-57aa-93bd-91454eaf9fec"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R208 [R]",
+                            "pos": {
+                                "x": 236.22,
+                                "y": 53.34
+                            },
+                            "uuid": "d1c3ced7-7a81-57aa-93bd-91454eaf9fec"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Diode_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol D203 [D]",
+                            "pos": {
+                                "x": 236.22,
+                                "y": 74.93
+                            },
+                            "uuid": "125ad12d-ff73-573e-b749-79f4f1535cf6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol D203 [D]",
+                            "pos": {
+                                "x": 236.22,
+                                "y": 74.93
+                            },
+                            "uuid": "125ad12d-ff73-573e-b749-79f4f1535cf6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R218 [R]",
+                            "pos": {
+                                "x": 256.54,
+                                "y": 68.58
+                            },
+                            "uuid": "014eb9c3-4603-509a-9c8d-b1e75171ccf5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R218 [R]",
+                            "pos": {
+                                "x": 256.54,
+                                "y": 68.58
+                            },
+                            "uuid": "014eb9c3-4603-509a-9c8d-b1e75171ccf5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_PinHeader_2.54mm'",
+                    "items": [
+                        {
+                            "description": "Symbol JP201 [Conn_01x02]",
+                            "pos": {
+                                "x": 308.61,
+                                "y": 44.45
+                            },
+                            "uuid": "89e0c228-931f-5e6a-bdba-1c4a25c7fd84"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Connector_Generic'",
+                    "items": [
+                        {
+                            "description": "Symbol JP201 [Conn_01x02]",
+                            "pos": {
+                                "x": 308.61,
+                                "y": 44.45
+                            },
+                            "uuid": "89e0c228-931f-5e6a-bdba-1c4a25c7fd84"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Inductor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol L201 [L]",
+                            "pos": {
+                                "x": 340.36,
+                                "y": 85.09
+                            },
+                            "uuid": "97b5aef3-2d4b-5bda-be3b-29b9ae1a778e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol L201 [L]",
+                            "pos": {
+                                "x": 340.36,
+                                "y": 85.09
+                            },
+                            "uuid": "97b5aef3-2d4b-5bda-be3b-29b9ae1a778e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R205 [R]",
+                            "pos": {
+                                "x": 356.87,
+                                "y": 50.8
+                            },
+                            "uuid": "fd2303b2-b011-53f9-9cbe-4688319e942a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R205 [R]",
+                            "pos": {
+                                "x": 356.87,
+                                "y": 50.8
+                            },
+                            "uuid": "fd2303b2-b011-53f9-9cbe-4688319e942a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_TO_SOT_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol Q201 [IPD50R380CE]",
+                            "pos": {
+                                "x": 368.3,
+                                "y": 50.8
+                            },
+                            "uuid": "0afc0bde-43ff-53c7-b6df-7774319a12c0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Transistor_FET'",
+                    "items": [
+                        {
+                            "description": "Symbol Q201 [IPD50R380CE]",
+                            "pos": {
+                                "x": 368.3,
+                                "y": 50.8
+                            },
+                            "uuid": "0afc0bde-43ff-53c7-b6df-7774319a12c0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Diode_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol D201 [ES1G]",
+                            "pos": {
+                                "x": 373.38,
+                                "y": 85.09
+                            },
+                            "uuid": "67cdee41-3605-585f-baca-ce3b6cde9ebe"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'hvboost'",
+                    "items": [
+                        {
+                            "description": "Symbol D201 [ES1G]",
+                            "pos": {
+                                "x": 373.38,
+                                "y": 85.09
+                            },
+                            "uuid": "67cdee41-3605-585f-baca-ce3b6cde9ebe"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C208 [C]",
+                            "pos": {
+                                "x": 400.05,
+                                "y": 85.09
+                            },
+                            "uuid": "14146308-e5a0-50f3-bb3a-3a8b75b27851"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C208 [C]",
+                            "pos": {
+                                "x": 400.05,
+                                "y": 85.09
+                            },
+                            "uuid": "14146308-e5a0-50f3-bb3a-3a8b75b27851"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61013 [GND]",
+                            "pos": {
+                                "x": 400.05,
+                                "y": 88.9
+                            },
+                            "uuid": "48e3e3c8-8dcd-5139-afdc-10cddce16bca"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C209 [C]",
+                            "pos": {
+                                "x": 415.29,
+                                "y": 85.09
+                            },
+                            "uuid": "e2f51c99-8782-539d-9059-d459d026e6f6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C209 [C]",
+                            "pos": {
+                                "x": 415.29,
+                                "y": 85.09
+                            },
+                            "uuid": "e2f51c99-8782-539d-9059-d459d026e6f6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61014 [GND]",
+                            "pos": {
+                                "x": 415.29,
+                                "y": 88.9
+                            },
+                            "uuid": "23d18bef-644a-5545-9383-8b182581969b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C210 [C]",
+                            "pos": {
+                                "x": 429.26,
+                                "y": 85.09
+                            },
+                            "uuid": "af224850-2164-5c45-82ba-d6dd49ebdd5c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C210 [C]",
+                            "pos": {
+                                "x": 429.26,
+                                "y": 85.09
+                            },
+                            "uuid": "af224850-2164-5c45-82ba-d6dd49ebdd5c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61015 [GND]",
+                            "pos": {
+                                "x": 429.26,
+                                "y": 88.9
+                            },
+                            "uuid": "1a9c08ac-5c49-5813-8234-3c3ae45d0d22"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R207 [R]",
+                            "pos": {
+                                "x": 477.52,
+                                "y": 45.72
+                            },
+                            "uuid": "b2bef2d5-639a-5af7-a052-da57e9fce5ec"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R207 [R]",
+                            "pos": {
+                                "x": 477.52,
+                                "y": 45.72
+                            },
+                            "uuid": "b2bef2d5-639a-5af7-a052-da57e9fce5ec"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR61016 [GND]",
+                            "pos": {
+                                "x": 477.52,
+                                "y": 49.53
+                            },
+                            "uuid": "7d2aef1a-214f-59e6-8245-d32b046334bf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Diode_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol D202 [D_TVS]",
+                            "pos": {
+                                "x": 524.51,
+                                "y": 45.72
+                            },
+                            "uuid": "fc4d1720-97a8-5755-b709-c8012e7d0b29"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol D202 [D_TVS]",
+                            "pos": {
+                                "x": 524.51,
+                                "y": 45.72
+                            },
+                            "uuid": "fc4d1720-97a8-5755-b709-c8012e7d0b29"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R301 [R]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 46.99
+                            },
+                            "uuid": "301be853-c3a4-5d12-9eb4-751da2de753a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R301 [R]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 46.99
+                            },
+                            "uuid": "301be853-c3a4-5d12-9eb4-751da2de753a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R302 [R]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 62.23
+                            },
+                            "uuid": "e0945a26-ebed-5e05-9c87-534d4f39fa15"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R302 [R]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 62.23
+                            },
+                            "uuid": "e0945a26-ebed-5e05-9c87-534d4f39fa15"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR90002 [GND]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 66.04
+                            },
+                            "uuid": "f5d05934-1061-5f55-a849-3cdf8cc5397d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R303 [R]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 93.98
+                            },
+                            "uuid": "7f90b9be-368f-5d54-9452-d7b590a86165"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R303 [R]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 93.98
+                            },
+                            "uuid": "7f90b9be-368f-5d54-9452-d7b590a86165"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R304 [R]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 109.22
+                            },
+                            "uuid": "7c08f5d0-5e00-52e9-aa4b-b9bc5ae9a47a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R304 [R]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 109.22
+                            },
+                            "uuid": "7c08f5d0-5e00-52e9-aa4b-b9bc5ae9a47a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR90004 [GND]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 113.03
+                            },
+                            "uuid": "06a43eff-c96c-5675-977d-dbcf23791e11"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_TO_SOT_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol Q301 [MJD340]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 54.61
+                            },
+                            "uuid": "f2258a69-3a0b-5780-8e45-2660fa7504c1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'hvboost'",
+                    "items": [
+                        {
+                            "description": "Symbol Q301 [MJD340]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 54.61
+                            },
+                            "uuid": "f2258a69-3a0b-5780-8e45-2660fa7504c1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_TO_SOT_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol Q302 [MJD340]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 101.6
+                            },
+                            "uuid": "595c747b-8358-5bd6-8771-2658aafb851b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'hvboost'",
+                    "items": [
+                        {
+                            "description": "Symbol Q302 [MJD340]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 101.6
+                            },
+                            "uuid": "595c747b-8358-5bd6-8771-2658aafb851b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR90001 [GND]",
+                            "pos": {
+                                "x": 81.28,
+                                "y": 57.15
+                            },
+                            "uuid": "f0394976-7df0-5962-bd7e-15a864f8230a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR90003 [GND]",
+                            "pos": {
+                                "x": 81.28,
+                                "y": 104.14
+                            },
+                            "uuid": "0021795b-d92f-5429-bde6-76964cdaef35"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR90005 [GND]",
+                            "pos": {
+                                "x": 115.57,
+                                "y": 44.45
+                            },
+                            "uuid": "980ee770-da8e-5f8d-bbfa-28bb8398bf0e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'TerminalBlock_Phoenix'",
+                    "items": [
+                        {
+                            "description": "Symbol J301 [Screw_Terminal_01x04]",
+                            "pos": {
+                                "x": 120.65,
+                                "y": 46.99
+                            },
+                            "uuid": "2a11fe4d-ad34-5398-94aa-19501341d787"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J301 [Screw_Terminal_01x04]",
+                            "pos": {
+                                "x": 120.65,
+                                "y": 46.99
+                            },
+                            "uuid": "2a11fe4d-ad34-5398-94aa-19501341d787"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                }
+            ]
+        },
+        {
+            "path": "/Input/",
+            "uuid_path": "/6e30303a-7eac-51ff-ace3-1c734b34e3a7/44e41f5a-1f81-58db-90f0-24d5e0053dec",
+            "violations": []
+        },
+        {
+            "path": "/Boost/",
+            "uuid_path": "/6e30303a-7eac-51ff-ace3-1c734b34e3a7/0efef555-cc19-57eb-b53e-ba8a12f23312",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U201 Pin 10 [VIN, Power input, Line]",
+                            "pos": {
+                                "x": 151.13,
+                                "y": 45.72
+                            },
+                            "uuid": "f519ee15-1a55-516c-a93e-2a2003681068"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/HV Outputs/",
+            "uuid_path": "/6e30303a-7eac-51ff-ace3-1c734b34e3a7/f81459fb-5d6e-5686-bf91-c7e3c664890a",
+            "violations": []
+        },
+        {
+            "path": "/MCU/",
+            "uuid_path": "/6e30303a-7eac-51ff-ace3-1c734b34e3a7/0268fc4d-aa1b-5915-b2e7-9d6a2b8ec83e",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR11001 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 71.12,
+                                "y": 53.34
+                            },
+                            "uuid": "c243b95f-c47f-5205-af9a-338bb9a07183"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        }
+    ],
+    "source": "hvboost.kicad_sch"
+}
