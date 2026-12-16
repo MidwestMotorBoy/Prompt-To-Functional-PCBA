@@ -7,6 +7,7 @@ target   a part (U403: its schematic section, every placed part of it), a sectio
          or a box x0,y0,x1,y1. The window is the parts' courtyards plus 1.5 mm.
 --cu     route on the planned board <run>/cu.e.json (power copper counts as an obstacle); fixes are not tried then
 --nofix  only the open pins, no tested moves
+--jobs=N tested moves in N processes (default 2, so a shared machine keeps cores for routes)
 --edges=U403:W,U403:N   also try spreading these chip edges (the row in front pushed out 0.5 and 1.0 mm)
 
 OPEN  <net> at <pin> (x, y): <what fills its way out> | parts at the pin: <part (gap mm, side)> ...
@@ -223,7 +224,7 @@ def main():
         base_open = {o["net"] for o in opens}
         frips = int(opt.get("fixrips") or 40)
         tasks = [(base, P, acc, (opens[i]["x"], opens[i]["y"]), win, routes, frips) for i, line, r, acc in ok]
-        with mp.get_context("fork").Pool(int(opt.get("jobs") or os.cpu_count() or 1)) as pool: res = pool.map(_cand, tasks, chunksize=1)
+        with mp.get_context("fork").Pool(int(opt.get("jobs") or min(2, os.cpu_count() or 1))) as pool: res = pool.map(_cand, tasks, chunksize=1)
         spread_res = []
         for (i, line, r, v), after in zip(ok, res):
             o = opens[i]

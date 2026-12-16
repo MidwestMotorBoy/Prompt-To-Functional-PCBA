@@ -56,9 +56,11 @@ t = J(f'tidy_{TAG}.json')
 if t is not None: s['tidy'] = t['total']
 cs = s.get('coup_sum', {}).get('victims', {})
 if cs:
-    s['coup_worst'] = sorted(((v['worst_mV'], v['label'], v['cat']) for v in cs.values()), reverse=True)[:5]
-    s['coup_over10'] = sum(1 for v in cs.values() if v['worst_mV'] > 10)
     sc = s['coup_sum'].get('scored') or ('I2C / SMBus', 'Charger analog', 'Regulator feedback', 'Gauge analog', 'Current sense')
+    # the Noise line counts only the scored categories: list those first, the others apart so nobody chases them
+    s['coup_worst'] = sorted(((v['worst_mV'], v['label'], v['cat']) for v in cs.values() if v['cat'] in sc), reverse=True)[:5]
+    s['coup_worst_unscored'] = sorted(((v['worst_mV'], v['label'], v['cat']) for v in cs.values() if v['cat'] not in sc), reverse=True)[:5]
+    s['coup_over10'] = sum(1 for v in cs.values() if v['worst_mV'] > 10 and v['cat'] in sc)
     s['coup_i2c_analog_max'] = max([v['worst_mV'] for v in cs.values() if v['cat'] in sc] or [None])
     s['coup_sum_fF'] = round(sum(v['c_total_fF'] for v in cs.values()), 1)
 json.dump(s, open(os.path.join(D, 'metrics.json'), 'w'), indent=1)
@@ -66,4 +68,6 @@ c = s.get('clean', {}); e = s.get('expo', {})
 print(TAG, 'drc', s.get('drc_errors'), s.get('drc_errors_refill'), 'unc', s.get('unconnected'), s.get('unconnected_refill'), 'open', s.get('power_open'),
       'loss', s.get('loss_W'), 'rise', s.get('max_rise_K'), 'hot', s.get('hot'),
       '| clean off', c.get('offangle_signal_n'), 'stairs', c.get('stair_runs'), 'wstep', c.get('wsteps_mid'), 'mm', c.get('track_mm'), 'cls', c.get('class_main_share'),
-      '| expo same', e.get('same_mm'), 'cross', e.get('cross_mm'), '| coup >10mV', s.get('coup_over10'), 'max', s.get('coup_i2c_analog_max'))
+      '| expo same', e.get('same_mm'), 'cross', e.get('cross_mm'), '| coup >10mV', s.get('coup_over10'), 'max', s.get('coup_i2c_analog_max'),
+      '| noise worst (scored)', ', '.join('%s %.0f' % (l, v) for v, l, _ in s.get('coup_worst', [])[:3]) or '-',
+      '| not scored', ', '.join('%s %.0f' % (l, v) for v, l, _ in s.get('coup_worst_unscored', [])[:2]) or '-')

@@ -33,6 +33,10 @@ Use a fresh outdir (or `--tag`) per board version: a second grade into the same 
 - Hot loops: at most 2 jobs (`--jobs 2`) on a shared machine; each loop takes up to a few GB of memory.
 - If the coupling solve does not run on this board (no switch groups for it), grade with `--no-coup` and report
   Noise as missing; do not quote another board's Noise.
+- Noise counts only the victim categories the board pack scores (`coup_victims.json` `scored`; Monolith: current
+  sense, charger analog, regulator feedback, gauge analog, I2C / SMBus). The metrics line names the worst scored
+  victims and, apart, the worst unscored ones (control nets such as CHG_INT, DRV9_OFF): those cost no points, so
+  do not spend routes on them. `L route` applies the run's `route_env.sh` (for example a wider `QUIET_NETS`).
 - The board is graded with its own copper and saved fills, against the net classes and DRC rules of the board
   pack's template (`board.kicad_pro`, `board.kicad_dru`); check which template the grade names.
 - Never grade the file you are editing in KiCad: the script copies it into `<outdir>` first; do the same by hand.
