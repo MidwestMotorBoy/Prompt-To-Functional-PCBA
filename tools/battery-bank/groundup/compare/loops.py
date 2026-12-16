@@ -22,7 +22,7 @@ def hot_loop(name, box, pnet, caps, dev, dpads, spads, h=0.25, extra_nets=(), nn
     an ideal short (its pads one node), and extra_nets the nodes between the parts. The loop is seen from the first
     part, with the others conducting."""
     t0 = time.time()
-    m = Model(box, [pnet, nnet]+list(extra_nets), h=h)
+    m = Model(box, [pnet, nnet]+list(extra_nets), h=h, face='bottom' if REF[dev]['layer'] == 'B.Cu' else 'top')
     groups = {'D': [(dev, dpads)], 'S': [(dev, spads)]}
     for i, (r, a, b) in enumerate(chain): groups['E%d' % (i + 1)] = [(r, list(a) + list(b))]
     groups.update(capgroups(caps, pnet, nnet))
@@ -68,7 +68,7 @@ def currmap(m, I):
         jx = np.zeros((m.H, m.W)); jy = np.zeros((m.H, m.W))
         z = br[:, 5]
         for ax, J in ((0, jx), (1, jy)):
-            sel = (br[:, 2] == ax) & (np.abs(z - __import__('peec').ZC[L]) < 1e-6)
+            sel = (br[:, 2] == ax) & (np.abs(z - m.ZE[L]) < 1e-6)
             c = np.floor((br[sel, 9]-x0)/h).astype(int); r = np.floor((br[sel, 10]-y0)/h).astype(int)
             np.add.at(J, (r, c), I[sel]*0.5)
             c2 = np.floor((br[sel, 12]-x0)/h).astype(int); r2 = np.floor((br[sel, 13]-y0)/h).astype(int)
@@ -79,7 +79,7 @@ def currmap(m, I):
 
 def gate_loop(name, box, nets, drv, U, drvpin, retpins, R, Q, qpads, h=0.3, gnd_layers=('F.Cu', 'In1.Cu')):
     t0 = time.time()
-    m = Model(box, nets, h=h, top=[x for x in nets if x != 'GND'])
+    m = Model(box, nets, h=h, top=[x for x in nets if x != 'GND'], face='bottom' if REF[U]['layer'] == 'B.Cu' else 'top')
     if 'GND' in m.nid:
         for L in m.layers:
             if L not in gnd_layers: m.lab[L][m.lab[L] == m.nid['GND']] = 0

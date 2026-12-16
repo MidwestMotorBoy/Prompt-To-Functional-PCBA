@@ -42,7 +42,8 @@ and the spike READMEs. They are named as provenance; nothing the kit runs needs 
 | `pads`, `win`, `free`, `hcheck`, `pieces`, `prox` | helpers the bench agents wrote for themselves: pad boxes, courtyards in a window, free spots, a clearance pre-check of hand copper, the pieces of an open net, quiet nets beside switching copper | `docs/core.md` |
 | `joins <run> [x0 y0 x1 y1]` | dry run of `routes.txt` (4 min, no KiCad): lays the taps and joins, tests every signal net on its own, prints the nets a tap or join shuts in; then the via-site check and a trial route on the planned board | `docs/core.md` |
 | `loss <run> [board]` | copper loss per power net beside the lowest a bench board reached (`LOSS_REF` of the board pack); `place` prints it; a marked net is long or narrow because of where its parts sit | `copper/losstab.py` |
-| `clean <run>` | shared trace cleanup (`tools/cleanup`) | `docs/core.md` |
+| `pns <run> [board]` | opt-in open-net closer: KiCad 10's push-and-shove router in a live pcbnew (IPC API) on the signal connections the router left open, each kept only when KiCad's DRC finds fewer opens and nothing new and the loss holds; `pn.kicad_pcb`, which `clean` then takes (`ROUTE_PNS=1` runs it at the end of `route`) | README "Open-net closer", `docs/core.md` |
+| `clean <run>` | shared trace cleanup (`tools/cleanup`); takes `pn` when `pns` made one newer than `rt` | `docs/core.md` |
 | `score <run> [board]`, `status <run>` | DRC and loss with the board's own copper; one line per stage | `docs/core.md` |
 | `view <run> x0 y0 x1 y1 [nets]` | picture of a window with net names and open connections | `docs/core.md` |
 | `moves <run> [moves.txt]` | placement screen in seconds: moves -> placement, check, picture (no KiCad, no copper) | `docs/place.md` |
@@ -121,6 +122,66 @@ Measured on the five bench boards from L0 (no hand copper): the four Opus and Fa
 CC protector U505 sits in front of the PD chip's pin row.
 When a net stays open, read the last `escapes:` line: a pin "without a site" is a placement fault at that chip.
 Move the part in front of the row, then route again; a hand track should be the last resort.
+
+## Open-net closer: KiCad's push-and-shove router (`layout.sh pns`, 2026-12-14)
+
+Opt-in, after `route` and before `clean`, for a board that still has open signal connections. It runs KiCad 10
+pcbnew in docker on a host Xvfb, talks to it over the IPC API (kicad-python) and uses KiCad's own interactive router
+(PNS), which respects every DRC rule and can walk round or shove other tracks:
+
+- For each open connection KiCad's DRC lists on a signal net (nets of the HighCurrent, Power and GND classes, nets
+  with a copper pour and the plane nets are left to the planner), one end is selected over the API and Shift+F
+  ("Attempt Finish Selected") is pressed through XTEST; then the other end. A stuck router gets Escape after 8 s.
+  Walk around first; what stays open gets a second session in Shove mode, then a via session (below).
+- Signal classes are drawn at the kit's one width (0.15 mm, the `--w` of `EROUTE_OPTS`) through a `.kicad_pro` copy;
+  the result keeps the run's own project (class widths unchanged).
+- PNS does not route round copper pours (KiCad refills after routing), so each change is saved, refilled the way the
+  kit fills (pcbnew python; pcbnew's own refill over the API gave other fills, a loop 0.07 nH up) and then kept
+  only when it touches no power copper, kicad-cli DRC shows fewer open connections (fewer on that net) and no error
+  or warning type grown, and the DC loss stays within 1 % of the routed board's. Otherwise pcbnew reverts it.
+- Result `pn.kicad_pcb`, scored, hot loops solved; any loop up (0.01 nH, the solve's step) drops the last closed net
+  and runs again. One `PNS` line: opens before and after, DRC, loss, loop sum, minutes; `pn.pns.json` per net.
+
+- Via session (`PNS_VIA=0` skips it): "Attempt Finish" never changes layer, so for what is still open
+  `pns/vsites.py` takes the via sites next to each boxed pad from the kit router (`route/er.py` rules,
+  `eroute.escape_cands` laid exact as `EROUTE_ESC` lays them, every side of the pad; no via in another net's pour or
+  in a hot-loop area) and asks the router's own search whether the far end is reachable from each site, or from a
+  via at both ends. Per plan, best first: stub + via over the API, Shift+F from the via on the layer the search
+  took. Attempt Finish routes the ratsnest edge between the two pieces' nearest anchors, which is rarely the new
+  via (that is why the old experimental bridge closed nothing), so next the router's path is laid without its
+  middle 80 % (then 50 %) and PNS closes the gap; last the router's whole path. Same accept rule, plus the hot loops
+  of each kept change (1 min). A pad with no site prints `NOSITE <pin> ...: needs placement change near <REF>`; a
+  pad whose sites exist on the placement but are taken by other nets' routes prints `FENCED <pin> ... the routes of
+  <nets>` (a rip-up case, not a placement one). `PNS_MODES=via` runs only this session.
+- Fence session (`PNS_FENCE=0` skips it), for the connections the via session called FENCED: `pns/fence.py` builds
+  the kit router's world on the board, makes the fence nets' routes loose (one route per branch: the chain of tracks
+  and vias between pads and junctions) and lets the router's own negotiated rip-up (`eroute.negotiate`, then its
+  escape step) close the boxed connection, from the board as it stands or from a stub + via at a site of the fenced
+  pad. Never pulled: power, plane and protected-class nets, Kelvin nets, nets with a pour, nets with a tap, join or
+  power join in `<board>.routes.json`; planner copper never moves (`EROUTE_ESC_TRIM=0`). Groups, cheapest first:
+  each fence net alone (least copper in the pin's room first), then the first two, three, ..., then every pullable
+  signal net within 3 mm and 6 mm of the pin (`PNS_FENCE_GROUPS`, `PNS_FENCE_WIDE`). A group is a plan only when
+  the boxed net has fewer pieces and every pulled net is whole again in the world. On the board, per plan
+  (`PNS_FENCE_TRIES`, 2): the branches the router pulled (and what dangles after them) and their teardrops come off,
+  the boxed route goes in, then PNS Attempt Finish from every cut end of the pulled nets, the router (rip-up among
+  the pulled nets' new copper) for what PNS left open; if that version is rejected, the router's own routes. One
+  check for the whole group: fewer opens, the boxed net fewer, no pulled net more, nothing outside the group moved,
+  no DRC type grown, loss within 1 %, no hot loop up (`PNS_HOT_TOL`); otherwise the whole group is reverted. Prints
+  per pin: `FENCE <net> <pins>: fence <nets> (mm in the pin's room)`, one `pull <group>: ...` line per group (what
+  it pulled and laid again, or why the router could not: "boxed net still open", "<net> not laid again", no via
+  site), then `try ...` and the kept or `not kept (...)` verdict per plan.
+
+What it closes and what not (`kicad-integrations/pns/RESULTS.md` in the project files): short single-layer gaps,
+including GateDrive nets at 0.15 mm (13 of 15 ripped connections on eighth-opus; team-e's last open net, Port 2 LG1;
+0 new DRC, loss and loops equal); with the via session the last 2 of eighth-opus's ripped connections (SWDIO,
+UART_TX: 15 -> 0 open); with the fence session 3 more on seventh-sonnet (13 -> 10, two groups: 4 FSW tracks, 7 CC2
+tracks/vias pulled and laid again; +1 % loss from one 56 mm route). On a board our router routed (eighth-opus with
+`--no-rrr --no-esc`) the fence session closes nothing that `route` with rip-up and escapes does not close from the
+start (0 open there): use it on boards whose routes are a given. Pins fenced on F.Cu by power copper stay open and
+are named. Shove mode does not shove planner power copper (refused). About 35 s per connection tried (refill, DRC
+and loss on each), 40 s per pcbnew start, 1.5-3 min per connection in the via session, 1-7 min of world search per
+fenced connection plus 1.5-3 min per plan tried on the board in the fence session.
+Setup: `pns/setup.sh` (venv with kicad-python and python-xlib, Xvfb on the host); `PNS_*` variables in `pns/pns.sh`.
 
 ## Planner rules added 2026-12-10
 

@@ -1,7 +1,7 @@
 # Rubric: gate and points (as computed by tools/layout/grade/score.py)
 
 Same formulas as `tools/grade/score.py` (the 11-18 grading, Cleanliness revised 2026-12-06). The numbers in the
-formulas below (5.5 nH, 1.1 W, 7 loops, 290 K, $77) are Monolith's scale. A board pack may give its own scales; where
+formulas below (4.87 nH, 1.1 W, 7 loops, 290 K, $77) are Monolith's scale. A board pack may give its own scales; where
 it does not, Ringing and Losses points say nothing off Monolith (PD Tap scored full points on both without
 meaning) and only the gate and the raw numbers transfer.
 `clip(x, a, b)` = x limited to [a, b]. Inputs come from `metrics.json`.
@@ -25,7 +25,7 @@ The 11-18 grading gated on saved-fill DRC and unconnected only and allowed any 3
 | Line | Max | Formula | Facts used |
 |---|---|---|---|
 | Completion | 15 | 15 - 0.2 unc - 0.5 drc - 0.015 cw - 0.02 dangling - 0.5 isolated | unc = KiCad unconnected, drc = errors (saved fills), cw = `connection_width` warnings, dangling = track + via dangling, isolated = `isolated_copper` |
-| Ringing | 20 | 20 - 5 (nH - 5.5) (Monolith scale) | nH = sum of the loop totals (tier-2 score in `hot_gate.log`) |
+| Ringing | 20 | 20 - 5.65 (nH - 4.87) (Monolith scale; before the 2026-12-15 solver fix 20 - 5 (nH - 5.5), sums now read 0.885x) | nH = sum of the loop totals (tier-2 score in `hot_gate.log`) |
 | Losses | 15 | 15 - 15 (W - 1.1) - 0.05 max(0, rise - 290) (Monolith scale) | W = all-copper DC loss, rise = peak of the thermal model (K) |
 | Placement | 15 | input `--placement-points` | judged from `place.png` (placement-checklist.md) |
 | Noise | 10 | 10 - sum_mV/150 - i2c_max/40 - 0.2 n10 - 0.5 cross_mm | over analog, sense, feedback and I2C nodes: sum of worst steps, worst I2C step, count over 10 mV; cross_mm = analog/I2C track directly over/under switch copper on the next layer (`expo.py`) |

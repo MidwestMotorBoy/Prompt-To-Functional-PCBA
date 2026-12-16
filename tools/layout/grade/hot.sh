@@ -23,7 +23,7 @@ case ${POS[0]} in */*) R=${POS[0]};; *) R=$RUNS/${POS[0]};; esac
 [ -d "$R" ] || { echo "no run folder ${POS[0]}"; exit 2; }
 NAME=""; ONLY=("${POS[@]:1}")
 if [ ${#ONLY[@]} -gt 0 ] && [ -f "$R/${ONLY[0]}.kicad_pcb" ]; then NAME=${ONLY[0]}; ONLY=("${ONLY[@]:1}"); fi
-if [ -z "$NAME" ]; then for b in clean rt cu; do [ -f "$R/$b.kicad_pcb" ] && { NAME=$b; break; }; done; fi
+if [ -z "$NAME" ]; then for b in clean pn rt cu; do [ -f "$R/$b.kicad_pcb" ] && { NAME=$b; break; }; done; fi
 IN=$(readlink -f "$R/$NAME.kicad_pcb"); [ -f "$IN" ] || { echo "no board in $R (run layout.sh place first)"; exit 2; }
 OUT=$R/hot_$NAME; mkdir -p "$OUT"; cd "$OUT" || exit 2; T0=$(date +%s)
 [ -f hot_gate.json ] && cp hot_gate.json hot_gate.prev.json

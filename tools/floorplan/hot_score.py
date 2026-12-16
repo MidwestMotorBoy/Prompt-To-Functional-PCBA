@@ -2,7 +2,8 @@
 Loop inductance of every hot loop the circuit code declares, on the board's copper, with the Battery-Bank PEEC solver
 (tools/battery-bank/groundup/compare). Per loop: board inductance through each declared capacitor alone (nH), and all
 capacitors in parallel with their package inductance, seen from the switch. Cell 0.2 mm for small loops, 0.3 mm
-for large ones (recorded per loop); compare placements loop by loop, on the same cell.
+for large ones (recorded per loop), each solved on two grid positions half a cell apart and averaged; compare
+placements loop by loop, on the same cell. Solver accuracy and cell-size checks: spikes/04-solver-calibration.
 A switch of several parts (switch_pins of a discrete half bridge: high-side FET, low-side FET, shunt; see hotpath.py)
 is solved from the first part with the others conducting, the nets between them in the model.
 Loop names select by full name or a part of it that ends at '/' or the end (hotpath.name_matches), never by a plain
@@ -17,6 +18,7 @@ nets = {p["net"] for d in FP for p in d["pads"]}
 def netname(s): return next(n for n in nets if n == s or n.endswith("/" + s))
 def pinname(p): return p["pinfn"][:-len(p["num"]) - 1] if p["num"] and p["pinfn"].endswith("_" + p["num"]) else p["pinfn"]   # pins are named "<name>_<pad>"
 FAR_MM = 15.0
+AVG = os.environ.get('HOT_AVG', '1') == '1'      # two grid positions, averaged (HOT_AVG=0: one)
 SMALL_MM2 = 80.0      # loops in a box up to this size are solved on a 0.2 mm cell, larger ones on 0.3 mm
 res = {}
 for name, hl in sorted(C["hot_loops"].items()):
@@ -41,9 +43,12 @@ for name, hl in sorted(C["hot_loops"].items()):
     if caps:
         bx = autobox(devs + caps, 1.5); cells = (0.2,) if (bx[1] - bx[0]) * (bx[3] - bx[2]) <= SMALL_MM2 else (0.3, 0.2)
         for h in cells:      # a neck of copper thinner than the cell reads as open: an open result is solved again on the finer cell before it counts
-            o, m = hot_loop(name, bx, P, caps, dev, dp, sp, h=h, nnet=G, extra_nets=mids, chain=chain); del m
+            # the grid is laid twice, the second time shifted by half a cell in x and y, and the two answers are
+            # averaged: what is left of the raster's grid-position noise (+/-7 % on a 0.2 nH loop) drops by half
+            os_ = [hot_loop(name, (bx[0] + d, bx[1] + d, bx[2] + d, bx[3] + d), P, caps, dev, dp, sp, h=h, nnet=G, extra_nets=mids, chain=chain)[0] for d in ((0.0, h / 2) if AVG else (0.0,))]
+            o = dict(os_[0]); o["caps"] = {c: sum(x["caps"][c] for x in os_) / len(os_) for c in caps}; o["eff_all"] = sum(x["eff_all"] for x in os_) / len(os_)
             if max(o["caps"].values()) < 1e-7: break
-        res[name] = dict(per_cap_nH={c: round(v * 1e9, 3) for c, v in o["caps"].items()}, all_parallel_with_esl_nH=round(o["eff_all"] * 1e9, 3), branches=o["branches"], vias=o["vias"], cell_mm=h)
+        res[name] = dict(per_cap_nH={c: round(v * 1e9, 3) for c, v in o["caps"].items()}, all_parallel_with_esl_nH=round(o["eff_all"] * 1e9, 3), branches=o["branches"], vias=o["vias"], cell_mm=h, grids=len(os_))
         if chain: res[name]["switch_path"] = devs
     else: res[name] = dict(per_cap_nH={}, all_parallel_with_esl_nH=1e6)
     for c in far: res[name]["per_cap_nH"][c] = 1e6      # too far to be part of the loop: counted as open, and kept out of the solve (memory grows with the box squared)
