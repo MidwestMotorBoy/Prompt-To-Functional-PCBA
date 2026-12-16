@@ -45,6 +45,7 @@ def ncls(n):
 # max_dev: how far (mm) a redrawn chain may stray from the old path; widths: whether to unify the width.
 # None = leave the net as drawn.
 # switch-node nets (left as drawn): the usual converter pin names, plus the board pack's QUIET_AGG
+import os as _os
 _SWRX = r'(^|/)(SW\d?|SW_\w+|BTST\d?|BST\w*|BOOT\w*|HIDRV\d?|LODRV\d?|HG\d?|LG\d?)$'
 SWITCH = re.compile(_SWRX + ('|' + _os.environ['QUIET_AGG'] if _os.environ.get('QUIET_AGG') else ''))
 RF = re.compile(r'(RFIO|ANT_IN)$')
