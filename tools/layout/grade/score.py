@@ -224,7 +224,7 @@ md = ['| Board | ' + ' | '.join(k[1] for k in K) + ' |', '|---' * (len(K) + 1) +
       f"Automatic lines: {r['auto_total']:.1f} of {r['auto_max']}" + (f" (missing: {', '.join(r['missing'])})" if r['missing'] else ''), '',
       f"Gate {st}: " + '; '.join(f"{c_['check']} {'ok' if c_['ok'] else 'FAIL' if c_['ok'] is False else 'not run'} ({c_['detail']})" for c_ in checks)]
 if BG is not None:
-    q = lambda m: '-' if m.get('ratio') is None else '%.2f' % m['ratio']
+    q = lambda m: '-' if m.get('ratio') is None else ('%.3f' if 0.995 < m['ratio'] < 1.005 else '%.2f') % m['ratio']
     g = lambda x: '-' if x is None else '%g' % x
     md += ['', f"Budgets ({BGP}; {BG.get('operating_point', 'no operating point stated')}). Each entry: measured / budget = share of the budget used (1.00 or less meets it)."]
     if margins.get('loops'): md.append('- Loops: ' + '; '.join(f"{k} {g(m['measured'])} / {g(m['budget'])} nH = {q(m)}" + ('' if m['budget_from'] == 'budgets.json' else ' (tier-1 limit)') for k, m in margins['loops'].items()))
