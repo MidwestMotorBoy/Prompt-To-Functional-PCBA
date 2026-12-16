@@ -34,12 +34,13 @@
 # lower it: a custom rule outranks a net class, and of two custom rules that match the later one wins. They apply to
 # every copper item of the net on every layer: pads, tracks, vias and pour fills, against every other net, including
 # another high-voltage net (HV against the switch node or an output is the full output voltage).
+# OVP_A (1.6 V in normal use, at HV only while D202 has failed short) is in this class as well.
 # Divider, bleeder and monitor mid-points, 57 to 150 V: B2 (external, uncoated) 0.6 mm for 31 to 150 V.
 (rule "Mid-voltage nodes to all other copper"
 	(constraint clearance (min 0.6mm))
 	(condition "A.hasNetclass('HVmid') && A.Net != B.Net"))
 
-# HV, the switch node, OUT1, OUT2, OVP_A: 171 V working, 225 V in the limited fault, 250 V switch-node peak:
+# HV, the switch node, OUT1, OUT2: 171 V working, 225 V in the limited fault, 250 V switch-node peak:
 # B2 (external, uncoated) 1.25 mm for 171 to 250 V. Held on the inner layers as well (B1 asks for 0.2 mm there).
 (rule "High-voltage nets to all other copper"
 	(constraint clearance (min 1.25mm))
