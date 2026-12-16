@@ -156,7 +156,7 @@ if 'coup_sum' in s and 'expo' in s:
     if BG is not None:
         # Noise against a pickup limit per victim: 10 x mean over victims of clip(2 x (1 - mV / limit), 0, 1): full
         # marks at half the limit. Victims: the scored ones of the coupling solve and every net budgets.noise names
-        nb = BG.get('noise', {}); dflt = nb.get('default_mV', 10.0); named = nb.get('victims', {}); mv = margins['victims'] = {}; fr = []
+        nb = BG.get('noise', {}); dflt = nb.get('default_mV', 10.0); named = {k: (x['mV'] if isinstance(x, dict) else x) for k, x in nb.get('victims', {}).items()}; mv = margins['victims'] = {}; fr = []
         for net, x in v.items():
             lim = bname(named, net) or named.get(x.get('label'))
             if lim is None and x['cat'] not in CATS: continue

@@ -46,7 +46,7 @@ NEED = {"diff_pair": ("nets",), "near": ("part", "to", "mm_max"), "no_cross": ("
         "len": ("nets",), "decouple": ("pin", "cap", "mm_max")}
 PLACED_OK = ("near", "keepout", "decouple")
 COUPLED_SHARE_MIN = 0.6      # diff_pair: share of the run whose gap is within the tolerance of gap_mm
-PLANE_END_MM = 1.5           # diff_pair: plane copper may be missing this close to a pad or via of the pair (antipads)
+PLANE_END_MM = 1.0           # diff_pair: plane copper may be missing this close to the copper of a pad or via of the pair (antipads)
 RETURN_MM = 2.0              # decouple: a via of the return net this close to the capacitor's return pad
 STEP = 0.1                   # mm, sampling along a track for the gap measurement
 
@@ -232,7 +232,7 @@ class Board:
         for s in segs:
             (x1, y1), (x2, y2) = s["a"], s["b"]; L = math.hypot(x2 - x1, y2 - y1)
             if L == 0: continue
-            cut = [0.0, 1.0]; tol = min(0.05, s["w"] / 2)
+            cut = [0.0, 1.0]; tol = s["w"] / 2      # a track end or via within half this track's width of its centre line joins it
             for (px, py) in pts.get(s["layer"], ()):
                 tt = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / (L * L)
                 if 0 < tt < 1 and math.hypot(x1 + tt * (x2 - x1) - px, y1 + tt * (y2 - y1) - py) <= tol and tol < tt * L < L - tol: cut.append(tt)
@@ -246,14 +246,35 @@ class Board:
         for v in vias:
             ks = [K(v["x"], v["y"], L) for L in v["layers"]]
             for a, b in zip(ks, ks[1:]): link(a, b, 0.0, dict(via=(v["x"], v["y"])))
+        # copper that touches without sharing a point: a track end inside a via's pad, two track ends closer than half
+        # the narrowest track of the net on that layer
+        byL = {}
+        for k in list(G): byL.setdefault(k[2], []).append(k)
+        for v in vias:
+            for L in v["layers"]:
+                kv = K(v["x"], v["y"], L)
+                for k in byL.get(L, ()):
+                    d = math.hypot(k[0] - kv[0], k[1] - kv[1])
+                    if 0 < d <= v["size"] / 2: link(kv, k, d, dict(layer=L, a=(kv[0], kv[1]), b=(k[0], k[1]), w=0.0, inpad=True))
+        for L, ks in byL.items():
+            wmin = min([s["w"] for s in segs if s["layer"] == L] or [0.1]) / 2
+            for i, a in enumerate(ks):
+                for b in ks[i + 1:]:
+                    d = math.hypot(a[0] - b[0], a[1] - b[1])
+                    if 0 < d <= wmin: link(a, b, d, dict(layer=L, a=(a[0], a[1]), b=(b[0], b[1]), w=0.0, inpad=True))
         nodes = list(G)
         for p in pads:
-            pk = ("pad", p["ref"], p["num"]); G.setdefault(pk, [])
+            pk = ("pad", p["ref"], p["num"]); G.setdefault(pk, []); inside = []
             for k in nodes:
                 if k[0] == "pad" or k[2] not in p["layers"]: continue
                 if abs(k[0] - p["x"]) > 12 or abs(k[1] - p["y"]) > 12: continue
                 if p["poly"].covers(Point(k[0], k[1])) or p["poly"].distance(Point(k[0], k[1])) < 0.005:
-                    link(pk, k, math.hypot(k[0] - p["x"], k[1] - p["y"]), None)
+                    link(pk, k, math.hypot(k[0] - p["x"], k[1] - p["y"]), None); inside.append(k)
+            # a run that passes through a pad (a connector pin, a protection diode) crosses its copper straight from
+            # the track that arrives to the track that leaves, on any layer of a plated pad
+            for i, a in enumerate(inside):
+                for b in inside[i + 1:]:
+                    if a[2] == b[2] or p["thru"]: link(a, b, math.hypot(a[0] - b[0], a[1] - b[1]), dict(layer=a[2], a=(a[0], a[1]), b=(b[0], b[1]), w=0.0, inpad=True))
         return G, pads, len(vias)
 
     @staticmethod
@@ -322,7 +343,7 @@ def samples(edges):
     """points every STEP mm along the run: (s along the run, x, y, layer, track width)"""
     out = []; s0 = 0.0
     for e in edges:
-        if "via" in e: continue
+        if "via" in e or e.get("inpad"): continue
         (x1, y1), (x2, y2) = e["a"], e["b"]; L = math.hypot(x2 - x1, y2 - y1); n = max(1, int(round(L / STEP)))
         for k in range(n):
             tt = (k + 0.5) / n; out.append((s0 + tt * L, x1 + tt * (x2 - x1), y1 + tt * (y2 - y1), e["layer"], e["w"], L / n))
@@ -363,9 +384,11 @@ def ref_layer(B, layer):
     return best, "no plane layer next to %s: pours on %s" % (layer, best)
 
 
-def plane_check(B, edges, end_mm):
-    """longest stretch of the run with no plane copper under it, pad and via ends apart. -> (mm, where, text) or None"""
+def plane_check(B, edges, end_mm, nets):
+    """longest stretch of the run with no plane copper under it, not counting what lies within end_mm of a pad or
+    via of the pair (their antipads in the plane). -> (mm, where, text); mm None when there is nothing to check against"""
     worst = (0.0, None); notes = []; any_ref = False
+    near = unary_union([p["poly"].buffer(end_mm) for p in B.pads if p["net"] in nets] + [Point(v["x"], v["y"]).buffer(v["size"] / 2 + end_mm) for v in B.vias if v["net"] in nets])
     for layer, pts in layer_runs(edges):
         line = LineString(pts)
         if line.length == 0: continue
@@ -374,18 +397,13 @@ def plane_check(B, edges, end_mm):
         any_ref = True
         if how != "plane": notes.append(how)
         zu = B.zone_union(rl)
-        if not zu:
-            if line.length > worst[0]: worst = (line.length, W(*line.interpolate(0.5, normalized=True).coords[0], rl))
-            notes.append("no pour on %s under the pair" % rl); continue
-        net, cov = max(((n, line.intersection(g).length) for n, g in zu.items()), key=lambda kv: kv[1])
-        gone = line.difference(zu[net])
-        if gone.is_empty: notes.append("%s %s" % (rl, net or "no-net")); continue
-        notes.append("%s %s" % (rl, net or "no-net"))
+        if not zu: gone = line.difference(near); notes.append("no pour on %s under the pair" % rl)
+        else:
+            net, cov = max(((n, line.intersection(g).length) for n, g in zu.items()), key=lambda kv: kv[1])
+            gone = line.difference(zu[net]).difference(near); notes.append("%s %s" % (rl, net or "no-net"))
         for piece in getattr(gone, "geoms", [gone]):
-            if piece.geom_type != "LineString" or piece.length < 0.02: continue
-            s0, s1 = sorted((line.project(Point(piece.coords[0])), line.project(Point(piece.coords[-1]))))
-            s0, s1 = max(s0, end_mm), min(s1, line.length - end_mm)      # an antipad at a pad or via of the pair does not count
-            if s1 - s0 > worst[0] and s1 - s0 > 0.02: worst = (s1 - s0, W(*line.interpolate((s0 + s1) / 2).coords[0], rl))
+            if piece.is_empty or piece.geom_type != "LineString" or piece.length < 0.02: continue
+            if piece.length > worst[0]: worst = (piece.length, W(*piece.interpolate(0.5, normalized=True).coords[0], rl))
     if not any_ref: return None, None, "; ".join(dict.fromkeys(notes))
     return worst[0], worst[1], ", ".join(dict.fromkeys(notes))
 
@@ -436,7 +454,7 @@ def k_diff_pair(B, r, ctx):
     if r.get("plane", True):
         end = float(r.get("plane_end_mm", PLANE_END_MM)); worst = (None, None); texts = []
         for x in R:
-            mm, wh, tx = plane_check(B, x["edges"], end)
+            mm, wh, tx = plane_check(B, x["edges"], end, (np_, nn_))
             if tx: texts.append(tx)
             if mm is not None and (worst[0] is None or mm > worst[0]): worst = (mm, wh)
         if worst[0] is None: cs.append(chk("plane", None, 0, None, where=None, text="not checked: " + "; ".join(dict.fromkeys(texts))))
@@ -636,7 +654,7 @@ def lines(recs):
     for x in recs:
         st = "ERROR" if x.get("error") else "n/a" if x.get("skipped") or x["ok"] is None else "ok" if x["ok"] else "FAIL"
         w = x.get("where"); at = " | at (%g, %g)%s" % (w["x"], w["y"], " " + w["layer"] if w.get("layer") else "") if w else ""
-        out.append("RULE %-5s %s %s: %s%s%s" % (st, "hard" if x["hard"] else "soft", x["id"], x["short"], at, "   (" + x["why"] + ")" if x.get("why") else ""))
+        out.append("RULE %-5s %s %s: %s%s%s" % (st, "hard" if x["hard"] else "soft", x["id"], x["short"], at, "   (" + (x["why"] if len(x["why"]) <= 90 else x["why"][:87] + "...") + ")" if x.get("why") else ""))
     hard = [x for x in recs if x["hard"] and not x.get("skipped")]; soft = [x for x in recs if not x["hard"] and not x.get("skipped")]
     out.append("RULES %d of %d hard met, %d of %d soft met%s" % (sum(1 for x in hard if x["ok"] is True), len(hard), sum(1 for x in soft if x["ok"] is True), len(soft),
                                                               ", %d not judged at this stage" % sum(1 for x in recs if x.get("skipped")) if any(x.get("skipped") for x in recs) else ""))

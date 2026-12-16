@@ -43,7 +43,7 @@ def test_diff_pair_vias_layers_gap():
     assert C(a, "vias")["measured"] == 2 and C(a, "vias")["ok"] is False
     assert C(a, "layers")["ok"] is False
     assert near(C(a, "gap")["measured"], 10 / 21.5, 0.01) and C(a, "gap")["ok"] is False     # D_N: 10 of 21.5 mm beside D_P
-    assert C(a, "plane")["ok"] is False and near(C(a, "plane")["measured"], 10.0, 0.05)     # the bottom run has no pour over it
+    assert C(a, "plane")["ok"] is False and near(C(a, "plane")["measured"], 7.4, 0.05)      # the bottom run has no pour over it: 10 mm less 1.3 mm at each via
 
 def test_clearance():
     r = [dict(kind="clearance", nets=["HV", "HV2"], to="*", mm_min=1.5, hard=True),

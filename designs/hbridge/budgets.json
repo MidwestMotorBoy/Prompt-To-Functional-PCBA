@@ -1,0 +1,42 @@
+{
+ "_doc": "What this design asks of its layout (tools/layout/docs/budgets.md). The grade scores a board against these numbers; edit them with the circuit (top.py), not to fit a board.",
+ "operating_point": "24 V in, 10 A motor current at full duty (240 W), half the time each direction, 25 C ambient, still air",
+ "loss": {
+  "copper_w_max": 0.60,
+  "why": "0.25 % of the 240 W output. The parts in the current path lose about 1.7 W at 10 A (constraints heat: Q101 0.7 W, two conducting bridge FETs 0.35 W each, shunt 0.3 W); 0.6 W of copper is a third of that and equals 6 mohm of copper round the whole path (supply terminal, reverse FET, high-side FET, motor terminal and back through a low-side FET, the shunt and ground). Full marks at half the budget (3 mohm)."
+ },
+ "rise_k_max": 75,
+ "rise_why": "100 C copper at 25 C ambient: under the 130 C of FR-4 and it leaves the FET junctions (a few K above their pads at 0.35 W) far below 150 C. The thermal model is still air on both faces with no enclosure: the declared 3.06 W alone put this 62 x 46 mm board about 54 K over ambient, so the layout decides only the last 5 to 10 K (spreading).",
+ "modes": [
+  {"name": "forward", "share": 0.5, "currents": {"VIN": 10, "VM": 10, "MOT_A": 10, "MOT_B": 10, "LS_SRC": 10}, "off": ["Q202", "Q203"],
+   "why": "Q201 (high side A) and Q204 (low side B) conduct: VM -> Q201 -> MOT_A -> motor -> MOT_B -> Q204 -> shunt -> GND"},
+  {"name": "reverse", "share": 0.5, "currents": {"VIN": 10, "VM": 10, "MOT_A": 10, "MOT_B": 10, "LS_SRC": 10}, "off": ["Q201", "Q204"],
+   "why": "Q203 (high side B) and Q202 (low side A) conduct"}
+ ],
+ "loops": {
+  "HL_HB_A": {"nH_max": 6.0, "why": "turn-off spike under 2.5 V (10 % of the 24 V supply) at 13 A (1.3 x 10 A) commutating in 30 ns (half the 60 ns edge the DRV8701's 100 / 300 mA gate drive gives): L = 2.5 V x 30 ns / 13 A = 5.8 nH. The part-rating limit of the hot-loop gate (48 nH, 60 V FETs on a 39 V clamp) is far looser."},
+  "HL_HB_B": {"nH_max": 6.0, "why": "as HL_HB_A"},
+  "HL_BUCK": {"nH_max": 3.0, "why": "spike under 1 V at 0.78 A (1.3 x 0.6 A) commutating in 2.5 ns (half the 5 ns edge of the LMR16006): L = 1 V x 2.5 ns / 0.78 A = 3.2 nH; kept low because this 2.1 MHz edge is the board's fastest and sits near the sense amplifier."}
+ },
+ "noise": {
+  "default_mV": 10,
+  "victims": {
+   "SNS_P": {"mV": 3, "why": "1 A of the 10 A operating current on the 3 mohm shunt (full scale 30 mV at 10 A): the driver's current chopping should not move by more than that. Taken per leg, which is conservative: the amplifier is differential and rejects what both legs pick up alike."},
+   "SNS_N": {"mV": 3, "why": "as SNS_P"},
+   "FB_3V3": {"mV": 23, "why": "3 % of the LMR16006's 0.765 V reference: the design's own tolerance on the 3.3 V rail (expect 3.29 V +-3 %)"},
+   "ENC_A_IN": {"mV": 330, "why": "10 % of the 3.3 V logic swing, behind a 1k / 1 nF filter; a CMOS input has about 1 V of margin"},
+   "ENC_B_IN": {"mV": 330, "why": "as ENC_A_IN"},
+   "ENC_I_IN": {"mV": 330, "why": "as ENC_A_IN"}
+  }
+ },
+ "rules": [
+  {"kind": "diff_pair", "nets": ["CANH", "CANL"], "from": "U402", "to": "J401", "skew_mm_max": 5.0, "len_mm_max": 80, "vias_max": 2, "hard": false,
+   "why": "CAN at 1 Mbit/s at most: timing does not care (5 mm is 30 ps), but the two wires should run together on the same layers so common-mode noise from the bridge couples to both alike. No impedance target, so no gap is asked."},
+  {"kind": "decouple", "pin": "U401.VDD", "cap": "C402", "mm_max": 3, "hard": false, "why": "100 nF at the MCU supply pin"},
+  {"kind": "decouple", "pin": "U402.VCC", "cap": "C404", "mm_max": 3, "hard": false, "why": "100 nF at the CAN transceiver supply pin"},
+  {"kind": "decouple", "pin": "U201.VM", "cap": "C201", "mm_max": 3, "hard": false, "why": "100 nF at the gate driver's VM pin (DRV8701 layout guidance)"},
+  {"kind": "decouple", "pin": "U201.AVDD", "cap": "C205", "mm_max": 3, "hard": false, "why": "1 uF on the driver's 5 V regulator output, at the pin"},
+  {"kind": "decouple", "pin": "U201.DVDD", "cap": "C206", "mm_max": 3, "hard": false, "why": "1 uF on the driver's 3.3 V regulator output, at the pin"},
+  {"kind": "near", "part": "C209", "to": "U201.SP", "mm_max": 3, "hard": false, "why": "the sense filter capacitor belongs at the amplifier inputs, not at the shunt"}
+ ]
+}
