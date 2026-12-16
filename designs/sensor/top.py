@@ -112,8 +112,8 @@ def afe(sclk, din, dout, cs, drdy):
         section("Sensor connector and protection")
         exc_p, exc_n, sig_p, sig_n, shield = Net("EXC_P"), Net("EXC_N"), Net("SIG_P"), Net("SIG_N"), Net("SHIELD")
         j = part("Connector", "Screw_Terminal_01x05", "J401", "LOAD CELL", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",
-                 LCSC="", MPN="PT 1,5/ 5-3,5-H (1984646)", Notes="EXC+, SIG+, SIG-, EXC-, SHIELD; through-hole: hand-solder or consign")
-        j[1] += exc_p; j[2] += sig_p; j[3] += sig_n; j[4] += exc_n; j[5] += shield
+                 LCSC="", MPN="PT 1,5/ 5-3,5-H (1984646)", Notes="1 SHIELD, 2 EXC-, 3 EXC+, 4 SIG-, 5 SIG+; through-hole: hand-solder or consign")
+        j[1] += shield; j[2] += exc_n; j[3] += exc_p; j[4] += sig_n; j[5] += sig_p     # the order the ADC pins leave its package: no pair crosses another
         R("R401", "10R", "0603", avdd, exc_p, **P10R, Notes="limits the current into a shorted cable; its drop is outside the measurement (reference sensed behind it)")
         R("R402", "10R", "0603", exc_n, gnd, **P10R)
         C("C401", "100n 50V", "0603", exc_p, gnd, **P100N)
@@ -144,7 +144,7 @@ def afe(sclk, din, dout, cs, drdy):
         C("C408", "10n 50V C0G", "0603", ainp, gnd, serves="U401.AIN0/REFP1", **C0G10N)
         C("C409", "10n 50V C0G", "0603", ainn, gnd, serves="U401.AIN1", **C0G10N)
         for n in (exc_p, exc_n, sig_p, sig_n, refp, refn, ainp, ainn): declare(n, kind="sensitive")
-        # the "resistor" of this Kelvin pair is the bridge behind J401: REFP / REFN sense it at J401 pins 1 and 4
+        # the "resistor" of this Kelvin pair is the bridge behind J401: REFP / REFN sense it at J401 pins 3 and 2
         kelvin("EXC", "J401", refp, refn)
         across(3.6, "C404", "C407")
         volts(3.6, refp, ainp, ainn); volts(0.2, refn)

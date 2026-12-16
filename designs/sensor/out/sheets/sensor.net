@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/sensor.kicad_sch")
-		(date "2026-12-16T22:27:32")
+		(date "2026-12-16T22:33:35")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -3093,7 +3093,7 @@
 				(field
 					(name "MPN") "PT 1,5/ 5-3,5-H (1984646)")
 				(field
-					(name "Notes") "EXC+, SIG+, SIG-, EXC-, SHIELD; through-hole: hand-solder or consign")
+					(name "Notes") "1 SHIELD, 2 EXC-, 3 EXC+, 4 SIG-, 5 SIG+; through-hole: hand-solder or consign")
 				(field
 					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal")
 				(field
@@ -3118,7 +3118,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "EXC+, SIG+, SIG-, EXC-, SHIELD; through-hole: hand-solder or consign")
+				(value "1 SHIELD, 2 EXC-, 3 EXC+, 4 SIG-, 5 SIG+; through-hole: hand-solder or consign")
 			)
 			(property
 				(name "Sheetname")
@@ -6386,8 +6386,8 @@
 			)
 			(node
 				(ref "J401")
-				(pin "4")
-				(pinfunction "Pin_4_4")
+				(pin "2")
+				(pinfunction "Pin_2_2")
 				(pintype "passive")
 			)
 			(node
@@ -6418,8 +6418,8 @@
 			)
 			(node
 				(ref "J401")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
@@ -6496,8 +6496,8 @@
 			)
 			(node
 				(ref "J401")
-				(pin "5")
-				(pinfunction "Pin_5_5")
+				(pin "1")
+				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node
@@ -6518,8 +6518,8 @@
 			)
 			(node
 				(ref "J401")
-				(pin "3")
-				(pinfunction "Pin_3_3")
+				(pin "4")
+				(pinfunction "Pin_4_4")
 				(pintype "passive")
 			)
 			(node
@@ -6540,8 +6540,8 @@
 			)
 			(node
 				(ref "J401")
-				(pin "2")
-				(pinfunction "Pin_2_2")
+				(pin "5")
+				(pinfunction "Pin_5_5")
 				(pintype "passive")
 			)
 			(node
