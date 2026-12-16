@@ -44,7 +44,10 @@ def ncls(n):
 # ---------------------------------------------------------------- policy
 # max_dev: how far (mm) a redrawn chain may stray from the old path; widths: whether to unify the width.
 # None = leave the net as drawn.
-SWITCH = re.compile(r'/(SW\d?|SW_5V|SW_3V3|BTST\d|BST_5V|HIDRV\d|LODRV\d|HG\d|LG\d)$')
+# switch-node nets (left as drawn): the usual converter pin names, plus the board pack's QUIET_AGG
+import os as _os
+_SWRX = r'(^|/)(SW\d?|SW_\w+|BTST\d?|BST\w*|BOOT\w*|HIDRV\d?|LODRV\d?|HG\d?|LG\d?)$'
+SWITCH = re.compile(_SWRX + ('|' + _os.environ['QUIET_AGG'] if _os.environ.get('QUIET_AGG') else ''))
 RF = re.compile(r'(RFIO|ANT_IN)$')
 def policy(net, zoned):
     if not net or zoned or SWITCH.search(net) or RF.search(net): return None
@@ -55,8 +58,14 @@ def policy(net, zoned):
     return None
 MIN_W = pro['board']['design_settings']['rules'].get('min_track_width', 0.15)
 BASE_CLR = max(c.get('clearance', 0.15) for c in [CLS.get('Default', {'clearance': 0.15})])
-HC_CLR = 0.25          # custom rule: HighCurrent non-pad copper to Default non-pad copper (template .kicad_dru)
-EDGE_CLR = 0.25; HOLE_CLR = 0.2
+# rule values from the board pack's .kicad_pro / .kicad_dru beside --pro (tools/copper/stack.py): HighCurrent non-pad
+# copper to Default non-pad copper, copper to edge, hole clearance (Monolith: 0.25, 0.25, 0.2)
+import os as _os
+sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'copper'))
+import stack as _stack
+_pro = A.pro or re.sub(r'\.kicad_pcb$', '.kicad_pro', A.pcb)
+_RU = _stack.rules(_pro, re.sub(r'\.kicad_pro$', '.kicad_dru', _pro))
+HC_CLR = _RU['hc_clr']; EDGE_CLR = _RU['edge']; HOLE_CLR = _RU['hole_to_hole']
 EPS = -0.0005        # exact geometry (segments, via and hole circles, pad polygons drawn outside): 0.5 um of rounding
 EPS_ZONE = -0.005    # zone fills are KiCad's polygon approximation and get refilled around the new track anyway
 def pair_clr(mycls, ocls, okind):

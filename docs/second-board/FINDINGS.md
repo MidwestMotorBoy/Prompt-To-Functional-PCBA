@@ -79,6 +79,30 @@ gate, the intent gate, the review packet, the kernel and the buck drawing templa
 - This branch is cut from `main`, so it does not have the hand-made-look work of PR 9; the PD Tap tracks show the
   planner's fat diagonal stubs that work removes.
 
+## Status (2026-12-16, branch gen-kit: the kit made board-agnostic)
+
+PD Tap is now a 4-layer board pack of data only (`tools/layout/boards/pdtap`: F.Cu, In1.Cu GND plane, In2.Cu power
+and signal, B.Cu; JLC 1.6 mm, 1 oz outer). It went init, place, route, clean, grade --hot with no code edit: 0
+unconnected, 0 DRC errors, gate pass, a Noise line, points on scales derived from the board. What was done per item
+(`tools/layout/docs/board-pack.md` has every pack value and its default):
+
+| # | Status |
+|---|---|
+| 3 | Fixed: the gate counts the loops of `HOT_LOOPS` (else the constraints' `hot_loops`); `HOT_LOOPS_N` only overrides |
+| 4 | Fixed: `template/hand_hot.json` is optional (`grade.sh`, `hot.sh`); the PD Tap pack has none |
+| 5 | Fixed: `GRADE_LIMITS` defaults to `designs/<x>/limits` beside the pack's constraints; no Monolith fallback |
+| 6 | Fixed: switch groups from `COUP_GROUPS` (pack file) or from the constraints' switching nets with the `QUIET_AGG` nets tied to them; victims from `COUP_VICTIMS` or derived (Kelvin, feedback pins, I2C names, `QUIET_NETS`). Derived groups on Monolith are its seven groups net for net; Monolith keeps a file for its typed voltages |
+| 8 | Fixed: router stack from the board (layer table, plane layers typed `power` or `PLANE_LAYERS`, routing layers = the rest), rule values from `.kicad_pro`/`.kicad_dru`; the loop and coupling solvers read the stack-up too |
+| 9 | Partly: the 4-layer `.kicad_pro`/`.kicad_dru`/stack-up of PD Tap were made by hand once; net classes from the constraints are still not generated |
+| 10 | Fixed: `PLAN_OPTS`, `BUS4`, `BUS4B` defaults in `env.sh` that name no board; `bus4.py` needs `--net`, takes the plane layer from the stack |
+| 11 | Fixed: a converter's switch pin (`draw[REF].sw` on an IC; by net and inductor when the board has no pin names) is a current terminal when the node declares `current_a`; the PD Tap pack has no `copper.terminals` override any more |
+| 12 | Fixed: rubric scales per board (`rubric.json`, else derived from loop count, declared heat and victim count; Monolith's file keeps its points) |
+| 13 | Fixed: `place_proxy.py` takes any number of ports (none: no mirror lines) and no pairs file |
+| 14 | SW is in the loss table now (item 11); the 1 A GND terminals for small parts are unchanged |
+| 15 | Open (nice-to-have): the tap default layer is now the last inner routing layer of the stack, but surface Kelvin taps are still hand `dropz` + `track` |
+| kit note | Fixed: `layout.sh init` prints the pack in a `===` line and says when it is the default; a run of one pack is refused for another (`init` and every subcommand) |
+| decl. 5 | Fixed: `place` prints `WARN NOCURRENT` for a net between a switch pin and an inductor with no `current_a` (it names Monolith's SW_5V and SW_3V3) |
+
 ## Suggested next steps
 
 1. Stack from the board file in the router (4 and 2 layers), then route PD Tap on 4 layers.

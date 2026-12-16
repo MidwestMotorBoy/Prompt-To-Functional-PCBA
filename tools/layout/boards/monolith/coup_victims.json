@@ -1,0 +1,58 @@
+{
+ "_doc": "Coupling victims of the Monolith board (was tools/battery-bank/groundup/compare/victims.py RULES). categories: [category, regex on the last part of the net name], first match wins; scored: the categories the Noise line and the exposure check count; ports / labels: short labels in the tables.",
+ "categories": [
+  [
+   "Current sense",
+   "^(SRP_F|SRN_F|ACP_F|ACN_F|SRP|SRN)$"
+  ],
+  [
+   "Charger analog",
+   "^(Net-\\(U[45]03-(FB|FBG|ICHG|ACOV|ACUV)\\)|ILIM|FSW|TS)$"
+  ],
+  [
+   "Regulator feedback",
+   "^(Net-\\(U[45]0[46]-FB\\)|SS_5V)$"
+  ],
+  [
+   "Gauge analog",
+   "^(Net-\\(U101-(VC[1-4]|PBI|BAT|PACK)\\)|TS[1-4]|Net-\\(U102-V[1-4]\\))$"
+  ],
+  [
+   "I2C / SMBus",
+   "^(SCL|SDA|I2CC_SCL|I2CC_SDA|Net-\\(U101-SMB[CD]\\))$"
+  ],
+  [
+   "USB CC",
+   "^(CC1|CC2|C_CC1|C_CC2)$"
+  ],
+  [
+   "Control / debug",
+   "^(CHG_INT|IRQ_N|CE_N|EN_5V[12]|CHG_INH|DRV9_OFF|BTP_INT|WAKE|NRST|SWCLK|SWDIO|UART_TX|DPDN_DCP|SBU_FLT)$"
+  ],
+  [
+   "RF",
+   "^(RFIO|ANT_IN)$"
+  ]
+ ],
+ "scored": [
+  "I2C / SMBus",
+  "Charger analog",
+  "Regulator feedback",
+  "Gauge analog",
+  "Current sense"
+ ],
+ "ports": {
+  "/USB Port 1/": "P1 ",
+  "/USB Port 2/": "P2 "
+ },
+ "labels": {
+  "U403": "P1 ",
+  "U503": "P2 ",
+  "U404": "P1 5V ",
+  "U504": "P2 5V ",
+  "U406": "P1 9V ",
+  "U506": "P2 9V ",
+  "U101": "Gauge ",
+  "U102": "2nd OVP "
+ }
+}

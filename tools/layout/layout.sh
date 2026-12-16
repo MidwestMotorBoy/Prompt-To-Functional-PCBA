@@ -4,7 +4,11 @@
 #
 #   init  <run> [example dir]     new run folder for the board pack; dumps the template board (base.e.json) for
 #                                 eplace.py; copies moves.txt/copper.txt/routes.txt/plan.env from the example dir if given
-#                                 ("example" = the board pack's worked example)
+#                                 ("example" = the board pack's worked example; full repository only)
+#   fork  <old run> <new run>     a new run from an old one's text inputs and nothing else: moves.txt, copper.txt,
+#                                 routes.txt, plan.env, constraints_plan*.json, route_env.sh, the board pack, and the
+#                                 old run's last routes as <new>/keep_<old>.routes.json (for route --keep=). No
+#                                 boards, no results: edit the files in the new run, then moves / place it
 #   moves <run> [moves.txt]       placement screen in seconds: moves -> placement.json, the placement check and
 #                                 <run>/place.png. No KiCad, no copper. Use it for every placement step; "place" when
 #                                 the check is clean
@@ -39,7 +43,7 @@
 #                                 ROUTE_PNS=1 runs it at the end of route when nets are still open
 #   clean <run> [board]           shared trace cleanup on rt.kicad_pcb (pn.kicad_pcb when pns made a newer one)
 #                                 -> clean.kicad_pcb, scored (clean.score.json)
-#   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,In3,B] [--scale=PX_PER_MM]
+#   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,B] [--scale=PX_PER_MM] (default: the non-plane layers)
 #                                 picture of a window with net names: <run>/view_<board>_<x0>_<y0>.png
 #   hot   <run> [board] [loop]    hot loops only (3-D loop solve), 1 min, no KiCad: per loop nH, limit, best bench
 #                                 board, change since the last solve (grade/hot.sh)
@@ -56,9 +60,14 @@
 set -o pipefail
 LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
+if [ "$1" = pinmap ]; then              # pinmap <REF...> [run]: the run is the argument that names a run folder
+  _rr=${LAYOUT_RUNS:-$(cd "$LAYOUT/../../.." && pwd)/runs}; unset LAYOUT_RUN
+  for _a in "${@:2}"; do if [ -d "${RUNS:-$_rr}/$_a" ] || [[ $_a == */* && -d $_a ]]; then export LAYOUT_RUN=$_a; fi; done
+fi
 . "$LAYOUT/env.sh"
 SUB=$1; shift
-usage() { sed -n '2,53p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi
+usage() { sed -n '2,52p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
@@ -68,14 +77,41 @@ latest() { for b in clean pn rt cu bare; do [ -f "$1/$b.kicad_pcb" ] && { echo $
 t0=$(date +%s); took() { echo "[$SUB] $(( ($(date +%s) - t0) / 60 )) min $(( ($(date +%s) - t0) % 60 )) s"; }
 
 do_init() {
-  local R; R=$(rundir "$1"); mkdir -p "$R"; echo "$BOARD" > "$R/board.path"
+  local R; R=$(rundir "$1")
+  [ -f "$BOARD/board.sh" ] || { echo "REFUSED: no board pack at $BOARD (LAYOUT_BOARD=<name of a folder in $LAYOUT/boards> or a path)"; exit 1; }
+  # one run, one board pack: a run folder made with another pack is never reused for this one
+  if [ -f "$R/board.path" ] && [ "$(cat "$R/board.path")" != "$BOARD" ]; then
+    echo "REFUSED: $R was made with board pack $(cat "$R/board.path"), not $BOARD: pick a new run name"; exit 1; fi
+  mkdir -p "$R"; echo "$BOARD" > "$R/board.path"
+  echo "=== $PACK_NOTE: $BOARD"
+  [ -z "$LAYOUT_BOARD" ] && [ -z "$LAYOUT_BOARD_FIXED" ] && echo "=== LAYOUT_BOARD is not set: this run takes the DEFAULT pack $(basename "$BOARD"). For another board: LAYOUT_BOARD=<pack> layout.sh init <new run>"
   local TPL=$BOARD_TEMPLATE_DIR
   cp $TPL/board.kicad_pcb "$R/base.kicad_pcb"; for e in kicad_pro kicad_dru; do cp $TPL/board.$e "$R/base.$e"; done
   cp $LAYOUT/route/edump.py "$R/"
   kicad_run "$R" "python3 edump.py base.kicad_pcb base.e.json 2>&1 | grep -v swig" | tail -1
   local EX=$2; [ "$EX" = example ] && EX=$BOARD_EXAMPLE
+  if [ -n "$EX" ] && [ ! -d "$EX" ]; then echo "no example folder $EX (a clean-start checkout carries none): the run starts with no moves.txt"; EX=""; fi
   if [ -n "$EX" ]; then for f in moves.txt copper.txt routes.txt plan.env; do [ -f "$EX/$f" ] && cp "$EX/$f" "$R/$f"; done; cp "$EX"/constraints_plan*.json "$R/" 2>/dev/null; echo "copied $(cd "$R" && ls moves.txt copper.txt routes.txt plan.env 2>/dev/null | tr '\n' ' ')from $EX"; fi
   echo "run $R, board pack $(basename "$BOARD") (board $BOARD_NAME; $BOARD)"
+}
+
+do_fork() {    # a new run from an old run's text inputs (a new run name for each real change, without copying by hand)
+  [ -n "$1" ] && [ -n "$2" ] || { echo "usage: layout.sh fork <old run> <new run>"; exit 1; }
+  local O N; O=$(rundir "$1"); [ -f "$O/moves.txt" ] || { echo "no run with a moves.txt at $O"; exit 1; }
+  case $2 in */*) N=$2;; *) N=$RUNS/$2;; esac
+  [ -e "$N/moves.txt" ] && { echo "$N already has a moves.txt: pick a new run name"; exit 1; }
+  mkdir -p "$N" && N=$(cd "$N" && pwd); local got=""
+  for f in moves.txt copper.txt routes.txt plan.env route_env.sh board.path; do [ -f "$O/$f" ] && cp "$O/$f" "$N/$f" && got="$got $f"; done
+  for f in "$O"/constraints_plan*.json; do [ -f "$f" ] && cp "$f" "$N/" && got="$got $(basename "$f")"; done
+  # a plan.env that names a file inside the old run folder now names the copy in the new one
+  if [ -f "$N/plan.env" ] && grep -qF "$O/" "$N/plan.env"; then sed -i "s|$O/|$N/|g" "$N/plan.env"; echo "plan.env: paths into $O now point into $N"; fi
+  local K=""; if [ -f "$O/rt.routes.json" ]; then K=$O/rt.routes.json; else K=$(ls -t "$O"/r[0-9]*.routes.json 2>/dev/null | head -1); fi
+  local KN=keep_$(basename "$O").routes.json
+  if [ -n "$K" ]; then cp "$K" "$N/$KN"; got="$got $KN (from $(basename "$K"))"; fi
+  echo "fork $O -> $N:$got"
+  [ -f "$N/board.path" ] || echo "  the old run records no board pack: the new run takes the default pack"
+  [ -n "$K" ] && echo "  earlier routes: layout.sh route $2 --keep=$N/$KN   (what still fits the new placement and copper is kept)"
+  echo "  next: edit $N/moves.txt (copper.txt, routes.txt), then layout.sh moves $2, layout.sh place $2 $N/moves.txt"
 }
 
 do_place() {
@@ -106,6 +142,7 @@ import sys, os, json
 sys.path.insert(0, os.environ["REPO"] + "/tools/copper")
 from roles import Design
 D = Design(sys.argv[1] + "/bare.json", sys.argv[2]); T = {}
+for w in D.declaration_warnings(): print(w)
 for net in list(D.power) + list(D.ret):
     T[net] = [dict(ref=g["ref"], pads=[p["num"] for p in g["pads"]], kind=g["kind"], current_a=(g["current_a"] if g["current_a"] != float("inf") else 10.0)) for g in D.terminals(net)]
 json.dump(T, open(sys.argv[1] + "/terms.json", "w"), indent=0)
@@ -121,7 +158,19 @@ do_moves() {   # the seconds-fast placement screen: moves -> placement.json -> c
   [ "$(readlink -f "$M")" = "$R/moves.txt" ] || cp "$M" "$R/moves.txt"
   python3 $LAYOUT/place/eplace.py "$R/base.e.json" "$R/moves.txt" "$R/placement.json" | tee "$R/place.log" | tail -${MOVES_LINES:-25} || { echo "eplace failed"; exit 1; }
   bash $LAYOUT/place/place.sh check-place "$R" 2>&1 | tail -${MOVES_LINES:-25}
-  bash $LAYOUT/place/place.sh render-place "$R" "$@" > /dev/null 2>&1 && echo "picture: $R/place.png (render-place --window=x0,y0,x1,y1 zooms)"
+  # the room the copper needs and the macro flow, as text (every warning in room.txt; the map in flow.txt)
+  python3 $LAYOUT/place/room.py "$R/base.e.json" "$R/placement.json" --json="$R/room.json" > "$R/room.txt" 2>&1 \
+    && { grep '^WARN' "$R/room.txt" | head -${ROOM_LINES:-6}; tail -1 "$R/room.txt"; echo "  all room warnings: $R/room.txt"; }
+  bash $LAYOUT/place/place.sh flow "$R" > /dev/null 2>&1 \
+    && { grep '^WARN' "$R/flow.txt" | head -6; tail -1 "$R/flow.txt"; echo "  macro map, power trees, data links as text: $R/flow.txt"; }
+  bash $LAYOUT/place/place.sh render-place "$R" "$@" > /dev/null 2>&1 && echo "picture: $R/place.png (render-place --window=x0,y0,x1,y1 zooms; room overlay drawn), $R/flow.png"
+}
+
+do_try() {     # what-if of a few move lines: local trial route, room and placement checks, before / after (about 30 s)
+  local R; R=$(rundir "$1"); shift; local S=$1; shift
+  [ -f "$S" ] || { echo "usage: layout.sh try <run> <snippet moves file> [--window=x0,y0,x1,y1] [--keep]"; exit 1; }
+  [ -f "$R/base.e.json" ] || { echo "run layout.sh moves first"; exit 1; }
+  useboard "$R"; python3 $LAYOUT/place/try.py "$R" "$S" "$@"
 }
 
 do_route() {
@@ -160,7 +209,7 @@ do_score() {
 
 do_view() {
   local R; R=$(rundir "$1"); useboard "$R"; shift
-  local POS=() B="" LY="F,In2,In3,B" S=""; for a in "$@"; do case $a in --board=*) B=${a#*=};; --layers=*) LY=${a#*=};; --scale=*) S=${a#*=};; *) POS+=("$a");; esac; done
+  local POS=() B="" LY="" S=""; for a in "$@"; do case $a in --board=*) B=${a#*=};; --layers=*) LY=${a#*=};; --scale=*) S=${a#*=};; *) POS+=("$a");; esac; done
   [ ${#POS[@]} -ge 4 ] || { echo "view <run> x0 y0 x1 y1 [nets]"; exit 1; }
   [ -n "$B" ] || B=$(latest "$R"); [ "$B" = bare ] && B=base
   if [ ! -f "$R/$B.e.json" ] || [ "$R/$B.e.json" -ot "$R/$B.kicad_pcb" ]; then
@@ -168,7 +217,7 @@ do_view() {
   local x0=${POS[0]} y0=${POS[1]} x1=${POS[2]} y1=${POS[3]} NETS=${POS[4]}
   local w; w=$(python3 -c "print(max($x1-$x0,$y1-$y0))"); [ -n "$S" ] || S=$(python3 -c "print(max(8, min(60, int(1600/$w))))")
   local OUT=$R/view_${B}_${x0}_${y0}.png DRC=""; [ -f "$R/$B.drc.json" ] && DRC="--drc=$R/$B.drc.json"
-  python3 $LAYOUT/route/eview.py "$R/$B.e.json" "$OUT" "$x0,$y0,$x1,$y1" "$S" --layers=$LY $DRC ${NETS:+--nets=$NETS} && echo "$OUT"
+  python3 $LAYOUT/route/eview.py "$R/$B.e.json" "$OUT" "$x0,$y0,$x1,$y1" "$S" ${LY:+--layers=$LY} $DRC ${NETS:+--nets=$NETS} && echo "$OUT"
 }
 
 do_status() {
@@ -191,7 +240,7 @@ do_helper() {   # the bench agents' own helpers (tools/layout/helpers)
 case $SUB in
   pads|win|free|hcheck|pieces|prox) do_helper "$@";;
   pns) R=$(rundir "$1"); useboard "$R"; bash $LAYOUT/pns/pns.sh "$R" "${2:-rt}"; took;;
-  init) do_init "$@";; moves) do_moves "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
+  init) do_init "$@";; fork) do_fork "$@";; moves) do_moves "$@";; try) do_try "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
   view) do_view "$@";; score) do_score "$@";; loss) R=$(rundir "$1"); useboard "$R"; python3 $LAYOUT/copper/losstab.py "$R" ${2:-cu};; status) do_status "$@";;
   -h|--help|help) usage;;
   *) for d in grade place copper route clean; do [ -f "$LAYOUT/$d/$SUB.sh" ] && exec bash "$LAYOUT/$d/$SUB.sh" "$@"; done

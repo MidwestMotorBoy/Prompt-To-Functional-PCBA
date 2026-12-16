@@ -10,7 +10,7 @@ except Exception as e:
     print("LOSS %s: no comparison (%s)" % (name, e)); sys.exit(0)
 cu = cu.get("nets", cu); rt = rt.get("nets", rt)
 w = lambda v: v.get("loss_W", 0.0) if isinstance(v, dict) else 0.0
-short = lambda n: n.replace("/USB Port ", "P").replace("/Cells and Gauge/", "").lstrip("/")
+short = lambda n: n.lstrip("/")
 cut, joined = [], []
 for n in sorted(set(cu) | set(rt)):
     a, b = cu.get(n, {}), rt.get(n, {})

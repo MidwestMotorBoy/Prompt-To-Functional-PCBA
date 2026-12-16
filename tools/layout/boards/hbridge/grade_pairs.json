@@ -1,0 +1,16 @@
+{
+ "_doc": "placement-proxy pairs for the H-Bridge board: [refA, refB, limit_mm, why]. One entry under ports: grade/place_proxy.py wants two (FINDINGS item 13)",
+ "ports": ["1"],
+ "pairs": [
+  ["Q101", "J101", 8, "reverse-polarity FET at the supply terminal"],
+  ["Q202", "Q201", 3, "half bridge A: FETs side by side"],
+  ["Q204", "Q203", 3, "half bridge B: FETs side by side"],
+  ["C211", "Q201", 2, "first hot-loop capacitor of half bridge A at the high-side drain"],
+  ["C213", "Q203", 2, "first hot-loop capacitor of half bridge B at the high-side drain"],
+  ["R207", "Q202", 4, "shunt at the low-side sources"],
+  ["U201", "Q202", 12, "gate driver near its FETs"],
+  ["L301", "U301", 3, "buck inductor at its SW pin"],
+  ["C302", "U301", 2, "first buck hot-loop capacitor at VIN/GND"],
+  ["U402", "J401", 12, "CAN transceiver near its connector"]
+ ]
+}

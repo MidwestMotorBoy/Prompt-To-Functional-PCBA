@@ -1,6 +1,9 @@
 # Rubric: gate and points (as computed by tools/layout/grade/score.py)
 
-Same formulas as `tools/grade/score.py` (the 11-18 grading, Cleanliness revised 2026-12-06).
+Same formulas as `tools/grade/score.py` (the 11-18 grading, Cleanliness revised 2026-12-06). The numbers in the
+formulas below (4.87 nH, 1.1 W, 7 loops, 290 K, $77) are Monolith's scale. A board pack may give its own scales; where
+it does not, Ringing and Losses points say nothing off Monolith (PD Tap scored full points on both without
+meaning) and only the gate and the raw numbers transfer.
 `clip(x, a, b)` = x limited to [a, b]. Inputs come from `metrics.json`.
 
 ## Gate (pass/fail; a failed gate means the board is not done, whatever the points)
@@ -10,8 +13,8 @@ Same formulas as `tools/grade/score.py` (the 11-18 grading, Cleanliness revised 
 | KiCad unconnected | 0 with saved fills and 0 after refill | `drc.json`, `drc_refill.json` (`unconnected_items`) |
 | DRC errors, saved fills | 0 errors, template rules | `drc.json` |
 | DRC errors, refilled | 0 errors | `drc_refill.json` |
-| Power opens | every open is in the allowed list (default `3V3:L201`) | `dc.json` per net `open` |
-| Hot loops tier 1 | 7 of 7 pass | `hot_gate.log` (power_gate.py) |
+| Power opens | every open is in the allowed list (`--allow-open`; Monolith default `3V3:L201`) | `dc.json` per net `open` |
+| Hot loops tier 1 | every loop of `HOT_LOOPS` passes (Monolith: 7 of 7) | `hot_gate.log` (power_gate.py) |
 | Top side only | no movable part on the bottom side (placement rules `top_only`; added 2026-12-07) | `cu.kicad_pcb` footprints against the rules' fixed list (`metrics.json: bottom_parts`) |
 
 The 11-18 grading gated on saved-fill DRC and unconnected only and allowed any 3V3 open; this gate is stricter
@@ -22,8 +25,8 @@ The 11-18 grading gated on saved-fill DRC and unconnected only and allowed any 3
 | Line | Max | Formula | Facts used |
 |---|---|---|---|
 | Completion | 15 | 15 - 0.2 unc - 0.5 drc - 0.015 cw - 0.02 dangling - 0.5 isolated | unc = KiCad unconnected, drc = errors (saved fills), cw = `connection_width` warnings, dangling = track + via dangling, isolated = `isolated_copper` |
-| Ringing | 20 | 20 - 5.65 (nH - 4.87) | nH = sum of the 7 loop totals (tier-2 score in `hot_gate.log`). Rescaled 2026-12-15 with the loop-solver fix: the same boards' sums read 0.885 times the old ones (0.864 to 0.898 over 10 bench boards), so 4.87 now means what 5.5 meant. Scores from before that date used 20 - 5 (nH - 5.5) on the old solver |
-| Losses | 15 | 15 - 15 (W - 1.1) - 0.05 max(0, rise - 290) | W = all-copper DC loss, rise = peak of the thermal model (K) |
+| Ringing | 20 | 20 - 5.65 (nH - 4.87) (Monolith scale; before the 2026-12-15 solver fix 20 - 5 (nH - 5.5), sums now read 0.885x) | nH = sum of the loop totals (tier-2 score in `hot_gate.log`) |
+| Losses | 15 | 15 - 15 (W - 1.1) - 0.05 max(0, rise - 290) (Monolith scale) | W = all-copper DC loss, rise = peak of the thermal model (K) |
 | Placement | 15 | input `--placement-points` | judged from `place.png` (placement-checklist.md) |
 | Noise | 10 | 10 - sum_mV/150 - i2c_max/40 - 0.2 n10 - 0.5 cross_mm | over analog, sense, feedback and I2C nodes: sum of worst steps, worst I2C step, count over 10 mV; cross_mm = analog/I2C track directly over/under switch copper on the next layer (`expo.py`) |
 | Cleanliness | 10 | angles + stairs + squiggle + widths | |
@@ -62,6 +65,8 @@ switch copper per noisy victim (move it 0.3 to 1 mm). Cleanliness = one width pe
 staircases.
 
 ## Check against stored grades (2026-12-06, this kit)
+
+(A record of a check made in the full repository; the stored boards and grades are not in a bench checkout.)
 
 Board E (`/mnt/project-files/layout-cleanup/E_clean.kicad_pcb`, `--hot`, `COUP_RASTER=peec`, placement 10,
 cost $77, reuse 4) against `docs/layout-cleanup/scores_clean.json` E2: see `tools/layout/docs/grade.md`

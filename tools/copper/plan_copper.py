@@ -110,7 +110,13 @@ class Planner:
     def __init__(self, dump, cons, intent=None, escape=0.4, grow=0.0, mirror=0.0):
         self.d = Design(dump, cons); D = self.d.D; self.escape = escape; self.grow = grow; self.mirror = mirror
         self.layers = D["layers"]; self.outer = [self.layers[0], self.layers[-1]]
-        self.planes = [self.layers[1], self.layers[-2]] if len(self.layers) >= 4 else []
+        # plane layers: $PLANE_LAYERS, else the layers the board's layer table types "power" (stack.planes); a dump
+        # without layer types (made before 2026-12-16) keeps the old rule: the layers next to the outer ones
+        import stack
+        if D.get("layer_types") or os.environ.get("PLANE_LAYERS") is not None: self.planes = stack.planes(self.layers, D.get("layer_types"))
+        else: self.planes = [self.layers[1], self.layers[-2]] if len(self.layers) >= 4 else []
+        if len(self.layers) >= 4 and not self.planes:
+            print("WARN NOPLANE: a %d-layer board with no plane layer (mark the GND layers 'power' in the template's layer table, or set PLANE_LAYERS)" % len(self.layers))
         self.inner_free = [l for l in self.layers[1:-1] if l not in self.planes]
         self.clr = D["clearance_mm"]; st = {s["layer"]: s for s in D["stackup"]}; self.t = {l: st.get(l, {}).get("t_mm", 0.035) for l in self.layers}
         self.board = unary_union([poly(r) for r in D["outline"]]); self.inside = self.board.buffer(-EDGE_MM)

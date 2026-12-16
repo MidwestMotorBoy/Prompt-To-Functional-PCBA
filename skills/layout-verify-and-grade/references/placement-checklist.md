@@ -1,8 +1,26 @@
 # Placement line (15 points): checklist for judging by eye
 
 The placement points come from looking at `place.png` (parts top and bottom, power path in colour). The
-proxies in `proxies.txt` (from `tools/layout/grade/place_proxy.py`) are measurements to read beside the picture
-so that two graders land on the same number; they do not set the points.
+proxies in `proxies.txt` (from `tools/layout/grade/place_proxy.py`, pairs from the pack's `GRADE_PAIRS`) are
+measurements to read beside the picture so that two graders land on the same number; they do not set the points.
+(The proxy step expects two ports and may stop after the pair table on a board with one: read what it printed.)
+
+## Any board, in this order
+
+1. **Each connector's controller and protection at its connector** (about 10 mm, pad gap). Missing: 3+ points.
+2. **Each converter beside the load it feeds**, not stranded between other blocks or in a corner.
+3. **Parallel blocks repeat**: a mirror or clean shifted copy, same part order and orientation of FET pairs and
+   inductors (ports, bridge legs, phases).
+4. **Power stages tight**: switch pair side by side, inductor between the legs or at the switch node, first
+   capacitor across the switch pins, driver within about 7 mm of its FETs, shunts in line with the path.
+5. **Nothing stranded**: no power-path part far from its partner (`FLAGS` line), no power path crossing a block.
+6. **Orderly look**: blocks read as blocks, passives round their chip. Sprawling power parts: rejected even if
+   the numbers pass.
+
+Deduct about 1 point per stranded power-path part beyond the first, 1 to 2 for each broken parallel block, 3 for a
+controller not at its connector. Write the reason in one line with the score.
+
+# Monolith worked checklist (the anchors the points were calibrated on)
 
 ## Look for, in this order
 
@@ -44,7 +62,7 @@ Deduct about 1 point per stranded power-path part beyond the first, 1 to 2 for e
 ## Proxies (proxies.txt)
 
 - `pairs`: closest pad-to-pad gap for each power pair, with a limit; over the limit prints `<-- FLAG`.
-  Pairs and limits for Monolith: `tools/layout/grade/monolith_pairs.json` (`{p}` = port digit 4 or 5).
+  Pairs and limits for Monolith: `tools/layout/boards/monolith/grade_pairs.json` (`{p}` = port digit 4 or 5).
   The charger inductor to FET gap is about 6 mm on every board (7 mm inductor body): its limit is 8.
 - `mirror`: Port 4xx vs 5xx refs, RMS position error after the best mirror about a vertical axis and after the
   best translation, for all port parts and for the power-path parts, with the per-part error (worst first) and

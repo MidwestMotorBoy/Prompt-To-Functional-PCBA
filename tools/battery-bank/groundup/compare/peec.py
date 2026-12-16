@@ -16,12 +16,13 @@ spikes/04-solver-calibration/README.md, 'Cell-size fix'.
 import math, numpy as np, scipy.sparse as sp, scipy.linalg as sla
 from scipy.linalg import lapack
 from PIL import Image, ImageDraw
-from board import FP, SEG, VIA, ZON, REF
+from board import FP, SEG, VIA, ZON, REF, CU_LAYERS, STACKUP
 
-LAYERS = ['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu']
-TH = {'F.Cu': 0.07, 'B.Cu': 0.07, 'In1.Cu': 0.0175, 'In2.Cu': 0.0175, 'In3.Cu': 0.0175, 'In4.Cu': 0.0175}
-# z of layer centre (mm, from top), KiCad stackup: 0.07 Cu /0.2/0.0175/0.3/0.0175/0.39/0.0175/0.3/0.0175/0.2/0.07
-ZC = {'F.Cu': 0.035, 'In1.Cu': 0.27875, 'In2.Cu': 0.59625, 'In3.Cu': 1.00375, 'In4.Cu': 1.32125, 'B.Cu': 1.565}
+# the board's own copper layers, thickness and height of each layer centre (mm, from the top of F.Cu), read from its
+# stack-up (board.py). Monolith's 6-layer stack gives 0.07 Cu /0.2/0.0175/0.3/0.0175/0.39/0.0175/0.3/0.0175/0.2/0.07.
+LAYERS = list(CU_LAYERS)
+TH = {L: STACKUP[L]['t'] for L in LAYERS}
+ZC = {L: STACKUP[L]['z'] for L in LAYERS}
 MU4PI = 1e-7  # mu0/4pi [H/m]
 FINE = 0.0125  # mm, fine grid of the sub-cell copper outline
 SHEET = 0.2   # high-frequency sheet: share of the copper thickness used for the near-pair GMDs

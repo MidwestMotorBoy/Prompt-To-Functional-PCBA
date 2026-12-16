@@ -1,0 +1,499 @@
+{
+ "across": {
+  "C203": 12,
+  "C204": 39,
+  "C209": 0.5,
+  "C303": 7,
+  "Q101.G": 16,
+  "Q201.G": 12,
+  "Q203.G": 12
+ },
+ "draw": {
+  "U301": {
+   "boot": "C303",
+   "bst": "CB",
+   "cin": [
+    "C301",
+    "C302"
+   ],
+   "cout": [
+    "C304",
+    "C305"
+   ],
+   "div": [
+    "R301",
+    "R302"
+   ],
+   "fb": "FB",
+   "inductor": "L301",
+   "kind": "buck",
+   "sw": "SW",
+   "vin": "VIN"
+  }
+ },
+ "expect": {
+  "Buck 3V3/3V3": {
+   "at": "U301.FB",
+   "bind": {
+    "Rbot": "R302",
+    "Rtop": "R301",
+    "VFB": "LMR16006.VFB"
+   },
+   "expr": "VFB * (1 + Rtop / Rbot)",
+   "target": 3.29,
+   "tol": 0.03,
+   "unit": "V"
+  },
+  "H-Bridge/ISENSE ceiling": {
+   "at": null,
+   "bind": {
+    "Rbot": "R206",
+    "Rtop": "R205"
+   },
+   "expr": "5.2 * Rbot / (Rtop + Rbot)",
+   "target": 3.575,
+   "tol": 0.03,
+   "unit": "V"
+  },
+  "Power Input/VM full scale": {
+   "at": null,
+   "bind": {
+    "Rbot": "R103",
+    "Rtop": "R102"
+   },
+   "expr": "39 * Rbot / (Rtop + Rbot)",
+   "target": 2.72,
+   "tol": 0.05,
+   "unit": "V"
+  }
+ },
+ "heat": {
+  "D301": {
+   "w": 0.1,
+   "why": "0.15 A average at 0.5 V, estimate"
+  },
+  "Q101": {
+   "w": 0.7,
+   "why": "7 mohm (KiCad library description) at 10 A"
+  },
+  "Q201": {
+   "w": 0.35,
+   "why": "2.2 mohm (KiCad library description) at 10 A, hot, plus switching at 20 kHz, estimate"
+  },
+  "Q202": {
+   "w": 0.35,
+   "why": "2.2 mohm (KiCad library description) at 10 A, hot, plus switching at 20 kHz, estimate"
+  },
+  "Q203": {
+   "w": 0.35,
+   "why": "2.2 mohm (KiCad library description) at 10 A, hot, plus switching at 20 kHz, estimate"
+  },
+  "Q204": {
+   "w": 0.35,
+   "why": "2.2 mohm (KiCad library description) at 10 A, hot, plus switching at 20 kHz, estimate"
+  },
+  "R207": {
+   "w": 0.3,
+   "why": "3 mohm at 10 A"
+  },
+  "U301": {
+   "w": 0.15,
+   "why": "0.5 W out at about 75 % from 24 V, estimate"
+  }
+ },
+ "hot_loops": {
+  "HL_BUCK": {
+   "caps": [
+    "C302",
+    "C301"
+   ],
+   "ret": "GND",
+   "supply": "VM",
+   "switch_pins": [
+    "U301.VIN",
+    "U301.SW",
+    "D301.K",
+    "D301.A"
+   ]
+  },
+  "HL_HB_A": {
+   "caps": [
+    "C211",
+    "C210"
+   ],
+   "ret": "GND",
+   "supply": "VM",
+   "switch_pins": [
+    "Q201.D",
+    "Q201.S",
+    "Q202.D",
+    "Q202.S",
+    "R207.1",
+    "R207.2"
+   ]
+  },
+  "HL_HB_B": {
+   "caps": [
+    "C213",
+    "C212"
+   ],
+   "ret": "GND",
+   "supply": "VM",
+   "switch_pins": [
+    "Q203.D",
+    "Q203.S",
+    "Q204.D",
+    "Q204.S",
+    "R207.1",
+    "R207.2"
+   ]
+  }
+ },
+ "kelvin": {
+  "RSNS": {
+   "neg": "SNS_N",
+   "pos": "SNS_P",
+   "resistor": "R207"
+  }
+ },
+ "near_mm": {},
+ "nets": {
+  "3V3": {
+   "current_a": 0.15,
+   "kind": "power",
+   "max_v": 3.6
+  },
+  "AVDD": {
+   "max_v": 5.2
+  },
+  "CANH": {
+   "max_v": 16
+  },
+  "CANL": {
+   "max_v": 16
+  },
+  "CAN_RS": {
+   "max_v": 3.6
+  },
+  "CAN_RX": {
+   "max_v": 3.6
+  },
+  "CAN_TERM": {
+   "max_v": 16
+  },
+  "CAN_TX": {
+   "max_v": 3.6
+  },
+  "CB_3V3": {
+   "max_v": 46
+  },
+  "CPH": {
+   "max_v": 51
+  },
+  "CPL": {
+   "max_v": 39
+  },
+  "DVDD": {
+   "max_v": 3.5
+  },
+  "ENC_A": {
+   "max_v": 3.6
+  },
+  "ENC_A_IN": {
+   "max_v": 3.6
+  },
+  "ENC_B": {
+   "max_v": 3.6
+  },
+  "ENC_B_IN": {
+   "max_v": 3.6
+  },
+  "ENC_I": {
+   "max_v": 3.6
+  },
+  "ENC_I_IN": {
+   "max_v": 3.6
+  },
+  "EN_PWM": {
+   "max_v": 3.6
+  },
+  "FB_3V3": {
+   "max_v": 1
+  },
+  "GH1": {
+   "max_v": 51
+  },
+  "GH2": {
+   "max_v": 51
+  },
+  "GL1": {
+   "max_v": 11
+  },
+  "GL2": {
+   "max_v": 11
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "G_HS1": {
+   "max_v": 51
+  },
+  "G_HS2": {
+   "max_v": 51
+  },
+  "G_LS1": {
+   "max_v": 11
+  },
+  "G_LS2": {
+   "max_v": 11
+  },
+  "IDRIVE": {
+   "max_v": 5.2
+  },
+  "ISENSE": {
+   "max_v": 3.6
+  },
+  "LED_FAULT": {
+   "max_v": 3.6
+  },
+  "LED_FAULT_A": {
+   "max_v": 3.6
+  },
+  "LED_PWR_A": {
+   "max_v": 3.6
+  },
+  "LS_SRC": {
+   "current_a": 10.0,
+   "kind": "power",
+   "max_v": 0.5
+  },
+  "MOT_A": {
+   "current_a": 10.0,
+   "edge_ns": 60,
+   "kind": "switching",
+   "max_v": 39,
+   "swing_v": 39
+  },
+  "MOT_B": {
+   "current_a": 10.0,
+   "edge_ns": 60,
+   "kind": "switching",
+   "max_v": 39,
+   "swing_v": 39
+  },
+  "NFAULT": {
+   "max_v": 3.6
+  },
+  "NRST": {
+   "max_v": 3.6
+  },
+  "NSLEEP": {
+   "max_v": 3.6
+  },
+  "PH": {
+   "max_v": 3.6
+  },
+  "RP_GATE": {
+   "max_v": 39
+  },
+  "SNSOUT": {
+   "max_v": 3.6
+  },
+  "SNS_N": {
+   "max_v": 0.1
+  },
+  "SNS_P": {
+   "max_v": 0.5
+  },
+  "SO": {
+   "max_v": 5.2
+  },
+  "SWCLK": {
+   "max_v": 3.6
+  },
+  "SWDIO": {
+   "max_v": 3.6
+  },
+  "SW_3V3": {
+   "current_a": 0.6,
+   "edge_ns": 5,
+   "kind": "switching",
+   "max_v": 39,
+   "swing_v": 39
+  },
+  "VCP": {
+   "max_v": 51
+  },
+  "VIN": {
+   "current_a": 10.0,
+   "kind": "power",
+   "max_v": 39,
+   "normal_v": 25
+  },
+  "VM": {
+   "current_a": 10.0,
+   "kind": "power",
+   "max_v": 39,
+   "normal_v": 25
+  },
+  "VM_SNS": {
+   "max_v": 2.8
+  },
+  "VREF": {
+   "max_v": 3.6
+  }
+ },
+ "pin_pads": {
+  "D301.A": [
+   "2"
+  ],
+  "D301.K": [
+   "1"
+  ],
+  "J101.1": [
+   "1"
+  ],
+  "L301.2": [
+   "2"
+  ],
+  "Q201.D": [
+   "5"
+  ],
+  "Q201.G": [
+   "4"
+  ],
+  "Q201.S": [
+   "1",
+   "2",
+   "3"
+  ],
+  "Q202.D": [
+   "5"
+  ],
+  "Q202.G": [
+   "4"
+  ],
+  "Q202.S": [
+   "1",
+   "2",
+   "3"
+  ],
+  "Q203.D": [
+   "5"
+  ],
+  "Q203.G": [
+   "4"
+  ],
+  "Q203.S": [
+   "1",
+   "2",
+   "3"
+  ],
+  "Q204.D": [
+   "5"
+  ],
+  "Q204.G": [
+   "4"
+  ],
+  "Q204.S": [
+   "1",
+   "2",
+   "3"
+  ],
+  "R207.1": [
+   "1"
+  ],
+  "R207.2": [
+   "2"
+  ],
+  "U201.AVDD": [
+   "7"
+  ],
+  "U201.CPH": [
+   "3"
+  ],
+  "U201.DVDD": [
+   "8"
+  ],
+  "U201.IDRIVE": [
+   "12"
+  ],
+  "U201.SNSOUT": [
+   "10"
+  ],
+  "U201.SP": [
+   "21"
+  ],
+  "U201.VCP": [
+   "2"
+  ],
+  "U201.VM": [
+   "1"
+  ],
+  "U201.VREF": [
+   "6"
+  ],
+  "U201.~{FAULT}": [
+   "9"
+  ],
+  "U301.CB": [
+   "1"
+  ],
+  "U301.FB": [
+   "3"
+  ],
+  "U301.SW": [
+   "6"
+  ],
+  "U301.VIN": [
+   "5"
+  ],
+  "U401.PF2": [
+   "6"
+  ],
+  "U401.VDD": [
+   "4"
+  ],
+  "U402.Rs": [
+   "8"
+  ],
+  "U402.VCC": [
+   "3"
+  ]
+ },
+ "serves": {
+  "C101": "J101.1",
+  "C201": "U201.VM",
+  "C202": "U201.VM",
+  "C203": "U201.VCP",
+  "C204": "U201.CPH",
+  "C205": "U201.AVDD",
+  "C206": "U201.DVDD",
+  "C207": "U201.VREF",
+  "C209": "U201.SP",
+  "C210": "Q201.D",
+  "C211": "Q201.D",
+  "C212": "Q203.D",
+  "C213": "Q203.D",
+  "C301": "U301.VIN",
+  "C302": "U301.VIN",
+  "C303": "U301.CB",
+  "C304": "L301.2",
+  "C305": "L301.2",
+  "C401": "U401.VDD",
+  "C402": "U401.VDD",
+  "C403": "U401.PF2",
+  "C404": "U402.VCC",
+  "R201": "U201.IDRIVE",
+  "R202": "U201.VREF",
+  "R203": "U201.~{FAULT}",
+  "R204": "U201.SNSOUT",
+  "R210": "Q201.G",
+  "R211": "Q202.G",
+  "R212": "Q203.G",
+  "R213": "Q204.G",
+  "R301": "U301.FB",
+  "R302": "U301.FB",
+  "R401": "U402.Rs"
+ }
+}

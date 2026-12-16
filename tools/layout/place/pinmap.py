@@ -2,14 +2,14 @@
 Which pad of a part is on which side, with nets, in the part's orientation on the given placement (default: the
 template). Run it for every chip before placing anything around it: the side a pin is on is the side its part goes.
 Sides: N = up in the pictures (smaller y), S = down, W = left, E = right. 'centre' = exposed pads.
-Net names are shortened: '/USB Port 1/' -> 'P1:'."""
+Net names of a hierarchy are shortened by plib.short_net: '/USB Port 1/VBUS' -> 'P1:VBUS'."""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plib
 from pcheck import pad_side
 
 def short(n):
-    return (n or "nc").replace("USB Port ", "P").replace("/", ":", 1) if n.startswith("USB Port ") else (n or "nc")
+    return plib.short_net(n) if (n or "").startswith("/") or "/" in (n or "") else (n or "nc")
 
 def pinmap(B, r):
     c = B.court(r); ps = B.pads(r); x, y, a, s = B.P[r]

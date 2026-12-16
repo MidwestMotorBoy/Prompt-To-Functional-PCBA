@@ -3,12 +3,12 @@ A picture of a board (edump.py output) for looking at placement and routing: pou
 pads tinted), tracks by layer colour (F red, In2 blue, In3 green, B purple, In1/In4 orange), vias, part outlines with
 references, pad numbers when zoomed in, open connections from a DRC report as thick black-yellow lines."""
 import sys, os, json, zlib, colorsys, re
-SOFT = tuple(n for n in os.environ.get("LAYOUT_SOFTNETS", "GND,PACK_P,3V3").split(",") if n)
+SOFT = tuple(n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n)
 from PIL import Image, ImageDraw, ImageFont
 a = [x for x in sys.argv[1:] if not x.startswith("--")]; O = dict(x[2:].split("=", 1) if "=" in x else (x[2:], "1") for x in sys.argv[1:] if x.startswith("--"))
 D = json.load(open(a[0])); out = a[1]
 if "routes" in O:                 # --routes=file.routes.json: draw the router's routes on top (no KiCad needed)
-    LN = ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]
+    LN = D.get("layers") or ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]   # the dump's own stack
     for r in json.load(open(O["routes"]))["routes"]:
         for it in r["items"]:
             if it[0] == "T": D["tracks"].append(dict(net=r["net"], layer=LN[it[1]], a=[it[2], it[3]], b=[it[4], it[5]], w=it[6]))
@@ -16,7 +16,9 @@ if "routes" in O:                 # --routes=file.routes.json: draw the router's
 xs = [p[0] for o in D["outline"] for p in o["ring"]]; ys = [p[1] for o in D["outline"] for p in o["ring"]]
 x0, y0, x1, y1 = [float(v) for v in a[2].split(",")] if len(a) > 2 and a[2] != "-" else (min(xs) - 0.5, min(ys) - 0.5, max(xs) + 0.5, max(ys) + 0.5)
 S = float(a[3]) if len(a) > 3 else 14.0
-show = O.get("layers", "F,In2,In3,B").split(","); FL = O.get("fill", "F")     # --fill=B: fill the pours of that layer instead of F's
+_dl = [l for l, t in zip(D["layers"], D["layer_types"]) if t != "power"] if D.get("layer_types") else ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu"]   # older dumps carry no layer types
+show = O.get("layers") and O["layers"].split(",") or [l.replace(".Cu", "") for l in _dl]   # default: every layer that is not a plane
+FL = O.get("fill", "F")     # --fill=B: fill the pours of that layer instead of F's
 W, H = int((x1 - x0) * S) + 1, int((y1 - y0) * S) + 1
 im = Image.new("RGB", (W, H), (255, 255, 255)); d = ImageDraw.Draw(im, "RGBA")
 P = lambda x, y: ((x - x0) * S, (y - y0) * S)

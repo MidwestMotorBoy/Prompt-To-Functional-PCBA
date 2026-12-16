@@ -19,12 +19,12 @@ matplotlib, shapely (`yard` only).
 | `park.py` | clean start: a placement that parks every movable part beside the board at 0 degrees (apply with `apply.py` to make a pack's start board) |
 | `tomoves.py` | placement file -> absolute moves file (with `fromboard.py`: carry a placement to another start board) |
 | `place.sh` | the subcommands below; `pinmap.sh`, `check-place.sh`, ... are one-line wrappers so `layout.sh` finds them |
-| `rules/monolith.json` | board placement rules: fixed parts, port twin offset, power parts, the `near` list, check limits |
+| `boards/<pack>/place_rules.json` | board placement rules (the pack's; Monolith: `boards/monolith/place_rules.json`): fixed parts, port twin offset, power parts, the `near` list, check limits |
 | `common.sh` | `place_base` (template dump, cached in `$RUNS/_base/`), `place_dump` |
 
 Base dump: the run's `base.e.json` (made by `layout.sh init`) when the run has one, else `$RUNS/_base/<board>.place.json`
 (made once from `$BOARD_TEMPLATE_DIR/board.kicad_pcb`). Rules: `$PLACE_RULES`, else `$BOARD/place_rules.json`, else
-`place/rules/$BOARD_NAME.json`. Hot loops, served pins, pin names: `$BOARD_CONSTRAINTS`; values: `$BOARD_NETLIST`.
+the pack's `place_rules.json` (`PLACE_RULES`). Hot loops, served pins, pin names: `$BOARD_CONSTRAINTS`; values: `$BOARD_NETLIST`.
 
 ## Subcommands (through `layout.sh`; each writes into `$RUNS/<run>/`)
 
@@ -32,7 +32,10 @@ Base dump: the run's `base.e.json` (made by `layout.sh init`) when the run has o
 layout.sh pinmap <REF|glob...> [run]       # pads by side with nets, in <run>'s placement (else the template)
 layout.sh check-place <run|board.kicad_pcb> [--refs=U401,U403]
                                            # -> placecheck.txt / placecheck.json; prints FAIL lines, 15 WARN lines,
-                                           #    and 'PLACECHECK fail n warn m | ...' (PLACE_WARN_LINES=N for more)
+                                           #    and 'PLACECHECK fail n warn m | ...' (PLACE_WARN_LINES=N for more).
+                                           #    WALLED and FRONT print as one count line each when there are 10 or
+                                           #    more of the kind (PLACE_FEW=N moves the limit); the lines stay in
+                                           #    placecheck.txt
 layout.sh render-place <run|board.kicad_pcb> [--window=x0,y0,x1,y1] [--out=file.png]
                                            # -> place.png (window: place_<x0>_<y0>_<x1>_<y1>.png); runs the check first
 layout.sh yard <run> x0,y0,x1,y1 [--side=F] [--png=out.png]
@@ -72,8 +75,10 @@ connector, 5 V buck within 8 mm of its connector or PD chip, FETs within 3 mm of
 parts; courtyard gaps). WARN: `NOVIA` (fine-pitch pin whose net leaves, or GND/3V3 pin not on the exposed pad, with
 no own via spot within 1.6 mm: clear of pads by 0.45/2 + 0.15, out of courtyards and of other pins' 0.7 mm access
 strips, one spot per pin), `WALLED` (no 1 mm straight escape past other nets' pads), `FRONT` (a two-pad part within
-1 mm in front of a pin row on none of the faced pins' nets), `DECAP` (served capacitor beyond 2 / 4 / 10 mm for
-<= 1 uF / <= 10 uF / larger). Info: twin count, parts on the bottom, the near gaps (in the JSON).
+1 mm in front of a pin row on none of the faced pins' nets), `DECAP` (served decoupling capacitor, other pad on a plane or
+return net, beyond 2 / 4 / 10 mm for <= 1 uF / <= 10 uF / larger), `SERVE` (any other served part beyond
+`serve_other_mm`, 3). `HOTCAP` for a switch of several parts (switch_pins a path, `tools/floorplan/hotpath.py`):
+supply pad to the first pin as above, return pad to the last pin a WARN beyond `hot_cap_ret_mm` (6) on a plane net. Info: twin count, parts on the bottom, the near gaps (in the JSON).
 The examples older than the top-side-only rule carry `ALLOW_BOTTOM=1` in their `plan.env` so that `place` still builds them; never set it on new work.
 
 Reference numbers (`PLACECHECK` line):
@@ -81,10 +86,10 @@ Reference numbers (`PLACECHECK` line):
 | Placement | fail | warn | notes |
 |---|---|---|---|
 | template (hand) | 4: HOTCAP C206, C546; FAR U404 27.3 mm, U504 34.5 mm | 87 (WALLED 61, FRONT 15, DECAP 11) | |
-| team E moves (`examples/team-e`) | 4: same | 64 | E kept the hand bucks (graded 10/15 for placement) |
+| team E moves (`examples/team-e`, full repository only) | 4: same | 64 | E kept the hand bucks (graded 10/15 for placement) |
 | team B r5 (`examples/team-b`) | 1: BOTTOM (18 parts; 0 before the top-side-only rule) | 63 (WALLED 50, FRONT 11, DECAP 2) | 33 twins written as `twin` lines |
 
-## Worked examples (`boards/monolith/examples/`)
+## Worked examples (`boards/monolith/examples/`, full repository only; a clean-start checkout has none)
 
 - `team-e/moves.txt` (the routing example): 27 moves on the hand board.
 - `team-b/moves.txt`: team B's best placement (layout-team-B `docs/layout-teams/B/best_placement.json` = r5), 244 parts,

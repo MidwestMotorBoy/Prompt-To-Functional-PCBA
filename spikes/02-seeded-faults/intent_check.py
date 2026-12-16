@@ -190,7 +190,7 @@ def check(d, cons, limits, kbmap, symlib):
         return {nets_of.get(r, {}).get(p["num"]) for p in symlib.pins(*d["comps"][r]["lib"].split(":"))
                 if name in (p["name"], re.sub(r"[~{}]", "", p["name"]), p["num"])}
     for name, h in cons.get("hot_loops", {}).items():
-        for target, want in zip(h["switch_pins"], (h["supply"], h["ret"])):
+        for target, want in ((h["switch_pins"][0], h["supply"]), (h["switch_pins"][-1], h["ret"])):   # first and last pin of the switch path
             got = pin_nets(target)
             if got != {want}: out.add(f"stage: {name}: {target} should be on {want} only, is on {', '.join(sorted(str(g) for g in got))}")
     bus = {}                                  # net -> {"SDA": [pins], "SCL": [pins]}, from symbol pin names

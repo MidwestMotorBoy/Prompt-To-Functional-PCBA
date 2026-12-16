@@ -1,0 +1,18 @@
+{"part": "DRV8701", "pdf": "drv8701.pdf (SLVSCX5; not in the repo: ti.com PDFs are blocked from the cloud container)",
+ "abs_max": [
+  {"pins": ["VM"], "max_v": 47, "page": 0, "quote": "section 7.1 through the TI document viewer (ZHCSDO0A, read 2026-12-15): VM -0.3 47"},
+  {"pins": ["VCP", "CPH", "GH1", "GH2"], "follows": "VM", "max_v": 12, "page": 0, "quote": "section 7.1 (document viewer): VCP, CPH -0.3 VM + 12; GH1, GH2 -0.3 VM + 12"},
+  {"pins": ["CPL"], "follows": "VM", "max_v": 0, "page": 0, "quote": "section 7.1 (document viewer): CPL -0.3 VM"},
+  {"pins": ["SH1", "SH2"], "follows": "VM", "max_v": 1.2, "page": 0, "quote": "section 7.1 (document viewer): SH1, SH2 continuous -1.2 VM + 1.2; pulsed 10 us -2 VM + 2"},
+  {"pins": ["GL1", "GL2"], "max_v": 12, "page": 0, "quote": "section 7.1 (document viewer): GL1, GL2 -0.3 12"},
+  {"pins": ["SP", "SN"], "max_v": 1, "page": 0, "quote": "section 7.1 (document viewer): SP, SN continuous -0.5 1"},
+  {"pins": ["DVDD"], "max_v": 3.8, "page": 0, "quote": "section 7.1 (document viewer): DVDD -0.3 3.8"},
+  {"pins": ["AVDD", "SO", "PH", "EN", "SLEEP", "FAULT", "VREF", "IDRIVE", "SNSOUT"], "max_v": 5.75, "page": 0,
+   "quote": "section 7.1 (document viewer): AVDD -0.3 5.75; PH, EN, IN1, IN2, nSLEEP, nFAULT, VREF, IDRIVE, SNSOUT -0.3 5.75; SO -0.3 5.75"}],
+ "rec_max": [
+  {"pins": ["VM"], "max_v": 45, "page": 0, "quote": "section 7.3 (document viewer): VM 5.9 45 V"},
+  {"pins": ["PH", "EN", "SLEEP"], "max_v": 5.5, "page": 0, "quote": "section 7.3 (document viewer): logic input voltage 0 5.5 V"}],
+ "facts": {
+  "AV": {"value": 20, "unit": "V/V", "page": 0, "quote": "section 7.5 (document viewer): shunt amplifier gain 20 V/V typ, 18 to 22 for VSP 50 to 200 mV"},
+  "AVDD": {"value": 4.8, "unit": "V", "page": 0, "quote": "section 7.5 (document viewer): AVDD 4.4 4.8 5.2 V"},
+  "VDS_OCP": {"value": 1.0, "unit": "V", "page": 0, "quote": "section 7.5 (document viewer): VDS overcurrent trip 0.8 min 1 typ"}}}

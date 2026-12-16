@@ -93,7 +93,7 @@ exist. Where a machine can measure the thing it does, and prints it in todo.md: 
 off-45 pieces for ODD_ANGLE, widths for WIDTH_STEP, short pieces for STAIRS, a pour at the place for pour kinds.
 `NOT FOUND BY MEASUREMENT` means look at the crop before acting.
 
-## Evidence (2026-12-09, `docs/layout-bench/PICTURE-REVIEW.md`)
+## Evidence (2026-12-09; the full record, `docs/layout-bench/PICTURE-REVIEW.md`, is in the full repository only)
 
 Eight past boards, reviewed blind (coded names, no scores) by fresh agents. With the severity rules above, 14
 reviews: the three boards with scattered power parts were rejected in all 5 reviews (an early-placer board with

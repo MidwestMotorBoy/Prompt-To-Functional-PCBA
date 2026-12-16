@@ -6,7 +6,10 @@ everything else grey. Labels on chips, connectors and power parts. With --check 
 in FAIL lines get a red outline and each failed 'near' pair a red line; WARN parts a thin magenta outline.
 --window zooms (one side only when the window holds parts of one side). Look at it: a power part away from its
 block, a hot-loop capacitor not against its switch, or a Port 2 block that does not repeat Port 1 is a reject even
-when every number passes."""
+when every number passes.
+--room=room.json (room.py --json) draws the room the copper needs: fan-out bands in front of busy chip edges (amber,
+red when parts cover more than 25 %), the 2.5 mm mouths where 1 A+ pours reach a chip pin (violet), and each
+passive end that stitches to a plane (black dot GND, blue dot 3V3; a red ring when it has no via spot)."""
 import sys, os, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plib
@@ -33,6 +36,7 @@ def main():
         for f in ck.get("fail", []): bad |= set(f.get("parts", []))
         for f in ck.get("warn", []): soft |= set(f.get("parts", []))
         lines = [(n["a"], n["b"]) for n in ck.get("near", []) if not n["ok"]]
+    room = json.load(open(opt["room"]))["features"] if opt.get("room") and os.path.exists(opt["room"]) else {}
     win = [float(v) for v in opt["window"].split(",")] if opt.get("window") else None
     sides = ("F", "B")
     if win:
@@ -69,12 +73,29 @@ def main():
             if pw or hc or r[0] in "UJL" or win or r in bad or B.fixed(r):
                 ax.text((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, r, fontsize=fs if (pw or r[0] in "UJ") else fs * 0.8, ha="center", va="center",
                         color="k", weight="bold" if pw else "normal", clip_on=True)
+        for f in room.get("fanout", []):
+            if f.get("layer", "F") != side: continue
+            b = f["band"]; hot = f["covered"] > 0.25
+            ax.add_patch(Rectangle((b[0], b[1]), b[2] - b[0], b[3] - b[1], fc="#fa5252" if hot else "#fcc419", ec="#e03131" if hot else "none",
+                                   lw=0.6, alpha=0.30 if hot else 0.22, zorder=0.6))
+        for m in room.get("mouths", []):
+            if m.get("layer", "F") != side: continue
+            b = m["box"]; ax.add_patch(Rectangle((b[0], b[1]), b[2] - b[0], b[3] - b[1], fc="#9775fa", ec="none", alpha=0.22, zorder=0.6))
+        nov = {(s_["ref"], s_["pad"]) for s_ in room.get("stitch", [])}
+        for e in room.get("ends", []):
+            if e.get("layer", "F") != side or e["kind"] == "sig": continue
+            gnd = e["kind"].endswith("GND")
+            ax.plot(e["x"], e["y"], "o", ms=1.6, color="k" if gnd else "#1c7ed6", zorder=3)
+            if (e["ref"], e["pad"]) in nov: ax.plot(e["x"], e["y"], "o", ms=5, mfc="none", mec="#e03131", mew=0.9, zorder=3)
         for x, y in lines:
             if B.side(x) == side or B.side(y) == side:
                 (ax1, ay1), (bx, by) = B.centre(x), B.centre(y); ax.plot([ax1, bx], [ay1, by], "-", color="#e03131", lw=1.2)
         ax.set_xlim(X0, X1); ax.set_ylim(Y1, Y0); ax.set_aspect("equal"); ax.set_xticks(gx); ax.set_yticks(gy); ax.tick_params(labelsize=6, length=2)
         ax.set_title("%s: %s side (power path in colour%s)" % (opt.get("title", os.path.basename(out)), side, ", red = FAIL" if bad else "") + (", hatched = no parts" if any(side + ".Cu" in k.get("layers", []) for k in B.keepouts) else "") + (", %d parts not placed yet" % len(B.unplaced()) if side == sides[0] and B.unplaced() else ""), fontsize=9)
-    fig.tight_layout(); fig.savefig(out, dpi=int(opt.get("dpi", 140))); plt.close(fig)
+    if room:
+        fig.text(0.5, 0.003, "room: amber = fan-out band at a busy chip edge (red when parts cover > 25 %), violet = mouth where a 1 A+ pour reaches a pin, "
+                 "dot = passive end stitched to a plane (black GND, blue 3V3), red ring = that end has no via spot", ha="center", va="bottom", fontsize=7)
+    fig.tight_layout(rect=(0, 0.015 if room else 0, 1, 1)); fig.savefig(out, dpi=int(opt.get("dpi", 140))); plt.close(fig)
     print("picture:", os.path.abspath(out), "(look at it)")
 
 if __name__ == "__main__":

@@ -1,7 +1,16 @@
 import pickle,math,collections
 from sx import *
 import os
-t=parse(open(os.environ['PCB']).read())
+_TXT=open(os.environ['PCB']).read()
+t=parse(_TXT)
+# the board's copper stack, from its own layer table and (stackup) block (tools/copper/stack.py): the solvers use it
+import sys as _sys
+_sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'copper'))
+import stack as _stack
+CU_LAYERS = [n for n, _ in _stack.layers(_TXT)] or ['F.Cu', 'B.Cu']
+CU_TYPES = {n: ty for n, ty in _stack.layers(_TXT)}
+STACKUP = _stack.stackup(_TXT)
+BOARD_T = STACKUP['_total']
 def f(x): return float(x)
 def netname(n):
     if n is None: return ''

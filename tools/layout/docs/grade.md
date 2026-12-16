@@ -10,7 +10,7 @@ renders and placement proxies. Skill: `skills/layout-verify-and-grade/SKILL.md`.
 | `layout.sh grade <run> [board] [opts]` | grades `$RUNS/<run>/<board>.kicad_pcb` (default latest of clean, rt, cu) | `$RUNS/<run>/grade_<board>/` | as below |
 | `grade/grade.sh <board.kicad_pcb> [outdir] [opts]` | same for any board file (outdir default `<board dir>/grade_<name>`) | `<outdir>/` | |
 | `--no-coup` | DRC saved fills + refilled, cu_dump, DC loss, thermal, renders, clean/stairs/tidy, expo, proxies | | 63 s idle, 93 s loaded |
-| (default) | + coupling field solve, 7 switch groups | | 476 s (coupling 417 s; 600 s under load) |
+| (default) | + coupling field solve, one per switch group (Monolith 7) | | 476 s (coupling 417 s; 600 s under load) |
 | `--hot` | + 7 hot loops (`hot_score.py`) and the tier-1 gate (`power_gate.py`) | | E 1603 s, B 1376 s (loops 929 / 689 s), both at once on a loaded box |
 
 | `layout.sh look <run> [board] [--place] [--prev=look.json]` | picture review packet: `parts.png` (blocks, power-path links with mm), `copper_<layer>.png`, `tracks*.png`, `packet.md` (questions, kinds, severity, findings format) | `$RUNS/<run>/look_<board>/` or `look_place/` | 5 to 10 s, no KiCad |
@@ -42,7 +42,7 @@ number, the single-board form of `tools/grade/collect.py`), `score.json` + `scor
 | `metrics.py` | `tools/grade/collect.py` | one board, reads the outdir; adds unconnected/DRC item lists and a full hot-loop table |
 | `score.py` | `tools/grade/score.py` | same formulas; Placement/Cost/Reuse are arguments; writes gate.json with reasons |
 | `look.py`, `look.sh` | new | picture review: pictures and packet, findings check, crops, verdict; `look.py kinds` prints the finding kinds and the kit action for each |
-| `place_proxy.py`, `monolith_pairs.json` | new | power-pair pad gaps with limits (FLAGS) and Port 1 / Port 2 symmetry error |
+| `place_proxy.py`, the pack's `grade_pairs.json` | new | power-pair pad gaps with limits (FLAGS) and the symmetry error of repeated port blocks (any number of ports) |
 
 The solvers are used in place, not copied: `tools/copper/{cu_dump,dc_score,thermal,render}.py`,
 `tools/floorplan/{hot_score,power_gate}.py`, `tools/battery-bank/groundup/compare/{coup,coup_post,board,peec,
@@ -52,8 +52,9 @@ loops,victims,sx}.py` (on `PYTHONPATH`).
 
 `env.sh` and the board pack's `board.sh` are sourced when present. Used: `REPO`, `RUNS`, `KICAD_MODE`
 (docker | native), `KICAD_IMAGE`, `KICAD_PY`, `BOARD_CONSTRAINTS`, `BOARD_NETLIST`, `BOARD_TEMPLATE_DIR`,
-`HOT_LOOPS`. Own: `GRADE_COMPARE` (solver folder), `GRADE_LIMITS` (hot-loop limits dir, map = `<dir>map.json`),
-`GRADE_PAIRS` (proxy pairs file), `COUP_RASTER` (default `edge`; `peec` reproduces grades stored before
+`HOT_LOOPS`, and the pack values `GRADE_LIMITS` (hot-loop limits dir, map = `<dir>map.json`), `GRADE_PAIRS`,
+`PLACE_RULES`, `RUBRIC`, `COUP_GROUPS`, `COUP_VICTIMS`, `GRADE_ALLOW_OPEN`, `POWER_PARTS` (`docs/board-pack.md`; the
+solvers read the board's own layer stack). Own: `GRADE_COMPARE` (solver folder), `COUP_RASTER` (default `edge`; `peec` reproduces grades stored before
 2026-12-06), `PYTHON`. Host python needs numpy, scipy, shapely, pyamg, pillow, matplotlib.
 
 ## Check against the stored grades (2026-12-06)

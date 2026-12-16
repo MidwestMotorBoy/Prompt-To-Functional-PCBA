@@ -6,7 +6,7 @@ belong to one placement: if a part moves, its hand copper must move with it.
 ## Net names
 
 Full board name (`/USB Port 1/AC_SNS_N`) or its end (`AC_SNS_N` if unique). `NAME@N` expands with board.sh
-`NET_AT_FMT` (Monolith: `/USB Port N/NAME`). An ambiguous short name stops the run with the candidates listed.
+`NET_AT_FMT` (Monolith: `/USB Port N/NAME`; a board with flat net names, such as PD Tap, sets it so `NAME@N` is just `NAME`). An ambiguous short name stops the run with the candidates listed.
 A full name with spaces in it is taken as one word, with or without quotes (`via /USB Port 1/VBUS 1,2`). Nets
 KiCad named itself (`Net-(U403-FB)`) have no port prefix: write them as they are.
 
@@ -17,28 +17,42 @@ zone  NET LAYER PRIO  x,y x,y x,y ...      pour outline; KiCad fills it with the
 box   NET LAYER PRIO  x0,y0,x1,y1          rectangular pour
 track NET LAYER W     x,y x,y ...          hard track, width W (a polyline: one segment per pair of points)
 via   NET x,y [x,y ...]                    0.45/0.3 mm through via(s)
-drop  NET LAYER|*  x0,y0,x1,y1             remove the planner's tracks and vias of NET in the box; its zones on
-                                           that layer are clipped to outside the box
-dropz NET LAYER|*  x0,y0,x1,y1             the same, but the vias stay
+drop  NET LAYER|*  x0,y0,x1,y1             remove the planner's tracks of NET that touch the box AND its vias
+                                           inside the box; its zones on that layer are clipped to outside the box
+dropz NET LAYER|*  x0,y0,x1,y1             the same, but the planner's vias stay
 unvia NET x,y ...                          remove the planner's via of NET at each point (within 0.06 mm)
 shift dx dy                                add dx, dy to every coordinate on the lines below; `shift 0 0` ends it
 ```
 
-- Widths and clearances (Monolith rules): tracks at least 0.15 mm (the router lays every signal at 0.15 mm; draw
-  hand signal tracks at 0.15 mm too, a net with mixed widths costs Cleanliness); 0.15 mm copper to copper; 0.25 mm between HighCurrent
-  nets (VBUS, PPHV, PACK_P, cell taps such as CELL_1N) and anything else, vias included; 0.25 mm to the edge.
+- Widths and clearances come from the board's `.kicad_pro` / `.kicad_dru`; Monolith's (PD Tap copied them): tracks at least 0.15 mm (the router lays every signal at 0.15 mm; draw
+  hand signal tracks at 0.15 mm too, a net with mixed widths costs Cleanliness); 0.15 mm copper to copper, pads
+  included (every net class's clearance in the board's `.kicad_pro`); 0.25 mm between the tracks, vias and pours
+  of HighCurrent nets (on Monolith VBUS, PPHV, PACK_P, cell taps) and the tracks and vias of small signals
+  (nets in no class), not to pads (the rule in the board's `.kicad_dru`); 0.25 mm to the edge. KiCad DRC, the
+  router and `L hcheck` all use these numbers; `L hcheck` prints them.
 - `unvia` removes any via the copper plan has laid by the time the hand copper is applied, the ground-escape vias
-  at small parts' ground pads included (they are planned before your file is read). Twin ports do not get the same
+  at small parts' ground pads included (they are planned before your file is read). Parallel copies do not get the same
   ground-escape vias, so a block of hand copper copied to the other port with `shift` can land on one there: run
   `L hcheck <run>` on the file before the rebuild.
 - Planner vias move when a part near them moves, so an `unvia` written for one placement can miss on the next.
   `L place` then prints `hand copper: unvia NET ... MISSED (nearest via of the net: x,y, d mm off)`: correct the
   point; never leave a missed line in the file.
-- `drop` removes a track when one of its end points lies in the box; a track that only crosses the box stays.
-- LAYER: `F.Cu`, `In1.Cu` ... `B.Cu`. PRIO: zone priority; 40+ is above every planner pour.
+- **`drop` deletes the planner's vias in the box, `dropz` keeps them.** A via joins every layer, so the LAYER word
+  of a `drop` does not protect it: `drop NET F.Cu box` takes the F.Cu tracks and pour of NET in the box and every
+  planner via of NET inside it, and the pads those vias fed are open afterwards (`power_open`, `L loose`). Use
+  `dropz` when you only want copper off one layer (a pour off a filter resistor pad, a tree out of an escape
+  channel) and `drop` only when the vias must go too; then check the `ecopper` line of `L place`
+  (`drop NET: n tracks, m vias`) against what you meant to remove.
+- `drop` / `dropz` remove a planner track when any part of it touches the box (a track that only crosses the box
+  goes too, whole: its ends outside the box are then loose). Keep the box tight.
+- `drop`, `dropz` and `unvia` never remove the tracks and vias your own file lays, wherever in the file they stand.
+- `L hcheck <run>` applies the `drop`, `dropz`, `unvia` lines (and the planner tracks a hand zone removes) before
+  it measures, so it does not report copper the rebuild will remove. It reads the board of the last `L place`.
+- LAYER: `F.Cu`, `In1.Cu` ... `B.Cu`, as many inner layers as the board has. PRIO: zone priority; 40+ is above every planner pour.
 - A hand zone or box removes planner tracks of OTHER nets on its layer that cross it (the router reconnects
   those pads); their vias stay and the pour fills round them.
-- Mirrored blocks: write port 1, then `shift <port 2 offset>` and the same lines with `@2`, then `shift 0 0`.
+- Parallel blocks: write the first copy, then `shift <offset>` and the same lines (with `@2` where `NET_AT_FMT` names
+  copies), then `shift 0 0`.
 
 Examples (the form only; the coordinates are not spots on any board):
 
@@ -75,7 +89,9 @@ layout-placement tools): a `SHUTIN` or `NOSITE` line here that the bare placemen
 hand copper took a pin's way out or its via sites; a `BOXED` line is a net the trial route left open, with the
 nets in its way. `JOINS_TRIAL=0 L joins <run>` leaves the trial route out (2 min).
 
-Layer indices everywhere in the router: 0 F.Cu, 1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu. Signals route on 0, 2, 3, 5.
+Layer indices in the router count copper layers from the top: 0 is F.Cu, the last is B.Cu (Monolith: 0 F.Cu,
+1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu; signals on 0, 2, 3, 5; a 4-layer board has 0 to 3). Which layers take signals
+and which are planes comes from the board; check a layer index against the board before writing it.
 
 Example (form only): `PPHV@1 49.0,43.95 R425.1` and, for a tap with a hand via, `void 58.75,71.3`.
 
@@ -94,7 +110,7 @@ Example (form only): `PPHV@1 49.0,43.95 R425.1` and, for a tap with a hand via, 
 ## board.sh (board pack) keys used by this skill
 
 `BOARD_TEMPLATE_DIR`, `BOARD_CONSTRAINTS`, `SOFTNETS`, `ROUTE_SKIP`, `NET_AT_FMT`, `PLANNER`, `PLAN_C`,
-`PLAN_OPTS`, `BUS4`, `BUS4B`, `EROUTE_OPTS_DEFAULT`, `BOARD_EXAMPLE`. Any of them can be overridden by setting it
+`PLAN_OPTS`, `BUS4`, `BUS4B`, `EROUTE_OPTS_DEFAULT`. Any of them can be overridden by setting it
 in the environment before calling `layout.sh`. See `tools/layout/README.md` for the full table.
 
 ## plan.env (optional, beside moves.txt)
@@ -105,7 +121,8 @@ run folder (and removes a stale one when the moves folder has none).
 ```
 PLAN_C=$BOARD_CONSTRAINTS            # planner constraints: the scoring ones instead of the board's planner overrides
 PLAN_OPTS="--sealed=1 --taps=1 ..."  # planner options (see board.sh for the default list)
-BUS4="--mode=strip+copy --w=3 --box=x0,y0,x1,y1"   # second copy of the pack net on In4; box round the pack switch
+BUS4="--mode=strip+copy --w=3 --box=x0,y0,x1,y1"   # Monolith: second copy of the pack net on In4, box round the
+                                     # pack switch; empty on a board without such a copy
 ORTHO_OPTS="--tol=0.2 --snap=0.4 --grow=0.4"       # the 45/90 step (defaults shown); ORTHO=0 turns it off
 ```
 

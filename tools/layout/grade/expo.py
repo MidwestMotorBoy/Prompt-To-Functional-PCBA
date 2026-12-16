@@ -1,11 +1,11 @@
 """Geometric exposure of analog and I2C copper to switch-node copper (complements coup.py's field solve).
-Victims: tracks of nets in victims.py categories Current sense, Charger analog, Regulator feedback, Gauge analog, I2C / SMBus.
-Aggressors: switch-node groups of coup.py (SW1/SW2 legs with BTST/HIDRV/HG, 5 V and 3V3 buck SW/BST): tracks, pads, zone fills.
+Victims: tracks of nets in the scored victim categories (victims.py: the board pack's COUP_VICTIMS or derived).
+Aggressors: the switch-node groups of coup.py (boardpack.switch_groups): tracks, pads, zone fills.
 For every victim track, 0.1 mm samples:
   same_mm    victim length within 0.5 mm (edge to edge) of aggressor copper on the same layer (parallel run / proximity)
   cross_mm   victim length directly over/under aggressor copper on the adjacent copper layer (overlap across layers)
   any_mm     victim length within 1.0 mm on the same layer, or overlapping on any other layer (wider net)
-PCB=<board> TAG=<tag> PYTHONPATH=<compare dir> python3 expo.py -> ./expo_<tag>.json  (unchanged from tools/grade/expo.py)"""
+PCB=<board> TAG=<tag> PYTHONPATH=<compare dir> python3 expo.py -> ./expo_<tag>.json"""
 import os, json, math, collections
 from shapely.geometry import LineString, Polygon, Point, box
 from shapely.ops import unary_union
@@ -13,13 +13,12 @@ from shapely.strtree import STRtree
 import board as B
 from victims import category
 TAG = os.environ['TAG']
-P1, P2 = '/USB Port 1/', '/USB Port 2/'
-AGG = set()
-for p in (P1, P2):
-    AGG |= {p+n for n in ('SW1', 'BTST1', 'HIDRV1', 'HG1', 'SW2', 'BTST2', 'HIDRV2', 'HG2', 'SW_5V', 'BST_5V')}
-AGG.add('/3V3 Rail/SW_3V3')
-VCAT = {'Current sense', 'Charger analog', 'Regulator feedback', 'Gauge analog', 'I2C / SMBus'}
-ORDER = ['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu']
+from victims import SCORED
+import boardpack
+# aggressors: every net of the coupling solve's switch groups (board pack COUP_GROUPS, else derived from the constraints)
+AGG = set(n for g in boardpack.switch_groups(B.FP) for n in g[1])
+VCAT = set(SCORED)
+ORDER = list(B.CU_LAYERS)
 geo = collections.defaultdict(list)
 for s in B.SEG:
     if s['net'] in AGG: geo[s['layer']].append(LineString([(s['x1'], s['y1']), (s['x2'], s['y2'])]).buffer(s['w']/2))

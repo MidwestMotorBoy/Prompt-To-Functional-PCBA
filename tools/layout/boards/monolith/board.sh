@@ -20,7 +20,7 @@
 : "${PLAN_C=$BOARD/constraints_plan.json}"
 : "${PLAN_OPTS=--sealed=1 --taps=1 --joinfix=1 --epstrip=1 --directjoin=1 --nogrow_dead=1 --gndesc=1 --connesc=1 --pinesc=1 --pinesc_refs=U501 --pinesc_near=1 --gndpair=1 --latejoin=1}"
 # PACK_P second copy on In4 (strip tree + full copy inside the box round the pack switch), soft GND fill on B.Cu
-: "${BUS4=--mode=strip+copy --w=3 --box=88,100,122,140 --min_a=2}"
+: "${BUS4=--net=PACK_P --from=In2.Cu --layer=In4.Cu --mode=strip+copy --w=3 --box=88,100,122,140 --min_a=2}"
 : "${BUS4B=--net=GND --layer=B.Cu --mode=fill --prio=0 --soft=1}"
 # router options for every pass: signal tracks pay 1.0 per cell to cross the soft PACK_P pour on In2 (layer index 2);
 # one signal width (0.15 mm everywhere instead of 0.2 with 0.15 necks: no width steps along a track)
@@ -51,3 +51,26 @@ export HOT_REF
 # target `layout.sh place` and `layout.sh loss` print beside each net (five bench placements, 2026-12-10)
 : "${LOSS_REF=CELL_P=0.068 CELL_P_RAW=0.021 FET_MID=0.004 AC_SNS_N=0.005 BAT_SNS_P=0.006 PP5V=0.003 PPHV=0.003 SW1=0.010 SW2=0.009 VBUS=0.036 CELL_N=0.007 PACK_P=0.167 GND=0.190}"
 export LOSS_REF
+# power nets (short names) that may still show in power_open after the copper plan: they land on their planes by via
+# in the route (GND at the cell connectors) or are a known false alarm of the scorecard (3V3 at L201). Any other
+# power net open after `layout.sh place` gets a WARN POWEROPEN line: hand copper before routing
+: "${POWER_OPEN_OK=GND 3V3}"
+export POWER_OPEN_OK
+# return-net terminals of small parts (capacitors, IC ground pins, LEDs) at 1 A each, the rule every Monolith bench
+# board was scored with; new packs leave it unset and get currents derived from the declared nets (copper/roles.py)
+: "${RETURN_TERMINAL_A=1}"
+export RETURN_TERMINAL_A
+# --- grading and checks: every file the kit reads for this board comes from here (nothing in the kit falls back to it)
+# placement rules (fixed parts, clearances, top_only, plane nets ...), the placement-proxy pairs of the grade
+: "${PLACE_RULES=$LAYOUT/boards/monolith/place_rules.json}"
+: "${GRADE_PAIRS=$LAYOUT/boards/monolith/grade_pairs.json}"
+# the hot-loop gate's part limits (limits/<part>.json + limitsmap.json beside the folder)
+: "${GRADE_LIMITS=$REPO/spikes/02-seeded-faults/limits}"
+# power opens the gate allows: the 3V3 scorecard false alarm at L201
+: "${GRADE_ALLOW_OPEN=3V3:L201}"
+# rubric point scales (set on this board), the coupling solve's seven switch groups and its victim categories
+: "${RUBRIC=$LAYOUT/boards/monolith/rubric.json}"
+: "${COUP_GROUPS=$LAYOUT/boards/monolith/coup_groups.json}"
+: "${COUP_VICTIMS=$LAYOUT/boards/monolith/coup_victims.json}"
+# power-path parts coloured in the grade's place.png
+: "${POWER_PARTS=U401,U501,U403,U503,J401,J501,L401,L501,Q401,Q402,Q403,Q404,Q501,Q502,Q503,Q504,R424,R427,R524,R527,U404,U504,L402,L502,U201,U204,L201,Q101,Q102,RS101,J113,F102,U101}"

@@ -26,8 +26,28 @@ def box_overlap(a, b):
 def norm_net(n):
     return (n or "").lstrip("/")
 
+def block_short(block):
+    """short label of a schematic block for pictures and pin lists: a block of a repeated circuit ending in a number
+    gives the initial of the word before it and the number ("USB Port 1" -> "P1", "Channel 2" -> "C2"), any other
+    block its first word, at most 8 characters ("Cells and Gauge" -> "Cells", "Power Input" -> "Power")"""
+    import re as _re
+    w = (block or "").split()
+    if not w: return ""
+    if len(w) >= 2 and _re.fullmatch(r"\d+", w[-1]): return w[-2][0].upper() + w[-1]
+    return w[0][:8]
+
+def short_net(n):
+    """'/USB Port 1/VBUS' -> 'P1:VBUS' (block_short of the hierarchy), a flat net unchanged; '' -> 'nc'"""
+    n = norm_net(n)
+    if not n: return "nc"
+    if "/" in n:
+        b, rest = n.split("/", 1); return block_short(b) + ":" + rest
+    return n
+
+PALETTE = ["#4dabf7", "#69db7c", "#ffd43b", "#f783ac", "#748ffc", "#ff922b", "#38d9a9", "#da77f2", "#a9e34b", "#ffa8a8"]
+
 def load_rules(path=None):
-    path = path or os.environ.get("PLACE_RULES") or os.path.join(HERE, "rules", "monolith.json")
+    path = path or os.environ.get("PLACE_RULES")      # the board pack's rules file (env.sh); none: no rules
     return json.load(open(path)) if path and os.path.exists(path) else {}
 
 class Board:
@@ -224,3 +244,16 @@ class Board:
         prev = start
         for r in refs:
             self.beside(r, prev, side, gap=gap, rot=rot if rot is not None else self.P[r][2]); prev = r
+
+
+NORM = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}
+
+
+def pad_side(B, r, pads):
+    """N/E/S/W per pad from its position in the courtyard; C for a centre pad"""
+    c = B.court(r); cx, cy = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2; out = []
+    for p in pads:
+        dx, dy = p["x"] - cx, p["y"] - cy; hw, hh = (c[2] - c[0]) / 2, (c[3] - c[1]) / 2
+        if abs(dx) < 0.35 * hw and abs(dy) < 0.35 * hh: out.append("C"); continue
+        out.append(("E" if dx > 0 else "W") if abs(dx) / max(hw, 1e-6) > abs(dy) / max(hh, 1e-6) else ("S" if dy > 0 else "N"))
+    return out

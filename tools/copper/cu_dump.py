@@ -14,6 +14,10 @@ def polys(sps):
             hh = sps.Hole(i, h); holes.append([(round(mm(hh.CPoint(k).x), 4), round(mm(hh.CPoint(k).y), 4)) for k in range(hh.PointCount())])
         out.append(dict(ring=ring, holes=holes))
     return out
+def _ltype(l):     # the layer table's type of a copper layer: signal, power (a plane layer), mixed, jumper
+    t = b.GetLayerType(l)
+    return {getattr(pcbnew, "LT_SIGNAL", 0): "signal", getattr(pcbnew, "LT_POWER", 1): "power", getattr(pcbnew, "LT_MIXED", 2): "mixed",
+            getattr(pcbnew, "LT_JUMPER", 3): "jumper"}.get(t, "signal")
 edge = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(edge, True)
 # stack-up, read from the file's (stackup ...) block: copper thickness and the height of each copper layer from the top
 import re
@@ -22,7 +26,7 @@ for m in re.finditer(r'\(layer "([^"]+)"\s*\(type "([^"]+)"\)(.*?)\n\t\t\t\)', t
     th = re.search(r"\(thickness ([0-9.]+)", m.group(3)); t = float(th.group(1)) if th else 0.0
     if m.group(2) == "copper": st.append(dict(layer=m.group(1), t_mm=t, z_mm=round(z + t / 2, 4)))
     if m.group(2) in ("copper", "core", "prepreg") or m.group(1).startswith("dielectric"): z += t
-out = dict(board=sys.argv[1], layers=[name[l] for l in cu], stackup=st, outline=polys(edge),
+out = dict(board=sys.argv[1], layers=[name[l] for l in cu], layer_types=[_ltype(l) for l in cu], stackup=st, outline=polys(edge),
            clearance_mm=max(0.2, mm(b.GetDesignSettings().m_MinClearance)),   # 0.2 mm unless the board sets more
            fps=[], pads=[], keepouts=[])
 for f in b.GetFootprints():

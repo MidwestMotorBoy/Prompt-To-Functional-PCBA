@@ -15,11 +15,20 @@ ap.add_argument('--reuse-points', type=float)
 ap.add_argument('--ref-usd', type=float, default=77.0, help='reference spend (one-agent run that set the cost bar)')
 ap.add_argument('--look', help='look.json of the picture review of this board')
 ap.add_argument('--need-look', action='store_true', help='the gate is incomplete without a picture review')
-ap.add_argument('--allow-open', default='3V3:L201', help='power opens that do not fail the gate, NET:REF[+REF],...')
+ap.add_argument('--allow-open', default=os.environ.get('GRADE_ALLOW_OPEN', ''), help='power opens that do not fail the gate, NET:REF[+REF],... (default: the board pack\'s GRADE_ALLOW_OPEN)')
 a = ap.parse_args()
 D = a.outdir
 s = json.load(open(os.path.join(D, 'metrics.json')))
-CATS = ('I2C / SMBus', 'Charger analog', 'Regulator feedback', 'Gauge analog', 'Current sense')
+# the victim categories the Noise line counts: written by coup_post.py from the board pack (victims.py SCORED)
+CATS = tuple(s.get('coup_sum', {}).get('scored') or ('I2C / SMBus', 'Charger analog', 'Regulator feedback', 'Gauge analog', 'Current sense'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'copper'))
+import boardpack
+def _nloops():
+    if os.environ.get('HOT_LOOPS_N'): return int(os.environ['HOT_LOOPS_N'])
+    if os.environ.get('HOT_LOOPS'): return len([x for x in os.environ['HOT_LOOPS'].split(';') if x.strip()])
+    return len(boardpack.constraints().get('hot_loops', {})) or None
+NLOOPS = _nloops()
+RB = boardpack.rubric()
 def clip(x, lo, hi): return max(lo, min(hi, x))
 allow = {}
 for it in filter(None, a.allow_open.split(',')):
@@ -47,7 +56,7 @@ if 'hot' not in s: chk('hot_loops_tier1', None, 'not run (grade with --hot)')
 elif not hot: chk('hot_loops_tier1', False, 'hot_gate.log has no summary line (solver failed?)')
 else:
     fails = [r['loop'] for r in s.get('hot_rows', []) if r['tier1'] != 'pass']
-    chk('hot_loops_tier1', hot[0] == hot[1] == int(os.environ.get('HOT_LOOPS_N', 7)),   # board pack: number of hot loops (Monolith 7)
+    chk('hot_loops_tier1', hot[0] == hot[1] and (NLOOPS is None or hot[1] == NLOOPS),   # every loop of the board pack's HOT_LOOPS solved and passing
         f'{hot[0]} of {hot[1]} pass tier 1, sum {hot[2]} nH' + (f'; failing {fails}' if fails else ''))
 if 'bottom_parts' in s:
     bp = s['bottom_parts']
@@ -74,8 +83,13 @@ if unc is not None and drc is not None:
     r['completion'] = clip(15 - 0.2 * unc - 0.5 * drc - 0.01 * w.get('connection_width', 0) * 1.5 - 0.02 * (w.get('track_dangling', 0) + w.get('via_dangling', 0)) - 0.5 * w.get('isolated_copper', 0), 0, 15)
     r['manuf'] = clip(5 - 0.01 * w.get('connection_width', 0) - 0.02 * (w.get('track_dangling', 0) + w.get('via_dangling', 0)) - 0.3 * w.get('isolated_copper', 0) - 0.5 * drc, 0, 5)
 else: r['completion'] = r['manuf'] = None
-r['ringing'] = clip(20 - (hot[2] - 4.87) * 5.65, 0, 20)   # 2026-12-15 solver fix: sums read 0.885x the old ones (10 bench boards, 0.864-0.898); was 20 - 5 (nH - 5.5) if hot else None
-r['losses'] = clip(15 - (s['loss_W'] - 1.1) * 15 - max(0, s['max_rise_K'] - 290) * 0.05, 0, 15) if 'loss_W' in s and s.get('max_rise_K') is not None else None
+# point scales per board (boardpack.rubric: the pack's rubric.json, else derived from the loop count and declared heat)
+rg, lo, no = RB['ringing'], RB['losses'], RB['noise']
+if hot and hot[1]:
+    x = hot[2] if rg.get('on') == 'sum' else hot[2] / hot[1]
+    r['ringing'] = clip(20 - (x - rg['ref_nH']) * rg['slope'], 0, 20)
+else: r['ringing'] = None
+r['losses'] = clip(15 - (s['loss_W'] - lo['ref_W']) * lo['slope'] - max(0, s['max_rise_K'] - lo['rise_K']) * lo['rise_slope'], 0, 15) if 'loss_W' in s and s.get('max_rise_K') is not None else None
 r['placement'] = a.placement_points
 an = []
 if 'coup_sum' in s and 'expo' in s:
@@ -83,8 +97,9 @@ if 'coup_sum' in s and 'expo' in s:
     an = [x for x in v.values() if x['cat'] in CATS]
     i2c_max = max([x['worst_mV'] for x in an if x['cat'] == 'I2C / SMBus'] or [0])
     an_sum = sum(x['worst_mV'] for x in an)
-    n10 = sum(1 for x in an if x['worst_mV'] > 10)
-    r['noise'] = clip(10 - an_sum / 150 - i2c_max / 40 - 0.2 * n10 - 0.5 * e['cross_mm'], 0, 10)
+    n10 = sum(1 for x in an if x['worst_mV'] > no['n10_mV'])
+    an_mV = no.get('an_mV') or no['an_mV_per_victim'] * max(1, len(an))
+    r['noise'] = clip(10 - an_sum / an_mV - i2c_max / no['i2c_mV'] - no['n10_points'] * n10 - no['cross_points'] * e['cross_mm'], 0, 10)
 else: r['noise'] = None; i2c_max = an_sum = n10 = None
 if 'clean' in s and 'tidy' in s:
     c = s['clean']; td = s['tidy']; m = c['track_mm'] / 1000
@@ -106,6 +121,7 @@ r['auto_max'] = sum(MAX[k] for k in LINES if r[k] is not None)
 r['missing'] = [k for k in LINES if r[k] is None]
 r['total'] = r['auto_total'] if not r['missing'] else None
 c = s.get('clean', {}); td = s.get('tidy', {}); e = s.get('expo', {})
+r['scales'] = dict(ringing=rg, losses=lo, noise=no, source=RB['source'], loops=NLOOPS)
 r['facts'] = dict(unconnected=unc, drc=drc, unconnected_refill=unc_r, drc_refill=drc_r, nH=hot[2] if hot else None, loss_W=s.get('loss_W'), rise_K=s.get('max_rise_K'),
                   an_sum_mV=None if an_sum is None else round(an_sum), i2c_max_mV=None if i2c_max is None else round(i2c_max), n10=n10,
                   cross_mm=e.get('cross_mm'), same_mm=e.get('same_mm'), usd=a.cost_usd, x_ref=None if q is None else round(q, 2),

@@ -23,7 +23,7 @@ import sys, os, json, math, re, hashlib, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("REPO") or os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 COMPARE = os.environ.get("GRADE_COMPARE") or os.path.join(REPO, "tools", "battery-bank", "groundup", "compare")
-CU_LAYERS = ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu")
+CU_LAYERS = ("F.Cu", "B.Cu")   # replaced by the board's own copper layers when a board is loaded (load_board)
 SCALE = 20          # px per mm for whole-board pictures
 MARGIN = 2.5        # mm round the board
 BUS_PARTS = 4       # a power net with this many series parts is a bus (drawn dashed: it lives on a sheet, not a chain)
@@ -104,6 +104,8 @@ def load_board(path):
     sys.path.insert(0, COMPARE)
     import board as B
     from sx import find, get
+    global CU_LAYERS
+    CU_LAYERS = tuple(B.CU_LAYERS)      # the board's layer table (tools/copper/stack.py through board.py)
     M = Model(); M.src = os.path.abspath(path); M.sha = hashlib.sha1(open(path, "rb").read()).hexdigest()
     for fp in B.FP:
         if not fp["ref"]: continue
@@ -314,17 +316,16 @@ def draw_tracks(M, out, title, win=None, scale=SCALE, maxw=0.45):
     for v in M.vias: ax.plot(v["x"], v["y"], "o", ms=max(1.5, v["size"] * geo["scale"] * 72 / 100 * 0.7), mfc="white", mec="#212529", mew=0.5, zorder=5)
     import matplotlib.pyplot as plt
     used = [l for l in CU_LAYERS if any(s["layer"] == l and s["w"] <= maxw for s in M.segs)]
-    ax.legend(handles=[plt.Line2D([], [], color=LAYCOL[l], lw=2, label=l) for l in used], fontsize=6, loc="lower right", framealpha=0.9, title="signal tracks, drawn at true width", title_fontsize=6)
+    ax.legend(handles=[plt.Line2D([], [], color=LAYCOL.get(l, "#495057"), lw=2, label=l) for l in used], fontsize=6, loc="lower right", framealpha=0.9, title="signal tracks, drawn at true width", title_fontsize=6)
     save(fig, out, title + ": signal tracks by layer", ax, geo)
     return geo
 
 # ------------------------------------------------------------------ render
 def pack():
     con = {}; comps = {}
-    c = os.environ.get("BOARD_CONSTRAINTS") or os.path.join(REPO, "tools/floorplan/example/monolith/constraints.json")
-    n = os.environ.get("BOARD_NETLIST") or os.path.join(REPO, "tools/floorplan/example/monolith/netlist.json")
-    if os.path.exists(c): con = json.load(open(c))
-    if os.path.exists(n): comps = json.load(open(n)).get("comps", {})
+    c = os.environ.get("BOARD_CONSTRAINTS") or ""; n = os.environ.get("BOARD_NETLIST") or ""   # the board pack's (env.sh)
+    if c and os.path.exists(c): con = json.load(open(c))
+    if n and os.path.exists(n): comps = json.load(open(n)).get("comps", {})
     return con, comps
 
 def render(argv):

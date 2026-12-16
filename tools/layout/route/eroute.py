@@ -9,7 +9,8 @@
   --softpen=NET:L:PRICE[,NET:L:PRICE...]   flat price per cell for other nets' tracks on net's soft pour on layer index L
   --flow=FILE[:K[:CAP[:KVIA[:PAR]]]]   price tracks and vias by the current the copper plan carries where they cut across it
                     (FILE: <base>.jmap.npz from dc_score.py --jmap, written by layout.sh place; defaults 10, 60, 30, 0.25)
-  --layers=0,2,3,5  routing layers (0 F, 1 In1, 2 In2, 3 In3, 4 In4, 5 B)
+  --layers=0,2,3,5  routing layers, indices into the board's stack (0 = F.Cu) or names (F,In2,B); default every
+                    layer that is not a plane (er.configure: planes from the board's layer table or $PLANE_LAYERS)
   --improve[=FLOOR] with --routes and --flow / --softpen on a routed board: no routing; pull each loose route that pays
                     more than FLOOR (default 40) under the sheet prices, dearest first, and lay it again with the
                     prices on; keep the new one only when it pays clearly less, else put the old one back (improve)
@@ -78,7 +79,7 @@ def keep_routes(W, path, log=print, onew=None):
                 if (os_[it[1]][mk > 0] < er.CLR + it[6] / 2 - 0.004).any() or W.ko_trk[it[1], y0:y1, x0:x1][mk > 0].any(): return False
             else:
                 er.paint_seg(mk, it[2], it[3], it[2], it[3], 0.03, X0w, Y0w, 1)
-                if (os_.min(axis=0)[mk > 0] < er.CLR + it[4] / 2 - 0.004).any() or (hole[mk > 0] < 0.2 + it[5] / 2 - 0.004).any() or W.ko_via[y0:y1, x0:x1][mk > 0].any(): return False
+                if (os_.min(axis=0)[mk > 0] < er.CLR + it[4] / 2 - 0.004).any() or (hole[mk > 0] < er.HOLE2HOLE + it[5] / 2 - 0.004).any() or W.ko_via[y0:y1, x0:x1][mk > 0].any(): return False
         return True
     # a branch may come before its trunk in the file: go round until a round keeps nothing more
     while cand:
@@ -213,10 +214,15 @@ def set_hotpen(W, con_path, price=6.0, margin=0.3, log=print):
     by = {}
     for q in W.D["pads"]: by.setdefault(q["ref"], []).append(q)
     for name, hl in sorted(con.get("hot_loops", {}).items()):
-        sup, ret = norm(hl["supply"]), norm(hl["ret"]); sw = hl["switch_pins"][0].split(".")[0]
-        for q in by.get(sw, []):
-            if q.get("net") in W.netid: free.add(W.netid[q["net"]])
-        swp = [c for q in by.get(sw, []) if q.get("net") in (sup, ret) for shp in q["shapes"].values() for sh in shp for c in sh["ring"]]
+        sup, ret = norm(hl["supply"]), norm(hl["ret"]); refs = []
+        for t in hl["switch_pins"]:          # every part of the switch path (one for a package; a discrete leg's FETs and shunt)
+            if t.split(".")[0] not in refs: refs.append(t.split(".")[0])
+        pp_ = con.get("pin_pads", {})
+        mids = {q.get("net") for t in hl["switch_pins"] for q in by.get(t.split(".")[0], []) if q.get("num") in pp_.get(t, [t.split(".", 1)[1]])} if len(refs) > 1 else set()
+        for sw in refs:
+            for q in by.get(sw, []):
+                if q.get("net") in W.netid: free.add(W.netid[q["net"]])
+        swp = [c for sw in refs for q in by.get(sw, []) if q.get("net") in ({sup, ret} | mids) for shp in q["shapes"].values() for sh in shp for c in sh["ring"]]
         for cap in hl["caps"]:
             cp = [c for q in by.get(cap, []) for shp in q["shapes"].values() for sh in shp for c in sh["ring"]]
             if not swp or not cp: continue
@@ -680,7 +686,9 @@ def power_pass(W, terms, opt, log=print):
 
 def tap_pass(W, path, opt, log=print):
     """Kelvin taps (place/taps.txt): 'NET x,y REF.PAD [layers]' = a thin track of NET from pad REF.PAD to the tap via at
-    x, y (a hand via at the inner edge of the shunt pad), arriving on an inner layer (default In3; '2,3' for In2 or In3)
+    x, y (a hand via at the inner edge of the shunt pad), arriving on an inner layer (default: the last inner routing
+    layer, er.TAP_LAYERS, In3 on a 6-layer board with In1/In4 planes; B.Cu on a 2-layer board; '2,3' or 'In2,In3'
+    names the layers)
     and keeping the clearance from every other piece of NET's copper. Pinned."""
     ok = bad = 0; sh = [0.0, 0.0]
     def xy(s): v = s.split(","); return round(float(v[0]) + sh[0], 4), round(float(v[1]) + sh[1], 4)
@@ -705,20 +713,20 @@ def tap_pass(W, path, opt, log=print):
         join = a[0] == "join"
         if join: a = a[1:]
         nm = a[0]
-        if "@" in nm: nm = os.environ.get("NET_AT_FMT", "/USB Port %s/%s") % (nm.split("@")[1], nm.split("@")[0])
+        if "@" in nm: nm = os.environ.get("NET_AT_FMT", "%s/%s") % (nm.split("@")[1], nm.split("@")[0])
         m = [x for x in W.netid if x == nm or x.endswith("/" + nm)]
         if len(m) != 1: log("  tap: net %s matches %s" % (a[0], m)); bad += 1; continue
         n = W.netid[m[0]]; tx, ty = xy(a[1])
         if join:
             # 'join NET x,y LAYERS W': the piece of NET that has copper at x, y is joined to the rest of the net on the
             # given layers only (5 = B.Cu), at width W; pinned. For a power pin that must leave on one layer.
-            ls = tuple(int(v) for v in a[2].split(",")); wj = float(a[3])
+            ls = er.layer_list(a[2]); wj = float(a[3])
             win, lab, k, cu, thr = W.pieces(n); x0, y0, x1, y1 = win; cx, cy = W.cell(tx, ty)
             sp = max(int(lab[L, cy - y0, cx - x0]) for L in range(er.NL))
             res = None
             if k < 2: log("  join %s at %s: already one piece" % (a[0], a[1])); ok += 1; continue
             for neck in (min(wj, 0.4), 0.25):
-                res = W.connect(n, src_piece=sp, w=wj, neck=neck, layers=ls, win=win, narrow_pen=4.0, pref=(0,) * 6, lcost=(1.0,) * 6) if sp and k > 1 else None
+                res = W.connect(n, src_piece=sp, w=wj, neck=neck, layers=ls, win=win, narrow_pen=4.0, pref=(0,) * er.NL, lcost=(1.0,) * er.NL) if sp and k > 1 else None
                 if res and res.get("items"): break
             if res and res.get("items"):
                 W.add_route(n, res["items"], dict(pin=True, join=a[1], jl=list(ls), jw=wj, ends=cell_ends(W, res))); ok += 1
@@ -726,7 +734,7 @@ def tap_pass(W, path, opt, log=print):
             else: bad += 1; log("  join %s at %s: NO PATH" % (a[0], a[1]))
             continue
         ref, num = a[2].split(".")
-        tl = tuple(int(v) for v in a[3].split(",")) if len(a) > 3 else (3,)
+        tl = er.layer_list(a[3]) if len(a) > 3 else er.TAP_LAYERS
         p = [q for q in W.D["pads"] if q["ref"] == ref and q["num"] == num]
         if not p: log("  tap: no pad %s" % a[2]); bad += 1; continue
         win, lab, k, cu, thr = W.pieces(n); x0, y0, x1, y1 = win
@@ -843,9 +851,9 @@ def power_relay(W, m, meta, items, opt):
     ends = meta.get("ends") or route_ends(W, dict(meta=meta, items=items))
     if not ends: return False
     w = max([it[6] for it in items if it[0] == "T"] or [0.4])
-    ls, lc, necks = opt["layers"], (1.0, 9, 2.2, 2.2, 9, 1.0), ([0.25] if w <= 0.4 else [0.4, 0.25, 0.2])
+    ls, lc, necks = opt["layers"], er.JOIN_LCOST, ([0.25] if w <= 0.4 else [0.4, 0.25, 0.2])
     if meta.get("join"):                 # a routes.txt join: its own layers and width, as tap_pass lays it
-        w = meta["jw"]; ls = tuple(meta["jl"]); lc = (1.0,) * 6; necks = (min(w, 0.4), 0.25)
+        w = meta["jw"]; ls = tuple(meta["jl"]); lc = (1.0,) * er.NL; necks = (min(w, 0.4), 0.25)
     try:
         for hard in (True, False):
             W.no_soft = hard
@@ -984,8 +992,8 @@ def escape_cands(W, pin, reach, stub=False):
         if lay:
             # the raster bound first; what it rejects by less than 0.06 mm is measured exactly on the copper shapes
             m = 0.06; vn, tn = er.CLR + er.VIA_D / 2 + 0.002, er.CLR + 0.075 + 0.002
-            gv = (lookd(dV, V, vn) & lookd(dH, V, 0.2 + er.VIA_DRILL / 2 + 0.002)) if via else np.ones(len(C), bool)
-            cv = (lookd(dV, V, vn - m) & lookd(dH, V, 0.2 + er.VIA_DRILL / 2 - m)) if via else np.ones(len(C), bool)
+            gv = (lookd(dV, V, vn) & lookd(dH, V, er.HOLE2HOLE + er.VIA_DRILL / 2 + 0.002)) if via else np.ones(len(C), bool)
+            cv = (lookd(dV, V, vn - m) & lookd(dH, V, er.HOLE2HOLE + er.VIA_DRILL / 2 - m)) if via else np.ones(len(C), bool)
             gt = np.ones(len(C), bool); ct = np.ones(len(C), bool)
             for (a, b) in ((Pk, A), (A, B), (B, V)):
                 seg = a[:, None, :] + (b - a)[:, None, :] * S
@@ -1076,7 +1084,7 @@ def _exact_ok(geo, pts, via, tn, vn):
     if via:
         v = _Pt(pts[-1])
         if geo["anyL"] is not None and v.distance(geo["anyL"]) < vn: return False
-        if geo["holes"] is not None and v.distance(geo["holes"]) < 0.2 + er.VIA_DRILL / 2: return False
+        if geo["holes"] is not None and v.distance(geo["holes"]) < er.HOLE2HOLE + er.VIA_DRILL / 2: return False
     return True
 
 def trim_for_escapes(W, pins, S, chosen, reach, reach2, budget, K, log=print):
@@ -1557,7 +1565,9 @@ if __name__ == "__main__":
     W = er.World(dump)
     if "softpen" in O:             # --softpen=NET:LAYER INDEX:PRICE[,NET:LAYER:PRICE ...]   e.g. PACK_P:2:1.0,GND:5:1.0
         for sp_ in O["softpen"].split(","):
-            nm, L, wt = sp_.rsplit(":", 2); W.set_softpen(W.netid[nm], int(L), float(wt))
+            nm, L, wt = sp_.rsplit(":", 2)
+            if nm not in W.netid: print("softpen: no net %s on this board, ignored" % nm, flush=True); continue
+            W.set_softpen(W.netid[nm], er.layer_index(L), float(wt))
     hp = O.get("hotpen", os.environ.get("EROUTE_HOTPEN", "0")).split(":")
     if float(hp[0]) > 0 and os.environ.get("BOARD_CONSTRAINTS") and os.path.exists(os.environ["BOARD_CONSTRAINTS"]):
         set_hotpen(W, os.environ["BOARD_CONSTRAINTS"], float(hp[0]), float(hp[1]) if len(hp) > 1 else 0.3, lambda s: print(s, flush=True))
@@ -1582,7 +1592,7 @@ if __name__ == "__main__":
     if "routes" in O: print("loaded %d earlier routes" % load_routes(W, O["routes"], "pin" in O))
     if "reopen" in O and os.path.exists(O["reopen"]): reopen(W, O["reopen"], lambda s: print(s, flush=True))
     only = re.compile(O["only"]) if "only" in O else None; skip = re.compile(O["skip"]) if "skip" in O else None
-    opt = dict(w=float(O.get("w", 0.2)), neck=float(O.get("neck", 0.15)), layers=tuple(int(v) for v in O.get("layers", "0,2,3,5").split(",")),
+    opt = dict(w=float(O.get("w", 0.2)), neck=float(O.get("neck", 0.15)), layers=er.layer_list(O["layers"]) if "layers" in O else er.ROUTE_LAYERS,
                rips=int(O.get("rips", 400)), maxrip=int(O.get("maxrip", 4)))
     nets = []
     for n, nm in W.netname.items():
@@ -1646,7 +1656,7 @@ if __name__ == "__main__":
         opt["terms"] = json.load(open(d + "/terms.json")); opt["power_nets"] = set(opt["terms"])
     if os.environ.get("BOARD_CONSTRAINTS") and os.path.exists(os.environ["BOARD_CONSTRAINTS"]):
         hl_ = json.load(open(os.environ["BOARD_CONSTRAINTS"])).get("hot_loops", {})
-        opt["hotrefs"] = sorted({c for v in hl_.values() for c in v.get("caps", [])} | {v["switch_pins"][0].split(".")[0] for v in hl_.values() if v.get("switch_pins")})
+        opt["hotrefs"] = sorted({c for v in hl_.values() for c in v.get("caps", [])} | {t.split(".")[0] for v in hl_.values() for t in v.get("switch_pins", [])})
     if _esc_on():
         if W.resv: print("escapes: %d kept from the pass before" % len(W.resv), flush=True)
         elif os.environ.get("EROUTE_ESC_EARLY") == "1": reserve_escapes(W, opt, lambda s_: print(s_, flush=True))

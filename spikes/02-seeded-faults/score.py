@@ -34,7 +34,7 @@ def constraints(d, c, pinnum):
         for cap in h["caps"]:
             if cap not in d["comps"]: out.add(f"hot loop {name}: {cap} is gone")
             elif not ({h["supply"], h["ret"]} <= nets_of[cap]): out.add(f"hot loop {name}: {cap} not across {h['supply']} and {h['ret']}")
-        for sp in h["switch_pins"]:
+        for sp in (h["switch_pins"][0], h["switch_pins"][-1]):      # the ends of the switch path (the pins between are on its inner nets)
             t = net_of(sp)
             if not t or not (t & {h["supply"], h["ret"]}): out.add(f"hot loop {name}: {sp} not on supply or return")
     for name, k in c.get("kelvin", {}).items():

@@ -4,10 +4,11 @@ import json, os, sys
 from victims import *
 TAG = os.environ['TAG']
 C = json.load(open(f'coup_{TAG}.json')); caps, pins, ln = node_caps()
-out = {'groups': {}, 'victims': {}}
+out = {'groups': {}, 'victims': {}, 'scored': list(SCORED)}
+PLANES = tuple(n for n in os.environ.get('LAYOUT_SOFTNETS', 'GND').split(',') if n)   # plane nets (board pack SOFTNETS)
 for g, d in C.items():
     out['groups'][g] = dict(C_self_pF=d['C_self_pF'], vsw=d['vsw'], to_gnd_pF=d['C'].get('GND', 0) * 1e12,
-                            to_planes_pF=sum(v for k, v in d['C'].items() if k in ('GND', 'PACK_P', '3V3')) * 1e12,
+                            to_planes_pF=sum(v for k, v in d['C'].items() if k in PLANES or k.split('/')[-1] in PLANES) * 1e12,
                             to_signals_fF=sum(v for k, v in d['C'].items() if category(k)) * 1e15)
     for net, c in d['C'].items():
         cat = category(net)

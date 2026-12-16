@@ -13,6 +13,8 @@ WARN NOSITE   a pin's route needs a via within reach of the pin and its neighbou
               holes, keep-outs). The line says what removes the sites: board edge, connector / hole (drilled pads),
               back-side part, top-side part, keep-out, or the pins it shares the gap with (percent of the cells the pin's
               track can reach that each one blocks; they overlap).
+--window=x0,y0,x1,y1   only the signal nets with a pad in the box (with --trial: a local trial route)
+--noalone     skip the one-net-at-a-time routes and the via-site hand-out (with --trial: only the trial route)
 --trial       also lays every signal net one after another with a small rip-up budget (a trial route of the bare
               placement, a few minutes) and prints the nets left open as WARN BOXED with the nets in their way.
 Last line: 'SITES fail <n> warn <m> | nets <k> tested | pins needing a via <a>, sited <b>'. Exit 1 with --strict on FAIL."""
@@ -77,17 +79,21 @@ def main():
     from scipy import ndimage
     W = er.World(D, verbose=False); _W = W
     G = er.G; NL = er.NL
-    _OPT = dict(w=0.2, neck=0.15, layers=(0, 2, 3, 5), rips=0, maxrip=0)
+    _OPT = dict(w=0.2, neck=0.15, layers=er.ROUTE_LAYERS, rips=0, maxrip=0)
     nn = plib.norm_net
-    plane = {nn(x) for x in R.get("plane_nets", ["GND", "3V3"])} | {nn(x) for x in er.SOFTNETS}
+    plane = {nn(x) for x in R.get("plane_nets", [])} | {nn(x) for x in er.SOFTNETS}
     skipn = plane | {nn(x) for x in R.get("pour_nets", [])} | {nn(k) for k, v in con.get("nets", {}).items() if v.get("kind") in ("power", "return")}
     padsof = collections.defaultdict(list)
     for p in D["pads"]:
         if p["net"] and not p["net"].startswith("unconnected-"): padsof[p["net"]].append(p)
     sig = [W.netid[nm] for nm, ps in sorted(padsof.items()) if nn(nm) not in skipn and len(ps) > 1 and nm in W.netid and W.net_window(W.netid[nm]) is not None]
     sig = [n for n in sig if W.pieces(n)[2] > 1]
+    if opt.get("window"):          # only nets with a pad in the window (the what-if of layout.sh try)
+        wx0, wy0, wx1, wy1 = map(float, opt["window"].split(","))
+        sig = [n for n in sig if any(wx0 <= p["x"] <= wx1 and wy0 <= p["y"] <= wy1 for p in padsof[W.netname[n]])]
     jobs = int(opt.get("jobs") or os.cpu_count() or 1)
-    if jobs > 1:
+    if "noalone" in opt: res = []
+    elif jobs > 1:
         import multiprocessing as mp
         with mp.get_context("fork").Pool(jobs) as pool: res = pool.map(_alone, sig, chunksize=4)
     else: res = [_alone(n) for n in sig]
@@ -208,8 +214,9 @@ def main():
     if "quiet" not in opt:
         for k, s, _ in fails: print("FAIL %-8s %s" % (k, s))
         for k, s, _ in warns: print("WARN %-8s %s" % (k, s))
-    summ = "SITES fail %d warn %d | nets %d tested%s | pins needing a via %d, sited %d | %.0f s" % (
-        len(fails), len(warns), len(sig), (", %d parts beside the board left out" % len(parked)) if parked else "", len(cands), sited, time.time() - t0)
+    nbox = sum(1 for k, _, _ in warns if k == "BOXED")
+    summ = "SITES fail %d warn %d%s | nets %d tested%s | pins needing a via %d, sited %d | %.0f s" % (
+        len(fails), len(warns), (" (trial route left %d nets open: these will likely stay open in the real route too)" % nbox) if "trial" in opt else "", len(sig), (", %d parts beside the board left out" % len(parked)) if parked else "", len(cands), sited, time.time() - t0)
     print(summ)
     if opt.get("json"):
         json.dump(dict(fail=[dict(kind=k, what=s, parts=ps) for k, s, ps in fails], warn=[dict(kind=k, what=s, parts=ps) for k, s, ps in warns],

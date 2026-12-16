@@ -9,7 +9,11 @@ when the run is made (`LAYOUT_BOARD=<pack> L init <run>`); the run remembers it.
 | `L init <run> [example dir]` | 5 s | run folder with the pack's start board (`base.e.json`); with an example dir its moves / copper / routes files |
 | `L parts <run> [section \| REF... \| --unplaced]` | 1 s | the schematic for placing: sections and parts (`=` fixed, `*` not placed); a section's parts with value, size and nets; one part pad by pad with the other pads on each net, the pin it serves, its hot loop |
 | `L pinmap <REF or glob...> [run]` | 1 s | pads by side (N up, S down, W left, E right) with nets, in the run's placement; `centre` = exposed pads |
-| `L moves <run> [moves.txt]` | 4 s | the placement screen: `placement.json`, FAIL / WARN lines, `PLACECHECK` summary, `place.png`. No KiCad, no copper |
+| `L moves <run> [moves.txt]` | 8 s | the placement screen: `placement.json`, FAIL / WARN lines, `PLACECHECK` summary, then the room check (first WARN lines and the `ROOM` line; all of them in `<run>/room.txt`) and the macro flow (`WARN CROSS` lines and the `FLOW` line; the text map in `<run>/flow.txt`), `place.png` with the room overlay, `flow.png`. No KiCad, no copper |
+| `L block <run> <REF or section or x0,y0,x1,y1>` | 1-3 min | trial route of one block right after you place it (the router's own rules, the rest of the board as it stands). `OPEN` per pin the trial leaves open: which routes fill its way out and the movable parts at the pin. `FIX` lines: moves of nearby parts (pushing up to three neighbours out of the way) that the trial tested and that close that pin, with the block's open count before and after; `SPREAD`: the whole row in front of a chip edge pushed out together. Paste a line into `moves.txt` as it is. A fix is local: run `L block` on the neighbour blocks again after taking one. `--nofix` for the open pins only (30-60 s) |
+| `L try <run> snippet.txt [--keep]` | 6-30 s | what-if before you commit a few move lines: local trial route of the nets in the window (nets newly boxed in or freed, by name), room warnings (FANOUT band at a busy chip edge, STITCH end with no via spot, MOUTH of a power pin blocked) and new FAIL lines, before / after. Deterministic, so a difference is the move's doing. `--keep` appends the snippet when nothing got worse |
+| `L flow <run>` | 1 s | macro view -> `<run>/flow.txt` (a character map of the board, one letter per section, then each section's centre, every power tree edge with its current and length, data links between blocks) and `<run>/flow.png`: sections as areas, power trees between sections (width = current), data links between blocks, connectors. `WARN CROSS` when two 1 A+ power trees cross; `NOTE THROUGH` / `NOTE REPEAT` for the picture. Works on a half-placed board (parked parts are left out), so use it right after the big parts go down. Last line `FLOW power <A*mm> ...`: lower is shorter power paths (follows graded loss, rank correlation 0.44 on 16 bench boards) |
+| `python3 tools/layout/place/room.py <run>/base.e.json <run>/placement.json` | 1 s | the room check on its own: fan-out band per chip edge sized for the signals leaving it, plane-stitched passive ends with no via spot, parts in a power pin's 2.5 mm mouth. A picture of where copper needs room, not a rule: on 17 bench boards it predicted boxed pins only weakly. `L render-place` draws it on the placement picture (amber fan-out bands, violet pour mouths, dots on plane-stitched ends) |
 | `L check-place <run>` | 1 s | the check alone; `placecheck.txt`, `placecheck.json` |
 | `L render-place <run> [--window=x0,y0,x1,y1]` | 3 s | `place.png`: both sides, power parts coloured, FAIL parts red, failed `near` pairs joined by a red line |
 | `L place <run> <moves.txt>` | 2-3 min | placement -> copper plan -> DRC -> DC loss; `SCORE` line, `cu.F.png`, `cu.B.png`. Refuses while parts are `UNPLACED` |
@@ -17,7 +21,7 @@ when the run is made (`LAYOUT_BOARD=<pack> L init <run>`); the run remembers it.
 | `L yard <run> x0,y0,x1,y1` | 2 s | whether planned power copper can leak into an escape yard |
 | `L apply-place <run>` | 5 s | `bare.kicad_pcb`: the start board with the parts moved and flipped, no copper |
 | `L view <run> x0 y0 x1 y1 [nets]` | 5 s | copper picture of a window with net names (after `L place`) |
-| `L grade <run> cu --hot --no-coup --jobs 2` | 5-25 min | hot loops of the planned copper: `grade_cu/gate.json` check `hot_loops_tier1` ("7 of 7 pass tier 1, sum 5.59 nH"), per loop in `metrics.json` `hot_rows`; the unconnected check fails on an unrouted board |
+| `L grade <run> cu --hot --no-coup --jobs 2` | 5-25 min | hot loops of the planned copper: `grade_cu/gate.json` check `hot_loops_tier1` (e.g. Monolith "7 of 7 pass tier 1, sum 5.59 nH"), per loop in `metrics.json` `hot_rows`; the unconnected check fails on an unrouted board |
 
 `check-place` and `render-place` also take a board file (`<name>.kicad_pcb`); outputs go beside it.
 `python3 tools/layout/place/fromboard.py <start dump> <board dump> out.json` then `place/tomoves.py out.json moves.txt`
@@ -37,7 +41,7 @@ U12 14.7 46.5 r270 B            # flip to the bottom side (only where the board'
 beside C93 U9.38 N              # C93's pad on pin 38's net straight north of that pin, courtyards 0.15 mm apart
 beside R91 C93 E 0.1            # east of C93, centred on it
 row R92,R93 R91 E               # a row continuing east
-twin Q401,Q402,C430,C438,U403   # the other port's copies at the rules' offset (R4xx -> R5xx)
+twin Q401,Q402,C430,C438,U403   # the parallel copy at the rules' twin offset (Monolith: R4xx -> R5xx)
 twin U405,C401,C402 -13 0       # copies at another offset
 R402,R403 +0 +1.9               # group shift from the START board's spots (only useful on a placed start board)
 ```
@@ -53,7 +57,9 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
   `L place` plans no copper until it is gone.
 - FAIL `OVERLAP`, `OFFBOARD`, `KEEPOUT`, `FIXED`: illegal; fix before anything else.
 - FAIL `HOLE`: a pad within 0.2 mm of a drilled pad of another part on another net (tooling hole, wire pad).
-- FAIL `HOTCAP`: the first capacitor of a hot loop is not pad to pad with its switch (limit 1.5 mm).
+- FAIL `HOTCAP`: the first capacitor of a hot loop is not pad to pad with its switch (limit 1.5 mm). For a switch
+  of several parts (discrete half bridge) the supply side is measured to the high-side drain; the return side to
+  the shunt's ground pad only warns, beyond 6 mm (it closes through the plane).
 - WARN `HOTVIA`: the return pins of a hot loop's switch, or its first capacitor's return pad, have no spot for a
   through via (a pad of another net on any layer is in the way, usually a fixed back-side part). About 0.2 nH per
   loop: move the block until the line is gone.
@@ -61,9 +67,12 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
   pair, or its pads do not face them. The line ends with the move line for the best spot.
 - FAIL `FAR`: a power part away from its partner (rules `near`); the picture will show it as a sprawl.
 - WARN `NOVIA`: a pin with nowhere to drop its via; `WALLED`: a pin with no straight 1 mm way out; `FRONT`: a two-pad
-  part parked in front of pins it does not serve; `DECAP`: a served capacitor too far from its pin.
+  part parked in front of pins it does not serve; `DECAP`: a served decoupling capacitor too far from its pin; `SERVE`: another served part (gate resistor,
+  filter capacitor) more than 3 mm from its pin.
   A finished good placement still shows some tens of `WALLED` lines on pins whose own capacitor stands at them;
-  read them for pins whose net has to leave.
+  read them for pins whose net has to leave. `L moves` prints `WALLED` and `FRONT` as one count line each when
+  there are 10 or more of the kind; the lines are in `<run>/placecheck.txt` (`grep 'WARN WALLED' ...`, or
+  `L check-place <run> --refs=U401` for one chip).
 - `L sites <run>` (1 min, no KiCad; also run by `L place`, and by `L joins` on the planned board with `--trial`: `WARN BOXED` lines): the router's
   own masks on the bare placement. Every signal net is routed on its own, then the vias those routes want are
   handed out one site per pin. `FAIL SHUTIN <net>`: no path whatever the order, with the boxed pad and what takes
@@ -74,4 +83,4 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
   pins with one way out.
 - `L pads <run> REF...` (pad boxes and centres as placed), `L win <run> x0 y0 x1 y1` (courtyards in a window),
   `L free <run> W H [x0 y0 x1 y1] [REF,..]` (top-side spots where a W x H courtyard fits): seconds.
-- `twins n of m`: how many Port 2 parts repeat Port 1 at the default offset; `bottom n`: movable parts on the bottom (0 on a top-side-only board).
+- `twins n of m`: how many second-copy parts repeat the first at the rules' twin offset (boards with one); `bottom n`: movable parts on the bottom (0 on a top-side-only board).

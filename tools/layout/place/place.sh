@@ -6,7 +6,8 @@
 #                                    copper stripped) with KiCad; then <run>/bare.place.json (dump of what KiCad made)
 #   check-place <run|board.kicad_pcb> [--refs=U401,...]
 #                                    placement check -> <run>/placecheck.txt, placecheck.json; prints FAIL lines,
-#                                    the first WARN lines and the PLACECHECK summary
+#                                    the first WARN lines (WALLED and FRONT as one count each when there are 10
+#                                    or more of the kind) and the PLACECHECK summary
 #   render-place <run|board.kicad_pcb> [--window=x0,y0,x1,y1] [--out=file.png]
 #                                    picture -> <run>/place.png (a --window crop: place_<x0>_<y0>_<x1>_<y1>.png); power
 #                                    parts in colour, FAIL parts red, WARN parts magenta (runs the check first)
@@ -16,6 +17,11 @@
 #                                    neighbours use up); --trial adds a trial route of the signals (WARN BOXED, +2 min);
 #                                    --cu tests the planned board <run>/cu.e.json (hand copper counts) -> <run>/sites.txt
 #   For a board file the outputs go beside it as <name>.placecheck.*, <name>.place.png.
+#   block <run> <REF | section | x0,y0,x1,y1> [--cu] [--nofix]
+#                                    trial route of one block right after you place it (about 1 min): every pin left
+#                                    open, why, and tested moves that close it (FIX lines to paste) -> <run>/block.txt
+#   flow <run> [--min_a=0.5]         macro view: sections, power trees between them, data links between blocks ->
+#                                    <run>/flow.png; WARN CROSS / THROUGH / REPEAT (see flow.py), seconds
 #   parts <run> [section name | REF ... | --unplaced]
 #                                    the schematic for placing: sections and their parts, what each pad connects to,
 #                                    which pin a capacitor serves, what is still beside the board
@@ -25,7 +31,8 @@
 # placement relative to the template written beside it (<board>.placement.json, fromboard.py).
 set -o pipefail
 HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
-[ -z "$LAYOUT_RUN" ] && [ -n "$2" ] && export LAYOUT_RUN=$2
+if [ -z "$LAYOUT_RUN" ] && [ "$1" = pinmap ]; then for _a in "${@:2}"; do if [ -d "${RUNS:-${LAYOUT_RUNS:-/nonexistent}}/$_a" ] || [[ $_a == */* && -d $_a ]]; then export LAYOUT_RUN=$_a; fi; done
+elif [ -z "$LAYOUT_RUN" ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi
 . "$HERE/../env.sh"; . "$HERE/common.sh"
 sub=$1; shift
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; *) echo "$RUNS/$1";; esac; }
@@ -65,7 +72,12 @@ case $sub in
     src "$1"; shift
     CK=$OUTD/${PRE}placecheck
     python3 "$PLACE/pcheck.py" "$BASE" $PL --json="$CK.json" "$@" > "$CK.txt"; rc=$?
-    grep "^FAIL" "$CK.txt"; grep "^WARN" "$CK.txt" | head -${PLACE_WARN_LINES:-15}
+    grep "^FAIL" "$CK.txt"
+    # WALLED and FRONT come by the dozen on a dense board: a count per kind unless there are few (PLACE_FEW, default
+    # under 10 of a kind are listed); the other kinds as lines, the first PLACE_WARN_LINES. Every line is in $CK.txt
+    grep "^WARN" "$CK.txt" | grep -v "^WARN \(WALLED\|FRONT\) " | head -${PLACE_WARN_LINES:-15}
+    for k in WALLED FRONT; do n=$(grep -c "^WARN $k " "$CK.txt")
+      if [ "$n" -ge "${PLACE_FEW:-10}" ]; then echo "WARN $k x $n (count only; the lines: grep 'WARN $k' $CK.txt)"; else grep "^WARN $k " "$CK.txt"; fi; done
     n=$(grep -c "^WARN" "$CK.txt"); [ "$n" -gt "${PLACE_WARN_LINES:-15}" ] && echo "... $n WARN lines in all: $CK.txt"
     tail -1 "$CK.txt"; exit $rc ;;
   sites)
@@ -79,8 +91,14 @@ case $sub in
     for x in "$@"; do case $x in --out=*) out=${x#--out=};; --window=*) w=${x#--window=}; extra+=("$x"); out=${out:-$OUTD/${PRE}place_${w//,/_}.png};; *) extra+=("$x");; esac; done
     out=${out:-$OUTD/${PRE}place.png}; CK=$OUTD/${PRE}placecheck
     python3 "$PLACE/pcheck.py" "$BASE" $PL --json="$CK.json" > "$CK.txt"
-    python3 "$PLACE/render.py" "$BASE" $PL "$out" --check="$CK.json" --title="$TAG" "${extra[@]}"
+    python3 "$PLACE/room.py" "$BASE" $PL --json="$OUTD/${PRE}room.json" --quiet > /dev/null 2>&1 || true
+    python3 "$PLACE/render.py" "$BASE" $PL "$out" --check="$CK.json" --room="$OUTD/${PRE}room.json" --title="$TAG" "${extra[@]}"
     tail -1 "$CK.txt" ;;
+  block)
+    src "$1"; shift; [ -f "$OUTD/base.e.json" ] || { echo "block needs a run folder (layout.sh init / moves first)"; exit 1; }
+    python3 "$PLACE/block.py" "$OUTD" "$@" --json="$OUTD/${PRE}block.json" | tee "$OUTD/${PRE}block.txt" ;;
+  flow)
+    src "$1"; shift; python3 "$PLACE/flow.py" "$BASE" $PL --png="$OUTD/${PRE}flow.png" --json="$OUTD/${PRE}flow.json" --txt="$OUTD/${PRE}flow.txt" --title="$TAG" "$@" ;;
   parts)
     src "$1"; shift; python3 "$PLACE/parts.py" "$BASE" ${PL:+--p "$PL"} "$@" ;;
   yard)

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""bus4.py <spec.json> <bare.json> [--net=PACK_P] [--from=In2.Cu] [--layer=In4.Cu] [--mode=copy|strip] [--w=4]
+"""bus4.py <spec.json> <bare.json> --net=NET [--from=LAYER] [--layer=LAYER] [--mode=copy|strip] [--w=4]
           [--join=1.5] [--prio=10] [--clip=0.6] [--box=x0,y0,x1,y1;...] [--min_a=A [--reach=3]]
 Team A strapfix copper step (after split_spec.py, before write_copper.py): a second copy of a bus net on a layer the
-router never routes on (In1/In4 are the GND planes; router.py routes F, In2, In3, B only). Signal routes can cut the
-soft In2 PACK_P pour into islands, but on In4 only signal VIAS pass (KiCad refill clears them), so this copper stays
-joined after routing whatever the router does, and it blocks no track or via of the router at all.
+router never routes on (a plane layer: the router routes every layer that is not a plane). Signal routes can cut
+the soft inner pour of a bus net into islands, but on a plane layer only signal VIAS pass (KiCad refill clears them),
+so this copper stays joined after routing whatever the router does, and it blocks no track or via of the router.
+Defaults (board pack BUS4 / BUS4B give the options): --net is required; --from = the inner layer that holds the
+net's largest planned pour; --layer = the last plane layer of the board (bare.json layer types / PLANE_LAYERS).
+Monolith: BUS4="--mode=strip+copy --w=3 --box=88,100,122,140 --min_a=2" copies PACK_P from In2 onto In4.
   --mode=copy : the whole --from pour outline(s) of the net, as zones on --layer (priority above the GND plane)
   --mode=strip: only bands of width --w along a minimum spanning tree over the net's via groups (straight lines
                 between group anchors, Kruskal), clipped to the board outline less --clip mm; one zone per polygon.
@@ -19,11 +22,26 @@ import numpy as np
 from shapely.geometry import Polygon, LineString, Point, mapping
 from shapely.ops import unary_union
 a = [x for x in sys.argv[1:] if not x.startswith("--")]; opt = dict(x[2:].split("=", 1) for x in sys.argv[1:] if x.startswith("--"))
-NET = opt.get("net", "PACK_P"); FROM = opt.get("from", "In2.Cu"); LAY = opt.get("layer", "In4.Cu"); MODE = opt.get("mode", "copy")
-W = float(opt.get("w", 4)); JOIN = float(opt.get("join", 1.5)); PRIO = int(opt.get("prio", 10)); CLIP = float(opt.get("clip", 0.6))
-MAXL = float(opt.get("maxlen", 40)); OUT = opt.get("out", a[0])
+import os
 S = json.load(open(a[0])); D = json.load(open(a[1]))
 def zpoly(p): return Polygon(p["ring"], p.get("holes", []))
+if "net" not in opt: sys.exit("bus4.py: --net=NET is required (board pack BUS4 / BUS4B)")
+NET = opt["net"]; MODE = opt.get("mode", "copy")
+def _planes():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "copper"))
+    import stack
+    if D.get("layer_types") or os.environ.get("PLANE_LAYERS") is not None: return stack.planes(D["layers"], D.get("layer_types"))
+    return [D["layers"][1], D["layers"][-2]] if len(D["layers"]) >= 4 else []
+def _from():
+    area = {}
+    for z in S["zones"]:
+        if z["net"] == NET and z["layer"] in D["layers"][1:-1]: area[z["layer"]] = area.get(z["layer"], 0) + sum(zpoly(p).area for p in z["polys"])
+    return max(area, key=area.get) if area else D["layers"][0]
+FROM = opt.get("from") or (_from() if MODE != "fill" else "")
+LAY = opt.get("layer") or (_planes() or [D["layers"][-1]])[-1]
+print("bus4: net %s, from %s onto %s, mode %s" % (NET, FROM or "-", LAY, MODE))
+W = float(opt.get("w", 4)); JOIN = float(opt.get("join", 1.5)); PRIO = int(opt.get("prio", 10)); CLIP = float(opt.get("clip", 0.6))
+MAXL = float(opt.get("maxlen", 40)); OUT = opt.get("out", a[0])
 board = unary_union([Polygon(o["ring"]) for o in D["outline"]]).buffer(-CLIP)
 src = unary_union([zpoly(p) for z in S["zones"] if z["net"] == NET and z["layer"] == FROM for p in z["polys"]])
 from shapely.geometry import box as _box
