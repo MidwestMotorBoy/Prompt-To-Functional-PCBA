@@ -19,12 +19,12 @@ matplotlib, shapely (`yard` only).
 | `park.py` | clean start: a placement that parks every movable part beside the board at 0 degrees (apply with `apply.py` to make a pack's start board) |
 | `tomoves.py` | placement file -> absolute moves file (with `fromboard.py`: carry a placement to another start board) |
 | `place.sh` | the subcommands below; `pinmap.sh`, `check-place.sh`, ... are one-line wrappers so `layout.sh` finds them |
-| `rules/monolith.json` | board placement rules: fixed parts, port twin offset, power parts, the `near` list, check limits |
+| `boards/<pack>/place_rules.json` | board placement rules (the pack's; Monolith: `boards/monolith/place_rules.json`): fixed parts, port twin offset, power parts, the `near` list, check limits |
 | `common.sh` | `place_base` (template dump, cached in `$RUNS/_base/`), `place_dump` |
 
 Base dump: the run's `base.e.json` (made by `layout.sh init`) when the run has one, else `$RUNS/_base/<board>.place.json`
 (made once from `$BOARD_TEMPLATE_DIR/board.kicad_pcb`). Rules: `$PLACE_RULES`, else `$BOARD/place_rules.json`, else
-`place/rules/$BOARD_NAME.json`. Hot loops, served pins, pin names: `$BOARD_CONSTRAINTS`; values: `$BOARD_NETLIST`.
+the pack's `place_rules.json` (`PLACE_RULES`). Hot loops, served pins, pin names: `$BOARD_CONSTRAINTS`; values: `$BOARD_NETLIST`.
 
 ## Subcommands (through `layout.sh`; each writes into `$RUNS/<run>/`)
 

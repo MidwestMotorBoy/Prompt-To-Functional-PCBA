@@ -3,7 +3,12 @@ Does any text file of a bench checkout hold a spot of a movable part from an ear
 placement ({ref: [x, y, ...]}, or a board dump with 'fps') it looks for the part's x and y, as written with 2 to 4
 decimals, within 60 characters of each other in any text file. Fixed parts (rules) are skipped. Exit 1 on a hit."""
 import sys, os, re, json
-root = sys.argv[1]; rules = json.load(open(os.path.join(root, "tools/layout/place/rules/monolith.json")))
+root = sys.argv[1]
+# fixed parts: every board pack's placement rules in the checkout (tools/layout/boards/*/place_rules.json)
+import glob
+rules = dict(fixed=[], fixed_prefix=[])
+for f in glob.glob(os.path.join(root, "tools/layout/boards/*/place_rules.json")):
+    r = json.load(open(f)); rules["fixed"] += r.get("fixed", []); rules["fixed_prefix"] += r.get("fixed_prefix", [])
 def fixed(r):
     m = re.match(r"[A-Z]+", r); return r in rules["fixed"] or (m and m.group() in rules["fixed_prefix"])
 spots = {}

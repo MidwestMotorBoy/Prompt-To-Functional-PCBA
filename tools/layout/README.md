@@ -72,7 +72,7 @@ a placement names every one of them (`LAYOUT_BOARD=monolith-clean layout.sh init
 examples were made on it. In the full repository `boards/monolith-clean/examples/team-b` is the same team B board
 carried over as absolute moves: it rebuilds pad for pad (0.903 W planned, 0 DRC).
 
-Top side only (owner's rule, 2026-12-07; `place/rules/monolith.json` `top_only`): a movable part on the bottom side
+Top side only (owner's rule, 2026-12-07; `top_only` in the pack's `place_rules.json`): a movable part on the bottom side
 is `FAIL BOTTOM` in the placement check, `place` plans no copper for it, and the grade's gate has a `top_side_only`
 line.
 The examples are older than the rule (team B: 18 parts on the bottom): `ALLOW_BOTTOM=1` in their `plan.env` lets `place` build them, the check and the gate still report the parts; never set it on new work.
@@ -136,8 +136,22 @@ Move the part in front of the row, then route again; a hand track should be the 
   by accident: without the In4 copy the pack net lost 0.15 W more).
 - Placement check `HOTFIT` (first capacitor of a converter chip centred on its supply / ground pin pair; `place/pcheck.py`) and the `LOSS` table (`layout.sh loss`).
 
-## What is still tied to Monolith
+## What a board pack holds
 
-The router's layer stack and rule values (`route/er.py`), the copper planner's options and the In4 bus box, the
-placement rules (`place/rules/monolith.json`) and the grading pair list (`grade/monolith_pairs.json`). A second board
-needs its own board pack and these four made data-driven.
+The kit names no board: every board-specific fact comes from the board pack `boards/<name>/` (all of it is listed,
+with defaults, in `docs/board-pack.md`):
+
+- `board.sh`: where the circuit code's `constraints.json` and `netlist.json` are, the hot loops, the plane nets
+  (`SOFTNETS`), the switching and quiet net patterns (`QUIET_AGG`, `QUIET_NETS`), and only those copper recipe and
+  router values that differ from the defaults (`PLAN_OPTS`, `BUS4`, `BUS4B`, `EROUTE_OPTS_DEFAULT`, ...).
+- `template/board.kicad_pcb`, `.kicad_pro`, `.kicad_dru`: the start board and, from them, the **layer stack** (copper
+  layers, plane layers = the layers typed `power`, thicknesses), the net classes and the rule values the router,
+  cleanup and checks use. 6, 4 and 2 layers route; PD Tap is the 4-layer proof (F, In1 GND, In2 power + signal, B).
+- `place_rules.json`, `grade_pairs.json`: placement rules and the grade's proxy pairs.
+- optional `coup_groups.json`, `coup_victims.json`, `rubric.json`: the coupling solve's switch groups and victims and
+  the rubric's point scales. Without them they are derived from the constraints (switching nets, Kelvin nets,
+  converter feedback pins, heat, loop count); Monolith keeps files that reproduce its earlier numbers exactly.
+- the hot-loop gate's part limits: `GRADE_LIMITS`, found by default in `designs/<x>/limits` beside the constraints.
+
+`layout.sh init` prints the pack in a line starting `===`, and says so when it is the default pack because
+`LAYOUT_BOARD` is not set; a run keeps its pack, and a run of one pack is never reused for another.

@@ -10,7 +10,7 @@ a `/`). Every subcommand writes only into the run folder and ends with a one-lin
 | `REPO` | two folders above `tools/layout` | repository root (shared tools under `tools/`) |
 | `RUNS` | `$LAYOUT_RUNS`, else `$REPO/../runs` | where run folders go |
 | `KICAD_MODE` | `docker` | `docker`: image `$KICAD_IMAGE` (default `kicad/kicad:10.0`), run folder mounted at `/w`. `native`: `kicad-cli` and a python that imports `pcbnew` on PATH (`KICAD_PY`) |
-| `BOARD` | `$LAYOUT/boards/$LAYOUT_BOARD` (default `monolith`) | board pack; its `board.sh` is sourced last |
+| `BOARD` | `$LAYOUT/boards/$LAYOUT_BOARD`, else the run's own pack, else `boards/default.txt` (said in a `===` line) | board pack; its `board.sh` is sourced, then the pack defaults (`docs/board-pack.md`) |
 
 `kicad.sh <dir> "<command>"` runs one command with KiCad's python / kicad-cli in `<dir>` (used by the python tools).
 `tools/cleanup/clean_board.sh` is called as is and always uses docker.
@@ -18,7 +18,8 @@ Host python needs numpy, scipy, shapely 2, numba, pillow (`requirements.txt`).
 
 ## Board pack (`boards/<name>/board.sh`)
 
-Everything board-specific. Each value can be overridden from the environment.
+Everything board-specific. Each value can be overridden from the environment. The full list with the defaults a
+pack gets when it leaves a value out, and the checklist for a new board: `docs/board-pack.md`.
 
 | Variable | Monolith value | Used by |
 |---|---|---|
@@ -29,15 +30,15 @@ Everything board-specific. Each value can be overridden from the environment.
 | `ROUTE_SKIP` | `^(GND|PACK_P|3V3)$` | nets left out of route pass 1 |
 | `NET_AT_FMT` | `/USB Port %s/%s` | short names `NAME@N` in copper.txt / routes.txt |
 | `PLANNER`, `PLAN_C`, `PLAN_OPTS` | planner P, `constraints_plan.json`, rule switches | power copper plan |
-| `BUS4`, `BUS4B` | PACK_P strip+copy on In4 with box `88,100,122,140`; soft GND fill on B.Cu | extra copper steps (`copper/planner/bus4.py`) |
+| `BUS4`, `BUS4B` | `--net=PACK_P --from=In2.Cu --layer=In4.Cu` strip+copy with box `88,100,122,140`; soft GND fill on B.Cu | extra copper steps (`copper/planner/bus4.py`) |
 | `EROUTE_OPTS_DEFAULT` | `--softpen=PACK_P:2:1.0 --w=0.15 --neck=0.15` | router options for every pass, one signal width (override with `EROUTE_OPTS`) |
 | `POWER_OPEN_OK` | `GND 3V3` | power nets (short names) that may stay in `power_open` after the copper plan; any other open power net gets `WARN POWEROPEN` from `place` / `loss` |
 | `QUIET_AGG`, `QUIET_NETS` | switch-node and quiet net patterns | the quiet step after routing (and `EROUTE_QUIETPEN` in the passes, off by default) |
 | `LOOK_OPTS` | `--hotpen=6` | retree and quiet steps: price on every hot loop's area (`hot_loops` in `BOARD_CONSTRAINTS`) |
 | `BOARD_EXAMPLE` | `$BOARD/examples/team-e` | worked example for `init <run> example` (moves.txt, copper.txt, routes.txt); the folder is in the full repository only, a clean-start checkout has none |
 
-A new board: copy the folder, point the template and constraints at the new board, set the plane nets, empty
-`BUS4`/`BUS4B`, and write its own `constraints_plan.json` (or set `PLAN_C=$BOARD_CONSTRAINTS`).
+A new board: `docs/board-pack.md` (checklist at the end). `boards/pdtap` is a pack of data only: its `board.sh` sets
+six values.
 
 ## Subcommands
 
@@ -50,7 +51,7 @@ A new board: copy the folder, point the template and constraints at the new boar
 | `route <run> [last pass] [--keep[=routes.json]] [--no-improve] [--no-quiet] [--no-retree] [--no-rrr] [--no-esc]` | `route/route.sh`: pass 1 taps + power + signals, passes 2.. everything with real fills (default up to 4, stops at 0 unconnected; `--reopen` pulls joins KiCad reports open), the improve step (`eroute.py --improve` with `--flow=cu.jmap.npz`: routes that cut most across the planned current are laid again one at a time, with `IMPROVE_OPTS` of the board pack after `EROUTE_OPTS`; a new route must leave every pour it crosses whole, a parted plane sheet is joined again; taken only when KiCad finds the board no worse), the quiet step (`eroute.py --quiet=QUIET_AGG;;QUIET_NETS`, two regular expressions of the board pack: quiet nets laid again with a price near switching copper, taken under the same rule), `etidy.py`, `eapply.sh` -> `rt`; then scored with its own copper. `--keep`: the routes of this run's last result (or of the named `rt.routes.json`) that are still legal and still join their net are laid again first. In every pass, nets still open after rip-up go to the rip-up loop (`EROUTE_RRR`, `--no-rrr` turns it off) and then to escapes for their fine-pitch pins (`EROUTE_ESC`, `--no-esc`); see README "Route closure" | `r<i>.*`, `route<i>.log`, `ri.*`, `improve.log`, `rt.kicad_pcb`, `rt.drc.json`, `rt.e.json`, `rt.score.json`, `rt.F.png`, `rt.B.png` | 12-40 min on the worked example; 50 min to 2 h on a clean-start placement (tenth bench run: 131 min) |
 | `clean <run> [board]` | `clean/clean.sh`: `tools/cleanup/clean_board.sh` on `rt.kicad_pcb` with the template rules, then scored | `clean/` (report, DRC before/after, log), `clean.kicad_pcb`, `clean.e.json`, `clean.score.json` | 3-6 min |
 | `score <run> [board]` | DRC + DC loss with the board's own copper (no re-plan) | `<board>.score.json`, `.dc.json`, `.drc.json` | 25 s |
-| `view <run> x0 y0 x1 y1 [nets] [--board=B] [--layers=F,In2,In3,B] [--scale=N]` | `eview.py` crop: pours, pads with numbers, tracks by layer, part refs, net names, open connections from DRC; `nets` = comma list of substrings to label/highlight | `view_<board>_<x0>_<y0>.png` | 2 s |
+| `view <run> x0 y0 x1 y1 [nets] [--board=B] [--layers=F,In2,B] [--scale=N]` (default: every layer that is not a plane) | `eview.py` crop: pours, pads with numbers, tracks by layer, part refs, net names, open connections from DRC; `nets` = comma list of substrings to label/highlight | `view_<board>_<x0>_<y0>.png` | 2 s |
 | `status <run>` | one line per scored stage and per route pass | | |
 
 Helpers (from the bench agents' own scripts, `helpers/`): `pads <run> REF...`, `win <run> x0 y0 x1 y1`,
@@ -119,7 +120,9 @@ void x,y [r]               extra pour void (default r 0.52 mm) round a hand tap 
 shift dx dy                add dx, dy to every x,y on the lines below; `shift 0 0` ends it
 ```
 
-Layer indices: 0 F.Cu, 1 In1, 2 In2, 3 In3, 4 In4, 5 B.Cu. The router routes on 0,2,3,5 (In1/In4 are ground planes).
+Layers: an index into the board's own stack (0 = F.Cu, last = B.Cu; Monolith 0 F, 1 In1, 2 In2, 3 In3, 4 In4, 5 B) or a
+name (`F`, `In2`, `B.Cu`). The router routes every layer that is not a plane (Monolith 0,2,3,5; PD Tap F, In2, B);
+a tap's default arrival layer is the last inner routing layer (`docs/board-pack.md`, Stack).
 
 **routes.json** (router output, `eapply.py` input): `{"routes": [{"net", "items": [["T", L, ax, ay, bx, by, w] |
 ["V", -1, x, y, size, drill]], "meta": {"tap"|"pin"|"esc"|...}}], "voids": [{"x","y","r"}]}`, and with escapes on:

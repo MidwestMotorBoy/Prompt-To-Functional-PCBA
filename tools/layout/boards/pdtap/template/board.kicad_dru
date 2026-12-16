@@ -1,9 +1,9 @@
 (version 1)
 
-# JLC multilayer: component-hole annular ring >= 0.254 mm on 2 oz outer copper. Holes under 0.5 mm are vias
+# JLC 4-layer (JLC04161H-7628: 1 oz outer, 0.5 oz inner, 1.6 mm): component-hole annular ring >= 0.25 mm. Holes under 0.5 mm are vias
 # (including the thermal vias inside exposed pads) and follow the via rules. The HRO USB-C shell slots
 # (0.5 x 1.0 drill in 0.9 x 1.4 pads) follow the maker's layout instead.
-(rule "PTH annular ring (2 oz)"
+(rule "PTH annular ring"
 	(constraint annular_width (min 0.25mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.Hole_Size_X >= 0.5mm && !A.memberOfFootprint('J101')"))
 
