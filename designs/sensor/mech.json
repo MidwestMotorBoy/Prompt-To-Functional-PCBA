@@ -1,0 +1,19 @@
+{
+ "_doc": "Sensor board mechanics: outline (mm, KiCad page coordinates), mounting holes, the parts whose spot the mechanics fix [x, y, KiCad orientation in degrees]",
+ "outline": [100, 100, 154, 136],
+ "hole_fp": "MountingHole:MountingHole_2.7mm_M2.5",
+ "holes": {"H1": [103, 103], "H2": [151, 103], "H3": [103, 133], "H4": [151, 133]},
+ "fixed": {
+  "J101": [105.3, 109.0, 270],
+  "J601": [105.3, 120.2, 270],
+  "J401": [148.7, 127.3, 90],
+  "J501": [114.0, 133.9, 90]
+ },
+ "park": [165, 100],
+ "fixed_why": {
+  "J101": "supply screw terminal: wire entry at the left edge, upper half (field wiring side of the enclosure)",
+  "J601": "RS-485 screw terminal: wire entry at the left edge, lower half, beside the supply (one cable gland for supply and bus)",
+  "J401": "load-cell screw terminal: wire entry at the right edge, the far side from the supply and the bus; pin 1 (EXC+) at the bottom, pin 5 (shield) at the top",
+  "J501": "SWD header on the bottom edge, reached with the lid off"
+ }
+}
