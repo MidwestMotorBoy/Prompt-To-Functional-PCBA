@@ -8,7 +8,8 @@ kicad-cli cannot do ("Update PCB from Schematic" exists only in the KiCad window
   - outline and mounting holes from mech.json: {"outline": [x0, y0, x1, y1], "holes": {"H1": [x, y]}, "hole_fp": "Lib:Name",
     "fixed": {"J101": [x, y, turn_deg]}, "park": [x, y]};
   - one footprint per part with its reference, value, LCSC and MPN fields; every pad gets the net of the pin with the
-    same number. Parts named in "fixed" go to their spot; the rest are lined up at "park", at 0 degrees.
+    same number; a pad of a declared NC pin gets a one-pad net "unconnected-(REF-PadN)", as KiCad itself gives it.
+    Parts named in "fixed" go to their spot; the rest are lined up at "park", at 0 degrees.
 Pin/pad check (stops the build): a netlist pin with no pad of that number; a pad with a number that is neither a
 netlist pin nor a declared NC pin is listed as a warning (shield tabs, mounting pads)."""
 import sys, json, os, pcbnew
@@ -71,6 +72,12 @@ for ref, c in sorted(nl["comps"].items(), key=lambda kv: kv[1].get("order", 0)):
     for pad in fp.Pads():
         num = pad.GetNumber(); padnums.add(num)
         if (ref, num) in pinnet: pad.SetNet(nets[pinnet[(ref, num)]])
+        elif num and (ref, num) in ncpins:
+            # a declared-NC pad gets its own one-pad net, named as KiCad names it. With no net at all the copper planner
+            # does not see the pad (tools/copper/roles.py keeps only pads that have a net) and can drop a via on it.
+            nn = "unconnected-(%s-Pad%s)" % (ref, num)
+            if nn not in nets: nets[nn] = pcbnew.NETINFO_ITEM(b, nn); b.Add(nets[nn])
+            pad.SetNet(nets[nn])
         elif num and (ref, num) not in ncpins: warns.append("%s pad %s has no pin in the netlist" % (ref, num))
     for (r, p), n in pinnet.items():
         if r == ref and p not in padnums: errs.append("%s pin %s (net %s) has no pad on %s" % (ref, p, n, c["footprint"]))
