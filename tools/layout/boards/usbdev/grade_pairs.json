@@ -1,0 +1,17 @@
+{
+ "_doc": "placement-proxy pairs for the USB Dev board: [refA, refB, limit_mm, why]. One port; no mirrored blocks",
+ "ports": ["1"],
+ "pairs": [
+  ["U101", "J101", 3, "ESD array at the USB-C connector"],
+  ["Y201", "U201", 2.5, "crystal at the MCU's XIN / XOUT pins"],
+  ["C215", "Y201", 1.5, "crystal load capacitor at the crystal"],
+  ["C216", "Y201", 1.5, "crystal load capacitor at the crystal"],
+  ["U202", "U201", 3, "QSPI flash tight to the MCU"],
+  ["R202", "U201", 2.5, "USB series resistor at the MCU"],
+  ["R203", "U201", 2.5, "USB series resistor at the MCU"],
+  ["C211", "U201", 1.5, "1.1 V regulator output capacitor at VREG_VOUT"],
+  ["C210", "U201", 1.5, "1.1 V regulator input capacitor at VREG_VIN"],
+  ["C103", "U102", 2, "LDO output capacitor at the LDO"],
+  ["F101", "J101", 6, "polyfuse at the connector"]
+ ]
+}

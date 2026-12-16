@@ -1,0 +1,352 @@
+{
+ "draw": {},
+ "expect": {
+  "MCU/USB series resistance": {
+   "at": null,
+   "bind": {
+    "Rm": "R203",
+    "Rp": "R202"
+   },
+   "expr": "Rp + Rm",
+   "target": 54,
+   "tol": 0.02,
+   "unit": "ohm"
+  },
+  "MCU/crystal load": {
+   "at": null,
+   "bind": {
+    "Ca": "C215",
+    "Cb": "C216"
+   },
+   "expr": "Ca * Cb / (Ca + Cb) + 3",
+   "target": 10.5,
+   "tol": 0.08,
+   "unit": "pF"
+  }
+ },
+ "heat": {
+  "D101": {
+   "w": 0.14,
+   "why": "0.35 A at about 0.4 V"
+  },
+  "U102": {
+   "w": 0.47,
+   "why": "(5.25 V - 0.4 V Schottky - 3.3 V) x 0.30 A"
+  }
+ },
+ "hot_loops": {},
+ "kelvin": {},
+ "near_mm": {
+  "C212": 10,
+  "C213": 6
+ },
+ "nets": {
+  "3V3": {
+   "current_a": 0.3,
+   "kind": "power",
+   "max_v": 3.6,
+   "normal_v": 3.37
+  },
+  "5V": {
+   "current_a": 0.35,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "ADC_AVDD": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "BOOTSEL": {
+   "max_v": 3.6
+  },
+  "CC1": {
+   "max_v": 5.5
+  },
+  "CC2": {
+   "max_v": 5.5
+  },
+  "DVDD": {
+   "current_a": 0.05,
+   "kind": "power",
+   "max_v": 1.21,
+   "normal_v": 1.1
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "GP0": {
+   "max_v": 3.6
+  },
+  "GP1": {
+   "max_v": 3.6
+  },
+  "GP10": {
+   "max_v": 3.6
+  },
+  "GP11": {
+   "max_v": 3.6
+  },
+  "GP12": {
+   "max_v": 3.6
+  },
+  "GP13": {
+   "max_v": 3.6
+  },
+  "GP16": {
+   "max_v": 3.6
+  },
+  "GP17": {
+   "max_v": 3.6
+  },
+  "GP18": {
+   "max_v": 3.6
+  },
+  "GP19": {
+   "max_v": 3.6
+  },
+  "GP2": {
+   "max_v": 3.6
+  },
+  "GP20": {
+   "max_v": 3.6
+  },
+  "GP21": {
+   "max_v": 3.6
+  },
+  "GP26": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "GP27": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "GP28": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "GP29": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "GP3": {
+   "max_v": 3.6
+  },
+  "GP4": {
+   "max_v": 3.6
+  },
+  "GP5": {
+   "max_v": 3.6
+  },
+  "GP6": {
+   "max_v": 3.6
+  },
+  "GP7": {
+   "max_v": 3.6
+  },
+  "GP8": {
+   "max_v": 3.6
+  },
+  "GP9": {
+   "max_v": 3.6
+  },
+  "LED_PWR_A": {
+   "max_v": 3.6
+  },
+  "LED_USR_A": {
+   "max_v": 3.6
+  },
+  "QSPI_SCLK": {
+   "edge_ns": 2,
+   "kind": "switching",
+   "max_v": 3.6,
+   "swing_v": 3.3
+  },
+  "QSPI_SD0": {
+   "max_v": 3.6
+  },
+  "QSPI_SD1": {
+   "max_v": 3.6
+  },
+  "QSPI_SD2": {
+   "max_v": 3.6
+  },
+  "QSPI_SD3": {
+   "max_v": 3.6
+  },
+  "QSPI_SS": {
+   "max_v": 3.6
+  },
+  "RUN": {
+   "max_v": 3.6
+  },
+  "SCL": {
+   "max_v": 3.6
+  },
+  "SDA": {
+   "max_v": 3.6
+  },
+  "SWCLK": {
+   "max_v": 3.6
+  },
+  "SWDIO": {
+   "max_v": 3.6
+  },
+  "USB_DM": {
+   "max_v": 3.6
+  },
+  "USB_DM_MCU": {
+   "max_v": 3.6
+  },
+  "USB_DP": {
+   "max_v": 3.6
+  },
+  "USB_DP_MCU": {
+   "max_v": 3.6
+  },
+  "VBUS": {
+   "current_a": 0.35,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "VBUS_F": {
+   "current_a": 0.35,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "XIN": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "XOUT": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "XOUT_X": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  }
+ },
+ "pin_pads": {
+  "D301.VDD": [
+   "4"
+  ],
+  "J101.CC1": [
+   "A5"
+  ],
+  "J101.CC2": [
+   "B5"
+  ],
+  "J101.VBUS": [
+   "A4",
+   "A9",
+   "B4",
+   "B9"
+  ],
+  "U102.VI": [
+   "1"
+  ],
+  "U102.VO": [
+   "3"
+  ],
+  "U201.1": [
+   "1"
+  ],
+  "U201.10": [
+   "10"
+  ],
+  "U201.22": [
+   "22"
+  ],
+  "U201.23": [
+   "23"
+  ],
+  "U201.33": [
+   "33"
+  ],
+  "U201.42": [
+   "42"
+  ],
+  "U201.49": [
+   "49"
+  ],
+  "U201.50": [
+   "50"
+  ],
+  "U201.ADC_AVDD": [
+   "43"
+  ],
+  "U201.USB_DM": [
+   "46"
+  ],
+  "U201.USB_DP": [
+   "47"
+  ],
+  "U201.USB_VDD": [
+   "48"
+  ],
+  "U201.VREG_VIN": [
+   "44"
+  ],
+  "U201.VREG_VOUT": [
+   "45"
+  ],
+  "U201.XOUT": [
+   "21"
+  ],
+  "U202.VCC": [
+   "8"
+  ],
+  "U202.~{CS}": [
+   "1"
+  ],
+  "U301.VDD": [
+   "3"
+  ],
+  "Y201.1": [
+   "1"
+  ],
+  "Y201.3": [
+   "3"
+  ]
+ },
+ "serves": {
+  "C101": "J101.VBUS",
+  "C102": "U102.VI",
+  "C103": "U102.VO",
+  "C201": "U201.1",
+  "C202": "U201.10",
+  "C203": "U201.22",
+  "C204": "U201.33",
+  "C205": "U201.42",
+  "C206": "U201.49",
+  "C207": "U201.USB_VDD",
+  "C208": "U201.23",
+  "C209": "U201.50",
+  "C210": "U201.VREG_VIN",
+  "C211": "U201.VREG_VOUT",
+  "C212": "U201.VREG_VIN",
+  "C213": "U201.ADC_AVDD",
+  "C214": "U201.ADC_AVDD",
+  "C215": "Y201.1",
+  "C216": "Y201.3",
+  "C217": "U202.VCC",
+  "C301": "U301.VDD",
+  "C302": "D301.VDD",
+  "R101": "J101.CC1",
+  "R102": "J101.CC2",
+  "R201": "U201.ADC_AVDD",
+  "R202": "U201.USB_DP",
+  "R203": "U201.USB_DM",
+  "R204": "U201.XOUT",
+  "R205": "U202.~{CS}",
+  "R206": "U202.~{CS}"
+ },
+ "waive": {
+  "bus: U301.": "the RP2040 symbol names its pins GPIO24 / GPIO25, so the bus rule sees only the sensor's SDA and SCL pins; GP24 is I2C0 SDA and GP25 is I2C0 SCL (RP2040 datasheet function table, from memory)",
+  "standoff: U101": "VBUS may sit at 5.5 V (Type-C limit) against a 5 V working voltage: the array's breakdown is 6 V minimum, so the cost is leakage, not conduction. OPEN: the 5 V figure is from memory; confirm against the ST datasheet"
+ }
+}
