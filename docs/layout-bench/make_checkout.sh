@@ -5,7 +5,7 @@
 # hand board, no examples, no team files, no older tools or skills, no designs/<x>/layout or fab). Then leakscan.py
 # checks the result.
 #   The pack's files outside tools/layout come from the $REPO/... paths its board.sh names (and the board.sh files it
-#   sources): for a design pack designs/<x>/out/constraints.json and netlist.json, plus designs/<x>/limits and
+#   sources): for a design pack designs/<x>/out/constraints.json and netlist.json, plus designs/<x>/limits, README.md, mech.json (fixed parts only) and
 #   designs/<x>/limitsmap.json beside them (the hot-loop gate's part limits).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
@@ -26,7 +26,7 @@ for p in $PACKS; do
     case $f in */limits) git -C "$REPO" cat-file -e "$REF:${f}map.json" 2>/dev/null && EXTRA="$EXTRA ${f}map.json";; esac
     case $f in designs/*/out/constraints.json)
       x=${f%/out/constraints.json}
-      for g in $x/limits $x/limitsmap.json; do git -C "$REPO" cat-file -e "$REF:$g" 2>/dev/null && EXTRA="$EXTRA $g"; done;;
+      for g in $x/limits $x/limitsmap.json $x/README.md $x/mech.json; do git -C "$REPO" cat-file -e "$REF:$g" 2>/dev/null && EXTRA="$EXTRA $g"; done;;
     esac
   done
 done
