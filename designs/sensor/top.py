@@ -165,6 +165,9 @@ def afe(sclk, din, dout, cs, drdy):
         R("R410", "47R", "0603", dout_a, dout, serves="U401.DOUT/~{DRDY}", **P47)
         R("R411", "10k", "0603", v3v3, cs, serves="U401.~{CS}", **P10K, Notes="ADC deselected while the MCU is in reset")
         volts(3.6, sclk_a, din_a, dout_a, sclk, din, dout, cs, drdy)
+        # the SPI lines are this board's second aggressor: 3.3 V edges that run to within 3 mm of inputs resolved to
+        # 0.1 uV. Declared as switching nets so the coupling solve takes them as a source (no current: not power).
+        for n in (sclk, din, dout, sclk_a, din_a, dout_a): declare(n, kind="switching", swing_v=3.3, edge_ns=5)
         waive("ground: supply pin U401.4", "DGND is the ADC's digital ground pin; the gate knows GND, PGND, AGND, VSS by name only")
         waive("ground: supply pin U401.5", "AVSS is the ADC's analog ground pin (single-supply use: AVSS = GND)")
 
