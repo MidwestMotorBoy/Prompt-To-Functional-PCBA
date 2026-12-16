@@ -12,7 +12,7 @@ from shapely.strtree import STRtree
 
 B = json.load(open(sys.argv[1])); F = json.load(open(sys.argv[2])); R = json.load(open(sys.argv[3]))
 LAY = B["layers"]; NL = len(LAY)
-SKIP = set(tuple(n for n in os.environ.get("LAYOUT_SOFTNETS", "GND,PACK_P,3V3").split(",") if n))             # plane nets: their route ends land in pours, and their fills are too big to test
+SKIP = set(tuple(n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n))             # plane nets: their route ends land in pours, and their fills are too big to test
 nets = {r["net"] for r in R["routes"]} - SKIP
 stat = {}                                    # (net, layer index) -> [geometry]
 def add(net, L, g):

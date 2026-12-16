@@ -35,7 +35,7 @@ def setup(D, window):
     W = er.World(D, verbose=False)
     R = plib.load_rules(); con = json.load(open(os.environ["BOARD_CONSTRAINTS"])) if os.environ.get("BOARD_CONSTRAINTS") else {}
     nn = plib.norm_net
-    plane = {nn(x) for x in R.get("plane_nets", ["GND", "3V3"])} | {nn(x) for x in er.SOFTNETS}
+    plane = {nn(x) for x in R.get("plane_nets", [])} | {nn(x) for x in er.SOFTNETS}
     skipn = plane | {nn(x) for x in R.get("pour_nets", [])} | {nn(k) for k, v in con.get("nets", {}).items() if v.get("kind") in ("power", "return")}
     padsof = collections.defaultdict(list)
     for p in D["pads"]:
@@ -48,8 +48,8 @@ def setup(D, window):
 
 
 def route_all(W, nets, rips):
-    import eroute
-    o2 = dict(w=0.2, neck=0.15, layers=(0, 2, 3, 5), rips=rips, maxrip=3)
+    import er, eroute
+    o2 = dict(w=0.2, neck=0.15, layers=er.ROUTE_LAYERS, rips=rips, maxrip=3)
     def key(n):
         c = W.cls.get(n, ""); return (0 if "Kelvin" in c else 1 if "GateDrive" in c else 2, eroute.net_span(W, n))
     st = dict(routed=0, rips=0, ripcount={}); queue = sorted(nets, key=key); failed = []
@@ -63,11 +63,12 @@ def route_all(W, nets, rips):
 
 
 def describe(W, failed, padsof):
+    import er
     out = []
     for n in failed:
         win, lab, k, cu, thr = W.pieces(n); sizes = np.bincount(lab.ravel(), minlength=k + 1); sizes[0] = 10 ** 12
         sp = int(np.argmin(sizes))
-        res2 = W.connect(n, src_piece=sp, w=0.2, neck=0.15, layers=(0, 2, 3, 5), win=win, ghost=True)
+        res2 = W.connect(n, src_piece=sp, w=0.2, neck=0.15, layers=er.ROUTE_LAYERS, win=win, ghost=True)
         bl = sorted({W.netname[W.dyn[b]["net"]] for b in (res2 or {}).get("blockers", [])})
         c = np.argwhere(lab == sp); L0, cy0, cx0 = c[len(c) // 2]
         x, y = W.xy(int(cx0) + win[0], int(cy0) + win[1])

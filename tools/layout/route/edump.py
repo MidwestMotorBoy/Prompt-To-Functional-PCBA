@@ -14,8 +14,12 @@ def polys(sps):
             hh = sps.Hole(i, h); holes.append([(R(hh.CPoint(k).x), R(hh.CPoint(k).y)) for k in range(hh.PointCount())])
         out.append(dict(ring=ring, holes=holes))
     return out
+def _ltype(l):     # the layer table's type of a copper layer: signal, power (a plane layer), mixed, jumper
+    t = b.GetLayerType(l)
+    return {getattr(pcbnew, "LT_SIGNAL", 0): "signal", getattr(pcbnew, "LT_POWER", 1): "power", getattr(pcbnew, "LT_MIXED", 2): "mixed",
+            getattr(pcbnew, "LT_JUMPER", 3): "jumper"}.get(t, "signal")
 edge = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(edge, True)
-out = dict(layers=[name[l] for l in cu], outline=polys(edge), pads=[], keepouts=[], zones=[], tracks=[], vias=[], netclass={}, fps=[])
+out = dict(layers=[name[l] for l in cu], layer_types=[_ltype(l) for l in cu], outline=polys(edge), pads=[], keepouts=[], zones=[], tracks=[], vias=[], netclass={}, fps=[])
 for nm, ni in b.GetNetsByName().items():
     out["netclass"][str(nm)] = str(ni.GetNetClassName())
 for f in b.GetFootprints():

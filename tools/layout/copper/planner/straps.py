@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""straps.py <spec.json> <bare.json (cu_dump of the placed bare board)> [--net=PACK_P] [--layer=In2.Cu] [--w=1.5,1.0,0.6]
+"""straps.py <spec.json> <bare.json (cu_dump of the placed bare board)> --net=NET --layer=LAYER [--w=1.5,1.0,0.6]
          [--join=1.5] [--out=spec.json]
 Team A (stagepwr) copper step, run after split_spec.py and before write_copper.py: STRAP TRACKS for a bus net.
 
@@ -19,7 +19,8 @@ from shapely.geometry import Point, LineString, Polygon
 from shapely.ops import unary_union
 
 a = [x for x in sys.argv[1:] if not x.startswith("--")]; opt = dict(x[2:].split("=", 1) for x in sys.argv[1:] if x.startswith("--"))
-NET = opt.get("net", "PACK_P"); LAY = opt.get("layer", "In2.Cu"); WS = [float(v) for v in opt.get("w", "1.5,1.0,0.6").split(",")]
+if "net" not in opt or "layer" not in opt: sys.exit("straps.py: --net=NET and --layer=LAYER are required")
+NET = opt["net"]; LAY = opt["layer"]; WS = [float(v) for v in opt.get("w", "1.5,1.0,0.6").split(",")]
 JOIN = float(opt.get("join", 1.5)); MAXL = float(opt.get("maxlen", 30)); OUT = opt.get("out", a[0])
 S = json.load(open(a[0])); D = json.load(open(a[1])); clr = max(S.get("clearance_mm", 0.2), 0.2)
 

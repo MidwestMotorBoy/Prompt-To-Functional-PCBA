@@ -79,9 +79,9 @@ def main():
     from scipy import ndimage
     W = er.World(D, verbose=False); _W = W
     G = er.G; NL = er.NL
-    _OPT = dict(w=0.2, neck=0.15, layers=(0, 2, 3, 5), rips=0, maxrip=0)
+    _OPT = dict(w=0.2, neck=0.15, layers=er.ROUTE_LAYERS, rips=0, maxrip=0)
     nn = plib.norm_net
-    plane = {nn(x) for x in R.get("plane_nets", ["GND", "3V3"])} | {nn(x) for x in er.SOFTNETS}
+    plane = {nn(x) for x in R.get("plane_nets", [])} | {nn(x) for x in er.SOFTNETS}
     skipn = plane | {nn(x) for x in R.get("pour_nets", [])} | {nn(k) for k, v in con.get("nets", {}).items() if v.get("kind") in ("power", "return")}
     padsof = collections.defaultdict(list)
     for p in D["pads"]:

@@ -1,6 +1,8 @@
 """Electric-field coupling from switching copper to every other net: 3-D finite-difference Laplace solve on the real
 copper of a box round the aggressor nets.  Aggressor group = 1 V, every other conductor = 0 V; the charge induced on a
-net is its coupling capacitance to the group.  xy grid H (0.05 mm), graded z through the 6-layer stack + air.
+net is its coupling capacitance to the group.  xy grid H (0.05 mm), graded z through the board's own stack (its
+stack-up block, board.py) + air. Switch groups: tools/copper/boardpack.py switch_groups ($COUP_GROUPS, else one group
+per switching net of BOARD_CONSTRAINTS with the QUIET_AGG nets tied to it).
 PCB=<board> TAG=<tag> python coup.py [group indices]  ->  coup_<tag>.json
 Checked against FastCap2 and a 2-D finite-element reference in spikes/07-coupling-calibration: with the default
 COUP_RASTER=edge, coupling is within about 7 % on side-by-side and stacked copper and reads up to 13 % high on vias and
@@ -9,6 +11,8 @@ import numpy as np, os, json, sys, time
 import scipy.sparse as sp, pyamg
 from PIL import Image, ImageDraw
 from peec import Model, LAYERS, REF, FP, SEG, VIA, ZON, padpoly, padlayers
+from board import STACKUP, BOARD_T
+import boardpack
 
 E0 = 8.854e-15            # F/mm
 H = float(os.environ.get('H', '0.05'))
@@ -23,44 +27,40 @@ RASTER = os.environ.get('COUP_RASTER', 'edge')
 TAG = os.environ['TAG']
 allnets = sorted(set([p['net'] for fp in FP for p in fp['pads'] if p['net']] + [s['net'] for s in SEG if s['net']]
                      + [z['net'] for z in ZON if z['net']] + [v['net'] for v in VIA if v['net']]))
-P1, P2 = '/USB Port 1/', '/USB Port 2/'
-GROUPS = [
-    ('P1 SW1 (VBUS leg)', [P1+'SW1', P1+'BTST1', P1+'HIDRV1', P1+'HG1'], 20.0),
-    ('P1 SW2 (pack leg)', [P1+'SW2', P1+'BTST2', P1+'HIDRV2', P1+'HG2'], 16.8),
-    ('P2 SW1 (VBUS leg)', [P2+'SW1', P2+'BTST1', P2+'HIDRV1', P2+'HG1'], 20.0),
-    ('P2 SW2 (pack leg)', [P2+'SW2', P2+'BTST2', P2+'HIDRV2', P2+'HG2'], 16.8),
-    ('P1 5 V buck SW', [P1+'SW_5V', P1+'BST_5V'], 16.8),
-    ('P2 5 V buck SW', [P2+'SW_5V', P2+'BST_5V'], 16.8),
-    ('3V3 buck SW', ['/3V3 Rail/SW_3V3'], 16.8),
-]
-# z levels (mm, 0 = top of F.Cu, positive down) and what sits on them
-ZF = [0.0, 0.035, 0.07]; ZI = {'In1.Cu': 0.27, 'In2.Cu': 0.5875, 'In3.Cu': 0.995, 'In4.Cu': 1.3125}; ZB = [1.53, 1.565, 1.60]
+GROUPS = boardpack.switch_groups(FP)
+# z levels (mm, 0 = top of F.Cu, positive down) and what sits on them, from the board's stack-up
+# (Monolith: F 0, 0.035, 0.07; In1..In4 at 0.27, 0.5875, 0.995, 1.3125; B 1.53, 1.565, 1.60)
+_FL, _BL = LAYERS[0], LAYERS[-1]
+ZF = [0.0, STACKUP[_FL]['z'], round(STACKUP[_FL]['t'], 6)]
+ZI = {L: STACKUP[L]['ztop'] for L in LAYERS[1:-1]}
+ZB = [STACKUP[_BL]['ztop'], STACKUP[_BL]['z'], BOARD_T]
+F_BOT, B_TOP = ZF[-1], ZB[0]
 def between(a, b):
     g = b - a; n = max(2, int(round(g / 0.055)))
     return [a + g * i / n for i in range(1, n)]
 levels = [(-z, None) for z in (1.6, 1.0, 0.6, 0.35, 0.2, 0.1, 0.05)]
-levels += [(z, 'F.Cu') for z in ZF]
-prev = 0.07
-for L in ('In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu'):
+levels += [(z, _FL) for z in ZF]
+prev = F_BOT
+for L in LAYERS[1:-1]:
     levels += [(z, 'via') for z in between(prev, ZI[L])]; levels.append((ZI[L], L)); prev = ZI[L]
-levels += [(z, 'via') for z in between(prev, 1.53)]
-levels += [(z, 'B.Cu') for z in ZB]
-levels += [(1.6 + z, None) for z in (0.05, 0.1, 0.2, 0.35, 0.6, 1.0, 1.6)]
+levels += [(z, 'via') for z in between(prev, B_TOP)]
+levels += [(z, _BL) for z in ZB]
+levels += [(BOARD_T + z, None) for z in (0.05, 0.1, 0.2, 0.35, 0.6, 1.0, 1.6)]
 ZREF = int(os.environ.get('COUP_ZREF', '1'))   # split every z interval into this many (spike 07 convergence check)
 if ZREF > 1:
     _lv = [levels[0]]
     for (za, wa), (zb, wb) in zip(levels[:-1], levels[1:]):
         for i in range(1, ZREF):
             z = za + (zb - za) * i / ZREF
-            w = wa if (wa == wb and wa in ('F.Cu', 'B.Cu')) else ('via' if 0.07 < z < 1.53 else None)
+            w = wa if (wa == wb and wa in (_FL, _BL)) else ('via' if F_BOT < z < B_TOP else None)
             _lv.append((z, w))
         _lv.append((zb, wb))
     levels = _lv
 ZS = np.array([z for z, _ in levels]); NZ = len(ZS); DZ = np.diff(ZS)
 def eps_between(za, zb):
     zm = 0.5 * (za + zb)
-    if zm < 0 or zm > 1.60: return 1.0
-    if zm < 0.07 or zm > 1.53: return 3.5      # solder mask between outer-layer copper
+    if zm < 0 or zm > BOARD_T: return 1.0
+    if zm < F_BOT or zm > B_TOP: return 3.5      # solder mask between outer-layer copper
     return 4.4
 
 
@@ -177,7 +177,7 @@ def run(name, nets, vsw):
     # part of each level's lateral weight that lies inside the copper's own thickness: only there does a copper edge
     # face the link as a wall (inner layers are sheets, so none; outer layers 0.07 mm; barrels the whole level)
     wl_in = np.zeros(NZ)
-    ext = {'F.Cu': (ZF[0], ZF[-1]), 'B.Cu': (ZB[0], ZB[-1]), 'via': (-1.0, 9.0)}
+    ext = {_FL: (ZF[0], ZF[-1]), _BL: (ZB[0], ZB[-1]), 'via': (-1.0, 9.0)}
     for k in range(NZ):
         e = ext.get(levels[k][1])
         if e is None: continue
@@ -241,7 +241,7 @@ def run(name, nets, vsw):
                 tot = {}; lay = {}
                 for q1, k1, i1, j1 in zip(qq, ka, ia, ja):
                     tot[(i1, j1)] = tot.get((i1, j1), 0) + q1; z = ZS[k1]
-                    L = 'F' if z < 0.17 else 'In1' if z < 0.43 else 'In2' if z < 0.79 else 'In3' if z < 1.15 else 'In4' if z < 1.42 else 'B'
+                    L = min(LAYERS, key=lambda q: abs(STACKUP[q]['z'] - z)).replace('.Cu', '')
                     lay[(i1, j1, L)] = lay.get((i1, j1, L), 0) + q1
                 print(f"   WHERE {m.nets[vi-1]} from {name}: {qq.sum():.1f} fF", flush=True)
                 for (i1, j1), q1 in sorted(tot.items(), key=lambda kv: -kv[1])[:10]:
@@ -259,6 +259,7 @@ if __name__ == '__main__':
     only = sys.argv[1:]
     fn = f'coup_{TAG}.json'
     res = json.load(open(fn)) if os.path.exists(fn) else {}
+    if not GROUPS: print('no switch groups: the constraints declare no switching net (kind "switching") and the pack no COUP_GROUPS', flush=True)
     for k, (name, nets, vsw) in enumerate(GROUPS):
         if only and str(k) not in only: continue
         res[name] = run(name, nets, vsw)

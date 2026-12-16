@@ -5,7 +5,8 @@
   W.route_all(...)                     join every net's pieces, with rip-up and retry
 
 How it works
-- 0.05 mm grid over the whole board, six copper layers.
+- 0.05 mm grid over the whole board, on the board's own copper layers (configure(): the stack of the dump, plane
+  layers from the board's layer table or $PLANE_LAYERS, rule values from the board's .kicad_pro / .kicad_dru).
 - For every cell and layer it keeps the distance to the nearest copper and to the nearest copper of a second net
   (DS: d1, n1, d2). "Is a track of net n and half width h legal here" is then one comparison:
   distance to the nearest OTHER net's copper >= clearance + h. Distances are exact for pads, tracks and vias
@@ -14,8 +15,9 @@ How it works
   two such stores, so pulling a route only rebuilds the routed store near it.
 - A net is a set of pieces (connected copper). A search runs from one whole piece to any other piece of the net
   (Dijkstra in numba over layer, y, x); it may end on a pad, a track, a via, a pour, or by a via onto a plane.
-- Rules built in: 0.15 mm clearance, 0.25 mm between HighCurrent copper (not pads) and Default-class signals,
-  0.25 mm to the board edge and bare holes, via 0.45/0.3 with 0.2 mm hole to hole (0.45 to pad holes), keep-outs.
+- Rules (defaults, replaced by configure() from the board's files): 0.15 mm clearance, 0.25 mm between HighCurrent
+  copper (not pads) and Default-class signals, 0.25 mm to the board edge and bare holes, via 0.45/0.3 with 0.2 mm hole
+  to hole (0.45 to pad holes), keep-outs. Net classes are read by name: HighCurrent, Power, GND, GateDrive, Kelvin.
 """
 import json, math, os, sys, time, heapq, fnmatch
 import numpy as np
@@ -28,20 +30,93 @@ G = 0.05
 # (EROUTE_STAIR="price:mm", "0" turns it off)
 _st = (os.environ.get("EROUTE_STAIR") or "12:1.0").split(":")
 STAIR = float(_st[0]); STAIR_RUN = int(round(float(_st[1]) / G)) if len(_st) > 1 else 20
+# the stack: set by configure() (World does it from its dump); these are only the values before that
 LAYERS = ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]
 NL = 6
+PLANES = (1, 4)                      # plane layer indices: the router does not route on them (vias pass)
+ROUTE_LAYERS = (0, 2, 3, 5)          # routing layers: every copper layer that is not a plane
+TAP_LAYERS = (3,)                    # Kelvin tap arrival layer: the last inner routing layer (B.Cu on a 2-layer board)
+LCOST = (1.25, 9, 1.0, 1.0, 9, 1.35) # price per cell per layer: top 1.25, bottom 1.35, inner routing 1.0, planes 9
+PREF = (0, 0, 1, 2, 0, 0)            # preferred direction per layer: inner routing layers alternate x (1) / y (2)
+JOIN_LCOST = (1.0, 9, 2.2, 2.2, 9, 1.0)
+HOLE2HOLE = 0.2
+STACK_INFO = {}
 DMAX = 0.8
 BIG = 9.0
 CLR = 0.15
-ZCLR = 0.2                           # what a pour keeps from other copper
+ZCLR = 0.2                           # what a pour keeps from other copper (rules zclr)
 HC_CLR = 0.25
 EDGE_CLR = 0.25
 VIA_D, VIA_DRILL = 0.45, 0.3
 TOL_O, TOL_D = 0.031, 0.043          # raster margins: straight steps, diagonal steps
-SOFTNETS = tuple(n for n in os.environ.get("LAYOUT_SOFTNETS", "GND,PACK_P,3V3").split(",") if n)   # plane nets (board.sh SOFTNETS)
+SOFTNETS = tuple(n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n)   # plane nets (board.sh SOFTNETS)
 ACC_LEN = 0.7                        # pin access strip in front of a fine-pitch IC pin
 EDGE_NET = -2
 _NOFLOW = np.zeros((2, 1, 1, 1), np.float32)
+
+
+def layer_index(tok):
+    """a layer given as an index into the stack (0 = F.Cu) or by name: F, B, In2, In2.Cu"""
+    t = str(tok).strip()
+    if t.lstrip("-").isdigit():
+        i = int(t); return i if i >= 0 else NL + i
+    n = t if t.endswith(".Cu") else t + ".Cu"
+    if n not in LAYERS: raise ValueError("layer %s is not in this board's stack %s" % (tok, LAYERS))
+    return LAYERS.index(n)
+
+
+def layer_list(s):
+    """'0,2,3' or 'F,In2,B' -> tuple of indices"""
+    return tuple(layer_index(v) for v in str(s).split(",") if v.strip())
+
+
+def configure(D=None, path=None, quiet=True):
+    """Set the stack and the rule values from a board dump (edump.py output) and the board files beside it.
+    Layers: D['layers']. Plane layers: $PLANE_LAYERS, else the layers the board's layer table types 'power'
+    (D['layer_types'], or read from <base>.kicad_pcb / $BOARD_TEMPLATE_DIR/board.kicad_pcb). Routing layers:
+    $ROUTE_LAYERS (names or indices), else every layer that is not a plane. Rules: tools/copper/stack.rules() on
+    <base>.kicad_pro/.kicad_dru beside the dump, else the board pack's template files, $ROUTE_RULES on top."""
+    global LAYERS, NL, PLANES, ROUTE_LAYERS, TAP_LAYERS, LCOST, PREF, JOIN_LCOST, CLR, ZCLR, HC_CLR, EDGE_CLR, VIA_D, VIA_DRILL, HOLE2HOLE, STACK_INFO
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "copper"))
+    import stack as _stk
+    base = None
+    if isinstance(path, str):
+        base = path[:-len(".e.json")] if path.endswith(".e.json") else os.path.splitext(path)[0]
+    tpl = os.environ.get("BOARD_TEMPLATE_DIR")
+    def pick(ext):
+        for b in ([base] if base else []) + ([os.path.join(tpl, "board")] if tpl else []):
+            if b and os.path.exists(b + ext): return b + ext
+        return None
+    names = list(D["layers"]) if D and D.get("layers") else list(LAYERS)
+    types = D.get("layer_types") if D else None
+    if not types:
+        pcb = pick(".kicad_pcb")
+        if pcb:
+            lt = dict(_stk.layers(open(pcb, encoding="utf-8").read())); types = [lt.get(n, "signal") for n in names]
+    pl = _stk.planes(names, types)
+    LAYERS = names; NL = len(names)
+    PLANES = tuple(LAYERS.index(n) for n in pl)
+    env = os.environ.get("ROUTE_LAYERS")
+    ROUTE_LAYERS = layer_list(env) if env else tuple(i for i in range(NL) if i not in PLANES)
+    inner = [i for i in ROUTE_LAYERS if 0 < i < NL - 1]
+    TAP_LAYERS = (inner[-1],) if inner else (NL - 1,)
+    LCOST = tuple(9.0 if i in PLANES else 1.25 if i == 0 else 1.35 if i == NL - 1 else 1.0 for i in range(NL))
+    JOIN_LCOST = tuple(9.0 if i in PLANES else 1.0 if i in (0, NL - 1) else 2.2 for i in range(NL))
+    pref = [0] * NL
+    if len(inner) >= 2:
+        for k, i in enumerate(inner): pref[i] = 1 + k % 2
+    PREF = tuple(pref)
+    R = _stk.rules(pick(".kicad_pro"), pick(".kicad_dru"))
+    CLR, ZCLR, HC_CLR, EDGE_CLR = R["clr"], R["zclr"], R["hc_clr"], R["edge"]
+    VIA_D, VIA_DRILL, HOLE2HOLE = R["via_d"], R["via_drill"], R["hole_to_hole"]
+    STACK_INFO = dict(layers=LAYERS, planes=[LAYERS[i] for i in PLANES], route=[LAYERS[i] for i in ROUTE_LAYERS],
+                      tap=[LAYERS[i] for i in TAP_LAYERS], rules={k: v for k, v in R.items() if k != "_src"}, rules_from=R["_src"],
+                      pro=pick(".kicad_pro"), dru=pick(".kicad_dru"))
+    if not quiet:
+        print("stack: %s; planes %s; routing %s; rules %s%s" % (" ".join(LAYERS), ",".join(STACK_INFO["planes"]) or "none",
+              ",".join(STACK_INFO["route"]), " ".join("%s=%g" % kv for kv in STACK_INFO["rules"].items()),
+              "" if STACK_INFO["pro"] else " (no .kicad_pro found: built-in rule values)"), flush=True)
+    return STACK_INFO
 
 
 # ------------------------------------------------------------------ distance store kernels
@@ -357,6 +432,7 @@ class World:
         t0 = time.time()
         D = json.load(open(dump)) if isinstance(dump, str) else dump
         self.D = D
+        configure(D, dump if isinstance(dump, str) else pro, quiet=not verbose)
         xs = [p[0] for o in D["outline"] for p in o["ring"]]
         ys = [p[1] for o in D["outline"] for p in o["ring"]]
         self.X0, self.Y0 = min(xs) - 0.5, min(ys) - 0.5
@@ -706,7 +782,8 @@ class World:
                     elif n in self.small: ins_seg(self.Ss.d1, self.Ss.n1, self.Ss.d2, L, v["x"], v["y"], v["x"], v["y"], v["size"] / 2, n, self.X0, self.Y0)
                 ins_min_disc(self.hole_s, v["x"], v["y"], v["drill"] / 2, self.X0, self.Y0)
 
-    def add_static_via(self, nm, x, y, size=VIA_D, drill=VIA_DRILL):
+    def add_static_via(self, nm, x, y, size=None, drill=None):
+        size = VIA_D if size is None else size; drill = VIA_DRILL if drill is None else drill
         """Put a dropped planner via back (undo of drop_static_via)."""
         n = self.netid[nm]
         self.D["vias"].append(dict(net=nm, x=x, y=y, size=size, drill=drill))
@@ -1009,21 +1086,24 @@ class World:
         bd = od < need + to
         bdd = od < need + td
         vneed = CLR + VIA_D / 2 + to
-        vs = (os_.min(axis=0) >= vneed) & ~self.ko_via[y0:y1, x0:x1] & (self.hole_s[y0:y1, x0:x1] >= 0.2 + VIA_DRILL / 2 + to)
+        vs = (os_.min(axis=0) >= vneed) & ~self.ko_via[y0:y1, x0:x1] & (self.hole_s[y0:y1, x0:x1] >= HOLE2HOLE + VIA_DRILL / 2 + to)
         sm = self.smd[y0:y1, x0:x1]
         vs &= (sm == 0)
-        vbd = (od.min(axis=0) < vneed) | (self.hole_d[y0:y1, x0:x1] < 0.2 + VIA_DRILL / 2 + to)
+        vbd = (od.min(axis=0) < vneed) | (self.hole_d[y0:y1, x0:x1] < HOLE2HOLE + VIA_DRILL / 2 + to)
         if ghost:
             return fs, fsd, vs, bd, bdd, vbd
         return fs & ~bd, fsd & ~bdd, vs & ~vbd, None, None, None
 
     # ---------------------------------------------------------------- one connection
-    def connect(self, n, src_piece=None, w=0.2, layers=(0, 2, 3, 5), ghost=False, margin=4.0, via_cost=60.0, bend=3.0,
-                lcost=(1.25, 9, 1.0, 1.0, 9, 1.35), pref=(0, 0, 1, 2, 0, 0), hist=None, win=None, maxn=6000000, neck=0.15,
+    def connect(self, n, src_piece=None, w=0.2, layers=None, ghost=False, margin=4.0, via_cost=60.0, bend=3.0,
+                lcost=None, pref=None, hist=None, win=None, maxn=6000000, neck=0.15,
                 only_target=None, allow_padvia=False, extra_pen=None, zcost=(0.5, 12.0), narrow_pen=0.6, tap=None, acc_pen=6.0, no_flow=False):
         """Join piece src_piece of net n (default: its smallest piece) to any other piece. Returns dict(items, cells, ...)
         or None. With ghost=True routed copper of other nets may be crossed at a price; the result lists the crossed
         route ids in 'blockers' and nothing is added."""
+        layers = ROUTE_LAYERS if layers is None else layers
+        lcost = LCOST if lcost is None else lcost
+        pref = PREF if pref is None else pref
         win0 = self.net_window(n, margin)
         if win0 is None:
             return None
@@ -1051,9 +1131,9 @@ class World:
             # a via in an own-net pad: allowed on request
             os_ = self.As.other(n, y0, y1, x0, x1)
             vneed = CLR + VIA_D / 2 + TOL_O
-            own = (sm == n + 1) & (os_.min(axis=0) >= vneed) & ~self.ko_via[y0:y1, x0:x1] & (self.hole_s[y0:y1, x0:x1] >= 0.2 + VIA_DRILL / 2 + TOL_O)
+            own = (sm == n + 1) & (os_.min(axis=0) >= vneed) & ~self.ko_via[y0:y1, x0:x1] & (self.hole_s[y0:y1, x0:x1] >= HOLE2HOLE + VIA_DRILL / 2 + TOL_O)
             if not ghost:
-                own &= ~((self.Ad.other(n, y0, y1, x0, x1).min(axis=0) < vneed) | (self.hole_d[y0:y1, x0:x1] < 0.2 + VIA_DRILL / 2 + TOL_O))
+                own &= ~((self.Ad.other(n, y0, y1, x0, x1).min(axis=0) < vneed) | (self.hole_d[y0:y1, x0:x1] < HOLE2HOLE + VIA_DRILL / 2 + TOL_O))
             vs = vs | own
         src_mask = (lab == src_piece)
         tgt = ((lab > 0) & ~src_mask) & ~zrim
@@ -1235,7 +1315,7 @@ class World:
                         continue
                     for L in range(NL):
                         paint_seg(tb_[L], it[2], it[3], it[2], it[3], it[4] / 2 + CLR + hw + TOL_D + extra, X0w, Y0w, 1)
-                    paint_seg(vb_, it[2], it[3], it[2], it[3], max(CLR + VIA_D / 2 + it[4] / 2, 0.2 + VIA_DRILL) + TOL_O + extra, X0w, Y0w, 1)
+                    paint_seg(vb_, it[2], it[3], it[2], it[3], max(CLR + VIA_D / 2 + it[4] / 2, HOLE2HOLE + VIA_DRILL) + TOL_O + extra, X0w, Y0w, 1)
         return tb.astype(bool), vb.astype(bool), tpw.astype(bool), vpw.astype(bool)
 
     def cuts_pour(self, n, items, margin=2.0, min_cells=150):
@@ -1321,7 +1401,7 @@ class World:
                             break
                     if not near:
                         for (px, py) in vpts:
-                            if math.hypot(px - it[2], py - it[3]) < max(CLR + VIA_D / 2 + it[4] / 2, 0.2 + VIA_DRILL) + TOL_O + extra:
+                            if math.hypot(px - it[2], py - it[3]) < max(CLR + VIA_D / 2 + it[4] / 2, HOLE2HOLE + VIA_DRILL) + TOL_O + extra:
                                 near = True; break
                 if near:
                     break
@@ -1437,8 +1517,9 @@ def flood(free, freed, vfree, through, src, routable):
     return seen.reshape((nl, h, w))
 
 
-def why(W, n, piece, layers=(0, 2, 3, 5), hw=0.075, ghost=True, margin=4.0):
+def why(W, n, piece, layers=None, hw=0.075, ghost=True, margin=4.0):
     """Text diagnosis of a piece that cannot be joined: how far can a track get from it."""
+    layers = ROUTE_LAYERS if layers is None else layers
     win = W.net_window(n, margin)
     win, lab, k, cu, thr = W.pieces(n, win)
     x0, y0, x1, y1 = win
