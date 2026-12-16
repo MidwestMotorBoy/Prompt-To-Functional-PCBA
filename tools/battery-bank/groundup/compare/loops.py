@@ -15,11 +15,16 @@ def capgroups(caps, pnet, nnet):
     return g
 
 
-def hot_loop(name, box, pnet, caps, dev, dpads, spads, h=0.25, extra_nets=(), nnet='GND'):
-    """dev pads dpads (on pnet) / spads (on GND) form the switch; caps between pnet and GND"""
+def hot_loop(name, box, pnet, caps, dev, dpads, spads, h=0.25, extra_nets=(), nnet='GND', chain=()):
+    """dev pads dpads (on pnet) / spads (on GND) form the switch; caps between pnet and GND.
+    A switch of several parts (a discrete half bridge: high-side FET, low-side FET, shunt): dev/dpads/spads are the
+    first part (spads on the next node of the path), chain = [(ref, in_pads, out_pads), ...] the parts after it, each
+    an ideal short (its pads one node), and extra_nets the nodes between the parts. The loop is seen from the first
+    part, with the others conducting."""
     t0 = time.time()
     m = Model(box, [pnet, nnet]+list(extra_nets), h=h)
     groups = {'D': [(dev, dpads)], 'S': [(dev, spads)]}
+    for i, (r, a, b) in enumerate(chain): groups['E%d' % (i + 1)] = [(r, list(a) + list(b))]
     groups.update(capgroups(caps, pnet, nnet))
     m.build(groups); m.K()
     out = {'name': name, 'h': h, 'nodes': m.N, 'branches': len(m.br), 'vias': m.nvia, 'caps': {}}

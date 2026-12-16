@@ -245,8 +245,12 @@ then make the smallest move of one small part. Never move a power-stage or hot-l
 - A turn (`rN`) is counted from the start board's orientation. On a clean start every movable part is parked at
   0 degrees, so `r90` is the footprint turned 90 degrees, clockwise in the picture: a pad on the west side goes to
   the north side. KiCad shows the same part at 270 (or -90) degrees. `L pinmap REF <run>` shows which pad faces where.
-- The check's `DECAP` rule treats every `serves=` capacitor as decoupling (it flagged a timing capacitor on PD Tap):
-  read it, do not obey it blindly.
+- The check's `DECAP` rule is for decoupling capacitors (other pad on a plane or return net, 2 / 4 / 10 mm by
+  value); every other `serves=` part (gate resistor, flying, filter or timing capacitor) gets `SERVE` at 3 mm.
+- A hot loop whose switch is several parts (a discrete half bridge: high-side FET, low-side FET, shunt) fails
+  `HOTCAP` only on the supply side (first capacitor at the high-side drain); its return side closes through the
+  ground plane and only warns beyond 6 mm from the shunt's ground pad. Keep the leg's FETs and shunt tight anyway:
+  `L hot` measures the whole loop.
 - Never pipe a long command into `head`: it is killed before it writes its files.
 
 ## 8. Adjusting an existing placement

@@ -6,7 +6,8 @@
 #   the best a bench board reached (HOT_REF of the board pack), the change since this run's last solve, and each
 #   capacitor's own loop (the first one carries the loop; a far second capacitor adds little help).
 #   Results: <run>/hot_<board>/ (hot.json, hot_gate.json, hot_gate.log). `layout.sh grade --hot` does the same solve
-#   inside the full grade. --jobs N (default 2). Loop name parts: e.g. "Port 1" or HL_OUT.
+#   inside the full grade. --jobs N (default 2). Loops: full names or a part that ends at '/' or the end of the
+#   name, e.g. "Port 1" or HL_OUT (never a plain substring: HL_B does not select HL_BUCK).
 {
 set -o pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -26,19 +27,21 @@ if [ -z "$NAME" ]; then for b in clean rt cu; do [ -f "$R/$b.kicad_pcb" ] && { N
 IN=$(readlink -f "$R/$NAME.kicad_pcb"); [ -f "$IN" ] || { echo "no board in $R (run layout.sh place first)"; exit 2; }
 OUT=$R/hot_$NAME; mkdir -p "$OUT"; cd "$OUT" || exit 2; T0=$(date +%s)
 [ -f hot_gate.json ] && cp hot_gate.json hot_gate.prev.json
-rm -f hot_part_*.log hot.json hot_gate.json hot_gate.log
+rm -f hot_part_*.log hot_part_*.out hot.json hot_gate.json hot_gate.log
 mapfile -t LOOPS < <($PY -c "
 import json,sys
-only=sys.argv[2:]
-print('\n'.join(l for l in json.load(open(sys.argv[1]))['hot_loops'] if not only or any(o in l for o in only)))" "$C" "${ONLY[@]}")
+sys.path.insert(0, sys.argv[2]); import hotpath
+only=sys.argv[3:]
+print('\n'.join(l for l in json.load(open(sys.argv[1]))['hot_loops'] if not only or any(hotpath.name_matches(o, l) for o in only)))" "$C" "$T/floorplan" "${ONLY[@]}")
 [ ${#LOOPS[@]} -gt 0 ] && [ -n "${LOOPS[0]}" ] || { echo "no hot loop matches: ${ONLY[*]}"; exit 2; }
 i=0
 for L in "${LOOPS[@]}"; do
   i=$((i+1))
-  ( PCB=$IN OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 $PY "$T/floorplan/hot_score.py" "$C" "$L" 2>&1 | grep "HL_" | tail -1 > hot_part_$i.log ) &
+  ( PCB=$IN OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 $PY "$T/floorplan/hot_score.py" "$C" "$L" > hot_part_$i.out 2>&1; grep -F -- "$L {" hot_part_$i.out | tail -1 > hot_part_$i.log ) &
   while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 1; done
 done
 wait
+for f in hot_part_*.out; do [ -s "${f%.out}.log" ] || { echo "loop solve failed for one loop ($f):"; tail -3 "$f"; }; done
 $PY - <<'P'
 import json, glob
 out = {}
@@ -59,15 +62,17 @@ prev = {x['loop']: x for x in json.load(open('hot_gate.prev.json'))} if os.path.
 ref = dict(kv.split('=') for kv in os.environ.get('HOT_REF', '').split())
 tot = 0; over = []
 print("HOT %s: loop total nH (tier-1 limit) | best bench board | since last solve | each capacitor alone" % sys.argv[1])
+if not ref: print("  (no bench reference for this board: HOT_REF is not set in its pack; the target is the tier-1 limit in brackets, from the part limits files, and lower is better)")
 for x in G:
-    lp = x['loop']; t = x['loop_total_nH']; kind = lp.split('/')[-1]; r = float(ref[kind]) if kind in ref else None
+    lp = x['loop']; t = x.get('loop_total_nH'); kind = lp.split('/')[-1]; r = float(ref[kind]) if kind in ref else None
     tot += t if isinstance(t, (int, float)) else 0
     d = "%+.2f" % (t - prev[lp]['loop_total_nH']) if lp in prev and isinstance(prev[lp].get('loop_total_nH'), (int, float)) else "  -  "
     caps = "  ".join("%s %.2f" % (c, v) if isinstance(v, (int, float)) else "%s %s" % (c, v) for c, v in H.get(lp, {}).get('per_cap_nH', {}).items())
     mark = ""
     if x.get('tier1') != 'pass': mark = "  FAIL tier 1"
     elif r is not None and t > r + 0.1: mark = "  <- %.2f over the best" % (t - r); over.append(lp)
-    print("  %-20s %5.2f (%5.2f) | %s | %s | %s%s" % (lp, t, x.get('limit_total_nH', 0), "%.2f" % r if r is not None else " -  ", d, caps, mark))
+    if t is None: mark = "  FAIL tier 1: " + x.get('tier1', '').replace('FAIL: ', '')
+    print("  %-20s %5s (%5.2f) | %s | %s | %s%s" % (lp, "%.2f" % t if t is not None else "open", x.get('limit_total_nH', 0), "%.2f" % r if r is not None else " -  ", d, caps, mark))
 n = sum(1 for x in G if x.get('tier1') == 'pass')
 best = sum(float(ref[x['loop'].split('/')[-1]]) for x in G if x['loop'].split('/')[-1] in ref)
 print("HOT sum %.2f nH over %d loop(s) (best per loop adds to %.2f), %d of %d tier 1, %s s" % (tot, len(G), best, n, len(G), sys.argv[2]))

@@ -374,7 +374,8 @@ def hot_extra(C, cap, placed):
     """cost for a hot-loop first capacitor: pad gaps to the switch supply / return pads, x 10"""
     B = C.B; h = C.first[cap]; sup, ret = plib.norm_net(h["supply"]), plib.norm_net(h["ret"]); sw = h["switch_pins"]; swr = sw[0].split(".")[0]
     if swr not in placed: return None
-    sp = [p for p in B.pads(swr) if p["num"] in B.pin_pads(sw[0])]; rp = [p for p in B.pads(swr) if p["num"] in B.pin_pads(sw[1])]
+    rr = sw[-1].split(".")[0]      # the part the loop leaves the switch by (the switch itself, or a discrete leg's shunt)
+    sp = [p for p in B.pads(swr) if p["num"] in B.pin_pads(sw[0])]; rp = [p for p in B.pads(rr) if p["num"] in B.pin_pads(sw[-1])] if rr in placed else []
     def f(GX, GY, q, pads):
         c = np.zeros(len(GX))
         for p in pads:

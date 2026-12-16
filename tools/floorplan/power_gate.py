@@ -16,6 +16,9 @@ Tier 1, the board would not work or the part is over its rating:
              I is the part's own current limit (IHS_LIMIT_MAX) when the limits file has it, else 1.3 times the
              current the circuit code declares for the supply net. L is the board loop with all capacitors and
              their package inductance in parallel, plus PKG_NH for the switch package.
+             A switch of several parts (a discrete half bridge, switch_pins as a path; hotpath.py): the first part's
+             limits file; I and the edge time from the switching net between the parts (the switch node), when
+             the circuit code declares them there, else from the supply as above.
 Tier 2, lower is better, no threshold: total loop inductance, the first capacitor's loop, the ring frequency,
 and each against the reference placement when one is given.
 Numbers come from the circuit code (voltages, currents, edge times) and the limits files (page and quote there)."""
@@ -32,19 +35,35 @@ def fact(L, k, scale=1.0):
     f = L.get("facts", {}).get(k)
     if not f: return None
     return f["value"] * (1e-3 if f.get("unit", "").startswith("mA") else 1.0) * scale
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hotpath
+NETL = json.load(open(netl)).get("nets", {})
+PINNET = {(r, str(n)): k.lstrip("/") for k, v in NETL.items() for r, n in v}
+def hotpath_net(r, pin):
+    """net of a switch pin (pad numbers from the constraints' pin_pads, else the pin name as a pad number)"""
+    for n in C.get("pin_pads", {}).get(r + "." + pin, [pin]):
+        if (r, str(n)) in PINNET: return PINNET[(r, str(n))]
+    return None
 rows = []; fail = 0
 for name, hl in sorted(C["hot_loops"].items()):
     if name not in H: continue
-    h = H[name]; dev, pin = hl["switch_pins"][0].split("."); L = limits(dev); why = []
+    h = H[name]; dev, pin = hl["switch_pins"][0].split(".", 1); L = limits(dev); why = []
+    path = hotpath.path(hl["switch_pins"]); chain = len(path) > 1
+    # the nets between the parts of a switch of several parts (switch node, source to shunt): their current and edge
+    mids = sorted({hotpath_net(r, p) for r, a, b in path for p in (a, b)} - {hl["supply"], hl["ret"], None}) if chain else []
     opened = [c for c, v in h["per_cap_nH"].items() if v > OPEN_NH]
     note = ""
     if hl["caps"][0] in opened: why.append("no closed loop through the first capacitor " + hl["caps"][0])
     elif opened: note = "bulk not reached by the rule copper: " + ", ".join(opened)
     vin = nets.get(hl["supply"], {}).get("max_v"); spins = [t.split(".")[1] for t in hl["switch_pins"]]
     vabs = fact(L, "SW_TRANSIENT_MAX") or next((a["max_v"] for a in L.get("abs_max", []) if set(a["pins"]) & set(spins)), None)
-    i_pk = fact(L, "IHS_LIMIT_MAX") or 1.3 * nets.get(hl["supply"], {}).get("current_a", 0)
-    coss = fact(L, "COSS_PF", 1e-12); swn = [n for n, v in nets.items() if v.get("kind") == "switching" and n.startswith(name.rsplit("/", 1)[0] if "/" in name else "") and v.get("edge_ns")]
-    row = dict(loop=name, switch=dev, first_cap_nH=round(h["per_cap_nH"][hl["caps"][0]], 2) if hl["caps"][0] in h["per_cap_nH"] and hl["caps"][0] not in opened else None, tier1="pass")
+    msw = [n for n in mids if nets.get(n, {}).get("kind") == "switching"]
+    i_dec = max([nets[n].get("current_a", 0) for n in msw] or [0]) or nets.get(hl["supply"], {}).get("current_a", 0)
+    i_pk = fact(L, "IHS_LIMIT_MAX") or 1.3 * i_dec
+    coss = fact(L, "COSS_PF", 1e-12)
+    if chain and any(nets[n].get("edge_ns") for n in msw): swn = [n for n in msw if nets[n].get("edge_ns")]     # the switch node of this loop
+    else: swn = [n for n, v in nets.items() if v.get("kind") == "switching" and n.startswith(name.rsplit("/", 1)[0] if "/" in name else "") and v.get("edge_ns")]
+    row = dict(loop=name, switch="+".join(r for r, _, _ in path), first_cap_nH=round(h["per_cap_nH"][hl["caps"][0]], 2) if hl["caps"][0] in h["per_cap_nH"] and hl["caps"][0] not in opened else None, tier1="pass")
     if len(opened) < len(h["per_cap_nH"]) and h["all_parallel_with_esl_nH"] < OPEN_NH:
         Lt = (h["all_parallel_with_esl_nH"] + PKG_NH) * 1e-9; row["loop_total_nH"] = round(Lt * 1e9, 2)
         if vin is None or vabs is None or not i_pk: why.append("no rating, supply voltage or current to check the spike against")

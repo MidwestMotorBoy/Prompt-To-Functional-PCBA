@@ -46,7 +46,7 @@ def derive(build, design, out):
             it["near"].append(dict(part=cap, to=pads(t), max_mm=lim, why=f"serves {t}" + ("" if lim == 2.0 else f" ({uf:g} uF, so a wider limit)")))
     for name, h in sorted(c.get("hot_loops", {}).items()):
         for i, cap in enumerate(h["caps"]):
-            for sp in h["switch_pins"]:
+            for sp in (h["switch_pins"][0], h["switch_pins"][-1]):      # the ends of the switch path (a discrete leg: high-side drain, shunt ground)
                 # pad to pad: the capacitor's pad on the switch pin's net, so the capacitor also faces the right way
                 net = next((n for n, ps in d["nets"].items() if any(f"{r}.{q}" in pads(sp) for r, q in ps)), None)
                 mine = [f"{r}.{q}" for r, q in d["nets"].get(net, []) if r == cap]

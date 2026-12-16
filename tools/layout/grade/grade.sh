@@ -119,16 +119,17 @@ fi
 
 if [ $HOT = 1 ]; then
   log "hot loops (3-D loop solver), $JOBS job(s)"
-  rm -f hot_part_*.log
+  rm -f hot_part_*.log hot_part_*.out
   if [ -n "${HOT_LOOPS:-}" ]; then IFS=';' read -ra LOOPS <<< "$HOT_LOOPS"
   else mapfile -t LOOPS < <($PY -c "import json,sys; print('\n'.join(json.load(open(sys.argv[1]))['hot_loops']))" "$C"); fi
   i=0
   for L in "${LOOPS[@]}"; do
     i=$((i+1))
-    ( PCB=cu.kicad_pcb OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 $PY "$T/floorplan/hot_score.py" "$C" "$L" 2>&1 | grep "HL_" | tail -1 > hot_part_$i.log ) &
+    ( PCB=cu.kicad_pcb OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 $PY "$T/floorplan/hot_score.py" "$C" "$L" > hot_part_$i.out 2>&1; grep -F -- "$L {" hot_part_$i.out | tail -1 > hot_part_$i.log ) &
     while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 2; done
   done
   wait
+  for f in hot_part_*.out; do [ -s "${f%.out}.log" ] || log "loop solve failed for one loop ($f): $(tail -1 "$f")"; done
   $PY - <<'P'
 import json, glob
 out = {}

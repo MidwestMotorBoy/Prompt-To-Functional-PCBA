@@ -214,10 +214,15 @@ def set_hotpen(W, con_path, price=6.0, margin=0.3, log=print):
     by = {}
     for q in W.D["pads"]: by.setdefault(q["ref"], []).append(q)
     for name, hl in sorted(con.get("hot_loops", {}).items()):
-        sup, ret = norm(hl["supply"]), norm(hl["ret"]); sw = hl["switch_pins"][0].split(".")[0]
-        for q in by.get(sw, []):
-            if q.get("net") in W.netid: free.add(W.netid[q["net"]])
-        swp = [c for q in by.get(sw, []) if q.get("net") in (sup, ret) for shp in q["shapes"].values() for sh in shp for c in sh["ring"]]
+        sup, ret = norm(hl["supply"]), norm(hl["ret"]); refs = []
+        for t in hl["switch_pins"]:          # every part of the switch path (one for a package; a discrete leg's FETs and shunt)
+            if t.split(".")[0] not in refs: refs.append(t.split(".")[0])
+        pp_ = con.get("pin_pads", {})
+        mids = {q.get("net") for t in hl["switch_pins"] for q in by.get(t.split(".")[0], []) if q.get("num") in pp_.get(t, [t.split(".", 1)[1]])} if len(refs) > 1 else set()
+        for sw in refs:
+            for q in by.get(sw, []):
+                if q.get("net") in W.netid: free.add(W.netid[q["net"]])
+        swp = [c for sw in refs for q in by.get(sw, []) if q.get("net") in ({sup, ret} | mids) for shp in q["shapes"].values() for sh in shp for c in sh["ring"]]
         for cap in hl["caps"]:
             cp = [c for q in by.get(cap, []) for shp in q["shapes"].values() for sh in shp for c in sh["ring"]]
             if not swp or not cp: continue
@@ -1651,7 +1656,7 @@ if __name__ == "__main__":
         opt["terms"] = json.load(open(d + "/terms.json")); opt["power_nets"] = set(opt["terms"])
     if os.environ.get("BOARD_CONSTRAINTS") and os.path.exists(os.environ["BOARD_CONSTRAINTS"]):
         hl_ = json.load(open(os.environ["BOARD_CONSTRAINTS"])).get("hot_loops", {})
-        opt["hotrefs"] = sorted({c for v in hl_.values() for c in v.get("caps", [])} | {v["switch_pins"][0].split(".")[0] for v in hl_.values() if v.get("switch_pins")})
+        opt["hotrefs"] = sorted({c for v in hl_.values() for c in v.get("caps", [])} | {t.split(".")[0] for v in hl_.values() for t in v.get("switch_pins", [])})
     if _esc_on():
         if W.resv: print("escapes: %d kept from the pass before" % len(W.resv), flush=True)
         elif os.environ.get("EROUTE_ESC_EARLY") == "1": reserve_escapes(W, opt, lambda s_: print(s_, flush=True))

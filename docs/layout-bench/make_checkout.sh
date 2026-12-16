@@ -31,7 +31,7 @@ for p in $PACKS; do
   done
 done
 mkdir -p "$D/repo" "$D/runs"
-git -C "$REPO" archive "$REF" skills tools/layout tools/copper tools/cleanup tools/floorplan/hot_score.py tools/floorplan/power_gate.py \
+git -C "$REPO" archive "$REF" skills tools/layout tools/copper tools/cleanup tools/floorplan/hot_score.py tools/floorplan/power_gate.py tools/floorplan/hotpath.py \
     tools/battery-bank/groundup/compare .gitignore $(echo $EXTRA | tr ' ' '\n' | sort -u) | tar -x -C "$D/repo"
 cd "$D/repo"
 # one board pack (and the packs it sources); no examples of any pack

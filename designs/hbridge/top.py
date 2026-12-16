@@ -106,8 +106,9 @@ def hbridge(en_pwm, ph, nsleep, nfault, snsout, vref, isense):
         R("R211", "4.7R", "0603", gl1, gla, serves="Q202.G", LCSC="C23140", MPN="0603WAF470KT5E")
         C("C210", "10u 50V", "1206", vm, gnd, serves="Q201.D", LCSC="C13585", MPN="CL31A106KBHNNNE")
         C("C211", "100n 50V", "0603", vm, gnd, serves="Q201.D", LCSC="C14663", MPN="CC0603KRX7R9BB104")
-        # the input loop of half bridge A: C211/C210 -> Q201 drain -> MOT_A -> Q202 -> LS_SRC -> R207 -> GND -> capacitor
-        hot_loop("HL_HB_A", vm, gnd, ["Q201.D", "R207.2"], ["C211", "C210"])
+        # the input loop of half bridge A, as the path the current takes: C211/C210 -> Q201 drain to source -> MOT_A -> Q202
+        # drain to source -> LS_SRC -> R207 -> GND -> capacitor
+        hot_loop("HL_HB_A", vm, gnd, ["Q201.D", "Q201.S", "Q202.D", "Q202.S", "R207.1", "R207.2"], ["C211", "C210"])
         volts(51, gha); volts(11, gla)
         across(12, "Q201.G")
 
@@ -120,7 +121,7 @@ def hbridge(en_pwm, ph, nsleep, nfault, snsout, vref, isense):
         R("R213", "4.7R", "0603", gl2, glb, serves="Q204.G", LCSC="C23140", MPN="0603WAF470KT5E")
         C("C212", "10u 50V", "1206", vm, gnd, serves="Q203.D", LCSC="C13585", MPN="CL31A106KBHNNNE")
         C("C213", "100n 50V", "0603", vm, gnd, serves="Q203.D", LCSC="C14663", MPN="CC0603KRX7R9BB104")
-        hot_loop("HL_HB_B", vm, gnd, ["Q203.D", "R207.2"], ["C213", "C212"])
+        hot_loop("HL_HB_B", vm, gnd, ["Q203.D", "Q203.S", "Q204.D", "Q204.S", "R207.1", "R207.2"], ["C213", "C212"])
         volts(51, ghb); volts(11, glb)
         across(12, "Q203.G")
         for q in ("Q201", "Q202", "Q203", "Q204"):
@@ -153,7 +154,7 @@ def buck():
         C("C304", "22u 25V", "1206", v3v3, gnd, serves="L301.2", LCSC="C12891", MPN="CL31A226KAHNNNE")
         C("C305", "100n 50V", "0603", v3v3, gnd, serves="L301.2", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         # input loop: C302/C301 -> VIN pin -> internal high-side switch -> SW -> D301 -> GND -> capacitor
-        hot_loop("HL_BUCK", vm, gnd, ["U301.VIN", "D301.A"], ["C302", "C301"])
+        hot_loop("HL_BUCK", vm, gnd, ["U301.VIN", "U301.SW", "D301.K", "D301.A"], ["C302", "C301"])
         expect("3V3", "VFB * (1 + Rtop / Rbot)", 3.29, 0.03, "V", at="U301.FB", VFB="LMR16006.VFB", Rtop="R301", Rbot="R302")
         across(7, "C303"); volts(46, cb); volts(1, fb)
         heat("U301", 0.15, "0.5 W out at about 75 % from 24 V, estimate")

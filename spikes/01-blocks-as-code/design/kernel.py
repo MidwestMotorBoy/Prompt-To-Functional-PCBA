@@ -131,7 +131,33 @@ def expect(name, expr, target, tol, unit="", at=None, **bind):
     CONSTRAINTS["expect"]["/".join(_block + [name])] = dict(expr=expr, target=target, tol=tol, unit=unit, at=at, bind=bind)
 
 def hot_loop(name, supply, ret, switch_pins, caps):
+    """A switching loop: the bus capacitors caps (first one the closest) across supply and ret, and switch_pins, the pins
+    the loop current passes from supply to ret in order. One package: [its supply pin, its return pin]
+    (["U204.VIN", "U204.PGND"]). Several parts in series (a discrete half bridge, a buck with a catch diode): each
+    part's way in and way out, one after the other, ["Q201.D", "Q201.S", "Q202.D", "Q202.S", "R207.1", "R207.2"]; the
+    first pin is on supply, the last on ret, and each part's way out shares a net with the next part's way in."""
     CONSTRAINTS["hot_loops"][name] = dict(supply=supply.name, ret=ret.name, switch_pins=switch_pins, caps=caps)
+
+def _switch_path_errors(hl_name, hl):
+    """the switch_pins of a switch of several parts must be a path from supply to ret (see hot_loop)"""
+    seq = []
+    for t in hl["switch_pins"]:
+        r, pn = t.split(".", 1)
+        if seq and seq[-1][0] == r: seq[-1][1].append(pn)
+        else: seq.append((r, [pn]))
+    if len(seq) < 2: return []
+    def nets(r, pn):
+        if r not in CIRCUIT["parts"]: return set()
+        return {getattr(CIRCUIT["pinnet"].get((r, p["num"])), "name", None) for p in CIRCUIT["parts"][r][pn].pins}
+    errs = []
+    for r, pins in seq:
+        if len(pins) != 2: errs.append(f"hot loop {hl_name}: a switch of several parts names each part with two pins, its way in and its way out; {r} has {len(pins)}")
+    if errs: return errs
+    if nets(*hl["switch_pins"][0].split(".", 1)) != {hl["supply"]}: errs.append(f"hot loop {hl_name}: the first switch pin {hl['switch_pins'][0]} is not on {hl['supply']}")
+    if nets(*hl["switch_pins"][-1].split(".", 1)) != {hl["ret"]}: errs.append(f"hot loop {hl_name}: the last switch pin {hl['switch_pins'][-1]} is not on {hl['ret']}")
+    for (r1, p1), (r2, p2) in zip(seq, seq[1:]):
+        if not (nets(r1, p1[1]) & nets(r2, p2[0])): errs.append(f"hot loop {hl_name}: {r1}.{p1[1]} and {r2}.{p2[0]} share no net (the path is broken there)")
+    return errs
 
 def heat(ref, watts, why):
     """Worst-case heat a part puts into the board, in watts, with where the number comes from. The power copper stage
@@ -187,6 +213,7 @@ def build(outdir, partial=False):
             for p in CIRCUIT["parts"][r][pn].pins: want.setdefault(getattr(CIRCUIT["pinnet"].get((r, p["num"])), "name", None), []).append(t)
         for role in ("supply", "ret"):
             if hl[role] not in want: errs.append(f"hot loop {hl_name}: none of the switch pins {hl['switch_pins']} is on its {role} net {hl[role]}")
+        errs += _switch_path_errors(hl_name, hl)
         for c in hl["caps"]:
             if c not in CIRCUIT["parts"]: errs.append(f"hot loop {hl_name}: there is no capacitor {c}"); continue
             cn = {getattr(CIRCUIT["pinnet"].get((c, p["num"])), "name", None) for p in CIRCUIT["parts"][c].pins}

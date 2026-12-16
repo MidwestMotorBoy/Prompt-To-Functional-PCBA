@@ -14,8 +14,11 @@ FAIL lines (hard; fix before routing):
   HOLE       a moved part's pad closer than hole_clear_mm (0.2) to a drilled pad of another part on another net:
              a tooling hole or a wire pad outside that part's courtyard
   HOTCAP     first capacitor of a hot loop: its supply pad or its return pad more than hot_cap_mm (1.5) from the
-             switch's supply / return pads (pad edge to pad edge), or on the other side of the board
-  HOTVIA     (warn) the return pins of a hot loop's switch, or the return pad of its first capacitor, have no spot
+             switch's supply / return pads (pad edge to pad edge), or on the other side of the board. A switch of
+             several parts (switch_pins a path, e.g. high-side FET, low-side FET, shunt): supply pad to the first
+             pin (high-side drain) as above; return pad to the last pin (the shunt's ground end) only a WARN beyond
+             hot_cap_ret_mm (6) when the return net is a plane net (the loop closes through the plane by vias)
+  HOTVIA     (warn) the return pins of a hot loop's switch (the last part of a switch path), or the return pad of its first capacitor, have no spot
              for a through via in the pad or within 0.3 mm of it (a pad of another net on any layer is in the way,
              often a fixed back-side part). The loop then closes the long way round: about 0.2 nH per loop.
   HOTFIT     (warn) the first capacitor of a converter IC's hot loop (supply and return pins side by side on one
@@ -33,7 +36,10 @@ WARN lines (soft; each costs routing later):
              straight out past the pads of other nets (0.15 clearance)
   FRONT      a two-pad part stands within 1 mm in front of a fine-pitch pin row and none of its pads is on the nets of
              the pins it faces (it walls them)
-  DECAP      a capacitor that serves a pin (constraints 'serves') further than serve_mm from it (pad edge to edge)
+  DECAP      a decoupling capacitor (serves a pin, constraints 'serves', and its other pad is on a plane or
+             hot-loop return net) further than serve_mm from that pin (pad edge to edge)
+  SERVE      any other part that serves a pin (gate or pull resistor; flying, filter or timing capacitor) further
+             than serve_other_mm (3) from it
 INFO: twins (Port 2 parts at their Port 1 twin's spot + the port offset, same turn and side); 'bottom n' in the
 summary counts movable parts on the bottom side (0 when the rules say top_only).
 Last line: 'PLACECHECK fail <n> warn <m> | ...'. Exit 1 with --strict when any FAIL."""
@@ -128,16 +134,27 @@ def main():
             else: continue
             break
     # ---- hot loops: first capacitor pad to pad
-    lim = R.get("hot_cap_mm", 1.5)
+    lim = R.get("hot_cap_mm", 1.5); lim_ret = R.get("hot_cap_ret_mm", 6.0)
+    planes_hc = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n]))
     for name, hl in sorted(con.get("hot_loops", {}).items()):
         cap = hl["caps"][0]; sup, ret = plib.norm_net(hl["supply"]), plib.norm_net(hl["ret"])
-        sw = hl["switch_pins"]; swr = sw[0].split(".")[0]
-        if cap not in B.fp or swr not in B.fp or cap in U or swr in U: continue
-        cp = B.pads(cap); sp = B.pads(swr)
-        s_pads = [p for p in sp if p["num"] in B.pin_pads(sw[0])]; r_pads = [p for p in sp if p["num"] in B.pin_pads(sw[1])]
+        sw = hl["switch_pins"]; swr = sw[0].split(".")[0]; rr = sw[-1].split(".")[0]      # rr: the part the loop leaves the switch path by
+        if cap not in B.fp or swr not in B.fp or rr not in B.fp or cap in U or swr in U or rr in U: continue
+        cp = B.pads(cap)
+        s_pads = [p for p in B.pads(swr) if p["num"] in B.pin_pads(sw[0])]; r_pads = [p for p in B.pads(rr) if p["num"] in B.pin_pads(sw[-1])]
         c_s = [p for p in cp if p["net"] == sup]; c_r = [p for p in cp if p["net"] == ret]
         if not (s_pads and r_pads and c_s and c_r): info.append("hot loop %s: pads not found" % name); continue
         ds = min(box_gap(p["box"], q["box"]) for p in c_s for q in s_pads); dr = min(box_gap(p["box"], q["box"]) for p in c_r for q in r_pads)
+        if rr != swr and ret.split("/")[-1] in planes_hc:
+            # a switch of several parts (discrete half bridge: high-side drain ... shunt to ground): the supply pad sits at the
+            # high-side drain (hot_cap_mm); the return closes through the plane right under the parts, by vias at the
+            # capacitor and at the last part's return pad, so that side only warns beyond hot_cap_ret_mm
+            line = "%s %s: supply %.2f mm from %s (limit %.1f), return %.2f mm from %s (plane return, warn over %.1f)" % (name, cap, ds, sw[0], lim, dr, sw[-1], lim_ret)
+            if B.side(cap) != B.side(swr): F("HOTCAP", line + ", other side of the board", (cap, swr))
+            elif ds > lim: F("HOTCAP", line, (cap, swr))
+            elif dr > lim_ret: W("HOTCAP", line, (cap, rr))
+            else: info.append("hot " + line)
+            continue
         line = "%s %s: supply %.2f mm, return %.2f mm (limit %.1f)" % (name, cap, ds, dr, lim)
         if B.side(cap) != B.side(swr): F("HOTCAP", line + ", other side of the board", (cap, swr))
         elif ds > lim or dr > lim: F("HOTCAP", line, (cap, swr))
@@ -153,7 +170,8 @@ def main():
     for name, hl in sorted(con.get("hot_loops", {}).items()):
         cap = hl["caps"][0]; sup, ret = plib.norm_net(hl["supply"]), plib.norm_net(hl["ret"])
         sw = hl["switch_pins"]; swr = sw[0].split(".")[0]
-        if cap not in B.fp or swr not in B.fp or cap in U or swr in U or swr.startswith("Q") or B.fixed(cap) or B.side(cap) != B.side(swr): continue
+        if cap not in B.fp or swr not in B.fp or cap in U or swr in U or B.fixed(cap) or B.side(cap) != B.side(swr): continue
+        if sw[-1].split(".")[0] != swr or all(re.fullmatch(r"[DS]\d*", t.split(".", 1)[1]) for t in sw): continue     # FET switches and switches of several parts: no centring rule
         sp = B.pads(swr); s_pads = [p for p in sp if p["num"] in B.pin_pads(sw[0])]; r_pads = [p for p in sp if p["num"] in B.pin_pads(sw[1])]
         if not (s_pads and r_pads): continue
         d, s, r = min(((math.hypot(p["x"] - q["x"], p["y"] - q["y"]), p, q) for p in s_pads for q in r_pads), key=lambda t: t[0])
@@ -211,12 +229,12 @@ def main():
             n += int((dist_pt_boxes(X, Y, foreign) >= hvr + hvc).sum())
         return n
     for name, hl in sorted(con.get("hot_loops", {}).items()):
-        cap = hl["caps"][0]; ret = plib.norm_net(hl["ret"]); sw = hl["switch_pins"]; swr = sw[0].split(".")[0]
+        cap = hl["caps"][0]; ret = plib.norm_net(hl["ret"]); sw = hl["switch_pins"]; swr = sw[-1].split(".")[0]     # the part whose return pins close the loop
         if cap not in B.fp or swr not in B.fp or cap in U or swr in U: continue
-        r_pads = [p for p in B.pads(swr) if p["num"] in B.pin_pads(sw[1])]; c_r = [p for p in B.pads(cap) if p["net"] == ret]
+        r_pads = [p for p in B.pads(swr) if p["num"] in B.pin_pads(sw[-1])]; c_r = [p for p in B.pads(cap) if p["net"] == ret]
         if r_pads and via_sites(r_pads, r_pads[0]["net"]) == 0:
             blk = sorted({q["ref"] + "." + q["num"] for q in ALLP if q["ref"] != swr and q["net"] != r_pads[0]["net"] and any(box_gap(q["box"], p["box"]) < hvr + hvc for p in r_pads)})
-            W("HOTVIA", "%s: no via fits in or beside the return pins of %s (%s); in the way: %s. Move the block until one fits" % (name, swr, sw[1].split(".")[1], ", ".join(blk[:4]) or "pads of other nets"), (swr,))
+            W("HOTVIA", "%s: no via fits in or beside the return pins of %s (%s); in the way: %s. Move the block until one fits" % (name, swr, sw[-1].split(".")[1], ", ".join(blk[:4]) or "pads of other nets"), (swr,))
         if c_r and via_sites(c_r, ret) == 0:
             W("HOTVIA", "%s: no via fits in or beside the return pad of %s" % (name, cap), (cap,))
     # ---- power parts near their partners
@@ -227,7 +245,8 @@ def main():
         nears.append(dict(a=n["a"], b=g[1], gap=round(g[0], 2), max=n["max"], ok=g[0] <= n["max"]))
         if g[0] > n["max"]: F("FAR", "%s %.1f mm from %s (max %.1f): %s" % (n["a"], g[0], g[1], n["max"], n["why"]), (n["a"], g[1]))
     # ---- decoupling distances
-    sm = R.get("serve_mm", [[1.0, 2.0], [10.0, 4.0], [1e9, 10.0]]); waive = R.get("waive_serves", {})
+    sm = R.get("serve_mm", [[1.0, 2.0], [10.0, 4.0], [1e9, 10.0]]); waive = R.get("waive_serves", {}); serve_other = R.get("serve_other_mm", 3.0)
+    decap_ret = {plib.norm_net(n) for n in R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n])} | {plib.norm_net(h["ret"]) for h in con.get("hot_loops", {}).values()}
     comps = B.net.get("comps", {})
     for cap, pin in sorted(con.get("serves", {}).items()):
         if cap not in B.fp or cap in waive or cap in U: continue
@@ -238,9 +257,16 @@ def main():
         cp = [p for p in B.pads(cap) if p["net"] == tp[0]["net"]]
         if not cp: continue
         d = min(box_gap(p["box"], q["box"]) for p in cp for q in tp)
-        uf = cap_uF(comps.get(cap, {}).get("value") or B.value(cap)) or 0.1
-        L = next(m for u, m in sm if uf <= u)
-        if d > L: W("DECAP", "%s (%s) %.1f mm from %s (max %.0f)" % (cap, comps.get(cap, {}).get("value", "?"), d, pin, L), (cap,))
+        # decoupling: a capacitor from the served pin's net to a plane / return net. Any other served part (a gate or
+        # pull resistor, a flying, filter or timing capacitor) is checked against serve_other_mm as SERVE
+        lib = comps.get(cap, {}).get("lib", ""); is_cap = bool(re.search(r":C(P)?(_[A-Za-z]+)*$", lib)) if lib else cap_uF(B.value(cap)) is not None
+        others = {p["net"] for p in B.pads(cap)} - {tp[0]["net"]}
+        if is_cap and others and others <= decap_ret:
+            uf = cap_uF(comps.get(cap, {}).get("value") or B.value(cap)) or 0.1
+            L = next(m for u, m in sm if uf <= u)
+            if d > L: W("DECAP", "%s (%s) %.1f mm from %s (max %.0f)" % (cap, comps.get(cap, {}).get("value", "?"), d, pin, L), (cap,))
+        elif d > serve_other:
+            W("SERVE", "%s (%s) %.1f mm from %s (max %.0f; not a decoupling capacitor: a part that serves the pin)" % (cap, comps.get(cap, {}).get("value", "?"), d, pin, serve_other), (cap,))
     # ---- fine-pitch pins: walled, front parts, via spots
     via = R.get("via", {}); vr = via.get("d", 0.45) / 2; vc = via.get("clr", 0.15); srch = via.get("search_mm", 1.6)
     plane = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n])); pournets = set(R.get("pour_nets", []))

@@ -129,7 +129,8 @@ def victim_rules(FP, C=None):
 
 
 RUBRIC_DEFAULT_DOC = """ringing: points = 20 - (mean loop nH - ref_nH_per_loop) * slope_per_nH_mean; default ref 5.5 / 7 nH per loop and
-slope 35 (Monolith's scale, 20 - (sum - 5.5) * 5 over seven loops, put per loop so it means the same on one loop).
+slope 35 (Monolith's scale, 20 - (sum - 5.5) * 5 over seven loops, put per loop so it means the same on one loop). Loops
+whose switch is several parts (switch_pins a path): ref x and slope / the mean number of parts on the loops' paths.
 losses: points = 15 - (loss W - ref_W) * slope_per_W - max(0, rise K - rise_K) * rise_slope; default ref_W = 0.074 x the
 declared heat (constraints heat, W; Monolith 1.1 W on 14.85 W) and slope_per_W = 16.5 / ref_W (Monolith 15 per W).
 noise: points = 10 - an_sum / an_mV - i2c_max / i2c_mV - n10_points x (victims over n10_mV) - cross_points x cross_mm;
@@ -142,7 +143,22 @@ def rubric(n_loops=None, C=None):
     R = json.load(open(f)) if f and os.path.exists(f) else {}
     C = constraints() if C is None else C
     heat = sum(v.get('w', 0) for v in C.get('heat', {}).values()) or None
-    ring = dict(on='mean', ref_nH=5.5 / 7, slope=35.0); ring.update(R.get('ringing', {}))
+    ring = dict(on='mean', ref_nH=5.5 / 7, slope=35.0)
+    if 'ringing' not in R:
+        # a loop whose switch is several parts (a discrete half bridge: two FETs and a shunt) runs through each of them:
+        # its reference is the one-package reference times the parts on the path, and the slope is divided by the same,
+        # so a loop 50 % over its reference loses the same points either way (one-package boards: unchanged)
+        hl = C.get('hot_loops', {}); sel = [x for x in os.environ.get('HOT_LOOPS', '').split(';') if x]
+        def nparts(h):
+            out = []
+            for t in h.get('switch_pins', []):
+                r_ = t.split('.')[0]
+                if not out or out[-1] != r_: out.append(r_)
+            return max(1, len(out))
+        ks = [nparts(h) for n, h in hl.items() if not sel or n in sel or any(re.search(r"(?:^|[/ ])" + re.escape(x) + r"(?:$|/)", n) for x in sel)]
+        k = sum(ks) / len(ks) if ks else 1.0
+        if k > 1: ring.update(ref_nH=round(5.5 / 7 * k, 4), slope=round(35.0 / k, 3), parts_per_loop=round(k, 3))
+    ring.update(R.get('ringing', {}))
     ref_w = round(0.074 * heat, 4) if heat else 1.1
     loss = dict(ref_W=ref_w, slope=round(16.5 / ref_w, 3) if heat else 15.0, rise_K=290.0, rise_slope=0.05); loss.update(R.get('losses', {}))
     noise = dict(an_mV=None, an_mV_per_victim=150.0 / 17, i2c_mV=40.0, n10_mV=10.0, n10_points=0.2, cross_points=0.5); noise.update(R.get('noise', {}))

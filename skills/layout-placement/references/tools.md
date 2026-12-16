@@ -57,7 +57,9 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
   `L place` plans no copper until it is gone.
 - FAIL `OVERLAP`, `OFFBOARD`, `KEEPOUT`, `FIXED`: illegal; fix before anything else.
 - FAIL `HOLE`: a pad within 0.2 mm of a drilled pad of another part on another net (tooling hole, wire pad).
-- FAIL `HOTCAP`: the first capacitor of a hot loop is not pad to pad with its switch (limit 1.5 mm).
+- FAIL `HOTCAP`: the first capacitor of a hot loop is not pad to pad with its switch (limit 1.5 mm). For a switch
+  of several parts (discrete half bridge) the supply side is measured to the high-side drain; the return side to
+  the shunt's ground pad only warns, beyond 6 mm (it closes through the plane).
 - WARN `HOTVIA`: the return pins of a hot loop's switch, or its first capacitor's return pad, have no spot for a
   through via (a pad of another net on any layer is in the way, usually a fixed back-side part). About 0.2 nH per
   loop: move the block until the line is gone.
@@ -65,7 +67,8 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
   pair, or its pads do not face them. The line ends with the move line for the best spot.
 - FAIL `FAR`: a power part away from its partner (rules `near`); the picture will show it as a sprawl.
 - WARN `NOVIA`: a pin with nowhere to drop its via; `WALLED`: a pin with no straight 1 mm way out; `FRONT`: a two-pad
-  part parked in front of pins it does not serve; `DECAP`: a served capacitor too far from its pin.
+  part parked in front of pins it does not serve; `DECAP`: a served decoupling capacitor too far from its pin; `SERVE`: another served part (gate resistor,
+  filter capacitor) more than 3 mm from its pin.
   A finished good placement still shows some tens of `WALLED` lines on pins whose own capacitor stands at them;
   read them for pins whose net has to leave. `L moves` prints `WALLED` and `FRONT` as one count line each when
   there are 10 or more of the kind; the lines are in `<run>/placecheck.txt` (`grep 'WARN WALLED' ...`, or
