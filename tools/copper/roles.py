@@ -2,7 +2,8 @@
 Shared by plan_copper.py (what to draw) and dc_score.py (what to measure), so both see the same terminals.
 
 Net roles (from constraints.json, which the circuit build writes):
-  return  the return net of the declared hot loops (GND on Monolith): planes, and vias at its pads
+  return  the return net of the declared hot loops (GND on Monolith): planes, and vias at its pads; on a board
+          that declares no hot loop, the board pack's RETURN_NET (default GND)
   power   a net declared with current_a (kind power or switching): pours sized from that current
   signal  everything else: left to the router; power copper keeps clear of its pads (escape room)
 
@@ -47,6 +48,9 @@ class Design:
         self.by_ref = {}
         for p in self.pads: self.by_ref.setdefault(p["ref"], []).append(p)
         self.ret = {self.board(hl["ret"]) for hl in self.C.get("hot_loops", {}).values()}
+        if not self.C.get("hot_loops"):      # a board with no hot loop declared: the return net is the pack's RETURN_NET (GND)
+            r0 = self.board(os.environ.get("RETURN_NET") or "GND", None)
+            if r0: self.ret = {r0}
         self.power = {}
         for n, f in self.C.get("nets", {}).items():
             if f.get("current_a") and f.get("kind") in ("power", "switching") and self.board(n, None):

@@ -329,8 +329,8 @@ class Board:
 def chk(name, measured, limit, ok, unit="mm", where=None, lower=True, text=None, show=None):
     q = None
     if measured is not None and limit not in (None, 0) and isinstance(measured, (int, float)) and isinstance(limit, (int, float)):
-        q = measured / limit if lower else (limit / measured if measured > 0 else 1e9)
-    elif isinstance(measured, (int, float)) and limit == 0 and lower: q = 0.0 if measured == 0 else 1e9
+        q = measured / limit if lower else (limit / measured if measured > 0 else None)
+    elif isinstance(measured, (int, float)) and limit == 0 and lower and ok: q = 0.0      # a limit of 0: no ratio when it is not met (read ok and measured)
     return dict(name=name, measured=None if measured is None else round(measured, 3) if isinstance(measured, float) else measured, limit=limit, ok=ok, unit=unit,
                 ratio=None if q is None else round(q, 4), where=where, text=text, lower=lower, show=show)
 
@@ -637,7 +637,7 @@ def run(board, rules, stage="routed", pin_pads=None, only=None):
         rec["ok"] = all(c["ok"] for c in judged) if judged else None
         # the rule's headline number: its failing check with the largest share of its limit used, else the tightest one
         pool = [c for c in judged if c["ok"] is False] or judged or cs
-        head = max(pool, key=lambda c: c["ratio"] if c.get("ratio") is not None else -1) if pool else None
+        head = max(pool, key=lambda c: c["ratio"] if c.get("ratio") is not None else (1e9 if c["ok"] is False else -1)) if pool else None
         if head: rec.update(measured=head["measured"], limit=head["limit"], unit=head["unit"], ratio=head["ratio"], where=head["where"] or next((c["where"] for c in cs if c["where"]), None))
         def one(c):
             if c.get("show"): body = c["show"]

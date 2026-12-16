@@ -87,7 +87,9 @@ victim may be an object with `mV` and `why`; rule keys `id`, `from`, `to`, `len_
 
 `ratio` is the share of the budget used: measured / budget, and budget / measured for a minimum (clearance, the
 coupled share of a pair). 1 or less meets the budget everywhere. A rule's `measured`, `budget` and `ratio` are
-those of its failing check that is furthest over (else its tightest check); `checks` has all of them. A victim
+those of its failing check that is furthest over (else its tightest check); `checks` has all of them. A check
+whose limit is 0 (`no_cross`, `keepout`, the plane under a pair) has ratio 0 when met and no ratio when not: read
+`ok` and `measured`. A victim
 named in the file that the coupling solve does not list has `measured: null` and a note.
 `score.md` prints the same as a list under the table.
 

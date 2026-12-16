@@ -6,16 +6,23 @@ Task: grade against the design's own budgets (`designs/<board>/budgets.json`, sp
 Scratch: `/home/scratch-grading/` (boards copied from /mnt/project-files, `base-kit/` = the kit at 4c2b2ee for the
 "before" grades, `<board>/before/`, `<board>/after/`). Outputs: `/mnt/project-files/testset/grading/`.
 
-## Done
-- (nothing committed yet)
+## Done (committed)
+- BOARD_BUDGETS (env.sh, boardpack.budgets); score.py budget points, margins, Rules /10, gate line design_rules;
+  boards with no hot loop (score.py, grade.sh, hot.sh, roles.py return net fallback).
+- dc_score.py modes (dc.modes.json), metrics.py loss_modes.
+- grade/rules_check.py, grade/rules.sh (`layout.sh rules`), grade/tests/ (11 tests pass).
+- designs/hbridge/budgets.json, designs/pdtap/budgets.json. Monolith: no designs/ folder, stays on rubric.json.
+- Docs: tools/layout/docs/budgets.md, grade.md, board-pack.md, skills/layout-verify-and-grade/SKILL.md, layout.sh usage.
+- "before" grades done (kit at 4c2b2ee): /home/scratch-grading/<board>/before/. Note: Monolith at HEAD is 70.82,
+  4.91 nH, 0.822 W (the 71.04 / 5.32 nH figure is from before the loop-solver fix merged in a67eee2).
+- No-hot-loops check: /home/scratch-grading/noloops (PD Tap pack with hot_loops emptied): init, moves, place, hot,
+  rules, grade --hot --no-coup all run.
 
 ## Running
-- "before" grades of pdtap, hbridge, monolith with the kit at 4c2b2ee: `/home/scratch-grading/run_before.sh`
-  (status in `/home/scratch-grading/before.status`).
+- "after" grades with the worktree kit: `/home/scratch-grading/run_after.sh` (status `after.status`; pdtap, hbridge,
+  monolith in turn, `<board>/after/`). If the container restarted: `BOARDS="<the ones missing>" run_after.sh`.
 
 ## Next
-1. BOARD_BUDGETS in env.sh / boardpack.py; score.py budget points + margins; no-hot-loops boards.
-2. dc_score.py modes.
-3. rules_check.py, rules.sh, tests.
-4. budgets.json for designs/hbridge and designs/pdtap (Monolith has no designs/ folder: stays on its rubric.json).
-5. "after" grades, RESULTS.md, docs (budgets.md, grade.md, board-pack.md, SKILL.md).
+1. Compare before / after (Monolith score.json must be identical), write
+   `/mnt/project-files/testset/grading/RESULTS.md`, copy before/after grade folders there (small files only).
+2. Final report.

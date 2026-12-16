@@ -111,7 +111,7 @@ def mg(measured, budget, unit, lower_is_better=True, **kw):
     q = None
     if measured is not None and budget:
         q = measured / budget if lower_is_better else (budget / measured if measured > 0 else float('inf'))
-    return dict(measured=measured, budget=budget, ratio=None if q is None else round(q, 4) if q != float('inf') else 1e9, unit=unit, **kw)
+    return dict(measured=measured, budget=budget, ratio=None if q is None or q == float('inf') else round(q, 4), unit=unit, **kw)
 def bname(d, name):
     """entry of a budgets dict for a constraints name: the full name, else its last part ('Port 1/HL_5V' -> 'HL_5V')"""
     return d.get(name, d.get(name.split('/')[-1], d.get(name.lstrip('/'))))
