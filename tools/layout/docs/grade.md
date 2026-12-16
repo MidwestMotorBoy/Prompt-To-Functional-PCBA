@@ -29,7 +29,25 @@ Outputs in the outdir: `gate.json` (pass / FAIL / incomplete, each check with it
 number, the single-board form of `tools/grade/collect.py`), `score.json` + `score.md` (points per line, facts,
 `auto_total`, `missing`), `timing.json`, `place.png`, `tracks.png`, `cu_<layer>.png`, `proxies.txt` /
 `proxies.json`, and the raw files (`drc.json`, `drc_refill.json`, `dc.json`, `thermal.json`, `hot.json`,
-`hot_gate.log`, `clean_/tidy_/expo_/coup_/coup_sum_<tag>.json`, logs). The outdir's old results are deleted first.
+`hot_gate.json`, `hot_gate.log`, `clean_/tidy_/expo_/coup_/coup_sum_<tag>.json`, logs; with a budgets file `dc.modes.json`, `rules.txt`,
+`rules.json`). The outdir's old results are deleted first.
+
+## Budgets and rules (`docs/budgets.md`)
+
+When the design has a `budgets.json` (board pack `BOARD_BUDGETS`, default beside the design's `out/` folder) the
+grade scores against the design's own limits: Ringing against each loop's limit (its `nH_max`, else the tier-1
+limit of the hot-loop gate), Losses against `loss.copper_w_max` and `rise_k_max`, Noise against a pickup limit per
+victim. `score.json` then has `scales.source: "budgets"` and `margins` (measured / budget for every loop, the
+loss, the rise, every victim and every rule), and `score.md` lists them under the table. `modes` in the file make
+the DC loss a sum over operating modes (`dc.modes.json`). `rules` are checked by `grade/rules_check.py` on the
+board file (`rules.txt`, one line per rule; `rules.json`): hard rules are the gate line `design_rules`, soft rules
+the line `Rules /10` (total out of 110). A board with no hot loop declared passes `hot_loops_tier1` as "no loops
+declared" and has no Ringing line (total out of 80). Without a budgets file every number is as before.
+
+| Command | What it does | Time |
+|---|---|---|
+| `layout.sh rules <run> [board] [--stage placed\|routed]` | the rules of budgets.json on a board of the run, one text line per rule; on `cu` / `bare` only `near`, `keepout` and the distance of `decouple` | seconds, no KiCad |
+| `python3 tools/layout/grade/tests/test_rules.py` | the checker and the budget points against hand-made boards and hand-worked numbers | seconds |
 
 ## Files
 
@@ -42,6 +60,7 @@ number, the single-board form of `tools/grade/collect.py`), `score.json` + `scor
 | `metrics.py` | `tools/grade/collect.py` | one board, reads the outdir; adds unconnected/DRC item lists and a full hot-loop table |
 | `score.py` | `tools/grade/score.py` | same formulas; Placement/Cost/Reuse are arguments; writes gate.json with reasons |
 | `look.py`, `look.sh` | new | picture review: pictures and packet, findings check, crops, verdict; `look.py kinds` prints the finding kinds and the kit action for each |
+| `rules_check.py`, `rules.sh`, `tests/` | new | layout rules of the design's budgets.json (diff_pair, near, no_cross, clearance, keepout, len, decouple) measured on the board file with shapely; `layout.sh rules`; test boards |
 | `place_proxy.py`, the pack's `grade_pairs.json` | new | power-pair pad gaps with limits (FLAGS) and the symmetry error of repeated port blocks (any number of ports) |
 
 The solvers are used in place, not copied: `tools/copper/{cu_dump,dc_score,thermal,render}.py`,
@@ -53,7 +72,7 @@ loops,victims,sx}.py` (on `PYTHONPATH`).
 `env.sh` and the board pack's `board.sh` are sourced when present. Used: `REPO`, `RUNS`, `KICAD_MODE`
 (docker | native), `KICAD_IMAGE`, `KICAD_PY`, `BOARD_CONSTRAINTS`, `BOARD_NETLIST`, `BOARD_TEMPLATE_DIR`,
 `HOT_LOOPS`, and the pack values `GRADE_LIMITS` (hot-loop limits dir, map = `<dir>map.json`), `GRADE_PAIRS`,
-`PLACE_RULES`, `RUBRIC`, `COUP_GROUPS`, `COUP_VICTIMS`, `GRADE_ALLOW_OPEN`, `POWER_PARTS` (`docs/board-pack.md`; the
+`PLACE_RULES`, `RUBRIC`, `BOARD_BUDGETS`, `COUP_GROUPS`, `COUP_VICTIMS`, `GRADE_ALLOW_OPEN`, `POWER_PARTS` (`docs/board-pack.md`; the
 solvers read the board's own layer stack). Own: `GRADE_COMPARE` (solver folder), `COUP_RASTER` (default `edge`; `peec` reproduces grades stored before
 2026-12-06), `PYTHON`. Host python needs numpy, scipy, shapely, pyamg, pillow, matplotlib.
 
