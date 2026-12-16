@@ -108,7 +108,7 @@ Layout facts declared in the code (and written to `out/constraints.json`):
 | Drawn sheets | in `build.sh` | KiCad's netlist of the sheets equals the code netlist, 0 differences; `out/sheets/sensor.pdf`. KiCad prints "schematic has annotation errors" (the two-unit BAV199DW symbol, D402A / D402B) |
 | ERC | in `build.sh` | 4 errors, all "power pin not driven": the drawer puts no power flags on the sheets (the same as on the other boards) |
 | Start board | `./make_start_board.sh` (`tools/import/netlist_to_board.py` + `place/park.py` + `place/apply.py`) | 4 connectors and 4 holes placed, 65 parts parked; pin/pad check clean |
-| Smoke layout (not in the repository) | `layout.sh init`, `moves`, `place`, `route`, `clean`, `grade --hot` on a rough hand placement | gate pass on the first route: 0 unconnected, 0 DRC errors, hot loop 2.35 nH (tier-1 limit 60.9), copper loss 0.001 W, rise 10 K, FB pickup 21 mV, AIN_P 16 nV from the SPI group; 6 minutes in all. Board, text inputs and grade: `/mnt/project-files/testset/sensor/smoke/` |
+| Smoke layout (not in the repository) | `layout.sh init`, `moves`, `place`, `route`, `clean`, `grade --hot` on a rough hand placement | gate pass on the first route: 0 unconnected, 0 DRC errors, hot loop 2.35 nH (tier-1 limit 60.9), copper loss 0.001 W, rise 10 K, FB pickup 21 mV, AIN_P 16 nV from the SPI group; 6 minutes in all. The board and its text inputs are kept outside the repository on purpose |
 
 No symbol had to be made: every part has a symbol in KiCad's library (the LMR16006X uses the LMR16006YQ symbol, the
 SMBJ28A and PESD5V0S1BA the two-way TVS symbol, the SM712 the generic dual TVS).
