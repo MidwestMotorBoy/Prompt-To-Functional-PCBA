@@ -1,0 +1,17 @@
+{
+ "_doc": "placement-proxy pairs for the HV Boost board: [refA, refB, limit_mm, why]",
+ "ports": [],
+ "pairs": [
+  ["F101", "J101", 4, "fuse at the supply terminal"],
+  ["D201", "Q201", 2.5, "boost hot loop: diode at the FET drain"],
+  ["C208", "D201", 2, "boost hot loop: first output capacitor at the diode cathode"],
+  ["R207", "Q201", 2.5, "boost hot loop: sense resistor at the FET source"],
+  ["L201", "Q201", 4, "inductor at the switch node"],
+  ["U201", "Q201", 10, "controller near its FET"],
+  ["R212", "U201", 2.5, "feedback node at the controller pin"],
+  ["R211", "R212", 2.5, "feedback node kept short"],
+  ["Q301", "J301", 8, "output transistor near the load terminal"],
+  ["Q302", "J301", 8, "output transistor near the load terminal"],
+  ["R404", "U402", 4, "monitor divider foot at the ADC pin"]
+ ]
+}

@@ -151,7 +151,9 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
 
     pins_of = {r: symlib.pins(*comps[r]["lib"].split(":")) for r in refs}
     npads = {r: len({p["num"] for p in pins_of[r]}) for r in refs}
-    tdraw = {a: t for a, t in cons.get("draw", {}).items() if a in refset}
+    # only the kinds this drawer has a template for; any other kind (a boost controller with an external FET) is layout
+    # data for the kit and the parts are drawn the general way
+    tdraw = {a: t for a, t in cons.get("draw", {}).items() if a in refset and t.get("kind") in ("buck", "bridge4")}
     templ = set()
     for t in tdraw.values():
         templ.update([t["inductor"]] + t.get("cin", []) + t.get("cout", []) + t.get("div", []) + [t[k] for k in ("boot", "rin", "rout") if t.get(k)])

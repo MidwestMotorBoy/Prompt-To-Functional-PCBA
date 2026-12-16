@@ -1,0 +1,21 @@
+{"part": "LT3757", "pdf": "lt3757-3757a.pdf (Analog Devices LT3757/LT3757A; not in the repo). Read 2026-12-16 through a web fetch of the PDF that returns a summary, not the pages: page numbers are the summary's, the quotes are not verbatim and intent_check.py verify has not run on them",
+ "abs_max": [
+  {"pins": ["VIN", "SHDN/UVLO"], "max_v": 40, "page": 2, "quote": "absolute maximum ratings (fetch summary): VIN, SHDN/UVLO 40V"},
+  {"pins": ["INTVCC"], "max_v": 20, "page": 2, "quote": "absolute maximum ratings (fetch summary): INTVCC VIN + 0.3V, 20V"},
+  {"pins": ["GATE"], "follows": "INTVCC", "max_v": 0.3, "page": 2, "quote": "absolute maximum ratings (fetch summary): GATE INTVCC + 0.3V"},
+  {"pins": ["SYNC"], "max_v": 8, "page": 2, "quote": "absolute maximum ratings (fetch summary): SYNC 8V"},
+  {"pins": ["VC", "SS"], "max_v": 3, "page": 2, "quote": "absolute maximum ratings (fetch summary): VC, SS 3V"},
+  {"pins": ["RT"], "max_v": 1.5, "page": 2, "quote": "absolute maximum ratings (fetch summary): RT 1.5V"},
+  {"pins": ["SENSE"], "max_v": 0.3, "page": 2, "quote": "absolute maximum ratings (fetch summary): SENSE +-0.3V"},
+  {"pins": ["FBX"], "max_v": 6, "page": 2, "quote": "absolute maximum ratings (fetch summary): FBX -6V to 6V"}],
+ "facts": {
+  "VFB": {"value": 1.6, "unit": "V", "page": 3, "quote": "fetch summary: FBX regulation voltage (positive) 1.569 1.6 1.631 V"},
+  "VSENSE_MIN": {"value": 0.1, "unit": "V", "page": 3, "quote": "fetch summary: SENSE current limit threshold 100 110 120 mV"},
+  "VSENSE_MAX": {"value": 0.12, "unit": "V", "page": 3, "quote": "fetch summary: SENSE current limit threshold 100 110 120 mV"},
+  "ISENSE_BIAS": {"value": 65, "unit": "uA", "page": 3, "quote": "fetch summary: SENSE input bias current -65 uA"},
+  "INTVCC": {"value": 7.2, "unit": "V", "page": 4, "quote": "fetch summary: INTVCC regulation voltage 7 7.2 7.4 V"},
+  "SHDN_FALLING": {"value": 1.22, "unit": "V", "page": 4, "quote": "fetch summary: SHDN/UVLO threshold (falling) 1.17 1.22 1.27 V; 2 uA hysteresis current"},
+  "RT_100KHZ": {"value": 140, "unit": "kohm", "page": 11, "quote": "fetch summary: table 1, 100 kHz RT = 140k; 200 kHz 63.4k; 300 kHz 41.2k"},
+  "T_OFF_MIN": {"value": 220, "unit": "ns", "page": 3, "quote": "fetch summary: minimum on-time and off-time 220 ns each (maximum duty 1 - 220 ns x f = 97.8 % at 100 kHz)"},
+  "FBX_OVLO": {"value": 8, "unit": "%", "page": 3, "quote": "fetch summary: FBX overvoltage lockout 6 8 10 % above 1.6 V"},
+  "GATE_EDGE": {"value": 22, "unit": "ns", "page": 4, "quote": "fetch summary: gate rise 22 ns, fall 20 ns with CL = 3300 pF, INTVCC = 7.5 V"}}}
