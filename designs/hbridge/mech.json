@@ -1,0 +1,23 @@
+{
+ "_doc": "H-Bridge mechanics: outline (mm, KiCad page coordinates), mounting holes, the parts whose spot the mechanics fix [x, y, KiCad orientation in degrees]",
+ "outline": [100, 100, 162, 146],
+ "hole_fp": "MountingHole:MountingHole_3.2mm_M3",
+ "holes": {"H1": [103.5, 103.5], "H2": [158.5, 103.5], "H3": [103.5, 142.5], "H4": [158.5, 142.5]},
+ "fixed": {
+  "J101": [105.9, 111.0, 270],
+  "J201": [156.1, 115.5, 90],
+  "J401": [125.0, 141.8, 0],
+  "J402": [136.5, 141.8, 0],
+  "J403": [159.9, 122.0, 0],
+  "J404": [109.5, 143.7, 90]
+ },
+ "park": [175, 100],
+ "fixed_why": {
+  "J101": "supply screw terminal: wire entry at the left edge, upper half (the power path runs left to right)",
+  "J201": "motor screw terminal: wire entry at the right edge, upper half",
+  "J401": "CAN connector (JST XH) on the bottom edge",
+  "J402": "second CAN connector (daisy chain) on the bottom edge",
+  "J403": "encoder header on the right edge, lower half",
+  "J404": "SWD header on the bottom edge, left"
+ }
+}
