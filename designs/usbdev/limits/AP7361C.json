@@ -1,0 +1,55 @@
+{
+ "part": "AP7361C",
+ "pdf": "AP7361C.pdf (Diodes Inc.; not in the repo)",
+ "abs_max": [
+  {
+   "pins": [
+    "VI",
+    "VO"
+   ],
+   "max_v": 6.5,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: input voltage 6.5"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VI"
+   ],
+   "max_v": 6,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: operating input voltage 2.2 to 6"
+  }
+ ],
+ "cap_on": [
+  {
+   "pins": [
+    "VO"
+   ],
+   "min_uf": 2.2,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: stable with a 2.2 uF or larger ceramic output capacitor (the SOT-223 1 A part); the sum counts every 3V3 capacitor on the board"
+  }
+ ],
+ "facts": {
+  "VOUT": {
+   "value": 3.3,
+   "unit": "V",
+   "page": 0,
+   "quote": "KiCad library description: 3.3V fixed output"
+  },
+  "DROPOUT_1A": {
+   "value": 0.36,
+   "unit": "V",
+   "page": 0,
+   "quote": "UNVERIFIED from memory: dropout 360 mV at 1 A"
+  },
+  "THETA_JA": {
+   "value": 60,
+   "unit": "K/W",
+   "page": 0,
+   "quote": "UNVERIFIED from memory: SOT-223 junction to ambient, about 60 K/W on the test board"
+  }
+ }
+}

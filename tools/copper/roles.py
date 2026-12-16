@@ -48,9 +48,9 @@ class Design:
         self.by_ref = {}
         for p in self.pads: self.by_ref.setdefault(p["ref"], []).append(p)
         self.ret = {self.board(hl["ret"]) for hl in self.C.get("hot_loops", {}).values()}
-        if not self.C.get("hot_loops"):      # a board with no hot loop declared: the return net is the pack's RETURN_NET (GND)
-            r0 = self.board(os.environ.get("RETURN_NET") or "GND", None)
-            if r0: self.ret = {r0}
+        if not self.ret:    # a board with no hot loop (no switching converter) still has a return net: $RETURN_NET, else the nets the circuit declares at 0 V, else GND
+            names = [os.environ["RETURN_NET"]] if os.environ.get("RETURN_NET") else ([n for n, f in self.C.get("nets", {}).items() if f.get("max_v") == 0] or ["GND"])
+            self.ret = {self.board(n, None) for n in names} - {None}
         self.power = {}
         for n, f in self.C.get("nets", {}).items():
             if f.get("current_a") and f.get("kind") in ("power", "switching") and self.board(n, None):
