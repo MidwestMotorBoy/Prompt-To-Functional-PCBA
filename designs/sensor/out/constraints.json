@@ -1,0 +1,377 @@
+{
+ "across": {
+  "C203": 7,
+  "C404": 3.6,
+  "C407": 3.6
+ },
+ "draw": {
+  "U201": {
+   "boot": "C203",
+   "bst": "CB",
+   "cin": [
+    "C201",
+    "C202"
+   ],
+   "cout": [
+    "C204",
+    "C205"
+   ],
+   "div": [
+    "R201",
+    "R202"
+   ],
+   "fb": "FB",
+   "inductor": "L201",
+   "kind": "buck",
+   "sw": "SW",
+   "vin": "VIN"
+  }
+ },
+ "expect": {
+  "Buck 5V/5V0": {
+   "at": "U201.FB",
+   "bind": {
+    "Rbot": "R202",
+    "Rtop": "R201",
+    "VFB": "LMR16006.VFB"
+   },
+   "expr": "VFB * (1 + Rtop / Rbot)",
+   "target": 5.05,
+   "tol": 0.03,
+   "unit": "V"
+  }
+ },
+ "heat": {
+  "D101": {
+   "w": 0.05,
+   "why": "0.45 V at 0.1 A"
+  },
+  "D201": {
+   "w": 0.03,
+   "why": "0.08 A average at 0.4 V, estimate"
+  },
+  "U201": {
+   "w": 0.08,
+   "why": "0.4 W out at about 80 % from 24 V, estimate"
+  },
+  "U301": {
+   "w": 0.02,
+   "why": "1.7 V at 12 mA (bridge 9 mA, ADC, reference filter)"
+  },
+  "U302": {
+   "w": 0.12,
+   "why": "1.7 V at 70 mA (RS-485 driver into 54 ohm, MCU, LED)"
+  }
+ },
+ "hot_loops": {
+  "HL_BUCK": {
+   "caps": [
+    "C202",
+    "C201"
+   ],
+   "ret": "GND",
+   "supply": "VIN",
+   "switch_pins": [
+    "U201.VIN",
+    "U201.SW",
+    "D201.K",
+    "D201.A"
+   ]
+  }
+ },
+ "kelvin": {
+  "EXC": {
+   "neg": "REFN",
+   "pos": "REFP",
+   "resistor": "J401"
+  }
+ },
+ "near_mm": {},
+ "nets": {
+  "3V3": {
+   "current_a": 0.1,
+   "kind": "power",
+   "max_v": 3.6
+  },
+  "5V0": {
+   "current_a": 0.15,
+   "kind": "power",
+   "max_v": 5.5
+  },
+  "5V0_A": {
+   "current_a": 0.02,
+   "kind": "power",
+   "max_v": 5.5
+  },
+  "ADC_CS": {
+   "max_v": 3.6
+  },
+  "ADC_DIN": {
+   "max_v": 3.6
+  },
+  "ADC_DOUT": {
+   "max_v": 3.6
+  },
+  "ADC_DRDY": {
+   "max_v": 3.6
+  },
+  "ADC_SCLK": {
+   "max_v": 3.6
+  },
+  "AIN_N": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "AIN_P": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "AVDD": {
+   "current_a": 0.02,
+   "kind": "power",
+   "max_v": 3.6
+  },
+  "BOOT": {
+   "max_v": 53,
+   "normal_v": 33
+  },
+  "BUS_A": {
+   "max_v": 12
+  },
+  "BUS_B": {
+   "max_v": 12
+  },
+  "BUS_TERM": {
+   "max_v": 12
+  },
+  "EXC_N": {
+   "kind": "sensitive",
+   "max_v": 0.2
+  },
+  "EXC_P": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "FB": {
+   "max_v": 1
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "LED": {
+   "max_v": 3.6
+  },
+  "LED_A": {
+   "max_v": 3.6
+  },
+  "NRST": {
+   "max_v": 3.6
+  },
+  "REFN": {
+   "kind": "sensitive",
+   "max_v": 0.2
+  },
+  "REFP": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "RS485_A": {
+   "max_v": 12
+  },
+  "RS485_B": {
+   "max_v": 12
+  },
+  "RS485_DE": {
+   "max_v": 3.6
+  },
+  "RS485_RX": {
+   "max_v": 3.6
+  },
+  "RS485_TX": {
+   "max_v": 3.6
+  },
+  "SHIELD": {
+   "max_v": 60
+  },
+  "SIG_N": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "SIG_P": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "SPI_MISO": {
+   "max_v": 3.6
+  },
+  "SPI_MOSI": {
+   "max_v": 3.6
+  },
+  "SPI_SCLK": {
+   "max_v": 3.6
+  },
+  "SW": {
+   "current_a": 0.6,
+   "edge_ns": 5,
+   "kind": "switching",
+   "max_v": 46,
+   "normal_v": 26.4,
+   "swing_v": 26.4
+  },
+  "SWCLK": {
+   "max_v": 3.6
+  },
+  "SWDIO": {
+   "max_v": 3.6
+  },
+  "VIN": {
+   "current_a": 0.1,
+   "kind": "power",
+   "max_v": 46,
+   "normal_v": 26.4
+  },
+  "VIN_F": {
+   "current_a": 0.1,
+   "kind": "power",
+   "max_v": 46,
+   "normal_v": 26.4
+  },
+  "VIN_P": {
+   "current_a": 0.1,
+   "kind": "power",
+   "max_v": 46,
+   "normal_v": 26.4
+  },
+  "VIN_RAW": {
+   "current_a": 0.1,
+   "kind": "power",
+   "max_v": 46,
+   "normal_v": 26.4
+  }
+ },
+ "pin_pads": {
+  "D102.1": [
+   "1"
+  ],
+  "D201.A": [
+   "2"
+  ],
+  "D201.K": [
+   "1"
+  ],
+  "FB101.2": [
+   "2"
+  ],
+  "L201.2": [
+   "2"
+  ],
+  "U201.CB": [
+   "1"
+  ],
+  "U201.FB": [
+   "3"
+  ],
+  "U201.SW": [
+   "6"
+  ],
+  "U201.VIN": [
+   "5"
+  ],
+  "U301.IN": [
+   "1"
+  ],
+  "U301.OUT": [
+   "5"
+  ],
+  "U302.VIN": [
+   "1"
+  ],
+  "U302.VOUT": [
+   "5"
+  ],
+  "U401.AIN0/REFP1": [
+   "11"
+  ],
+  "U401.AIN1": [
+   "10"
+  ],
+  "U401.AVDD": [
+   "12"
+  ],
+  "U401.DIN": [
+   "16"
+  ],
+  "U401.DOUT/~{DRDY}": [
+   "15"
+  ],
+  "U401.DVDD": [
+   "13"
+  ],
+  "U401.REFN0": [
+   "8"
+  ],
+  "U401.REFP0": [
+   "9"
+  ],
+  "U401.SCLK": [
+   "1"
+  ],
+  "U401.~{CS}": [
+   "2"
+  ],
+  "U501.NRST": [
+   "6"
+  ],
+  "U501.VDD": [
+   "4"
+  ],
+  "U601.DE": [
+   "3"
+  ],
+  "U601.RO": [
+   "1"
+  ],
+  "U601.VCC": [
+   "8"
+  ]
+ },
+ "serves": {
+  "C101": "D102.1",
+  "C102": "FB101.2",
+  "C201": "U201.VIN",
+  "C202": "U201.VIN",
+  "C203": "U201.CB",
+  "C204": "L201.2",
+  "C205": "L201.2",
+  "C301": "U301.IN",
+  "C302": "U301.IN",
+  "C303": "U301.OUT",
+  "C304": "U302.VIN",
+  "C305": "U302.VOUT",
+  "C404": "U401.REFP0",
+  "C405": "U401.REFP0",
+  "C406": "U401.REFN0",
+  "C407": "U401.AIN0/REFP1",
+  "C408": "U401.AIN0/REFP1",
+  "C409": "U401.AIN1",
+  "C410": "U401.AVDD",
+  "C411": "U401.AVDD",
+  "C412": "U401.DVDD",
+  "C501": "U501.VDD",
+  "C502": "U501.VDD",
+  "C503": "U501.NRST",
+  "C601": "U601.VCC",
+  "R201": "U201.FB",
+  "R202": "U201.FB",
+  "R408": "U401.SCLK",
+  "R409": "U401.DIN",
+  "R410": "U401.DOUT/~{DRDY}",
+  "R411": "U401.~{CS}",
+  "R601": "U601.DE",
+  "R602": "U601.RO"
+ },
+ "waive": {
+  "ground: supply pin U401.4": "DGND is the ADC's digital ground pin; the gate knows GND, PGND, AGND, VSS by name only",
+  "ground: supply pin U401.5": "AVSS is the ADC's analog ground pin (single-supply use: AVSS = GND)"
+ }
+}

@@ -1,0 +1,2612 @@
+{
+ "comps": {
+  "C101": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Power Input/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Power Input",
+    "Sheetfile": "power_input.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C102": {
+   "value": "10u 50V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Power Input/",
+   "fields": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE",
+    "Sheetname": "Power Input",
+    "Sheetfile": "power_input.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "D101": {
+   "value": "SS16",
+   "footprint": "Diode_SMD:D_SMA",
+   "lib": "Device:D_Schottky",
+   "sheet": "/Power Input/",
+   "fields": {
+    "LCSC": "C408259",
+    "MPN": "SS16",
+    "Notes": "series diode: a reversed supply sees 60 V of blocking; 0.45 V lost at 0.1 A",
+    "Footprint": "Diode_SMD:D_SMA",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C408259",
+    "MPN": "SS16",
+    "Notes": "series diode: a reversed supply sees 60 V of blocking; 0.45 V lost at 0.1 A",
+    "Sheetname": "Power Input",
+    "Sheetfile": "power_input.kicad_sch",
+    "ki_keywords": "diode Schottky",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "D102": {
+   "value": "SMBJ28A",
+   "footprint": "Diode_SMD:D_SMB",
+   "lib": "Device:D_TVS",
+   "sheet": "/Power Input/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "SMBJ28A",
+    "Notes": "unidirectional part drawn with the two-way symbol: cathode (pad 1) on VIN_P; behind D101, so it never sees a reversed supply",
+    "Footprint": "Diode_SMD:D_SMB",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "SMBJ28A",
+    "Notes": "unidirectional part drawn with the two-way symbol: cathode (pad 1) on VIN_P; behind D101, so it never sees a reversed supply",
+    "Sheetname": "Power Input",
+    "Sheetfile": "power_input.kicad_sch",
+    "ki_keywords": "diode TVS thyrector",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "F101": {
+   "value": "200mA 60V",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
+   "lib": "Device:Polyfuse",
+   "sheet": "/Power Input/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1812L020/60 (hold 0.2 A, 60 V)",
+    "Notes": "resettable; trips on a shorted board, not on the 0.03 A the board draws",
+    "Footprint": "Fuse:Fuse_1812_4532Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1812L020/60 (hold 0.2 A, 60 V)",
+    "Notes": "resettable; trips on a shorted board, not on the 0.03 A the board draws",
+    "Sheetname": "Power Input",
+    "Sheetfile": "power_input.kicad_sch",
+    "ki_keywords": "resettable fuse PTC PPTC polyfuse polyswitch",
+    "ki_fp_filters": "*polyfuse* *PTC*"
+   }
+  },
+  "FB101": {
+   "value": "600R@100MHz 1A",
+   "footprint": "Inductor_SMD:L_0805_2012Metric",
+   "lib": "Device:FerriteBead",
+   "sheet": "/Power Input/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "BLM21PG601SN1D",
+    "Notes": "keeps the buck's input ripple off the supply cable; LCSC number open",
+    "Footprint": "Inductor_SMD:L_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "BLM21PG601SN1D",
+    "Notes": "keeps the buck's input ripple off the supply cable; LCSC number open",
+    "Sheetname": "Power Input",
+    "Sheetfile": "power_input.kicad_sch",
+    "ki_keywords": "L ferrite bead inductor filter",
+    "ki_fp_filters": "Inductor_* L_* *Ferrite*"
+   }
+  },
+  "J101": {
+   "value": "12-24V IN",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal",
+   "lib": "Connector:Screw_Terminal_01x02",
+   "sheet": "/Power Input/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "PT 1,5/ 2-3,5-H (1984617)",
+    "Notes": "through-hole: hand-solder or consign",
+    "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "PT 1,5/ 2-3,5-H (1984617)",
+    "Notes": "through-hole: hand-solder or consign",
+    "Sheetname": "Power Input",
+    "Sheetfile": "power_input.kicad_sch",
+    "ki_keywords": "screw terminal",
+    "ki_fp_filters": "TerminalBlock*:*"
+   }
+  },
+  "C201": {
+   "value": "2.2u 50V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "C13832",
+    "MPN": "CL31B225KBHNNNE",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C13832",
+    "MPN": "CL31B225KBHNNNE",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C202": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C203": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C204": {
+   "value": "22u 25V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "C12891",
+    "MPN": "CL31A226KAHNNNE",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C12891",
+    "MPN": "CL31A226KAHNNNE",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C205": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "D201": {
+   "value": "SS16",
+   "footprint": "Diode_SMD:D_SMA",
+   "lib": "Device:D_Schottky",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "C408259",
+    "MPN": "SS16",
+    "Footprint": "Diode_SMD:D_SMA",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C408259",
+    "MPN": "SS16",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "diode Schottky",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "L201": {
+   "value": "22u",
+   "footprint": "Inductor_SMD:L_Changjiang_FNR4030S",
+   "lib": "Device:L",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "FNR4030S220MT",
+    "Notes": "ripple 0.26 A at 24 V in; shielded; saturation current to confirm (open item)",
+    "Footprint": "Inductor_SMD:L_Changjiang_FNR4030S",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "FNR4030S220MT",
+    "Notes": "ripple 0.26 A at 24 V in; shielded; saturation current to confirm (open item)",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "inductor choke coil reactor magnetic",
+    "ki_fp_filters": "Choke_* *Coil* Inductor_* L_*"
+   }
+  },
+  "R201": {
+   "value": "56k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603WAF5602T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603WAF5602T5E",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R202": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "U201": {
+   "value": "LMR16006XDDCR",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "lib": "Regulator_Switching:LMR16006YQ",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "LMR16006XDDCR",
+    "Notes": "X = 0.7 MHz version (symbol of the Y-Q1 part, same pins); on time at 26.4 V in is 270 ns, the Y version's 90 ns would be at its minimum",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23-6",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "LMR16006XDDCR",
+    "Notes": "X = 0.7 MHz version (symbol of the Y-Q1 part, same pins); on time at 26.4 V in is 270 ns, the Y version's 90 ns would be at its minimum",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "simple-switcher buck step-down voltage-regulator",
+    "ki_fp_filters": "SOT?23*"
+   }
+  },
+  "C301": {
+   "value": "10u 25V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Rails/",
+   "fields": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE",
+    "Sheetname": "Rails",
+    "Sheetfile": "rails.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C302": {
+   "value": "1u 25V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Rails/",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Sheetname": "Rails",
+    "Sheetfile": "rails.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C303": {
+   "value": "1u 25V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Rails/",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Sheetname": "Rails",
+    "Sheetfile": "rails.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C304": {
+   "value": "1u 25V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Rails/",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Sheetname": "Rails",
+    "Sheetfile": "rails.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C305": {
+   "value": "1u 25V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Rails/",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Sheetname": "Rails",
+    "Sheetfile": "rails.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "FB301": {
+   "value": "600R@100MHz",
+   "footprint": "Inductor_SMD:L_0805_2012Metric",
+   "lib": "Device:FerriteBead",
+   "sheet": "/Rails/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "BLM21PG601SN1D",
+    "Notes": "with C301: second-order filter for the buck's switching edges, which are above the LDO's bandwidth",
+    "Footprint": "Inductor_SMD:L_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "BLM21PG601SN1D",
+    "Notes": "with C301: second-order filter for the buck's switching edges, which are above the LDO's bandwidth",
+    "Sheetname": "Rails",
+    "Sheetfile": "rails.kicad_sch",
+    "ki_keywords": "L ferrite bead inductor filter",
+    "ki_fp_filters": "Inductor_* L_* *Ferrite*"
+   }
+  },
+  "U301": {
+   "value": "LP5907MFX-3.3/NOPB",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "lib": "Regulator_Linear:LP5907MFX-3.3",
+   "sheet": "/Rails/",
+   "fields": {
+    "LCSC": "C80670",
+    "MPN": "LP5907MFX-3.3/NOPB",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C80670",
+    "MPN": "LP5907MFX-3.3/NOPB",
+    "Sheetname": "Rails",
+    "Sheetfile": "rails.kicad_sch",
+    "ki_keywords": "Single Output LDO Low-Noise",
+    "ki_fp_filters": "SOT?23*"
+   }
+  },
+  "U302": {
+   "value": "AP2112K-3.3TRG1",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "lib": "Regulator_Linear:AP2112K-3.3",
+   "sheet": "/Rails/",
+   "fields": {
+    "LCSC": "C51118",
+    "MPN": "AP2112K-3.3TRG1",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C51118",
+    "MPN": "AP2112K-3.3TRG1",
+    "Sheetname": "Rails",
+    "Sheetfile": "rails.kicad_sch",
+    "ki_keywords": "linear regulator ldo fixed positive",
+    "ki_fp_filters": "SOT?23?5*"
+   }
+  },
+  "C401": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C402": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C403": {
+   "value": "1n 1kV",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "CL31B102KIFNNNE",
+    "Notes": "shield to ground at RF only",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "CL31B102KIFNNNE",
+    "Notes": "shield to ground at RF only",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C404": {
+   "value": "100n 50V C0G",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "GRM3195C1H104JA05",
+    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs; LCSC number open",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "GRM3195C1H104JA05",
+    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs; LCSC number open",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C405": {
+   "value": "10n 50V C0G",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "GRM1885C1H103JA01",
+    "Notes": "C0G/NP0; LCSC number open",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "GRM1885C1H103JA01",
+    "Notes": "C0G/NP0; LCSC number open",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C406": {
+   "value": "10n 50V C0G",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "GRM1885C1H103JA01",
+    "Notes": "C0G/NP0; LCSC number open",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "GRM1885C1H103JA01",
+    "Notes": "C0G/NP0; LCSC number open",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C407": {
+   "value": "100n 50V C0G",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "GRM3195C1H104JA05",
+    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs; LCSC number open",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "GRM3195C1H104JA05",
+    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs; LCSC number open",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C408": {
+   "value": "10n 50V C0G",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "GRM1885C1H103JA01",
+    "Notes": "C0G/NP0; LCSC number open",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "GRM1885C1H103JA01",
+    "Notes": "C0G/NP0; LCSC number open",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C409": {
+   "value": "10n 50V C0G",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "GRM1885C1H103JA01",
+    "Notes": "C0G/NP0; LCSC number open",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "GRM1885C1H103JA01",
+    "Notes": "C0G/NP0; LCSC number open",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C410": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C411": {
+   "value": "1u 25V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C412": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "D401": {
+   "value": "PESD5V0S1BA",
+   "footprint": "Diode_SMD:D_SOD-323",
+   "lib": "Device:D_TVS",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "PESD5V0S1BA",
+    "Notes": "ESD clamp on the excitation line; also takes what D402 steers into AVDD",
+    "Footprint": "Diode_SMD:D_SOD-323",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "PESD5V0S1BA",
+    "Notes": "ESD clamp on the excitation line; also takes what D402 steers into AVDD",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "diode TVS thyrector",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "D402": {
+   "value": "BAV199DW",
+   "footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+   "lib": "Diode:BAV199DW",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "BAV199DW-7-F",
+    "Notes": "low-leakage (5 nA max) clamps of the two signal lines to AVDD and GND; an ordinary TVS array leaks enough through the bridge resistance to show as offset drift",
+    "Footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "BAV199DW-7-F",
+    "Notes": "low-leakage (5 nA max) clamps of the two signal lines to AVDD and GND; an ordinary TVS array leaks enough through the bridge resistance to show as offset drift",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "Quad diode",
+    "ki_fp_filters": "SOT?363*"
+   }
+  },
+  "J401": {
+   "value": "LOAD CELL",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",
+   "lib": "Connector:Screw_Terminal_01x05",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "PT 1,5/ 5-3,5-H (1984646)",
+    "Notes": "EXC+, SIG+, SIG-, EXC-, SHIELD; through-hole: hand-solder or consign",
+    "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "PT 1,5/ 5-3,5-H (1984646)",
+    "Notes": "EXC+, SIG+, SIG-, EXC-, SHIELD; through-hole: hand-solder or consign",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "screw terminal",
+    "ki_fp_filters": "TerminalBlock*:*"
+   }
+  },
+  "R401": {
+   "value": "10R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C22859",
+    "MPN": "0603WAF100JT5E",
+    "Notes": "limits the current into a shorted cable; its drop is outside the measurement (reference sensed behind it)",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C22859",
+    "MPN": "0603WAF100JT5E",
+    "Notes": "limits the current into a shorted cable; its drop is outside the measurement (reference sensed behind it)",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R402": {
+   "value": "10R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C22859",
+    "MPN": "0603WAF100JT5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C22859",
+    "MPN": "0603WAF100JT5E",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R403": {
+   "value": "1M",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C22935",
+    "MPN": "0603WAF1004T5E",
+    "Notes": "bleeds static off the cable shield",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C22935",
+    "MPN": "0603WAF1004T5E",
+    "Notes": "bleeds static off the cable shield",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R404": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Notes": "tap EXC_P at the connector pin (Kelvin), not at R401",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Notes": "tap EXC_P at the connector pin (Kelvin), not at R401",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R405": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Notes": "tap EXC_N at the connector pin (Kelvin), not at R402",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Notes": "tap EXC_N at the connector pin (Kelvin), not at R402",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R406": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R407": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R408": {
+   "value": "47R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603WAF470JT5E",
+    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603WAF470JT5E",
+    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R409": {
+   "value": "47R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603WAF470JT5E",
+    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603WAF470JT5E",
+    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R410": {
+   "value": "47R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603WAF470JT5E",
+    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603WAF470JT5E",
+    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R411": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "ADC deselected while the MCU is in reset",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "ADC deselected while the MCU is in reset",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "U401": {
+   "value": "ADS1220IPWR",
+   "footprint": "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
+   "lib": "Analog_ADC:ADS1220xPW",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C48263",
+    "MPN": "ADS1220IPWR",
+    "Footprint": "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C48263",
+    "MPN": "ADS1220IPWR",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "adc spi",
+    "ki_fp_filters": "*TSSOP*4.4x5mm*P0.65mm*"
+   }
+  },
+  "C501": {
+   "value": "4.7u 10V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C19666",
+    "MPN": "CL10A475KQ8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C19666",
+    "MPN": "CL10A475KQ8NNNC",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C502": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C503": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "D501": {
+   "value": "green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C72043",
+    "MPN": "0603 green LED",
+    "Footprint": "LED_SMD:LED_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C72043",
+    "MPN": "0603 green LED",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "LED diode",
+    "ki_fp_filters": "LED* LED_SMD:* LED_THT:*"
+   }
+  },
+  "J501": {
+   "value": "SWD",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+   "lib": "Connector_Generic:Conn_01x05",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x5",
+    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x5",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "R501": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "U501": {
+   "value": "STM32G030F6P6",
+   "footprint": "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
+   "lib": "MCU_ST_STM32G0:STM32G030F6Px",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C724040",
+    "MPN": "STM32G030F6P6",
+    "Footprint": "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C724040",
+    "MPN": "STM32G030F6P6",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "Arm Cortex-M0+ STM32G0 STM32G0x0 Value line",
+    "ki_fp_filters": "TSSOP*4.4x6.5mm*P0.65mm*"
+   }
+  },
+  "C601": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "D601": {
+   "value": "SM712",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Device:D_TVS_Dual_AAC",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "SM712.TCT",
+    "Notes": "asymmetric RS-485 clamp (-7 V / +12 V working)",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "SM712.TCT",
+    "Notes": "asymmetric RS-485 clamp (-7 V / +12 V working)",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "diode TVS thyrector"
+   }
+  },
+  "J601": {
+   "value": "RS-485",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal",
+   "lib": "Connector:Screw_Terminal_01x03",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "PT 1,5/ 3-3,5-H (1984620)",
+    "Notes": "A, B, GND; through-hole: hand-solder or consign",
+    "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "PT 1,5/ 3-3,5-H (1984620)",
+    "Notes": "A, B, GND; through-hole: hand-solder or consign",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "screw terminal",
+    "ki_fp_filters": "TerminalBlock*:*"
+   }
+  },
+  "JP601": {
+   "value": "TERM",
+   "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+   "lib": "Jumper:SolderJumper_2_Open",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "solder jumper",
+    "Notes": "bridge to terminate the bus on this board (last node only)",
+    "Footprint": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "solder jumper",
+    "Notes": "bridge to terminate the bus on this board (last node only)",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "solder jumper SPST",
+    "ki_fp_filters": "SolderJumper*Open*"
+   }
+  },
+  "R601": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "receive (driver off) while the MCU is in reset",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "receive (driver off) while the MCU is in reset",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R602": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "RX idles high while the receiver is disabled (transmitting)",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "RX idles high while the receiver is disabled (transmitting)",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R603": {
+   "value": "10R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "lib": "Device:R",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0805W8F100JT5E",
+    "Notes": "limits the current into the transceiver while D601 clamps",
+    "Footprint": "Resistor_SMD:R_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0805W8F100JT5E",
+    "Notes": "limits the current into the transceiver while D601 clamps",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R604": {
+   "value": "10R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "lib": "Device:R",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0805W8F100JT5E",
+    "Footprint": "Resistor_SMD:R_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0805W8F100JT5E",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R605": {
+   "value": "120R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "lib": "Device:R",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "C17437",
+    "MPN": "0805W8F1200T5E",
+    "Footprint": "Resistor_SMD:R_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C17437",
+    "MPN": "0805W8F1200T5E",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "U601": {
+   "value": "SP3485EN-L/TR",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "lib": "Interface_UART:SP3485EN",
+   "sheet": "/RS-485/",
+   "fields": {
+    "LCSC": "C8963",
+    "MPN": "SP3485EN-L/TR",
+    "Footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C8963",
+    "MPN": "SP3485EN-L/TR",
+    "Sheetname": "RS-485",
+    "Sheetfile": "rs-485.kicad_sch",
+    "ki_keywords": "Low Power Half-Duplex RS-485 Transceiver 10Mbps",
+    "ki_fp_filters": "SOIC*3.9x4.9mm*P1.27mm*"
+   }
+  }
+ },
+ "nets": {
+  "/Analog Front End/AIN_N": [
+   [
+    "C407",
+    "2",
+    ""
+   ],
+   [
+    "C409",
+    "1",
+    ""
+   ],
+   [
+    "R407",
+    "2",
+    ""
+   ],
+   [
+    "U401",
+    "10",
+    "AIN1_10"
+   ]
+  ],
+  "/Analog Front End/AIN_P": [
+   [
+    "C407",
+    "1",
+    ""
+   ],
+   [
+    "C408",
+    "1",
+    ""
+   ],
+   [
+    "R406",
+    "2",
+    ""
+   ],
+   [
+    "U401",
+    "11",
+    "AIN0/REFP1_11"
+   ]
+  ],
+  "/Analog Front End/EXC_N": [
+   [
+    "C402",
+    "1",
+    ""
+   ],
+   [
+    "J401",
+    "4",
+    "Pin_4_4"
+   ],
+   [
+    "R402",
+    "1",
+    ""
+   ],
+   [
+    "R405",
+    "1",
+    ""
+   ]
+  ],
+  "/Analog Front End/EXC_P": [
+   [
+    "C401",
+    "1",
+    ""
+   ],
+   [
+    "D401",
+    "1",
+    "A1_1"
+   ],
+   [
+    "J401",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "R401",
+    "2",
+    ""
+   ],
+   [
+    "R404",
+    "1",
+    ""
+   ]
+  ],
+  "/Analog Front End/REFN": [
+   [
+    "C404",
+    "2",
+    ""
+   ],
+   [
+    "C406",
+    "1",
+    ""
+   ],
+   [
+    "R405",
+    "2",
+    ""
+   ],
+   [
+    "U401",
+    "8",
+    "REFN0_8"
+   ]
+  ],
+  "/Analog Front End/REFP": [
+   [
+    "C404",
+    "1",
+    ""
+   ],
+   [
+    "C405",
+    "1",
+    ""
+   ],
+   [
+    "R404",
+    "2",
+    ""
+   ],
+   [
+    "U401",
+    "9",
+    "REFP0_9"
+   ]
+  ],
+  "/Analog Front End/SHIELD": [
+   [
+    "C403",
+    "1",
+    ""
+   ],
+   [
+    "J401",
+    "5",
+    "Pin_5_5"
+   ],
+   [
+    "R403",
+    "1",
+    ""
+   ]
+  ],
+  "/Analog Front End/SIG_N": [
+   [
+    "D402",
+    "3",
+    "K1A2_3"
+   ],
+   [
+    "J401",
+    "3",
+    "Pin_3_3"
+   ],
+   [
+    "R407",
+    "1",
+    ""
+   ]
+  ],
+  "/Analog Front End/SIG_P": [
+   [
+    "D402",
+    "6",
+    "K3A4_6"
+   ],
+   [
+    "J401",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "R406",
+    "1",
+    ""
+   ]
+  ],
+  "/Buck 5V/FB": [
+   [
+    "R201",
+    "2",
+    ""
+   ],
+   [
+    "R202",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "3",
+    "FB_3"
+   ]
+  ],
+  "/Buck 5V/SW": [
+   [
+    "C203",
+    "2",
+    ""
+   ],
+   [
+    "D201",
+    "1",
+    "K_1"
+   ],
+   [
+    "L201",
+    "1",
+    "1_1"
+   ],
+   [
+    "U201",
+    "6",
+    "SW_6"
+   ]
+  ],
+  "/MCU/LED_A": [
+   [
+    "D501",
+    "2",
+    "A_2"
+   ],
+   [
+    "R501",
+    "2",
+    ""
+   ]
+  ],
+  "/MCU/NRST": [
+   [
+    "C503",
+    "1",
+    ""
+   ],
+   [
+    "J501",
+    "5",
+    "Pin_5_5"
+   ],
+   [
+    "U501",
+    "6",
+    "NRST_6"
+   ]
+  ],
+  "/MCU/SWCLK": [
+   [
+    "J501",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "U501",
+    "19",
+    "PA14/PA15_19"
+   ]
+  ],
+  "/MCU/SWDIO": [
+   [
+    "J501",
+    "4",
+    "Pin_4_4"
+   ],
+   [
+    "U501",
+    "18",
+    "PA13_18"
+   ]
+  ],
+  "/Power Input/VIN_F": [
+   [
+    "D101",
+    "2",
+    "A_2"
+   ],
+   [
+    "F101",
+    "2",
+    ""
+   ]
+  ],
+  "/Power Input/VIN_P": [
+   [
+    "C101",
+    "1",
+    ""
+   ],
+   [
+    "D101",
+    "1",
+    "K_1"
+   ],
+   [
+    "D102",
+    "1",
+    "A1_1"
+   ],
+   [
+    "FB101",
+    "1",
+    ""
+   ]
+  ],
+  "/Power Input/VIN_RAW": [
+   [
+    "F101",
+    "1",
+    ""
+   ],
+   [
+    "J101",
+    "1",
+    "Pin_1_1"
+   ]
+  ],
+  "/RS-485/BUS_A": [
+   [
+    "D601",
+    "1",
+    "A1_1"
+   ],
+   [
+    "J601",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "R603",
+    "2",
+    ""
+   ],
+   [
+    "R605",
+    "1",
+    ""
+   ]
+  ],
+  "/RS-485/BUS_B": [
+   [
+    "D601",
+    "2",
+    "A2_2"
+   ],
+   [
+    "J601",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "JP601",
+    "2",
+    "B_2"
+   ],
+   [
+    "R604",
+    "2",
+    ""
+   ]
+  ],
+  "/RS-485/BUS_TERM": [
+   [
+    "JP601",
+    "1",
+    "A_1"
+   ],
+   [
+    "R605",
+    "2",
+    ""
+   ]
+  ],
+  "/RS-485/RS485_A": [
+   [
+    "R603",
+    "1",
+    ""
+   ],
+   [
+    "U601",
+    "6",
+    "A_6"
+   ]
+  ],
+  "/Rails/5V0_A": [
+   [
+    "C301",
+    "1",
+    ""
+   ],
+   [
+    "C302",
+    "1",
+    ""
+   ],
+   [
+    "FB301",
+    "2",
+    ""
+   ],
+   [
+    "U301",
+    "1",
+    "IN_1"
+   ],
+   [
+    "U301",
+    "3",
+    "EN_3"
+   ]
+  ],
+  "3V3": [
+   [
+    "C305",
+    "1",
+    ""
+   ],
+   [
+    "C412",
+    "1",
+    ""
+   ],
+   [
+    "C501",
+    "1",
+    ""
+   ],
+   [
+    "C502",
+    "1",
+    ""
+   ],
+   [
+    "C601",
+    "1",
+    ""
+   ],
+   [
+    "J501",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "R411",
+    "1",
+    ""
+   ],
+   [
+    "R602",
+    "1",
+    ""
+   ],
+   [
+    "U302",
+    "5",
+    "VOUT_5"
+   ],
+   [
+    "U401",
+    "13",
+    "DVDD_13"
+   ],
+   [
+    "U501",
+    "4",
+    "VDD_4"
+   ],
+   [
+    "U601",
+    "8",
+    "VCC_8"
+   ]
+  ],
+  "5V0": [
+   [
+    "C204",
+    "1",
+    ""
+   ],
+   [
+    "C205",
+    "1",
+    ""
+   ],
+   [
+    "C304",
+    "1",
+    ""
+   ],
+   [
+    "FB301",
+    "1",
+    ""
+   ],
+   [
+    "L201",
+    "2",
+    "2_2"
+   ],
+   [
+    "R201",
+    "1",
+    ""
+   ],
+   [
+    "U302",
+    "1",
+    "VIN_1"
+   ],
+   [
+    "U302",
+    "3",
+    "EN_3"
+   ]
+  ],
+  "ADC_CS": [
+   [
+    "R411",
+    "2",
+    ""
+   ],
+   [
+    "U401",
+    "2",
+    "~{CS}_2"
+   ],
+   [
+    "U501",
+    "11",
+    "PA4_11"
+   ]
+  ],
+  "ADC_DRDY": [
+   [
+    "U401",
+    "14",
+    "~{DRDY}_14"
+   ],
+   [
+    "U501",
+    "7",
+    "PA0_7"
+   ]
+  ],
+  "AVDD": [
+   [
+    "C303",
+    "1",
+    ""
+   ],
+   [
+    "C410",
+    "1",
+    ""
+   ],
+   [
+    "C411",
+    "1",
+    ""
+   ],
+   [
+    "D402",
+    "2",
+    "K2_2"
+   ],
+   [
+    "D402",
+    "5",
+    "K4_5"
+   ],
+   [
+    "R401",
+    "1",
+    ""
+   ],
+   [
+    "U301",
+    "5",
+    "OUT_5"
+   ],
+   [
+    "U401",
+    "12",
+    "AVDD_12"
+   ]
+  ],
+  "GND": [
+   [
+    "C101",
+    "2",
+    ""
+   ],
+   [
+    "C102",
+    "2",
+    ""
+   ],
+   [
+    "C201",
+    "2",
+    ""
+   ],
+   [
+    "C202",
+    "2",
+    ""
+   ],
+   [
+    "C204",
+    "2",
+    ""
+   ],
+   [
+    "C205",
+    "2",
+    ""
+   ],
+   [
+    "C301",
+    "2",
+    ""
+   ],
+   [
+    "C302",
+    "2",
+    ""
+   ],
+   [
+    "C303",
+    "2",
+    ""
+   ],
+   [
+    "C304",
+    "2",
+    ""
+   ],
+   [
+    "C305",
+    "2",
+    ""
+   ],
+   [
+    "C401",
+    "2",
+    ""
+   ],
+   [
+    "C402",
+    "2",
+    ""
+   ],
+   [
+    "C403",
+    "2",
+    ""
+   ],
+   [
+    "C405",
+    "2",
+    ""
+   ],
+   [
+    "C406",
+    "2",
+    ""
+   ],
+   [
+    "C408",
+    "2",
+    ""
+   ],
+   [
+    "C409",
+    "2",
+    ""
+   ],
+   [
+    "C410",
+    "2",
+    ""
+   ],
+   [
+    "C411",
+    "2",
+    ""
+   ],
+   [
+    "C412",
+    "2",
+    ""
+   ],
+   [
+    "C501",
+    "2",
+    ""
+   ],
+   [
+    "C502",
+    "2",
+    ""
+   ],
+   [
+    "C503",
+    "2",
+    ""
+   ],
+   [
+    "C601",
+    "2",
+    ""
+   ],
+   [
+    "D102",
+    "2",
+    "A2_2"
+   ],
+   [
+    "D201",
+    "2",
+    "A_2"
+   ],
+   [
+    "D401",
+    "2",
+    "A2_2"
+   ],
+   [
+    "D402",
+    "1",
+    "A1_1"
+   ],
+   [
+    "D402",
+    "4",
+    "A3_4"
+   ],
+   [
+    "D501",
+    "1",
+    "K_1"
+   ],
+   [
+    "D601",
+    "3",
+    "common_3"
+   ],
+   [
+    "J101",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "J501",
+    "3",
+    "Pin_3_3"
+   ],
+   [
+    "J601",
+    "3",
+    "Pin_3_3"
+   ],
+   [
+    "R202",
+    "2",
+    ""
+   ],
+   [
+    "R402",
+    "2",
+    ""
+   ],
+   [
+    "R403",
+    "2",
+    ""
+   ],
+   [
+    "R601",
+    "2",
+    ""
+   ],
+   [
+    "U201",
+    "2",
+    "GND_2"
+   ],
+   [
+    "U301",
+    "2",
+    "GND_2"
+   ],
+   [
+    "U302",
+    "2",
+    "GND_2"
+   ],
+   [
+    "U401",
+    "3",
+    "CLK_3"
+   ],
+   [
+    "U401",
+    "4",
+    "DGND_4"
+   ],
+   [
+    "U401",
+    "5",
+    "AVSS_5"
+   ],
+   [
+    "U501",
+    "5",
+    "VSS_5"
+   ],
+   [
+    "U601",
+    "5",
+    "GND_5"
+   ]
+  ],
+  "Net-(U201-CB)": [
+   [
+    "C203",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "1",
+    "CB_1"
+   ]
+  ],
+  "Net-(U401-DIN)": [
+   [
+    "R409",
+    "2",
+    ""
+   ],
+   [
+    "U401",
+    "16",
+    "DIN_16"
+   ]
+  ],
+  "Net-(U401-DOUT{slash}~{DRDY})": [
+   [
+    "R410",
+    "1",
+    ""
+   ],
+   [
+    "U401",
+    "15",
+    "DOUT/~{DRDY}_15"
+   ]
+  ],
+  "Net-(U401-SCLK)": [
+   [
+    "R408",
+    "2",
+    ""
+   ],
+   [
+    "U401",
+    "1",
+    "SCLK_1"
+   ]
+  ],
+  "Net-(U501-PA8{slash}PB0{slash}PB1{slash}PB2)": [
+   [
+    "R501",
+    "1",
+    ""
+   ],
+   [
+    "U501",
+    "15",
+    "PA8/PB0/PB1/PB2_15"
+   ]
+  ],
+  "Net-(U601-B)": [
+   [
+    "R604",
+    "1",
+    ""
+   ],
+   [
+    "U601",
+    "7",
+    "B_7"
+   ]
+  ],
+  "RS485_DE": [
+   [
+    "R601",
+    "1",
+    ""
+   ],
+   [
+    "U501",
+    "8",
+    "PA1_8"
+   ],
+   [
+    "U601",
+    "2",
+    "~{RE}_2"
+   ],
+   [
+    "U601",
+    "3",
+    "DE_3"
+   ]
+  ],
+  "RS485_RX": [
+   [
+    "R602",
+    "2",
+    ""
+   ],
+   [
+    "U501",
+    "10",
+    "PA3_10"
+   ],
+   [
+    "U601",
+    "1",
+    "RO_1"
+   ]
+  ],
+  "RS485_TX": [
+   [
+    "U501",
+    "9",
+    "PA2_9"
+   ],
+   [
+    "U601",
+    "4",
+    "DI_4"
+   ]
+  ],
+  "SPI_MISO": [
+   [
+    "R410",
+    "2",
+    ""
+   ],
+   [
+    "U501",
+    "13",
+    "PA6_13"
+   ]
+  ],
+  "SPI_MOSI": [
+   [
+    "R409",
+    "1",
+    ""
+   ],
+   [
+    "U501",
+    "14",
+    "PA7_14"
+   ]
+  ],
+  "SPI_SCLK": [
+   [
+    "R408",
+    "1",
+    ""
+   ],
+   [
+    "U501",
+    "12",
+    "PA5_12"
+   ]
+  ],
+  "VIN": [
+   [
+    "C102",
+    "1",
+    ""
+   ],
+   [
+    "C201",
+    "1",
+    ""
+   ],
+   [
+    "C202",
+    "1",
+    ""
+   ],
+   [
+    "FB101",
+    "2",
+    ""
+   ],
+   [
+    "U201",
+    "4",
+    "~{SHDN}_4"
+   ],
+   [
+    "U201",
+    "5",
+    "VIN_5"
+   ]
+  ],
+  "unconnected-(U301-NC-Pad4)": [
+   [
+    "U301",
+    "4",
+    "NC_4"
+   ]
+  ],
+  "unconnected-(U302-NC-Pad4)": [
+   [
+    "U302",
+    "4",
+    "NC_4"
+   ]
+  ],
+  "unconnected-(U401-AIN2-Pad7)": [
+   [
+    "U401",
+    "7",
+    "AIN2_7"
+   ]
+  ],
+  "unconnected-(U401-AIN3{slash}REFN1-Pad6)": [
+   [
+    "U401",
+    "6",
+    "AIN3/REFN1_6"
+   ]
+  ],
+  "unconnected-(U501-PA9{slash}PA11-Pad16)": [
+   [
+    "U501",
+    "16",
+    "PA9/PA11_16"
+   ]
+  ],
+  "unconnected-(U501-PA10{slash}PA12-Pad17)": [
+   [
+    "U501",
+    "17",
+    "PA10/PA12_17"
+   ]
+  ],
+  "unconnected-(U501-PB3{slash}PB4{slash}PB5{slash}PB6-Pad20)": [
+   [
+    "U501",
+    "20",
+    "PB3/PB4/PB5/PB6_20"
+   ]
+  ],
+  "unconnected-(U501-PB7{slash}PB8-Pad1)": [
+   [
+    "U501",
+    "1",
+    "PB7/PB8_1"
+   ]
+  ],
+  "unconnected-(U501-PB9{slash}PC14-Pad2)": [
+   [
+    "U501",
+    "2",
+    "PB9/PC14_2"
+   ]
+  ],
+  "unconnected-(U501-PC15-Pad3)": [
+   [
+    "U501",
+    "3",
+    "PC15_3"
+   ]
+  ]
+ }
+}
