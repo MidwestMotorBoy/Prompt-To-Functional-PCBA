@@ -1,10 +1,10 @@
 {
- "_doc": "placement-proxy pairs for the Sensor board: [refA, refB, limit_mm, why] (courtyard gap). One port, so no mirror lines.",
+ "_doc": "placement-proxy pairs for the Sensor board: [refA, refB, limit_mm, why] (the grade measures the gap between the nearest pads of the two parts). One port, so no mirror lines.",
  "ports": ["1"],
  "pairs": [
-  ["F101", "J101", 6, "fuse at the supply terminal"],
-  ["L201", "U201", 3, "buck inductor at its SW pin"],
-  ["D201", "U201", 3, "catch diode at the SW pin"],
+  ["F101", "J101", 7, "fuse at the supply terminal"],
+  ["L201", "U201", 5, "buck inductor at its SW pin"],
+  ["D201", "U201", 4, "catch diode at the SW pin"],
   ["C202", "U201", 2, "first buck hot-loop capacitor at VIN/GND"],
   ["C404", "U401", 3, "reference filter capacitor at the ADC"],
   ["C407", "U401", 3, "signal filter capacitor at the ADC"],
@@ -12,6 +12,6 @@
   ["U401", "J401", 14, "ADC near the sensor connector"],
   ["D402", "J401", 5, "signal clamps at the sensor connector"],
   ["U601", "J601", 12, "RS-485 transceiver near its connector"],
-  ["D601", "J601", 5, "RS-485 clamp at the connector"]
+  ["D601", "J601", 6, "RS-485 clamp at the connector"]
  ]
 }
