@@ -12,11 +12,17 @@
   "adc_noise_why": "ADS1220 at 20 SPS, gain 128 (UNVERIFIED): 0.09 uV rms, so 6.2 mV / (6.6 x 0.09 uV) = about 10 000 noise-free counts. One rms noise, 0.1 uV, is the error unit below",
   "kit_number": "the grade's pickup per victim is step_mV = aggressor swing x C(aggressor to victim) / C(victim node), where the node capacitance includes the capacitors fitted on the net (AIN_P: 10 nF + 100 nF). It is the voltage one switching edge leaves on the node"
  },
- "loss": {"copper_w_max": 0.004, "why": "1 % of the 0.4 W the board delivers. 0.15 A through 0.18 ohm (90 mm of 0.25 mm track in 1 oz) is 4 mW, so any sensible routing meets it; the line is here to catch a supply net left as a hairline through many vias, not to rank boards"},
+ "loss": {
+  "copper_w_max": 0.004,
+  "why": "1 % of the 0.4 W the board delivers. 0.15 A through 0.18 ohm (90 mm of 0.25 mm track in 1 oz) is 4 mW, so any sensible routing meets it; the line is here to catch a supply net left as a hairline through many vias, not to rank boards"
+ },
  "rise_k_max": 20,
  "rise_why": "0.3 W in all (U302 0.12 W, U201 0.08 W, D101 0.05 W). 20 K at the hottest copper is harmless for the parts. What matters to the measurement is the temperature difference across the two input pairs (a few uV/K of thermocouple voltage per unmatched joint), which the pair and near rules below handle by keeping the pairs symmetric and the heat sources at the other end of the board",
  "loops": {
-  "HL_BUCK": {"nH_max": 5.0, "why": "no stress limit binds (tier 1 allows about 60 nH at 0.6 A and 5 ns against the 65 V rating). 5 nH keeps the edge overshoot under 0.6 V (5 nH x 0.6 A / 5 ns) and the loop small enough that its field 20 mm away at the ADC inputs stays out of the picture; a SOT-23-6 with an SMA diode and an 0603 capacitor reaches 2 to 3 nH without effort"}
+  "HL_BUCK": {
+   "nH_max": 5.0,
+   "why": "no stress limit binds (tier 1 allows about 60 nH at 0.6 A and 5 ns against the 65 V rating). 5 nH keeps the edge overshoot under 0.6 V (5 nH x 0.6 A / 5 ns) and the loop small enough that its field 20 mm away at the ADC inputs stays out of the picture; a SOT-23-6 with an SMA diode and an 0603 capacitor reaches 2 to 3 nH without effort"
+  }
  },
  "noise": {
   "default_mV": 20,
@@ -41,30 +47,299 @@
   }
  },
  "rules": [
-  {"kind": "decouple", "pin": "U401.AVDD", "cap": "C410", "mm_max": 2.5, "hard": true, "why": "the ADC's analog supply pin is its reference return at high frequency; 100 nF at the pin"},
-  {"kind": "decouple", "pin": "U401.DVDD", "cap": "C412", "mm_max": 3.0, "hard": false, "why": "digital supply of the ADC: its SPI output edges draw from here"},
-  {"kind": "decouple", "pin": "U401.REFP0", "cap": "C404", "mm_max": 4.0, "hard": true, "why": "the reference input samples charge every modulator cycle; the 100 nF across REFP0 / REFN0 must be the nearest part to those pins"},
-  {"kind": "decouple", "pin": "U401.AIN0/REFP1", "cap": "C407", "mm_max": 4.0, "hard": true, "why": "the differential filter capacitor is the last element before the PGA: what is picked up between it and the pins is not filtered"},
-  {"kind": "decouple", "pin": "U301.OUT", "cap": "C303", "mm_max": 2.0, "hard": false, "why": "LP5907 output capacitor at the pin (stability, and the rail's noise at the source)"},
-  {"kind": "decouple", "pin": "U501.VDD", "cap": "C502", "mm_max": 2.5, "hard": false, "why": "MCU supply current pulses stay in a small loop, off the shared 3V3 and ground"},
-  {"kind": "near", "part": "R404", "to": "J401.3", "mm_max": 8.0, "hard": false, "why": "Kelvin reference tap: R404 takes EXC_P from the connector pin itself, not from the excitation track at R401, so the drop along the excitation path is outside the reference"},
-  {"kind": "near", "part": "R405", "to": "J401.2", "mm_max": 8.0, "hard": false, "why": "Kelvin reference tap on the EXC_N pin, not on R402 or the ground plane"},
-  {"kind": "near", "part": "D402", "to": "J401.5", "mm_max": 7.0, "hard": false, "why": "the clamps take an ESD strike to AVDD and ground at the entry, before the filter resistors and the ADC"},
-  {"kind": "near", "part": "D401", "to": "J401.3", "mm_max": 8.0, "hard": false, "why": "excitation clamp at the entry"},
-  {"kind": "near", "part": "L201", "to": "U201.SW", "mm_max": 5.0, "hard": false, "why": "the switch node is the board's only high dv/dt copper: keep it a few square millimetres (5 mm pad to pin is what a 4 mm inductor beside a SOT-23-6 and its diode reaches)"},
-  {"kind": "near", "part": "C301", "to": "U301.IN", "mm_max": 4.0, "hard": false, "why": "the ferrite FB301 only filters with its capacitor right at the LDO input"},
-  {"kind": "len", "nets": ["AIN_P", "AIN_N"], "mm_max": 15, "hard": false, "why": "unfiltered-after-the-filter copper: every millimetre between the filter and the PGA is an antenna at 0.1 uV resolution (smoke run: 10 and 6.5 mm)"},
-  {"kind": "len", "nets": ["REFP", "REFN"], "mm_max": 12, "hard": false, "why": "reference pair short and inside the analog corner (smoke run: 5 mm each)"},
-  {"kind": "len", "nets": ["SIG_P", "SIG_N"], "mm_max": 20, "hard": false, "why": "from the connector pins to the filter resistors, no detour through the board (smoke run: 7.6 and 11 mm)"},
-  {"kind": "len", "nets": ["SW"], "mm_max": 10, "hard": false, "why": "switch node as short as its three parts allow (smoke run: 6.6 mm)"},
-  {"kind": "len", "nets": ["ADC_SCLK", "ADC_DIN", "ADC_DOUT"], "mm_max": 6, "hard": false, "why": "the series resistors sit at the ADC: the fast side of each SPI net ends within a few millimetres of the pin"},
-  {"kind": "diff_pair", "nets": ["AIN_P", "AIN_N"], "skew_mm_max": 5.0, "len_mm_max": 15, "vias_max": 2, "gap_mm": 0.2, "hard": false, "why": "not for impedance: the two inputs must see the same pickup and the same temperature so the PGA's common-mode rejection removes it"},
-  {"kind": "diff_pair", "nets": ["SIG_P", "SIG_N"], "skew_mm_max": 5.0, "len_mm_max": 20, "vias_max": 2, "gap_mm": 0.2, "hard": false, "why": "signal pair side by side from the connector to the filter: equal pickup, small loop area for magnetic fields"},
-  {"kind": "diff_pair", "nets": ["REFP", "REFN"], "skew_mm_max": 4.0, "len_mm_max": 12, "vias_max": 2, "gap_mm": 0.2, "hard": false, "why": "reference pair side by side into C404"},
-  {"kind": "diff_pair", "nets": ["BUS_A", "BUS_B"], "skew_mm_max": 5.0, "len_mm_max": 30, "vias_max": 2, "gap_mm": 0.25, "hard": false, "why": "RS-485 at up to 1 Mbit/s over 15 mm of board: skew and impedance do not matter, the pair is kept together so burst and surge currents on the cable stay common-mode up to the clamp"},
-  {"kind": "no_cross", "under": ["C404", "C405", "C406", "C407", "C408", "C409", "R404", "R405", "R406", "R407", "D402"], "allow_nets": ["GND", "AVDD", "EXC_P", "EXC_N", "SIG_P", "SIG_N", "REFP", "REFN", "AIN_P", "AIN_N"], "hard": true, "why": "nothing but the front end's own nets, its supply and ground on any layer under the input and reference filters: a digital or supply track on In2 or the bottom there couples straight into the filtered nodes and cuts the return path under them"},
-  {"kind": "no_cross", "under": ["U401"], "allow_nets": ["GND", "AVDD", "3V3", "REFP", "REFN", "AIN_P", "AIN_N", "ADC_SCLK", "ADC_DIN", "ADC_DOUT", "ADC_CS", "ADC_DRDY"], "hard": false, "why": "under the ADC only its own nets: no foreign signal and no 5 V or VIN copper through the package shadow"},
-  {"kind": "clearance", "nets": ["SW", "BOOT"], "to": ["AIN_P", "AIN_N", "REFP", "REFN", "SIG_P", "SIG_N", "EXC_P", "EXC_N"], "mm_min": 6, "hard": true, "why": "26 V edges of 5 ns stay 6 mm from every analog input net on every layer; this is a floorplan rule (buck at the supply end, front end at the sensor connector), far above any electrical clearance. The pickup limits above decide how much further is worth it (smoke run: about 8 mm)"},
-  {"kind": "clearance", "nets": ["SPI_SCLK", "SPI_MOSI", "SPI_MISO", "RS485_TX", "RS485_RX", "RS485_DE", "SWCLK", "SWDIO"], "to": ["AIN_P", "AIN_N", "REFP", "REFN", "SIG_P", "SIG_N"], "mm_min": 2.0, "hard": false, "why": "MCU-side digital nets stay 2 mm from the input and reference pairs (the ADC-side stubs behind the 47 ohm resistors are exempt: they end at the chip)"}
+  {
+   "kind": "decouple",
+   "pin": "U401.AVDD",
+   "cap": "C410",
+   "mm_max": 2.5,
+   "hard": true,
+   "why": "the ADC's analog supply pin is its reference return at high frequency; 100 nF at the pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U401.DVDD",
+   "cap": "C412",
+   "mm_max": 3.0,
+   "hard": false,
+   "why": "digital supply of the ADC: its SPI output edges draw from here"
+  },
+  {
+   "kind": "near",
+   "part": "C404",
+   "to": "U401.REFP0",
+   "mm_max": 4.0,
+   "hard": true,
+   "why": "the reference input samples charge every modulator cycle; the 100 nF across REFP0 / REFN0 must be the nearest part to those pins (Written as a distance rule: the capacitor sits across REFP and REFN, so it has no return via to check.)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U401.AIN0/REFP1",
+   "cap": "C407",
+   "mm_max": 4.0,
+   "hard": true,
+   "why": "the differential filter capacitor is the last element before the PGA: what is picked up between it and the pins is not filtered"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U301.OUT",
+   "cap": "C303",
+   "mm_max": 2.0,
+   "hard": false,
+   "why": "LP5907 output capacitor at the pin (stability, and the rail's noise at the source)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U501.VDD",
+   "cap": "C502",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "MCU supply current pulses stay in a small loop, off the shared 3V3 and ground"
+  },
+  {
+   "kind": "near",
+   "part": "R404",
+   "to": "J401.3",
+   "mm_max": 8.0,
+   "hard": false,
+   "why": "Kelvin reference tap: R404 takes EXC_P from the connector pin itself, not from the excitation track at R401, so the drop along the excitation path is outside the reference"
+  },
+  {
+   "kind": "near",
+   "part": "R405",
+   "to": "J401.2",
+   "mm_max": 8.0,
+   "hard": false,
+   "why": "Kelvin reference tap on the EXC_N pin, not on R402 or the ground plane"
+  },
+  {
+   "kind": "near",
+   "part": "D402",
+   "to": "J401.5",
+   "mm_max": 7.0,
+   "hard": false,
+   "why": "the clamps take an ESD strike to AVDD and ground at the entry, before the filter resistors and the ADC"
+  },
+  {
+   "kind": "near",
+   "part": "D401",
+   "to": "J401.3",
+   "mm_max": 8.0,
+   "hard": false,
+   "why": "excitation clamp at the entry"
+  },
+  {
+   "kind": "near",
+   "part": "L201",
+   "to": "U201.SW",
+   "mm_max": 5.0,
+   "hard": false,
+   "why": "the switch node is the board's only high dv/dt copper: keep it a few square millimetres (5 mm pad to pin is what a 4 mm inductor beside a SOT-23-6 and its diode reaches)"
+  },
+  {
+   "kind": "near",
+   "part": "C301",
+   "to": "U301.IN",
+   "mm_max": 4.0,
+   "hard": false,
+   "why": "the ferrite FB301 only filters with its capacitor right at the LDO input"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "AIN_P",
+    "AIN_N"
+   ],
+   "mm_max": 15,
+   "hard": false,
+   "why": "unfiltered-after-the-filter copper: every millimetre between the filter and the PGA is an antenna at 0.1 uV resolution (smoke run: 10 and 6.5 mm)"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "REFP",
+    "REFN"
+   ],
+   "mm_max": 12,
+   "hard": false,
+   "why": "reference pair short and inside the analog corner (smoke run: 5 mm each)"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "SIG_P",
+    "SIG_N"
+   ],
+   "mm_max": 20,
+   "hard": false,
+   "why": "from the connector pins to the filter resistors, no detour through the board (smoke run: 7.6 and 11 mm)"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "SW"
+   ],
+   "mm_max": 10,
+   "hard": false,
+   "why": "switch node as short as its three parts allow (smoke run: 6.6 mm)"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "ADC_SCLK",
+    "ADC_DIN",
+    "ADC_DOUT"
+   ],
+   "mm_max": 6,
+   "hard": false,
+   "why": "the series resistors sit at the ADC: the fast side of each SPI net ends within a few millimetres of the pin"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "AIN_P",
+    "AIN_N"
+   ],
+   "skew_mm_max": 5.0,
+   "len_mm_max": 15,
+   "vias_max": 2,
+   "gap_mm": 0.2,
+   "hard": false,
+   "why": "not for impedance: the two inputs must see the same pickup and the same temperature so the PGA's common-mode rejection removes it"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "SIG_P",
+    "SIG_N"
+   ],
+   "skew_mm_max": 5.0,
+   "len_mm_max": 20,
+   "vias_max": 2,
+   "gap_mm": 0.2,
+   "hard": false,
+   "why": "signal pair side by side from the connector to the filter: equal pickup, small loop area for magnetic fields"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "REFP",
+    "REFN"
+   ],
+   "skew_mm_max": 4.0,
+   "len_mm_max": 12,
+   "vias_max": 2,
+   "gap_mm": 0.2,
+   "hard": false,
+   "why": "reference pair side by side into C404"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "BUS_A",
+    "BUS_B"
+   ],
+   "skew_mm_max": 5.0,
+   "len_mm_max": 30,
+   "vias_max": 2,
+   "gap_mm": 0.25,
+   "hard": false,
+   "why": "RS-485 at up to 1 Mbit/s over 15 mm of board: skew and impedance do not matter, the pair is kept together so burst and surge currents on the cable stay common-mode up to the clamp"
+  },
+  {
+   "kind": "no_cross",
+   "under": [
+    "C404",
+    "C405",
+    "C406",
+    "C407",
+    "C408",
+    "C409",
+    "R404",
+    "R405",
+    "R406",
+    "R407",
+    "D402"
+   ],
+   "allow_nets": [
+    "GND",
+    "AVDD",
+    "EXC_P",
+    "EXC_N",
+    "SIG_P",
+    "SIG_N",
+    "REFP",
+    "REFN",
+    "AIN_P",
+    "AIN_N"
+   ],
+   "hard": true,
+   "why": "nothing but the front end's own nets, its supply and ground on any layer under the input and reference filters: a digital or supply track on In2 or the bottom there couples straight into the filtered nodes and cuts the return path under them"
+  },
+  {
+   "kind": "no_cross",
+   "under": [
+    "U401"
+   ],
+   "allow_nets": [
+    "GND",
+    "AVDD",
+    "3V3",
+    "REFP",
+    "REFN",
+    "AIN_P",
+    "AIN_N",
+    "ADC_SCLK",
+    "ADC_DIN",
+    "ADC_DOUT",
+    "ADC_CS",
+    "ADC_DRDY"
+   ],
+   "hard": false,
+   "why": "under the ADC only its own nets: no foreign signal and no 5 V or VIN copper through the package shadow"
+  },
+  {
+   "kind": "clearance",
+   "nets": [
+    "SW",
+    "BOOT"
+   ],
+   "to": [
+    "AIN_P",
+    "AIN_N",
+    "REFP",
+    "REFN",
+    "SIG_P",
+    "SIG_N",
+    "EXC_P",
+    "EXC_N"
+   ],
+   "mm_min": 6,
+   "hard": true,
+   "why": "26 V edges of 5 ns stay 6 mm from every analog input net on every layer; this is a floorplan rule (buck at the supply end, front end at the sensor connector), far above any electrical clearance. The pickup limits above decide how much further is worth it (smoke run: about 8 mm)"
+  },
+  {
+   "kind": "clearance",
+   "nets": [
+    "SPI_SCLK",
+    "SPI_MOSI",
+    "SPI_MISO",
+    "RS485_TX",
+    "RS485_RX",
+    "RS485_DE",
+    "SWCLK",
+    "SWDIO"
+   ],
+   "to": [
+    "AIN_P",
+    "AIN_N",
+    "REFP",
+    "REFN",
+    "SIG_P",
+    "SIG_N"
+   ],
+   "mm_min": 2.0,
+   "hard": false,
+   "why": "MCU-side digital nets stay 2 mm from the input and reference pairs (the ADC-side stubs behind the 47 ohm resistors are exempt: they end at the chip)"
+  }
  ]
 }

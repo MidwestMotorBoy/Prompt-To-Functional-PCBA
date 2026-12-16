@@ -548,7 +548,7 @@ def k_keepout(B, r, ctx):
         for L in layers:
             for g, net, wh, x, y in B.copper(L):
                 if net in allow or (wh.startswith("pad ") and wh[4:].split(".")[0] in okp): continue
-                if g.intersects(area):
+                if g.intersects(area) and g.intersection(area).area > 1e-3:     # copper that only touches the box edge (a fill that stops on a keep-out drawn on the same line) is outside
                     c = g.intersection(area).representative_point(); hit.append((net, wh, L, c.x, c.y))
         cs.append(chk("copper", len(hit), 0, not hit, unit="copper objects in the box", where=W(hit[0][3], hit[0][4], hit[0][2]) if hit else None,
                       text=", ".join(dict.fromkeys("%s %s %s" % (h[0] or "no-net", h[1], h[2]) for h in hit[:6])) + (" ..." if len(hit) > 6 else "") if hit else None))
