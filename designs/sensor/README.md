@@ -1,0 +1,162 @@
+# Sensor: a mixed-signal precision board for the layout test set
+
+Made 2026-12-16 as one of the small, varied boards the layout kit is measured on. The other boards (battery bank,
+USB-PD tap, H-bridge) are power boards. On this one power is easy and the hard part is **quiet analog next to a
+switcher and digital**: a 24-bit ADC that resolves 0.1 uV, 20 mm from a 26 V switch node and 3 mm from its own SPI
+lines. This folder is the circuit as code and its checks. The layout pack is `tools/layout/boards/sensor`. It is a
+clean start: only the connectors and holes are placed. **Nothing has been ordered or built**, and no layout is kept
+in the repository (a rough smoke layout was made once to prove the kit runs; see "What was run").
+
+## The prompt (as assumed)
+
+> A load-cell transmitter for an industrial 12-24 V supply: input protection, a small buck to 5 V, a low-noise LDO
+> for a 3.3 V analog rail and a separate 3.3 V digital rail, a 24-bit delta-sigma ADC reading a 4-wire bridge
+> ratiometrically with Kelvin sense of the excitation, input filter and protection at the sensor connector, a small
+> STM32 on SPI, RS-485 with termination and TVS, SWD, a status LED. Screw terminals on the board edges. 4 layers,
+> about 50 x 35 mm, all parts on top, JLCPCB assembly.
+
+Nobody was asked the questions a requirements stage would ask, so these answers are assumed. To change one, edit
+`top.py`:
+
+- Supply 12-24 V nominal, **26.4 V maximum in steady state**. Protection in this order: 0.2 A resettable fuse, a
+  series Schottky (SS16) against a reversed supply, an SMBJ28A clamp behind the diode (45.4 V at full pulse; that
+  clamp level, 46 V, is the `max_v` of every supply-side net), a ferrite and 10 uF. A series diode and not a FET:
+  the board draws 30 mA, so the diode costs 15 mW.
+- Buck: **LMR16006X** (60 V, 0.6 A, SOT-23-6, external Schottky), 22 uH, 5.05 V. The X version switches at 0.7 MHz:
+  at 26.4 V in its on-time is 270 ns, where the 2.1 MHz Y version (used on the H-bridge board) would sit at its
+  minimum on-time. Load is about 80 mA, so the buck is far inside its rating; it is there because a linear
+  regulator from 24 V would burn 1.7 W.
+- Rails: **AVDD** 3.3 V from an LP5907 (6.5 uVrms) behind a ferrite and 10 uF, feeding only the ADC's analog side
+  and the bridge. **3V3** from an AP2112K, feeding the MCU, the ADC's digital side and the RS-485 transceiver. The
+  two rails meet nowhere but at the 5 V bus.
+- ADC: **ADS1220** (TSSOP-16), internal oscillator, gain 128, 20 SPS. Bridge on AIN0 / AIN1, reference on
+  REFP0 / REFN0. AIN2 / AIN3 are not used.
+- **Ratiometric, Kelvin-sensed excitation.** The bridge is excited from AVDD through 10 ohm in each leg (R401,
+  R402: they limit the current into a shorted cable). The reference pair is taken through R404 / R405 **from the
+  connector pins** J401.3 / J401.2, behind those resistors, so their drop (6 % of the excitation) and the drop
+  along the excitation tracks are outside the measurement. The reference and the signal pass the same filter
+  (1 k, 10 nF to ground on each line, 100 nF C0G across the pair), so supply noise reaches both alike.
+- Sensor connector: 5-pin screw terminal, pins in the order the ADC's pins leave its package (1 shield, 2 EXC-,
+  3 EXC+, 4 SIG-, 5 SIG+), so no pair has to cross another on the board. Protection: a BAV199DW (two low-leakage
+  diode pairs) clamps the signal lines to AVDD and ground, a 5 V TVS clamps EXC+, the 1 k filter resistors limit
+  the current into the ADC. The shield goes to ground through 1 nF and 1 M.
+- One ground plane, no split. The partition is by placement: supply and buck at the left end, front end at the
+  right end at its connector, digital in between.
+- MCU: **STM32G030F6P6** (TSSOP-20), internal oscillator. SPI1 to the ADC with 47 ohm at the ADC end of SCLK, DIN
+  and DOUT; DRDY on PA0. USART2 with hardware driver-enable to the transceiver.
+- RS-485: SP3485 (3.3 V, half duplex), 10 ohm in each bus line, SM712 clamp at the connector, 120 ohm termination
+  behind solder jumper JP601. Not isolated. No bias resistors (the bus master is assumed to bias the line).
+- Board: 54 x 36 mm, four M2.5 holes, 4 layers (F.Cu, In1.Cu GND, In2.Cu power and signals, B.Cu), JLC04161H-7628,
+  1 oz outer and 0.5 oz inner copper. Supply and RS-485 terminals on the left edge, load-cell terminal on the right
+  edge, SWD header on the bottom edge. The size was raised from 50 x 35: the three screw terminals and four holes
+  take a third of that area.
+
+## Circuit (69 parts, 42 nets, six blocks in `top.py`)
+
+| Block | Parts |
+|---|---|
+| Power input (1xx) | PT 1,5 2-pin terminal, 0.2 A polyfuse (1812), SS16 series diode, SMBJ28A, 100 nF, 0805 ferrite, 10 uF 50 V |
+| Buck 5V (2xx) | LMR16006XDDCR, SS16, 22 uH FNR4030S, 56k / 10k divider (5.05 V), 2.2 uF + 100 nF in, 22 uF + 100 nF out, 100 nF boot |
+| Rails (3xx) | 0805 ferrite + 10 uF, LP5907MFX-3.3 with 1 uF in and out (AVDD); AP2112K-3.3 with 1 uF in and out (3V3) |
+| Analog front end (4xx) | ADS1220IPWR with 100 nF + 1 uF on AVDD and 100 nF on DVDD; PT 1,5 5-pin terminal; R401 / R402 10 ohm with 100 nF each; PESD5V0S1BA on EXC+; BAV199DW on SIG+ / SIG-; shield 1 nF 1 kV + 1 M; reference and signal filters (4 x 1 k, 2 x 100 nF C0G 1206, 4 x 10 nF C0G); 3 x 47 ohm SPI series resistors; CS pull-up |
+| MCU (5xx) | STM32G030F6P6 with 4.7 uF + 100 nF and NRST capacitor; SWD header; green LED |
+| RS-485 (6xx) | SP3485EN, 100 nF, DE pull-down, RX pull-up, 2 x 10 ohm 0805, SM712, 120 ohm + JP601, PT 1,5 3-pin terminal |
+
+Layout facts declared in the code (and written to `out/constraints.json`):
+
+- **Currents** (`current_a`): VIN_RAW, VIN_F, VIN_P, VIN at 0.1 A; SW at 0.6 A (the part's limit); 5V0 0.15 A;
+  3V3 0.1 A; AVDD and 5V0_A 0.02 A. Nothing on this board needs a wide pour.
+- **Switching nets**: SW (26.4 V swing, 5 ns edges, the buck's switch node) and the six SPI nets (SPI_SCLK,
+  SPI_MOSI, SPI_MISO and, behind the 47 ohm resistors, ADC_SCLK, ADC_DIN, ADC_DOUT: 3.3 V, 5 ns). The SPI nets are
+  declared so the coupling solve takes them as a source: they run to within 3 mm of the ADC's inputs.
+- **Hot loop** `HL_BUCK`: C202 / C201 to U201.VIN, through the internal switch and D201, back to GND.
+- **Sensitive nets** (`kind: sensitive`): EXC_P, EXC_N, SIG_P, SIG_N, REFP, REFN, AIN_P, AIN_N.
+- **Kelvin pair** `EXC`: REFP / REFN sense the bridge at J401 pins 3 and 2. The kernel's `kelvin()` wants a
+  resistor; here the "resistor" is the bridge itself, off the board, so the entry names the connector J401.
+- **Heat**: U302 0.12 W, U201 0.08 W, D101 0.05 W, D201 0.03 W, U301 0.02 W.
+- **Budgets** (`budgets.json`): what the layout must reach. Copper loss 4 mW and 20 K rise (both easy); hot loop
+  5 nH; pickup per sensitive net, from 0.1 uV on AIN_P / AIN_N (one rms noise of the ADC at 20 SPS, gain 128) to
+  30 mV on the buck's feedback node, each with its arithmetic; and 25 rules: decoupling at the ADC's supply,
+  reference and input pins, the Kelvin taps at the connector pins, pair routing of the input, reference and bus
+  pairs, lengths, nothing foreign under the input filters on any layer, the switch node 6 mm from every analog net.
+
+## What a layout has to get right (in the order it matters)
+
+1. **Floorplan by noise, not by current.** Supply and buck at the left end, the ADC at the sensor connector on the
+   right, MCU and RS-485 between. The return current of the buck and of the RS-485 driver must not flow under the
+   front end: on one unbroken plane that is decided by where the parts and the plane vias are.
+2. **The ADC's last few millimetres.** C407 and C404 (the 100 nF C0G across the input and the reference pair) at
+   the pins, the 10 nF capacitors beside them, AIN_P / AIN_N and REFP / REFN as close pairs. Copper between the
+   filter and the pins is not filtered.
+3. **Kelvin taps.** R404 takes EXC_P at J401 pin 3 and R405 takes EXC_N at pin 2, each as its own track from the
+   pin, not as a branch of the excitation track.
+4. **Nothing under the input filters** on In2.Cu or B.Cu but the front end's own nets, AVDD and ground. The SPI
+   lines reach the ADC from its digital end and stop at the 47 ohm resistors.
+5. **AVDD**: FB301, C301 and U301 together, the LDO's output running to the ADC and R401 without passing the buck
+   or the MCU.
+6. **The buck's hot loop and switch node**: C202 at U201's VIN pin, D201 and L201 at the SW pin, the switch node a
+   few square millimetres. It is the only place on the board where the power rules apply.
+7. Symmetry of the input pairs in temperature as well: no heat source (U302, U201, D101) beside one resistor of a
+   pair and not the other.
+
+## What was run
+
+| Stage | Command | Result |
+|---|---|---|
+| Circuit as code | `./build.sh` (kernel of `spikes/01-blocks-as-code`) | 69 parts, 42 nets |
+| Intent gate | in `build.sh` (`limits/`, `limitsmap.json`) | no findings; 2 waivers in writing (the gate does not know DGND and AVSS as ground pin names) |
+| Drawn sheets | in `build.sh` | KiCad's netlist of the sheets equals the code netlist, 0 differences; `out/sheets/sensor.pdf`. KiCad prints "schematic has annotation errors" (the two-unit BAV199DW symbol, D402A / D402B) |
+| ERC | in `build.sh` | 4 errors, all "power pin not driven": the drawer puts no power flags on the sheets (the same as on the other boards) |
+| Start board | `./make_start_board.sh` (`tools/import/netlist_to_board.py` + `place/park.py` + `place/apply.py`) | 4 connectors and 4 holes placed, 65 parts parked; pin/pad check clean |
+| Smoke layout (not in the repository) | `layout.sh init`, `moves`, `place`, `route`, `clean`, `grade --hot` on a rough hand placement | gate pass on the first route: 0 unconnected, 0 DRC errors, hot loop 2.35 nH (tier-1 limit 60.9), copper loss 0.001 W, rise 10 K, FB pickup 21 mV, AIN_P 16 nV from the SPI group; 6 minutes in all. Board, text inputs and grade: `/mnt/project-files/testset/sensor/smoke/` |
+
+No symbol had to be made: every part has a symbol in KiCad's library (the LMR16006X uses the LMR16006YQ symbol, the
+SMBJ28A and PESD5V0S1BA the two-way TVS symbol, the SM712 the generic dual TVS).
+
+To rebuild: `SYMBOL_DIRS=<KiCad symbols folder> ./build.sh`, then `./make_start_board.sh` if the netlist or
+`mech.json` changed. The KiCad libraries are copied out of the `kicad/kicad:10.0` image
+(`/usr/share/kicad/symbols`), as the PD Tap README says.
+
+## Open items before anyone builds this
+
+No datasheet PDF could be downloaded (vendor hosts are blocked). Read this session: the ADS1220 pin table (TI
+document viewer, section 5) and, carried over from the H-bridge board, the LMR16006 ratings (TI document viewer).
+**Every other number in `limits/` is from memory and marked UNVERIFIED**, including the ADC's noise figure that the
+pickup budgets rest on.
+
+1. **ADS1220 figures:** noise at 20 SPS and gain 128 (0.09 uVrms), modulator frequency (256 kHz), absolute maximum
+   ratings, reference input current. If the noise figure is wrong the AIN and REF pickup limits scale with it.
+2. **Buck frequency against the modulator.** The LMR16006X runs at 595 to 805 kHz; three times the modulator
+   frequency is 768 kHz. A switcher sitting on a modulator multiple is not removed by the digital filter. The
+   analog filters give about 60 dB there and the layout budgets assume the worst, but a buck with a set or
+   synchronised frequency (or a spread away from 768 kHz) would be the better circuit. The X version's frequency
+   itself is from memory.
+3. **Light-load behaviour of the buck:** at 30 to 80 mA the LMR16006 skips pulses, which puts ripple at lower
+   frequencies where the LP5907's rejection is good but the ferrite does nothing. Measure AVDD noise on the first
+   board; a load resistor or a different buck is the fix.
+4. **BAV199DW pinout:** KiCad's symbol draws pair 1 on pins 1, 6, 2 and pair 2 on pins 4, 3, 5 (the BAV99DW
+   pattern) but names the pins differently (pin 3 "K1A2", pin 6 "K3A4"). The circuit follows the drawing. Check
+   against the Diodes Inc. sheet before fab: a wrong guess shorts a signal line to a rail through a diode.
+5. **ESD path:** a strike on SIG+ / SIG- goes through the BAV199 into AVDD (10 uF and the LDO) and is finally
+   clamped only by the 5 V TVS on EXC+ through R401. Check the AVDD rise against the ADC's 7 V rating, or add a
+   clamp on AVDD.
+6. **Unused ADC inputs** AIN2 / AIN3 are left open (`NC`). Confirm the datasheet allows it; otherwise tie them to
+   AVDD or mid-supply.
+7. **Common-mode range** of the PGA at gain 128 with the bridge at mid-supply of 3.12 V (inputs near 1.65 V) was
+   not checked against the datasheet's formula.
+8. **Input clamp and surge:** SMBJ28A clamps at 45.4 V; the 50 V capacitors on VIN (C101, C102, C201, C202) have
+   10 % margin and lose capacitance at 24 V bias (2.2 uF + 10 uF nominal). The LMR16006's recommended maximum is
+   40 V; the gate checks normal operation (26.4 V) against it and the clamp level against the 65 V absolute rating.
+9. **RS-485:** not isolated (a ground potential difference between nodes flows through this board's ground and
+   past the front end); no fail-safe bias; SP3485 bus pin rating taken as the conservative -8 / +12.5 V.
+10. **STM32G030 pin functions** (SPI1 on PA5 / PA6 / PA7 AF0, USART2 TX / RX / DE on PA2 / PA3 / PA1 AF1) are from
+    memory. PA14 is SWCLK and BOOT0 on this part: leave it to the debugger.
+11. **Part numbers:** LCSC numbers confirmed by web search this session: C48263 (ADS1220IPWR), C80670
+    (LP5907MFX-3.3/NOPB). Carried over from the other boards: the 0603 passives, SS16, AP2112K, STM32G030F6P6, the
+    LED. From memory: C8963 (SP3485EN). **No LCSC number yet** for 19 BOM lines: the three terminals and the header
+    (through-hole, hand-solder or consign), JP601 (not a part), the polyfuse, SMBJ28A, both ferrites, LMR16006XDDCR,
+    the 22 uH inductor (saturation current not confirmed), 56k, PESD5V0S1BA, BAV199DW, 1 nF 1 kV, the C0G
+    capacitors (100 nF 1206, 10 nF 0603), 47 ohm, 10 ohm 0805, SM712. Stock was not checked for any part.
+12. The wire-entry side of the PT 1,5 terminal footprints is assumed to be +y local (as the MKDS footprints were
+    assumed on the other boards); check it against the drawing.
+13. No independent schematic review, no bring-up plan, no firmware.

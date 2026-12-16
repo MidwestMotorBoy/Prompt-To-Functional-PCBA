@@ -1,4 +1,7 @@
 # PROGRESS (testset-sensor): mixed-signal precision sensor board
-Done: read the kit docs; chose the parts (ADS1220, LMR16006X, LP5907, AP2112K, STM32G030F6, SP3485).
-Running: designs/sensor/top.py + build.sh
-Next: limits, mech.json, README, budgets.json, pack (template, rules), smoke run under /home/smoke-sensor, checkout check, FINDINGS.
+Done: designs/sensor (top.py, build.sh passing, limits, mech.json, budgets.json, README, make_start_board.sh);
+pack tools/layout/boards/sensor (start board, rules, pairs, coup_groups); importer fix for NC pads (own commit);
+smoke run s3 under /home/smoke-sensor/runs: gate pass, copied to /mnt/project-files/testset/sensor/smoke/;
+make_checkout --board=sensor checked (ships budgets.json through BOARD_BUDGETS in board.sh).
+Running: FINDINGS.md at /mnt/project-files/testset/sensor/FINDINGS.md
+Next: final tarball, report.
