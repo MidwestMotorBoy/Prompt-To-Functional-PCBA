@@ -62,7 +62,7 @@ Deduct about 1 point per stranded power-path part beyond the first, 1 to 2 for e
 ## Proxies (proxies.txt)
 
 - `pairs`: closest pad-to-pad gap for each power pair, with a limit; over the limit prints `<-- FLAG`.
-  Pairs and limits for Monolith: `tools/layout/grade/monolith_pairs.json` (`{p}` = port digit 4 or 5).
+  Pairs and limits for Monolith: `tools/layout/boards/monolith/grade_pairs.json` (`{p}` = port digit 4 or 5).
   The charger inductor to FET gap is about 6 mm on every board (7 mm inductor body): its limit is 8.
 - `mirror`: Port 4xx vs 5xx refs, RMS position error after the best mirror about a vertical axis and after the
   best translation, for all port parts and for the power-path parts, with the per-part error (worst first) and

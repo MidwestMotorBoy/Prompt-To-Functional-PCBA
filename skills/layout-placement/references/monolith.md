@@ -11,7 +11,7 @@ between the two USB-C tabs at the top. 289 parts: 44 fixed, 245 to place.
 Two board packs: `monolith-clean` (clean start: only the fixed parts on the board, `LAYOUT_BOARD=monolith-clean`)
 and `monolith` (start board = an earlier complete hand placement, for adjusting it).
 
-## Fixed (never move; `place/rules/monolith.json` "fixed")
+## Fixed (never move; `tools/layout/boards/monolith/place_rules.json` "fixed")
 
 The mechanics fix these: the enclosure, the cells and the wiring decide where they are.
 
@@ -128,5 +128,5 @@ Stage 0 took 30-45 min, placement 1-2 h.
 Seven hot loops (`HOT_LOOPS`), seven coupling switch groups. Rubric scales were set on it: Ringing
 `20 - 5 (nH - 5.5)`, Losses `15 - 15 (W - 1.1)`. Thermal reads a peak rise of about 295 K on every board (the full
 15.8 W on a bare board): it hardly separates boards. Placement checklist anchors: `skills/layout-verify-and-grade/
-references/placement-checklist.md` (pairs in `tools/layout/grade/monolith_pairs.json`). Graded examples: team B
+references/placement-checklist.md` (pairs in `tools/layout/boards/monolith/grade_pairs.json`). Graded examples: team B
 5.56 nH, team E 6.77 nH; routed loss 0.84 to 1.46 W across the December bench boards.
