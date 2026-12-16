@@ -86,7 +86,7 @@ class Ctx:
     def __init__(self, B, I, log):
         self.B, self.I, self.log = B, I, log
         R = B.rules; con = B.con
-        self.plane = set(R.get("plane_nets", ["GND", "3V3"]))
+        self.plane = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n]))
         self.cur = {}
         for k, v in con.get("nets", {}).items():
             if v.get("current_a"): self.cur[plib.norm_net(k)] = float(v["current_a"]) * (1.5 if v.get("kind") == "switching" else 1.0)

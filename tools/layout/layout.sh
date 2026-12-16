@@ -36,7 +36,7 @@
 #                                 then tests every signal net on its own and prints the nets a tap or join shuts in
 #                                 (SHUT IN lines name the join to move). Picture <run>/joins.png (window optional)
 #   clean <run> [board]           shared trace cleanup on rt.kicad_pcb -> clean.kicad_pcb, scored (clean.score.json)
-#   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,In3,B] [--scale=PX_PER_MM]
+#   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,B] [--scale=PX_PER_MM] (default: the non-plane layers)
 #                                 picture of a window with net names: <run>/view_<board>_<x0>_<y0>.png
 #   hot   <run> [board] [loop]    hot loops only (3-D loop solve), 1 min, no KiCad: per loop nH, limit, best bench
 #                                 board, change since the last solve (grade/hot.sh)
@@ -55,6 +55,7 @@ LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 . "$LAYOUT/env.sh"
 SUB=$1; shift
+if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi
 usage() { sed -n '2,52p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
@@ -65,7 +66,14 @@ latest() { for b in clean rt cu bare; do [ -f "$1/$b.kicad_pcb" ] && { echo $b; 
 t0=$(date +%s); took() { echo "[$SUB] $(( ($(date +%s) - t0) / 60 )) min $(( ($(date +%s) - t0) % 60 )) s"; }
 
 do_init() {
-  local R; R=$(rundir "$1"); mkdir -p "$R"; echo "$BOARD" > "$R/board.path"
+  local R; R=$(rundir "$1")
+  [ -f "$BOARD/board.sh" ] || { echo "REFUSED: no board pack at $BOARD (LAYOUT_BOARD=<name of a folder in $LAYOUT/boards> or a path)"; exit 1; }
+  # one run, one board pack: a run folder made with another pack is never reused for this one
+  if [ -f "$R/board.path" ] && [ "$(cat "$R/board.path")" != "$BOARD" ]; then
+    echo "REFUSED: $R was made with board pack $(cat "$R/board.path"), not $BOARD: pick a new run name"; exit 1; fi
+  mkdir -p "$R"; echo "$BOARD" > "$R/board.path"
+  echo "=== $PACK_NOTE: $BOARD"
+  [ -z "$LAYOUT_BOARD" ] && [ -z "$LAYOUT_BOARD_FIXED" ] && echo "=== LAYOUT_BOARD is not set: this run takes the DEFAULT pack $(basename "$BOARD"). For another board: LAYOUT_BOARD=<pack> layout.sh init <new run>"
   local TPL=$BOARD_TEMPLATE_DIR
   cp $TPL/board.kicad_pcb "$R/base.kicad_pcb"; for e in kicad_pro kicad_dru; do cp $TPL/board.$e "$R/base.$e"; done
   cp $LAYOUT/route/edump.py "$R/"
@@ -123,6 +131,7 @@ import sys, os, json
 sys.path.insert(0, os.environ["REPO"] + "/tools/copper")
 from roles import Design
 D = Design(sys.argv[1] + "/bare.json", sys.argv[2]); T = {}
+for w in D.declaration_warnings(): print(w)
 for net in list(D.power) + list(D.ret):
     T[net] = [dict(ref=g["ref"], pads=[p["num"] for p in g["pads"]], kind=g["kind"], current_a=(g["current_a"] if g["current_a"] != float("inf") else 10.0)) for g in D.terminals(net)]
 json.dump(T, open(sys.argv[1] + "/terms.json", "w"), indent=0)
@@ -187,7 +196,7 @@ do_score() {
 
 do_view() {
   local R; R=$(rundir "$1"); useboard "$R"; shift
-  local POS=() B="" LY="F,In2,In3,B" S=""; for a in "$@"; do case $a in --board=*) B=${a#*=};; --layers=*) LY=${a#*=};; --scale=*) S=${a#*=};; *) POS+=("$a");; esac; done
+  local POS=() B="" LY="" S=""; for a in "$@"; do case $a in --board=*) B=${a#*=};; --layers=*) LY=${a#*=};; --scale=*) S=${a#*=};; *) POS+=("$a");; esac; done
   [ ${#POS[@]} -ge 4 ] || { echo "view <run> x0 y0 x1 y1 [nets]"; exit 1; }
   [ -n "$B" ] || B=$(latest "$R"); [ "$B" = bare ] && B=base
   if [ ! -f "$R/$B.e.json" ] || [ "$R/$B.e.json" -ot "$R/$B.kicad_pcb" ]; then
@@ -195,7 +204,7 @@ do_view() {
   local x0=${POS[0]} y0=${POS[1]} x1=${POS[2]} y1=${POS[3]} NETS=${POS[4]}
   local w; w=$(python3 -c "print(max($x1-$x0,$y1-$y0))"); [ -n "$S" ] || S=$(python3 -c "print(max(8, min(60, int(1600/$w))))")
   local OUT=$R/view_${B}_${x0}_${y0}.png DRC=""; [ -f "$R/$B.drc.json" ] && DRC="--drc=$R/$B.drc.json"
-  python3 $LAYOUT/route/eview.py "$R/$B.e.json" "$OUT" "$x0,$y0,$x1,$y1" "$S" --layers=$LY $DRC ${NETS:+--nets=$NETS} && echo "$OUT"
+  python3 $LAYOUT/route/eview.py "$R/$B.e.json" "$OUT" "$x0,$y0,$x1,$y1" "$S" ${LY:+--layers=$LY} $DRC ${NETS:+--nets=$NETS} && echo "$OUT"
 }
 
 do_status() {

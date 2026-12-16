@@ -1,5 +1,5 @@
 """PCB=<board> TAG=<tag> OUT=<dir> PYTHONPATH=<compare dir> python3 render2.py
-POWER_PARTS="U401,L401,..." overrides the power-path list (default: the Monolith list below).
+POWER_PARTS="U401,L401,..." (board pack) sets the power-path list; default: from BOARD_CONSTRAINTS (_power_parts).
 place_<tag>.png : parts (pads + body box) top and bottom, power-path parts coloured and labelled
 tracks_<tag>.png: tracks only, one panel per layer, coloured by width (to see width changes, angles, wiggles)"""
 import os, math, collections
@@ -8,9 +8,21 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MP
 import board as B
 TAG = os.environ['TAG']; OUT = os.environ.get('OUT', '.')
-POWER = {'U401', 'U501', 'U403', 'U503', 'J401', 'J501', 'L401', 'L501', 'Q401', 'Q402', 'Q403', 'Q404', 'Q501', 'Q502', 'Q503', 'Q504',
-         'R424', 'R427', 'R524', 'R527', 'U404', 'U504', 'L402', 'L502', 'U201', 'U204', 'L201', 'Q101', 'Q102', 'RS101', 'J113', 'F102', 'U101'}
-if os.environ.get('POWER_PARTS'): POWER = set(os.environ['POWER_PARTS'].replace(' ', '').split(','))
+def _power_parts():
+    """the power-path parts: POWER_PARTS (board pack), else from the constraints: every converter the constraints draw
+    with its inductor, output FET and sense resistors, the hot loops' switching parts, the Kelvin shunts, and every part
+    with declared heat"""
+    if os.environ.get('POWER_PARTS'): return set(os.environ['POWER_PARTS'].replace(' ', '').split(','))
+    import json
+    p = os.environ.get('BOARD_CONSTRAINTS'); C = json.load(open(p)) if p and os.path.exists(p) else {}
+    out = set(C.get('heat', {}))
+    for ref, d in C.get('draw', {}).items():
+        out.add(ref); out.update(x for x in (d.get('inductor'), d.get('q_out'), d.get('rin'), d.get('rout')) if x)
+    for hl in C.get('hot_loops', {}).values(): out.update(s.split('.')[0] for s in hl.get('switch_pins', []))
+    for k in C.get('kelvin', {}).values():
+        if k.get('resistor'): out.add(k['resistor'])
+    return out
+POWER = _power_parts()
 def outline():
     segs = []
     from sx import find, get
@@ -44,8 +56,10 @@ fig.tight_layout(); fig.savefig(f'{OUT}/place_{TAG}.png', dpi=140); plt.close(fi
 cmap = {}
 pal = ['#1c7ed6', '#37b24d', '#f59f00', '#e8590c', '#ae3ec9', '#0ca678', '#f03e3e', '#495057', '#74c0fc', '#8ce99a', '#ffd43b', '#ff8787']
 for i, w in enumerate(sorted({s['w'] for s in B.SEG})): cmap[w] = pal[i % len(pal)]
-fig, axs = plt.subplots(2, 3, figsize=(15, 16))
-for ax, L in zip(axs.flat, ('F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu')):
+_NC = len(B.CU_LAYERS); _cols = min(3, _NC); _rows = (_NC + _cols - 1) // _cols
+fig, axs = plt.subplots(_rows, _cols, figsize=(5 * _cols, 8 * _rows), squeeze=False)
+for ax in list(axs.flat)[_NC:]: ax.axis('off')
+for ax, L in zip(axs.flat, B.CU_LAYERS):
     frame(ax, f'{TAG}: tracks on {L} (colour = width)')
     for s in B.SEG:
         if s['layer'] == L: ax.plot([s['x1'], s['x2']], [s['y1'], s['y2']], '-', color=cmap[s['w']], lw=max(0.3, s['w'] * 2.2), solid_capstyle='round')

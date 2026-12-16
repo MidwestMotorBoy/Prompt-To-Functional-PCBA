@@ -12,10 +12,8 @@ set -o pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 [ -f "$HERE/../env.sh" ] && . "$HERE/../env.sh" >/dev/null 2>&1
 REPO=${REPO:-$(cd "$HERE/../../.." && pwd)}; T=$REPO/tools
-C=${BOARD_CONSTRAINTS:-$T/floorplan/example/monolith/constraints.json}
-NETLIST=${BOARD_NETLIST:-$T/floorplan/example/monolith/netlist.json}
-TPL=${BOARD_TEMPLATE_DIR:-$T/score/template}
-LIMITS=${GRADE_LIMITS:-$REPO/spikes/02-seeded-faults/limits}
+C=${BOARD_CONSTRAINTS:-}; NETLIST=${BOARD_NETLIST:-}; TPL=${BOARD_TEMPLATE_DIR:-}; LIMITS=${GRADE_LIMITS:-}
+[ -f "$C" ] && [ -f "$NETLIST" ] || { echo "hot: the board pack must give BOARD_CONSTRAINTS and BOARD_NETLIST (${PACK_NOTE:-no pack})"; exit 2; }
 PY=${PYTHON:-python3}; RUNS=${RUNS:-${LAYOUT_RUNS:-$(cd "$REPO/.." && pwd)/runs}}
 JOBS=2; POS=()
 while [ $# -gt 0 ]; do case $1 in --jobs) JOBS=$2; shift;; -h|--help) sed -n '2,10p' "$0"; exit 2;; *) POS+=("$1");; esac; shift; done
@@ -50,7 +48,9 @@ for f in sorted(glob.glob('hot_part_*.log')):
             k, v = l.split(' {', 1); out[k] = json.loads('{' + v)
 json.dump(out, open('hot.json', 'w'), indent=1)
 P
-(cd "$REPO" && $PY tools/floorplan/power_gate.py "$C" "$NETLIST" "$LIMITS" "${LIMITS}map.json" "$OUT/hot.json" "$TPL/hand_hot.json") > hot_gate.log 2>&1
+HREF=""; [ -s "$TPL/hand_hot.json" ] && HREF=$TPL/hand_hot.json     # reference loops of the pack (optional)
+[ -n "$LIMITS" ] && [ -f "${LIMITS%/}map.json" ] || { echo "hot: no part limits (board pack GRADE_LIMITS '$LIMITS' with <dir>map.json beside it)"; exit 1; }
+(cd "$REPO" && $PY tools/floorplan/power_gate.py "$C" "$NETLIST" "${LIMITS%/}" "${LIMITS%/}map.json" "$OUT/hot.json" $HREF) > hot_gate.log 2>&1
 [ -s hot_gate.json ] || { echo "loop solve failed:"; tail -5 hot_gate.log; exit 1; }
 $PY - "$NAME" "$(( $(date +%s) - T0 ))" <<'P'
 import json, os, sys

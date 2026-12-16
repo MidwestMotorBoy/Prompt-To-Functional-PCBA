@@ -61,7 +61,7 @@ print('rules (%s): %s mm between nets (net class clearance)%s; pads by their rea
 
 def full(n):
     if '@' in n:
-        a, b = n.split('@'); return os.environ.get('NET_AT_FMT', '/USB Port %s/%s') % (b, a)
+        a, b = n.split('@'); return os.environ.get('NET_AT_FMT', '%s/%s') % (b, a)
     if n in nets: return n
     c = [x for x in nets if x.endswith('/' + n)]
     return c[0] if c else n

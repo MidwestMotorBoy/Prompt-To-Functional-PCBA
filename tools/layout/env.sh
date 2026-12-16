@@ -4,8 +4,10 @@
 #   RUNS        where run folders go (default $LAYOUT_RUNS, else $REPO/../runs)
 #   KICAD_MODE  docker (default: image $KICAD_IMAGE, default kicad/kicad:10.0) or native (kicad-cli and a python3
 #               that can import pcbnew on PATH; set KICAD_PY to that python if it is not python3)
-#   BOARD       board pack folder (default $LAYOUT/boards/monolith; LAYOUT_BOARD=<name> picks boards/<name>);
-#               its board.sh is sourced last and sets the board-specific values (template, constraints, recipe)
+#   BOARD       board pack folder: LAYOUT_BOARD=<name> picks boards/<name>; without it the run's own pack
+#               (<run>/board.path), else the default pack $LAYOUT_DEFAULT_BOARD (boards/default.txt), and every
+#               subcommand says which (PACK_NOTE). Its board.sh is sourced, then the defaults below fill what it
+#               leaves unset (tools/layout/docs/board-pack.md lists every value)
 LAYOUT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 : "${REPO:=$(cd "$LAYOUT/../.." && pwd)}"
 : "${RUNS:=${LAYOUT_RUNS:-$(cd "$REPO/.." && pwd)/runs}}"
@@ -14,12 +16,24 @@ LAYOUT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 : "${KICAD_PY:=python3}"
 # a run keeps the board pack it was made with: LAYOUT_RUN=<run name or folder> (layout.sh sets it for every subcommand
 # but init) picks the pack recorded in <run>/board.path, unless LAYOUT_BOARD_FIXED is set
+PACK_NOTE=""; PACK_CONFLICT=""
 if [ -z "$LAYOUT_BOARD_FIXED" ] && [ -n "$LAYOUT_RUN" ]; then
   for _d in "$LAYOUT_RUN" "$RUNS/$LAYOUT_RUN"; do
-    if [ -f "$_d/board.path" ] && [ -f "$(cat "$_d/board.path")/board.sh" ]; then BOARD=$(cat "$_d/board.path"); break; fi
+    if [ -f "$_d/board.path" ] && [ -f "$(cat "$_d/board.path")/board.sh" ]; then
+      BOARD=$(cat "$_d/board.path")
+      # a run never changes pack: LAYOUT_BOARD naming another pack than the run's is an error (layout.sh stops)
+      if [ -n "$LAYOUT_BOARD" ] && [ "$(basename "$BOARD")" != "$LAYOUT_BOARD" ] && [ "$(cd "$BOARD" && pwd)" != "$(cd "$LAYOUT_BOARD" 2>/dev/null && pwd)" ]; then
+        PACK_CONFLICT="run $_d was made with board pack $(basename "$BOARD") ($BOARD), LAYOUT_BOARD=$LAYOUT_BOARD names another: use a new run for the other board"; fi
+      PACK_NOTE="board pack $(basename "$BOARD") (recorded in the run)"; break; fi
   done
 fi
-if [ -z "$BOARD" ]; then BOARD=$LAYOUT/boards/${LAYOUT_BOARD:-monolith}; fi
+: "${LAYOUT_DEFAULT_BOARD:=$(cat "$LAYOUT/boards/default.txt" 2>/dev/null || echo monolith)}"
+if [ -z "$BOARD" ]; then
+  if [ -n "$LAYOUT_BOARD" ]; then
+    case $LAYOUT_BOARD in */*) BOARD=$(cd "$LAYOUT_BOARD" 2>/dev/null && pwd || echo "$LAYOUT_BOARD");; *) BOARD=$LAYOUT/boards/$LAYOUT_BOARD;; esac
+    PACK_NOTE="board pack $(basename "$BOARD") (LAYOUT_BOARD)"
+  else BOARD=$LAYOUT/boards/$LAYOUT_DEFAULT_BOARD; PACK_NOTE="board pack $LAYOUT_DEFAULT_BOARD (DEFAULT: LAYOUT_BOARD is not set)"; fi
+elif [ -z "$PACK_NOTE" ]; then PACK_NOTE="board pack $(basename "$BOARD") (BOARD)"; fi
 export REPO LAYOUT RUNS KICAD_MODE KICAD_IMAGE KICAD_PY BOARD
 # kicad_run <dir> <shell command>: run a command with KiCad's python (pcbnew) and kicad-cli, working directory <dir>.
 #   In docker mode only <dir> is visible (mounted at /w): copy the helper scripts and boards into it first.
@@ -33,6 +47,30 @@ kicad_run() {
   fi
 }
 [ -f "$BOARD/board.sh" ] && . "$BOARD/board.sh"
+# ---- board pack defaults: what a pack's board.sh leaves unset. None of them names a board; files are taken from the
+# pack folder when it has them (tools/layout/docs/board-pack.md)
+_pf() { [ -f "$BOARD/$1" ] && echo "$BOARD/$1"; }
+: "${BOARD_NAME:=$(basename "$BOARD")}"
+: "${BOARD_TEMPLATE_DIR:=$BOARD/template}"
+: "${PLAN_C:=$BOARD_CONSTRAINTS}"
+: "${PLANNER:=$LAYOUT/copper/planner/plan_copper_p.py}"
+: "${SOFTNETS:=GND}"
+# copper recipe: the planner's rule switches that hold on any board (team E's set without the Monolith part list);
+# no bus copy; a soft fill of the return net on B.Cu under everything else
+: "${PLAN_OPTS=--sealed=1 --taps=1 --joinfix=1 --epstrip=1 --directjoin=1 --nogrow_dead=1 --gndesc=1 --connesc=1 --gndpair=1}"
+: "${BUS4=}"
+: "${BUS4B=--net=${RETURN_NET:-GND} --layer=B.Cu --mode=fill --prio=0 --soft=1}"
+: "${EROUTE_OPTS_DEFAULT=--w=0.15 --neck=0.15}"
+[ -n "${ROUTE_SKIP+x}" ] || ROUTE_SKIP="^(${SOFTNETS//,/|})\$"
+# the grade's limits for the hot-loop gate: a design keeps them in designs/<x>/limits beside designs/<x>/out/constraints.json
+if [ -z "${GRADE_LIMITS+x}" ] && [ -n "$BOARD_CONSTRAINTS" ]; then
+  _ld=$(dirname "$(dirname "$BOARD_CONSTRAINTS")")/limits; [ -d "$_ld" ] && GRADE_LIMITS=$_ld; fi
+: "${PLACE_RULES:=$(_pf place_rules.json)}"
+: "${GRADE_PAIRS:=$(_pf grade_pairs.json)}"
+: "${RUBRIC:=$(_pf rubric.json)}"
+: "${COUP_GROUPS:=$(_pf coup_groups.json)}"
+: "${COUP_VICTIMS:=$(_pf coup_victims.json)}"
 export LAYOUT_SOFTNETS="${SOFTNETS:-GND}" NET_AT_FMT="${NET_AT_FMT:-%s/%s}"
-export BOARD_CONSTRAINTS
+export BOARD_CONSTRAINTS BOARD_NETLIST BOARD_NAME BOARD_TEMPLATE_DIR GRADE_LIMITS GRADE_PAIRS PLACE_RULES RUBRIC COUP_GROUPS COUP_VICTIMS
+export HOT_LOOPS QUIET_AGG QUIET_NETS GRADE_ALLOW_OPEN PLANE_LAYERS ROUTE_LAYERS ROUTE_RULES POWER_PARTS PACK_NOTE PACK_CONFLICT
 true

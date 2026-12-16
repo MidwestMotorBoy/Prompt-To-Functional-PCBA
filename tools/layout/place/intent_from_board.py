@@ -13,7 +13,7 @@ def main():
     B = plib.Board(base, constraints=os.environ.get("BOARD_CONSTRAINTS"), netlist=os.environ.get("BOARD_NETLIST"))
     B.set(json.load(open(pl)))
     R = B.rules; con = B.con
-    plane = set(R.get("plane_nets", ["GND", "3V3"]))
+    plane = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n]))
     hot = {c for h in con.get("hot_loops", {}).values() for c in h["caps"]}
     draw = set()
     for d in con.get("draw", {}).values():

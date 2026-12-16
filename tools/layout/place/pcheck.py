@@ -1,5 +1,5 @@
 """pcheck.py <base dump.json> [placement.json] [--json=out.json] [--quiet] [--strict] [--refs=U401,U501]
-Placement check without KiCad (seconds). Rules: place/rules/<board>.json (env PLACE_RULES); hot loops, served pins
+Placement check without KiCad (seconds). Rules: the board pack's place_rules.json (env PLACE_RULES); hot loops, served pins
 and pin names: BOARD_CONSTRAINTS; values: BOARD_NETLIST.
 
 FAIL lines (hard; fix before routing):
@@ -243,7 +243,7 @@ def main():
         if d > L: W("DECAP", "%s (%s) %.1f mm from %s (max %.0f)" % (cap, comps.get(cap, {}).get("value", "?"), d, pin, L), (cap,))
     # ---- fine-pitch pins: walled, front parts, via spots
     via = R.get("via", {}); vr = via.get("d", 0.45) / 2; vc = via.get("clr", 0.15); srch = via.get("search_mm", 1.6)
-    plane = set(R.get("plane_nets", ["GND", "3V3"])); pournets = set(R.get("pour_nets", []))
+    plane = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n])); pournets = set(R.get("pour_nets", []))
     powernets = {plib.norm_net(k) for k, v in con.get("nets", {}).items() if v.get("kind") == "power"} - plane
     nets = B.nets(); allpads = [p for r in B.fp for p in B.pads(r)]
     courts = {r: B.court(r) for r in B.fp}

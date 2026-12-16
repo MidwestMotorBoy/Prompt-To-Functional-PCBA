@@ -5,7 +5,7 @@
 # options: [--hot] [--no-coup] [--tag NAME] [--jobs N] [--look look.json] [--need-look]
 #          [--placement-points P] [--cost-usd USD] [--reuse-points R] [--ref-usd 77] [--allow-open 3V3:L201]
 # Grades the board with its own copper and saved fills. Netclasses and custom DRC rules always come from the board
-# pack's template (tools/score/template: JLC rules), whatever the board's own project says.
+# pack's template (BOARD_TEMPLATE_DIR: its .kicad_pro and .kicad_dru), whatever the board's own project says.
 # The picture review (layout.sh look -> <board dir>/look_<name>/look.json, or --look FILE) adds the gate line
 # picture_review; --need-look makes the gate incomplete without one.
 # Writes in outdir: gate.json, metrics.json, score.json, score.md, timing.json, place.png, tracks.png,
@@ -15,9 +15,13 @@
 #   REPO               repo root (default: three folders above this script)
 #   GRADE_COMPARE      solver folder with board.py, peec.py, loops.py, coup.py, coup_post.py, victims.py
 #                      (default $REPO/tools/battery-bank/groundup/compare)
-#   BOARD_CONSTRAINTS, BOARD_NETLIST, BOARD_TEMPLATE_DIR, HOT_LOOPS   from board.sh (Monolith defaults below)
-#   GRADE_LIMITS       limits dir for the hot-loop gate (default $REPO/spikes/02-seeded-faults/limits; map = <dir>map.json)
-#   GRADE_PAIRS        placement-proxy pairs file (default grade/monolith_pairs.json)
+#   BOARD_CONSTRAINTS, BOARD_NETLIST, BOARD_TEMPLATE_DIR, HOT_LOOPS   from the board pack (board.sh; required, no default)
+#   GRADE_LIMITS       limits dir for the hot-loop gate (pack; default designs/<x>/limits beside the constraints'
+#                      designs/<x>/out; map = <dir>map.json). Without one the gate line says the limits are missing
+#   GRADE_PAIRS        placement-proxy pairs file (pack grade_pairs.json; none: no pair lines)
+#   PLACE_RULES        placement rules (pack place_rules.json): the top_side_only gate line
+#   RUBRIC, COUP_GROUPS, COUP_VICTIMS, GRADE_ALLOW_OPEN, POWER_PARTS   pack values (tools/layout/docs/board-pack.md)
+#   template/hand_hot.json of the pack: optional reference loops for the hot-loop table
 #   KICAD_MODE         docker (default, image $KICAD_IMAGE, default kicad/kicad:10.0) or native (kicad-cli and
 #                      $KICAD_PY, a python that imports pcbnew, on PATH)
 #   COUP_RASTER        coupling raster, default edge (calibrated); peec reproduces grades stored before 2026-12-06
@@ -29,10 +33,9 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=${REPO:-$(cd "$HERE/../../.." && pwd)}
 T=$REPO/tools
 COMPARE=${GRADE_COMPARE:-$T/battery-bank/groundup/compare}
-C=${BOARD_CONSTRAINTS:-$T/floorplan/example/monolith/constraints.json}
-NETLIST=${BOARD_NETLIST:-$T/floorplan/example/monolith/netlist.json}
-TPL=${BOARD_TEMPLATE_DIR:-$T/score/template}
-LIMITS=${GRADE_LIMITS:-$REPO/spikes/02-seeded-faults/limits}
+C=${BOARD_CONSTRAINTS:-}; NETLIST=${BOARD_NETLIST:-}; TPL=${BOARD_TEMPLATE_DIR:-}; LIMITS=${GRADE_LIMITS:-}
+[ -f "$C" ] && [ -f "$NETLIST" ] && [ -f "$TPL/board.kicad_pro" ] || { echo "grade: the board pack must give BOARD_CONSTRAINTS, BOARD_NETLIST and BOARD_TEMPLATE_DIR (got '$C' '$NETLIST' '$TPL'; ${PACK_NOTE:-no pack})"; exit 2; }
+echo "[grade] ${PACK_NOTE:-board pack $(basename "${BOARD:-?}")}"
 PY=${PYTHON:-python3}
 KICAD_MODE=${KICAD_MODE:-docker}
 KICAD_IMAGE=${KICAD_IMAGE:-kicad/kicad:10.0}
@@ -95,7 +98,7 @@ $PY "$T/copper/thermal.py" cu.kicad_pcb cu.json "$C" loss.npz thermal.json > the
 step dc_thermal
 
 log "renders"
-for L in F.Cu In1.Cu In2.Cu In3.Cu In4.Cu B.Cu; do $PY "$T/copper/render.py" cu.kicad_pcb cu.json cu_${L%%.*}.png $L - 10 > /dev/null 2>&1; done
+for L in $($PY -c "import json,sys; print(' '.join(json.load(open('cu.json'))['layers']))"); do $PY "$T/copper/render.py" cu.kicad_pcb cu.json cu_${L%%.*}.png $L - 10 > /dev/null 2>&1; done
 PCB=$OUT/cu.kicad_pcb TAG=$TAG OUT=$OUT $PY "$HERE/render2.py" > render.log 2>&1 && mv -f place_$TAG.png place.png && mv -f tracks_$TAG.png tracks.png
 step renders
 
@@ -107,7 +110,7 @@ PCB=$OUT/cu.kicad_pcb $PY "$HERE/place_proxy.py" ${GRADE_PAIRS:+"$GRADE_PAIRS"} 
 step clean_expo
 
 if [ $COUP = 1 ]; then
-  log "coupling field solve, 7 switch groups"
+  log "coupling field solve, one per switch group (board pack COUP_GROUPS or the constraints' switching nets)"
   rm -f coup_$TAG.json
   PCB=$OUT/cu.kicad_pcb TAG=$TAG $PY "$COMPARE/coup.py" > coup.log 2>&1 || log "coup.py failed, see coup.log"
   (cd "$OUT" && PCB=$OUT/cu.kicad_pcb TAG=$TAG $PY "$COMPARE/coup_post.py" > coup_post.log 2>&1) || log "coup_post.py failed"
@@ -136,12 +139,14 @@ for f in sorted(glob.glob('hot_part_*.log')):
 json.dump(out, open('hot.json', 'w'), indent=1)
 print(len(out), 'loops solved')
 P
-  (cd "$REPO" && $PY tools/floorplan/power_gate.py "$C" "$NETLIST" "$LIMITS" "${LIMITS}map.json" "$OUT/hot.json" "$TPL/hand_hot.json") > hot_gate.log 2>&1
+  HREF=""; [ -s "$TPL/hand_hot.json" ] && HREF=$TPL/hand_hot.json     # reference loops (optional)
+  if [ -n "$LIMITS" ] && [ -f "${LIMITS%/}map.json" ]; then
+    (cd "$REPO" && $PY tools/floorplan/power_gate.py "$C" "$NETLIST" "${LIMITS%/}" "${LIMITS%/}map.json" "$OUT/hot.json" $HREF) > hot_gate.log 2>&1
+  else echo "no part limits for the hot-loop gate: the board pack's GRADE_LIMITS ('$LIMITS') has no <dir>map.json" > hot_gate.log; log "hot-loop gate: no limits (GRADE_LIMITS)"; fi
   step hot
 fi
 
-PR=${PLACE_RULES:-}; if [ -z "$PR" ]; then if [ -f "$BOARD/place_rules.json" ]; then PR=$BOARD/place_rules.json; else PR=$HERE/../place/rules/${BOARD_NAME:-monolith}.json; fi; fi
-PLACE_RULES=$PR $PY "$HERE/metrics.py" "$OUT" "$TAG" > metrics.log 2>&1 || log "metrics.py failed, see metrics.log"
+PLACE_RULES=${PLACE_RULES:-} $PY "$HERE/metrics.py" "$OUT" "$TAG" > metrics.log 2>&1 || log "metrics.py failed, see metrics.log"
 $PY "$HERE/score.py" "$OUT" "${SCOREARGS[@]}" > score.log 2>&1 || log "score.py failed, see score.log"
 step score
 { echo "{"; for k in "${!TS[@]}"; do echo "  \"$k\": ${TS[$k]},"; done; echo "  \"total\": $(( $(date +%s) - T0 ))"; echo "}"; } > timing.json

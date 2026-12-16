@@ -51,7 +51,7 @@ def main():
     if len(a) > 1 and os.path.exists(a[1]): B.set(json.load(open(a[1])))
     R = B.rules; con = B.con; U = set(B.unplaced())
     comps = B.net.get("comps", {})
-    plane = set(R.get("plane_nets", ["GND", "3V3"]))
+    plane = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n]))
     cur = {plib.norm_net(k): float(v["current_a"]) for k, v in con.get("nets", {}).items() if v.get("current_a")}
     min_a = float(opt.get("min_a", 0.5))
     sec_of = {r: (comps[r]["block"], comps[r]["section"]) for r in B.fp if r in comps and r not in U}

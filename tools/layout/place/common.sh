@@ -1,10 +1,10 @@
 # source this (bash): helpers shared by the placement subcommands. Needs env.sh sourced first.
 # PLACE        this folder
-# PLACE_RULES  board placement rules (default $BOARD/place_rules.json, else place/rules/$BOARD_NAME.json)
+# PLACE_RULES  board placement rules: the board pack's (board.sh PLACE_RULES, else $BOARD/place_rules.json; env.sh).
+#              A pack without one runs the checks with their built-in limits and no fixed-part list (said once here)
 PLACE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-if [ -z "$PLACE_RULES" ]; then
-  if [ -f "$BOARD/place_rules.json" ]; then PLACE_RULES=$BOARD/place_rules.json; else PLACE_RULES=$PLACE/rules/${BOARD_NAME:-monolith}.json; fi
-fi
+if [ -z "$PLACE_RULES" ] && [ -f "$BOARD/place_rules.json" ]; then PLACE_RULES=$BOARD/place_rules.json; fi
+[ -n "$PLACE_RULES" ] || echo "note: board pack $(basename "$BOARD") has no place_rules.json: placement checks use built-in limits only" >&2
 export PLACE PLACE_RULES BOARD_CONSTRAINTS BOARD_NETLIST
 # place_dump <board.kicad_pcb> <out.json>: footprints, pads, outline of a board (fpdump.py with KiCad's python)
 place_dump() {

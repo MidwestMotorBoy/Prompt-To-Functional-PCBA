@@ -27,7 +27,7 @@ def main():
     if len(a) > 1 and os.path.exists(a[1]): B.set(json.load(open(a[1])))
     R = B.rules; con = B.con
     U = set(B.unplaced())
-    plane = set(R.get("plane_nets", ["GND", "3V3"]))
+    plane = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n]))
     cur = {plib.norm_net(k): float(v["current_a"]) for k, v in con.get("nets", {}).items() if v.get("current_a")}
     pour = set(R.get("pour_nets", [])) | {n for n, c in cur.items() if c >= 1.0}
     pour -= plane

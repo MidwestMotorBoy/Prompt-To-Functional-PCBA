@@ -9,7 +9,11 @@ Net roles (from constraints.json, which the circuit build writes):
 A pad of a power net is a terminal (it carries the net's current) when its part is in series with the current:
   - a hot-loop switch pin, a connector or wire pad, an inductor, a fuse, a transistor, a diode not to the return net;
   - a resistor of 0.1 ohm or less (a current-sense shunt) or a resistor the circuit code names in kelvin();
-  - an IC pad at least three times the IC's median pad area (a power pin: TPS25751 PPHV is 0.76 mm2 against 0.11).
+  - an IC pad at least three times the IC's median pad area (a power pin: TPS25751 PPHV is 0.76 mm2 against 0.11);
+  - the switch pin of a converter with built-in switches (constraints draw[REF].sw, REF an IC) on a switch node
+    declared with current_a: the inductor current leaves the IC there, however small the pad.
+declaration_warnings() lists nets that join a converter's switch pin (or a hot-loop switch) to an inductor and
+declare no current_a: the planner would treat a switch node that carries amps as a signal.
 A capacitor (or a diode) between the net and the return net, or between two power nets, is a shunt terminal: it
 needs low-impedance copper but no DC current. Any other pad of the net (dividers, filter resistors, IC sense pins)
 is not a terminal: the router connects it later, and a Kelvin tap must not be joined by a pour anyway.
@@ -49,11 +53,38 @@ class Design:
                 self.power[self.board(n)] = dict(current_a=float(f["current_a"]), kind=f["kind"], decl=n)
         self.kelvin_res = {k["resistor"] for k in self.C.get("kelvin", {}).values()}
         self.switch_pins = set()
+        self.ic_sw_pins = set()          # switch pins of converters with built-in switches (draw[REF].sw on an IC)
+        for ref, d in self.C.get("draw", {}).items():
+            if not d.get("sw") or not re.match(r"(U|IC)\d", ref): continue
+            nums = self.C.get("pin_pads", {}).get("%s.%s" % (ref, d["sw"]))
+            # a board made from the netlist carries no pin names: then the IC's pad on a switching net (constraints
+            # kind "switching") that it shares with the converter's inductor
+            swn = {self.board(n, None) for n, f in self.C.get("nets", {}).items() if f.get("kind") == "switching"}
+            lnets = {q["net"] for q in self.by_ref.get(d.get("inductor") or "", [])}
+            for p in self.by_ref.get(ref, []):
+                named = (p["num"] in nums) if nums else (p["pinfn"].rsplit("_", 1)[0] == d["sw"] if p["pinfn"] else None)
+                if named or (named is None and p["net"] in swn and p["net"] in lnets): self.ic_sw_pins.add(p["key"])
         for hl in self.C.get("hot_loops", {}).values():
             for t in hl["switch_pins"]:
                 ref, pin = t.split("."); nums = self.C.get("pin_pads", {}).get(t)
                 for p in self.by_ref.get(ref, []):
                     if (p["num"] in nums) if nums else (p["pinfn"].rsplit("_", 1)[0] == pin): self.switch_pins.add(p["key"])
+
+    def declaration_warnings(self):
+        """nets between a switch pin (a converter's sw pin, a hot-loop switch pin, a FET of a drawn bridge) and an
+        inductor that declare no current_a: lines 'WARN NOCURRENT net: ...'"""
+        out = []; seen = set()
+        sw = set(self.ic_sw_pins) | set(self.switch_pins)
+        for ref, d in self.C.get("draw", {}).items():
+            for q in (ref, d.get("q_out")):
+                if q and re.match(r"Q\d", q): sw |= {p["key"] for p in self.by_ref.get(q, [])}
+        for p in self.pads:
+            if p["key"] not in sw or p["net"] in seen or p["net"] in self.ret: continue
+            inds = sorted({q["ref"] for q in self.pads if q["net"] == p["net"] and re.match(r"L\d", q["ref"])})
+            if inds and p["net"] not in self.power:
+                seen.add(p["net"]); out.append("WARN NOCURRENT %s: joins switch pin %s to inductor %s and declares no current_a: "
+                                               "the copper planner treats it as a signal (declare current_a and kind switching in the circuit code)" % (p["net"], p["key"], ",".join(inds)))
+        return out
 
     def board(self, name, default=KeyError):
         """Board net name for a circuit-code net name ('USB Port 1/VBUS' -> '/USB Port 1/VBUS')."""
@@ -75,6 +106,7 @@ class Design:
         ref = p["ref"]; pre = re.match(r"[A-Z]+", ref).group(0) if re.match(r"[A-Z]+", ref) else ""
         others = {q["net"] for q in self.by_ref[ref] if q["net"] != p["net"]}
         if p["key"] in self.switch_pins: return "series"
+        if p["key"] in self.ic_sw_pins and p["net"] in self.power: return "series"
         if pre in ("C", "D", "TVS") and others and others <= (self.ret | set(self.power)): return "shunt"
         if pre in ("C",): return None
         if pre in ("J", "L", "F", "Q", "D", "SW", "K"): return "series"
@@ -108,6 +140,7 @@ class Design:
         except that an IC's return pins count 1 A."""
         I = self.current(net) if net not in self.ret else float("inf")
         if kind == "shunt": return min(I, 1.0)
+        if any(q["key"] in self.ic_sw_pins and q["net"] == net for q in self.by_ref[ref]): return I     # the switch pin of a buck: the inductor current
         others = [self.power[q["net"]]["current_a"] for q in self.by_ref[ref] if q["net"] in self.power and q["net"] != net]
         pre = re.match(r"[A-Z]*", ref).group(0)
         if net in self.ret and pre in ("U", "IC", "D"): return 1.0     # an IC's ground pins: its own supply current

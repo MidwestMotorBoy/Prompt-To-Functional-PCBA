@@ -26,7 +26,7 @@ S = json.load(open(sys.argv[1])); D = json.load(open(sys.argv[2])); F = os.envir
 if not F or not os.path.exists(F): sys.exit(0)
 nets = sorted({p["net"] for p in D["pads"] if p["net"]})
 def net(n):
-    if "@" in n: n = os.environ.get("NET_AT_FMT", "/USB Port %s/%s") % (n.split("@")[1], n.split("@")[0])
+    if "@" in n: n = os.environ.get("NET_AT_FMT", "%s/%s") % (n.split("@")[1], n.split("@")[0])
     m = [x for x in nets if x == n or x.endswith("/" + n)]
     if len(m) != 1: sys.exit("ecopper: net %r matches %s" % (n, m))
     return m[0]

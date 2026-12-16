@@ -19,9 +19,9 @@ for f, k in (('drc.json', ''), ('drc_refill.json', '_refill')):
     s['unconnected_items' + k] = [' <-> '.join(i.get('description', '') for i in u.get('items', [])) for u in d.get('unconnected_items', [])[:20]]
     s['drc_error_list' + k] = [v['type'] + ': ' + ' | '.join(i.get('description', '') for i in v.get('items', [])) for v in d['violations'] if v['severity'] == 'error'][:20]
 # movable parts on the bottom side (placement rules top_only): a gate line in score.py
-rp = os.environ.get('PLACE_RULES') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'place', 'rules', os.environ.get('BOARD_NAME', 'monolith') + '.json')
+rp = os.environ.get('PLACE_RULES') or ''      # the board pack's placement rules (grade.sh sets it from the pack)
 pcb = os.path.join(D, 'cu.kicad_pcb')
-if os.path.exists(rp) and os.path.exists(pcb):
+if rp and os.path.exists(rp) and os.path.exists(pcb):
     R = json.load(open(rp))
     if R.get('top_only'):
         def fixed(r):
@@ -58,7 +58,8 @@ cs = s.get('coup_sum', {}).get('victims', {})
 if cs:
     s['coup_worst'] = sorted(((v['worst_mV'], v['label'], v['cat']) for v in cs.values()), reverse=True)[:5]
     s['coup_over10'] = sum(1 for v in cs.values() if v['worst_mV'] > 10)
-    s['coup_i2c_analog_max'] = max([v['worst_mV'] for v in cs.values() if v['cat'] in ('I2C / SMBus', 'Charger analog', 'Regulator feedback', 'Gauge analog', 'Current sense')] or [None])
+    sc = s['coup_sum'].get('scored') or ('I2C / SMBus', 'Charger analog', 'Regulator feedback', 'Gauge analog', 'Current sense')
+    s['coup_i2c_analog_max'] = max([v['worst_mV'] for v in cs.values() if v['cat'] in sc] or [None])
     s['coup_sum_fF'] = round(sum(v['c_total_fF'] for v in cs.values()), 1)
 json.dump(s, open(os.path.join(D, 'metrics.json'), 'w'), indent=1)
 c = s.get('clean', {}); e = s.get('expo', {})

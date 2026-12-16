@@ -30,7 +30,7 @@ for l, net, k, w in rows:
 print("LOSS sum %.3f W over %d nets%s" % (tot, len(rows), "; %.3f W of it is over the best on %d nets: the parts those nets join are far apart or walled off (placement)" % (gain, len(work)) if work else ""))
 
 # ---- power nets left open (see the docstring)
-ok = set(os.environ.get("POWER_OPEN_OK", "GND 3V3").split()); pads = {}
+ok = set(os.environ.get("POWER_OPEN_OK", os.environ.get("LAYOUT_SOFTNETS", "GND").replace(",", " ")).split()); pads = {}   # board pack; default its plane nets
 try:
     for p in json.load(open(os.path.join(R, b + ".json")))["pads"]: pads.setdefault((p["ref"], p["net"]), []).append(p)
 except Exception: pass

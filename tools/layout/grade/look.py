@@ -321,10 +321,9 @@ def draw_tracks(M, out, title, win=None, scale=SCALE, maxw=0.45):
 # ------------------------------------------------------------------ render
 def pack():
     con = {}; comps = {}
-    c = os.environ.get("BOARD_CONSTRAINTS") or os.path.join(REPO, "tools/floorplan/example/monolith/constraints.json")
-    n = os.environ.get("BOARD_NETLIST") or os.path.join(REPO, "tools/floorplan/example/monolith/netlist.json")
-    if os.path.exists(c): con = json.load(open(c))
-    if os.path.exists(n): comps = json.load(open(n)).get("comps", {})
+    c = os.environ.get("BOARD_CONSTRAINTS") or ""; n = os.environ.get("BOARD_NETLIST") or ""   # the board pack's (env.sh)
+    if c and os.path.exists(c): con = json.load(open(c))
+    if n and os.path.exists(n): comps = json.load(open(n)).get("comps", {})
     return con, comps
 
 def render(argv):

@@ -27,7 +27,7 @@ def norm_net(n):
     return (n or "").lstrip("/")
 
 def load_rules(path=None):
-    path = path or os.environ.get("PLACE_RULES") or os.path.join(HERE, "rules", "monolith.json")
+    path = path or os.environ.get("PLACE_RULES")      # the board pack's rules file (env.sh); none: no rules
     return json.load(open(path)) if path and os.path.exists(path) else {}
 
 class Board:

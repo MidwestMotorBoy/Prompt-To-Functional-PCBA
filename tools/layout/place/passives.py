@@ -66,7 +66,7 @@ def hand_copper(path):
 def same_net(cn, pn):
     """copper.txt net name (NAME@N, a full name or its end) against a pad's net"""
     if "@" in cn:
-        nm, n = cn.rsplit("@", 1); cn = plib.norm_net(os.environ.get("NET_AT_FMT", "/USB Port %s/%s") % (n, nm))
+        nm, n = cn.rsplit("@", 1); cn = plib.norm_net(os.environ.get("NET_AT_FMT", "%s/%s") % (n, nm))
     cn = plib.norm_net(cn)
     return pn == cn or pn.endswith("/" + cn)
 
@@ -95,7 +95,7 @@ def main():
     B = plib.Board(a[0], constraints=os.environ.get("BOARD_CONSTRAINTS"), netlist=os.environ.get("BOARD_NETLIST"))
     B.set(json.load(open(a[1])))
     R = B.rules; con = B.con
-    plane = set(R.get("plane_nets", ["GND", "3V3"])); pour = set(R.get("pour_nets", []))
+    plane = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n])); pour = set(R.get("pour_nets", []))
     pour |= {plib.norm_net(k) for k, v in con.get("nets", {}).items() if v.get("kind") == "power"}
     pour -= plane
     hot = {c for h in con.get("hot_loops", {}).values() for c in h["caps"]}
