@@ -1,0 +1,128 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-16T22:47:19",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/7c62a225-a7dc-5fa0-8490-fc6f6e7b4d85",
+            "violations": []
+        },
+        {
+            "path": "/Power Input/",
+            "uuid_path": "/7c62a225-a7dc-5fa0-8490-fc6f6e7b4d85/f56f5e8e-1d94-5806-89bf-806b1011644b",
+            "violations": []
+        },
+        {
+            "path": "/Buck 5V/",
+            "uuid_path": "/7c62a225-a7dc-5fa0-8490-fc6f6e7b4d85/c2fdd23c-9edf-530d-895d-9a92e3a0bc7c",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U201 Pin 5 [VIN, Power input, Line]",
+                            "pos": {
+                                "x": 73.66,
+                                "y": 44.45
+                            },
+                            "uuid": "0dce300e-3131-541b-958c-9b33e851ece8"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/Rails/",
+            "uuid_path": "/7c62a225-a7dc-5fa0-8490-fc6f6e7b4d85/9a08fefb-e09d-5b62-9019-e07294658dad",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U301 Pin 1 [IN, Power input, Line]",
+                            "pos": {
+                                "x": 76.2,
+                                "y": 45.72
+                            },
+                            "uuid": "9221f7a3-5dfa-5e3d-a907-a5354518e65d"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U302 Pin 1 [VIN, Power input, Line]",
+                            "pos": {
+                                "x": 193.04,
+                                "y": 45.72
+                            },
+                            "uuid": "5c95ba29-f8ec-5842-9a46-0306fba347f6"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/Analog Front End/",
+            "uuid_path": "/7c62a225-a7dc-5fa0-8490-fc6f6e7b4d85/c038a56c-7a91-5637-9598-24df5a53fe8f",
+            "violations": []
+        },
+        {
+            "path": "/MCU/",
+            "uuid_path": "/7c62a225-a7dc-5fa0-8490-fc6f6e7b4d85/0268fc4d-aa1b-5915-b2e7-9d6a2b8ec83e",
+            "violations": []
+        },
+        {
+            "path": "/RS-485/",
+            "uuid_path": "/7c62a225-a7dc-5fa0-8490-fc6f6e7b4d85/55d2635e-eee4-5cc1-815f-4714e639b777",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR10001 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 91.44,
+                                "y": 77.47
+                            },
+                            "uuid": "5d5e7482-a405-5913-8bda-1bd4af05b609"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        }
+    ],
+    "source": "sensor.kicad_sch"
+}

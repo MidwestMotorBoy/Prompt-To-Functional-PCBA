@@ -1,0 +1,2310 @@
+{
+ "comps": {
+  "C101": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Input/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Input",
+    "Sheetfile": "input.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C102": {
+   "value": "10u 50V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Input/",
+   "fields": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE",
+    "Sheetname": "Input",
+    "Sheetfile": "input.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C103": {
+   "value": "100u 35V",
+   "footprint": "Capacitor_SMD:CP_Elec_6.3x7.7",
+   "lib": "Device:C_Polarized",
+   "sheet": "/Input/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "35 V 100 uF 6.3x7.7 aluminium",
+    "Notes": "carries part of the 0.85 A rms inductor ripple: ripple rating not checked",
+    "Footprint": "Capacitor_SMD:CP_Elec_6.3x7.7",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "35 V 100 uF 6.3x7.7 aluminium",
+    "Notes": "carries part of the 0.85 A rms inductor ripple: ripple rating not checked",
+    "Sheetname": "Input",
+    "Sheetfile": "input.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "CP_*"
+   }
+  },
+  "D101": {
+   "value": "SMBJ16A",
+   "footprint": "Diode_SMD:D_SMB",
+   "lib": "Device:D_TVS",
+   "sheet": "/Input/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "SMBJ16A",
+    "Notes": "unidirectional: pad 1 is the cathode, on V12",
+    "Footprint": "Diode_SMD:D_SMB",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "SMBJ16A",
+    "Notes": "unidirectional: pad 1 is the cathode, on V12",
+    "Sheetname": "Input",
+    "Sheetfile": "input.kicad_sch",
+    "ki_keywords": "diode TVS thyrector",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "F101": {
+   "value": "2A slow",
+   "footprint": "Fuse:Fuse_1206_3216Metric",
+   "lib": "Device:Fuse",
+   "sheet": "/Input/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 2 A time-lag, 32 V or more",
+    "Notes": "part not chosen: I2t must be under the TVS's forward surge rating (reverse-supply case)",
+    "Footprint": "Fuse:Fuse_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 2 A time-lag, 32 V or more",
+    "Notes": "part not chosen: I2t must be under the TVS's forward surge rating (reverse-supply case)",
+    "Sheetname": "Input",
+    "Sheetfile": "input.kicad_sch",
+    "ki_keywords": "fuse",
+    "ki_fp_filters": "*Fuse*"
+   }
+  },
+  "J101": {
+   "value": "12V IN",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+   "lib": "Connector:Screw_Terminal_01x02",
+   "sheet": "/Input/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "MKDS 1,5/2-5,08 (1715721)",
+    "Notes": "through-hole: hand-solder or consign",
+    "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "MKDS 1,5/2-5,08 (1715721)",
+    "Notes": "through-hole: hand-solder or consign",
+    "Sheetname": "Input",
+    "Sheetfile": "input.kicad_sch",
+    "ki_keywords": "screw terminal",
+    "ki_fp_filters": "TerminalBlock*:*"
+   }
+  },
+  "C201": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C202": {
+   "value": "10u 50V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C203": {
+   "value": "4.7u 16V",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0805 X7R 4.7 uF 16 V",
+    "Notes": "gate-drive reservoir (datasheet: 4.7 uF minimum on INTVCC)",
+    "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0805 X7R 4.7 uF 16 V",
+    "Notes": "gate-drive reservoir (datasheet: 4.7 uF minimum on INTVCC)",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C204": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C205": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C206": {
+   "value": "47n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603 X7R 47 nF 50 V",
+    "Notes": "compensation: starting values, not simulated",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603 X7R 47 nF 50 V",
+    "Notes": "compensation: starting values, not simulated",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C207": {
+   "value": "1n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C1588",
+    "MPN": "CL10B102KB8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1588",
+    "MPN": "CL10B102KB8NNNC",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C208": {
+   "value": "100n 250V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 X7R 100 nF 250 V",
+    "Footprint": "Capacitor_SMD:C_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 X7R 100 nF 250 V",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C209": {
+   "value": "1u 250V",
+   "footprint": "Capacitor_SMD:C_1812_4532Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1812 X7R 1 uF 250 V",
+    "Footprint": "Capacitor_SMD:C_1812_4532Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1812 X7R 1 uF 250 V",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C210": {
+   "value": "1u 250V",
+   "footprint": "Capacitor_SMD:C_1812_4532Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1812 X7R 1 uF 250 V",
+    "Footprint": "Capacitor_SMD:C_1812_4532Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1812 X7R 1 uF 250 V",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "D201": {
+   "value": "ES1G",
+   "footprint": "Diode_SMD:D_SMA",
+   "lib": "hvboost:ES1G",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "ES1G",
+    "Notes": "400 V 1 A ultrafast (35 ns)",
+    "Footprint": "Diode_SMD:D_SMA",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "ES1G",
+    "Notes": "400 V 1 A ultrafast (35 ns)",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch"
+   }
+  },
+  "D202": {
+   "value": "SMAJ180A",
+   "footprint": "Diode_SMD:D_SMA",
+   "lib": "Device:D_TVS",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "SMAJ180A",
+    "Notes": "unidirectional: pad 1 is the cathode, on HV",
+    "Footprint": "Diode_SMD:D_SMA",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "SMAJ180A",
+    "Notes": "unidirectional: pad 1 is the cathode, on HV",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "diode TVS thyrector",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "D203": {
+   "value": "1N4148W",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "lib": "Device:D",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C81598",
+    "MPN": "1N4148W",
+    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail",
+    "Footprint": "Diode_SMD:D_SOD-123",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C81598",
+    "MPN": "1N4148W",
+    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "diode",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "D204": {
+   "value": "red",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C2286",
+    "MPN": "0603 red LED",
+    "Notes": "HIGH VOLTAGE PRESENT: lit from about 20 V up, with or without firmware",
+    "Footprint": "LED_SMD:LED_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C2286",
+    "MPN": "0603 red LED",
+    "Notes": "HIGH VOLTAGE PRESENT: lit from about 20 V up, with or without firmware",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "LED diode",
+    "ki_fp_filters": "LED* LED_SMD:* LED_THT:*"
+   }
+  },
+  "JP201": {
+   "value": "HV ARM",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+   "lib": "Connector_Generic:Conn_01x02",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x2 + jumper",
+    "Notes": "fit the jumper to let the MCU enable the converter",
+    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x2 + jumper",
+    "Notes": "fit the jumper to let the MCU enable the converter",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "L201": {
+   "value": "33u 2.6A",
+   "footprint": "Inductor_SMD:L_Sunlord_SWRB1205S",
+   "lib": "Device:L",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C169386",
+    "MPN": "SWRB1205S-330MT",
+    "Notes": "saturation current must be above the 2.55 A current limit: NOT confirmed for this part",
+    "Footprint": "Inductor_SMD:L_Sunlord_SWRB1205S",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C169386",
+    "MPN": "SWRB1205S-330MT",
+    "Notes": "saturation current must be above the 2.55 A current limit: NOT confirmed for this part",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "inductor choke coil reactor magnetic",
+    "ki_fp_filters": "Choke_* *Coil* Inductor_* L_*"
+   }
+  },
+  "Q201": {
+   "value": "IPD50R380CE",
+   "footprint": "Package_TO_SOT_SMD:TO-252-2",
+   "lib": "Transistor_FET:IPD50R380CE",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C536786",
+    "MPN": "IPD50R380CEAUMA1",
+    "Footprint": "Package_TO_SOT_SMD:TO-252-2",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C536786",
+    "MPN": "IPD50R380CEAUMA1",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "CoolMOS Power MOSFET N-MOS",
+    "ki_fp_filters": "TO?252*"
+   }
+  },
+  "R201": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R202": {
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R203": {
+   "value": "140k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603 1 % 140k",
+    "Notes": "100 kHz (datasheet table 1)",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603 1 % 140k",
+    "Notes": "100 kHz (datasheet table 1)",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R204": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R205": {
+   "value": "4.7R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C23140",
+    "MPN": "0603WAF470KT5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C23140",
+    "MPN": "0603WAF470KT5E",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R207": {
+   "value": "47m 1%",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 47 mohm 1 % 0.5 W current-sense",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 47 mohm 1 % 0.5 W current-sense",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R208": {
+   "value": "22R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603 1 % 22R",
+    "Notes": "SENSE sources 65 uA: 1.4 mV across 22 ohm",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603 1 % 22R",
+    "Notes": "SENSE sources 65 uA: 1.4 mV across 22 ohm",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R209": {
+   "value": "360k",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 360k, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 360k, 200 V working",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R210": {
+   "value": "360k",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 360k, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 360k, 200 V working",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R211": {
+   "value": "360k",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 360k, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 360k, 200 V working",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R212": {
+   "value": "10.2k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603 1 % 10.2k",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603 1 % 10.2k",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R213": {
+   "value": "220k",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 220k, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 220k, 200 V working",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R214": {
+   "value": "220k",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 220k, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 220k, 200 V working",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R215": {
+   "value": "180k",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 180k, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 180k, 200 V working",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R216": {
+   "value": "180k",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 180k, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 180k, 200 V working",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R217": {
+   "value": "22k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603 1 % 22k",
+    "Notes": "keeps LED_HV_A near ground if the LED opens",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603 1 % 22k",
+    "Notes": "keeps LED_HV_A near ground if the LED opens",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R218": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 10k",
+    "Notes": "1206 for its pad gap: OVP_A is at HV if D202 fails short",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 10k",
+    "Notes": "1206 for its pad gap: OVP_A is at HV if D202 fails short",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "U201": {
+   "value": "LT3757EMSE",
+   "footprint": "Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm",
+   "lib": "Regulator_Switching:LT3757EMSE",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C671464",
+    "MPN": "LT3757AEMSE#PBF",
+    "Notes": "LCSC number is the LT3757A (same pins; faster load response)",
+    "Footprint": "Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C671464",
+    "MPN": "LT3757AEMSE#PBF",
+    "Notes": "LCSC number is the LT3757A (same pins; faster load response)",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "Boost flyback SEPIC inverting DC/DC regulator",
+    "ki_fp_filters": "MSOP*EP*3x3mm*P0.5mm*"
+   }
+  },
+  "J301": {
+   "value": "HV LOAD",
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4-5.08_1x04_P5.08mm_Horizontal",
+   "lib": "Connector:Screw_Terminal_01x04",
+   "sheet": "/HV Outputs/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "MKDS 1,5/4-5,08 (1715747)",
+    "Notes": "through-hole: hand-solder or consign; 2.48 mm between pads",
+    "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4-5.08_1x04_P5.08mm_Horizontal",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "MKDS 1,5/4-5,08 (1715747)",
+    "Notes": "through-hole: hand-solder or consign; 2.48 mm between pads",
+    "Sheetname": "HV Outputs",
+    "Sheetfile": "hv_outputs.kicad_sch",
+    "ki_keywords": "screw terminal",
+    "ki_fp_filters": "TerminalBlock*:*"
+   }
+  },
+  "Q301": {
+   "value": "MJD340",
+   "footprint": "Package_TO_SOT_SMD:TO-252-2",
+   "lib": "hvboost:MJD340",
+   "sheet": "/HV Outputs/",
+   "fields": {
+    "LCSC": "C140579",
+    "MPN": "MJD340T4G",
+    "Footprint": "Package_TO_SOT_SMD:TO-252-2",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C140579",
+    "MPN": "MJD340T4G",
+    "Sheetname": "HV Outputs",
+    "Sheetfile": "hv_outputs.kicad_sch"
+   }
+  },
+  "Q302": {
+   "value": "MJD340",
+   "footprint": "Package_TO_SOT_SMD:TO-252-2",
+   "lib": "hvboost:MJD340",
+   "sheet": "/HV Outputs/",
+   "fields": {
+    "LCSC": "C140579",
+    "MPN": "MJD340T4G",
+    "Footprint": "Package_TO_SOT_SMD:TO-252-2",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C140579",
+    "MPN": "MJD340T4G",
+    "Sheetname": "HV Outputs",
+    "Sheetfile": "hv_outputs.kicad_sch"
+   }
+  },
+  "R301": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/HV Outputs/",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Sheetname": "HV Outputs",
+    "Sheetfile": "hv_outputs.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R302": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/HV Outputs/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "HV Outputs",
+    "Sheetfile": "hv_outputs.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R303": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/HV Outputs/",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Sheetname": "HV Outputs",
+    "Sheetfile": "hv_outputs.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R304": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/HV Outputs/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "HV Outputs",
+    "Sheetfile": "hv_outputs.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "C401": {
+   "value": "1u 50V",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0805 X7R 1 uF 50 V",
+    "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0805 X7R 1 uF 50 V",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C402": {
+   "value": "10u 10V",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0805 X5R 10 uF 10 V",
+    "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0805 X5R 10 uF 10 V",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C403": {
+   "value": "4.7u 10V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C19666",
+    "MPN": "CL10A475KQ8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C19666",
+    "MPN": "CL10A475KQ8NNNC",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C404": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C405": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C406": {
+   "value": "10n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C57112",
+    "MPN": "CL10B103KB8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C57112",
+    "MPN": "CL10B103KB8NNNC",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "D401": {
+   "value": "green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C72043",
+    "MPN": "0603 green LED",
+    "Footprint": "LED_SMD:LED_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C72043",
+    "MPN": "0603 green LED",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "LED diode",
+    "ki_fp_filters": "LED* LED_SMD:* LED_THT:*"
+   }
+  },
+  "J401": {
+   "value": "SWD",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+   "lib": "Connector_Generic:Conn_01x05",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x5",
+    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x5",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "J402": {
+   "value": "I2C",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+   "lib": "Connector_Generic:Conn_01x04",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x4",
+    "Notes": "GND, 3V3, SDA, SCL; the bus master provides the pull-ups",
+    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "2.54 mm header 1x4",
+    "Notes": "GND, 3V3, SDA, SCL; the bus master provides the pull-ups",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "R401": {
+   "value": "1M",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 1M, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 1M, 200 V working",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R402": {
+   "value": "1M",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 1M, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 1M, 200 V working",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R403": {
+   "value": "1M",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 1 % 1M, 200 V working",
+    "Footprint": "Resistor_SMD:R_1206_3216Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "1206 1 % 1M, 200 V working",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R404": {
+   "value": "43k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0603 1 % 43k",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "0603 1 % 43k",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R405": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "U401": {
+   "value": "HT7533-1",
+   "footprint": "Package_TO_SOT_SMD:SOT-89-3",
+   "lib": "Regulator_Linear:HT75xx-1-SOT89",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C14289",
+    "MPN": "HT7533-1",
+    "Footprint": "Package_TO_SOT_SMD:SOT-89-3",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14289",
+    "MPN": "HT7533-1",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "100mA LDO Regulator Fixed Positive",
+    "ki_fp_filters": "SOT?89*"
+   }
+  },
+  "U402": {
+   "value": "STM32G030F6P6",
+   "footprint": "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
+   "lib": "MCU_ST_STM32G0:STM32G030F6Px",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C724040",
+    "MPN": "STM32G030F6P6",
+    "Footprint": "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C724040",
+    "MPN": "STM32G030F6P6",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "Arm Cortex-M0+ STM32G0 STM32G0x0 Value line",
+    "ki_fp_filters": "TSSOP*4.4x6.5mm*P0.65mm*"
+   }
+  }
+ },
+ "nets": {
+  "/Boost/BLD_M": [
+   [
+    "R213",
+    "2",
+    ""
+   ],
+   [
+    "R214",
+    "1",
+    ""
+   ]
+  ],
+  "/Boost/CS_P": [
+   [
+    "C207",
+    "1",
+    ""
+   ],
+   [
+    "R208",
+    "2",
+    ""
+   ],
+   [
+    "U201",
+    "6",
+    "SENSE_6"
+   ]
+  ],
+  "/Boost/EN_ARM": [
+   [
+    "JP201",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "R201",
+    "1",
+    ""
+   ]
+  ],
+  "/Boost/FBX": [
+   [
+    "D203",
+    "2",
+    "A_2"
+   ],
+   [
+    "R211",
+    "2",
+    ""
+   ],
+   [
+    "R212",
+    "1",
+    ""
+   ],
+   [
+    "R218",
+    "2",
+    ""
+   ],
+   [
+    "U201",
+    "2",
+    "FBX_2"
+   ]
+  ],
+  "/Boost/FB_A": [
+   [
+    "R209",
+    "2",
+    ""
+   ],
+   [
+    "R210",
+    "1",
+    ""
+   ]
+  ],
+  "/Boost/FB_B": [
+   [
+    "R210",
+    "2",
+    ""
+   ],
+   [
+    "R211",
+    "1",
+    ""
+   ]
+  ],
+  "/Boost/GATE": [
+   [
+    "R205",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "7",
+    "GATE_7"
+   ]
+  ],
+  "/Boost/HV_SW": [
+   [
+    "D201",
+    "2",
+    "A_2"
+   ],
+   [
+    "L201",
+    "2",
+    "2_2"
+   ],
+   [
+    "Q201",
+    "2",
+    "D_2"
+   ]
+  ],
+  "/Boost/LED_HV_A": [
+   [
+    "D204",
+    "2",
+    "A_2"
+   ],
+   [
+    "R216",
+    "2",
+    ""
+   ],
+   [
+    "R217",
+    "1",
+    ""
+   ]
+  ],
+  "/Boost/LED_HV_M": [
+   [
+    "R215",
+    "2",
+    ""
+   ],
+   [
+    "R216",
+    "1",
+    ""
+   ]
+  ],
+  "/Boost/OVP_A": [
+   [
+    "D202",
+    "2",
+    "A2_2"
+   ],
+   [
+    "R218",
+    "1",
+    ""
+   ]
+  ],
+  "/Boost/SHDN": [
+   [
+    "C204",
+    "1",
+    ""
+   ],
+   [
+    "R201",
+    "2",
+    ""
+   ],
+   [
+    "R202",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "9",
+    "~{SHDN}/UVLO_9"
+   ]
+  ],
+  "/Boost/SW_SRC": [
+   [
+    "Q201",
+    "3",
+    "S_3"
+   ],
+   [
+    "R207",
+    "1",
+    ""
+   ],
+   [
+    "R208",
+    "1",
+    ""
+   ]
+  ],
+  "/Boost/VC_RC": [
+   [
+    "C206",
+    "1",
+    ""
+   ],
+   [
+    "R204",
+    "2",
+    ""
+   ]
+  ],
+  "/HV Outputs/B1": [
+   [
+    "Q301",
+    "1",
+    "B_1"
+   ],
+   [
+    "R301",
+    "2",
+    ""
+   ],
+   [
+    "R302",
+    "1",
+    ""
+   ]
+  ],
+  "/HV Outputs/B2": [
+   [
+    "Q302",
+    "1",
+    "B_1"
+   ],
+   [
+    "R303",
+    "2",
+    ""
+   ],
+   [
+    "R304",
+    "1",
+    ""
+   ]
+  ],
+  "/HV Outputs/OUT1": [
+   [
+    "J301",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "Q301",
+    "2",
+    "C_2"
+   ]
+  ],
+  "/HV Outputs/OUT2": [
+   [
+    "J301",
+    "3",
+    "Pin_3_3"
+   ],
+   [
+    "Q302",
+    "2",
+    "C_2"
+   ]
+  ],
+  "/Input/VIN": [
+   [
+    "F101",
+    "1",
+    ""
+   ],
+   [
+    "J101",
+    "1",
+    "Pin_1_1"
+   ]
+  ],
+  "/MCU/HV_MON": [
+   [
+    "C406",
+    "1",
+    ""
+   ],
+   [
+    "R403",
+    "2",
+    ""
+   ],
+   [
+    "R404",
+    "1",
+    ""
+   ],
+   [
+    "U402",
+    "7",
+    "PA0_7"
+   ]
+  ],
+  "/MCU/LED_ST_A": [
+   [
+    "D401",
+    "2",
+    "A_2"
+   ],
+   [
+    "R405",
+    "2",
+    ""
+   ]
+  ],
+  "/MCU/MON_A": [
+   [
+    "R401",
+    "2",
+    ""
+   ],
+   [
+    "R402",
+    "1",
+    ""
+   ]
+  ],
+  "/MCU/MON_B": [
+   [
+    "R402",
+    "2",
+    ""
+   ],
+   [
+    "R403",
+    "1",
+    ""
+   ]
+  ],
+  "/MCU/NRST": [
+   [
+    "C405",
+    "1",
+    ""
+   ],
+   [
+    "J401",
+    "5",
+    "Pin_5_5"
+   ],
+   [
+    "U402",
+    "6",
+    "NRST_6"
+   ]
+  ],
+  "/MCU/SCL": [
+   [
+    "J402",
+    "4",
+    "Pin_4_4"
+   ],
+   [
+    "U402",
+    "16",
+    "PA9/PA11_16"
+   ]
+  ],
+  "/MCU/SDA": [
+   [
+    "J402",
+    "3",
+    "Pin_3_3"
+   ],
+   [
+    "U402",
+    "17",
+    "PA10/PA12_17"
+   ]
+  ],
+  "/MCU/SWCLK": [
+   [
+    "J401",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "U402",
+    "19",
+    "PA14/PA15_19"
+   ]
+  ],
+  "/MCU/SWDIO": [
+   [
+    "J401",
+    "4",
+    "Pin_4_4"
+   ],
+   [
+    "U402",
+    "18",
+    "PA13_18"
+   ]
+  ],
+  "3V3": [
+   [
+    "C402",
+    "1",
+    ""
+   ],
+   [
+    "C403",
+    "1",
+    ""
+   ],
+   [
+    "C404",
+    "1",
+    ""
+   ],
+   [
+    "D203",
+    "1",
+    "K_1"
+   ],
+   [
+    "J401",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "J402",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "U401",
+    "3",
+    "VOUT_3"
+   ],
+   [
+    "U402",
+    "4",
+    "VDD_4"
+   ]
+  ],
+  "CH1": [
+   [
+    "R301",
+    "1",
+    ""
+   ],
+   [
+    "U402",
+    "9",
+    "PA2_9"
+   ]
+  ],
+  "CH2": [
+   [
+    "R303",
+    "1",
+    ""
+   ],
+   [
+    "U402",
+    "10",
+    "PA3_10"
+   ]
+  ],
+  "EN_MCU": [
+   [
+    "JP201",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "U402",
+    "8",
+    "PA1_8"
+   ]
+  ],
+  "GND": [
+   [
+    "C101",
+    "2",
+    ""
+   ],
+   [
+    "C102",
+    "2",
+    ""
+   ],
+   [
+    "C103",
+    "2",
+    ""
+   ],
+   [
+    "C201",
+    "2",
+    ""
+   ],
+   [
+    "C202",
+    "2",
+    ""
+   ],
+   [
+    "C203",
+    "2",
+    ""
+   ],
+   [
+    "C204",
+    "2",
+    ""
+   ],
+   [
+    "C205",
+    "2",
+    ""
+   ],
+   [
+    "C206",
+    "2",
+    ""
+   ],
+   [
+    "C207",
+    "2",
+    ""
+   ],
+   [
+    "C208",
+    "2",
+    ""
+   ],
+   [
+    "C209",
+    "2",
+    ""
+   ],
+   [
+    "C210",
+    "2",
+    ""
+   ],
+   [
+    "C401",
+    "2",
+    ""
+   ],
+   [
+    "C402",
+    "2",
+    ""
+   ],
+   [
+    "C403",
+    "2",
+    ""
+   ],
+   [
+    "C404",
+    "2",
+    ""
+   ],
+   [
+    "C405",
+    "2",
+    ""
+   ],
+   [
+    "C406",
+    "2",
+    ""
+   ],
+   [
+    "D101",
+    "2",
+    "A2_2"
+   ],
+   [
+    "D204",
+    "1",
+    "K_1"
+   ],
+   [
+    "D401",
+    "1",
+    "K_1"
+   ],
+   [
+    "J101",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "J301",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "J401",
+    "3",
+    "Pin_3_3"
+   ],
+   [
+    "J402",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "Q301",
+    "3",
+    "E_3"
+   ],
+   [
+    "Q302",
+    "3",
+    "E_3"
+   ],
+   [
+    "R202",
+    "2",
+    ""
+   ],
+   [
+    "R203",
+    "2",
+    ""
+   ],
+   [
+    "R207",
+    "2",
+    ""
+   ],
+   [
+    "R212",
+    "2",
+    ""
+   ],
+   [
+    "R214",
+    "2",
+    ""
+   ],
+   [
+    "R217",
+    "2",
+    ""
+   ],
+   [
+    "R302",
+    "2",
+    ""
+   ],
+   [
+    "R304",
+    "2",
+    ""
+   ],
+   [
+    "R404",
+    "2",
+    ""
+   ],
+   [
+    "U201",
+    "11",
+    "GND_11"
+   ],
+   [
+    "U201",
+    "5",
+    "SYNC_5"
+   ],
+   [
+    "U401",
+    "1",
+    "GND_1"
+   ],
+   [
+    "U402",
+    "5",
+    "VSS_5"
+   ]
+  ],
+  "HV": [
+   [
+    "C208",
+    "1",
+    ""
+   ],
+   [
+    "C209",
+    "1",
+    ""
+   ],
+   [
+    "C210",
+    "1",
+    ""
+   ],
+   [
+    "D201",
+    "1",
+    "K_1"
+   ],
+   [
+    "D202",
+    "1",
+    "A1_1"
+   ],
+   [
+    "J301",
+    "4",
+    "Pin_4_4"
+   ],
+   [
+    "R209",
+    "1",
+    ""
+   ],
+   [
+    "R213",
+    "1",
+    ""
+   ],
+   [
+    "R215",
+    "1",
+    ""
+   ],
+   [
+    "R401",
+    "1",
+    ""
+   ]
+  ],
+  "Net-(Q201-G)": [
+   [
+    "Q201",
+    "1",
+    "G_1"
+   ],
+   [
+    "R205",
+    "2",
+    ""
+   ]
+  ],
+  "Net-(U201-INTVCC)": [
+   [
+    "C203",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "8",
+    "INTVCC_8"
+   ]
+  ],
+  "Net-(U201-RT)": [
+   [
+    "R203",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "4",
+    "RT_4"
+   ]
+  ],
+  "Net-(U201-SS)": [
+   [
+    "C205",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "3",
+    "SS_3"
+   ]
+  ],
+  "Net-(U201-VC)": [
+   [
+    "R204",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "1",
+    "VC_1"
+   ]
+  ],
+  "Net-(U402-PA4)": [
+   [
+    "R405",
+    "1",
+    ""
+   ],
+   [
+    "U402",
+    "11",
+    "PA4_11"
+   ]
+  ],
+  "V12": [
+   [
+    "C101",
+    "1",
+    ""
+   ],
+   [
+    "C102",
+    "1",
+    ""
+   ],
+   [
+    "C103",
+    "1",
+    ""
+   ],
+   [
+    "C201",
+    "1",
+    ""
+   ],
+   [
+    "C202",
+    "1",
+    ""
+   ],
+   [
+    "C401",
+    "1",
+    ""
+   ],
+   [
+    "D101",
+    "1",
+    "A1_1"
+   ],
+   [
+    "F101",
+    "2",
+    ""
+   ],
+   [
+    "L201",
+    "1",
+    "1_1"
+   ],
+   [
+    "U201",
+    "10",
+    "VIN_10"
+   ],
+   [
+    "U401",
+    "2",
+    "VIN_2"
+   ]
+  ],
+  "unconnected-(U402-PA5-Pad12)": [
+   [
+    "U402",
+    "12",
+    "PA5_12"
+   ]
+  ],
+  "unconnected-(U402-PA6-Pad13)": [
+   [
+    "U402",
+    "13",
+    "PA6_13"
+   ]
+  ],
+  "unconnected-(U402-PA7-Pad14)": [
+   [
+    "U402",
+    "14",
+    "PA7_14"
+   ]
+  ],
+  "unconnected-(U402-PA8{slash}PB0{slash}PB1{slash}PB2-Pad15)": [
+   [
+    "U402",
+    "15",
+    "PA8/PB0/PB1/PB2_15"
+   ]
+  ],
+  "unconnected-(U402-PB3{slash}PB4{slash}PB5{slash}PB6-Pad20)": [
+   [
+    "U402",
+    "20",
+    "PB3/PB4/PB5/PB6_20"
+   ]
+  ],
+  "unconnected-(U402-PB7{slash}PB8-Pad1)": [
+   [
+    "U402",
+    "1",
+    "PB7/PB8_1"
+   ]
+  ],
+  "unconnected-(U402-PB9{slash}PC14-Pad2)": [
+   [
+    "U402",
+    "2",
+    "PB9/PC14_2"
+   ]
+  ],
+  "unconnected-(U402-PC15-Pad3)": [
+   [
+    "U402",
+    "3",
+    "PC15_3"
+   ]
+  ]
+ }
+}

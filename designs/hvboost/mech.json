@@ -1,0 +1,33 @@
+{
+ "_doc": "HV Boost mechanics: outline (mm, KiCad page coordinates), mounting holes, the parts whose spot the mechanics fix [x, y, KiCad orientation in degrees]",
+ "outline": [100, 100, 166, 140],
+ "hole_fp": "MountingHole:MountingHole_2.7mm_M2.5",
+ "holes": {
+  "H1": [103.0, 103.0],
+  "H2": [163.0, 103.0],
+  "H3": [103.0, 137.0],
+  "H4": [163.0, 137.0]
+ },
+ "fixed": {
+  "J101": [105.7, 109.6, 270],
+  "J301": [160.3, 127.62, 90],
+  "J401": [108.5, 137.7, 90],
+  "J402": [123.5, 137.7, 90]
+ },
+ "park": [178, 100],
+ "fixed_why": {
+  "J101": "12 V supply screw terminal: wire entry at the left edge, upper half (pad 1 = +12 V on top, pad 2 = GND)",
+  "J301": "high-voltage load screw terminal: wire entry at the right edge, as far from the low-voltage connectors as the board allows (pad 4 = HV on top, then OUT2, OUT1, pad 1 = GND at the bottom)",
+  "J401": "SWD header on the bottom edge, left",
+  "J402": "I2C control header on the bottom edge, beside the SWD header"
+ },
+ "hole_lands": {
+  "_doc": "metal that can touch the board at each hole: an M2.5 pan head or a 5 mm standoff, 2.5 mm from the hole centre. The start board carries a square keep-out for tracks, vias and pours on F.Cu and B.Cu around each hole (keepouts.py): half side 2.7 mm at the low-voltage holes H1 and H3 (land + 0.2 mm), 3.75 mm at H2 and H4 on the high-voltage side (land + the 1.25 mm high-voltage clearance, for every net, so no check has to know which net is near). budgets.json has the same squares as keepout rules",
+  "half_side_mm": {
+   "H1": 2.7,
+   "H2": 3.75,
+   "H3": 2.7,
+   "H4": 3.75
+  }
+ }
+}

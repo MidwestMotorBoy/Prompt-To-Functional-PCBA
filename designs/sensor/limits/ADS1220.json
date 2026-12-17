@@ -1,0 +1,13 @@
+{"part": "ADS1220", "pdf": "ads1220.pdf (SBAS501D; not in the repo. Pin table read through the TI document viewer, section 5 Table 5-1, 2026-12-16: PW pins 1 SCLK, 2 CS, 3 CLK, 4 DGND, 5 AVSS, 6 AIN3/REFN1, 7 AIN2, 8 REFN0, 9 REFP0, 10 AIN1, 11 AIN0/REFP1, 12 AVDD, 13 DVDD, 14 DRDY, 15 DOUT/DRDY, 16 DIN; the electrical tables could not be loaded)",
+ "abs_max": [
+  {"pins": ["AVDD"], "max_v": 7, "page": 0, "quote": "UNVERIFIED from memory (section 6.1): AVDD to AVSS -0.3 7"},
+  {"pins": ["DVDD"], "max_v": 7, "page": 0, "quote": "UNVERIFIED from memory (section 6.1): DVDD to DGND -0.3 7"},
+  {"pins": ["AIN0/REFP1", "AIN1", "AIN2", "AIN3/REFN1", "REFP0", "REFN0"], "follows": "AVDD", "max_v": 0.3, "page": 0, "quote": "UNVERIFIED from memory (section 6.1): analog input voltage AVSS - 0.3 to AVDD + 0.3; input current 10 mA continuous"},
+  {"pins": ["SCLK", "CS", "CLK", "DIN", "DOUT/DRDY", "DRDY"], "follows": "DVDD", "max_v": 0.3, "page": 0, "quote": "UNVERIFIED from memory (section 6.1): digital input voltage DGND - 0.3 to DVDD + 0.3"}],
+ "rec_max": [
+  {"pins": ["AVDD", "DVDD"], "max_v": 5.5, "page": 0, "quote": "UNVERIFIED from memory (section 6.3): AVDD to AVSS 2.3 5.5; DVDD to DGND 2.3 5.5"}],
+ "facts": {
+  "NOISE_20SPS_G128": {"value": 0.09, "unit": "uVrms", "page": 0, "quote": "UNVERIFIED from memory (section 7.1, noise table at AVDD 3.3 V, external reference, normal mode): 20 SPS, gain 128: 0.09 uVrms (0.41 uVpp)"},
+  "FMOD": {"value": 256, "unit": "kHz", "page": 0, "quote": "UNVERIFIED from memory (section 8.3.5): fMOD = fCLK / 16 = 256 kHz in normal mode with the 4.096 MHz internal oscillator"},
+  "FS_G128": {"value": 25.8, "unit": "mV", "page": 0, "quote": "full-scale input = +/- VREF / gain (section 8.3; UNVERIFIED): 3.3 V / 128"},
+  "IREF": {"value": 10, "unit": "nA", "page": 0, "quote": "UNVERIFIED from memory (section 6.5): reference input current +/- 10 nA at REFP0 / REFN0"}}}

@@ -1,0 +1,309 @@
+{
+ "_doc": "USB Dev: what this design asks of its layout (spec: testset/BUDGETS-SPEC.md, draft 2026-12-16). Pins are written REF.PAD with the pad number of the footprint (the netlist's node form); the pin's name is in the why. Distances for near / decouple are meant pad edge to pad edge, nearest pad of the part on the pin's net (near: nearest pad of the part).",
+ "operating_point": "USB bus powered, 5.0 V on VBUS, 0.30 A drawn from 3V3 and 0.05 A from 5V (0.35 A from the cable), 25 C ambient, still air",
+ "stack": "JLCPCB JLC04161H-7628, 1.6 mm: F.Cu 35 um, 7628 prepreg 0.2104 mm (er 4.4), In1.Cu 15.2 um GND plane, core 1.065 mm, In2.Cu 15.2 um, prepreg 0.2104 mm, B.Cu 35 um. The stack-up is in the pack's template board; thicknesses from JLCPCB's table as PD Tap used them (UNVERIFIED this session: jlcpcb.com gave no numbers through the fetch tool)",
+ "loss": {
+  "copper_w_max": 0.02,
+  "why": "about 1 % of the 1.75 W taken from the cable; the same as 57 mV of total copper drop at 0.35 A, which leaves the LDO over 0.4 V of headroom at the lowest bus voltage (4.4 V at a low-power port, 0.4 V in D101, 0.15 V dropout)"
+ },
+ "rise_k_max": 40,
+ "rise_why": "U102 burns (5.25 - 0.4 - 3.3) V x 0.30 A = 0.47 W through its GND tab into the board; 40 K of copper rise keeps its junction under 125 C at 60 C ambient with margin and keeps the board's own heat readable in the SHT40",
+ "loops": {},
+ "loops_why": "no switching converter on this board: zero hot loops",
+ "noise": {
+  "default_mV": 20,
+  "victims": {
+   "ADC_AVDD": 5,
+   "GP26": 10,
+   "GP27": 10,
+   "GP28": 10,
+   "GP29": 10,
+   "XIN": 50,
+   "XOUT_X": 50
+  },
+  "why": "the only declared aggressor is QSPI_SCLK (3.3 V, 2 ns edges). ADC supply: 5 mV is 6 LSB of the 12-bit converter, about its own noise floor; ADC inputs 10 mV; the crystal nodes swing about 1 V, 50 mV of pickup is the level where jitter starts to show"
+ },
+ "rules": [
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DP",
+    "USB_DM"
+   ],
+   "skew_mm_max": 5.0,
+   "len_mm_max": 60,
+   "vias_max": 4,
+   "hard": true,
+   "why": "what full-speed USB (12 Mbit/s, the only speed the RP2040 has) needs to work: 5 mm of skew is 30 ps against a 4 ns minimum edge, 60 mm is far under a quarter wavelength of the edge. vias_max is per net; D+ and D- each have two connector pads (A6+B6, A7+B7) that interleave, so one net must change layer to tie its pair (Full speed does not need the two lines on the same layers; the soft rule below asks for that.)",
+   "same_layers": false
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DP",
+    "USB_DM"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 35,
+   "vias_max": 2,
+   "gap_mm": 0.15,
+   "hard": false,
+   "why": "good practice a reviewer asks for: the two tracks run side by side on one layer over the unbroken In1 ground plane, 0.25 mm wide with a 0.15 mm gap from the ESD array to the series resistors. 90 ohm differential on this stack by the IPC-2141 edge-coupled microstrip formula: Z0 = 87 / sqrt(er + 1.41) x ln(5.98 h / (0.8 w + t)) = 60.6 ohm for w 0.25, h 0.2104, t 0.035, er 4.4; Zdiff = 2 Z0 (1 - 0.48 exp(-0.96 s / h)) = 91.8 ohm for s 0.15 (solder mask takes off 2 to 4 ohm). USB allows 90 ohm +-15 %. Not checked in JLCPCB's calculator. Design guide 2.4.1 asks for 90 ohm over an unbroken ground plane (Track width for the pair: 0.25 mm, set in the net class; the checker does not measure width.)"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "USB_DP_MCU",
+    "USB_DM_MCU"
+   ],
+   "mm_max": 6,
+   "hard": false,
+   "why": "the 27 ohm series resistors terminate at the driver: design guide 2.4.1 puts them close to the chip"
+  },
+  {
+   "kind": "near",
+   "part": "R202",
+   "to": "U201.47",
+   "mm_max": 4,
+   "hard": false,
+   "why": "27 ohm series resistor at USB_DP (pad 47)"
+  },
+  {
+   "kind": "near",
+   "part": "R203",
+   "to": "U201.46",
+   "mm_max": 4,
+   "hard": false,
+   "why": "27 ohm series resistor at USB_DM (pad 46)"
+  },
+  {
+   "kind": "near",
+   "part": "U101",
+   "to": "J101.A6",
+   "mm_max": 6,
+   "hard": true,
+   "why": "the ESD array clamps a discharge before it reaches the board only if it sits at the connector: the strike must pass its pads first, on a short path, with its ground pad straight into the plane"
+  },
+  {
+   "kind": "near",
+   "part": "Y201",
+   "to": "U201.20",
+   "mm_max": 5,
+   "hard": true,
+   "why": "crystal at XIN (pad 20) and XOUT (pad 21): the design guide tunes the oscillator for this crystal with a short layout (2.3); long XIN / XOUT tracks add load capacitance and pick up noise"
+  },
+  {
+   "kind": "near",
+   "part": "C215",
+   "to": "Y201.1",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "load capacitor at the crystal's XIN pad"
+  },
+  {
+   "kind": "near",
+   "part": "C216",
+   "to": "Y201.3",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "load capacitor at the crystal's XOUT pad"
+  },
+  {
+   "kind": "near",
+   "part": "R204",
+   "to": "U201.21",
+   "mm_max": 5,
+   "hard": false,
+   "why": "the 1 kohm drive-limit resistor between XOUT (pad 21) and the crystal, in line"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "XIN",
+    "XOUT",
+    "XOUT_X"
+   ],
+   "mm_max": 10,
+   "hard": false,
+   "why": "each crystal node short: stray capacitance is part of the 10 pF load"
+  },
+  {
+   "kind": "no_cross",
+   "under": [
+    "Y201",
+    "C215",
+    "C216"
+   ],
+   "allow_nets": [
+    "XIN",
+    "XOUT",
+    "XOUT_X",
+    "GND"
+   ],
+   "layers": [
+    "F.Cu",
+    "In1.Cu"
+   ],
+   "hard": false,
+   "why": "no other signal on the top layer through the crystal and its capacitors, and no cut in the ground plane below them. Tracks on In2.Cu and B.Cu under the crystal are behind the plane and are fine"
+  },
+  {
+   "kind": "near",
+   "part": "U202",
+   "to": "U201.52",
+   "mm_max": 8,
+   "hard": true,
+   "why": "flash tight to the QSPI pins (pads 51 to 56; 52 is the clock): the design guide asks for short direct connections (2.2); the bus runs unterminated at up to 62.5 MHz"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "QSPI_SCLK",
+    "QSPI_SS",
+    "QSPI_SD0",
+    "QSPI_SD1",
+    "QSPI_SD2",
+    "QSPI_SD3"
+   ],
+   "mm_max": 15,
+   "hard": false,
+   "why": "unterminated 3.3 V CMOS with 2 ns edges: 15 mm is under a tenth of the edge's length on FR-4, so no termination is needed"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.45",
+   "cap": "C211",
+   "mm_max": 3,
+   "hard": true,
+   "why": "VREG_VOUT: the 1 uF output capacitor of the 1.1 V core regulator, part of its control loop (design guide 2.1.3: close to the pin)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.44",
+   "cap": "C210",
+   "mm_max": 3,
+   "hard": true,
+   "why": "VREG_VIN: the regulator's 1 uF input capacitor (design guide 2.1.3)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.23",
+   "cap": "C208",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "DVDD pad 23: 1.1 V core, the fastest edges on the chip"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.50",
+   "cap": "C209",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "DVDD pad 50"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.1",
+   "cap": "C201",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "IOVDD pad 1: one 100 nF per supply pin (design guide 2.1.2)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.10",
+   "cap": "C202",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "IOVDD pad 10"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.22",
+   "cap": "C203",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "IOVDD pad 22"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.33",
+   "cap": "C204",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "IOVDD pad 33"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.42",
+   "cap": "C205",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "IOVDD pad 42"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.49",
+   "cap": "C206",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "IOVDD pad 49"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.48",
+   "cap": "C207",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "USB_VDD pad 48: supply of the USB PHY"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.43",
+   "cap": "C214",
+   "mm_max": 3,
+   "hard": false,
+   "why": "ADC_AVDD pad 43: the 100 nF of the ADC supply filter at the pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U202.8",
+   "cap": "C217",
+   "mm_max": 3,
+   "hard": false,
+   "why": "flash VCC"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U102.3",
+   "cap": "C103",
+   "mm_max": 4,
+   "hard": true,
+   "why": "LDO output capacitor: the regulator is only stable with it at the pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U102.1",
+   "cap": "C102",
+   "mm_max": 4,
+   "hard": false,
+   "why": "LDO input capacitor"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U301.3",
+   "cap": "C301",
+   "mm_max": 3,
+   "hard": false,
+   "why": "SHT40 VDD"
+  },
+  {
+   "kind": "decouple",
+   "pin": "D301.4",
+   "cap": "C302",
+   "mm_max": 3,
+   "hard": false,
+   "why": "WS2812B VDD: it switches 3 x 12 mA at about 2 kHz"
+  }
+ ]
+}

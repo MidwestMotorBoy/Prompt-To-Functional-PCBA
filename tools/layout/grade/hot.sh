@@ -32,7 +32,8 @@ mapfile -t LOOPS < <($PY -c "
 import json,sys
 sys.path.insert(0, sys.argv[2]); import hotpath
 only=sys.argv[3:]
-print('\n'.join(l for l in json.load(open(sys.argv[1]))['hot_loops'] if not only or any(hotpath.name_matches(o, l) for o in only)))" "$C" "$T/floorplan" "${ONLY[@]}")
+print('\n'.join(l for l in json.load(open(sys.argv[1])).get('hot_loops', {}) if not only or any(hotpath.name_matches(o, l) for o in only)))" "$C" "$T/floorplan" "${ONLY[@]}")
+if [ ${#ONLY[@]} -eq 0 ] && { [ ${#LOOPS[@]} -eq 0 ] || [ -z "${LOOPS[0]}" ]; }; then echo "HOT $NAME: no hot loops declared for this board (the constraints' hot_loops is empty): nothing to solve"; exit 0; fi
 [ ${#LOOPS[@]} -gt 0 ] && [ -n "${LOOPS[0]}" ] || { echo "no hot loop matches: ${ONLY[*]}"; exit 2; }
 i=0
 for L in "${LOOPS[@]}"; do

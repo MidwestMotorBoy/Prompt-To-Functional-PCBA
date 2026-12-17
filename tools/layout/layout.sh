@@ -52,6 +52,10 @@
 #                                 <run>/look_<board>/ (--place: placement only, after `moves`, into look_place/); a
 #                                 reviewer that did not lay the board out writes findings.json there; --check tests
 #                                 the findings and writes look.json + todo.md. The grade reads look.json (grade/look.sh)
+#   rules <run> [board] [--stage placed|routed]
+#                                 the layout rules of the design's budgets.json (pairs, crystal, clearance, keep-outs,
+#                                 lengths, decoupling), one text line per rule, seconds, no KiCad. On cu / bare only
+#                                 near, keepout and decouple distances are judged (grade/rules.sh, docs/budgets.md)
 #   loss  <run> [board]           copper loss per power net beside the best a bench board reached (after place or
 #                                 score; free): the nets marked are long or narrow because of where their parts sit
 #   score <run> [board]           DRC + DC loss of <run>/<board>.kicad_pcb with its own copper (default: latest)
@@ -67,7 +71,7 @@ fi
 . "$LAYOUT/env.sh"
 SUB=$1; shift
 if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi
-usage() { sed -n '2,52p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,63p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with

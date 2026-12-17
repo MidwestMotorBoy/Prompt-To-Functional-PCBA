@@ -26,7 +26,7 @@ for p in $PACKS; do
     case $f in */limits) git -C "$REPO" cat-file -e "$REF:${f}map.json" 2>/dev/null && EXTRA="$EXTRA ${f}map.json";; esac
     case $f in designs/*/out/constraints.json)
       x=${f%/out/constraints.json}
-      for g in $x/limits $x/limitsmap.json $x/README.md $x/mech.json; do git -C "$REPO" cat-file -e "$REF:$g" 2>/dev/null && EXTRA="$EXTRA $g"; done;;
+      for g in $x/limits $x/limitsmap.json $x/README.md $x/mech.json $x/budgets.json; do git -C "$REPO" cat-file -e "$REF:$g" 2>/dev/null && EXTRA="$EXTRA $g"; done;;
     esac
   done
 done

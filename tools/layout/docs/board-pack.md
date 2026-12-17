@@ -41,6 +41,7 @@ variable in the next table (a pack that sources another pack's `board.sh` must, 
 | `BOARD_NETLIST` | none (required) | netlist.json (part values and libraries for the hot-loop gate) |
 | `HOT_LOOPS` | every `hot_loops` entry of the constraints | the loops the grade solves, `;`-separated; the gate wants all of them to pass tier 1 (`HOT_LOOPS_N` overrides the count) |
 | `GRADE_LIMITS` | `designs/<x>/limits` beside `designs/<x>/out/constraints.json` | part limits of the hot-loop gate (`<dir>map.json` beside the folder) |
+| `BOARD_BUDGETS` | `budgets.json` in the design folder that holds `out/constraints.json` (`designs/<x>/budgets.json`), when it exists | the design's own budgets and layout rules (`docs/budgets.md`): budget points and `margins` in the grade, operating modes of the DC loss, `rules_check.py`. Set to nothing to grade on the rubric scales |
 | `GRADE_ALLOW_OPEN` | empty | power opens the gate allows, `NET:REF[+REF],...` (Monolith `3V3:L201`) |
 | `PLACE_RULES`, `GRADE_PAIRS`, `RUBRIC`, `COUP_GROUPS`, `COUP_VICTIMS` | the pack's file of that name, else none | as in the table of files |
 | `POWER_PARTS` | from the constraints: drawn converters and their inductors, output FETs, sense resistors; hot-loop switches; Kelvin shunts; parts with heat | parts coloured in the grade's `place.png` |
@@ -90,6 +91,8 @@ signal typed `mixed`, B; 1 oz outer, 0.5 oz inner). A 2-layer board has no plane
 - **Victims**: Current sense (Kelvin `pos`/`neg`), Regulator feedback (the converters' `fb`/`sense` pins: by pin
   name, or by net name on a board made from the netlist), I2C / SMBus (SCL, SDA, SMBC, SMBD by name), Analog (other
   `QUIET_NETS` matches and nets of kind `sensitive`); all scored; aggressors are never victims.
+- **Budgets come first**: with a `budgets.json` (`BOARD_BUDGETS`) Ringing, Losses and Noise are points against the
+  design's own limits and the scales below are used only for a line the file gives no budget for.
 - **Rubric**: Ringing on the mean loop: `20 - (mean nH - 5.5/7) * 35` (Monolith's `20 - (sum - 5.5) * 5` over seven
   loops, per loop); loops whose switch is several parts (a discrete half bridge) take that reference times the mean
   number of parts on their paths and the slope divided by it (H-Bridge: 2.10 nH, 13.1 per nH). Losses: `ref_W = 0.074 x declared heat` (Monolith 1.1 W on 14.85 W), slope `16.5 / ref_W`. Noise:
@@ -110,6 +113,10 @@ signal typed `mixed`, B; 1 oz outer, 0.5 oz inner). A 2-layer board has no plane
    (`hot`, `grade --hot`) takes the first part as the switch and the others as conducting; the gate takes the first
    part's limits and the switch node's current and edge time. Build
    `out/constraints.json` and `out/netlist.json`; `limits/` + `limitsmap.json` for the hot-loop gate.
+   `budgets.json` beside them (`docs/budgets.md`): the operating point, the copper-loss budget and rise limit with
+   their reasons, `modes` when current paths exclude each other (a bridge), a limit for each loop that matters,
+   pickup limits for the victims, and the layout rules the circuit really has (pairs, crystal, clearances,
+   keep-outs, lengths, decoupling). Without it the board is graded on scales derived from Monolith.
 2. Start board (`tools/import/netlist_to_board.py` with `mech.json`), then `park.py`: fixed parts placed, the rest
    parked. Set the stack in it: layer count, layer types (`power` for each GND plane, `mixed` for an inner layer that
    carries power pours and signals), the stack-up thicknesses of your fab.
@@ -121,5 +128,6 @@ signal typed `mixed`, B; 1 oz outer, 0.5 oz inner). A 2-layer board has no plane
 5. `place_rules.json` (fixed parts, top only, `near` list) and `grade_pairs.json`; `rubric.json` only to pin scales.
 6. `LAYOUT_BOARD=<name> layout.sh init <run>`: check the `===` line names your pack, then `moves`, `place` (read
    `WARN NOCURRENT`, `WARN NOPLANE`, `POWEROPEN`), `route` (the first log line `stack:` names layers, planes, routing
-   layers and rule values: check them), `clean`, `grade --hot`.
+   layers and rule values: check them), `clean`, `grade --hot`. With a budgets file: `rules <run> cu` after
+   `place` (an `ERROR` line is a rule that names a net or part the board does not have: fix the file).
 7. Bench checkout for the board: `docs/layout-bench/make_checkout.sh <dest> [ref] --board=<name>`.

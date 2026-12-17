@@ -1,0 +1,12 @@
+{"part": "LMR16006", "pdf": "lmr16006y-q1.pdf (SNVSAC1; read through the TI document viewer, ZHCSDV3 section 7, 2026-12-15; the non-Q1 LMR16006 (SNVSA24) is assumed to match)",
+ "abs_max": [
+  {"pins": ["VIN", "SHDN"], "max_v": 65, "page": 0, "quote": "section 7.1 (document viewer): VIN to GND -0.3 65; SHDN to GND -0.3 65"},
+  {"pins": ["SW"], "max_v": 60, "page": 0, "quote": "section 7.1 (document viewer): SW to GND -1 60"},
+  {"pins": ["CB"], "follows": "SW", "max_v": 7, "page": 0, "quote": "section 7.1 (document viewer): CB to SW -0.3 7"},
+  {"pins": ["FB"], "max_v": 7, "page": 0, "quote": "section 7.1 (document viewer): FB to GND -0.3 7"}],
+ "rec_max": [
+  {"pins": ["VIN", "SHDN", "SW"], "max_v": 40, "page": 0, "quote": "section 7.3 (document viewer): VIN 4 40; SHDN 0 40; SW -1 40"},
+  {"pins": ["CB"], "max_v": 46, "page": 0, "quote": "section 7.3 (document viewer): CB 4 46"}],
+ "facts": {
+  "VFB": {"value": 0.765, "unit": "V", "page": 0, "quote": "section 7.5 (document viewer): VFB 0.747 0.765 0.782 V"},
+  "FSW": {"value": 2100, "unit": "kHz", "page": 0, "quote": "section 7.5 (document viewer): fSW 1785 2100 2415 kHz (Y version)"}}}

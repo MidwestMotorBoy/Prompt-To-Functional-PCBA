@@ -1,0 +1,283 @@
+{
+ "operating_point": "9 V in (worst case for current), 171 V out at 25 mA (4.3 W), 100 kHz discontinuous conduction, 40 C ambient, still air",
+ "loss": {
+  "copper_w_max": 0.04,
+  "why": "1 % of the 4.3 W output. The stage itself loses about 1.1 W (FET 0.8 W, inductor 0.3 W, diode 0.05 W, shunt 0.04 W); copper must stay invisible beside that. Currents are small (0.85 A rms at most), so this budget is easy: it is here to catch a thin or necked power path, not to drive the layout."
+ },
+ "rise_k_max": 45,
+ "rise_why": "40 C ambient + 45 K = 85 C board under Q201 (0.8 W in a DPAK). 85 C is the ambient rating of the HT7533 and the STM32G030 ...6 grade, and leaves the 250 V X7R output capacitors 40 K below their 125 C limit. Q201 needs copper on its tab (HV_SW) for this, and every mm2 of that copper is switching-node area: the trade is the layout's to make.",
+ "modes": [
+  {
+   "name": "run_9V_full_load",
+   "share": 1.0,
+   "currents": {
+    "VIN": 0.65,
+    "V12": 0.85,
+    "HV_SW": 0.85,
+    "SW_SRC": 0.83,
+    "HV": 0.2,
+    "3V3": 0.02
+   },
+   "off": [],
+   "why": "rms values in discontinuous conduction at 9 V in: Ipk = 9 V x 0.65 x 10 us / 33 uH = 1.77 A; inductor rms = 1.77 x sqrt((0.65 + 0.036) / 3) = 0.85 A; FET and shunt rms = 1.77 x sqrt(0.65 / 3) = 0.83 A; diode rms (HV between D201 and the output capacitors) = 1.77 x sqrt(0.036 / 3) = 0.19 A; input 5.4 W / 9 V = 0.6 A average. constraints.json carries the peak-limit figure (2.0 A) on HV_SW and SW_SRC for track width; the loss model should use these rms values."
+  }
+ ],
+ "loops": {
+  "HL_BOOST": {
+   "nH_max": 8.0,
+   "why": "Ring overshoot on HV_SW at turn-off no more than 20 % of the output (35 V): V = I x sqrt(L / Coss), with I = 2.6 A (current-limit maximum) and Coss(er) about 45 pF (UNVERIFIED, limits/IPD50R380CE.json): L <= (35 / 2.6)^2 x 45 pF = 8.2 nH. This is NOT a rating limit: the FET (500 V) and the diode (400 V) would survive hundreds of nH against 225 V. It limits ringing energy on a 172 V node that sits millimetres from a 1 Mohm feedback divider. The kit's own tier-1 limit for this loop (673 nH) comes from the diode's 400 V rating, because the gate takes the first part of the path as the switch; that limit says nothing useful."
+  }
+ },
+ "noise": {
+  "default_mV": 30,
+  "victims": {
+   "FBX": 16,
+   "CS_P": 5,
+   "HV_MON": 20,
+   "VC": 20,
+   "RT": 15
+  },
+  "why": {
+   "FBX": "1 % of the 1.6 V reference = 16 mV = 1.7 V at the output. The node is 10 kohm to ground with no capacitor, and FBX has an overvoltage comparator at +8 %.",
+   "CS_P": "5 % of the 100 mV minimum current-limit threshold. A 22 ohm / 1 nF filter is on the pin; the limit is for what arrives after it.",
+   "HV_MON": "20 mV on 2.42 V = 1.4 V at HV; the node has 10 nF.",
+   "VC": "error-amplifier output, sets the peak current directly",
+   "RT": "1.5 V node at 140 kohm sets the frequency; pickup here is jitter"
+  }
+ },
+ "rules": [
+  {
+   "kind": "clearance",
+   "nets": [
+    "HV",
+    "HV_SW",
+    "OUT1",
+    "OUT2"
+   ],
+   "to": "*",
+   "mm_min": 1.25,
+   "hard": true,
+   "why": "Highest voltage between these nets and any other copper: 225 V (HV in an overvoltage fault = 180 V TVS knee + margin; HV_SW the same plus a diode drop, declared max 250 V). Row 171-250 V: B2 (external, uncoated, sea level to 3050 m) = 1.25 mm; B1 (internal layers) = 0.2 mm; B4 (external with coating) = 0.4 mm; A6 (terminations) = 0.8 mm. 1.25 mm is used on ALL layers: outer layers are uncoated as far as this design knows (solder mask is not credited as coating), and the inner layers get the same value so that vias and plane cut-outs need no second rule. Between two nets of this group the same 1.25 mm applies (an off output sits at 0-171 V against HV). IPC-2221B table 6-1 (minimum conductor spacing by peak voltage between conductors). This is functional spacing between conductors of ONE circuit. It is not a safety-isolation claim: the board has no isolation barrier, HV shares its ground with the 12 V input. In the pack: net class HV in template/board.kicad_pro and rule 'High-voltage nets to all other copper' in template/board.kicad_dru. Pads count: every footprint on these nets was chosen with a pad gap of 1.5 mm or more."
+  },
+  {
+   "kind": "clearance",
+   "nets": [
+    "FB_A",
+    "FB_B",
+    "BLD_M",
+    "LED_HV_M",
+    "MON_A",
+    "MON_B",
+    "OVP_A"
+   ],
+   "to": "*",
+   "mm_min": 0.6,
+   "hard": true,
+   "why": "Divider mid-nodes: at most 150 V (FB_A and MON_A are 2/3 of HV: 114 V normal, 150 V at 225 V). Row 31-150 V: B2 = 0.6 mm (B1 internal 0.2 mm). 0.6 mm on all layers. OVP_A is in this group by a stated exception: it is at 1.6 V in normal running and a few volts while the 180 V TVS conducts; it reaches HV only if D202 has failed short, and then the supply is already in a fault. The spacing to these nets from the HV group is 1.25 mm (the HV rule wins). IPC-2221B table 6-1 (minimum conductor spacing by peak voltage between conductors). This is functional spacing between conductors of ONE circuit. It is not a safety-isolation claim: the board has no isolation barrier, HV shares its ground with the 12 V input. In the pack: net class HVmid and rule 'Mid-voltage nodes to all other copper'."
+  },
+  {
+   "kind": "keepout",
+   "box_mm": [
+    100.0,
+    100.0,
+    105.7,
+    105.7
+   ],
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "what": [
+    "copper"
+   ],
+   "hard": true,
+   "why": "land of mounting hole H1 (M2.5 screw head and standoff, grounded chassis metal); in the template as a rule area. Copper only: the hole footprint itself sits here"
+  },
+  {
+   "kind": "keepout",
+   "box_mm": [
+    159.25,
+    100.0,
+    166.0,
+    106.75
+   ],
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "what": [
+    "copper"
+   ],
+   "hard": true,
+   "why": "land of H2, enlarged: this hole is on the HV side of the board, the screw head (5 mm) plus 1.25 mm must stay clear of HV copper. Copper only: the hole footprint itself sits here"
+  },
+  {
+   "kind": "keepout",
+   "box_mm": [
+    100.0,
+    134.3,
+    105.7,
+    140.0
+   ],
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "what": [
+    "copper"
+   ],
+   "hard": true,
+   "why": "land of H3. Copper only: the hole footprint itself sits here"
+  },
+  {
+   "kind": "keepout",
+   "box_mm": [
+    159.25,
+    133.25,
+    166.0,
+    140.0
+   ],
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "what": [
+    "copper"
+   ],
+   "hard": true,
+   "why": "land of H4, enlarged as H2 (next to the HV terminal). Copper only: the hole footprint itself sits here"
+  },
+  {
+   "kind": "near",
+   "part": "R212",
+   "to": "U201.FBX",
+   "mm_max": 4,
+   "hard": true,
+   "why": "the low resistor of the divider at the pin: the high-impedance part of FBX (1.09 Mohm above it) must be millimetres long"
+  },
+  {
+   "kind": "near",
+   "part": "R211",
+   "to": "U201.FBX",
+   "mm_max": 8,
+   "hard": false,
+   "why": "the last 360k of the string ends on FBX; its far pad (FB_B, 57 V) needs 0.6 mm to everything, so it cannot sit as close as R212"
+  },
+  {
+   "kind": "near",
+   "part": "R218",
+   "to": "U201.FBX",
+   "mm_max": 12,
+   "hard": false,
+   "why": "overvoltage path into FBX; its other pad (OVP_A) needs 0.6 mm"
+  },
+  {
+   "kind": "near",
+   "part": "C207",
+   "to": "U201.SENSE",
+   "mm_max": 4,
+   "hard": true,
+   "why": "the current-sense filter capacitor works only at the pin"
+  },
+  {
+   "kind": "near",
+   "part": "R203",
+   "to": "U201.RT",
+   "mm_max": 5,
+   "hard": false,
+   "why": "frequency-setting node, 140 kohm"
+  },
+  {
+   "kind": "near",
+   "part": "R205",
+   "to": "Q201.G",
+   "mm_max": 5,
+   "hard": false,
+   "why": "gate resistor at the gate"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "FBX"
+   ],
+   "mm_max": 15,
+   "hard": true,
+   "why": "total track length of the feedback node (5 pads: U201, R211, R212, R218, D203). 1.1 Mohm source impedance next to a 172 V, 20 ns node: 1 fF of stray capacitance from HV_SW couples about 17 mV"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "CS_P"
+   ],
+   "mm_max": 15,
+   "hard": false,
+   "why": "current-sense signal after the 22 ohm resistor; Kelvin from R207"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "G_SW",
+    "GATE"
+   ],
+   "mm_max": 20,
+   "hard": false,
+   "why": "gate loop"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.VIN",
+   "cap": "C201",
+   "mm_max": 3,
+   "hard": true,
+   "why": "controller supply bypass"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.INTVCC",
+   "cap": "C203",
+   "mm_max": 4,
+   "hard": true,
+   "why": "gate-driver supply: the gate charge pulse comes from this capacitor"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U402.VDD",
+   "cap": "C404",
+   "mm_max": 3,
+   "hard": false,
+   "why": "MCU bypass"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U401.VOUT",
+   "cap": "C402",
+   "mm_max": 5,
+   "hard": false,
+   "why": "LDO output capacitor (stability)"
+  },
+  {
+   "kind": "no_cross",
+   "under": [
+    "R209",
+    "R210",
+    "R211",
+    "R212",
+    "R401",
+    "R402",
+    "R403"
+   ],
+   "allow_nets": [
+    "HV",
+    "FB_A",
+    "FB_B",
+    "FBX",
+    "MON_A",
+    "MON_B",
+    "HV_MON",
+    "GND"
+   ],
+   "hard": false,
+   "why": "no foreign tracks under the two high-impedance divider strings (pickup, and leakage paths across a 1 Mohm string)"
+  }
+ ]
+}

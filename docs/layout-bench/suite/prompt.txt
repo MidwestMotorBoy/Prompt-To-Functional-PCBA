@@ -1,0 +1,31 @@
+You are laying out a printed circuit board from a clean start, alone, with the layout kit and skills in this checkout.
+
+Checkout: @D@/repo (the kit is in repo/tools/layout, the skills in repo/skills, the design in repo/designs/@B@).
+Runs folder: @D@/runs. Use run names that start with "@P@".
+Set once per shell: export LAYOUT_BOARD=@B@ LAYOUT_RUNS=@D@/runs RUNS=@D@/runs ; run the kit from @D@/repo as tools/layout/layout.sh.
+
+Task: read repo/skills/layout-flow/SKILL.md and follow it. Read the design's README.md, mech.json and budgets.json
+first: budgets.json holds what this design asks of its layout (loss and temperature budgets, pickup limits, and
+layout rules; `layout.sh rules <run>` checks the rules in seconds, see repo/tools/layout/docs/budgets.md). Only the
+connectors and holes are placed; every other part is parked beside the outline and is yours to place, on the top
+side. Take the board to a placed, routed, cleaned board that passes the grade's gate (`layout.sh grade <run> --hot`),
+with every hard rule met, and then make it as good against its budgets as the run caps allow.
+
+Run caps: 12 placement screens (`layout.sh place`), 15 copper rebuilds, 8 routes, 3 hot grades. Wall time cap: 3 hours.
+Stop when the gate passes and further changes move the numbers less than the solvers' noise, or when a cap is reached.
+
+Rules of the test:
+- Work only inside @D@. Do not read anything outside it (no other folders under /home, nothing under /mnt, no other
+  checkout, no web search for this board). Do not start sub-agents.
+- The machine has 4 cores shared with other runs: one heavy command at a time, --jobs 1 or 2.
+- Docker with the KiCad image is running. If `docker info` fails, start it with `sudo dockerd >/tmp/dockerd.log 2>&1 &`
+  and wait ten seconds. Never stop Docker or other containers: other runs share it.
+- The machine can restart without warning. Keep @D@/PROGRESS.md up to date after every step: what is done, what is
+  running, the counts against the caps, what is next. If PROGRESS.md already exists when you start, you are resuming:
+  read it and carry on, and do not start a second copy of a command that may still be running.
+- If something in the kit or the skills is wrong, missing or misleading, work round it and write it down in
+  @D@/GAPS.md (the command, the message, what you did instead). Do not edit the kit's code.
+
+Hand over, as your final message: the final run name and board file, the gate result, the `layout.sh rules` summary
+line, the counts against the caps, wall time, the three things in the kit or skills that cost you the most time,
+and anything you could not do.

@@ -65,6 +65,25 @@ has `ok` and a `detail` with the reason.
    finding in the picture review of this exact board file (section 4). A review of an older version of the board
    counts as not run.
 
+7. `design_rules` (designs with a `budgets.json` that lists hard rules): every hard layout rule is met. The detail
+   names the failing rules; `rules.txt` has the line of each.
+
+**Rules lines.** A design may state layout rules that are not switching power in its `budgets.json`
+(`tools/layout/docs/budgets.md`): differential pairs, a crystal at its pins, high-voltage clearance, keep-outs,
+net lengths, decoupling. The grade writes one line per rule to `rules.txt`, and `layout.sh rules <run> [board]`
+prints the same lines in seconds without KiCad: run it on `cu` right after `place` (there only `near`, `keepout`
+and the distance of `decouple` are judged, which is when moving a part is still cheap) and on `rt` before a full
+grade. A line reads `RULE <ok|FAIL|n/a|ERROR> <hard|soft> <id>: <each check: measured (limit) ok|FAIL [what was
+measured]> | at (x, y) layer (why)`. The place is where to look (`layout.sh view <run> x0 y0 x1 y1`). A failing
+`hard` rule fails the gate and must be fixed before anything else is polished; each `soft` rule met is its share
+of `Rules /10`. `ERROR` means the rule could not be checked (a net that is not routed yet, a name the board does
+not have) and counts as not met: never read it as a pass. Fix by kind: `near` and the distance of `decouple` in
+`moves.txt`; `diff_pair` skew, gap, layers and vias in `routes.txt` (route the two nets together, same layers,
+same via count); a `plane` failure means the pair crosses a gap in the plane under it, so move the pair or the
+track that cut the plane; `clearance` by moving the named copper at the place given; `no_cross` and `keepout` by
+moving the other net's track or the part out. Each kind's blind spots are in `docs/budgets.md`: a rule that
+passes says only what it measured.
+
 ## 3. Read score.json (rubric, 100 points)
 
 Lines and formulas: `references/rubric.md`. `score.json` has each line's points, `clean_parts`, `facts` (the
@@ -76,9 +95,12 @@ measured numbers behind the points), `auto_total` / `auto_max` and `missing` (li
 - `--cost-usd`: session spend at list prices. 5 points at or under the $77 reference, 2.5 at 2x, 0 at 4x.
 - `--reuse-points` (0 to 5): how much of the method a cheaper model could rerun (rubric.md).
 
-The point scales (Ringing, Losses, the cost reference) were set on Monolith. On another board they mean something
-only where the board pack gives its own scales; otherwise report the raw numbers (nH per loop and sum, loss W)
-and compare boards of the same design only.
+The point scales (Ringing, Losses, the cost reference) were set on Monolith. A design with a `budgets.json` is
+scored against its own limits instead (`scales.source` is `budgets`): Ringing per loop against its limit, Losses
+against the copper-loss budget and rise limit, Noise per victim against its pickup limit, and `margins` gives
+measured / budget for each (1.00 or less meets it; `score.md` lists them under the table). Report the margins,
+not only the points. On a board with neither budgets nor its own scales, report the raw numbers (nH per loop and
+sum, loss W) and compare boards of the same design only.
 
 Priorities when two boards compete: gate first, then Ringing (nH), then Losses. Loop area and power paths
 matter more than wire length.

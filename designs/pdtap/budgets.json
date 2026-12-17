@@ -1,0 +1,22 @@
+{
+ "_doc": "What this design asks of its layout (tools/layout/docs/budgets.md). The grade scores a board against these numbers; edit them with the circuit (top.py), not to fit a board.",
+ "operating_point": "20 V PD contract in, 5 V 3 A out (15 W), 25 C ambient, still air",
+ "loss": {
+  "copper_w_max": 0.075,
+  "why": "0.5 % of the 15 W output. The parts in the output path lose about 0.54 W at 3 A (constraints heat: inductor 0.35 W, switch FET 0.1 W, sense resistor 0.09 W); 0.075 W of copper is about 8 mohm in the 3 A path from the inductor through the sense resistor and the switch to the output connector, with the 1 A input path. Full marks at half the budget."
+ },
+ "rise_k_max": 60,
+ "rise_why": "85 C copper at 25 C ambient at the buck converter (0.75 W in a SOT-23-6, the hot spot of the board), which keeps its junction under 125 C. The thermal model is still air on both faces with no enclosure; the declared 1.33 W alone put this 58 x 36 mm board about 32 K over ambient.",
+ "noise": {
+  "default_mV": 10,
+  "victims": {
+   "FB": {"mV": 12, "why": "2 % of the TPS54302's 0.596 V reference: the design's own tolerance on the 5 V output (expect 5.08 V +-2 %)"}
+  }
+ },
+ "rules": [
+  {"kind": "decouple", "pin": "U402.VDD", "cap": "C404", "mm_max": 3, "hard": false, "why": "100 nF at the MCU supply pin"},
+  {"kind": "decouple", "pin": "U101.VDD", "cap": "C102", "mm_max": 3, "hard": false, "why": "1 uF on the PD controller's internal regulator, at the pin"},
+  {"kind": "decouple", "pin": "U401.VOUT", "cap": "C402", "mm_max": 3, "hard": false, "why": "LDO output capacitor at the pin (stability)"},
+  {"kind": "near", "part": "C203", "to": "U201.BOOT", "mm_max": 5.5, "hard": false, "why": "bootstrap capacitor at the converter (the circuit code's own within_mm)"}
+ ]
+}

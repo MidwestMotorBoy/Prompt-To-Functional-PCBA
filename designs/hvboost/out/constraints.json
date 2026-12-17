@@ -1,0 +1,388 @@
+{
+ "across": {
+  "Q201.G": 7.5
+ },
+ "draw": {
+  "U201": {
+   "cin": [
+    "C102",
+    "C202",
+    "C201"
+   ],
+   "cout": [
+    "C208",
+    "C209",
+    "C210"
+   ],
+   "diode": "D201",
+   "div": [
+    "R209",
+    "R210",
+    "R211",
+    "R212"
+   ],
+   "fb": "FBX",
+   "inductor": "L201",
+   "kind": "boost",
+   "rsense": "R207",
+   "switch": "Q201"
+  }
+ },
+ "expect": {
+  "Boost/HV": {
+   "at": "U201.FBX",
+   "bind": {
+    "R1": "R209",
+    "R2": "R210",
+    "R3": "R211",
+    "Rbot": "R212",
+    "VFB": "LT3757.VFB"
+   },
+   "expr": "VFB * (1 + (R1 + R2 + R3) / Rbot)",
+   "target": 171.0,
+   "tol": 0.02,
+   "unit": "V"
+  },
+  "Boost/SHDN when enabled": {
+   "at": null,
+   "bind": {
+    "Rbot": "R202",
+    "Rtop": "R201"
+   },
+   "expr": "3.3 * Rbot / (Rtop + Rbot)",
+   "target": 3.0,
+   "tol": 0.02,
+   "unit": "V"
+  },
+  "Boost/current limit (minimum)": {
+   "at": null,
+   "bind": {
+    "Rs": "R207",
+    "VSENSE": "LT3757.VSENSE_MIN"
+   },
+   "expr": "VSENSE / Rs",
+   "target": 2.13,
+   "tol": 0.03,
+   "unit": "A"
+  },
+  "MCU/HV_MON at 171 V": {
+   "at": null,
+   "bind": {
+    "R1": "R401",
+    "R2": "R402",
+    "R3": "R403",
+    "Rbot": "R404"
+   },
+   "expr": "171 * Rbot / (R1 + R2 + R3 + Rbot)",
+   "target": 2.42,
+   "tol": 0.02,
+   "unit": "V"
+  }
+ },
+ "heat": {
+  "D201": {
+   "w": 0.05,
+   "why": "26 mA average at about 1 V; no reverse recovery in discontinuous conduction"
+  },
+  "L201": {
+   "w": 0.3,
+   "why": "0.85 A rms in about 0.1 ohm plus core loss at full flux swing, estimate"
+  },
+  "Q201": {
+   "w": 0.8,
+   "why": "9 V in, full load: 0.82 A rms in 0.38 ohm x 1.5 hot = 0.39 W, turn-off 0.25 W, Coss 0.1 W (README)"
+  },
+  "R207": {
+   "w": 0.04,
+   "why": "0.82 A rms in 47 mohm"
+  },
+  "U401": {
+   "w": 0.2,
+   "why": "15 mA at 16 V in: (16 - 3.3) x 0.015"
+  }
+ },
+ "hot_loops": {
+  "HL_BOOST": {
+   "caps": [
+    "C208",
+    "C209",
+    "C210"
+   ],
+   "ret": "GND",
+   "supply": "HV",
+   "switch_pins": [
+    "D201.K",
+    "D201.A",
+    "Q201.D",
+    "Q201.S",
+    "R207.1",
+    "R207.2"
+   ]
+  }
+ },
+ "kelvin": {
+  "RSNS": {
+   "neg": "GND",
+   "pos": "CS_P",
+   "resistor": "R207"
+  }
+ },
+ "near_mm": {},
+ "nets": {
+  "3V3": {
+   "current_a": 0.02,
+   "kind": "power",
+   "max_v": 3.6
+  },
+  "B1": {
+   "max_v": 1
+  },
+  "B2": {
+   "max_v": 1
+  },
+  "BLD_M": {
+   "max_v": 113,
+   "normal_v": 86
+  },
+  "CH1": {
+   "max_v": 3.6
+  },
+  "CH2": {
+   "max_v": 3.6
+  },
+  "CS_P": {
+   "kind": "sensitive",
+   "max_v": 0.3
+  },
+  "EN_ARM": {
+   "max_v": 3.6
+  },
+  "EN_MCU": {
+   "max_v": 3.6
+  },
+  "FBX": {
+   "kind": "sensitive",
+   "max_v": 4.3,
+   "normal_v": 1.6
+  },
+  "FB_A": {
+   "max_v": 150,
+   "normal_v": 114
+  },
+  "FB_B": {
+   "max_v": 75,
+   "normal_v": 57
+  },
+  "GATE": {
+   "max_v": 7.5
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "G_SW": {
+   "max_v": 7.5
+  },
+  "HV": {
+   "current_a": 0.03,
+   "kind": "power",
+   "max_v": 225,
+   "normal_v": 171
+  },
+  "HV_MON": {
+   "kind": "sensitive",
+   "max_v": 3.3,
+   "normal_v": 2.4
+  },
+  "HV_SW": {
+   "current_a": 2.0,
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 250,
+   "normal_v": 172,
+   "swing_v": 172
+  },
+  "INTVCC": {
+   "max_v": 7.5
+  },
+  "LED_HV_A": {
+   "max_v": 11,
+   "normal_v": 2.2
+  },
+  "LED_HV_M": {
+   "max_v": 113,
+   "normal_v": 86
+  },
+  "LED_ST": {
+   "max_v": 3.6
+  },
+  "LED_ST_A": {
+   "max_v": 3.6
+  },
+  "MON_A": {
+   "max_v": 150,
+   "normal_v": 114
+  },
+  "MON_B": {
+   "max_v": 75,
+   "normal_v": 57
+  },
+  "NRST": {
+   "max_v": 3.6
+  },
+  "OUT1": {
+   "max_v": 225,
+   "normal_v": 171
+  },
+  "OUT2": {
+   "max_v": 225,
+   "normal_v": 171
+  },
+  "OVP_A": {
+   "max_v": 225,
+   "normal_v": 1.6
+  },
+  "RT": {
+   "max_v": 1.5
+  },
+  "SCL": {
+   "max_v": 3.6
+  },
+  "SDA": {
+   "max_v": 3.6
+  },
+  "SHDN": {
+   "max_v": 3.6
+  },
+  "SS": {
+   "max_v": 3
+  },
+  "SWCLK": {
+   "max_v": 3.6
+  },
+  "SWDIO": {
+   "max_v": 3.6
+  },
+  "SW_SRC": {
+   "current_a": 2.0,
+   "kind": "power",
+   "max_v": 0.3
+  },
+  "V12": {
+   "current_a": 0.7,
+   "kind": "power",
+   "max_v": 26,
+   "normal_v": 16
+  },
+  "VC": {
+   "max_v": 3
+  },
+  "VC_RC": {
+   "max_v": 3
+  },
+  "VIN": {
+   "current_a": 0.7,
+   "kind": "power",
+   "max_v": 28,
+   "normal_v": 16
+  }
+ },
+ "pin_pads": {
+  "D101.1": [
+   "1"
+  ],
+  "D201.A": [
+   "2"
+  ],
+  "D201.K": [
+   "1"
+  ],
+  "L201.1": [
+   "1"
+  ],
+  "Q201.D": [
+   "2"
+  ],
+  "Q201.G": [
+   "1"
+  ],
+  "Q201.S": [
+   "3"
+  ],
+  "R207.1": [
+   "1"
+  ],
+  "R207.2": [
+   "2"
+  ],
+  "U201.FBX": [
+   "2"
+  ],
+  "U201.INTVCC": [
+   "8"
+  ],
+  "U201.RT": [
+   "4"
+  ],
+  "U201.SENSE": [
+   "6"
+  ],
+  "U201.SS": [
+   "3"
+  ],
+  "U201.VC": [
+   "1"
+  ],
+  "U201.VIN": [
+   "10"
+  ],
+  "U201.~{SHDN}/UVLO": [
+   "9"
+  ],
+  "U401.VIN": [
+   "2"
+  ],
+  "U401.VOUT": [
+   "3"
+  ],
+  "U402.NRST": [
+   "6"
+  ],
+  "U402.PA0": [
+   "7"
+  ],
+  "U402.VDD": [
+   "4"
+  ]
+ },
+ "serves": {
+  "C101": "D101.1",
+  "C102": "L201.1",
+  "C201": "U201.VIN",
+  "C202": "U201.VIN",
+  "C203": "U201.INTVCC",
+  "C204": "U201.~{SHDN}/UVLO",
+  "C205": "U201.SS",
+  "C207": "U201.SENSE",
+  "C208": "D201.K",
+  "C209": "D201.K",
+  "C210": "D201.K",
+  "C401": "U401.VIN",
+  "C402": "U401.VOUT",
+  "C403": "U402.VDD",
+  "C404": "U402.VDD",
+  "C405": "U402.NRST",
+  "C406": "U402.PA0",
+  "R201": "U201.~{SHDN}/UVLO",
+  "R202": "U201.~{SHDN}/UVLO",
+  "R203": "U201.RT",
+  "R204": "U201.VC",
+  "R205": "Q201.G",
+  "R212": "U201.FBX",
+  "R404": "U402.PA0"
+ },
+ "waive": {
+  "exclusive: Boost/HV": "R218 (over-voltage path, no current below about 200 V) and D203 (clamp to 3V3, reverse biased at 1.6 V) sit on the FBX node on purpose; D202's leakage at 171 V through R212 is the error they add (README)",
+  "standoff: D101": "V12's max_v (26 V) is D101's own clamping level during a surge; in normal use V12 is at most 16 V, D101's working voltage. A supply held above 16 V heats D101 until F101 opens",
+  "standoff: D202": "D202 is the over-voltage limiter: the 225 V max_v of HV and OVP_A is the level D202 itself sets (222 V highest breakdown + 3 V across R218/R212); in normal use HV is 171 V, under D202's 180 V working voltage"
+ }
+}
