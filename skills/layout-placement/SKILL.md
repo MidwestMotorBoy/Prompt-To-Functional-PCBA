@@ -260,3 +260,17 @@ relative moves (`REF +dx +dy`, `nudge`). Read the picture and the check first, l
 the order of section 3: a stranded converter, a hot-loop capacitor off its pins, a walled pin row. Keep the reason on
 every line. The limits of this mode: about 50 moves change what the check flags, not the floorplan; if the power
 path doubles back, place again from the clean start.
+
+### Reviewing someone else's placement (a board with no pack)
+
+A placement that looks tidy can still be the reason a board routes badly. Measure it before routing over it: for
+every two-pad part, find the pin it serves from the netlist (the pad that is not on a plane or return net, followed to
+the nearest IC or FET pin on that net), and list the distance from the part to that pin. On a 600-part board placed in
+neat rows this one table was the whole review: 86 of 91 decoupling capacitors stood more than 6 mm from their pin
+(median 30 mm), the buck input capacitors were 50 mm from the converter (no closed hot loop at all), and feedback
+and timing resistors were 12 to 23 mm from their pins. Moving 81 passives to their pins, and nothing else (no
+connector, relay, IC or inductor), took one hot loop from 10.9 nH to 0.59 nH, feedback runs to 2 to 4 mm, and made
+the re-route shorter than the first one. Order of repair: hot-loop capacitors, then decoupling, then feedback / timing
+/ bootstrap parts, then filters at the pin that reads them. Leave the large parts where the designer put them unless
+the power path doubles back, and write every move down with its reason so the designer can refuse single ones.
+Work from the datasheet's layout figure when a converter's orientation looks wrong; the netlist alone does not show it.

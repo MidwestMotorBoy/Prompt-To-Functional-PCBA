@@ -21,11 +21,19 @@ How it works
 """
 import json, math, os, sys, time, heapq, fnmatch
 import numpy as np
+# numba freezes the module values G and DMAX into the machine code it caches, and keys that cache by this file alone:
+# a run with another EROUTE_G or EROUTE_DMAX would silently reuse code compiled for the old values (tracks painted
+# at the wrong scale, distances cut at the old reach). Each non-default pair gets its own cache folder.
+_gd = (os.environ.get("EROUTE_G") or "", os.environ.get("EROUTE_DMAX") or "")
+if any(_gd) and not os.environ.get("NUMBA_CACHE_DIR"):
+    os.environ["NUMBA_CACHE_DIR"] = os.path.join(os.path.expanduser("~"), ".cache", "layout-numba", "g%s_d%s" % _gd)
 from numba import njit
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-G = 0.05
+# grid in mm: EROUTE_G (default 0.05). A board much larger than 100 x 100 mm needs a coarser grid (0.08: a 250 x 250 mm
+# six-layer board takes about 6 GB instead of 14 GB); the raster margins below grow with it
+G = float(os.environ.get("EROUTE_G") or 0.05)
 # staircase price: a bend that follows the bend before it by less than STAIR_RUN cells pays STAIR on top of `bend`
 # (EROUTE_STAIR="price:mm", "0" turns it off)
 _st = (os.environ.get("EROUTE_STAIR") or "12:1.0").split(":")
@@ -41,14 +49,21 @@ PREF = (0, 0, 1, 2, 0, 0)            # preferred direction per layer: inner rout
 JOIN_LCOST = (1.0, 9, 2.2, 2.2, 9, 1.0)
 HOLE2HOLE = 0.2
 STACK_INFO = {}
-DMAX = 0.8
+# how far the distance stores see (mm): must exceed half the widest track the router lays plus its clearance.
+# EROUTE_DMAX sets it (0.8 serves tracks to 1.2 mm; 1.6 serves 2.6 mm); connect() refuses a width it cannot check
+DMAX = float(os.environ.get("EROUTE_DMAX") or 0.8)
 BIG = 9.0
 CLR = 0.15
 ZCLR = 0.2                           # what a pour keeps from other copper (rules zclr)
 HC_CLR = 0.25
 EDGE_CLR = 0.25
 VIA_D, VIA_DRILL = 0.45, 0.3
-TOL_O, TOL_D = 0.031, 0.043          # raster margins: straight steps, diagonal steps
+TOL_O, TOL_D = 0.031 + (G - 0.05) * 0.44, 0.043 + (G - 0.05) * 0.57   # raster margins: straight steps, diagonal steps (0.031, 0.043 at 0.05 mm)
+# EROUTE_CLASS_CLR=1: clearances by net class as KiCad applies them. Every net whose class in the .kicad_pro has a
+# clearance above the Default one keeps that clearance (the largest of them, HC_CLR) to all other copper, pads and
+# pours included, whichever of the two nets is being routed. Without it only the HighCurrent rule above holds.
+CLASS_CLR_ON = os.environ.get("EROUTE_CLASS_CLR", "0") == "1"
+CLASS_CLR = {}                       # net class -> clearance (mm), from the .kicad_pro (configure)
 SOFTNETS = tuple(n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n)   # plane nets (board.sh SOFTNETS)
 ACC_LEN = 0.7                        # pin access strip in front of a fine-pitch IC pin
 EDGE_NET = -2
@@ -76,7 +91,7 @@ def configure(D=None, path=None, quiet=True):
     (D['layer_types'], or read from <base>.kicad_pcb / $BOARD_TEMPLATE_DIR/board.kicad_pcb). Routing layers:
     $ROUTE_LAYERS (names or indices), else every layer that is not a plane. Rules: tools/copper/stack.rules() on
     <base>.kicad_pro/.kicad_dru beside the dump, else the board pack's template files, $ROUTE_RULES on top."""
-    global LAYERS, NL, PLANES, ROUTE_LAYERS, TAP_LAYERS, LCOST, PREF, JOIN_LCOST, CLR, ZCLR, HC_CLR, EDGE_CLR, VIA_D, VIA_DRILL, HOLE2HOLE, STACK_INFO
+    global LAYERS, NL, PLANES, ROUTE_LAYERS, TAP_LAYERS, LCOST, PREF, JOIN_LCOST, CLR, ZCLR, HC_CLR, EDGE_CLR, VIA_D, VIA_DRILL, HOLE2HOLE, STACK_INFO, CLASS_CLR
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "copper"))
     import stack as _stk
     base = None
@@ -109,6 +124,15 @@ def configure(D=None, path=None, quiet=True):
     R = _stk.rules(pick(".kicad_pro"), pick(".kicad_dru"))
     CLR, ZCLR, HC_CLR, EDGE_CLR = R["clr"], R["zclr"], R["hc_clr"], R["edge"]
     VIA_D, VIA_DRILL, HOLE2HOLE = R["via_d"], R["via_drill"], R["hole_to_hole"]
+    CLASS_CLR = {}
+    if CLASS_CLR_ON and pick(".kicad_pro"):
+        try:
+            for c in json.load(open(pick(".kicad_pro"), encoding="utf-8"))["net_settings"]["classes"]:
+                if c.get("clearance") is not None: CLASS_CLR[c["name"]] = float(c["clearance"])
+        except Exception as e:
+            print("EROUTE_CLASS_CLR: cannot read net classes (%s)" % e, flush=True)
+        wide = [v for v in CLASS_CLR.values() if v > CLR + 1e-6]
+        if wide: HC_CLR = max(wide)
     STACK_INFO = dict(layers=LAYERS, planes=[LAYERS[i] for i in PLANES], route=[LAYERS[i] for i in ROUTE_LAYERS],
                       tap=[LAYERS[i] for i in TAP_LAYERS], rules={k: v for k, v in R.items() if k != "_src"}, rules_from=R["_src"],
                       pro=pick(".kicad_pro"), dru=pick(".kicad_dru"))
@@ -276,13 +300,15 @@ def paint_seg(mask, ax, ay, bx, by, r, X0, Y0, val):
 
 
 @njit(cache=True)
-def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, lcost, via_cost, bend, gap, maxn, flow, useflow, stair, srun):
+def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, lcost, via_cost, bend, gap, maxn, flow, useflow, stair, srun, ax0=0, ay0=0, ax1=0, ay1=0, aw=0.0):
     """free/freed/tgt/pen: [NL, h, w]; vfree/through/vpen: [h, w]; src: node indices. Returns the path (node indices,
     source first) or an empty array. A node is L * h * w + y * w + x.
     flow [2, NL, h, w] (used when useflow): extra price of a step into a cell, [0] for a step that moves in x (the
     track runs across current that flows in y), [1] for a step that moves in y; a diagonal step pays 0.71 of both.
     stair: extra price of a bend that comes fewer than srun cells after the bend before it (a staircase step or a
-    jog); the first bend of a path and bends after a long straight run pay only `bend`."""
+    jog); the first bend of a path and bends after a long straight run pay only `bend`.
+    aw > 0: A* search, the remaining octile distance (in cells, times aw) to the box ax0..ax1, ay0..ay1 that holds
+    every target cell is added to the heap key; aw <= the cheapest price per cell keeps the result the cheapest path."""
     nl, h, w = free.shape
     A = h * w
     N = nl * A
@@ -297,19 +323,33 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
         dist[s] = 0.0
         sv[s] = gap
         rl[s] = srun
-        heapq.heappush(heap, (np.float32(0.0), np.int64(s)))
+        hv0 = 0.0
+        if aw > 0.0:
+            r0 = s - (s // A) * A
+            sy0 = r0 // w
+            sx0 = r0 - sy0 * w
+            dx0 = (ax0 - sx0) if sx0 < ax0 else ((sx0 - ax1) if sx0 > ax1 else 0)
+            dy0 = (ay0 - sy0) if sy0 < ay0 else ((sy0 - ay1) if sy0 > ay1 else 0)
+            hv0 = aw * (max(dx0, dy0) + 0.4142 * min(dx0, dy0))
+        heapq.heappush(heap, (np.float32(hv0), np.int64(s)))
     DX = np.array([1, -1, 0, 0, 1, 1, -1, -1])
     DY = np.array([0, 0, 1, -1, 1, -1, 1, -1])
     goal = -1
     seen = 0
     while len(heap) > 0:
-        g, idx = heapq.heappop(heap)
-        if g > dist[idx] + 1e-6:
-            continue
+        f, idx = heapq.heappop(heap)
+        g = dist[idx]
         L = idx // A
         r = idx - L * A
         y = r // w
         x = r - y * w
+        hv = 0.0
+        if aw > 0.0:
+            ddx = (ax0 - x) if x < ax0 else ((x - ax1) if x > ax1 else 0)
+            ddy = (ay0 - y) if y < ay0 else ((y - ay1) if y > ay1 else 0)
+            hv = aw * (max(ddx, ddy) + 0.4142 * min(ddx, ddy))
+        if f > g + hv + (1e-6 if aw == 0.0 else 1e-2):
+            continue
         if tgt[L, y, x] and g > 0:
             goal = idx
             break
@@ -366,7 +406,12 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
                     if s2 > gap:
                         s2 = gap
                     sv[ni] = s2
-                    heapq.heappush(heap, (np.float32(ng), np.int64(ni)))
+                    hn = 0.0
+                    if aw > 0.0:
+                        ddx = (ax0 - X) if X < ax0 else ((X - ax1) if X > ax1 else 0)
+                        ddy = (ay0 - Y) if Y < ay0 else ((Y - ay1) if Y > ay1 else 0)
+                        hn = aw * (max(ddx, ddy) + 0.4142 * min(ddx, ddy))
+                    heapq.heappush(heap, (np.float32(ng + hn), np.int64(ni)))
         th = through[y, x]
         if th or (vfree[y, x] and sv[idx] >= gap and (free[L, y, x] or g == 0)):
             vc = 0.0 if th else via_cost + vpen[y, x]
@@ -383,7 +428,7 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
                     pdir[ni] = -1
                     rl[ni] = srun
                     sv[ni] = 0 if not th else sv[idx]
-                    heapq.heappush(heap, (np.float32(ng), np.int64(ni)))
+                    heapq.heappush(heap, (np.float32(ng + hv), np.int64(ni)))
     if goal < 0:
         return np.zeros(0, dtype=np.int64)
     out = [goal]
@@ -397,6 +442,12 @@ def dijkstra(free, freed, vfree, tgt, through, pen, vpen, src, routable, pref, l
     return res
 
 
+# EROUTE_ASTAR=<0..1>: A* instead of plain Dijkstra (the octile distance to the targets' box times this, times the
+# cheapest layer price, added to the heap key). 1 still finds the cheapest path and visits far fewer cells on a
+# large board; 0 (default) is the plain search. EROUTE_MAXN: cells a search may visit (default: the caller's, 6 M).
+ASTAR = float(os.environ.get("EROUTE_ASTAR") or 0)
+MAXN = int(float(os.environ.get("EROUTE_MAXN") or 0))
+VIA_GAP = max(4, int(round(0.8 / G)))    # cells a path runs before it may change layer again (0.8 mm)
 INNER_ENDS = os.environ.get("EROUTE_INNER_ENDS", "1") != "0"
 
 def _inner(m):
@@ -449,6 +500,11 @@ class World:
         self.cls = {self.netid[nm]: c for nm, c in D["netclass"].items() if nm}
         self.hc = {n for n, c in self.cls.items() if "HighCurrent" in c}
         self.small = {n for n, c in self.cls.items() if not any(k in c for k in ("HighCurrent", "Power", "GND", "GateDrive", "Kelvin"))}
+        self.cclr = bool(CLASS_CLR_ON and any(v > CLR + 1e-6 for v in CLASS_CLR.values()))
+        if self.cclr:     # class clearances: hc = every net of a class with more than the base clearance, small = all the others
+            self.hc = {n for n, c in self.cls.items() if CLASS_CLR.get(c, CLR) > CLR + 1e-6}
+            self.small = set(self.cls) - self.hc
+            if verbose: print("class clearances: %d nets keep %.2f mm to all other copper (classes %s)" % (len(self.hc), HC_CLR, ", ".join(sorted(c for c, v in CLASS_CLR.items() if v > CLR + 1e-6))), flush=True)
         self.soft_ids = {self.netid[n] for n in SOFTNETS if n in self.netid}
         NY, NX = self.NY, self.NX
         self.As, self.Hs, self.Ss = DS(NY, NX), DS(NY, NX), DS(NY, NX)       # static: all copper / HighCurrent non-pad / small-signal non-pad
@@ -537,6 +593,7 @@ class World:
                     ys_ = np.array([q[1] for q in rec["ring"]], dtype=np.float64)
                     if len(xs_) >= 3:
                         ins_poly(self.As.d1, self.As.n1, self.As.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
+                        if self.cclr and n in self.hc: ins_poly(self.Hs.d1, self.Hs.n1, self.Hs.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
                         bx0, by0 = self.cell(xs_.min(), ys_.min()); bx1, by1 = self.cell(xs_.max(), ys_.max())
                         bx0 = max(bx0 - 1, 0); by0 = max(by0 - 1, 0); bx1 = min(bx1 + 2, NX); by1 = min(by1 + 2, NY)
                         if bx1 > bx0 and by1 > by0:
@@ -611,8 +668,8 @@ class World:
             for pl in k["poly"]:
                 dr.polygon([self.pix(x, y) for x, y in pl["ring"]], fill=1)
             m = np.array(im, dtype=bool)
-            mt = ndimage.binary_dilation(m, iterations=4)          # 0.2 mm: track half width + margin
-            mv = ndimage.binary_dilation(m, iterations=6)
+            mt = ndimage.binary_dilation(m, iterations=max(1, int(math.ceil(0.2 / G - 1e-6))))          # 0.2 mm: track half width + margin
+            mv = ndimage.binary_dilation(m, iterations=max(1, int(math.ceil(0.3 / G - 1e-6))))
             for lname in k["layers"]:
                 if k["no_tracks"]:
                     self.ko_trk[LAYERS.index(lname)] |= mt
@@ -765,6 +822,7 @@ class World:
                     xs_ = np.array([q[0] for q in rec["ring"]], dtype=np.float64); ys_ = np.array([q[1] for q in rec["ring"]], dtype=np.float64)
                     if len(xs_) >= 3:
                         ins_poly(self.As.d1, self.As.n1, self.As.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
+                        if self.cclr and n in self.hc: ins_poly(self.Hs.d1, self.Hs.n1, self.Hs.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
             if drill > 0:
                 ins_min_disc(self.hole_s, p["x"], p["y"], drill / 2 + (0.25 if drill >= 0.5 else 0.0), self.X0, self.Y0)
         for t in self.D["tracks"]:
@@ -1075,6 +1133,8 @@ class World:
             hs = self.Hs.other(n, y0, y1, x0, x1) - (HC_CLR - CLR)
             hd = self.Hd.other(n, y0, y1, x0, x1) - (HC_CLR - CLR)
             os_ = np.minimum(os_, hs); od = np.minimum(od, hd)
+        elif n in self.hc and self.cclr:          # a wide-clearance class keeps it to everything
+            os_ = os_ - (HC_CLR - CLR); od = od - (HC_CLR - CLR)
         elif n in self.hc:
             ss = self.Ss.other(n, y0, y1, x0, x1) - (HC_CLR - CLR)
             sd = self.Sd.other(n, y0, y1, x0, x1) - (HC_CLR - CLR)
@@ -1104,6 +1164,9 @@ class World:
         layers = ROUTE_LAYERS if layers is None else layers
         lcost = LCOST if lcost is None else lcost
         pref = PREF if pref is None else pref
+        need_d = w / 2 + (HC_CLR if self.cclr else CLR) + TOL_D
+        if need_d > DMAX:      # beyond what the distance stores hold: the search would see free room everywhere
+            raise ValueError("a %.2f mm track needs distances to %.2f mm, the stores hold %.2f mm: set EROUTE_DMAX=%.1f" % (w, need_d, DMAX, math.ceil(need_d * 10 + 1) / 10))
         win0 = self.net_window(n, margin)
         if win0 is None:
             return None
@@ -1233,7 +1296,7 @@ class World:
             fo = (ac > 0) & (ac != n + 1)
             if fo.any():
                 pen += np.where(fo, acc_pen, 0.0).astype(np.float32)
-                vpen += np.where(ndimage.binary_dilation(fo[0] | fo[NL - 1], iterations=9), 25.0 * acc_pen, 0.0).astype(np.float32)      # 0.45 mm: a via nearer than that shuts the strip
+                vpen += np.where(ndimage.binary_dilation(fo[0] | fo[NL - 1], iterations=max(1, int(round(0.45 / G)))), 25.0 * acc_pen, 0.0).astype(np.float32)      # 0.45 mm: a via nearer than that shuts the strip
         free = fs.astype(np.uint8)
         freed = fsd.astype(np.uint8)
         sidx0 = np.flatnonzero((src_mask & ~zrim).ravel())
@@ -1246,8 +1309,13 @@ class World:
         tg = (_inner(tgt) if deep else tgt).astype(np.uint8)
         A = h * wd
         for attempt in range(6):
+            ab = (0, 0, 0, 0)
+            if ASTAR > 0:                 # A*: the box of every cell a path may end on (targets on any layer)
+                ty_, tx_ = np.nonzero(tg.any(axis=0))
+                if len(tx_): ab = (int(tx_.min()), int(ty_.min()), int(tx_.max()), int(ty_.max()))
             path = dijkstra(free, freed, vs.astype(np.uint8), tg, through, pen, vpen, sidx.astype(np.int64), routable,
-                            np.array(pref, np.int64), np.array(lcost, np.float64), via_cost, bend, 16, maxn, flow, flow.shape[2] > 1, STAIR if (self.stair_on and not self.look_off) else 0.0, STAIR_RUN)
+                            np.array(pref, np.int64), np.array(lcost, np.float64), via_cost, bend, VIA_GAP, MAXN or maxn, flow, flow.shape[2] > 1, STAIR if (self.stair_on and not self.look_off) else 0.0, STAIR_RUN,
+                            ab[0], ab[1], ab[2], ab[3], ASTAR * float(min(lcost[i] for i in layers)) if ASTAR > 0 and len(tx_) else 0.0)
             if len(path) == 0 and deep:
                 deep = False; sidx = sidx0; tg = tgt.astype(np.uint8); continue
             if len(path) == 0:
