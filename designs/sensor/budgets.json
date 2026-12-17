@@ -72,12 +72,12 @@
    "why": "the reference input samples charge every modulator cycle; the 100 nF across REFP0 / REFN0 must be the nearest part to those pins (Written as a distance rule: the capacitor sits across REFP and REFN, so it has no return via to check.)"
   },
   {
-   "kind": "decouple",
-   "pin": "U401.AIN0/REFP1",
-   "cap": "C407",
+   "kind": "near",
+   "part": "C407",
+   "to": "U401.AIN0/REFP1",
    "mm_max": 4.0,
    "hard": true,
-   "why": "the differential filter capacitor is the last element before the PGA: what is picked up between it and the pins is not filtered"
+   "why": "the differential filter capacitor is the last element before the PGA: what is picked up between it and the pins is not filtered (Written as a distance rule: the capacitor sits across AIN_P and AIN_N, so it has no return via to check.)"
   },
   {
    "kind": "decouple",
