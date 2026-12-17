@@ -147,3 +147,54 @@ pieces holding these pads with 0.4 mm (<= 1 A), 0.8 mm (<= 2 A) or 1.2 mm tracks
 | `route/edbg.py <dir> <board> <net> <png> [window] [px/mm] [--routes= --layer=]` | why a net cannot route: legal cells, blockers, via sites |
 | `copper/plan.sh <run>`, `copper/score.sh <dir> <name> [--render]` | the copper and scoring halves of `place` |
 | `copper/planner/plan_copper_p.py` (+ `_a`, `_f`), `bus4.py`, `straps.py`, `split_spec.py` | planner P and copper steps |
+
+## A large board, or a board whose copper is mostly given (`route/eroute.py` used directly)
+
+For a board with no pack that is already routed, the router is run by hand on the board as it stands: every track,
+via and pour of the base board is fixed copper, `--only` / `--skip` pick the nets, each result is applied with
+`eapply.sh` and becomes the next base. Switches for that case (all off by default; the default flow is unchanged):
+
+| Variable | Does |
+|---|---|
+| `EROUTE_G=0.08` | grid in mm (default 0.05). The stores take about 90 bytes per cell and layer: a 250 x 250 mm six-layer board needs 14 GB at 0.05 and 6 GB at 0.08. The raster margins grow with the grid |
+| `EROUTE_ASTAR=1` | A* search (octile distance to the targets' box) instead of plain Dijkstra: same cheapest path, far fewer cells visited on long connections. `EROUTE_MAXN=60000000` raises the cells one search may visit (6 M by default, too few for a 150 mm connection) |
+| `EROUTE_CLASS_CLR=1` | clearances by net class as KiCad applies them: every net of a class whose clearance in the `.kicad_pro` is above the Default one keeps it to all other copper, pads and pours included |
+| `EROUTE_POWER_W="1:0.4,2:0.8,4:1.4,8:2.0,1e9:2.6"` | widths of the power pass by current (default 0.4 / 0.8 / 1.2 mm). A width above 1.2 mm also needs `EROUTE_DMAX` (at least half the width plus the largest clearance plus 0.06: 1.4 for 2.0 mm; 1.6 for 2.6 mm with the 0.15 clearance, 1.8 with `EROUTE_CLASS_CLR=1` and a 0.25 mm class): the distance stores see only that far, and `connect()` refuses a width they cannot check |
+| `EROUTE_POWER_LCOST="3,9,6,9,6,1"` | price per layer for the power pass (here: bottom first, so wide joins do not wall in pins on the component side) |
+| `PLANE_LAYERS=In1.Cu,In3.Cu` | plane layers when the board's layer table types every layer `signal` |
+| `EROUTE_POWER_VIAS=1` | after the power pass, put parallel vias beside every via of a power join of 1.4 mm or wider (`route/evias.py`: one 0.45/0.3 via per 1.5 A, at most 8, only inside the copper both layers' tracks share). It prints the joins that stay short and the joins whose copper necks at the via. The same file runs alone on a routes file: `evias.py base.e.json routes.json out.routes.json [--min-w --amps-per-via --max]` |
+
+The rip-up loop stops after two rounds in which it finds no loose route to pull (everything in the way is fixed copper).
+
+What went wrong on a 250 mm, 600-part board routed this way from its placement, and what to do:
+
+- `EROUTE_G` and `EROUTE_DMAX` are compiled into the cached numba code. `er.py` now keeps one cache folder per pair
+  (`~/.cache/layout-numba/g<G>_d<DMAX>`). Before that fix a run with another grid reused code with the old grid: fixed
+  tracks were painted at the wrong scale, pieces never merged and the power pass laid the same join again and again.
+  If a power pass prints the same "piece joined" line twice, suspect a stale cache.
+- Order: hand copper at the converters and Kelvin taps first, then the short local nets (`--only` on the nets whose
+  pads span a few mm, `--pin`), then power. Power laid first on the component side walls in two-pad local nets and
+  SMD relay pads; the rip-up loop cannot pull power joins that an earlier run applied (they are fixed copper by
+  then). Run power and signals in one `eroute.py` call (`--power=terms.json` without `--only`) when the rip-up loop
+  must be able to move a power join.
+- The power pass joins two layers with one via whatever the width; use `EROUTE_POWER_VIAS=1` and read its list.
+- A clearance rule that holds only inside rule areas (a `.kicad_dru` rule with `intersectsArea`) is not seen: the
+  router keeps the class clearance there and KiCad reports a few tracks some microns short. Narrow those tracks
+  afterwards, or give the nets a class with the larger clearance for the routing run only.
+- A connection of a plane net (a pad that needs a via to its plane) takes far longer than a signal on a board this
+  size; put the plane vias in or beside the pads by script before the router runs.
+- `kicad-cli pcb drc` lists at most 499 unconnected items: a board with more open connections shows 499.
+
+Gaps seen on that board that the kit does not close yet:
+
+- There is no entry point for "finish this routed board": `layout.sh` needs a pack and a run, so the steps above are
+  run by hand (`edump`, `eroute.py`, `eapply.sh`).
+- One `eroute.py` call lays one signal width; nets that need 0.8 mm or 2 mm outside the power pass take a call each.
+- No via-in-pad option: a pad with no room for a via beside it has to be done by hand.
+- The power pass joins a piece to the nearest other piece of its net, not to the one the current comes from: on a
+  long supply net this lays a wide track between two loads. Check the joins against the power tree.
+- `pieces.py` does not count pours, so a net that a pour joins is reported in pieces.
+- `eview` draws part bodies over bottom-layer copper; look at the bottom layer with `--layers=B`.
+- `kicad-cli pcb drc` rewrites the `.kicad_pro` beside the board (run it on a copy of someone else's project).
+- Delivering a routed board back as a patch (new tracks and vias, removed ones, part moves) applied to the designer's
+  own file keeps everything else in that file byte-exact; compare with zone fills stripped, they always differ.

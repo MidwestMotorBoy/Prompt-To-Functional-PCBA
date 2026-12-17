@@ -634,6 +634,14 @@ def knot(W, n, opt, log=print, grow=1.5, maxnets=4, maxperm=60):
     W.restore(snap0)
     return None
 
+# power pass widths: EROUTE_POWER_W="amps:width,..." (a piece carrying up to <amps> gets <width> mm; the last entry
+# also serves every larger current), default 0.4 mm to 1 A, 0.8 mm to 2 A, 1.2 mm above. EROUTE_POWER_LCOST: price
+# per cell per layer for these joins (default er.JOIN_LCOST: outer layers 1.0, inner routing layers 2.2), e.g.
+# "3,9,6,9,6,1" keeps wide joins off a component side where they would wall in signal pins.
+POWER_W = sorted((float(a), float(b)) for a, b in (v.split(":") for v in (os.environ.get("EROUTE_POWER_W") or "1:0.4,2:0.8,1e9:1.2").split(",")))
+POWER_LCOST = tuple(float(v) for v in os.environ["EROUTE_POWER_LCOST"].split(",")) if os.environ.get("EROUTE_POWER_LCOST") else None
+
+
 def power_pass(W, terms, opt, log=print):
     """Power paths the copper plan left open: join the pieces that hold current-carrying pads (terms.json from go.sh:
     the scorecard's terminals) with wide tracks, widest first, before any signal. These routes are pinned."""
@@ -668,11 +676,11 @@ def power_pass(W, terms, opt, log=print):
             cand = [p for p in cand if (int(sizes[p]), round(cur[p], 2)) not in bad]
             if not cand: break
             sp = cand[0]; I = cur[sp]
-            w = 0.4 if I <= 1.0 else 0.8 if I <= 2.0 else 1.2
+            w = next((ww for amax, ww in POWER_W if I <= amax), POWER_W[-1][1])
             res = None
-            for neck in ([0.25] if w <= 0.4 else [0.4, 0.25, 0.2]):
+            for neck in ([0.25] if w <= 0.4 else ([0.6] if w > 1.2 else []) + [0.4, 0.25, 0.2]):
                 res = W.connect(n, src_piece=sp, w=w, neck=neck, layers=opt["layers"], win=win, only_target=[p for p in cur if p != sp],
-                                lcost=(1.0, 9, 2.2, 2.2, 9, 1.0), via_cost=120.0, narrow_pen=4.0, pref=(0, 0, 0, 0, 0, 0))
+                                lcost=POWER_LCOST or er.JOIN_LCOST, via_cost=120.0, narrow_pen=4.0, pref=(0,) * er.NL)
                 if res and res.get("items"): break
             ln = sum(math.hypot(it[4] - it[2], it[5] - it[3]) for it in res["items"] if it[0] == "T") if res and res.get("items") else 0
             if sp not in ser and ln > 4.0:
@@ -1425,6 +1433,7 @@ def negotiate(W, failed, opt, log=print):
             if m in gpts and guard_broken(W, m, gpts[m], gbase[m]): return False
         return True
     log("  rrr: start, %d nets open (%d connections)" % (len(cur), best[0]))
+    idle = 0
     stuck = {}                            # net -> iterations with no way even through loose routes
     for it in range(iters):
         if not cur or time.time() - t0 > tmax: break
@@ -1477,6 +1486,9 @@ def negotiate(W, failed, opt, log=print):
             ", ".join(W.netname[m].split("/")[-1] for m in cur[:8]), time.time() - t0))
         if oc < best[0]: best = (oc, W.snapshot(), list(cur), it)
         if oc == 0: break
+        # nothing loose stands in the open nets' way (a board whose copper is all given): more rounds find the same
+        idle = idle + 1 if pulled == 0 and oc >= best[0] else 0
+        if idle >= 2: log("  rrr: no loose route to pull in two rounds, stopping"); break
     if openc(cur) > best[0]:
         W.restore(best[1])
     W.pres, W.ghost_pins, W.ghost_power, W.soft_anchor = pres0, gp0, gw0, sa0
@@ -1622,6 +1634,8 @@ if __name__ == "__main__":
         T = json.load(open(O["power"] if O["power"] != "1" else d + "/terms.json"))
         dn, fl = power_pass(W, T, opt, lambda s: print(s, flush=True))
         print("power pass: %d joins, %d failed" % (dn, len(fl)), flush=True)
+        if os.environ.get("EROUTE_POWER_VIAS") == "1":      # parallel vias for the wide joins, before the signals (evias.py)
+            import evias; evias.multiply(W, [r_ for r_ in W.dyn.values() if r_["meta"].get("power")], log=lambda s_: print(s_, flush=True))
         nets = [n for n in nets if W.pieces(n)[2] > 1]
     if "keep" in O and os.path.exists(O["keep"]):
         keep_routes(W, O["keep"], lambda s: print(s, flush=True), onew=opt["w"] if abs(opt["w"] - opt["neck"]) < 1e-6 and opt["w"] < 0.2 else None)
