@@ -1507,7 +1507,12 @@ def negotiate(W, failed, opt, log=print):
 def route_all(W, nets, opt, log=print):
     stats = dict(routed=0, rips=0, ripcount={})
     queue = list(nets); failed = []; t0 = time.time(); it = 0
+    stopf = os.environ.get("EROUTE_STOPFILE")   # touch this file to end the pass early: what is routed so far is kept and written
     while queue:
+        if stopf and os.path.exists(stopf):
+            log("  stop file found: %d nets left in the queue, %d failed so far; no second-chance steps" % (len(queue), len(failed)))
+            failed += [m for m in queue if m not in failed]; release_whole(W)
+            return [m for m in failed if W.pieces(m)[2] > 1], stats
         n = queue.pop(0); it += 1
         ok, ripped = route_net(W, n, opt, stats, log)
         for m in ripped:

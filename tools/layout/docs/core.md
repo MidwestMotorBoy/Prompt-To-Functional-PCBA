@@ -165,6 +165,9 @@ via and pour of the base board is fixed copper, `--only` / `--skip` pick the net
 | `EROUTE_POWER_VIAS=1` | after the power pass, put parallel vias beside every via of a power join of 1.4 mm or wider (`route/evias.py`: one 0.45/0.3 via per 1.5 A, at most 8, only inside the copper both layers' tracks share). It prints the joins that stay short and the joins whose copper necks at the via. The same file runs alone on a routes file: `evias.py base.e.json routes.json out.routes.json [--min-w --amps-per-via --max]` |
 
 The rip-up loop stops after two rounds in which it finds no loose route to pull (everything in the way is fixed copper).
+`EROUTE_STOPFILE=<path>`: touch that file and the pass ends between two nets, keeps and writes what is routed and
+skips the second-chance steps. Without it a pass can grind an hour on its last few nets; stop it, look at what is
+open and fix the cause (usually room at a pin).
 
 What went wrong on a 250 mm, 600-part board routed this way from its placement, and what to do:
 
@@ -182,7 +185,17 @@ What went wrong on a 250 mm, 600-part board routed this way from its placement, 
   router keeps the class clearance there and KiCad reports a few tracks some microns short. Narrow those tracks
   afterwards, or give the nets a class with the larger clearance for the routing run only.
 - A connection of a plane net (a pad that needs a via to its plane) takes far longer than a signal on a board this
-  size; put the plane vias in or beside the pads by script before the router runs.
+  size (about 45 s each: every connect masks the whole net's window); put the plane vias in or beside the pads by
+  script before the router runs: `route/etaps.py base.e.json out.routes.json GND,+3V3` (about 490 pads in 10 s).
+- Order that closed the same board placed from scratch with no open net: hand copper at the converters, short local
+  nets (pads within 7 mm, power nets left out), `etaps.py`, power and signals in one call, then one call on a plane
+  net that still has pour islands. With fan-out room at the fine-pitch chips the pass ends by itself in about 25 min.
+- Fan-out room is a placement matter: support parts packed against a fine-pitch chip left pins the router could
+  not reach in any order. Keeping them 0.5 to 1.4 mm further out (more for more pins per side) closed every net.
+- After placing a converter by script, check each capacitor's pads against the pins they serve, not its centre:
+  input and boot capacitors that sat mirrored gave 2.3 and 4.3 nH hot loops; turned round, 0.55 and 0.61 nH.
+- `clean_board.sh` redraws a power net whose class is Default at the signal width (wide tracks became 0.2 mm).
+  Look at the cleaned board's pictures and take those nets from the board before cleanup. Not fixed in the kit.
 - `kicad-cli pcb drc` lists at most 499 unconnected items: a board with more open connections shows 499.
 
 Gaps seen on that board that the kit does not close yet:
