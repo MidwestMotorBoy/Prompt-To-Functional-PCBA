@@ -73,6 +73,31 @@ Spread of the automatic share over three runs: pdtap 97.6 to 99.6, hbridge 92.9 
 5. The Noise line is partly blind: on usbdev no budgeted victim is measured in any round and Noise scores full marks
    by default; on sensor 7 of 9 victims come back unmeasured. See gap 4.
 
+## Round r4: Opus 5.6 (2026-12-22)
+
+One round on the kit (6cf407f), prompt and caps of r3, with claude-opus-5-6 agents, all five boards at once. The Monolith
+regrades ran on the same machine at the time. Graded by the lead with main at 6649808. No outside reviewer ran.
+
+| round | board | gate | unconnected | drc | hard | soft | loop | loss | rise | noise | pct | review | minutes | tokens_k |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| r4 | hbridge | pass | 0 | 0 | 0/0 | 7/7 | 0.47 | 0.47 | 0.77 | 0.39 | 99.72 | - | 77 | 306 |
+| r4 | hvboost | pass | 0 | 0 | 11/11 | 9/9 | 0.19 | 0.10 | 0.92 | 0.74 | 94.24 | - | 52 | 297 |
+| r4 | pdtap | pass | 0 | 0 | 0/0 | 4/4 | 0.18 | 0.49 | 0.73 | 0.56 | 98.82 | - | 47 | 247 |
+| r4 | sensor | pass | 0 | 0 | 5/5 | 20/20 | 0.37 | 0.25 | 0.56 | 0.18 | 99.29 | - | 39 | 272 |
+| r4 | usbdev | pass | 0 | 0 | 7/7 | 24/24 | - | 0.30 | 0.69 | - | 99.28 | - | 41 | 297 |
+
+- 5 of 5 pass, and for the first time every soft rule is met: sensor 20/20 (16/20 in all three 5.5 rounds) and
+  usbdev 24/24 (18, 21, 20). So those rules are reachable as written; the agents drew the pairs by hand.
+- Points sit inside or just above the 5.5 range; this set still cannot rank by points. One round only.
+- hbridge has the arrangement the outside reviewer rejected in r2: four bridge FETs in one column and VM carried 27 mm
+  from Q101 to Q201 (lead's own look at the placement, and the agent's report). A high score does not clear it.
+- Noise is still partly blind: no budgeted victim is measured on usbdev, 7 of 9 are unmeasured on sensor.
+- New kit faults: hand zones delete hand tracks written above them, with no warning (pdtap, hvboost); `hcheck` misses
+  overlapping hand pours; the coupling grade steps the gate nets by the full HV swing on hvboost; `L hot` took over
+  8 min per bridge loop on hbridge (`HOT_AVG=0` helps).
+
+Boards, GAPS.md and notes per board: `/mnt/project-files/testset/suite/r4-opus56/`.
+
 ## Kit gaps, ranked by how many boards hit them
 
 From the subjects' GAPS.md files (15 files, kept beside the boards) and the lead's own runs.
