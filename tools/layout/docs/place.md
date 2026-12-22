@@ -118,6 +118,8 @@ check; `layout.sh joins` runs it with `--cu` on the planned board, where planned
   without one shares a gap with more pins than the gap has room for.
 - `--trial`: all signal nets one after another with a small rip-up budget (2 more minutes). `WARN BOXED <net> ...
   in its way: A, B`: where routing order will decide. Both passing bench placements of December still show 4 to 8.
+- Power and pour nets are not routed here (nor by `layout.sh block`): the summary names them. A net under 1 A that the
+  copper planner leaves to the router needs its lane checked by eye.
 - Output: `<run>/sites.txt`, `sites.json` (every pin's site). Summary line `SITES fail n warn m | ...`.
 
 Test: a placement that passed the December bench, with one of its own fixes taken back (a column of filter

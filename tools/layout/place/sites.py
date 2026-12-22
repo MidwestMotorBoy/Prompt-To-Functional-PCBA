@@ -217,7 +217,9 @@ def main():
         for k, s, _ in warns: print("WARN %-8s %s" % (k, s))
     nbox = sum(1 for k, _, _ in warns if k == "BOXED")
     summ = "SITES fail %d warn %d%s | nets %d tested%s | pins needing a via %d, sited %d | %.0f s" % (
-        len(fails), len(warns), (" (trial route left %d nets open: these will likely stay open in the real route too)" % nbox) if "trial" in opt else "", len(sig), (", %d parts beside the board left out" % len(parked)) if parked else "", len(cands), sited, time.time() - t0)
+        len(fails), len(warns), ((" (trial route left %d nets open: these will likely stay open in the real route too)" % nbox) if nbox else " (trial route closed every signal net)") if "trial" in opt else "", len(sig), (", %d parts beside the board left out" % len(parked)) if parked else "", len(cands), sited, time.time() - t0)
+    left = sorted({short(nm) for nm, ps in padsof.items() if nn(nm) in skipn - plane and len(ps) > 1})
+    if left: summ += " | not tested (power): " + " ".join(left)
     print(summ)
     if opt.get("json"):
         json.dump(dict(fail=[dict(kind=k, what=s, parts=ps) for k, s, ps in fails], warn=[dict(kind=k, what=s, parts=ps) for k, s, ps in warns],

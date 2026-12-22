@@ -250,6 +250,11 @@ def main():
         lines.append("ALSO  open outside the block (a net of the block that leaves it): " + ", ".join("%s at %s.%s" % (o["net"].split("/")[-1], o["ref"], o["pad"]) for o in elsewhere))
     for l in lines: print(l)
     summ = "BLOCK %s | nets %d | open %d | fixes found for %d | %.0f s" % (name, nsig, len(opens), found, time.time() - t0)
+    R0 = plib.load_rules(); con0 = json.load(open(os.environ["BOARD_CONSTRAINTS"])) if os.environ.get("BOARD_CONSTRAINTS") else {}
+    pn = {plib.norm_net(x) for x in R0.get("pour_nets", [])} | {plib.norm_net(k) for k, v in con0.get("nets", {}).items() if v.get("kind") == "power"}
+    pn -= {plib.norm_net(x) for x in R0.get("plane_nets", [])}
+    left = sorted({p["net"].split("/")[-1] for p in D["pads"] if plib.norm_net(p["net"]) in pn and win[0] <= p["x"] <= win[2] and win[1] <= p["y"] <= win[3]})
+    if left: summ += " | not tested (power): " + " ".join(left)
     print(summ)
     if opt.get("json"):
         json.dump(dict(window=win, opens=opens, lines=lines, summary=summ), open(opt["json"], "w"), indent=1)
