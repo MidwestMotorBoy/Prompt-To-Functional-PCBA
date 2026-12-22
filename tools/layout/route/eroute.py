@@ -23,6 +23,7 @@
   --taps=FILE       first lay the Kelvin taps listed in FILE (see tap_pass); these stay pinned
   --alone           after the taps and joins, test every signal net on its own (alone_check), print the ones that
                     are shut in and stop: no routing, no KiCad (layout.sh joins)
+  <dir>/route_plan.txt, when there: net order and per-net prices (layer, corridor, box to avoid), see eplan.py
   --power[=terms.json]  first join the power pieces (pads that carry current) with wide tracks; these stay pinned"""
 import sys, os, re, json, time, subprocess, math
 import numpy as np
@@ -1528,8 +1529,8 @@ def route_all(W, nets, opt, log=print):
     # left more nets open on the tight December board (the swaps and knots found worse orders).
     if failed and W.flow is not None:
         log("  %d nets failed with the flow prices on: trying them without" % len(failed)); W.price_off = True
-    if failed and ((er.STAIR > 0 and W.stair_on) or W.allpen is not None or W.netpen):
-        log("  %d nets failed: trying them without the stair, hot-loop and quiet prices" % len(failed)); W.look_off = True
+    if failed and ((er.STAIR > 0 and W.stair_on) or W.allpen is not None or W.netpen or W.plan is not None):
+        log("  %d nets failed: trying them without the stair, hot-loop, quiet and route plan prices" % len(failed)); W.look_off = True
     seen = set()
     for n in list(failed):
         ok, ripped = route_net(W, n, opt, stats, log)
@@ -1597,6 +1598,8 @@ if __name__ == "__main__":
             kw = dict(zip(("k", "cap", "kvia", "par"), [float(v) for v in fa[1:]]))
             print("flow prices from %s for %d nets %s" % (os.path.basename(fp_), len(W.set_flow(fp_, **kw)), kw or ""), flush=True)
         else: print("no flow map %s: tracks across the planned current are not priced" % fp_, flush=True)
+    if os.path.exists(d + "/route_plan.txt"):      # order and prices by hand (eplan.py); no file: the fixed order below
+        import eplan; eplan.load(W, d + "/route_plan.txt", lambda s: print(s, flush=True))
     if "fills" in O:
         F = json.load(open(O["fills"])); W.fill_override = {}
         for n in W.net_items: W.net_items[n] = [it for it in W.net_items[n] if it[0] != "Z"]
@@ -1620,7 +1623,7 @@ if __name__ == "__main__":
     def key(n):
         c = W.cls.get(n, "")
         rank = 0 if "Kelvin" in c else 1 if "GateDrive" in c else 3 if W.netname[n] in er.SOFTNETS else 2
-        return (rank, net_span(W, n))
+        return (rank, net_span(W, n)) if W.plan is None else (W.plan.rank(n), rank, net_span(W, n))
     nets.sort(key=key)
     if "taps" in O:
         print("taps: %d laid, %d failed" % tap_pass(W, O["taps"], opt, lambda s: print(s, flush=True)), flush=True)
