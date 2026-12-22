@@ -20,6 +20,8 @@
                     laid again
   --keep=FILE       after the taps and power joins: lay the loose routes of an earlier result (a routes.json) again wherever they are
                     still legal and still join two pieces of their net; the rest is routed as usual (keep_routes)
+  --drop=NET,NET    with --keep: every route of these nets in that file is thrown away and the nets are routed afresh.
+                    NET: full name, the end of it, or NAME@N (as in copper.txt); a name that fits no net stops the run
   --taps=FILE       first lay the Kelvin taps listed in FILE (see tap_pass); these stay pinned
   --alone           after the taps and joins, test every signal net on its own (alone_check), print the ones that
                     are shut in and stop: no routing, no KiCad (layout.sh joins)
@@ -49,16 +51,27 @@ def load_routes(W, path, pin=False):
             if e["net"] in W.netid: W.reserve(W.netid[e["net"]], [tuple(it) for it in e["items"]])
     return n
 
-def keep_routes(W, path, log=print, onew=None):
+def drop_nets(names, words):
+    """--drop: the board nets the comma list names (full name, end of the name after a '/', or NAME@N)."""
+    out = set()
+    for w in [x.strip() for x in words.split(",") if x.strip()]:
+        n = os.environ.get("NET_AT_FMT", "%s/%s") % (w.split("@")[1], w.split("@")[0]) if "@" in w else w
+        m = [x for x in names if x == n] or [x for x in names if x.endswith("/" + n)]
+        if len(m) != 1: sys.exit("--drop: net %r matches %s" % (w, m or "no net of this board"))
+        out.add(m[0])
+    return out
+
+def keep_routes(W, path, log=print, onew=None, drop=()):
     """--keep: lay the loose routes of an earlier result again where they still fit. A route is kept when every track
     and via of it is legal against the board as it stands now (parts, planned and hand copper, taps, power joins and
     the routes kept before it) and it still joins two pieces of its net; everything else is left to the router.
-    Kept routes stay rip-able. Pinned routes of the file (taps, joins, power) are not taken: this pass lays its own."""
-    J = json.load(open(path)); kept = tot = 0; cand = []; why = {}; rew = [0]
+    Kept routes stay rip-able. Nets in drop lose every route of the file. Pinned routes of the file (taps, joins, power) are not taken: this pass lays its own."""
+    J = json.load(open(path)); kept = tot = 0; cand = []; why = {}; rew = [0]; gone = {}
     for r in J["routes"]:
         m = r.get("meta", {})
         if m.get("pin") or m.get("tap") or m.get("join") or m.get("power") or not r.get("items"): continue
         tot += 1; n = W.netid.get(r["net"])
+        if r["net"] in drop: gone[r["net"]] = gone.get(r["net"], 0) + 1; continue
         if n is None or W.net_window(n) is None: why[r["net"]] = "net not on this board"; continue
         its = [tuple(it) for it in r["items"]]
         if onew:                              # one signal width: the two-width tracks of an older result come down to it
@@ -106,6 +119,7 @@ def keep_routes(W, path, log=print, onew=None):
         if W.pieces(n)[2] > 1: why.setdefault(W.netname[n], "joins nothing as the board stands")
         else: why.pop(W.netname[n], None)
     log("kept %d of %d earlier routes from %s" % (kept, tot, os.path.basename(path)))
+    for nm in sorted(drop): log("  dropped, routed afresh: %s (%d routes thrown away)" % (nm, gone.get(nm, 0)))
     if rew[0]: log("  one signal width: %d tracks of the earlier routes narrowed to %.2f mm" % (rew[0], onew))
     left = sorted(nm for nm in why if nm in W.netid and W.net_window(W.netid[nm]) is not None and W.pieces(W.netid[nm])[2] > 1)
     for nm in left: log("  not kept, routed again: %s (%s)" % (nm, why[nm]))
@@ -1642,8 +1656,9 @@ if __name__ == "__main__":
         if os.environ.get("EROUTE_POWER_VIAS") == "1":      # parallel vias for the wide joins, before the signals (evias.py)
             import evias; evias.multiply(W, [r_ for r_ in W.dyn.values() if r_["meta"].get("power")], log=lambda s_: print(s_, flush=True))
         nets = [n for n in nets if W.pieces(n)[2] > 1]
+    dropped = drop_nets(list(W.netname.values()), O["drop"]) if "drop" in O else ()
     if "keep" in O and os.path.exists(O["keep"]):
-        keep_routes(W, O["keep"], lambda s: print(s, flush=True), onew=opt["w"] if abs(opt["w"] - opt["neck"]) < 1e-6 and opt["w"] < 0.2 else None)
+        keep_routes(W, O["keep"], lambda s: print(s, flush=True), onew=opt["w"] if abs(opt["w"] - opt["neck"]) < 1e-6 and opt["w"] < 0.2 else None, drop=dropped)
         nets = [n for n in nets if W.pieces(n)[2] > 1]
     if "quiet" in O:               # --quiet=AGGRESSORS;;QUIET: no routing; move quiet nets away from switching copper
         open0 = {n: W.pieces(n)[2] for n in nets}

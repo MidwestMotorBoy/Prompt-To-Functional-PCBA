@@ -17,12 +17,13 @@
 #                                 cu.kicad_pcb -> DRC -> DC loss -> cu.e.json + terms.json for the router.
 #                                 copper.txt / routes.txt / plan.env (copper recipe overrides) default to the
 #                                 files beside moves.txt
-#   route <run> [last pass] [--keep[=routes.json]] [--no-improve] [--no-quiet] [--no-retree] [--no-rrr] [--no-esc]
+#   route <run> [last pass] [--keep[=routes.json] [--drop=NET,NET]] [--no-improve] [--no-quiet] [--no-retree] [--no-rrr] [--no-esc]
 #                                 Kelvin taps, power pieces, signals, then passes with real fills (default 4); the
 #                                 improve step (tracks that cut the loaded ground / supply sheets laid again, 2 min);
 #                                 etidy; result rt.kicad_pcb, scored with its own copper (rt.score.json).
 #                                 --keep: start from this run's last routes (or the named rt.routes.json of another
-#                                 run with the same placement): what still fits is kept, the rest is routed
+#                                 run with the same placement): what still fits is kept, the rest is routed;
+#                                 --drop=NET,NET: throw the kept routes of these nets away and route them afresh
 #   sites <run> [--trial] [--cu]  via-site check of the placement with the router's rules, 1 min, no KiCad: nets with
 #                                 no path at all (FAIL SHUTIN), pins whose via sites their neighbours use up
 #                                 (WARN NOSITE); --trial adds a trial route of the signals (WARN BOXED); --cu tests
@@ -71,7 +72,7 @@ fi
 . "$LAYOUT/env.sh"
 SUB=$1; shift
 if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi
-usage() { sed -n '2,63p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,64p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
@@ -183,8 +184,9 @@ do_route() {
     set -a; . "$R/route_env.sh"; set +a
     echo "route_env.sh applied: $(grep -oE '^[[:space:]]*(export[[:space:]]+)?[A-Z_][A-Z0-9_]*=' "$R/route_env.sh" | sed -E 's/export|=|[[:space:]]//g' | tr '\n' ' ')"
   fi
-  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;; --no-retree) export RETREE=0;; --no-rrr) export EROUTE_RRR=0;; --rrr) export EROUTE_RRR=1;; --no-esc) export EROUTE_ESC=0;;
+  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --drop=*) export KEEP_DROP=${a#*=};; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;; --no-retree) export RETREE=0;; --no-rrr) export EROUTE_RRR=0;; --rrr) export EROUTE_RRR=1;; --no-esc) export EROUTE_ESC=0;;
     [0-9]*) N=$a;; *) echo "unknown option $a"; exit 1;; esac; done
+  [ -n "$KEEP_DROP" ] && [ -z "$KEEP" ] && { echo "--drop works on kept routes: use it with --keep"; exit 1; }
   bash $LAYOUT/route/route.sh "$R" "$N" || exit 1
   [ -f "$R/rt.kicad_pcb" ] || { echo "no rt.kicad_pcb"; exit 1; }
   bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; python3 $LAYOUT/copper/losscmp.py "$R" rt

@@ -586,7 +586,6 @@ for sweep in range(A.sweeps):
         pol = policy(net, net in ZONED)
         if pol is None: skipped['protected'] += 1; continue
         live = [u for u in by_nl[(net, layer)] if u not in removed]
-        if any(TR[u].get('locked') for u in live): skipped['locked'] += 1; continue
         tried = set(); again = True
         while again:
           again = False
@@ -597,6 +596,7 @@ for sweep in range(A.sweeps):
             cid = chain_id(net, layer, ch)
             if cid in revert or cid in tried: continue
             tried.add(cid)
+            if any(TR[u].get('locked') for u in ch['uuids']): skipped['locked'] += 1; continue      # hand copper stays as drawn; the net's other chains are cleaned
             if DBG: print(' consider', cid, len(ch['nodes']) - 1, 'pads', ch['pad0'] is not None, ch['padn'] is not None, 'keepw', ch['keepw'], file=sys.stderr)
             old = stats(ch['nodes']); ws = set(ch['w'])
             cw0 = TARGET.get(ncls(net), CLS.get(ncls(net), {}).get('track_width', 0.2))
