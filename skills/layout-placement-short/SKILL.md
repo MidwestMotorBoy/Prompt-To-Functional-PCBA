@@ -110,7 +110,7 @@ pin needs a reason or a move.
 
 Work from the connectors inward. Write the power chain from each entry terminal to each exit terminal in order, with
 the current in each link, and the data links between blocks. Use this chain rather than `flow.txt`, which prints the
-net's full current on every branch and leaves out small currents.
+net's full current on every branch and may leave out small currents.
 
 Then draft three floorplans of the big parts only: connectors as fixed, power parts, inductors, chips, and the first
 hot-loop capacitor, about 10 to 15 parts. Give each its own run (`<board>-a`, `-b`, `-c`, each made with `L init`),
