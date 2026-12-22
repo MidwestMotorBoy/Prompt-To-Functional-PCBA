@@ -49,7 +49,7 @@ class PlannerA(pc.Planner):
                 todo = [p for p in pads]
                 if SEALED:       # also every other small part's signal pad sealed inside the loop hulls (not IC pins)
                     for q, qg in self.padpoly[L]:
-                        if qg is None or q["ref"] == ref or q in todo or len(self.d.by_ref[q["ref"]]) > 4: continue
+                        if qg is None or not q["net"] or q["ref"] == ref or q in todo or len(self.d.by_ref[q["ref"]]) > 4: continue
                         if self.d.role(q["net"]) == "signal" and any(h.buffer(-0.05).contains(qg.centroid) for h in hulls): todo.append(q)
                 for p in todo:
                     if self.d.role(p["net"]) != "signal": continue

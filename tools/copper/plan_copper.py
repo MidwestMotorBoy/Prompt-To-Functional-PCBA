@@ -1,4 +1,4 @@
-"""plan_copper.py <cu_dump.json of the placed bare board> <constraints.json> <out spec.json> [intent.json] [--escape=0.4] [--mirror=3] [--grow=1.5]
+"""plan_copper.py <cu_dump.json of the placed bare board> <constraints.json> <out spec.json> [intent.json] [--escape=0.4] [--mirror=3] [--grow=1.5] [--router_a=1] [--short_mm=15]
 Power copper for a placed board, generated from the circuit code: no coordinates typed by hand, the same rules on
 every placement. Writes a spec (zones, vias, tracks) that write_copper.py puts into the board.
 
@@ -64,9 +64,11 @@ HOLE_GAP = 0.25      # drill edge to drill edge (KiCad's default hole-to-hole)
 PAD_HOLE_GAP = 0.45  # to a plated pad hole of 0.5 mm or more (Monolith's 'Pad hole spacing' rule)
 RAST_MM = 0.1        # margin for the planning raster on via and track clearances
 WIDE_COST = 3.0      # extra path cost, per cell, for running narrower than the target width
-ROUTER_A = 1.0       # a power net under this current gets no outer-layer copper tree unless it is a bus: a router track
-                     # carries it, and a tree would take a strip of the outer layer the length of the net (3V3, 0.5 A,
-                     # ran 60 mm along Monolith's edge)
+ROUTER_A = 1.0       # a power net under this current is left to the router unless it is a bus or small_plan() takes it: a
+                     # tree would take a strip of the outer layer the length of the net (3V3, 0.5 A, ran 60 mm along
+                     # Monolith's edge). --router_a=A
+SHORT_MM = 15.0      # a power net under ROUTER_A whose terminals span no more than this is planned: a supply hop
+                     # (connector to fuse, fuse to regulator), not a supply tree. --short_mm=MM, 0 = off
 EXIT_MM = 1.2        # exit lane kept for a power pin of an IC with pins of two or more power nets (exits())
 DETOUR_MAX_MM = 10.0 # a detour on the other outer layer longer than this is not drawn (it would take the layer). The
                      # hand board takes Port 2's switch node from the half-bridge's enclosed SW pad to the inductor this
@@ -125,6 +127,8 @@ class Planner:
         self.lanes = [(l, LineString(ln["points"]).buffer(ln.get("width_mm", 1.0) / 2)) for ln in (intent or {}).get("lanes", []) for l in ln.get("layers", self.layers)]
         self.zones = {}; self.vias = []; self.tracks = []; self.notes = []; self.report = {}
         self.netid = {n: i for i, n in enumerate(self.d.board_nets)}
+        self.small = {}      # nets under ROUTER_A that are planned all the same: net -> why (small_plan)
+        self.loop_lanes = []  # (net, layer, shape) kept free for a regulator's switch pin (switch_lane)
         # per-layer obstacle rasters
         self.padnet = {L: np.full((self.H, self.W), -1, np.int32) for L in self.layers}
         self.padpoly = {L: [] for L in self.layers}
@@ -132,6 +136,15 @@ class Planner:
             for L, recs in p["shapes"].items():
                 if L not in self.padnet: continue
                 for r in recs: self.fill(self.padnet[L], Polygon(r["ring"]), self.netid[p["net"]])
+                self.padpoly[L].append((p, self.d.pad_poly(p, L)))
+        # a pad with no net (an unconnected pin) is copper all the same: every net keeps the clearance from it. Its id
+        # is one past the board's nets; it gets no escape room, no track leaves it
+        for p in D["pads"]:
+            if p["net"] or p.get("npth"): continue
+            p.setdefault("key", f'{p["ref"]}.{p["num"]}')
+            for L, recs in p["shapes"].items():
+                if L not in self.padnet: continue
+                for r in recs: self.fill(self.padnet[L], Polygon(r["ring"]), len(self.netid))
                 self.padpoly[L].append((p, self.d.pad_poly(p, L)))
         self.npth = [Point(p["x"], p["y"]).buffer(p.get("drill", 0) / 2 + EDGE_MM) for p in D["pads"] if p.get("npth")]      # a hole is an edge
         self.block = {L: ~self.raster(self.inside) for L in self.layers}
@@ -153,7 +166,7 @@ class Planner:
         self.cu = {L: np.full((self.H, self.W), -1, np.int32) for L in self.layers}     # generated copper by net
         self.drilled = [(p["x"], p["y"], p["drill"]) for p in D["pads"] if p.get("drill")]
         self.viamap = np.full((self.H, self.W), -1, np.int32)
-        self.signal = np.array([self.d.role(n) == "signal" for n in self.d.board_nets])
+        self.signal = np.array([self.d.role(n) == "signal" for n in self.d.board_nets] + [False])      # last: pads with no net
         self.exits()
 
     def exits(self):
@@ -223,12 +236,13 @@ class Planner:
         cut = []
         for p, pg in self.padpoly[L]:
             if p["net"] == net or pg is None: continue
-            extra = self.escape if self.d.role(p["net"]) == "signal" and (loose_near is None or pg.distance(loose_near) > NEAR_TERM_MM) else 0.0
+            extra = self.escape if p["net"] and self.d.role(p["net"]) == "signal" and (loose_near is None or pg.distance(loose_near) > NEAR_TERM_MM) else 0.0
             cut.append(pg.buffer(self.clr + extra, 4))
         for (n2, L2), z in self.zones.items():
             if L2 == L and n2 != net and not z["soft"]: cut.append(z["geom"].buffer(self.clr, 4))
         for v in self.vias:
             if v["net"] != net: cut.append(Point(v["x"], v["y"]).buffer(VIA_D / 2 + self.clr, 8))
+        cut += [k.buffer(self.clr, 4) for n2, L2, k in self.loop_lanes if L2 == L and n2 != net]
         return g.difference(unary_union(cut)) if cut else g
 
     def place_vias(self, net, near, count, layers_ok=None, inside=None, toward=None, link=None, link_w=0.4):
@@ -366,6 +380,9 @@ class Planner:
             if not pp or not gp: self.notes.append(f"{name}: switch or capacitor pads not on {L}"); continue
             near = unary_union([self.d.pad_poly(p, L) for p in pp + gp])
             sup, ret, how = self.loop_pours(P, G, L, sw, pp, gp, near, caps)
+            lane = self.switch_lane(ref, L, sup, ret, near)
+            if lane:      # drawn again with a way out for the regulator's switch pin
+                self.loop_lanes.append(lane); sup, ret, how = self.loop_pours(P, G, L, sw, pp, gp, near, caps); how += ", lane for " + lane[0]
             self.add_zone(P, L, sup, 30, kind="hot loop " + name)
             self.add_zone(G, L, ret, 25, kind="hot loop " + name)
             nv = 0
@@ -376,6 +393,35 @@ class Planner:
             if swg: nv += len(self.place_vias(G, unary_union([self.d.pad_poly(p, L) for p in swg]), 3, inside=ret))
             rep[name] = dict(shape=how, layer=L, supply_mm2=round(sup.area, 1), return_mm2=round(ret.area, 1), return_vias=nv)
         self.report["hot_loops"] = rep
+
+    def switch_lane(self, ref, L, sup, ret, near):
+        """The loop pours of a small regulator can meet round its switch pin and seal it in (a SOT-23 with the switch pin
+        between supply and ground). When a planned switching net has no way left from the IC's switch pin to its other
+        terminals: (net, L, strip), a straight strip as wide as the pin out of the package past the loop's pads, clear
+        of every other pad. None when the pin is not sealed in or no such strip fits."""
+        for p in self.d.by_ref[ref]:
+            if p["key"] not in self.d.ic_sw_pins or L not in p["shapes"] or self.d.power.get(p["net"], {}).get("kind") != "switching": continue
+            net = p["net"]; pg = self.d.pad_poly(p, L)
+            others = [self.d.pad_poly(q, L) for g in self.d.terminals(net) if g["ref"] != ref for q in g["pads"] if L in q["shapes"]]
+            if not others: continue
+            own = self.raster(pg); goal = self.raster(unary_union(others))
+            pours = ndimage.distance_transform_edt(~self.raster(unary_union([sup, ret]))) * RES - self.clr
+            lab, _ = ndimage.label((np.minimum(self.room(net, L, loose=True), pours) >= MIN_W / 2) | own | goal)
+            if set(np.unique(lab[own])) & set(np.unique(lab[goal])): continue
+            pk = unary_union([self.d.pad_poly(q, L) for q in self.d.by_ref[ref] if L in q["shapes"]]).bounds
+            a0, b0, a1, b1 = pg.bounds; cx, cy = (a0 + a1) / 2, (b0 + b1) / 2; w = min(a1 - a0, b1 - b0); hull = near.convex_hull
+            pads = unary_union([g for q, g in self.padpoly[L] if q["net"] != net and g is not None]); best = None
+            for dx, dy, edge, ex, ey in ((-1, 0, a0 - pk[0], a0, cy), (1, 0, pk[2] - a1, a1, cy), (0, -1, b0 - pk[1], cx, b0), (0, 1, pk[3] - b1, cx, b1)):
+                if edge > 0.3: continue
+                for k in range(3, 81):
+                    end = Point(ex + dx * k * RES, ey + dy * k * RES); g = LineString([(cx, cy), (end.x, end.y)]).buffer(w / 2, cap_style=2)
+                    if g.difference(pg).distance(pads) < min(self.clr, pg.distance(pads)) - 1e-3: break
+                    if hull.distance(end) >= w / 2 + self.clr:
+                        sc = k * RES + unary_union(others).distance(end)
+                        if best is None or sc < best[0]: best = (sc, g)
+                        break
+            if best: return (net, L, best[1])
+        return None
 
     def loop_pours(self, P, G, L, sw, pp, gp, near, caps):
         """Supply and return pours of one hot loop. Candidates: the convex hull of each net's pads (widest, least
@@ -482,13 +528,26 @@ class Planner:
         self.add_zone(net, Lo, self.clip_others(net, Lo, unary_union([self.corridor(pth, rr, w), ends]), loose_near=ends), 18, kind="detour")
         self.spine(net, Lo, pth); return True
 
+    def small_plan(self, net, T, span):
+        """Why a net under ROUTER_A is planned all the same, or None (left to the router): a switching node (its
+        copper closes a converter's loop whatever its current), a net whose terminals the constraints name
+        (copper.terminals), or a short hop. A long low-current supply tree stays with the router."""
+        if len(T) < 2: return None
+        if self.d.power[net]["kind"] == "switching": return "switching node"
+        if self.d.C.get("copper", {}).get("terminals", {}).get(self.d.C_name(net)): return "named in copper.terminals"
+        return f"short, {span:.1f} mm" if span <= SHORT_MM else None
+
     def net_step(self, net):
         T = self.d.terminals(net); I = self.d.current(net)
         if not T: return
-        if I < ROUTER_A and net not in self.bus_nets:
-            self.report.setdefault("nets", {})[net] = dict(current_a=I, terminals=len(T), span_mm=0, joined=[], left_to_router=[f"all ({I} A, under {ROUTER_A} A)"], vias=0); return
         pts = [Point(p["x"], p["y"]) for g in T for p in g["pads"]]; span = math.hypot(*(np.ptp([[q.x, q.y] for q in pts], axis=0))) if len(pts) > 1 else 0
+        if I < ROUTER_A and net not in self.bus_nets:
+            why = self.small_plan(net, T, span)
+            if why: self.small[net] = why
+            else:
+                self.report.setdefault("nets", {})[net] = dict(current_a=I, terminals=len(T), span_mm=round(span, 1), joined=[], left_to_router=[f"all ({I} A, under {ROUTER_A} A, span {span:.0f} mm)"], vias=0); return
         rep = dict(current_a=I, terminals=len(T), span_mm=round(span, 1), joined=[], left_to_router=[], vias=0)
+        if net in self.small: rep["small"] = self.small[net]
         layer_I = {L: 0.0 for L in self.outer}
         for g in T:
             for L in self.outer:
@@ -644,7 +703,7 @@ class Planner:
             for net in nets:
                 for L in self.outer:
                     z = self.zones.get((net, L))
-                    if not z or z["soft"] or "mirror" in z["kinds"]: continue      # the copy stays a copy: the other side is for routing
+                    if not z or z["soft"] or "mirror" in z["kinds"] or net in self.small: continue      # the copy stays a copy: the other side is for routing; a small net has the width it needs
                     g = z["geom"].buffer(d, 4).intersection(self.inside)
                     g = self.clip_others(net, L, g)
                     tr = [LineString([t["a"], t["b"]]).buffer(t["w"] / 2 + self.clr, 4) for t in self.tracks if t["layer"] == L and t["net"] != net]
@@ -707,6 +766,7 @@ class Planner:
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; opt = dict(x[2:].split("=", 1) for x in sys.argv[1:] if x.startswith("--"))
+    ROUTER_A = float(opt.get("router_a", ROUTER_A)); SHORT_MM = float(opt.get("short_mm", SHORT_MM))
     intent = json.load(open(a[3])) if len(a) > 3 else None
     pl = Planner(a[0], a[1], intent, escape=float(opt.get("escape", 0.4)), grow=float(opt.get("grow", 1.5)), mirror=float(opt.get("mirror", 3)))
     spec = pl.run(); json.dump(spec, open(a[2], "w"))

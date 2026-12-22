@@ -357,7 +357,7 @@ class PlannerP(LateJoin, pa.PlannerA):
             for net in nets:
                 for L in self.outer:
                     z = self.zones.get((net, L))
-                    if not z or z["soft"] or "mirror" in z["kinds"] or (net, L) in frozen: continue
+                    if not z or z["soft"] or "mirror" in z["kinds"] or (net, L) in frozen or net in self.small: continue
                     base = z["geom"]
                     dd = dead.get((net, L))
                     if dd: base = base.difference(unary_union([q.buffer(0.02) for q in dd]))
@@ -400,13 +400,14 @@ def main():
     pa.ALL_GATES = int(opt.pop("all_gates", pa.ALL_GATES)); pa.SEALED = int(opt.pop("sealed", pa.SEALED)); pa.TAPS = int(opt.pop("taps", pa.TAPS))
     for k in list(OPT):
         if k in opt: OPT[k] = type(OPT[k])(float(opt.pop(k))) if isinstance(OPT[k], (int, float)) else opt.pop(k)
+    pc.ROUTER_A = float(opt.pop("router_a", pc.ROUTER_A)); pc.SHORT_MM = float(opt.pop("short_mm", pc.SHORT_MM))
     intent = json.load(open(a[3])) if len(a) > 3 else None
     pl = PlannerP(a[0], a[1], intent, escape=float(opt.get("escape", 0.4)), grow=float(opt.get("grow", 1.5)), mirror=float(opt.get("mirror", 3)))
     spec = pl.run(); json.dump(spec, open(a[2], "w"))
     R = spec["report"]
     print("portcu options", json.dumps(OPT))
     for n, r in R.get("nets", {}).items():
-        print(f"{n}: {r['current_a']} A, {r['terminals']} terminals, span {r['span_mm']} mm, layer {r.get('main_layer')}{' + ' + r['inner_layer'] if 'inner_layer' in r else ''}, vias {r['vias']}, left to router {r['left_to_router']}")
+        print(f"{n}: {r['current_a']} A, {r['terminals']} terminals, span {r['span_mm']} mm, layer {r.get('main_layer')}{' + ' + r['inner_layer'] if 'inner_layer' in r else ''}, vias {r['vias']}, left to router {r['left_to_router']}{' (small net planned: ' + r['small'] + ')' if r.get('small') else ''}")
     print("hot loops", json.dumps(R.get("hot_loops")))
     print("return pads", json.dumps({k: (v if not isinstance(v, list) else v[:12]) for k, v in R["return_pads"].items()}))
     print("gate escapes", json.dumps(R.get("gate_escapes")))
