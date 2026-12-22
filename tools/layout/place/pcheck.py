@@ -50,7 +50,7 @@ import sys, os, json, math, re, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import plib
-from plib import box_gap, box_overlap
+from plib import box_gap, box_overlap, corner_tie
 
 NORM = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}
 
@@ -69,6 +69,7 @@ def pad_side(B, r, pads):
     for i, p in enumerate(pads):
         dx, dy = (p["x"] - cx) / (w / 2), (p["y"] - cy) / (h / 2)
         if p["num"] in big or (len(pads) >= 5 and max(abs(dx), abs(dy)) < 0.2): out[i] = "C"
+        elif corner_tie(p, dx, dy): out[i] = corner_tie(p, dx, dy)
         elif abs(dx) > abs(dy): out[i] = "E" if dx > 0 else "W"
         else: out[i] = "S" if dy > 0 else "N"
     return out

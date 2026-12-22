@@ -257,11 +257,21 @@ class Board:
 NORM = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}
 
 
+def corner_tie(p, dx, dy):
+    """side of a pad as far along one axis as along the other (within 15 %, dx and dy as shares of the half courtyard: the
+    corner pins of a SOT-23-6), from its long axis, which points out of the package; None when there is no tie or no long axis"""
+    b = p["box"]; w, h = b[2] - b[0], b[3] - b[1]
+    if abs(abs(dx) - abs(dy)) > 0.15 * max(abs(dx), abs(dy)) or max(w, h) < 1.3 * min(w, h): return None
+    return ("E" if dx > 0 else "W") if w > h else ("S" if dy > 0 else "N")
+
+
 def pad_side(B, r, pads):
     """N/E/S/W per pad from its position in the courtyard; C for a centre pad"""
     c = B.court(r); cx, cy = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2; out = []
     for p in pads:
         dx, dy = p["x"] - cx, p["y"] - cy; hw, hh = (c[2] - c[0]) / 2, (c[3] - c[1]) / 2
         if abs(dx) < 0.35 * hw and abs(dy) < 0.35 * hh: out.append("C"); continue
+        t = corner_tie(p, dx / max(hw, 1e-6), dy / max(hh, 1e-6))
+        if t: out.append(t); continue
         out.append(("E" if dx > 0 else "W") if abs(dx) / max(hw, 1e-6) > abs(dy) / max(hh, 1e-6) else ("S" if dy > 0 else "N"))
     return out

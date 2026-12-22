@@ -22,7 +22,7 @@ Coordinates are mm, x to the right, y down. You write `<run>/moves.txt` yourself
 |---|---|
 |`LAYOUT_BOARD=<pack> L init <run>`|make the run folder `$RUNS/<run>` (default `<repo>/../runs`)|
 |`L parts <run> ["section" or REF ...]`|sections and parts (`=` fixed, `*` not placed); one part pad by pad, with distances to placed partners|
-|`L pads <run> REF ...`|pad positions as placed; trust this over `L pinmap REF <run>`, which can name the wrong side on small packages|
+|`L pads <run> REF ...`|pad positions as placed|
 |`L moves <run>`|seconds: applies `<run>/moves.txt`, checks it, draws `place.png`, writes `flow.txt` and `room.txt`|
 |`L nets <run>`|signal connections by class, worst first, with pictures; pin order along each chip edge against the order of the partners; `OVER LIMIT` marks a distance the budgets file does not allow. Unplaced parts are left out|
 |`L render-place <run> --window=x0,y0,x1,y1`|zoomed picture|
