@@ -6,7 +6,7 @@
 #                                 eplace.py; copies moves.txt/copper.txt/routes.txt/plan.env from the example dir if given
 #                                 ("example" = the board pack's worked example; full repository only)
 #   fork  <old run> <new run>     a new run from an old one's text inputs and nothing else: moves.txt, copper.txt,
-#                                 routes.txt, plan.env, constraints_plan*.json, route_env.sh, the board pack, and the
+#                                 routes.txt, route_plan.txt, plan.env, constraints_plan*.json, route_env.sh, the board pack, and the
 #                                 old run's last routes as <new>/keep_<old>.routes.json (for route --keep=). No
 #                                 boards, no results: edit the files in the new run, then moves / place it
 #   moves <run> [moves.txt]       placement screen in seconds: moves -> placement.json, the placement check and
@@ -116,7 +116,7 @@ do_fork() {    # a new run from an old run's text inputs (a new run name for eac
   case $2 in */*) N=$2;; *) N=$RUNS/$2;; esac
   [ -e "$N/moves.txt" ] && { echo "$N already has a moves.txt: pick a new run name"; exit 1; }
   mkdir -p "$N" && N=$(cd "$N" && pwd); local got=""
-  for f in moves.txt copper.txt routes.txt plan.env route_env.sh board.path; do [ -f "$O/$f" ] && cp "$O/$f" "$N/$f" && got="$got $f"; done
+  for f in moves.txt copper.txt routes.txt route_plan.txt plan.env route_env.sh board.path; do [ -f "$O/$f" ] && cp "$O/$f" "$N/$f" && got="$got $f"; done
   for f in "$O"/constraints_plan*.json; do [ -f "$f" ] && cp "$f" "$N/" && got="$got $(basename "$f")"; done
   # a plan.env that names a file inside the old run folder now names the copy in the new one
   if [ -f "$N/plan.env" ] && grep -qF "$O/" "$N/plan.env"; then sed -i "s|$O/|$N/|g" "$N/plan.env"; echo "plan.env: paths into $O now point into $N"; fi
@@ -139,6 +139,7 @@ do_place() {
   [ "$MD" = "$R" ] || cp "$MD"/constraints_plan*.json "$R/" 2>/dev/null   # a planner constraints file the plan.env names ($PWD/...)
   for p in "$CF:copper.txt" "$RF:routes.txt"; do local src=${p%%:*} dst=$R/${p##*:}
     if [ -f "$src" ]; then [ "$(readlink -f "$src")" = "$(readlink -f "$dst")" ] || cp "$src" "$dst"; else : > "$dst"; fi; done
+  if [ "$MD" != "$R" ]; then if [ -f "$MD/route_plan.txt" ]; then cp "$MD/route_plan.txt" "$R/"; else rm -f "$R/route_plan.txt"; fi; fi   # the router's optional plan (route/eplan.py)
   local PL=$LAYOUT/place/eplace.py
   python3 $PL "$R/base.e.json" "$R/moves.txt" "$R/placement.json" | tee "$R/place.log" | tail -15 || { echo "eplace failed"; exit 1; }
   local CK; CK=$(bash $LAYOUT/place/place.sh check-place "$R" 2>&1)

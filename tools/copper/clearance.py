@@ -66,6 +66,8 @@ class _Eval:
         return a if isinstance(a, bool) else None
     def same(self, a, b):
         if isinstance(a, bool) or isinstance(b, bool): return a == b if type(a) is type(b) else None
+        if "type" in (a[0], b[0]):                     # zones are not told apart here: such a rule is named, not guessed
+            t = b if a[0] == "type" else a; return a[1] == b[1] if t[1] in ("Pad", "Track", "Via") else None
         if a[0] == "cls" and b[0] == "cls": return a[1] == b[1]
         for x, y in ((a, b), (b, a)):
             if x[0] == "cls": return any(fnmatch.fnmatchcase(c, y[1]) for c in x[1]) or fnmatch.fnmatchcase(",".join(x[1]), y[1])
@@ -93,7 +95,7 @@ class _Eval:
             if prop == "hasNetclass" and len(args) == 1: return any(fnmatch.fnmatchcase(c, args[0]) for c in it["cls"])
             if prop == "hasExactNetclass" and len(args) == 1: return ",".join(it["cls"]) == args[0]
             return None
-        if prop == "Type": return ("val", it["type"])
+        if prop == "Type": return ("type", it["type"])
         if prop in ("Net", "NetName"): return ("val", it["net"])
         if prop in ("NetClass", "Net_Class"): return ("cls", it["cls"])
         return None
@@ -124,7 +126,7 @@ class Clearances:
                 nm = re.match(r'\(rule\s+(?:"([^"]*)"|(\S+))', body); nm = nm.group(1) or nm.group(2)
                 toks = _tokens(c.group(1)) if c else []
                 if toks is None: self._skip(nm, v); continue
-                if any(k == "id" and s.endswith(".NetName") for k, s in toks): self._byname = True
+                if any(k == "id" and s.endswith((".NetName", ".Net")) for k, s in toks): self._byname = True
                 self.rules.append((nm, v, toks))
         self.sigs = sorted({self.sig(n) for n in [""] + self.nets})
         self._rep = {}

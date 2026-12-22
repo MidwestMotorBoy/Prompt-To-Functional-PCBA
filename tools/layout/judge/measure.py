@@ -30,7 +30,7 @@ class Run:
         s.base = load(s.dir + '/base.e.json')
         s.B = plib.Board(s.base, rules=s.rules, constraints=E('BOARD_CONSTRAINTS'), netlist=E('BOARD_NETLIST'))
         s.B.set(load(s.dir + '/placement.json') or {})
-        s.nets = s.B.nets(); s.nc = s.base.get('netclass', {})
+        s.nets = s.B.nets(); s.nc = {plib.norm_net(n): c for n, c in s.base.get('netclass', {}).items()}
         s.plane = set(s.rules.get('plane_nets', ['GND']))
         s.cls = s.classify()
     def pads(s, pin):

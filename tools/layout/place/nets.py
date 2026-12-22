@@ -234,8 +234,9 @@ class Nets:
         used = set(); done = set()
         for k0 in sorted(adj):
             if not big(k0[0]): continue
-            stack = [(k0, [], {k0})]
-            while stack:
+            stack = [(k0, [], {k0})]; left = 20000           # many parts side by side: enough paths, the rest show as branches
+            while stack and left:
+                left -= 1
                 k, hops, seen = stack.pop()
                 if k != k0 and big(k[0]) and hops:
                     if k[0] != k0[0]:

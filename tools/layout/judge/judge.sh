@@ -33,8 +33,8 @@ plan() {
     F=$(readlink -f "$F"); D=$(dirname "$F"); [ -n "$NM" ] || NM=$(basename "$D")
     [ -z "${SRC[$NM]}" ] || die "two runs are called $NM: name them, e.g. A1=$a"
     SRC[$NM]=$F; N+=("$NM"); [ "$a" = "$AG" ] && first=$NM
-    if [ -f "$D/board.path" ]; then P=$(basename "$(cat "$D/board.path")"); [ -n "$LAYOUT_BOARD" ] || export LAYOUT_BOARD=$P
-      [ "$P" = "$(basename "$LAYOUT_BOARD")" ] || die "$a is a placement of $P, not of $LAYOUT_BOARD"; fi
+    if [ -f "$D/board.path" ]; then P=$(cat "$D/board.path"); [ -n "$LAYOUT_BOARD" ] || { export LAYOUT_BOARD=$P; [ "$P" -ef "$HERE/../boards/$(basename "$P")" ] && LAYOUT_BOARD=$(basename "$P"); }
+      [ "$(basename "$P")" = "$(basename "$LAYOUT_BOARD")" ] || die "$a is a placement of $P, not of $LAYOUT_BOARD"; fi
   done
   [ -n "$LAYOUT_BOARD" ] || die "set LAYOUT_BOARD: these folders do not record their board"
   if [ -z "$OUT" ]; then local i=1; while [ -e "$RUNS/judge$i" ]; do i=$((i+1)); done; OUT=$RUNS/judge$i; fi
