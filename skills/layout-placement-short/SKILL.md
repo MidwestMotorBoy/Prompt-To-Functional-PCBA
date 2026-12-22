@@ -15,7 +15,8 @@ top of `moves.txt` go in `plan.md` instead.
 
 ## Tools
 
-Run from the repo root; `L` stands for `tools/layout/layout.sh`. Coordinates are mm, x to the right, y down.
+Run from the repo root, with `RUNS` exported and `L() { tools/layout/layout.sh "$@"; }` defined in each shell.
+Coordinates are mm, x to the right, y down. You write `<run>/moves.txt` yourself; `L init` makes none.
 
 |Command|Use|
 |---|---|
@@ -23,17 +24,17 @@ Run from the repo root; `L` stands for `tools/layout/layout.sh`. Coordinates are
 |`L parts <run> ["section" or REF ...]`|sections and parts (`=` fixed, `*` not placed); one part pad by pad, with distances to placed partners|
 |`L pads <run> REF ...`|pad positions as placed; trust this over `L pinmap REF <run>`, which can name the wrong side on small packages|
 |`L moves <run>`|seconds: applies `<run>/moves.txt`, checks it, draws `place.png`, writes `flow.txt` and `room.txt`|
-|`L nets <run>`|signal connections by class, worst first, with pictures; pin order along each chip edge against the order of the partners|
+|`L nets <run>`|signal connections by class, worst first, with pictures; pin order along each chip edge against the order of the partners; `OVER LIMIT` marks a distance the budgets file does not allow. Unplaced parts are left out|
 |`L render-place <run> --window=x0,y0,x1,y1`|zoomed picture|
 |`L look <run> --place`|`look_place/parts.png`: power links with their lengths, and the review packet|
 |`L try <run> snippet.txt`|tests a few move lines before you keep them|
 |`L fork <old> <new>`|copy a run's text inputs (copy `plan.md` yourself)|
 |`L sites <run>`|about 1 min: pins with no room for a via|
 |`L place <run> <run>/moves.txt`|minutes: plans copper, runs DRC and loss; refuses while a part is unplaced|
-|`L hot <run> cu`|1 to 10 min: hot-loop inductance on the planned copper|
+|`L hot <run> cu`|1 to 10 min: hot-loop inductance on the planned copper; compare it with `loops` in the budgets file yourself, the limit it prints is the kit's|
+|`L rules <run> cu`|seconds, after `L place`: the design's own layout rules|
 
-In a file argument write the real path, `$RUNS/<run>/...`. If `L nets` is missing or refuses a half-placed board, use
-`L parts <run> REF` for distances.
+In a file argument write the real path, `$RUNS/<run>/...`.
 
 `moves.txt` holds one move per line, applied top to bottom, with the reason after `#`:
 
@@ -53,11 +54,13 @@ Offsets do not turn with the anchor. Write a second copy of a block with the sam
 
 Read only: the design's README, its budgets file if there is one (spacing by voltage, noise limits, lengths), the
 pack's `board.sh` and `place_rules.json`, and the constraints file `board.sh` names (`nets`, `hot_loops`, `serves`,
-`kelvin`, `heat`). If the pack holds a finished example, leave it closed until your floorplan is chosen. Then `L init
+`kelvin`, `heat`). If there is a finished layout (pack `examples/`, design `layout/` or `fab/`), leave it closed until
+your floorplan is chosen. Take the layer stack from `board.sh` and the template; they win over the README. Then `L init
 <board>-a`, `L parts`, and `L pads` on the fixed connectors. Start `plan.md` in that run with: the layer stack and
 what each layer carries, the fixed parts and which pad of each connector carries what, the side parts may use, the
-`near` limits (the check enforces them), and any spacing rule wider than normal. The check knows courtyards, not
-voltage, so you leave the wide gaps yourself.
+`near` limits (`L moves` enforces them; the budgets file may hold others, which `L nets` shows), and a table of every
+net that needs wide spacing with its gap and pads. The check knows courtyards, not voltage: measure those gaps pad to
+pad with `L pads`, and keep parts of the same voltage together.
 
 ## (a) Current story
 
@@ -88,7 +91,8 @@ parts, so undeclared filter and divider parts are the ones that drift to whereve
 - **Kind** says which ends need a track:
   - *two-ended*: both pads go to nearby pins (bootstrap, series gate resistor, compensation, differential filter).
     Place it tight, with no via.
-  - *stitch*: one pad on a net that has a plane (`plane_nets` in the placement rules). Only the other end pulls; the
+  - *stitch*: one pad on a net that has a plane (`plane_nets` in the placement rules). Only the other end pulls (a supply in `plane_nets` but not in
+    `SOFTNETS` may have no sheet: then it needs a track like any net); the
     plane end needs a free via spot beside it, so the part can turn or stand a little further out.
   - *chain*: resistors in series, or a divider. The junction with the high impedance sits at the pin that reads it,
     with its lower resistor and filter capacitor. The far end, on a stiff net, may be long.
@@ -118,11 +122,11 @@ or folded, converter at its source or at its load, which chip edge faces the pow
 stages, or where the most sensitive block sits. Test: list the neighbours of each big part. If two plans give the same
 list, replace one. If the fixed parts truly leave fewer choices, say which part rules the others out.
 
-Check that each can hold its small parts: courtyard area of each block, plus roughly as much again for copper, vias
-and escapes, against the area you gave it. Then compare them in a table in
+Check that each can hold its small parts: work out (free board area - movable courtyards) / movable courtyards, and
+give each block its courtyard area plus that share, more where spacing is wide or many signals leave. Then compare them in a table in
 `plan.md`, one column per plan, one row for each of:
 
-- Power chain: sum over links of current x length
+- Power chain: sum over links of current x length; list high-voltage, low-current links apart, by length
 - Hot loop: can its parts sit pad to pad; which way does the switch node leave
 - Longest gate-drive run, and longest sense run
 - Distance from each switch node and inductor to the nearest sensitive pin
@@ -143,7 +147,8 @@ Take the blocks in order of what is hardest to place: switching stages, then sen
 and their supplies, then the rest. Around each core chip or switch pair, place from most to least sensitive:
 
 1. Hot-loop capacitor: on the switch's side of the board, a pad facing each end of the loop, nothing of another net
-   between, and via room beside its ground pad and the switch's ground pins.
+   between except the switch pin itself, and via room beside its ground pad and the switch's ground pins.
+   The first capacitor listed in `hot_loops` is the one the check measures.
 2. Decoupling at named pins, smallest value nearest.
 3. Gate drive and bootstrap; the gate track and its return run together, so think of them as one loop.
 4. Sense filters and the feedback node, on the side away from the switch node and inductor. Shunts lie in line with
@@ -167,7 +172,7 @@ hot parts copper to spread into.
 
 Run `L moves` after every few lines, and fix each FAIL line at once. Take each WARN line as a question: a part
 standing rightly at its pin can trigger one. After each block, look at a zoomed picture, read the block's lines in `L
-nets`, and fill in its distances in table (b). Copy a repeated block once the first is finished.
+nets`, run `L sites` (it takes half-placed boards), and fill in its distances in table (b). Copy a repeated block once the first is finished.
 
 ## (e) Wiring plan
 
@@ -181,6 +186,7 @@ travel together into bundles, one row each:
   other side. If a pin swap would cure it, note that for the schematic owner; do not make it.
 - A track on a layer that carries a ground or power pour cuts that pour. Choose one corridor for such tracks, away
   from the return paths of (a), and count how much of the sheet stays whole.
+- Keep corridors out from under parts the budgets file marks `no_cross`.
 - Lay out differential pairs, sense pairs and clocks first, each with unbroken ground beneath.
 - Give each supply net a row too: the pour or wide track that carries it, and its layer. A low-current supply counts,
   because the copper planner may leave it to the router.
@@ -191,7 +197,7 @@ at all, and for each `NOSITE` pin the line names the parts in its way.
 ## (f) Attack your own placement
 
 Look at `place.png`, `parts.png` from `L look <run> --place`, and the pictures from `L nets`, as if a colleague had
-drawn the board and you were asked why it will fail. (`parts.png` omits small currents, so few lines is not a pass.)
+drawn the board and you were asked why it will fail. (`parts.png` draws only nets of 1 A or more; trace the others in `L nets`.)
 Compare with your sections (a), (b), (c) and (e), and write the three worst things on the board, worst first, each
 with part names and a distance.  Good places to look: a converter far from its load, a gate or sense run longer than
 its neighbours, a part far from the pin in table (b), a path that doubles back, a block split in two, a return current
@@ -211,17 +217,18 @@ If you can start a fresh reviewer, give it the `look_place/` folder and nothing 
 way (`skills/layout-verify-and-grade/references/picture-review.md`). Otherwise report the review as your own.
 
 Then run `L place` and read `power_open`, `drc_errors` and the loss table, and `L hot <run> cu`. A net with high loss,
-or a loop over its limit (the design's budget, else the kit's), usually points at two parts that sit too far apart or
+or a loop over its limit (the budgets file's, else the kit's), usually points at two parts that sit too far apart or
 have something between them: go back to (d). An open supply whose pads are close together is copper work for the next
 stage; one whose pads are far apart is a placement fault.
 
 **Stop when** all of these hold:
 
-- no FAIL line, nothing unplaced, no `SHUTIN`;
+- no FAIL line, nothing unplaced, no `SHUTIN`, no hard rule failed, no `OVER LIMIT` without a written reason;
 - every A part in table (b) is at its pin or has a written reason;
 - every bundle in (e) has a corridor;
 - the three worst faults are closed as above, and a second list of three holds nothing worth moving a big part for;
-- the planned copper has no DRC error, and every hot loop is within its limit.
+- the planned copper has no DRC error, each `power_open` entry is explained as copper work, and every hot loop is
+  within its limit.
 
 Also stop when two rounds of (f) in a row change nothing measurable: what remains is another floorplan or done. Try a
 change only with a named cause and an expected effect. Keep the best version, not the last. Allow about 12 `L place`
