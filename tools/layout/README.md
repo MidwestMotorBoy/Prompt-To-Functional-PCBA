@@ -85,7 +85,8 @@ The kit calls these shared tools where they are: `tools/score/template`, `tools/
 
 Two defaults make a board read as drawn by a person. The copper plan ends with `copper/planner/ortho.py`: planned
 and hand tracks and every pour outline go onto 0, 45 and 90 degrees (`ORTHO=0` skips it, `ORTHO_OPTS` tunes it,
-one `ortho:` line in the `place` output says what was redrawn and what was kept). The router lays every signal at
+one `ortho:` line in the `place` output says what was redrawn and what was kept); `merge_spec.py` then joins pours
+of one net, layer and priority that touch into one zone (KiCad's zones_intersect). The router lays every signal at
 one width (`EROUTE_OPTS_DEFAULT` has `--w=0.15 --neck=0.15`), and `route --keep` narrows the tracks of an older
 two-width result. Measured on two bench boards: loss within 0.005 W, loops and noise unchanged.
 
