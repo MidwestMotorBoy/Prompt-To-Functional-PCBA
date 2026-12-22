@@ -173,17 +173,19 @@ L render-place <run> --window=...   # zoom on the block; Read the PNG
 L look <run> --place                # seconds: parts.png with every power-path link drawn and its length; a fresh
                                     # reviewer writes findings.json; L look <run> --place --check. No open reject
 L place <run> <run>/moves.txt       # placement -> copper plan -> DRC -> DC loss; prints SCORE
-L loose <run>                       # power pads off the copper although power_open is empty: must print none
+L loose <run>                       # power pads off the copper although power_open is empty: no `pads not joined` line;
+                                    # then the nets still open, and which of them are the router's on purpose
 ```
 The placement review (`L look --place`) is where a scattered power path is cheap to catch: a line over about 20 mm,
 or three times its twin's, or through another block is a reject, and after routing it costs the whole route. Give
 the `look_place/` folder to a reviewer that did not place the board (`skills/layout-verify-and-grade/references/
 picture-review.md`); read `parts.png` yourself every round as well.
 `L moves` costs nothing: run it as often as you like. `L place` refuses while any part is still beside the board
-or on the bottom side of a `top_only` board.
+or on the bottom side of a `top_only` board, or while two courtyards overlap.
 
 Budget 12 `L place` screens for placement. Read the SCORE line in this order: `power_open` (empty, or only the
-pack's `POWER_OPEN_OK` plane nets; any other open power net also prints a `WARN POWEROPEN` line with its pads
+pack's `POWER_OPEN_OK` plane nets, or nets the planner left to the router on purpose: under 1 A and spanning more
+than 15 mm, `L loose` says which; keep a lane free for those, a hand pour is not needed; any other open power net also prints a `WARN POWEROPEN` line with its pads
 under the LOSS table), `drc_errors` 0, then loss. Under it `L place` prints a `LOSS` table: the loss of every
 power net, beside the lowest a bench board reached where the pack has `LOSS_REF`, with `<- ... over the best` on
 nets more than 0.02 W over (`L loss <run>` prints it again). On a new board there is no reference: compare each

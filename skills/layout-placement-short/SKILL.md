@@ -30,7 +30,7 @@ Coordinates are mm, x to the right, y down. You write `<run>/moves.txt` yourself
 |`L try <run> snippet.txt`|tests a few move lines before you keep them|
 |`L fork <old> <new>`|copy a run's text inputs (copy `plan.md` yourself)|
 |`L sites <run>`|about 1 min: pins with no room for a via|
-|`L place <run> <run>/moves.txt`|minutes: plans copper, runs DRC and loss; refuses while a part is unplaced|
+|`L place <run> <run>/moves.txt`|minutes: plans copper, runs DRC and loss; refuses while a part is unplaced or two overlap|
 |`L hot <run> cu`|1 to 10 min: hot-loop inductance on the planned copper; compare it with `loops` in the budgets file yourself, the limit it prints is the kit's|
 |`L rules <run> cu`|seconds, after `L place`: the design's own layout rules|
 
@@ -227,7 +227,7 @@ stage; one whose pads are far apart is a placement fault.
 - every A part in table (b) is at its pin or has a written reason;
 - every bundle in (e) has a corridor;
 - the three worst faults are closed as above, and a second list of three holds nothing worth moving a big part for;
-- the planned copper has no DRC error, each `power_open` entry is explained as copper work, and every hot loop is
+- the planned copper has no DRC error, each `power_open` entry is explained as copper work or as left to the router on purpose (`L loose` says which), and every hot loop is
   within its limit.
 
 Also stop when two rounds of (f) in a row change nothing measurable: what remains is another floorplan or done. Try a
