@@ -1279,6 +1279,49 @@ Two open faults from the combined-kit check (fresh routes of the fifth-run place
 
 Files: project files `layout-bench/eighth-opus`, pictures `layout-bench/eighth/`.
 
+## Thirteenth run: Opus 5.6 against Opus 5.5 on the same kit (2026-12-22)
+
+**Question** (Logan): how does Opus 5.6 do against the earlier models?
+
+**Setup.** Three Opus 5.6 agents (claude-opus-5-6, every call checked in the transcript) on the clean start, side by
+side on a 4-core machine. Kit commit 616747e, medium effort, prompt, run caps, 12 hours, 700 tool calls and $300 are
+those of the twelfth run (three Opus 5.5 agents, 2026-12-15); only folder names, run names and the deadline differ.
+The prompt was taken word for word from that run's transcript. Prompts: `/mnt/project-files/layout-bench/prompts/`.
+All boards below were graded again by the lead with one grader (main at 6649808), because the hot-loop solver changed
+in PR 17: nH figures are lower than the ones the runs reported.
+
+| Board | Gate | Total /75 | Ringing /20 | Losses /15 | Noise /10 | Clean /10 | Loops nH | Loss W | Analog pickup mV |
+|---|---|---|---|---|---|---|---|---|---|
+| Opus 5.6 a | pass | 71.5 | 19.7 | 15 | 7.9 | 9.2 | 4.93 | 0.779 | 85 |
+| Opus 5.6 b | pass | 72.6 | 19.8 | 15 | 8.8 | 9.3 | 4.90 | 0.730 | 60 |
+| Opus 5.6 c | pass | 72.0 | 19.0 | 15 | 8.8 | 9.4 | 5.04 | 0.743 | 60 |
+| Opus 5.5 12a | pass | 70.6 | 19.7 | 15 | 7.2 | 9.1 | 4.92 | 0.974 | 128 |
+| Opus 5.5 12b | pass | 65.8 | 16.9 | 15 | 5.1 | 8.9 | 5.41 | 0.923 | 351 |
+| Opus 5.5 12c | pass | 65.1 | 19.3 | 15 | 2.1 | 8.9 | 5.00 | 0.933 | 563 |
+| Opus 5.5, eleventh run (slightly older kit) | pass | 70.8 | 19.8 | 15 | 7.1 | 9.1 | 4.91 | 0.822 | 161 |
+| Fable 5.2, sixth run (older kit) | pass | 71.8 | 19.1 | 15 | 9.0 | 9.1 | 5.03 | 0.918 | 73 |
+| Fable 5.2, seventh run (older kit) | pass | 69.6 | 19.2 | 15 | 6.4 | 9.2 | 5.01 | 0.916 | 404 |
+
+Sonnet 5.5 (seventh run, older kit) did not pass the gate: 11 connections stayed open. It was not run again.
+
+- Mean 72.0 against 67.2, and the spread fell from 5.5 points to 1.1. The worst 5.6 board beats the best of the
+  three matched 5.5 boards. With three runs each this is a clear direction, not a precise size.
+- Most of the gain is Noise (8.5 against 4.8 on average): the 5.6 agents read the per-net pickup list and moved
+  the worst nets one at a time. Loss is about 20 % lower (0.75 against 0.94 W), which the rubric does not reward:
+  Losses is full below 1.1 W.
+- Time: 3 h 0, 3 h 46 and 3 h 56, against about 3 h 20, 6 h 25 and 8 h 25. Routes also ran faster on this machine
+  (7 to 20 min; one 12c route took 75 min), so do not credit all of the time to the model.
+- Used: 4 to 6 placement screens, 3 to 7 rebuilds, 4 to 8 routes, 1 to 3 hot grades. Two of three never ran `L block`.
+- The whole session had cost about $89 when the third run ended, setup included: under $30 per board.
+- Read audit clean. By eye (lead, not blind): Port 2 is a shifted copy of Port 1 on all three, more regular than on
+  the 5.5 boards. Picture reviews inside the runs were self-reviews.
+- The board is close to used up as a test: 3 points are left, about 1.5 of them Noise.
+- Kit faults the runs named: `route_env.sh` not sourced (fixed since, PR 19); `route --keep` lays kept nets again in
+  the improve step; a hand zone in `copper.txt` deletes hand tracks above it; `L hot` drops a loop whose solve failed;
+  route times in the skill are far too long; DRV9_OFF at 164 mV and CHG_INT cost no points.
+
+Boards: `/mnt/project-files/layout-bench/thirteenth-opus56-{a,b,c}`. The small-board round is in `suite/RESULTS.md`.
+
 ## What the bench says overall
 
 - With the kit and four skills, one cheaper-model agent takes Monolith from a finished hand placement to a board
@@ -1328,6 +1371,8 @@ Files: project files `layout-bench/eighth-opus`, pictures `layout-bench/eighth/`
 - Route closure (2026-12-11): with the rip-up loop and escapes on, the router closes the four Opus and Fable
   bench placements with no hand copper, loss and loops as before. Sonnet's placement stays at 2 open: a CC
   protector in front of the PD chip's pin row, which the router names.
+- Thirteenth run: **Opus 5.6 passes three of three at 71.5 to 72.6 of 75**, against 65.1 to 70.6 for Opus 5.5 on the
+  same kit, prompt and grader, with less spread and about 20 % less copper loss.
 - Everything is modelled. No board has been built.
 
 ## Next
