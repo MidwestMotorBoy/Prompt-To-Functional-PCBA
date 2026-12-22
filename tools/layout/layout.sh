@@ -77,8 +77,7 @@ fi
 . "$LAYOUT/env.sh"
 SUB=$1; shift
 if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi
-usage() { sed -n '2,64p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
-usage() { sed -n '2,68p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,69p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
