@@ -59,6 +59,10 @@ HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/../env.sh"
 D=$(cd "$1" && pwd) || exit 1; cd "$D"; [ -f cu.kicad_pcb ] || { echo "no cu.kicad_pcb: run layout.sh place first"; exit 1; }
 KP=""; DROP=(); [ -n "$KEEP_DROP" ] && DROP=("--drop=$KEEP_DROP"); if [ -n "$KEEP" ]; then [ "$KEEP" = 1 ] && KEEP=$D/rt.routes.json
   if [ -f "$KEEP" ]; then cp "$KEEP" keep.routes.json; KP="--keep=$D/keep.routes.json"; else echo "no earlier routes $KEEP: routing from nothing"; fi; fi
+if [ -n "$KEEP_DROP" ]; then      # a mistyped net name stops here, before the last result is removed
+  python3 -c "
+import sys, json; sys.path.insert(0, sys.argv[1]); from eroute import drop_nets
+drop_nets({p['net'] for p in json.load(open('cu.e.json'))['pads'] if p.get('net')}, sys.argv[2])" "$HERE" "$KEEP_DROP" || exit 1; fi
 rm -f r[0-9]*.routes.json ri.* rk.* rq0.* rq.* rt.*; TAPS=""; [ -s routes.txt ] && TAPS="--taps=$D/routes.txt"
 SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
 FL="--flow=cu.jmap.npz${FLOW:+:$FLOW}"; FS=""; [ "$FLOW_FROM_START" = 1 ] && [ -f cu.jmap.npz ] && FS=$FL

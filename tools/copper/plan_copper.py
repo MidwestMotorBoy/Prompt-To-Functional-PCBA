@@ -8,7 +8,9 @@ What it draws, in this order (each step sees the copper of the steps before as o
  2. Hot loops, then switch nodes (power nets of kind switching): for each declared hot loop, on the switch part's layer, a supply pour and a return pour over the
     loop's pads (the rule copper the floorplan stage scored, stage_copper.py), cut back from other nets' pads; return
     vias at every capacitor and at the switch's return pads.
- 3. Power nets, highest current first. Terminals and currents come from roles.py.
+ 3. Power nets, highest current first. Terminals and currents come from roles.py. A net under ROUTER_A (1 A) is
+    planned only when it is a switching node, when the constraints name its terminals (copper.terminals), or when its
+    terminals span at most SHORT_MM (15 mm: a supply hop); it is not grown. A longer one is left to the router.
       local net  (its terminals within BUS_SPAN_MM): a copper tree on the outer layer that holds most of its
                  terminal current. Terminals are joined one at a time, nearest first, by a shortest path on a
                  0.1 mm grid. The path is as wide as the current needs (roles.width_mm) where there is room, and
@@ -25,6 +27,9 @@ What it draws, in this order (each step sees the copper of the steps before as o
     the noise antenna.
  6. --grow=MM: all power copper on the outer layers grows into the room that is left, in 0.5 mm rounds so that
     neighbouring nets share it, keeping the escape room at signal pads and out of keep-outs and lanes.
+
+A regulator's switch pin that the pours of its own hot loop would seal in gets a straight lane out (switch_lane). Pads
+with no net (unconnected pins) are obstacles like any other net's pad.
 
 Escape room: power copper on an outer layer keeps ESCAPE mm more than the clearance from every pad of a signal
 net, so a 0.2 mm track can still leave that pad (spike 4: 20 of 23 router failures were pads walled in by pours).
