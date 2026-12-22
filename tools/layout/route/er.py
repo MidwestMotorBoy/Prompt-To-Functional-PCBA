@@ -50,8 +50,9 @@ JOIN_LCOST = (1.0, 9, 2.2, 2.2, 9, 1.0)
 HOLE2HOLE = 0.2
 STACK_INFO = {}
 # how far the distance stores see (mm): must exceed half the widest track the router lays plus its clearance.
-# EROUTE_DMAX sets it (0.8 serves tracks to 1.2 mm; 1.6 serves 2.6 mm); connect() refuses a width it cannot check
-DMAX = float(os.environ.get("EROUTE_DMAX") or 0.8)
+# EROUTE_DMAX sets it (0.8 serves tracks to 1.2 mm; 1.6 serves 2.6 mm); connect() refuses a width it cannot check. On a
+# board with several clearances World raises it by itself to what a 1.2 mm track beside the widest of them needs
+DMAX = _DMAX0 = float(os.environ.get("EROUTE_DMAX") or 0.8)
 BIG = 9.0
 CLR = 0.15
 ZCLR = 0.2                           # what a pour keeps from other copper (rules zclr)
@@ -59,11 +60,11 @@ HC_CLR = 0.25
 EDGE_CLR = 0.25
 VIA_D, VIA_DRILL = 0.45, 0.3
 TOL_O, TOL_D = 0.031 + (G - 0.05) * 0.44, 0.043 + (G - 0.05) * 0.57   # raster margins: straight steps, diagonal steps (0.031, 0.043 at 0.05 mm)
-# EROUTE_CLASS_CLR=1: clearances by net class as KiCad applies them. Every net whose class in the .kicad_pro has a
-# clearance above the Default one keeps that clearance (the largest of them, HC_CLR) to all other copper, pads and
-# pours included, whichever of the two nets is being routed. Without it only the HighCurrent rule above holds.
-CLASS_CLR_ON = os.environ.get("EROUTE_CLASS_CLR", "0") == "1"
-CLASS_CLR = {}                       # net class -> clearance (mm), from the .kicad_pro (configure)
+# Clearances by net pair (tools/copper/clearance.py: the .kicad_pro classes and .kicad_dru rules, as KiCad applies them)
+# hold by themselves on a board where some pair of nets needs more than CLR and the HighCurrent rule above
+# (World.cclr); EROUTE_CLASS_CLR=0 switches them off. How: the distance stores hold true distances; sd(), dd() and rd()
+# give them as the net being routed sees them, each neighbour's distance less what that pair needs over CLR, so every
+# test against CLR in the router is a test against the pair's own clearance. A board with one clearance is untouched.
 SOFTNETS = tuple(n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n)   # plane nets (board.sh SOFTNETS)
 ACC_LEN = 0.7                        # pin access strip in front of a fine-pitch IC pin
 EDGE_NET = -2
@@ -91,7 +92,7 @@ def configure(D=None, path=None, quiet=True):
     (D['layer_types'], or read from <base>.kicad_pcb / $BOARD_TEMPLATE_DIR/board.kicad_pcb). Routing layers:
     $ROUTE_LAYERS (names or indices), else every layer that is not a plane. Rules: tools/copper/stack.rules() on
     <base>.kicad_pro/.kicad_dru beside the dump, else the board pack's template files, $ROUTE_RULES on top."""
-    global LAYERS, NL, PLANES, ROUTE_LAYERS, TAP_LAYERS, LCOST, PREF, JOIN_LCOST, CLR, ZCLR, HC_CLR, EDGE_CLR, VIA_D, VIA_DRILL, HOLE2HOLE, STACK_INFO, CLASS_CLR
+    global LAYERS, NL, PLANES, ROUTE_LAYERS, TAP_LAYERS, LCOST, PREF, JOIN_LCOST, CLR, ZCLR, HC_CLR, EDGE_CLR, VIA_D, VIA_DRILL, HOLE2HOLE, STACK_INFO
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "copper"))
     import stack as _stk
     base = None
@@ -124,15 +125,6 @@ def configure(D=None, path=None, quiet=True):
     R = _stk.rules(pick(".kicad_pro"), pick(".kicad_dru"))
     CLR, ZCLR, HC_CLR, EDGE_CLR = R["clr"], R["zclr"], R["hc_clr"], R["edge"]
     VIA_D, VIA_DRILL, HOLE2HOLE = R["via_d"], R["via_drill"], R["hole_to_hole"]
-    CLASS_CLR = {}
-    if CLASS_CLR_ON and pick(".kicad_pro"):
-        try:
-            for c in json.load(open(pick(".kicad_pro"), encoding="utf-8"))["net_settings"]["classes"]:
-                if c.get("clearance") is not None: CLASS_CLR[c["name"]] = float(c["clearance"])
-        except Exception as e:
-            print("EROUTE_CLASS_CLR: cannot read net classes (%s)" % e, flush=True)
-        wide = [v for v in CLASS_CLR.values() if v > CLR + 1e-6]
-        if wide: HC_CLR = max(wide)
     STACK_INFO = dict(layers=LAYERS, planes=[LAYERS[i] for i in PLANES], route=[LAYERS[i] for i in ROUTE_LAYERS],
                       tap=[LAYERS[i] for i in TAP_LAYERS], rules={k: v for k, v in R.items() if k != "_src"}, rules_from=R["_src"],
                       pro=pick(".kicad_pro"), dru=pick(".kicad_dru"))
@@ -159,9 +151,9 @@ def _upd(d1, n1, d2, L, y, x, d, net):
 
 
 @njit(cache=True)
-def ins_seg(d1, n1, d2, L, ax, ay, bx, by, r, net, X0, Y0):
+def _ins_seg(d1, n1, d2, L, ax, ay, bx, by, r, net, X0, Y0, reach):
     NY, NX = d1.shape[1], d1.shape[2]
-    R = r + DMAX
+    R = r + reach
     x0 = max(0, int(math.floor((min(ax, bx) - R - X0) / G)))
     x1 = min(NX - 1, int(math.ceil((max(ax, bx) + R - X0) / G)))
     y0 = max(0, int(math.floor((min(ay, by) - R - Y0) / G)))
@@ -185,7 +177,7 @@ def ins_seg(d1, n1, d2, L, ax, ay, bx, by, r, net, X0, Y0):
             d = math.sqrt(ex * ex + ey * ey) - r
             if d < 0:
                 d = 0.0
-            if d < DMAX:
+            if d < reach:
                 _upd(d1, n1, d2, L, y, x, d, net)
 
 
@@ -222,9 +214,9 @@ def _poly_dist(px, py, xs, ys):
 
 
 @njit(cache=True)
-def ins_poly(d1, n1, d2, L, xs, ys, net, X0, Y0, grow):
+def _ins_poly(d1, n1, d2, L, xs, ys, net, X0, Y0, grow, reach):
     NY, NX = d1.shape[1], d1.shape[2]
-    R = DMAX + grow
+    R = reach + grow
     x0 = max(0, int(math.floor((xs.min() - R - X0) / G)))
     x1 = min(NX - 1, int(math.ceil((xs.max() + R - X0) / G)))
     y0 = max(0, int(math.floor((ys.min() - R - Y0) / G)))
@@ -236,25 +228,25 @@ def ins_poly(d1, n1, d2, L, xs, ys, net, X0, Y0, grow):
             d = _poly_dist(px, py, xs, ys) - grow
             if d < 0:
                 d = 0.0
-            if d < DMAX:
+            if d < reach:
                 _upd(d1, n1, d2, L, y, x, d, net)
 
 
 @njit(cache=True)
-def ins_dist(d1, n1, d2, L, y0, x0, dist, net):
+def _ins_dist(d1, n1, d2, L, y0, x0, dist, net, reach):
     h, w = dist.shape
     for y in range(h):
         for x in range(w):
             d = dist[y, x]
-            if d < DMAX:
+            if d < reach:
                 _upd(d1, n1, d2, L, y0 + y, x0 + x, d, net)
 
 
 @njit(cache=True)
-def ins_min_disc(arr, cx, cy, r, X0, Y0):
+def _ins_min_disc(arr, cx, cy, r, X0, Y0, reach):
     """arr[y, x] = min(arr, distance to the disc)"""
     NY, NX = arr.shape
-    R = r + DMAX
+    R = r + reach
     x0 = max(0, int(math.floor((cx - R - X0) / G)))
     x1 = min(NX - 1, int(math.ceil((cx + R - X0) / G)))
     y0 = max(0, int(math.floor((cy - R - Y0) / G)))
@@ -268,6 +260,13 @@ def ins_min_disc(arr, cx, cy, r, X0, Y0):
                 d = 0.0
             if d < arr[y, x]:
                 arr[y, x] = d
+
+
+# the kernels take the reach DMAX as an argument: World sets it per board, and numba would freeze a module value
+def ins_seg(d1, n1, d2, L, ax, ay, bx, by, r, net, X0, Y0): _ins_seg(d1, n1, d2, L, ax, ay, bx, by, r, net, X0, Y0, DMAX)
+def ins_poly(d1, n1, d2, L, xs, ys, net, X0, Y0, grow): _ins_poly(d1, n1, d2, L, xs, ys, net, X0, Y0, grow, DMAX)
+def ins_dist(d1, n1, d2, L, y0, x0, dist, net): _ins_dist(d1, n1, d2, L, y0, x0, dist, net, DMAX)
+def ins_min_disc(arr, cx, cy, r, X0, Y0): _ins_min_disc(arr, cx, cy, r, X0, Y0, DMAX)
 
 
 @njit(cache=True)
@@ -500,11 +499,8 @@ class World:
         self.cls = {self.netid[nm]: c for nm, c in D["netclass"].items() if nm}
         self.hc = {n for n, c in self.cls.items() if "HighCurrent" in c}
         self.small = {n for n, c in self.cls.items() if not any(k in c for k in ("HighCurrent", "Power", "GND", "GateDrive", "Kelvin"))}
-        self.cclr = bool(CLASS_CLR_ON and any(v > CLR + 1e-6 for v in CLASS_CLR.values()))
-        if self.cclr:     # class clearances: hc = every net of a class with more than the base clearance, small = all the others
-            self.hc = {n for n, c in self.cls.items() if CLASS_CLR.get(c, CLR) > CLR + 1e-6}
-            self.small = set(self.cls) - self.hc
-            if verbose: print("class clearances: %d nets keep %.2f mm to all other copper (classes %s)" % (len(self.hc), HC_CLR, ", ".join(sorted(c for c, v in CLASS_CLR.items() if v > CLR + 1e-6))), flush=True)
+        self.sig = self.small          # small-signal nets (the fine-pitch escapes are for these)
+        self._pair_setup(dump, pro, verbose)
         self.soft_ids = {self.netid[n] for n in SOFTNETS if n in self.netid}
         NY, NX = self.NY, self.NX
         self.As, self.Hs, self.Ss = DS(NY, NX), DS(NY, NX), DS(NY, NX)       # static: all copper / HighCurrent non-pad / small-signal non-pad
@@ -513,8 +509,10 @@ class World:
         self.hole_d = np.full((NY, NX), BIG, np.float32)
         self.ko_trk = np.zeros((NL, NY, NX), bool)
         self.ko_via = np.zeros((NY, NX), bool)
+        self.kdist = None              # distance to the no-track keep-outs, kept only with pair clearances
         self.smd = np.zeros((NY, NX), np.int32)                              # net id + 1 of an SMD pad a via would touch (0 none)
         self.net_items = {}            # net id -> list of static copper items for connectivity
+        self._miss, self._padg = {}, {}                # pour or track -> its near-miss pads; net id -> pad polygons (_near_miss)
         self.dyn = {}                  # route id -> dict(net, items)
         self.rid = 0
         self.fill_override = None
@@ -522,6 +520,7 @@ class World:
         self.softpen = None            # [NL, NY, NX] price per cell on a current-carrying soft pour (set_softpen)
         self.softpen_nets = {}         # net id -> [(L, y0, y1, x0, x1, price array)]: that net's own share (it does not pay it)
         self.netpen = {}               # net id -> [NL, NY, NX] price per cell for that net only (quiet nets near switching copper)
+        self.plan = None               # eplan.Plan: the run's route_plan.txt (order, and prices per net dropped by look_off)
         self.allpen = None             # [NL, NY, NX] price per cell for every net but allpen_free (hot-loop areas); vias pay 4x
         self.allpen_free = set()
         self.stair_on = False          # True: connect() charges the staircase price (the after-routing steps set it)
@@ -543,6 +542,7 @@ class World:
         # fine-pitch pin, as phantom copper of its net in a distance store of its own: every other net keeps its
         # clearance from it (a wall), its own net does not see it. Not copper: no connectivity, nothing written out.
         self.Rs = None                 # DS or None
+        self.Gr = []
         self.resv = {}                 # net id -> [items] reserved
         self._nonet = 100000
         self.pad_cells = {}
@@ -562,9 +562,10 @@ class World:
         dist = ndimage.distance_transform_edt(~outside).astype(np.float32) * G - (EDGE_CLR - CLR) - 0.035
         np.maximum(dist, 0, out=dist)
         self._edist = dist
+        if self.cclr: self.edge = np.where(dist < DMAX, dist, BIG).astype(np.float32)      # the edge has its own rule, not a net's clearance
         self.dropped = []              # [(net name, x, y)] planner vias taken out (drop_static_via)
         self.dropped_t = []            # [(net name, L, ax, ay, bx, by, w)] planner tracks taken out (drop_static_track)
-        for L in range(NL):
+        for L in range(0 if self.cclr else NL):
             ins_dist(self.As.d1, self.As.n1, self.As.d2, L, 0, 0, dist, EDGE_NET)
         # ---- pads
         for p in D["pads"]:
@@ -577,7 +578,8 @@ class World:
             lays = range(NL) if drill > 0 else [LAYERS.index(l) for l in p["shapes"]]
             if p["npth"]:
                 r = drill / 2 + (EDGE_CLR - CLR)
-                for L in range(NL):
+                if self.cclr: ins_min_disc(self.edge, p["x"], p["y"], r, self.X0, self.Y0)
+                for L in range(0 if self.cclr else NL):
                     ins_seg(self.As.d1, self.As.n1, self.As.d2, L, p["x"], p["y"], p["x"], p["y"], r, EDGE_NET, self.X0, self.Y0)
                 ins_min_disc(self.hole_s, p["x"], p["y"], drill / 2 + 0.25, self.X0, self.Y0)
                 continue
@@ -593,7 +595,7 @@ class World:
                     ys_ = np.array([q[1] for q in rec["ring"]], dtype=np.float64)
                     if len(xs_) >= 3:
                         ins_poly(self.As.d1, self.As.n1, self.As.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
-                        if self.cclr and n in self.hc: ins_poly(self.Hs.d1, self.Hs.n1, self.Hs.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
+                        for g in self._grp(self.Gs, n, True): ins_poly(g.d1, g.n1, g.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
                         bx0, by0 = self.cell(xs_.min(), ys_.min()); bx1, by1 = self.cell(xs_.max(), ys_.max())
                         bx0 = max(bx0 - 1, 0); by0 = max(by0 - 1, 0); bx1 = min(bx1 + 2, NX); by1 = min(by1 + 2, NY)
                         if bx1 > bx0 and by1 > by0:
@@ -649,6 +651,7 @@ class World:
                 self._ins_fill(self.As, L, z["fill"], n)
                 if n in self.hc:
                     self._ins_fill(self.Hs, L, z["fill"], n)
+                for g in self._grp(self.Gs, n): self._ins_fill(g, L, z["fill"], n)
             else:
                 bb = self._poly_bbox(z["fill"], 0.1)
                 if bb is not None:
@@ -670,6 +673,10 @@ class World:
             m = np.array(im, dtype=bool)
             mt = ndimage.binary_dilation(m, iterations=max(1, int(math.ceil(0.2 / G - 1e-6))))          # 0.2 mm: track half width + margin
             mv = ndimage.binary_dilation(m, iterations=max(1, int(math.ceil(0.3 / G - 1e-6))))
+            if self.cclr and k["no_tracks"]:       # high-voltage joins are wide: the margin follows the track's width (masks)
+                if self.kdist is None: self.kdist = np.full((NL, NY, NX), BIG, np.float32)
+                kd = ndimage.distance_transform_edt(~m).astype(np.float32) * G
+                for lname in k["layers"]: np.minimum(self.kdist[LAYERS.index(lname)], kd, out=self.kdist[LAYERS.index(lname)])
             for lname in k["layers"]:
                 if k["no_tracks"]:
                     self.ko_trk[LAYERS.index(lname)] |= mt
@@ -684,6 +691,70 @@ class World:
             self._ins_via(self.netid.get(v["net"], -1), v["x"], v["y"], v["size"], v["drill"], static=True)
         if verbose:
             print("world: %d x %d cells, %d nets, built in %.1f s" % (NX, NY, len(self.netname), time.time() - t0), flush=True)
+
+    # ---------------------------------------------------------------- clearance by net pair
+    def _pair_setup(self, dump, pro, verbose):
+        """cclr and the pair clearances. One extra distance store per group of nets that some net must keep further from
+        than CLR (nets with the same clearances to everybody share one): Gs static, Gd routed, Gr reserved."""
+        global DMAX
+        DMAX = _DMAX0; self.cclr = False; self.C = None; self.Gs, self.Gd, self.Gr = [], [], []
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "copper"))
+        import clearance
+        src = dump if isinstance(dump, str) else pro
+        base = None if not isinstance(src, str) else src[:-len(".e.json")] if src.endswith(".e.json") else os.path.splitext(src)[0]
+        C = clearance.of_board(base, self.D["netclass"], self.D["netclass"], CLR)
+        if C is None or not C.multi:
+            if C is not None and C.skipped and verbose: print("clearance rules not understood, not held: " + ", ".join(C.skipped), flush=True)
+            return
+        self.cclr = True; self.C = C; self.hc = set(); self.small = set()       # the pair clearances hold the HighCurrent rule too
+        DMAX = max(DMAX, math.ceil((C.max + 0.6 + TOL_D) * 10 - 1e-6) / 10)
+        sg = C.sigs; cols = {}; self._gof = {}; self._sig = {}
+        for t in sg:
+            for pad in (False, True):
+                col = tuple(max(C.sclr(q, t, False, pad), CLR) for q in sg)
+                self._gof[(t, pad)] = None if max(col) <= CLR + 1e-6 else cols.setdefault(col, len(cols))
+        low = {q: min([c[i] for c in cols] + ([CLR] if None in self._gof.values() else [])) for i, q in enumerate(sg)}
+        # what a net of each signature needs over CLR: from everything (its smallest), and from each group beyond that
+        self._need = {q: (low[q] - CLR, [(g, c[i] - CLR) for c, g in cols.items() if c[i] > low[q] + 1e-6]) for i, q in enumerate(sg)}
+        self.Gs = [DS(self.NY, self.NX) for _ in cols]; self.Gd = [DS(self.NY, self.NX) for _ in cols]
+        if verbose: print(C.text() + "; distances to %.1f mm" % DMAX, flush=True)
+
+    def _sg(self, n):
+        q = self._sig.get(n)
+        if q is None: q = self._sig[n] = self.C.sig(self.netname.get(n, ""))
+        return q
+
+    def _grp(self, stores, n, pad=False):
+        """the group stores (of Gs, Gd or Gr) that hold copper of net n: none or one"""
+        if not self.cclr: return []
+        g = self._gof[(self._sg(n), pad)]
+        return [] if g is None else [stores[g]]
+
+    def _eff(self, base, groups, n, y0, y1, x0, x1):
+        d = base.other(n, y0, y1, x0, x1)
+        if not self.cclr: return d
+        lo, more = self._need[self._sg(n)]
+        if lo > 0: d = d - lo
+        for g, e in more: d = np.minimum(d, groups[g].other(n, y0, y1, x0, x1) - e)
+        return d.astype(np.float32)
+
+    def sd(self, n, y0, y1, x0, x1):
+        """distance to the nearest static copper of another net, as net n sees it: legal is >= CLR + half width"""
+        d = self._eff(self.As, self.Gs, n, y0, y1, x0, x1)
+        return np.minimum(d, self.edge[None, y0:y1, x0:x1]) if self.cclr else d
+
+    def dd(self, n, y0, y1, x0, x1): return self._eff(self.Ad, self.Gd, n, y0, y1, x0, x1)       # the same for routed copper
+    def rd(self, n, y0, y1, x0, x1): return self._eff(self.Rs, self.Gr, n, y0, y1, x0, x1)       # and for escape reservations
+
+    def reach_x(self, n):
+        """the most net n keeps over CLR from anything"""
+        lo, more = self._need[self._sg(n)]
+        return max([lo] + [e for _, e in more])
+
+    def xtra(self, n, m, pad=False):
+        """mm over CLR that net n's tracks and vias keep from copper of net m"""
+        if self.cclr: return max(0.0, self.C.sclr(self._sg(n), self._sg(m), False, pad) - CLR)
+        return (HC_CLR - CLR) if ((n in self.small and m in self.hc) or (n in self.hc and m in self.small)) else 0.0
 
     # ---------------------------------------------------------------- helpers
     def pix(self, x, y):
@@ -711,6 +782,8 @@ class World:
         ys = [q[1] for pl in polys for q in pl["ring"]]
         if not xs:
             return None
+        if self.plan is not None:           # the window must hold the planned corridor
+            for wx, wy in self.plan.waypoints(n): xs.append(wx); ys.append(wy)
         cx0, cy0 = self.cell(min(xs) - margin, min(ys) - margin)
         cx1, cy1 = self.cell(max(xs) + margin, max(ys) + margin)
         return max(cx0, 0), max(cy0, 0), min(cx1 + 1, self.NX), min(cy1 + 1, self.NY)
@@ -734,6 +807,7 @@ class World:
             ins_seg(H.d1, H.n1, H.d2, L, a[0], a[1], b[0], b[1], w / 2, n, self.X0, self.Y0)
         elif n in self.small:
             ins_seg(S.d1, S.n1, S.d2, L, a[0], a[1], b[0], b[1], w / 2, n, self.X0, self.Y0)
+        for g in self._grp(self.Gs if static else self.Gd, n): ins_seg(g.d1, g.n1, g.d2, L, a[0], a[1], b[0], b[1], w / 2, n, self.X0, self.Y0)
         it = ("T", L, a[0], a[1], b[0], b[1], w)
         if static:
             self.net_items.setdefault(n, []).append(it)
@@ -747,6 +821,7 @@ class World:
                 ins_seg(H.d1, H.n1, H.d2, L, x, y, x, y, size / 2, n, self.X0, self.Y0)
             elif n in self.small:
                 ins_seg(S.d1, S.n1, S.d2, L, x, y, x, y, size / 2, n, self.X0, self.Y0)
+            for g in self._grp(self.Gs if static else self.Gd, n): ins_seg(g.d1, g.n1, g.d2, L, x, y, x, y, size / 2, n, self.X0, self.Y0)
         ins_min_disc(self.hole_s if static else self.hole_d, x, y, drill / 2, self.X0, self.Y0)
         it = ("V", -1, x, y, size, drill)
         if static:
@@ -795,10 +870,10 @@ class World:
     def _rebuild_static(self, box):
         """Rebuild the static stores (all copper, HighCurrent, small-signal, holes) in a cell box from the board."""
         x0, y0, x1, y1 = box
-        for ds in (self.As, self.Hs, self.Ss):
+        for ds in [self.As, self.Hs, self.Ss] + self.Gs:
             ds.clear(y0, y1, x0, x1)
         self.hole_s[y0:y1, x0:x1] = BIG
-        for L in range(NL):
+        for L in range(0 if self.cclr else NL):
             ins_dist(self.As.d1, self.As.n1, self.As.d2, L, y0, x0, np.ascontiguousarray(self._edist[y0:y1, x0:x1]), EDGE_NET)
         bx0, by0 = self.xy(x0, y0); bx1, by1 = self.xy(x1, y1); m = DMAX + 1.0
         inb = lambda xa, ya, xb, yb: max(xa, xb) >= bx0 - m and min(xa, xb) <= bx1 + m and max(ya, yb) >= by0 - m and min(ya, yb) <= by1 + m
@@ -808,7 +883,7 @@ class World:
                 continue
             n = p["_n"]; drill = max(p["drill"])
             if p["npth"]:
-                for L in range(NL):
+                for L in range(0 if self.cclr else NL):
                     ins_seg(self.As.d1, self.As.n1, self.As.d2, L, p["x"], p["y"], p["x"], p["y"], drill / 2 + (EDGE_CLR - CLR), EDGE_NET, self.X0, self.Y0)
                 ins_min_disc(self.hole_s, p["x"], p["y"], drill / 2 + 0.25, self.X0, self.Y0)
                 continue
@@ -822,7 +897,7 @@ class World:
                     xs_ = np.array([q[0] for q in rec["ring"]], dtype=np.float64); ys_ = np.array([q[1] for q in rec["ring"]], dtype=np.float64)
                     if len(xs_) >= 3:
                         ins_poly(self.As.d1, self.As.n1, self.As.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
-                        if self.cclr and n in self.hc: ins_poly(self.Hs.d1, self.Hs.n1, self.Hs.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
+                        for g in self._grp(self.Gs, n, True): ins_poly(g.d1, g.n1, g.d2, L, xs_, ys_, n, self.X0, self.Y0, 0.0)
             if drill > 0:
                 ins_min_disc(self.hole_s, p["x"], p["y"], drill / 2 + (0.25 if drill >= 0.5 else 0.0), self.X0, self.Y0)
         for t in self.D["tracks"]:
@@ -831,6 +906,7 @@ class World:
                 ins_seg(self.As.d1, self.As.n1, self.As.d2, L, t["a"][0], t["a"][1], t["b"][0], t["b"][1], t["w"] / 2, n, self.X0, self.Y0)
                 if n in self.hc: ins_seg(self.Hs.d1, self.Hs.n1, self.Hs.d2, L, t["a"][0], t["a"][1], t["b"][0], t["b"][1], t["w"] / 2, n, self.X0, self.Y0)
                 elif n in self.small: ins_seg(self.Ss.d1, self.Ss.n1, self.Ss.d2, L, t["a"][0], t["a"][1], t["b"][0], t["b"][1], t["w"] / 2, n, self.X0, self.Y0)
+                for g in self._grp(self.Gs, n): ins_seg(g.d1, g.n1, g.d2, L, t["a"][0], t["a"][1], t["b"][0], t["b"][1], t["w"] / 2, n, self.X0, self.Y0)
         for v in self.D["vias"]:
             if inb(v["x"], v["y"], v["x"], v["y"]):
                 n = self.netid.get(v["net"], -1)
@@ -838,6 +914,7 @@ class World:
                     ins_seg(self.As.d1, self.As.n1, self.As.d2, L, v["x"], v["y"], v["x"], v["y"], v["size"] / 2, n, self.X0, self.Y0)
                     if n in self.hc: ins_seg(self.Hs.d1, self.Hs.n1, self.Hs.d2, L, v["x"], v["y"], v["x"], v["y"], v["size"] / 2, n, self.X0, self.Y0)
                     elif n in self.small: ins_seg(self.Ss.d1, self.Ss.n1, self.Ss.d2, L, v["x"], v["y"], v["x"], v["y"], v["size"] / 2, n, self.X0, self.Y0)
+                    for g in self._grp(self.Gs, n): ins_seg(g.d1, g.n1, g.d2, L, v["x"], v["y"], v["x"], v["y"], v["size"] / 2, n, self.X0, self.Y0)
                 ins_min_disc(self.hole_s, v["x"], v["y"], v["drill"] / 2, self.X0, self.Y0)
 
     def add_static_via(self, nm, x, y, size=None, drill=None):
@@ -852,12 +929,14 @@ class World:
         """Escape reservation: phantom copper of net n (tracks, vias) that other nets keep their clearance from."""
         if self.Rs is None:
             self.Rs = DS(self.NY, self.NX)
-        for it in items:
-            if it[0] == "T":
-                ins_seg(self.Rs.d1, self.Rs.n1, self.Rs.d2, it[1], it[2], it[3], it[4], it[5], it[6] / 2, n, self.X0, self.Y0)
-            else:
-                for L in range(NL):
-                    ins_seg(self.Rs.d1, self.Rs.n1, self.Rs.d2, L, it[2], it[3], it[2], it[3], it[4] / 2, n, self.X0, self.Y0)
+            self.Gr = [DS(self.NY, self.NX) for _ in self.Gs]
+        for ds in [self.Rs] + self._grp(self.Gr, n):
+            for it in items:
+                if it[0] == "T":
+                    ins_seg(ds.d1, ds.n1, ds.d2, it[1], it[2], it[3], it[4], it[5], it[6] / 2, n, self.X0, self.Y0)
+                else:
+                    for L in range(NL):
+                        ins_seg(ds.d1, ds.n1, ds.d2, L, it[2], it[3], it[2], it[3], it[4] / 2, n, self.X0, self.Y0)
         self.resv.setdefault(n, []).extend(items)
 
     def release(self, nets):
@@ -915,7 +994,7 @@ class World:
             return
         boxes = [self._items_bbox(g["items"], DMAX + 0.4) for g in gone]
         for (x0, y0, x1, y1) in boxes:
-            for ds in (self.Ad, self.Hd, self.Sd):
+            for ds in [self.Ad, self.Hd, self.Sd] + self.Gd:
                 ds.clear(y0, y1, x0, x1)
             self.hole_d[y0:y1, x0:x1] = BIG
         # re-insert every remaining routed item that reaches into a cleared box (inserting twice is harmless: min)
@@ -1022,11 +1101,23 @@ class World:
         zcu = np.zeros((NL, h, w), np.uint8)
         thr = []
         X0w, Y0w = self.X0 + x0 * G, self.Y0 + y0 * G
-        for it in self.all_items(n):
+        def padm(it):
+            im = Image.new("1", (w, h), 0)
+            ImageDraw.Draw(im).polygon([((x - X0w) / G + 0.5, (y - Y0w) / G + 0.5) for x, y in zip(it[2], it[3])], fill=1)
+            return np.array(im, dtype=bool)
+        items = self.all_items(n)
+        by = {}                                       # pad -> tracks that pass it by less than a cell or two, not joined
+        for it in items:
+            if it[0] == "T":
+                for p in self._near_miss(n, it): by.setdefault(id(p), []).append(it)
+        for it in items:
             if it[0] == "P":
-                im = Image.new("1", (w, h), 0)
-                ImageDraw.Draw(im).polygon([((x - X0w) / G + 0.5, (y - Y0w) / G + 0.5) for x, y in zip(it[2], it[3])], fill=1)
-                cu[it[1]] |= np.array(im, dtype=np.uint8)
+                pm = padm(it)
+                for t in by.get(id(it), []):          # a cell of air between the pad and such a track
+                    tm = np.zeros((h, w), np.uint8)
+                    paint_seg(tm, t[2], t[3], t[4], t[5], max(t[6] / 2 - 0.03, 0.03), X0w, Y0w, 1)
+                    pm &= ~ndimage.binary_dilation(tm, structure=np.ones((3, 3), bool))
+                cu[it[1]] |= pm.astype(np.uint8)
             elif it[0] == "T":
                 # 0.03 under the half width: two track ends that only touch (0.15 mm tracks whose ends are 0.15 mm
                 # apart, left when the via between them is pulled) are not joined in KiCad and must not be here
@@ -1042,6 +1133,7 @@ class World:
             elif it[0] == "Z":
                 zm = self._fill_mask(it[2], x0, y0, w, h)
                 zm &= self.zone_ok(n, it[1], win)
+                for p in self._near_miss(n, it): zm &= ~padm(p)      # no cell shared with these pads: the pull-in below then parts them
                 zcu[it[1]] |= zm.astype(np.uint8)
         # a pour that only touches a pad or a track along its edge does not connect in KiCad: pull every pour in by
         # one cell, so that only a real overlap counts
@@ -1058,10 +1150,30 @@ class World:
         cu |= zcu
         return cu, thr
 
+    def _near_miss(self, n, it):
+        """Pads of net n that this pour or track stops just short of (within 2 cells, no real overlap). The planner
+        leaves a gap at a pad it does not serve and ortho.py moves outlines: a gap under a cell looks joined on the
+        grid, and the pad stayed open in KiCad with no track laid. Exact geometry decides, once per item."""
+        key = (n, id(it[2])) if it[0] == "Z" else (n,) + it
+        hit = self._miss.get(key)
+        if hit is None or (it[0] == "Z" and hit[0] is not it[2]):
+            from shapely import make_valid
+            from shapely.geometry import LineString, Polygon
+            if n not in self._padg:
+                self._padg[n] = [(p, make_valid(Polygon(list(zip(p[2], p[3]))))) for p in self.net_items.get(n, []) if p[0] == "P"]
+            pads = [(p, g) for p, g in self._padg[n] if p[1] == it[1]]
+            if it[0] == "T": cop = [LineString([it[2:4], it[4:6]]).buffer(it[6] / 2)]
+            else: cop = [make_valid(Polygon(pl["ring"], [hh for hh in pl["holes"] if len(hh) >= 3])) for pl in it[2] if len(pl["ring"]) >= 3] if pads else []
+            miss = [p for p, g in pads if any(c.dwithin(g, 2 * G) for c in cop) and not any(c.intersects(g.buffer(-0.01)) for c in cop)]
+            hit = self._miss[key] = (it[2], miss)
+        return hit[1]
+
     def zone_ok(self, n, L, win):
         """Cells of layer L where a pour of net n survives next to the routed copper of other nets."""
         x0, y0, x1, y1 = win
         ok = np.where(self.Ad.n1[L, y0:y1, x0:x1] == n, self.Ad.d2[L, y0:y1, x0:x1], self.Ad.d1[L, y0:y1, x0:x1]) >= ZCLR + 0.02
+        if self.cclr:
+            ok &= self.dd(n, y0, y1, x0, x1)[L] >= CLR + 0.02
         if n in self.hc:
             ok &= np.where(self.Sd.n1[L, y0:y1, x0:x1] == n, self.Sd.d2[L, y0:y1, x0:x1], self.Sd.d1[L, y0:y1, x0:x1]) >= HC_CLR + 0.02
         return ok
@@ -1124,23 +1236,22 @@ class World:
         """free (straight), freed (diagonal) for a track of half width hw; vfree for a new via. With ghost=True the
         routed copper is ignored and returned separately as blocked-by-routes masks."""
         x0, y0, x1, y1 = win
-        os_ = self.As.other(n, y0, y1, x0, x1)
+        os_ = self.sd(n, y0, y1, x0, x1)
         if self.Rs is not None:                   # escape reservations of other nets: walls, like static copper
-            os_ = np.minimum(os_, self.Rs.other(n, y0, y1, x0, x1))
-        od = self.Ad.other(n, y0, y1, x0, x1)
+            os_ = np.minimum(os_, self.rd(n, y0, y1, x0, x1))
+        od = self.dd(n, y0, y1, x0, x1)
         need = CLR + hw
         if n in self.small:
             hs = self.Hs.other(n, y0, y1, x0, x1) - (HC_CLR - CLR)
             hd = self.Hd.other(n, y0, y1, x0, x1) - (HC_CLR - CLR)
             os_ = np.minimum(os_, hs); od = np.minimum(od, hd)
-        elif n in self.hc and self.cclr:          # a wide-clearance class keeps it to everything
-            os_ = os_ - (HC_CLR - CLR); od = od - (HC_CLR - CLR)
         elif n in self.hc:
             ss = self.Ss.other(n, y0, y1, x0, x1) - (HC_CLR - CLR)
             sd = self.Sd.other(n, y0, y1, x0, x1) - (HC_CLR - CLR)
             os_ = np.minimum(os_, ss); od = np.minimum(od, sd)
         ko = self.ko_trk[:, y0:y1, x0:x1]
         to, td = (TOL_O, TOL_D) if tol is None else (tol, tol)     # tol: exact copper on cell centres (escapes laid as copper)
+        if self.kdist is not None: ko = ko | (self.kdist[:, y0:y1, x0:x1] < hw + td)
         fs = (os_ >= need + to) & ~ko
         fsd = (os_ >= need + td) & ~ko
         bd = od < need + to
@@ -1164,7 +1275,7 @@ class World:
         layers = ROUTE_LAYERS if layers is None else layers
         lcost = LCOST if lcost is None else lcost
         pref = PREF if pref is None else pref
-        need_d = w / 2 + (HC_CLR if self.cclr else CLR) + TOL_D
+        need_d = w / 2 + (CLR + self.reach_x(n) if self.cclr else CLR) + TOL_D
         if need_d > DMAX:      # beyond what the distance stores hold: the search would see free room everywhere
             raise ValueError("a %.2f mm track needs distances to %.2f mm, the stores hold %.2f mm: set EROUTE_DMAX=%.1f" % (w, need_d, DMAX, math.ceil(need_d * 10 + 1) / 10))
         win0 = self.net_window(n, margin)
@@ -1192,11 +1303,11 @@ class World:
             sm = self.smd[y0:y1, x0:x1]
             vs2 = self.masks(n, win, hw_n, ghost)[2]
             # a via in an own-net pad: allowed on request
-            os_ = self.As.other(n, y0, y1, x0, x1)
+            os_ = self.sd(n, y0, y1, x0, x1)
             vneed = CLR + VIA_D / 2 + TOL_O
             own = (sm == n + 1) & (os_.min(axis=0) >= vneed) & ~self.ko_via[y0:y1, x0:x1] & (self.hole_s[y0:y1, x0:x1] >= HOLE2HOLE + VIA_DRILL / 2 + TOL_O)
             if not ghost:
-                own &= ~((self.Ad.other(n, y0, y1, x0, x1).min(axis=0) < vneed) | (self.hole_d[y0:y1, x0:x1] < HOLE2HOLE + VIA_DRILL / 2 + TOL_O))
+                own &= ~((self.dd(n, y0, y1, x0, x1).min(axis=0) < vneed) | (self.hole_d[y0:y1, x0:x1] < HOLE2HOLE + VIA_DRILL / 2 + TOL_O))
             vs = vs | own
         src_mask = (lab == src_piece)
         tgt = ((lab > 0) & ~src_mask) & ~zrim
@@ -1276,6 +1387,8 @@ class World:
             vpen += 4.0 * ap.max(axis=0)
         if n in self.netpen and extra_pen is None and not self.look_off:
             pen += self.netpen[n][:, y0:y1, x0:x1]
+        if self.plan is not None and not self.look_off:
+            self.plan.add(n, pen, vpen, win)
         flow = _NOFLOW
         if self.flow is not None and not no_flow:
             flow = self.flow[:, :, y0:y1, x0:x1]
@@ -1369,7 +1482,7 @@ class World:
         for rec in self.dyn.values():
             if rec["net"] == n or not rec["meta"].get("pin"):
                 continue
-            extra = (HC_CLR - CLR) if ((n in self.small and rec["net"] in self.hc) or (n in self.hc and rec["net"] in self.small)) else 0.0
+            extra = self.xtra(n, rec["net"])
             soft = self.ghost_power > 0 and relayable(rec["meta"])
             tb_, vb_ = (tpw, vpw) if soft else (tb, vb)
             for it in rec["items"]:
@@ -1395,14 +1508,15 @@ class World:
         zn = self.znet[:, y0:y1, x0:x1]
         halo = np.zeros((NL, h, w), np.uint8)
         halo2 = np.zeros((NL, h, w), np.uint8)
+        clr2 = max(ZCLR, CLR + self.reach_x(n)) if self.cclr else HC_CLR
         for it in items:
             if it[0] == "T":
                 paint_seg(halo[it[1]], it[2], it[3], it[4], it[5], it[6] / 2 + ZCLR + 0.03, X0w, Y0w, 1)
-                paint_seg(halo2[it[1]], it[2], it[3], it[4], it[5], it[6] / 2 + HC_CLR + 0.03, X0w, Y0w, 1)
+                paint_seg(halo2[it[1]], it[2], it[3], it[4], it[5], it[6] / 2 + clr2 + 0.03, X0w, Y0w, 1)
             else:
                 for L in range(NL):
                     paint_seg(halo[L], it[2], it[3], it[2], it[3], it[4] / 2 + ZCLR + 0.03, X0w, Y0w, 1)
-                    paint_seg(halo2[L], it[2], it[3], it[2], it[3], it[4] / 2 + HC_CLR + 0.03, X0w, Y0w, 1)
+                    paint_seg(halo2[L], it[2], it[3], it[2], it[3], it[4] / 2 + clr2 + 0.03, X0w, Y0w, 1)
         st = np.ones((3, 3), int)
         for L in range(NL):
             hit = zn[L][(halo2[L] > 0) & (zn[L] >= 0) & (zn[L] != n)]
@@ -1411,6 +1525,11 @@ class World:
             for M in np.unique(hit):
                 M = int(M)
                 hl = halo2[L] if (M in self.hc and n in self.small) else halo[L]
+                if self.cclr and CLR + self.xtra(n, M) > ZCLR + 1e-6:      # KiCad's fill keeps the pair's clearance
+                    r2 = CLR + self.xtra(n, M) + 0.03; hl = np.zeros((h, w), np.uint8)
+                    for it in items:
+                        if it[0] == "V": paint_seg(hl, it[2], it[3], it[2], it[3], it[4] / 2 + r2, X0w, Y0w, 1)
+                        elif it[1] == L: paint_seg(hl, it[2], it[3], it[4], it[5], it[6] / 2 + r2, X0w, Y0w, 1)
                 if not ((zn[L] == M) & (hl > 0)).any():
                     continue
                 pads = self.padnet[L, y0:y1, x0:x1] == M
@@ -1446,7 +1565,7 @@ class World:
         for rid, rec in self.dyn.items():
             if rec["net"] == n:
                 continue
-            extra = (HC_CLR - CLR) if ((n in self.small and rec["net"] in self.hc) or (n in self.hc and rec["net"] in self.small)) else 0.0
+            extra = self.xtra(n, rec["net"])
             bb = self._items_bbox(rec["items"], 1.0)
             near = False
             for it in rec["items"]:

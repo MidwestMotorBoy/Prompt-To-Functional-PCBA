@@ -28,10 +28,11 @@ for v in S["vias"]:
     t = pcbnew.PCB_VIA(b); t.SetPosition(pcbnew.VECTOR2I(FM(v["x"]), FM(v["y"]))); t.SetDrill(FM(v["drill"])); t.SetNetCode(net(v["net"])); t.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
     try: t.SetWidth(pcbnew.F_Cu, FM(v["size"]))
     except TypeError: t.SetWidth(FM(v["size"]))
+    if v.get("locked"): t.SetLocked(True)       # hand copper (ecopper.py): the cleanup leaves it alone
     b.Add(t)
 for s in S["tracks"]:
     t = pcbnew.PCB_TRACK(b); t.SetStart(pcbnew.VECTOR2I(FM(s["a"][0]), FM(s["a"][1]))); t.SetEnd(pcbnew.VECTOR2I(FM(s["b"][0]), FM(s["b"][1])))
-    t.SetWidth(FM(s["w"])); t.SetLayer(lid[s["layer"]]); t.SetNetCode(net(s["net"])); b.Add(t)
+    t.SetWidth(FM(s["w"])); t.SetLayer(lid[s["layer"]]); t.SetNetCode(net(s["net"])); t.SetLocked(bool(s.get("locked"))); b.Add(t)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pro = sys.argv[3][:-10] + ".kicad_pro"; keep = open(pro, "rb").read() if os.path.exists(pro) else None
 b.Save(sys.argv[3])

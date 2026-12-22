@@ -1,0 +1,54 @@
+# floorplan A: LDO top-left (beside the 5V / 3V3 header pins), flash lower-left, MCU centre, clock and sensor right
+U201 128.6 115.0 r270        # USB/QSPI edge west to the connector and flash; GP0-11 south, ADC/GP16-21 north
+U202 @U201 -8.1 +6.0 r270    # pins 5-7 on top, 1-3 below: same cyclic order as MCU pads 51-56
+U101 111.7 115.2 r180        # ESD flow-through, D- on top as at the connector and the MCU
+U102 114.97 107.87 r0        # 5V pin at the header's 5V, tab toward the free middle, GND copper all round
+F101 107.76 108.62 r180      # VBUS right, up from J101 A4
+D101 105.8 106.4 r180        # 5V side toward C102 and U102.1
+C102 109.25 105.87 r90       # LDO input, pad 1 beside U102.1
+C103 115.6 112.55 r0          # LDO output, right under U102.3
+R101 111.3 112.3 r0          # CC1
+R102 111.3 117.47 r0          # CC2
+C101 110.03 109.62 r270     # VBUS, pad 1 down beside J101 A4 and F101, so VBUS never has to pass the USB pair
+# USB/VREG edge (west), inner column then outer column
+C209 @U201 -5.15 +0.23 r180  # DVDD pad 50, straight out
+C207 @U201 -5.15 -0.80 r180  # USB_VDD pad 48
+C206 @U201 -7.08 -0.05 r180  # IOVDD pad 49, behind C207
+C211 @U201 -5.15 -2.75 r180  # VREG_VOUT pad 45
+C210 @U201 -5.15 -3.78 r180  # VREG_VIN pad 44
+C214 @U201 -5.15 -4.81 r180  # ADC_AVDD pad 43
+R203 @U201 -7.12 -2.10 r0    # D- 27R, pair passes between C211 and C207
+R202 @U201 -7.12 -1.08 r0    # D+ 27R
+C212 @U201 -7.65 -3.85 r180  # 3V3 bulk at VREG_VIN
+C213 @U201 -7.65 -5.45 r180  # ADC filter bulk
+R201 @U201 -5.13 -5.93 r0    # ADC filter R, output pad at C214 and pad 43
+# other IOVDD / DVDD
+C205 @U201 -3.30 -5.20 r270  # pad 42
+C204 @U201 +0.42 -5.20 r270  # pad 33, over the unused pads 34/35
+C201 @U201 -3.20 +5.20 r90   # pad 1
+C202 @U201 +1.00 +5.20 r90   # pad 10, where the fan-out splits left/right
+C203 @U201 +5.55 -0.30 r0    # pad 22
+C208 @U201 +5.55 -1.33 r0    # pad 23
+# crystal
+R204 @U201 +6.60 +0.74 r0    # XOUT series
+Y201 @U201 +7.35 +3.10 r0    # XIN pad left-bottom, XOUT_X right-top beside R204
+C215 @U201 +6.65 +5.45 r0    # XIN load
+C216 @U201 +10.05 +2.72 r90  # XOUT_X load
+# flash
+C217 116.5 117.35 r180       # flash VCC
+R205 116.5 124.45 r0         # CS pull-up
+R206 116.5 123.40 r180       # BOOTSEL series
+# power LED
+R103 107.0 122.6 r0
+D102 110.0 122.6 r180
+# I2C
+U301 145.4 118.0 r180        # signals face J304; far from U102 / U201
+C301 143.0 118.0 r180
+R301 145.2 114.5 r0           # SDA pull-up, outer
+R302 145.2 115.6 r0           # SCL pull-up, next to the SCL pin
+# LEDs, reset pull-up
+D301 137.0 123.6 r180
+C302 134.4 123.9 r180
+R304 140.6 121.4 r0
+D302 143.4 121.4 r180
+R303 142.5 124.6 r0

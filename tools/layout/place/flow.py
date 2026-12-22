@@ -5,7 +5,7 @@ and again after: power should run one way across the board, from where it enters
 leaves, without doubling back, crossing another power path or running through a block that has nothing to do with it.
 Repeated circuits (Port 1 / Port 2) should keep the same arrangement, moved or mirrored, not necessarily side by side.
 
-Per power net (current >= --min_a, plane nets left out): the pads grouped by section, one anchor per section (mean of
+Per power net (current >= --min_a; when no declared power net reaches 0.5 A, every declared power net; plane nets left out): the pads grouped by section, one anchor per section (mean of
 its pads), and the shortest tree over those anchors. A*mm = current x tree length is the macro cost of the net.
 WARN CROSS    two power trees of different nets (both 1 A+) cross: one of them has to change layer or go round
 NOTE THROUGH  a power tree runs more than 3 mm through the area of a section that has no pad on that net
@@ -54,6 +54,9 @@ def main():
     plane = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n]))
     cur = {plib.norm_net(k): float(v["current_a"]) for k, v in con.get("nets", {}).items() if v.get("current_a")}
     min_a = float(opt.get("min_a", 0.5))
+    power = {plib.norm_net(k) for k, v in con.get("nets", {}).items() if v.get("kind") == "power"} - plane
+    low = "min_a" not in opt and bool(power & set(cur)) and not any(cur.get(n, 0) >= min_a for n in power)
+    if low: min_a = min(cur[n] for n in power & set(cur))      # a low-current board: draw every declared power net
     sec_of = {r: (comps[r]["block"], comps[r]["section"]) for r in B.fp if r in comps and r not in U}
     # ---- sections: area and centre
     secs = collections.defaultdict(list)
@@ -113,7 +116,7 @@ def main():
                 if s in t["secs"] or any(p["ref"] in secs[s] for p in nets[n]): continue
                 L = l.intersection(g).length
                 if L > 3.0:
-                    warns.append(("THROUGH", "%s (%.0f A, %s -> %s) runs %.1f mm through %s, which has no pad on it" % (
+                    warns.append(("THROUGH", "%s (%.3g A, %s -> %s) runs %.1f mm through %s, which has no pad on it" % (
                         plib.norm_net(n), t["cur"], short(*s1), short(*s2), L, short(*s)), [n]))
     # ---- REPEAT
     tw = R.get("twin") or {}; rep = []; tname = ""
@@ -146,10 +149,10 @@ def main():
     if "quiet" not in opt:
         for k, s, _ in warns: print("%s %-7s %s" % ("WARN" if k == "CROSS" else "NOTE", k, s))
         for n in sorted(amm, key=lambda n: -amm[n])[:8]:
-            print("power %-22s %4.1f A  %6.0f A*mm over %d sections" % (plib.norm_net(n), trees[n]["cur"], amm[n], len(trees[n]["secs"])))
+            print("power %-22s %5.3g A  %6.*f A*mm over %d sections" % (plib.norm_net(n), trees[n]["cur"], 1 if low else 0, amm[n], len(trees[n]["secs"])))
     nrep = sum(1 for r in rep if r["off"] > 4.0)
-    summ = "FLOW power %.0f A*mm | cross %d | through %d | repeat %d of %d sections off (%s)" % (
-        sum(amm.values()), cnt["CROSS"], cnt["THROUGH"], nrep, len(rep), tname or "no twin")
+    summ = "FLOW power %s A*mm%s | cross %d | through %d | repeat %d of %d sections off (%s)" % (
+        "%.1f" % sum(amm.values()) if low else "%.0f" % sum(amm.values()), " (low-current board: every declared power net, %g A and up)" % min_a if low else "", cnt["CROSS"], cnt["THROUGH"], nrep, len(rep), tname or "no twin")
     print(summ)
     if opt.get("json"):
         json.dump(dict(warn=[dict(kind=k, what=s, refs=p) for k, s, p in warns], amm={plib.norm_net(n): round(v, 1) for n, v in amm.items()},
@@ -194,7 +197,7 @@ def textmap(B, secs, area, cen, trees, links, warns, summ, cell):
     for n, t in sorted(trees.items(), key=lambda kv: -kv[1]["cur"]):
         for p, q, a, b in t["segs"]:
             ka = key.get(a, "?"); kb = key.get(b, "?")
-            out.append("%-24s %4.1f  %s -> %s  %5.1f" % (plib.norm_net(n), t["cur"], ka, kb, math.hypot(p[0] - q[0], p[1] - q[1])))
+            out.append("%-24s %5.3g  %s -> %s  %5.1f" % (plib.norm_net(n), t["cur"], ka, kb, math.hypot(p[0] - q[0], p[1] - q[1])))
     out.append("")
     out.append("# data links between blocks (signal nets shared, 2 or more)")
     for (a, b), k in sorted(links.items(), key=lambda kv: -kv[1]):

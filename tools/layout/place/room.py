@@ -79,14 +79,15 @@ def main():
             if k == "sig": continue
             k_ends += 1
             b = p["box"]
-            g = np.arange(-0.8 - vr, 0.8 + vr + 1e-9, 0.05)
-            X, Y = np.meshgrid(p["x"] + g, p["y"] + g); X = X.ravel(); Y = Y.ravel()
+            gx = np.arange(b[0] - 0.8, b[2] + 0.8 + 1e-9, 0.05); gy = np.arange(b[1] - 0.8, b[3] + 0.8 + 1e-9, 0.05)     # from the pad's edges: a pad may be larger than the reach
+            X, Y = np.meshgrid(gx, gy); X = X.ravel(); Y = Y.ravel()
             dpad = np.hypot(np.maximum(np.maximum(b[0] - X, X - b[2]), 0), np.maximum(np.maximum(b[1] - Y, Y - b[3]), 0))
             m = dpad <= 0.8; X, Y = X[m], Y[m]
             ok = np.ones(len(X), bool)
             for q in allpads:
-                if abs(q["x"] - p["x"]) > 3 or abs(q["y"] - p["y"]) > 3: continue
-                qb = q["box"]; d = np.hypot(np.maximum(np.maximum(qb[0] - X, X - qb[2]), 0), np.maximum(np.maximum(qb[1] - Y, Y - qb[3]), 0))
+                qb = q["box"]
+                if box_gap(qb, b) > 1.5: continue
+                d = np.hypot(np.maximum(np.maximum(qb[0] - X, X - qb[2]), 0), np.maximum(np.maximum(qb[1] - Y, Y - qb[3]), 0))
                 ok &= d >= (vr + (0.05 if q["net"] == p["net"] else vc))
             if not ok.any():
                 feats["stitch"].append(dict(ref=r, pad=p["num"], net=p["net"], cls=cls, x=p["x"], y=p["y"]))
@@ -109,7 +110,9 @@ def main():
                 ox, oy = box_overlap(c, mb)
                 if ox > 0.05 and oy > 0.05:
                     feats["mouth"].append(dict(chip=chip, pad=p["num"], net=p["net"], part=r))
-                    warns.append(("MOUTH", "%s pin %s (%s, %.0f A): %s stands in the 2.5 mm its pour comes in through" % (chip, p["num"], p["net"].split("/")[-1], cur[p["net"]], r), [r]))
+                    first = any(h["caps"][:1] == [r] and any(t.split(".")[0] == chip for t in h["switch_pins"]) for h in con.get("hot_loops", {}).values())
+                    warns.append(("MOUTH", "%s pin %s (%s, net %.0f A): %s stands in the 2.5 mm its pour comes in through%s" % (chip, p["num"], p["net"].split("/")[-1], cur[p["net"]], r,
+                                  " (the hot loop's first capacitor: HOTCAP wants it there, so check that this pin's copper gets out another way)" if first else ""), [r]))
     cnt = collections.Counter(k for k, _, _ in warns)
     if "quiet" not in opt:
         for k, s, _ in warns: print("WARN %-7s %s" % (k, s))

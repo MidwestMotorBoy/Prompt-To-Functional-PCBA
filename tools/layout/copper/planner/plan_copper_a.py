@@ -49,7 +49,7 @@ class PlannerA(pc.Planner):
                 todo = [p for p in pads]
                 if SEALED:       # also every other small part's signal pad sealed inside the loop hulls (not IC pins)
                     for q, qg in self.padpoly[L]:
-                        if qg is None or q["ref"] == ref or q in todo or len(self.d.by_ref[q["ref"]]) > 4: continue
+                        if qg is None or not q["net"] or q["ref"] == ref or q in todo or len(self.d.by_ref[q["ref"]]) > 4: continue
                         if self.d.role(q["net"]) == "signal" and any(h.buffer(-0.05).contains(qg.centroid) for h in hulls): todo.append(q)
                 for p in todo:
                     if self.d.role(p["net"]) != "signal": continue
@@ -112,7 +112,7 @@ class PlannerA(pc.Planner):
 
     def clip_others(self, net, L, g, loose_near=None):
         g = super().clip_others(net, L, g, loose_near)
-        cut = [k.buffer(self.clr, 4) for n, k in getattr(self, "gate_keep", {}).get(L, []) if n != net]
+        cut = [k.buffer(self.clr + self.xc(net, n), 4) for n, k in getattr(self, "gate_keep", {}).get(L, []) if n != net]
         return g.difference(unary_union(cut)) if cut and not g.is_empty else g
 
 

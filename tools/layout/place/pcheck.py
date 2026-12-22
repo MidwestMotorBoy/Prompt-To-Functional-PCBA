@@ -13,6 +13,9 @@ FAIL lines (hard; fix before routing):
              layout.sh place plans no copper until the line is gone
   HOLE       a moved part's pad closer than hole_clear_mm (0.2) to a drilled pad of another part on another net:
              a tooling hole or a wire pad outside that part's courtyard
+  SPACING    two pads of different nets closer than the clearance their net classes ask for (the template's .kicad_pro
+             / .kicad_dru, read as KiCad reads them by tools/copper/clearance.py), copper to copper, at least one part
+             moved. KiCad's DRC reports the same pair as a clearance error after layout.sh place
   HOTCAP     first capacitor of a hot loop: its supply pad or its return pad more than hot_cap_mm (1.5) from the
              switch's supply / return pads (pad edge to pad edge), or on the other side of the board. A switch of
              several parts (switch_pins a path, e.g. high-side FET, low-side FET, shunt): supply pad to the first
@@ -37,7 +40,7 @@ WARN lines (soft; each costs routing later):
   FRONT      a two-pad part stands within 1 mm in front of a fine-pitch pin row and none of its pads is on the nets of
              the pins it faces (it walls them)
   DECAP      a decoupling capacitor (serves a pin, constraints 'serves', and its other pad is on a plane or
-             hot-loop return net) further than serve_mm from that pin (pad edge to edge)
+             hot-loop return net; not a filter capacitor on a net declared 'sensitive') further than serve_mm from that pin (pad edge to edge)
   SERVE      any other part that serves a pin (gate or pull resistor; flying, filter or timing capacitor) further
              than serve_other_mm (3) from it
 INFO: twins (Port 2 parts at their Port 1 twin's spot + the port offset, same turn and side); 'bottom n' in the
@@ -47,7 +50,7 @@ import sys, os, json, math, re, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import plib
-from plib import box_gap, box_overlap
+from plib import box_gap, box_overlap, corner_tie
 
 NORM = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}
 
@@ -66,9 +69,19 @@ def pad_side(B, r, pads):
     for i, p in enumerate(pads):
         dx, dy = (p["x"] - cx) / (w / 2), (p["y"] - cy) / (h / 2)
         if p["num"] in big or (len(pads) >= 5 and max(abs(dx), abs(dy)) < 0.2): out[i] = "C"
+        elif corner_tie(p, dx, dy): out[i] = corner_tie(p, dx, dy)
         elif abs(dx) > abs(dy): out[i] = "E" if dx > 0 else "W"
         else: out[i] = "S" if dy > 0 else "N"
     return out
+
+SUPPLY_PIN = re.compile(r"VDD|VCC|VIN|VOUT|VREG|VBAT|VSYS")
+
+def clearances(B, dump):
+    """the pair clearances of the board pack's template (tools/copper/clearance.py), None when it has no .kicad_pro"""
+    if not os.environ.get("BOARD_TEMPLATE_DIR"): return None
+    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "copper"))
+    import clearance
+    return clearance.of_board(None, sorted({p["raw"] for f in B.fp.values() for p in f["pads"]}), json.load(open(dump)).get("netclass"))
 
 def fine_chips(B, pitch, prefixes=("U",)):
     out = []
@@ -133,6 +146,31 @@ def main():
                     break
             else: continue
             break
+    # ---- spacing by net class, pad to pad
+    C = clearances(B, a[0])
+    if C:
+        PP = {}
+        def pads_of(r):
+            if r not in PP: PP[r] = list(zip(B.pads(r), B.pad_polys(r)))
+            return PP[r]
+        rs = sorted(r for r in B.fp if r not in U and B.fp[r]["pads"]); box = {}
+        for r in rs:
+            bs = [p["box"] for p in B.pads(r)]; box[r] = [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+        for i, x in enumerate(rs):
+            for y in rs[i + 1:]:
+                if (x not in B.moved and y not in B.moved) or box_gap(box[x], box[y]) >= C.max: continue
+                worst = None
+                for p, pg in pads_of(x):
+                    for q, qg in pads_of(y):
+                        if p["net"] == q["net"]: continue
+                        ls = set(p["layers"]) & set(q["layers"])
+                        need = C.clr(p["raw"], q["raw"], True, True)
+                        if not ls or box_gap(p["box"], q["box"]) >= need - 1e-3: continue
+                        g = min(pg[l].distance(qg[l]) if l in pg and l in qg else box_gap(p["box"], q["box"]) for l in ls)
+                        if g < need - 1e-3 and (worst is None or g - need < worst[0] - worst[1]): worst = (g, need, p, q)
+                if worst:
+                    g, need, p, q = worst; nm = lambda t: "%s.%s (%s)" % (t["ref"], t["num"], t["net"].split("/")[-1] or "no net")
+                    F("SPACING", "%s to %s: %.2f mm between pads, their net classes ask for %.2f" % (nm(p), nm(q), g, need), (x, y))
     # ---- hot loops: first capacitor pad to pad
     lim = R.get("hot_cap_mm", 1.5); lim_ret = R.get("hot_cap_ret_mm", 6.0)
     planes_hc = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n]))
@@ -248,6 +286,7 @@ def main():
     sm = R.get("serve_mm", [[1.0, 2.0], [10.0, 4.0], [1e9, 10.0]]); waive = R.get("waive_serves", {}); serve_other = R.get("serve_other_mm", 3.0)
     decap_ret = {plib.norm_net(n) for n in R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n])} | {plib.norm_net(h["ret"]) for h in con.get("hot_loops", {}).values()}
     comps = B.net.get("comps", {})
+    sensitive = {plib.norm_net(k) for k, v in con.get("nets", {}).items() if v.get("kind") == "sensitive"}
     for cap, pin in sorted(con.get("serves", {}).items()):
         if cap not in B.fp or cap in waive or cap in U: continue
         r = pin.split(".")[0]
@@ -261,7 +300,9 @@ def main():
         # pull resistor, a flying, filter or timing capacitor) is checked against serve_other_mm as SERVE
         lib = comps.get(cap, {}).get("lib", ""); is_cap = bool(re.search(r":C(P)?(_[A-Za-z]+)*$", lib)) if lib else cap_uF(B.value(cap)) is not None
         others = {p["net"] for p in B.pads(cap)} - {tp[0]["net"]}
-        if is_cap and others and others <= decap_ret:
+        # a capacitor on a net the constraints call sensitive is a filter, unless the pin is a supply pin (ADC_AVDD)
+        filt = tp[0]["net"] in sensitive and not SUPPLY_PIN.search(pin.split(".", 1)[1] + " " + tp[0]["net"].split("/")[-1])
+        if is_cap and others and others <= decap_ret and not filt:
             uf = cap_uF(comps.get(cap, {}).get("value") or B.value(cap)) or 0.1
             L = next(m for u, m in sm if uf <= u)
             if d > L: W("DECAP", "%s (%s) %.1f mm from %s (max %.0f)" % (cap, comps.get(cap, {}).get("value", "?"), d, pin, L), (cap,))

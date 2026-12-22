@@ -6,7 +6,7 @@
 #                                 eplace.py; copies moves.txt/copper.txt/routes.txt/plan.env from the example dir if given
 #                                 ("example" = the board pack's worked example; full repository only)
 #   fork  <old run> <new run>     a new run from an old one's text inputs and nothing else: moves.txt, copper.txt,
-#                                 routes.txt, plan.env, constraints_plan*.json, route_env.sh, the board pack, and the
+#                                 routes.txt, route_plan.txt, plan.env, constraints_plan*.json, route_env.sh, the board pack, and the
 #                                 old run's last routes as <new>/keep_<old>.routes.json (for route --keep=). No
 #                                 boards, no results: edit the files in the new run, then moves / place it
 #   moves <run> [moves.txt]       placement screen in seconds: moves -> placement.json, the placement check and
@@ -17,18 +17,24 @@
 #                                 cu.kicad_pcb -> DRC -> DC loss -> cu.e.json + terms.json for the router.
 #                                 copper.txt / routes.txt / plan.env (copper recipe overrides) default to the
 #                                 files beside moves.txt
-#   route <run> [last pass] [--keep[=routes.json]] [--no-improve] [--no-quiet] [--no-retree] [--no-rrr] [--no-esc]
+#   route <run> [last pass] [--keep[=routes.json] [--drop=NET,NET]] [--no-improve] [--no-quiet] [--no-retree] [--no-rrr] [--no-esc]
 #                                 Kelvin taps, power pieces, signals, then passes with real fills (default 4); the
 #                                 improve step (tracks that cut the loaded ground / supply sheets laid again, 2 min);
 #                                 etidy; result rt.kicad_pcb, scored with its own copper (rt.score.json).
 #                                 --keep: start from this run's last routes (or the named rt.routes.json of another
-#                                 run with the same placement): what still fits is kept, the rest is routed
+#                                 run with the same placement): what still fits is kept, the rest is routed;
+#                                 --drop=NET,NET: throw the kept routes of these nets away and route them afresh
 #   sites <run> [--trial] [--cu]  via-site check of the placement with the router's rules, 1 min, no KiCad: nets with
 #                                 no path at all (FAIL SHUTIN), pins whose via sites their neighbours use up
 #                                 (WARN NOSITE); --trial adds a trial route of the signals (WARN BOXED); --cu tests
 #                                 the planned board with its hand copper
 #   pads <run> REF... | win <run> x0 y0 x1 y1 | free <run> W H [x0 y0 x1 y1] [REF,..]
 #                                 where things are in the placement: pad boxes, courtyards in a window, free spots
+#   nets  <run> [REF | x0 y0 x1 y1] [--all] [--nopng]
+#                                 the connections of the placement, seconds, no KiCad: worst first over all classes, then
+#                                 by class (gate, switch node, hot loop, sense, feedback, quiet, clock, data, supply) with
+#                                 mm and the board's own limit; crossings, pin order at chip edges, stray parts; pictures
+#                                 nets.png and nets_<chip>.png with the connections drawn. After every moves (place/nets.py)
 #   hcheck <run> [copper.txt]     clearance pre-check of hand tracks and vias before a copper rebuild (seconds)
 #   pieces <run> NET... [--board=B]   the pieces a net is in on a routed board
 #   prox <run> VICTIM AGGR,AGGR [gap] [--board=B]   where a quiet net runs close to switching copper
@@ -60,9 +66,14 @@
 #                                 score; free): the nets marked are long or narrow because of where their parts sit
 #   score <run> [board]           DRC + DC loss of <run>/<board>.kicad_pcb with its own copper (default: latest)
 #   status <run>                  one line per stage that has run
+#   judge plan [--against=RUN] [--out=DIR] RUN RUN ... | judge rank DIR | merge DIR NEW
+#                                 several placements of one board: blind pairwise judging, the ranking with the faults
+#                                 named, and the folder for the lead engineer who merges them (judge/judge.sh,
+#                                 skills/layout-placement-team)
 # Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).
 set -o pipefail
 LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+case $1 in judge|merge) exec bash "$LAYOUT/judge/judge.sh" "$@";; esac      # many runs, own environment
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 if [ "$1" = pinmap ]; then              # pinmap <REF...> [run]: the run is the argument that names a run folder
   _rr=${LAYOUT_RUNS:-$(cd "$LAYOUT/../../.." && pwd)/runs}; unset LAYOUT_RUN
@@ -71,7 +82,7 @@ fi
 . "$LAYOUT/env.sh"
 SUB=$1; shift
 if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi
-usage() { sed -n '2,63p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,73p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
@@ -105,7 +116,7 @@ do_fork() {    # a new run from an old run's text inputs (a new run name for eac
   case $2 in */*) N=$2;; *) N=$RUNS/$2;; esac
   [ -e "$N/moves.txt" ] && { echo "$N already has a moves.txt: pick a new run name"; exit 1; }
   mkdir -p "$N" && N=$(cd "$N" && pwd); local got=""
-  for f in moves.txt copper.txt routes.txt plan.env route_env.sh board.path; do [ -f "$O/$f" ] && cp "$O/$f" "$N/$f" && got="$got $f"; done
+  for f in moves.txt copper.txt routes.txt route_plan.txt plan.env route_env.sh board.path; do [ -f "$O/$f" ] && cp "$O/$f" "$N/$f" && got="$got $f"; done
   for f in "$O"/constraints_plan*.json; do [ -f "$f" ] && cp "$f" "$N/" && got="$got $(basename "$f")"; done
   # a plan.env that names a file inside the old run folder now names the copy in the new one
   if [ -f "$N/plan.env" ] && grep -qF "$O/" "$N/plan.env"; then sed -i "s|$O/|$N/|g" "$N/plan.env"; echo "plan.env: paths into $O now point into $N"; fi
@@ -128,19 +139,24 @@ do_place() {
   [ "$MD" = "$R" ] || cp "$MD"/constraints_plan*.json "$R/" 2>/dev/null   # a planner constraints file the plan.env names ($PWD/...)
   for p in "$CF:copper.txt" "$RF:routes.txt"; do local src=${p%%:*} dst=$R/${p##*:}
     if [ -f "$src" ]; then [ "$(readlink -f "$src")" = "$(readlink -f "$dst")" ] || cp "$src" "$dst"; else : > "$dst"; fi; done
+  if [ "$MD" != "$R" ]; then if [ -f "$MD/route_plan.txt" ]; then cp "$MD/route_plan.txt" "$R/"; else rm -f "$R/route_plan.txt"; fi; fi   # the router's optional plan (route/eplan.py)
   local PL=$LAYOUT/place/eplace.py
   python3 $PL "$R/base.e.json" "$R/moves.txt" "$R/placement.json" | tee "$R/place.log" | tail -15 || { echo "eplace failed"; exit 1; }
-  bash $LAYOUT/place/place.sh check-place "$R" 2>&1 | tail -6
+  local CK; CK=$(bash $LAYOUT/place/place.sh check-place "$R" 2>&1)
+  grep '^FAIL' <<< "$CK"; grep -v '^FAIL' <<< "$CK" | tail -6      # every FAIL line, however many WARN lines follow
   if grep -q '"kind": "UNPLACED"' "$R/placecheck.json" 2>/dev/null; then
     echo "parts are still beside the board (UNPLACED): no copper planned. Screen with: layout.sh moves $RN"; exit 1; fi
   if grep -q '"kind": "BOTTOM"' "$R/placecheck.json" 2>/dev/null && ! grep -q '^ALLOW_BOTTOM=1' "$R/plan.env" 2>/dev/null; then
     echo "movable parts on the bottom side (BOTTOM): no copper planned. Every part that is not fixed goes on top."; exit 1; fi
+  if grep -q '"kind": "OVERLAP"' "$R/placecheck.json" 2>/dev/null && ! grep -q '^ALLOW_OVERLAP=1' "$R/plan.env" 2>/dev/null; then
+    echo "parts overlap (FAIL OVERLAP above): no copper planned, a plan on it is wasted. Move them apart, screen with: layout.sh moves $RN"; exit 1; fi
   bash $LAYOUT/place/place.sh sites "$R" 2>&1 | tail -8      # via sites with the router's rules (1 min)
+  rm -f "$R/cu.e.json"                                       # the last plan's dump: never read it as this one's
   bash $LAYOUT/copper/plan.sh "$R" || exit 1
   bash $LAYOUT/copper/score.sh "$R" cu --render | tail -1
+  cp $LAYOUT/route/edump.py "$R/"; kicad_run "$R" "python3 edump.py cu.kicad_pcb cu.e.json 2>&1 | grep -v swig" > /dev/null   # before losstab: its empty-pour check reads it
   python3 $LAYOUT/copper/losstab.py "$R" cu 2>&1 | tail -30      # loss per net beside the best bench board
-  python3 $LAYOUT/place/loose.py "$R" 2>&1 | tail -5
-  cp $LAYOUT/route/edump.py "$R/"; kicad_run "$R" "python3 edump.py cu.kicad_pcb cu.e.json 2>&1 | grep -v swig" > /dev/null
+  python3 $LAYOUT/place/loose.py "$R" 2>&1 | tail -8
   python3 - "$R" "$BOARD_CONSTRAINTS" <<'P'
 import sys, os, json
 sys.path.insert(0, os.environ["REPO"] + "/tools/copper")
@@ -183,8 +199,9 @@ do_route() {
     set -a; . "$R/route_env.sh"; set +a
     echo "route_env.sh applied: $(grep -oE '^[[:space:]]*(export[[:space:]]+)?[A-Z_][A-Z0-9_]*=' "$R/route_env.sh" | sed -E 's/export|=|[[:space:]]//g' | tr '\n' ' ')"
   fi
-  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;; --no-retree) export RETREE=0;; --no-rrr) export EROUTE_RRR=0;; --rrr) export EROUTE_RRR=1;; --no-esc) export EROUTE_ESC=0;;
+  local N=4; for a in "$@"; do case $a in --keep) export KEEP=1;; --keep=*) export KEEP=$(readlink -f "${a#*=}");; --drop=*) export KEEP_DROP=${a#*=};; --no-improve) export IMPROVE=0;; --no-quiet) export QUIET=0;; --no-retree) export RETREE=0;; --no-rrr) export EROUTE_RRR=0;; --rrr) export EROUTE_RRR=1;; --no-esc) export EROUTE_ESC=0;;
     [0-9]*) N=$a;; *) echo "unknown option $a"; exit 1;; esac; done
+  [ -n "$KEEP_DROP" ] && [ -z "$KEEP" ] && { echo "--drop works on kept routes: use it with --keep"; exit 1; }
   bash $LAYOUT/route/route.sh "$R" "$N" || exit 1
   [ -f "$R/rt.kicad_pcb" ] || { echo "no rt.kicad_pcb"; exit 1; }
   bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; python3 $LAYOUT/copper/losscmp.py "$R" rt

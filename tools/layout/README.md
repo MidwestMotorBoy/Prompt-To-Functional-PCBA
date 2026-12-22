@@ -37,7 +37,7 @@ and the spike READMEs. They are named as provenance; nothing the kit runs needs 
 | `init <run> [example dir]` | new run folder for the board pack | `docs/core.md` |
 | `fork <old run> <new run>` | new run from an old run's text inputs only (moves, copper, routes, plan.env, planner constraints, route_env.sh, board pack, last routes as a keep file) | `docs/core.md` |
 | `place <run> <moves.txt>` | moves, placement check, copper plan, DRC, DC loss, loose-pad check | `docs/core.md` |
-| `route <run> [passes] [--keep[=routes.json]] [--no-improve] [--no-quiet] [--no-rrr] [--no-esc]` | Kelvin taps, power pieces, signals, rip-up loop and escapes for nets still open, passes with real fills, the improve step (tracks that cut the loaded ground and supply sheets laid again), the quiet step (sense, feedback and I2C nets laid again away from switching copper), stub trim; `LOSS` line: loss against the plan, cuts apart from joins | `docs/core.md` |
+| `route <run> [passes] [--keep[=routes.json] [--drop=NET,NET]] [--no-improve] [--no-quiet] [--no-rrr] [--no-esc]` | Kelvin taps, power pieces, signals, rip-up loop and escapes for nets still open, passes with real fills, the improve step (tracks that cut the loaded ground and supply sheets laid again), the quiet step (sense, feedback and I2C nets laid again away from switching copper), stub trim; `LOSS` line: loss against the plan, cuts apart from joins | `docs/core.md` |
 | `sites <run> [--trial] [--cu]` | via-site check with the router's rules (1 min, no KiCad): nets with no path, pins whose via sites their neighbours use up | `docs/place.md` |
 | `pads`, `win`, `free`, `hcheck`, `pieces`, `prox` | helpers the bench agents wrote for themselves: pad boxes, courtyards in a window, free spots, a clearance pre-check of hand copper, the pieces of an open net, quiet nets beside switching copper | `docs/core.md` |
 | `joins <run> [x0 y0 x1 y1]` | dry run of `routes.txt` (4 min, no KiCad): lays the taps and joins, tests every signal net on its own, prints the nets a tap or join shuts in; then the via-site check and a trial route on the planned board | `docs/core.md` |
@@ -51,9 +51,12 @@ and the spike READMEs. They are named as provenance; nothing the kit runs needs 
 | `flow <run>` | macro view in 1 s: sections, power trees between them (width = current), data links between blocks -> `<run>/flow.png`; WARN CROSS when two power trees cross | `place/flow.py` |
 | `block <run> <REF/section/box>` | trial route of one block in 1-3 min: OPEN per pin left open (routes and parts in its way), FIX / SPREAD moves the trial tested | `place/block.py` |
 | `parts <run> [section \| REF \| --unplaced]` | the schematic for placing: sections, parts, what each pad connects to, what is not placed yet | `docs/place.md` |
+| `nets <run> [REF or window]` | the placement's connections: worst first, by class, crossings, pin order at chip edges, stray parts; pictures with the connections drawn (seconds) | `docs/place.md` |
 | `pinmap <ref>`, `check-place <run>`, `render-place <run>`, `yard`, `loose`, `apply-place` | placement helpers | `docs/place.md` |
 | `grade <run or board> [--hot]` | gate, metrics, rubric points, renders | `docs/grade.md` |
 | `look <run> [board] [--place] [--check]` | picture review: pictures and packet for a reviewer that did not lay the board out; `--check` turns its findings into a verdict and a to-do list the grade reads | `docs/grade.md` |
+| `judge plan [--against=RUN] <runs...>`, `judge rank <dir>` | blind pairwise judging of several placements of one board: packets (pictures and measured facts, no names), prompts and batch files for fresh agents; then the ranking with order flips, uncertainty and the faults named per run | `skills/layout-placement-team`, `judge/judge.sh` |
+| `merge <dir> <new>` | folder and prompt for the lead engineer who merges the ranked placements | the same |
 
 ## Inputs per run
 
@@ -64,7 +67,7 @@ and the spike READMEs. They are named as provenance; nothing the kit runs needs 
 ## Layout of this folder
 
 `layout.sh`, `env.sh` (paths, docker or native KiCad), `place/`, `copper/` (planner and recipe), `route/` (router),
-`clean/`, `grade/`, `boards/<name>/` (board pack: template, constraints, recipe; examples in the full repository only).
+`clean/`, `grade/`, `judge/` (test: `judge/tests/test_judge.sh`), `boards/<name>/` (board pack: template, constraints, recipe; examples in the full repository only).
 
 Two Monolith packs. `boards/monolith-clean` is the clean start: its start board holds only the 44 mechanically fixed
 parts, the other 245 are parked east of the outline at 0 degrees (`place/park.py` made it from the hand board), and
@@ -84,7 +87,8 @@ The kit calls these shared tools where they are: `tools/score/template`, `tools/
 
 Two defaults make a board read as drawn by a person. The copper plan ends with `copper/planner/ortho.py`: planned
 and hand tracks and every pour outline go onto 0, 45 and 90 degrees (`ORTHO=0` skips it, `ORTHO_OPTS` tunes it,
-one `ortho:` line in the `place` output says what was redrawn and what was kept). The router lays every signal at
+one `ortho:` line in the `place` output says what was redrawn and what was kept); `merge_spec.py` then joins pours
+of one net, layer and priority that touch into one zone (KiCad's zones_intersect). The router lays every signal at
 one width (`EROUTE_OPTS_DEFAULT` has `--w=0.15 --neck=0.15`), and `route --keep` narrows the tracks of an older
 two-width result. Measured on two bench boards: loss within 0.005 W, loops and noise unchanged.
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # plan.sh <run dir>      placement + power copper: <run>/placement.json (moved parts) -> bare.kicad_pcb (template board,
 #   parts moved, all copper stripped) -> planner (board.sh PLANNER, PLAN_C, PLAN_OPTS) -> split_spec -> BUS4/BUS4B
-#   copper steps (all overridable per run in <run>/plan.env) -> hand copper (<run>/copper.txt, ecopper.py) -> cu.kicad_pcb (zones filled). Logs: plan.log, write.log.
+#   copper steps (all overridable per run in <run>/plan.env) -> hand copper (<run>/copper.txt, ecopper.py) -> ortho -> merge_spec -> cu.kicad_pcb (zones filled). Logs: plan.log, write.log.
 set -o pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/../env.sh"
 O=$(cd "$1" && pwd) || exit 1; cd "$O"
@@ -22,6 +22,7 @@ if [ -s copper.txt ]; then ECOPPER=$O/copper.txt python3 $HERE/ecopper.py spec.j
 for st in $SPEC_STEPS; do python3 $st spec.json bare.json >> plan.log 2>&1; done
 # hand-made look: planned tracks and pour outlines on 0/45/90 (ORTHO=0 skips, ORTHO_OPTS e.g. "--tol=0.3 --zones=0")
 if [ "${ORTHO:-1}" != 0 ]; then python3 $HERE/planner/ortho.py spec.json bare.json $ORTHO_OPTS 2>> plan.log | tee -a plan.log | grep "^ortho:" || echo "ortho: failed, copper left as planned (see plan.log)"; fi
+python3 $HERE/planner/merge_spec.py spec.json >> plan.log 2>&1 || { echo "merge_spec failed:"; tail -3 plan.log; exit 1; }      # same-net pours that touch: one zone
 kicad_run "$O" "python3 write_copper.py bare.kicad_pcb spec.json cu.kicad_pcb" > write.log 2>&1 || { echo "write_copper failed:"; grep -v swig write.log | tail -3; exit 1; }
 grep -h "^ecopper" plan.log | cut -c1-200
 grep -h "^ecopper" plan.log | grep -o 'unvia [^"]*MISSED[^"]*' | sed 's/^/hand copper: /'   # an unvia line that removed nothing

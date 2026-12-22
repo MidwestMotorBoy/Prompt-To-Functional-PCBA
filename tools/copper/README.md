@@ -117,7 +117,8 @@ missed all of it. So:
 
 - The copper now refuses to snake. A path longer than 1.5 x straight + 3 mm is not drawn and is reported as a
   placement failure. Bottom-layer detours are capped at 10 mm (switch nodes may detour, as the hand board does
-  from the half-bridge's enclosed SW pad). Nets under 1 A get no outer tree, only a router track.
+  from the half-bridge's enclosed SW pad). Nets under 1 A get no outer tree, only a router track (since
+  2026-12-22 except switching nodes, nets named in `copper.terminals`, and hops of 15 mm or less: `--router_a`, `--short_mm`).
   `report.outer_layer_use` gives the share of each outer layer the power copper takes.
 - `tools/floorplan/power_chains.py` adds placer statements that keep each power path's current-carrying parts
   together (18 on Monolith; the hand board meets 14, seeds 9 and 11 failed 9 to 12).

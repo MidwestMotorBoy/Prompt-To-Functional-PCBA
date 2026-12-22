@@ -18,7 +18,8 @@ of the board net name) or NAME@1 = /USB Port 1/NAME. Planner tracks
 of OTHER nets on that layer that cross a zone or box drawn here are removed and reported (hand copper wins, the
 router reconnects those pads); their vias stay and the pour fills round them.
 drop, dropz and unvia remove only the planner's copper (and the bus copy's): tracks and vias this file lays stay,
-wherever in the file they are written (pours this file draws are clipped like the planner's)."""
+wherever in the file they are written (pours this file draws are clipped like the planner's).
+Hand tracks and vias are written locked: `clean` does not redraw or merge them."""
 import math, sys, os, json
 from shapely.geometry import Polygon, LineString, Point, box as sbox
 from shapely.ops import unary_union
@@ -62,11 +63,11 @@ for ln, line in enumerate(open(F), 1):
         clear_others(Polygon(ring), n, L); added.append("%s %s %s" % (k, a[1], L))
     elif k == "track":
         n = net(a[1]); L = a[2]; w = float(a[3]); pts = [pt(s) for s in a[4:]]
-        for p, q in zip(pts, pts[1:]): S["tracks"].append(dict(net=n, layer=L, a=p, b=q, w=w)); HAND.add(id(S["tracks"][-1]))
+        for p, q in zip(pts, pts[1:]): S["tracks"].append(dict(net=n, layer=L, a=p, b=q, w=w, locked=True)); HAND.add(id(S["tracks"][-1]))
         added.append("track %s %s" % (a[1], L))
     elif k == "via":
         n = net(a[1])
-        for s in a[2:]: x, y = pt(s); S["vias"].append(dict(net=n, x=x, y=y, size=0.45, drill=0.3)); HAND.add(id(S["vias"][-1]))
+        for s in a[2:]: x, y = pt(s); S["vias"].append(dict(net=n, x=x, y=y, size=0.45, drill=0.3, locked=True)); HAND.add(id(S["vias"][-1]))
         added.append("via %s x%d" % (a[1], len(a) - 2))
     elif k in ("drop", "dropz"):
         n = net(a[1]); L = a[2]; b = sbox(*pt(a[3])); t0, v0 = len(S["tracks"]), len(S["vias"])
