@@ -74,7 +74,8 @@ down, as a cross-check, not as a source of coordinates.
 3. **Know each passive's two ends.** Both ends back to the chip (feedback divider, bootstrap, filter, gate
    resistor): place it tight, no via. One end on GND or a supply plane: that end just stitches to the plane, so it
    needs a via spot beside it and can stand a little further out (a black dot for GND, blue for another plane net
-   in the picture; a red ring means no via fits there).
+   in the picture; a red ring means no via fits there). A supply in the rules' `plane_nets` but not in the pack's
+   `SOFTNETS` may have no sheet: then that end needs a track like any net.
 4. **Know which pours sit, or will sit, underneath.** Violet areas in the picture are the mouths where a 1 A+ pour
    reaches a chip pin: keep other parts out. Ask which plane is under each block (a ground plane under the quiet
    blocks, never a switch node) and, after `L place`, read the copper pictures before tightening a block that sits

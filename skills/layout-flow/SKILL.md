@@ -5,11 +5,13 @@ description: Entry point for laying out a power board with the layout kit - read
 
 # Layout flow: clean start board to graded board
 
-One agent does the whole board. You edit three text files in a run folder; the kit turns them into a board and tells
-you what is wrong. All commands run from the repo root as `tools/layout/layout.sh ...` (`L` below). Setup, every
-subcommand and the board pack: `tools/layout/README.md` (and `tools/layout/docs/board-pack.md` where it exists).
-The board is chosen by its pack: `LAYOUT_BOARD=<pack> L init <run>`; a run remembers its pack. Without
-`LAYOUT_BOARD` the kit falls back to a default pack, so set it every time and check the pack the run names.
+One agent does the whole board, except where you can start other agents and the board is worth more than one hour of
+placement: then stage 1 goes to a team (`skills/layout-placement-team`: several placers, blind judging, a merge). You
+edit three text files in a run folder; the kit turns them into a board and tells you what is wrong. All commands run
+from the repo root as `tools/layout/layout.sh ...` (`L` below). Setup, every subcommand and the board pack:
+`tools/layout/README.md` (and `tools/layout/docs/board-pack.md` where it exists). The board is chosen by its pack:
+`LAYOUT_BOARD=<pack> L init <run>`; a run remembers its pack. Without `LAYOUT_BOARD` the kit falls back to a default
+pack, so set it every time and check the pack the run names.
 
 | File | What it holds | Skill |
 |---|---|---|
@@ -163,6 +165,7 @@ loss W, gate lines) first: the points are on a scale set per board, and where th
 ## Which skill when
 
 - Moving parts, a pin that cannot escape, power parts that sprawl: `skills/layout-placement`.
+- Placement on a board worth more than an hour, by an agent that can start others: `skills/layout-placement-team`.
 - Planner copper wrong, Kelvin taps, open connections, loss jumped after routing, untidy tracks:
   `skills/layout-power-and-routing`.
 - Is it done, how good is it, comparing two boards, what a solver number means: `skills/layout-verify-and-grade`.
