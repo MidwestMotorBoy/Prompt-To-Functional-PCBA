@@ -80,7 +80,7 @@ parts; courtyard gaps). WARN: `NOVIA` (fine-pitch pin whose net leaves, or GND/3
 no own via spot within 1.6 mm: clear of pads by 0.45/2 + 0.15, out of courtyards and of other pins' 0.7 mm access
 strips, one spot per pin), `WALLED` (no 1 mm straight escape past other nets' pads), `FRONT` (a two-pad part within
 1 mm in front of a pin row on none of the faced pins' nets), `DECAP` (served decoupling capacitor, other pad on a plane or
-return net, beyond 2 / 4 / 10 mm for <= 1 uF / <= 10 uF / larger), `SERVE` (any other served part beyond
+return net, beyond 2 / 4 / 10 mm for <= 1 uF / <= 10 uF / larger; not a filter capacitor on a net declared `sensitive`), `SERVE` (any other served part beyond
 `serve_other_mm`, 3). `HOTCAP` for a switch of several parts (switch_pins a path, `tools/floorplan/hotpath.py`):
 supply pad to the first pin as above, return pad to the last pin a WARN beyond `hot_cap_ret_mm` (6) on a plane net. Info: twin count, parts on the bottom, the near gaps (in the JSON).
 The examples older than the top-side-only rule carry `ALLOW_BOTTOM=1` in their `plan.env` so that `place` still builds them; never set it on new work.

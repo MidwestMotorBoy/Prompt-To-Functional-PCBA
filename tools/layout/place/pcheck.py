@@ -40,7 +40,7 @@ WARN lines (soft; each costs routing later):
   FRONT      a two-pad part stands within 1 mm in front of a fine-pitch pin row and none of its pads is on the nets of
              the pins it faces (it walls them)
   DECAP      a decoupling capacitor (serves a pin, constraints 'serves', and its other pad is on a plane or
-             hot-loop return net) further than serve_mm from that pin (pad edge to edge)
+             hot-loop return net; not a filter capacitor on a net declared 'sensitive') further than serve_mm from that pin (pad edge to edge)
   SERVE      any other part that serves a pin (gate or pull resistor; flying, filter or timing capacitor) further
              than serve_other_mm (3) from it
 INFO: twins (Port 2 parts at their Port 1 twin's spot + the port offset, same turn and side); 'bottom n' in the
@@ -286,6 +286,7 @@ def main():
     sm = R.get("serve_mm", [[1.0, 2.0], [10.0, 4.0], [1e9, 10.0]]); waive = R.get("waive_serves", {}); serve_other = R.get("serve_other_mm", 3.0)
     decap_ret = {plib.norm_net(n) for n in R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n])} | {plib.norm_net(h["ret"]) for h in con.get("hot_loops", {}).values()}
     comps = B.net.get("comps", {})
+    sensitive = {plib.norm_net(k) for k, v in con.get("nets", {}).items() if v.get("kind") == "sensitive"}
     for cap, pin in sorted(con.get("serves", {}).items()):
         if cap not in B.fp or cap in waive or cap in U: continue
         r = pin.split(".")[0]
@@ -299,7 +300,9 @@ def main():
         # pull resistor, a flying, filter or timing capacitor) is checked against serve_other_mm as SERVE
         lib = comps.get(cap, {}).get("lib", ""); is_cap = bool(re.search(r":C(P)?(_[A-Za-z]+)*$", lib)) if lib else cap_uF(B.value(cap)) is not None
         others = {p["net"] for p in B.pads(cap)} - {tp[0]["net"]}
-        if is_cap and others and others <= decap_ret:
+        # a capacitor on a net the constraints call sensitive is a filter, unless the pin is a supply pin (ADC_AVDD)
+        filt = tp[0]["net"] in sensitive and not SUPPLY_PIN.search(pin.split(".", 1)[1] + " " + tp[0]["net"].split("/")[-1])
+        if is_cap and others and others <= decap_ret and not filt:
             uf = cap_uF(comps.get(cap, {}).get("value") or B.value(cap)) or 0.1
             L = next(m for u, m in sm if uf <= u)
             if d > L: W("DECAP", "%s (%s) %.1f mm from %s (max %.0f)" % (cap, comps.get(cap, {}).get("value", "?"), d, pin, L), (cap,))
