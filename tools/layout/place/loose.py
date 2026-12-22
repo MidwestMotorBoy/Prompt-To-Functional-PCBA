@@ -29,6 +29,6 @@ for run in sys.argv[1:]:
     except (OSError, ValueError, KeyError): plan = {}
     for n, o in opens.items():
         why = [w for w in (plan.get(n) or {}).get("left_to_router") or [] if w.startswith("all (")]
-        print("  open %s at %s: %s" % (n.lstrip("/"), ", ".join(o), "the planner left this net to the router on purpose, " + why[0][5:].rstrip(")") + ". Keep a lane free for it; hand copper only if it must be a pour"
+        print("  open %s at %s: %s" % (n.lstrip("/"), ", ".join(o), "the planner left this net to the router on purpose, " + why[0][5:].rstrip(")") + ". See first whether a part of it can stand nearer its source; else keep a lane free (hand copper only if it must be a pour)"
               if why else "the planner tried and did not join it (placement or hand copper)"))
 sys.exit(1 if bad else 0)

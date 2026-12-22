@@ -88,23 +88,17 @@ down, as a cross-check, not as a source of coordinates.
   anchors first: it runs one way, and two parallel paths do not cross.
 - **A connector's controller right at its connector** (a USB-PD controller within about 11 mm of its USB-C
   connector), port protection (TVS, CC/ESD protector) between the connector's pads and the chip.
-- **Each small converter beside the load it feeds** (within about 8 mm of the part that takes its output). It
-  stands between its source and its load, so neither rail crosses a switching stage or the analog corner. Low current
-  is no excuse: put all taps of a rail (divider tops, clamp, bleeder, LEDs) in one row beside its capacitors.
+- **Each small converter beside the load it feeds** (within about 8 mm of the part that takes its output). A
+  converter stranded in the middle of the board is the most visible flaw in the picture, and its output net then
+  crosses the board.
 - **Shunts in line with the path**, current pads facing along it; Kelvin taps leave from the inner pad edges as a
   pair, so keep the sense amplifier or filter parts on that side and the chip's sense pins facing them.
-- **Keep a series chain whole**: divider, clamp with its resistor, input filter, bus termination stand part to part in
-  electrical order, from the source to the pin that reads it. Parallel chains stand side by side in pin order, with no
-  foreign part between.
 - **Hot loop first inside every converter or bridge leg** (section 4): switch and first capacitor before any
   other part.
-- **Controller or gate driver beside its switches with the gate-drive pins facing them**; bootstrap parts between them.
-  Each gate resistor stands at its gate, on the driver's side of the switch, driver pad toward the driver; beyond the
-  switch its net crosses the switch node. Turn the switch so its gate faces the driver. No small part between two power
-  pads of one net. Gate loop (driver out, gate, source, driver return) as short as the power loop allows.
+- **Controller or gate driver beside its switches with the gate-drive pins facing them**; bootstrap parts and gate
+  resistors between them. Gate loop (driver out, gate, source, driver return) as short as the power loop allows.
 - **Series switches and fuses turned so current runs straight through** (protection FETs with their output pads
-  facing the output, back-to-back pairs side by side). Output clamp and capacitor stand on that line, before the
-  terminal, not on a stub past it.
+  facing the output, back-to-back pairs side by side).
 - **Repeated blocks share one design.** Place the first copy, then `twin REFS [dx dy]` the rest. Fixed parts decide
   the offsets: where two anchors of a repeated block are not the same distance apart as two others, the block
   splits into pieces with different offsets. Give each part that cannot be copied its own line with the reason.
@@ -115,7 +109,7 @@ down, as a cross-check, not as a source of coordinates.
   answer is a tighter floorplan (rows of small parts at 0.1 to 0.15 mm, pull-ups and filters stacked at their
   chip, blocks reshaped round the fixed parts), not the other side.
 - Radio modules keep their antenna keep-out; quiet analog (gauges, sense filters, feedback, encoder / Hall inputs)
-  stays away from switch nodes, inductors, motor terminals and warm regulators, an ADC's input filter by 10 mm or more.
+  stays away from switch nodes, inductors and motor terminals.
 
 ## 4. Order of work
 
@@ -124,18 +118,15 @@ protection, the small converters, then controllers and their programming parts, 
 Inside a block:
 
 1. Main chip or FETs: explicit spot and turn. Power pins face their source or load; pins of nets that leave face
-   the side they leave by. Compare the turns of a controller, ADC or crystal with `L nets` (crossings, pin order)
-   before placing its small parts.
+   the side they leave by. Try at most three variants.
 2. Hot loop: first capacitor with its supply pad within 1.5 mm of the switch's supply pads and its return pad within
    1.5 mm of the return pads (pad edge to edge), on the same side, no pad of another net between, free room beside the
    return pad for vias. Then the other capacitors of that loop behind it, same orientation.
 3. FETs at the inductor pads, bootstrap parts, gate resistors on the driver side, shunts in the current path.
 4. The chip's own resistors and capacitors at their pins, most constrained first (`beside REF CHIP.PIN SIDE`), each
    capacitor's pin-net pad facing the pin (`serves` names the pin). GND and the plane nets are never the target pin.
-   One part per pin: the 100 nF never queues behind the bulk capacitor; use another side of the chip.
-5. `L moves <run>` after every few lines; fix FAIL lines at once; cure each `DECAP`, `SERVE` and `HOTCAP` line or
-   write why it stays. When a block is done, look at its picture (`L render-place <run> --window=...`) and copy it
-   to its twin before starting the next block.
+5. `L moves <run>` after every few lines; fix FAIL lines at once. When a block is done, look at its picture
+   (`L render-place <run> --window=...`) and copy it to its twin before starting the next block.
 
 Place the big parts of every block first (one pass over the whole board), look at the picture, and only then fill
 in the small parts. A floorplan that does not fit is cheap to change at that point and expensive later.
@@ -195,7 +186,7 @@ or on the bottom side of a `top_only` board, or while two courtyards overlap.
 
 Budget 12 `L place` screens for placement. Read the SCORE line in this order: `power_open` (empty, or only the
 pack's `POWER_OPEN_OK` plane nets, or nets the planner left to the router on purpose: under 1 A and spanning more
-than 15 mm, `L loose` says which; keep a lane free for those, a hand pour is not needed; any other open power net also prints a `WARN POWEROPEN` line with its pads
+than 15 mm, `L loose` says which: first see whether the far part can stand nearer the source, else keep a lane free (no hand pour needed); any other open power net also prints a `WARN POWEROPEN` line with its pads
 under the LOSS table), `drc_errors` 0, then loss. Under it `L place` prints a `LOSS` table: the loss of every
 power net, beside the lowest a bench board reached where the pack has `LOSS_REF`, with `<- ... over the best` on
 nets more than 0.02 W over (`L loss <run>` prints it again). On a new board there is no reference: compare each
@@ -262,8 +253,8 @@ then make the smallest move of one small part. Never move a power-stage or hot-l
   filter capacitor to ground on a net the constraints call `sensitive` counts as one of these.
 - A hot loop whose switch is several parts (a discrete half bridge: high-side FET, low-side FET, shunt) fails
   `HOTCAP` only on the supply side (first capacitor at the high-side drain); its return side closes through the
-  ground plane and only warns beyond 6 mm from the shunt's ground pad. Put the shunt's ground end between the
-  legs' capacitors, their ground ends toward it; `L hot` measures the whole loop.
+  ground plane and only warns beyond 6 mm from the shunt's ground pad. Keep the leg's FETs and shunt tight anyway:
+  `L hot` measures the whole loop.
 - Never pipe a long command into `head`: it is killed before it writes its files.
 
 ## 8. Adjusting an existing placement
