@@ -596,8 +596,9 @@ class Planner:
         todo = list(T); seed = np.zeros((self.H, self.W), bool)
         g = next((g for g in todo if any(main in p["shapes"] for p in g["pads"])), None)
         if g is not None:      # the tree grows from the highest-current terminal on main, as one connected piece
-            todo.remove(g); gp = unary_union([self.d.pad_poly(p, main) for p in g["pads"] if main in p["shapes"]])
-            self.add_zone(net, main, gp, 20, kind="tree"); seed = self.raster(gp); rep["joined"].append(g["ref"])
+            gp = unary_union([self.d.pad_poly(p, main) for p in g["pads"] if main in p["shapes"]])
+            self.add_zone(net, main, gp, 20, kind="tree"); seed = self.raster(gp)
+            if not bus: todo.remove(g); rep["joined"].append(g["ref"])      # on a bus it still needs its own vias to the inner pour
         tree[main] = self.component(net, main, seed)
         while todo:
             # nearest terminal to the tree on main first
