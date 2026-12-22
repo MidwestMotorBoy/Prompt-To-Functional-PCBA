@@ -51,6 +51,7 @@ and the spike READMEs. They are named as provenance; nothing the kit runs needs 
 | `flow <run>` | macro view in 1 s: sections, power trees between them (width = current), data links between blocks -> `<run>/flow.png`; WARN CROSS when two power trees cross | `place/flow.py` |
 | `block <run> <REF/section/box>` | trial route of one block in 1-3 min: OPEN per pin left open (routes and parts in its way), FIX / SPREAD moves the trial tested | `place/block.py` |
 | `parts <run> [section \| REF \| --unplaced]` | the schematic for placing: sections, parts, what each pad connects to, what is not placed yet | `docs/place.md` |
+| `nets <run> [REF or window]` | the placement's connections: worst first, by class, crossings, pin order at chip edges, stray parts; pictures with the connections drawn (seconds) | `docs/place.md` |
 | `pinmap <ref>`, `check-place <run>`, `render-place <run>`, `yard`, `loose`, `apply-place` | placement helpers | `docs/place.md` |
 | `grade <run or board> [--hot]` | gate, metrics, rubric points, renders | `docs/grade.md` |
 | `look <run> [board] [--place] [--check]` | picture review: pictures and packet for a reviewer that did not lay the board out; `--check` turns its findings into a verdict and a to-do list the grade reads | `docs/grade.md` |
