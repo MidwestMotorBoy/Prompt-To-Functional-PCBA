@@ -70,7 +70,8 @@ class Board:
             b = p["box"]
             f["pads"].append(dict(num=str(p["num"]), net=norm_net(p["net"]), lx=p["x"] - f["x0"], ly=p["y"] - f["y0"],
                                   box=[b[0] - f["x0"], b[1] - f["y0"], b[2] - f["x0"], b[3] - f["y0"]],
-                                  layers=ls, th=len(ls) > 2))
+                                  layers=ls, th=len(ls) > 2, raw=p["net"] or "",
+                                  rings={l: [[(q[0] - f["x0"], q[1] - f["y0"]) for q in rec["ring"]] for rec in recs] for l, recs in p["shapes"].items()} if "shapes" in p else {}))
         if d.get("outline"):
             self.outline = [o["ring"] for o in d["outline"]]
         else:
@@ -125,8 +126,15 @@ class Board:
             x, y = self._xf(r, p["lx"], p["ly"])
             ls = p["layers"]
             if flip and not p["th"]: ls = [("B.Cu" if l == "F.Cu" else "F.Cu" if l == "B.Cu" else l) for l in ls]
-            out.append(dict(ref=r, num=p["num"], net=p["net"], x=x, y=y, box=self._xbox(r, p["box"]), layers=ls, th=p["th"]))
+            out.append(dict(ref=r, num=p["num"], net=p["net"], x=x, y=y, box=self._xbox(r, p["box"]), layers=ls, th=p["th"], raw=p["raw"]))
         return out
+    def pad_polys(self, r):
+        """the pads' copper in the order of pads(r): [{layer: shapely shape}], {} for a dump without pad shapes"""
+        from shapely.geometry import Polygon
+        from shapely.ops import unary_union
+        flip = self.P[r][3] != self.fp[r]["side0"]; swap = {"F.Cu": "B.Cu", "B.Cu": "F.Cu"}
+        return [{(swap.get(l, l) if flip and not p["th"] else l): unary_union([Polygon([self._xf(r, *q) for q in g]).buffer(0) for g in gs])
+                 for l, gs in p["rings"].items() if gs} for p in self.fp[r]["pads"]]
     def pad(self, r, num):
         ps = [p for p in self.pads(r) if p["num"] == str(num)]
         if not ps: raise SystemExit("no pad %s.%s" % (r, num))

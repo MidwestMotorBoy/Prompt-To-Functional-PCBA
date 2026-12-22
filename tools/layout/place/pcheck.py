@@ -13,6 +13,9 @@ FAIL lines (hard; fix before routing):
              layout.sh place plans no copper until the line is gone
   HOLE       a moved part's pad closer than hole_clear_mm (0.2) to a drilled pad of another part on another net:
              a tooling hole or a wire pad outside that part's courtyard
+  SPACING    two pads of different nets closer than the clearance their net classes ask for (the template's .kicad_pro
+             / .kicad_dru, read as KiCad reads them by tools/copper/clearance.py), copper to copper, at least one part
+             moved. KiCad's DRC reports the same pair as a clearance error after layout.sh place
   HOTCAP     first capacitor of a hot loop: its supply pad or its return pad more than hot_cap_mm (1.5) from the
              switch's supply / return pads (pad edge to pad edge), or on the other side of the board. A switch of
              several parts (switch_pins a path, e.g. high-side FET, low-side FET, shunt): supply pad to the first
@@ -69,6 +72,15 @@ def pad_side(B, r, pads):
         elif abs(dx) > abs(dy): out[i] = "E" if dx > 0 else "W"
         else: out[i] = "S" if dy > 0 else "N"
     return out
+
+SUPPLY_PIN = re.compile(r"VDD|VCC|VIN|VOUT|VREG|VBAT|VSYS")
+
+def clearances(B, dump):
+    """the pair clearances of the board pack's template (tools/copper/clearance.py), None when it has no .kicad_pro"""
+    if not os.environ.get("BOARD_TEMPLATE_DIR"): return None
+    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "copper"))
+    import clearance
+    return clearance.of_board(None, sorted({p["raw"] for f in B.fp.values() for p in f["pads"]}), json.load(open(dump)).get("netclass"))
 
 def fine_chips(B, pitch, prefixes=("U",)):
     out = []
@@ -133,6 +145,31 @@ def main():
                     break
             else: continue
             break
+    # ---- spacing by net class, pad to pad
+    C = clearances(B, a[0])
+    if C:
+        PP = {}
+        def pads_of(r):
+            if r not in PP: PP[r] = list(zip(B.pads(r), B.pad_polys(r)))
+            return PP[r]
+        rs = sorted(r for r in B.fp if r not in U and B.fp[r]["pads"]); box = {}
+        for r in rs:
+            bs = [p["box"] for p in B.pads(r)]; box[r] = [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+        for i, x in enumerate(rs):
+            for y in rs[i + 1:]:
+                if (x not in B.moved and y not in B.moved) or box_gap(box[x], box[y]) >= C.max: continue
+                worst = None
+                for p, pg in pads_of(x):
+                    for q, qg in pads_of(y):
+                        if p["net"] == q["net"]: continue
+                        ls = set(p["layers"]) & set(q["layers"])
+                        need = C.clr(p["raw"], q["raw"], True, True)
+                        if not ls or box_gap(p["box"], q["box"]) >= need - 1e-3: continue
+                        g = min(pg[l].distance(qg[l]) if l in pg and l in qg else box_gap(p["box"], q["box"]) for l in ls)
+                        if g < need - 1e-3 and (worst is None or g - need < worst[0] - worst[1]): worst = (g, need, p, q)
+                if worst:
+                    g, need, p, q = worst; nm = lambda t: "%s.%s (%s)" % (t["ref"], t["num"], t["net"].split("/")[-1] or "no net")
+                    F("SPACING", "%s to %s: %.2f mm between pads, their net classes ask for %.2f" % (nm(p), nm(q), g, need), (x, y))
     # ---- hot loops: first capacitor pad to pad
     lim = R.get("hot_cap_mm", 1.5); lim_ret = R.get("hot_cap_ret_mm", 6.0)
     planes_hc = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n]))

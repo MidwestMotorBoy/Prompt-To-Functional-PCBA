@@ -55,7 +55,9 @@ connecting pad lands nearest the target unless you give `rN`; `pad=N` names the 
 - FAIL `UNPLACED`: parts still beside the board. Every other check skips them until they are placed.
 - FAIL `BOTTOM`: a movable part on the bottom side on a board whose rules say top side only (`top_only`).
   `L place` plans no copper until it is gone.
-- FAIL `OVERLAP`, `OFFBOARD`, `KEEPOUT`, `FIXED`: illegal; fix before anything else.
+- FAIL `OVERLAP`, `OFFBOARD`, `KEEPOUT`, `FIXED`: illegal; fix before anything else. `L place` plans no copper while an
+  `OVERLAP` line stands.
+- FAIL `SPACING`: two pads closer than their nets' classes allow (high-voltage nets); DRC would fail the same pair.
 - FAIL `HOLE`: a pad within 0.2 mm of a drilled pad of another part on another net (tooling hole, wire pad).
 - FAIL `HOTCAP`: the first capacitor of a hot loop is not pad to pad with its switch (limit 1.5 mm). For a switch
   of several parts (discrete half bridge) the supply side is measured to the high-side drain; the return side to

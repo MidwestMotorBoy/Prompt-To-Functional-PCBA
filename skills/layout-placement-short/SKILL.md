@@ -59,8 +59,8 @@ your floorplan is chosen. Take the layer stack from `board.sh` and the template;
 <board>-a`, `L parts`, and `L pads` on the fixed connectors. Start `plan.md` in that run with: the layer stack and
 what each layer carries, the fixed parts and which pad of each connector carries what, the side parts may use, the
 `near` limits (`L moves` enforces them; the budgets file may hold others, which `L nets` shows), and a table of every
-net that needs wide spacing with its gap and pads. The check knows courtyards, not voltage: measure those gaps pad to
-pad with `L pads`, and keep parts of the same voltage together.
+net that needs wide spacing with its gap and pads. The check fails two pads that stand closer
+than their net classes ask for (`SPACING`); tracks and vias need the same room, so leave more than the pads need, and keep parts of the same voltage together.
 
 ## (a) Current story
 

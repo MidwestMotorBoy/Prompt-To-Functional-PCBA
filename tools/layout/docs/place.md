@@ -70,7 +70,9 @@ drawn). A flip mirrors local x first, then turns. `placement.json` holds only pa
 
 FAIL: `BOTTOM` (rules `top_only`: a movable part on the bottom side; `layout.sh place` plans no copper), `UNPLACED` (clean start:
 parts still parked beside the board), `HOLE` (a moved part's pad within `hole_clear_mm`, 0.2, of a drilled pad of
-another part on another net: tooling holes and wire pads outside a courtyard), `OVERLAP` (courtyards on one side, > 0.06 mm both ways, at least one part moved; the template's own 24 are
+another part on another net: tooling holes and wire pads outside a courtyard), `SPACING` (two pads of different nets closer than
+their net classes ask for, read from the template's `.kicad_pro` / `.kicad_dru` by `tools/copper/clearance.py`: the pairs KiCad's DRC
+reports as clearance errors after `layout.sh place`), `OVERLAP` (courtyards on one side, > 0.06 mm both ways, at least one part moved; the template's own 24 are
 counted apart), `OFFBOARD` (outline polygon), `KEEPOUT`, `FIXED`, `HOTCAP` (first capacitor of each hot loop: supply
 and return pads within 1.5 mm of the switch pads, same side), `FAR` (rules `near`: PD chip within 11 mm of its USB-C
 connector, 5 V buck within 8 mm of its connector or PD chip, FETs within 3 mm of the inductor, shunts, charger, pack
