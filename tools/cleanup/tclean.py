@@ -68,7 +68,16 @@ _RU = _stack.rules(_pro, re.sub(r'\.kicad_pro$', '.kicad_dru', _pro))
 HC_CLR = _RU['hc_clr']; EDGE_CLR = _RU['edge']; HOLE_CLR = _RU['hole_to_hole']
 EPS = -0.0005        # exact geometry (segments, via and hole circles, pad polygons drawn outside): 0.5 um of rounding
 EPS_ZONE = -0.005    # zone fills are KiCad's polygon approximation and get refilled around the new track anyway
+# a board with more than one clearance (tools/copper/clearance.py: .kicad_pro classes, .kicad_dru rules): every pair of
+# nets keeps its own, and an item's class is then the net's signature there
+import clearance as _clearance
+_CC = _clearance.Clearances(_pro, re.sub(r'\.kicad_pro$', '.kicad_dru', _pro), {o['net'] for k in ('pads', 'tracks', 'vias', 'zones') for o in D[k]})
+PAIRS = _CC if _CC.multi else None
+if PAIRS: print(PAIRS.text())
+MAX_CLR = max(HC_CLR, PAIRS.max) if PAIRS else HC_CLR
+def kcls(n): return PAIRS.sig(n) if PAIRS else ncls(n)
 def pair_clr(mycls, ocls, okind):
+    if PAIRS: return PAIRS.sclr(mycls, kcls('') if ocls == 'Default' else ocls, False, okind == 'pad')
     c = max(CLS.get(mycls, {}).get('clearance', BASE_CLR), CLS.get(ocls, {}).get('clearance', BASE_CLR))
     small = ('Default',)
     if okind != 'pad' and ((mycls == 'HighCurrent' and ocls in small) or (ocls == 'HighCurrent' and mycls in small)):
@@ -93,16 +102,16 @@ ZONED = {n for n, a in za.items() if a > 3.0}
 static = collections.defaultdict(list)
 for p in D['pads']:
     for l, shapes in p['shapes'].items():
-        for s in shapes: static[l].append((poly(s), p['net'], ncls(p['net']), 'pad', 0.0))
+        for s in shapes: static[l].append((poly(s), p['net'], kcls(p['net']), 'pad', 0.0))
     if p['hole']:
         h = LineString([p['hole']['a'], p['hole']['b']]) if p['hole']['a'] != p['hole']['b'] else Point(p['hole']['a'])
         for l in LAYERS: static[l].append((h, '' if p['npth'] else p['net'], 'Default', 'npth' if p['npth'] else 'hole', p['hole']['r']))
 for v in D['vias']:
     g = Point(v['x'], v['y'])          # exact circle: distance to the centre minus the radius
-    for l in v['layers']: static[l].append((g, v['net'], ncls(v['net']), 'via', v['size'] / 2))
+    for l in v['layers']: static[l].append((g, v['net'], kcls(v['net']), 'via', v['size'] / 2))
 for z in D['zones']:
     for l, ps in z['fills'].items():
-        for s in ps: static[l].append((poly(s), z['net'], ncls(z['net']), 'zone', z.get('clearance', 0) or 0))
+        for s in ps: static[l].append((poly(s), z['net'], kcls(z['net']), 'zone', z.get('clearance', 0) or 0))
 for k in D['keepouts']:
     if not k['no_tracks']: continue
     for l in k['layers']:
@@ -123,7 +132,7 @@ removed = set()                          # uuids of tracks taken out
 added = collections.defaultdict(list)    # layer -> list of (LineString, w, net, cls)
 for t in ARCS:                           # arcs stay: obstacles only
     g = LineString([t['a'], t['m'], t['b']])
-    static[t['layer']].append((g.buffer(t['w'] / 2), t['net'], ncls(t['net']), 'track', 0.0))
+    static[t['layer']].append((g.buffer(t['w'] / 2), t['net'], kcls(t['net']), 'track', 0.0))
 # switch-node copper (aggressors): a redrawn track may not get closer to it than the old track was.
 # exposure(line) = length within AGG_NEAR of switch copper on the same layer + length over switch copper on a
 # neighbouring layer (what grading's expo.py and the coupling solve punish)
@@ -153,7 +162,7 @@ TREE = {l: STRtree([_qgeom(o) for o in obs]) for l, obs in static.items()}
 
 def clear(seg, w, layer, net, mycls, ignore=()):
     """True when segment seg (LineString) drawn at width w on layer is legal against all other-net copper."""
-    reach = w / 2 + HC_CLR + 0.3
+    reach = w / 2 + MAX_CLR + 0.3
     q = seg.buffer(reach, 4) if seg.length > 0 else seg.buffer(reach)
     # board edge
     if not outline.contains(seg) or seg.distance(edge_line) < w / 2 + EDGE_CLR + EPS: return False
@@ -182,7 +191,7 @@ def clear(seg, w, layer, net, mycls, ignore=()):
             t = TR[u]
             if t['net'] == net: continue
             g = LineString([t['a'], t['b']]) if t['a'] != t['b'] else Point(t['a'])
-            if seg.distance(g) < w / 2 + t['w'] / 2 + pair_clr(mycls, ncls(t['net']), 'track') + EPS: return False
+            if seg.distance(g) < w / 2 + t['w'] / 2 + pair_clr(mycls, kcls(t['net']), 'track') + EPS: return False
     for g, ow, onet, ocls in added[layer]:
         if onet == net: continue
         if seg.distance(g) < w / 2 + ow / 2 + pair_clr(mycls, ocls, 'track') + EPS: return False
@@ -335,7 +344,7 @@ def path_ok(pl, w, layer, net, mycls, ignore):
 
 def redraw(ch, net, layer, pol, w_try):
     """new polyline for one chain at width w_try, or None"""
-    P = ch['nodes']; n = len(P) - 1; mycls = ncls(net); ignore = set(ch['uuids'])
+    P = ch['nodes']; n = len(P) - 1; mycls = kcls(net); ignore = set(ch['uuids'])
     old = LineString(P)
     out = [P[0]]; i = 0
     while i < n:
@@ -378,6 +387,7 @@ BEND = {0: 0.0, 1: 0.5, 2: 1.2}            # mm of extra cost for a 45 / 90 degr
 def obstacles_near(bb, layer, net, ignore):
     """(geometry, needed distance from the track centre line minus w/2, extra radius) of other-net copper in bb"""
     out = []
+    if PAIRS: bb = (bb[0] - MAX_CLR - 0.3, bb[1] - MAX_CLR - 0.3, bb[2] + MAX_CLR + 0.3, bb[3] + MAX_CLR + 0.3)     # what is that far outside still matters
     q = box(*bb)
     for i in TREE[layer].query(q):
         g, onet, ocls, kind, xc = static[layer][i]
@@ -394,7 +404,7 @@ def obstacles_near(bb, layer, net, ignore):
             t = TR[u]
             if t['net'] == net: continue
             g = LineString([t['a'], t['b']]) if t['a'] != t['b'] else Point(t['a'])
-            out.append((g, None, t['w'] / 2, ncls(t['net']), 'track'))
+            out.append((g, None, t['w'] / 2, kcls(t['net']), 'track'))
     for g, ow, onet, ocls in added[layer]:
         if onet == net: continue
         if g.bounds[0] > bb[2] or g.bounds[2] < bb[0] or g.bounds[1] > bb[3] or g.bounds[3] < bb[1]: continue
@@ -410,7 +420,7 @@ def astar(ch, net, layer, pol, w):
     return None
 
 def astar_g(ch, net, layer, pol, w, g0):
-    P = [tuple(p) for p in ch['nodes']]; mycls = ncls(net)
+    P = [tuple(p) for p in ch['nodes']]; mycls = kcls(net)
     pad0, padn = ch.get('pad0'), ch.get('padn')
     if pad0 is not None and padn is None:          # grid on the fixed end
         P = P[::-1]; pad0, padn = padn, pad0
@@ -634,11 +644,11 @@ for sweep in range(A.sweeps):
             mine = set(ch['pid'])
             for j, (a, b, w0, u0) in enumerate(pieces):
                 if u0 in set(ch['uuids']) and j not in mine:
-                    u = str(_uuid.uuid4()); added[layer].append((LineString([a, b]), w0, net, ncls(net)))
+                    u = str(_uuid.uuid4()); added[layer].append((LineString([a, b]), w0, net, kcls(net)))
                     TR[u] = dict(uuid=u, layer=layer, net=net, w=w0, a=a, b=b, locked=False, new=True); nu.append(u); newtracks[u] = TR[u]
             for a, b in zip(pl, pl[1:]):
                 u = str(_uuid.uuid4()); g = LineString([a, b])
-                added[layer].append((g, w, net, ncls(net)))
+                added[layer].append((g, w, net, kcls(net)))
                 TR[u] = dict(uuid=u, layer=layer, net=net, w=w, a=a, b=b, locked=False, new=True); nu.append(u)
                 newtracks[u] = TR[u]
             by_nl[(net, layer)] = [x for x in by_nl[(net, layer)] if x not in set(ch['uuids'])] + nu

@@ -14,13 +14,17 @@ turn a corner outward where the inward one would drop their own pads, and may gr
 keeps its old shape (counted; --why prints the reason). Holes get the same treatment, growing never shrinking.
 KiCad's fill keeps clearance to other nets as before: only outlines change.
 Prints one line: 'ortho: tracks A of B redrawn (C kept), outlines D of E redrawn (F kept), vertices V0 -> V1'."""
-import sys, json, math
+import sys, json, math, os
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 a = [x for x in sys.argv[1:] if not x.startswith("--")]; opt = dict(x[2:].split("=") for x in sys.argv[1:] if x.startswith("--") and "=" in x)
 TOL = float(opt.get("tol", 0.2)); DO_Z = opt.get("zones", "1") != "0"; DO_T = opt.get("tracks", "1") != "0"
 S = json.load(open(a[0])); B = json.load(open(a[1])); CLR = float(S.get("clearance_mm", B.get("clearance_mm", 0.15)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "copper"))
+import clearance
+PC = clearance.of_board(os.path.splitext(a[1])[0], {p["net"] for p in B["pads"]})      # clearances between nets, when the board has more than one
+PC = PC if PC and PC.multi else None
 def off(p, q):
     d = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) % 45
     return min(d, 45 - d) > 0.05 and math.hypot(q[0] - p[0], q[1] - p[1]) > 1e-4
@@ -34,16 +38,19 @@ if DO_T:
     for p in B["pads"]:
         for L, shp in p["shapes"].items():
             for s in shp:
-                try: obs.setdefault(L, []).append((p["net"], Polygon(s["ring"])))
+                try: obs.setdefault(L, []).append((p["net"], Polygon(s["ring"]), True))
                 except Exception: pass
     for v in S["vias"]:
         g = Point(v["x"], v["y"]).buffer(v.get("size", 0.45) / 2, 8)
-        for L in B["layers"]: obs.setdefault(L, []).append((v["net"], g))
-    for t in S["tracks"]: obs.setdefault(t["layer"], []).append((t["net"], LineString([t["a"], t["b"]]).buffer(t["w"] / 2, 4)))
-    trees = {L: (STRtree([g for _, g in o]), o) for L, o in obs.items()}
+        for L in B["layers"]: obs.setdefault(L, []).append((v["net"], g, False))
+    for t in S["tracks"]: obs.setdefault(t["layer"], []).append((t["net"], LineString([t["a"], t["b"]]).buffer(t["w"] / 2, 4), False))
+    trees = {L: (STRtree([g for _, g, _ in o]), o) for L, o in obs.items()}
     def legal(net, L, pts, w):
         if L not in trees: return True
         tr, o = trees[L]; g = LineString(pts).buffer(w / 2 + CLR - 0.005, 4)
+        if PC:
+            l = LineString(pts); far = l.buffer(w / 2 + max(CLR, PC.max), 4)
+            if any(o[i][0] != net and o[i][1].distance(l) < w / 2 + max(CLR, PC.clr(net, o[i][0], False, o[i][2])) - 0.005 for i in tr.query(far)): return False
         return not any(o[i][0] != net and o[i][1].intersects(g) for i in tr.query(g))
     out = []
     for t in S["tracks"]:

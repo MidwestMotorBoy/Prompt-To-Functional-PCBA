@@ -112,7 +112,7 @@ class PlannerA(pc.Planner):
 
     def clip_others(self, net, L, g, loose_near=None):
         g = super().clip_others(net, L, g, loose_near)
-        cut = [k.buffer(self.clr, 4) for n, k in getattr(self, "gate_keep", {}).get(L, []) if n != net]
+        cut = [k.buffer(self.clr + self.xc(net, n), 4) for n, k in getattr(self, "gate_keep", {}).get(L, []) if n != net]
         return g.difference(unary_union(cut)) if cut and not g.is_empty else g
 
 

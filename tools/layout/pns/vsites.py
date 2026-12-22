@@ -230,7 +230,7 @@ def blockers(W, n, p, D):
     for k_, m in masks.items(): cause[k_] = int(m.sum())
     padm = np.zeros_like(reach_m)
     for m in masks.values(): padm |= m
-    os_ = W.As.other(n, y0, y1, x0, x1).min(axis=0)
+    os_ = W.sd(n, y0, y1, x0, x1).min(axis=0)
     def segd(a, b_):
         ax, ay, bx, by = a[0], a[1], b_[0], b_[1]; dx, dy = bx - ax, by - ay; q = dx * dx + dy * dy
         u = 0 if q == 0 else max(0, min(1, ((p["x"] - ax) * dx + (p["y"] - ay) * dy) / q)); return math.hypot(ax + u * dx - p["x"], ay + u * dy - p["y"])

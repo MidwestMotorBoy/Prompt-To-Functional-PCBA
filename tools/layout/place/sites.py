@@ -121,6 +121,7 @@ def main():
         edge = W.As.d1[0, reach_y0:reach_y0 + reach.shape[0], reach_x0:reach_x0 + reach.shape[1]]
         en = W.As.n1[0, reach_y0:reach_y0 + reach.shape[0], reach_x0:reach_x0 + reach.shape[1]]
         m_edge = (en == er.EDGE_NET) & (edge < need) & reach
+        if W.cclr: m_edge = (W.edge[reach_y0:reach_y0 + reach.shape[0], reach_x0:reach_x0 + reach.shape[1]] < need) & reach
         cause["the board edge or a bare hole"] = int(m_edge.sum())
         ko = W.ko_via[reach_y0:reach_y0 + reach.shape[0], reach_x0:reach_x0 + reach.shape[1]] & reach
         cause["a no-via keep-out"] = int(ko.sum())
@@ -128,7 +129,7 @@ def main():
         for q in near:
             b = q["box"]; dr = max(q["drill"])
             d = np.hypot(np.maximum(np.maximum(b[0] - X, X - b[2]), 0), np.maximum(np.maximum(b[1] - Y, Y - b[3]), 0))
-            c = int((d < need + (0.1 if dr else 0)).sum())
+            c = int((d < need + (W.xtra(n, q["_n"], True) if W.cclr else 0.0) + (0.1 if dr else 0)).sum())
             if not c: continue
             if dr: k = "%s's drilled pads" % q["ref"]
             elif fpside.get(q["ref"], "F") == "B": k = "back-side part %s" % q["ref"]
