@@ -37,6 +37,7 @@ cd "$D/repo"
 # one board pack (and the packs it sources); no examples of any pack
 for b in tools/layout/boards/*/; do n=$(basename "$b"); echo " $PACKS " | grep -q " $n " || rm -rf "$b"; done
 rm -rf tools/layout/boards/*/examples
+rm -rf tools/layout/judge/tests                       # holds finished placements of the usbdev board
 echo "$PACK" > tools/layout/boards/default.txt          # the checkout's default pack
 # the Monolith hand board (template of the monolith pack, and the board a hand placement sits in) and its notes
 rm -f tools/score/template/board.kicad_pcb tools/score/template/*.json
