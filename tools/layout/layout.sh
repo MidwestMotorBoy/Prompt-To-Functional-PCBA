@@ -30,6 +30,11 @@
 #                                 the planned board with its hand copper
 #   pads <run> REF... | win <run> x0 y0 x1 y1 | free <run> W H [x0 y0 x1 y1] [REF,..]
 #                                 where things are in the placement: pad boxes, courtyards in a window, free spots
+#   nets  <run> [REF | x0 y0 x1 y1] [--all] [--nopng]
+#                                 the connections of the placement, seconds, no KiCad: worst first over all classes, then
+#                                 by class (gate, switch node, hot loop, sense, feedback, quiet, clock, data, supply) with
+#                                 mm and the board's own limit; crossings, pin order at chip edges, stray parts; pictures
+#                                 nets.png and nets_<chip>.png with the connections drawn. After every moves (place/nets.py)
 #   hcheck <run> [copper.txt]     clearance pre-check of hand tracks and vias before a copper rebuild (seconds)
 #   pieces <run> NET... [--board=B]   the pieces a net is in on a routed board
 #   prox <run> VICTIM AGGR,AGGR [gap] [--board=B]   where a quiet net runs close to switching copper
@@ -73,6 +78,7 @@ fi
 SUB=$1; shift
 if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi
 usage() { sed -n '2,64p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,68p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with

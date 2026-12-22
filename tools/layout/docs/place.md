@@ -10,6 +10,7 @@ matplotlib, shapely (`yard` only).
 | `plib.py` | geometry library: base dump + placement -> courtyards, pads, nets; turns and flips; `beside` / `row` helpers |
 | `pcheck.py` | the placement check (FAIL / WARN lines, `placecheck.json`) |
 | `render.py` | placement picture, power-path parts in colour, FAIL parts red |
+| `nets.py` | connections of a placement by class (from constraints, budgets, pack, names), worst first; crossings; pin order at chip edges; pictures |
 | `pinmap.py` | which pad of a part is on which side, with nets |
 | `yard.py` | can planned power copper leak into an escape yard in front of a pin row |
 | `loose.py` | power pads off the planned copper although `power_open` is empty (reads the run's dc.json) |
@@ -36,6 +37,7 @@ layout.sh check-place <run|board.kicad_pcb> [--refs=U401,U403]
                                            #    WALLED and FRONT print as one count line each when there are 10 or
                                            #    more of the kind (PLACE_FEW=N moves the limit); the lines stay in
                                            #    placecheck.txt
+layout.sh nets <run> [REF | x0 y0 x1 y1]      # connections as text and pictures: <run>/nets.txt, nets_all.txt, nets.png, nets_<chip>.png
 layout.sh render-place <run|board.kicad_pcb> [--window=x0,y0,x1,y1] [--out=file.png]
                                            # -> place.png (window: place_<x0>_<y0>_<x1>_<y1>.png); runs the check first
 layout.sh yard <run> x0,y0,x1,y1 [--side=F] [--png=out.png]
