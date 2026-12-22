@@ -1,0 +1,2 @@
+Below is a list of task files. Do them one after the other. Each is a separate judgment of one pair of placements: read the task file, follow it exactly, write its verdict file, then forget it and go to the next. Do not carry conclusions from one pair to another, even when two pairs show the same board, and do not look for patterns between tasks. Open every picture named. Never open key files. Final message: only the list of ids with winner and margin.
+

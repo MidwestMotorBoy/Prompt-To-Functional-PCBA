@@ -55,6 +55,8 @@ and the spike READMEs. They are named as provenance; nothing the kit runs needs 
 | `pinmap <ref>`, `check-place <run>`, `render-place <run>`, `yard`, `loose`, `apply-place` | placement helpers | `docs/place.md` |
 | `grade <run or board> [--hot]` | gate, metrics, rubric points, renders | `docs/grade.md` |
 | `look <run> [board] [--place] [--check]` | picture review: pictures and packet for a reviewer that did not lay the board out; `--check` turns its findings into a verdict and a to-do list the grade reads | `docs/grade.md` |
+| `judge plan [--against=RUN] <runs...>`, `judge rank <dir>` | blind pairwise judging of several placements of one board: packets (pictures and measured facts, no names), prompts and batch files for fresh agents; then the ranking with order flips, uncertainty and the faults named per run | `skills/layout-placement-team`, `judge/judge.sh` |
+| `merge <dir> <new>` | folder and prompt for the lead engineer who merges the ranked placements | the same |
 
 ## Inputs per run
 
@@ -65,7 +67,7 @@ and the spike READMEs. They are named as provenance; nothing the kit runs needs 
 ## Layout of this folder
 
 `layout.sh`, `env.sh` (paths, docker or native KiCad), `place/`, `copper/` (planner and recipe), `route/` (router),
-`clean/`, `grade/`, `boards/<name>/` (board pack: template, constraints, recipe; examples in the full repository only).
+`clean/`, `grade/`, `judge/` (test: `judge/tests/test_judge.sh`), `boards/<name>/` (board pack: template, constraints, recipe; examples in the full repository only).
 
 Two Monolith packs. `boards/monolith-clean` is the clean start: its start board holds only the 44 mechanically fixed
 parts, the other 245 are parked east of the outline at 0 degrees (`place/park.py` made it from the hand board), and

@@ -66,9 +66,14 @@
 #                                 score; free): the nets marked are long or narrow because of where their parts sit
 #   score <run> [board]           DRC + DC loss of <run>/<board>.kicad_pcb with its own copper (default: latest)
 #   status <run>                  one line per stage that has run
+#   judge plan [--against=RUN] [--out=DIR] RUN RUN ... | judge rank DIR | merge DIR NEW
+#                                 several placements of one board: blind pairwise judging, the ranking with the faults
+#                                 named, and the folder for the lead engineer who merges them (judge/judge.sh,
+#                                 skills/layout-placement-team)
 # Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).
 set -o pipefail
 LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+case $1 in judge|merge) exec bash "$LAYOUT/judge/judge.sh" "$@";; esac      # many runs, own environment
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 if [ "$1" = pinmap ]; then              # pinmap <REF...> [run]: the run is the argument that names a run folder
   _rr=${LAYOUT_RUNS:-$(cd "$LAYOUT/../../.." && pwd)/runs}; unset LAYOUT_RUN
@@ -77,7 +82,7 @@ fi
 . "$LAYOUT/env.sh"
 SUB=$1; shift
 if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi
-usage() { sed -n '2,69p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,73p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with

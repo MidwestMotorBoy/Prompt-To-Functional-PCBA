@@ -1,0 +1,58 @@
+# MCU: USB/QSPI edge west to the connector and flash, GP0-11 south to J301, ADC/GP16-21 north to J302
+U201 129.6 114.6 r270
+U202 @U201 -8.3 +6.3 r270       # flash: SD0/SCLK/SD3 row at the QSPI pins, the bus lies planar on F.Cu
+# USB entry: DM row on top, as on the MCU
+U101 112.3 115.05 r180
+# power column straight up from VBUS, 5V beside J302.1
+F101 110.55 111.3 r270
+D101 110.55 106.8 r90
+C102 113.1 106.0 r90            # 5V up at U102.1, GND in the middle
+C103 113.1 109.6 r270           # 3V3 down at U102.3
+U102 118.65 107.85 r0
+# left edge of the MCU
+C211 @U201 -5.18 -2.80 r180     # VREG_VOUT 45
+C210 @U201 -5.18 -3.82 r180     # VREG_VIN 44
+C214 @U201 -5.18 -4.84 r180     # ADC_AVDD 43
+C207 @U201 -5.18 -1.02 r180     # USB_VDD 48
+C209 @U201 -5.18 +0.00 r180     # DVDD 50
+C206 @U201 -7.10 -0.40 r180     # IOVDD 49, second row
+R203 @U201 -7.40 -2.55 r0       # DM upper
+R202 @U201 -7.40 -1.50 r0       # DP lower
+# right edge
+C208 @U201 +5.45 -0.85 r0       # DVDD 23
+C203 @U201 +5.45 +0.17 r0       # IOVDD 22
+R204 @U201 +5.45 +1.20 r0       # XOUT in line
+Y201 @U201 +8.70 +1.00 r0       # XIN pad next to the pin row
+C215 @U201 +7.70 +3.40 r0
+C216 @U201 +11.90 +0.15 r0
+# top / bottom edges
+C205 @U201 -2.92 -5.25 r270     # IOVDD 42
+C204 @U201 +0.55 -5.25 r270     # IOVDD 33 over the two unused pins
+C201 @U201 -3.00 +5.25 r90      # IOVDD 1
+C202 @U201 +1.00 +5.35 r90      # IOVDD 10
+# flash
+C217 @U201 -10.90 +0.95 r180
+R205 @U202 -4.15 +3.70 r0     # CS pull-up at pad 1
+R206 @U202 -4.15 +2.60 r180
+# connector
+R101 112.55 112.65 r0
+R102 111.9 117.6 r0
+C101 111.4 118.8 r0
+# ADC supply filter and bulk, between the LDO output and the MCU's north-west corner
+C213 124.66 107.45 r180
+R201 124.70 108.74 r0
+C212 124.66 105.85 r0
+# RGB LED at the 5V source (5V stays local; GP12 is the long one); user LED at GP13
+D301 107.3 106.65 r0
+C302 107.9 104.72 r180
+R304 137.6 120.6 r0
+D302 140.3 120.6 r180
+# I2C: pull-ups at the Qwiic pads, SHT40 in the far corner from the LDO
+R302 146.2 117.4 r0
+R301 146.2 118.6 r0
+U301 146.9 112.2 r0
+C301 149.4 112.6 r0
+R303 143.0 125.1 r0
+D102 108.2 123.4 r0
+R103 111.1 123.4 r180
+nudge C201 -0.40 0             # opens the way for GP0
