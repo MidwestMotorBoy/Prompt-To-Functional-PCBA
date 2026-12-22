@@ -47,6 +47,8 @@
 #   of those nets and their neighbours within 2.5 mm get escapes (a short track out of the pad and a via site) solved
 #   together per chip; round 1 reserves them, round 2 lays them as pinned copper with exact clearances. Boards that
 #   close without it are not touched. 0 = off. Lines: "escapes: ..." in route<i>.log.
+# route_plan.txt in the run folder (optional): net order, preferred layers, corridors and boxes to avoid, as order and
+#   prices in every step, never blocks (format: head of eplan.py). Without the file nothing changes.
 # FLOW=<prices>: the --flow values K:CAP:KVIA:PAR for the improve step (default: the router's own, 10:60:30:0.25).
 # FLOW_FROM_START=1: price the planned current in every pass too. Wins a little more loss on a board that routes
 #   easily; on a tight board it leaves more nets open (nets that fail are retried without the flow prices). Off by default.

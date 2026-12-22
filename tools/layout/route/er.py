@@ -519,6 +519,7 @@ class World:
         self.softpen = None            # [NL, NY, NX] price per cell on a current-carrying soft pour (set_softpen)
         self.softpen_nets = {}         # net id -> [(L, y0, y1, x0, x1, price array)]: that net's own share (it does not pay it)
         self.netpen = {}               # net id -> [NL, NY, NX] price per cell for that net only (quiet nets near switching copper)
+        self.plan = None               # eplan.Plan: the run's route_plan.txt (order, and prices per net dropped by look_off)
         self.allpen = None             # [NL, NY, NX] price per cell for every net but allpen_free (hot-loop areas); vias pay 4x
         self.allpen_free = set()
         self.stair_on = False          # True: connect() charges the staircase price (the after-routing steps set it)
@@ -780,6 +781,8 @@ class World:
         ys = [q[1] for pl in polys for q in pl["ring"]]
         if not xs:
             return None
+        if self.plan is not None:           # the window must hold the planned corridor
+            for wx, wy in self.plan.waypoints(n): xs.append(wx); ys.append(wy)
         cx0, cy0 = self.cell(min(xs) - margin, min(ys) - margin)
         cx1, cy1 = self.cell(max(xs) + margin, max(ys) + margin)
         return max(cx0, 0), max(cy0, 0), min(cx1 + 1, self.NX), min(cy1 + 1, self.NY)
@@ -1352,6 +1355,8 @@ class World:
             vpen += 4.0 * ap.max(axis=0)
         if n in self.netpen and extra_pen is None and not self.look_off:
             pen += self.netpen[n][:, y0:y1, x0:x1]
+        if self.plan is not None and not self.look_off:
+            self.plan.add(n, pen, vpen, win)
         flow = _NOFLOW
         if self.flow is not None and not no_flow:
             flow = self.flow[:, :, y0:y1, x0:x1]
