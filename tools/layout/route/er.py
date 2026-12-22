@@ -512,6 +512,7 @@ class World:
         self.kdist = None              # distance to the no-track keep-outs, kept only with pair clearances
         self.smd = np.zeros((NY, NX), np.int32)                              # net id + 1 of an SMD pad a via would touch (0 none)
         self.net_items = {}            # net id -> list of static copper items for connectivity
+        self._miss, self._padg = {}, {}                # pour or track -> its near-miss pads; net id -> pad polygons (_near_miss)
         self.dyn = {}                  # route id -> dict(net, items)
         self.rid = 0
         self.fill_override = None
@@ -1100,11 +1101,23 @@ class World:
         zcu = np.zeros((NL, h, w), np.uint8)
         thr = []
         X0w, Y0w = self.X0 + x0 * G, self.Y0 + y0 * G
-        for it in self.all_items(n):
+        def padm(it):
+            im = Image.new("1", (w, h), 0)
+            ImageDraw.Draw(im).polygon([((x - X0w) / G + 0.5, (y - Y0w) / G + 0.5) for x, y in zip(it[2], it[3])], fill=1)
+            return np.array(im, dtype=bool)
+        items = self.all_items(n)
+        by = {}                                       # pad -> tracks that pass it by less than a cell or two, not joined
+        for it in items:
+            if it[0] == "T":
+                for p in self._near_miss(n, it): by.setdefault(id(p), []).append(it)
+        for it in items:
             if it[0] == "P":
-                im = Image.new("1", (w, h), 0)
-                ImageDraw.Draw(im).polygon([((x - X0w) / G + 0.5, (y - Y0w) / G + 0.5) for x, y in zip(it[2], it[3])], fill=1)
-                cu[it[1]] |= np.array(im, dtype=np.uint8)
+                pm = padm(it)
+                for t in by.get(id(it), []):          # a cell of air between the pad and such a track
+                    tm = np.zeros((h, w), np.uint8)
+                    paint_seg(tm, t[2], t[3], t[4], t[5], max(t[6] / 2 - 0.03, 0.03), X0w, Y0w, 1)
+                    pm &= ~ndimage.binary_dilation(tm, structure=np.ones((3, 3), bool))
+                cu[it[1]] |= pm.astype(np.uint8)
             elif it[0] == "T":
                 # 0.03 under the half width: two track ends that only touch (0.15 mm tracks whose ends are 0.15 mm
                 # apart, left when the via between them is pulled) are not joined in KiCad and must not be here
@@ -1120,6 +1133,7 @@ class World:
             elif it[0] == "Z":
                 zm = self._fill_mask(it[2], x0, y0, w, h)
                 zm &= self.zone_ok(n, it[1], win)
+                for p in self._near_miss(n, it): zm &= ~padm(p)      # no cell shared with these pads: the pull-in below then parts them
                 zcu[it[1]] |= zm.astype(np.uint8)
         # a pour that only touches a pad or a track along its edge does not connect in KiCad: pull every pour in by
         # one cell, so that only a real overlap counts
@@ -1135,6 +1149,24 @@ class World:
         self._zall = zcu
         cu |= zcu
         return cu, thr
+
+    def _near_miss(self, n, it):
+        """Pads of net n that this pour or track stops just short of (within 2 cells, no real overlap). The planner
+        leaves a gap at a pad it does not serve and ortho.py moves outlines: a gap under a cell looks joined on the
+        grid, and the pad stayed open in KiCad with no track laid. Exact geometry decides, once per item."""
+        key = (n, id(it[2])) if it[0] == "Z" else (n,) + it
+        hit = self._miss.get(key)
+        if hit is None or (it[0] == "Z" and hit[0] is not it[2]):
+            from shapely import make_valid
+            from shapely.geometry import LineString, Polygon
+            if n not in self._padg:
+                self._padg[n] = [(p, make_valid(Polygon(list(zip(p[2], p[3]))))) for p in self.net_items.get(n, []) if p[0] == "P"]
+            pads = [(p, g) for p, g in self._padg[n] if p[1] == it[1]]
+            if it[0] == "T": cop = [LineString([it[2:4], it[4:6]]).buffer(it[6] / 2)]
+            else: cop = [make_valid(Polygon(pl["ring"], [hh for hh in pl["holes"] if len(hh) >= 3])) for pl in it[2] if len(pl["ring"]) >= 3] if pads else []
+            miss = [p for p, g in pads if any(c.dwithin(g, 2 * G) for c in cop) and not any(c.intersects(g.buffer(-0.01)) for c in cop)]
+            hit = self._miss[key] = (it[2], miss)
+        return hit[1]
 
     def zone_ok(self, n, L, win):
         """Cells of layer L where a pour of net n survives next to the routed copper of other nets."""
