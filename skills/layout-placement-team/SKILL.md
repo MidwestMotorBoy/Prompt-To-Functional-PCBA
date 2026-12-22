@@ -9,9 +9,19 @@ You coordinate; you place nothing. Subagents usually cannot start subagents, so 
 a fresh context that sees its own task file and nothing of the others: do not tell a placer about other placers, a
 judge which run is which, or anyone what you expect. Start the agents of one step in parallel, in one message.
 
-Why: on five boards, judged blind in both orders, a merge from ranked placements beat every single placement, and
-single placements improved after self-review or outside review. A merge from unranked ones was clearly weaker. The
-judges caught 16 of 16 known-worse placements and called 6 of 6 harmless changes ties.
+Why: agents with the same prompt, skill and kit spread widely (a second set of six against the first: 4 pairs won,
+3 tied, 11 lost), so pick and combine instead of polishing one. Blind verdicts on five boards (win-tie-loss, pairs judged in both orders):
+
+| | against its best single input | against a merge of three |
+|---|---|---|
+| merge of 6 to 9 ranked placements | 19-1-0 | 22-14-4 |
+| merge of 3 ranked placements | 15-5-0 | |
+| merging the merges again | | 10-9-1, and 6-10-4 against the first merge |
+
+Three ranked placements and one lead are the cheap version; six and two leads the good one. Stop after one merge.
+A merge cures local faults (a part off its pin, turned wrong) in about 5 of 6 cases and floorplan faults (a rail that
+crosses the board, a wide loop) in about 1 of 3: look for a candidate whose floorplan is right. The judges caught 16 of
+16 known-worse placements and called 6 of 6 harmless changes ties; they see the placement only, not the routed board.
 
 Setup, from the repo root, in each shell (the judge steps need `LAYOUT_BOARD`; keep run names out of the path `W`):
 
@@ -20,7 +30,7 @@ export LAYOUT_BOARD=<pack> W=<absolute work folder outside the repo>; export RUN
 export NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1; L=tools/layout/layout.sh
 ```
 
-## 1. Placers (3; about 150-200 k tokens and 12-20 min each)
+## 1. Placers (3, or 6 for a board that matters; about 150-200 k tokens and 12-20 min each)
 
 ```
 for n in A1 A2 A3; do mkdir -p $W/$n/runs $W/$n/tmp; sed "s#{D}#$W/$n#g; s#{REPO}#$PWD#g; s#{PACK}#$LAYOUT_BOARD#g" \
@@ -29,8 +39,7 @@ for n in A1 A2 A3; do mkdir -p $W/$n/runs $W/$n/tmp; sed "s#{D}#$W/$n#g; s#{REPO
 
 Start one agent per folder: `Read <W>/A1/prompt.txt and follow it exactly.` Each uses the `layout-placement` skill in
 its own runs folder and its own tmp, and leaves `final_moves.txt` and `NOTES.md`. The limits that were used are in the
-prompt: 4 `place` runs, `block` twice, no routing, no search program, one hour. All get the same prompt. Six placers
-also worked.
+prompt: 4 `place` runs, `block` twice, no routing, no search program, one hour. All get the same prompt.
 
 ## 2. Judge
 
@@ -90,7 +99,10 @@ Three placers, 12 judgments, two leads, 8 judgments: roughly 1.2 to 1.4 M tokens
 
 - **Do not hand out floorplan concepts.** Different concepts written by another agent and forced on the placers did
   not help; independent placers with the same prompt did.
-- **Do not polish one placement instead.** Self-review of a single placement gains little.
+- **Do not polish one placement instead.** A review round cures the faults it names and still ends about level with the
+  best of several first tries; a merge beat it 12-0.
+- **Do not turn the judges' faults into more rules for the placers.** Nine placements made with 230 words of such
+  rules, against nine made without them, won 7 pairs, tied 3 and lost 17.
 - **Do not merge unranked placements.** On one board the lead then picked the wrong base.
 - **Do not average.** A part halfway between two good spots serves neither. Whole blocks move over, or nothing.
 - Do not judge a pair in one order only, or rank from numbers alone, or let a placer, a lead or yourself be the judge.
