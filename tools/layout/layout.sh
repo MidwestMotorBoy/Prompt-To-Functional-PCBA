@@ -136,17 +136,21 @@ do_place() {
     if [ -f "$src" ]; then [ "$(readlink -f "$src")" = "$(readlink -f "$dst")" ] || cp "$src" "$dst"; else : > "$dst"; fi; done
   local PL=$LAYOUT/place/eplace.py
   python3 $PL "$R/base.e.json" "$R/moves.txt" "$R/placement.json" | tee "$R/place.log" | tail -15 || { echo "eplace failed"; exit 1; }
-  bash $LAYOUT/place/place.sh check-place "$R" 2>&1 | tail -6
+  local CK; CK=$(bash $LAYOUT/place/place.sh check-place "$R" 2>&1)
+  grep '^FAIL' <<< "$CK"; grep -v '^FAIL' <<< "$CK" | tail -6      # every FAIL line, however many WARN lines follow
   if grep -q '"kind": "UNPLACED"' "$R/placecheck.json" 2>/dev/null; then
     echo "parts are still beside the board (UNPLACED): no copper planned. Screen with: layout.sh moves $RN"; exit 1; fi
   if grep -q '"kind": "BOTTOM"' "$R/placecheck.json" 2>/dev/null && ! grep -q '^ALLOW_BOTTOM=1' "$R/plan.env" 2>/dev/null; then
     echo "movable parts on the bottom side (BOTTOM): no copper planned. Every part that is not fixed goes on top."; exit 1; fi
+  if grep -q '"kind": "OVERLAP"' "$R/placecheck.json" 2>/dev/null && ! grep -q '^ALLOW_OVERLAP=1' "$R/plan.env" 2>/dev/null; then
+    echo "parts overlap (FAIL OVERLAP above): no copper planned, a plan on it is wasted. Move them apart, screen with: layout.sh moves $RN"; exit 1; fi
   bash $LAYOUT/place/place.sh sites "$R" 2>&1 | tail -8      # via sites with the router's rules (1 min)
+  rm -f "$R/cu.e.json"                                       # the last plan's dump: never read it as this one's
   bash $LAYOUT/copper/plan.sh "$R" || exit 1
   bash $LAYOUT/copper/score.sh "$R" cu --render | tail -1
+  cp $LAYOUT/route/edump.py "$R/"; kicad_run "$R" "python3 edump.py cu.kicad_pcb cu.e.json 2>&1 | grep -v swig" > /dev/null   # before losstab: its empty-pour check reads it
   python3 $LAYOUT/copper/losstab.py "$R" cu 2>&1 | tail -30      # loss per net beside the best bench board
-  python3 $LAYOUT/place/loose.py "$R" 2>&1 | tail -5
-  cp $LAYOUT/route/edump.py "$R/"; kicad_run "$R" "python3 edump.py cu.kicad_pcb cu.e.json 2>&1 | grep -v swig" > /dev/null
+  python3 $LAYOUT/place/loose.py "$R" 2>&1 | tail -8
   python3 - "$R" "$BOARD_CONSTRAINTS" <<'P'
 import sys, os, json
 sys.path.insert(0, os.environ["REPO"] + "/tools/copper")

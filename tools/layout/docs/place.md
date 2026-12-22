@@ -13,7 +13,7 @@ matplotlib, shapely (`yard` only).
 | `nets.py` | connections of a placement by class (from constraints, budgets, pack, names), worst first; crossings; pin order at chip edges; pictures |
 | `pinmap.py` | which pad of a part is on which side, with nets |
 | `yard.py` | can planned power copper leak into an escape yard in front of a pin row |
-| `loose.py` | power pads off the planned copper although `power_open` is empty (reads the run's dc.json) |
+| `loose.py` | power pads off the planned copper although `power_open` is empty (reads the run's dc.json); then the power nets still open, and which of them the planner left to the router on purpose |
 | `apply.py` | KiCad python: placement -> board, with flips (same call form as `tools/floorplan/apply_placement.py`) |
 | `fpdump.py`, `fromboard.py` | KiCad python: board -> footprint dump; board dump -> placement relative to the template |
 | `parts.py` | the schematic for placing: sections and parts, per-pad neighbours, served pins, hot loops, what is still unplaced (`layout.sh parts`) |
@@ -84,6 +84,7 @@ return net, beyond 2 / 4 / 10 mm for <= 1 uF / <= 10 uF / larger; not a filter c
 `serve_other_mm`, 3). `HOTCAP` for a switch of several parts (switch_pins a path, `tools/floorplan/hotpath.py`):
 supply pad to the first pin as above, return pad to the last pin a WARN beyond `hot_cap_ret_mm` (6) on a plane net. Info: twin count, parts on the bottom, the near gaps (in the JSON).
 The examples older than the top-side-only rule carry `ALLOW_BOTTOM=1` in their `plan.env` so that `place` still builds them; never set it on new work.
+`place` also stops on an `OVERLAP` line before it plans copper (`ALLOW_OVERLAP=1` in `plan.env` lets it through).
 
 Reference numbers (`PLACECHECK` line):
 
