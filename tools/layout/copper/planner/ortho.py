@@ -9,7 +9,8 @@ stays as it was (counted in the report line).
 Pour outlines: each outline is simplified (Douglas-Peucker, --tol mm). An edge that is short or nearly on a
 direction turns about its middle onto that direction (moves it by at most --snap mm); a longer one gets one corner
 on the inner side. The new outline may not reach more than --grow mm outside the old one or change the area by more
-than a quarter. A pad or via of the pour's own net that falls outside is added back as a box. Sheets (kind "bus")
+than a quarter. A pad or via of the pour's own net that falls outside is added back as a box, also a pad the old
+outline joined at its rim only. Sheets (kind "bus")
 turn a corner outward where the inward one would drop their own pads, and may grow. An outline that fails these
 keeps its old shape (counted; --why prints the reason). Holes get the same treatment, growing never shrinking.
 KiCad's fill keeps clearance to other nets as before: only outlines change.
@@ -117,11 +118,12 @@ def schem(pts, ccw, ds, inner=True, flip=None):
     return res
 JOG = float(opt.get("jog", 0.15)); DS = float(opt.get("snap", 0.4)); GROW = float(opt.get("grow", 0.4)); SPIKE = float(opt.get("spike", 0))
 nz = rz = kz = v0 = v1 = 0
-def octi(ring, pts_own, inner=True, sheet=False):
+def octi(ring, pts_own, inner=True, sheet=False, rims=()):
     P = Polygon(ring)
     if not P.is_valid: P = P.buffer(0)
     if P.geom_type != "Polygon" or P.area < 0.02: return None
     keep = [(g, b) for g, b in pts_own if P.contains(g)]; why = []
+    rim = [(g, b) for c, g, b in rims if not P.contains(c) and P.intersects(g)]      # pads joined at the rim, centre outside
     for tol, ds in ((TOL, DS), (TOL, DS / 2), (TOL / 2, DS / 2), (TOL / 2, 0.0)):
         Q = P.simplify(tol, preserve_topology=True)
         if Q.geom_type != "Polygon" or Q.is_empty: continue
@@ -138,28 +140,33 @@ def octi(ring, pts_own, inner=True, sheet=False):
         M = N if SPIKE <= 0 else N.buffer(-SPIKE, join_style=2).buffer(2 * SPIKE, join_style=2).buffer(-SPIKE, join_style=2)   # spikes off, notches shut
         if M.geom_type == "MultiPolygon": M = max(M.geoms, key=lambda g: g.area)
         if M.geom_type == "Polygon" and M.area > 0.97 * N.area: N = Polygon(M.exterior).simplify(0.002)
-        if inner and keep:                      # a pad or via of its own that fell outside: add its box back
-            lost = [b for g, b in keep if not N.buffer(-0.05).contains(g)]
+        if inner and (keep or rim):                      # a pad or via of its own that fell outside: add its box back
+            lost = [b for g, b in keep if not N.buffer(-0.05).contains(g)] + [b for g, b in rim if not N.intersects(g)]
             if lost:
                 N = unary_union([N] + lost)
+                if N.geom_type != "Polygon":    # the box stands just off the new outline: close the gap there
+                    N = unary_union([N, N.buffer(0.15, join_style=2).buffer(-0.15, join_style=2).intersection(unary_union([b.buffer(0.3, join_style=2) for b in lost]))])
                 if N.geom_type != "Polygon": why.append('pads %d' % len(lost)); continue
                 N = Polygon(N.exterior)
         return [[round(x, 4), round(y, 4)] for x, y in list(N.exterior.coords)[:-1]]
     if '--why' in sys.argv: print('kept', len(ring), round(P.area, 1), why)
     return None
 if DO_Z:
-    own = {}
+    own = {}; rims = {}                         # rims: (net, layer) -> [(centre, pad copper less 0.05 mm, box)]
     for p in B["pads"]:
         xs = [c[0] for shp in p["shapes"].values() for s_ in shp for c in s_["ring"]] or [p["x"] - 0.1, p["x"] + 0.1]
         ys = [c[1] for shp in p["shapes"].values() for s_ in shp for c in s_["ring"]] or [p["y"] - 0.1, p["y"] + 0.1]
         own.setdefault(p["net"], []).append((Point(p["x"], p["y"]), box(min(xs), min(ys), max(xs), max(ys))))
+        for L, shp in p["shapes"].items():
+            g = unary_union([Polygon(s_["ring"]).buffer(-0.05) for s_ in shp if len(s_["ring"]) >= 3])
+            if not g.is_empty: rims.setdefault((p["net"], L), []).append((Point(p["x"], p["y"]), g, box(*g.buffer(0.05).bounds)))
     for v in S["vias"]:
         r = v.get("size", 0.45) / 2
         own.setdefault(v["net"], []).append((Point(v["x"], v["y"]), box(v["x"] - r, v["y"] - r, v["x"] + r, v["y"] + r)))
     for z in S["zones"]:
         pts_own = own.get(z["net"], [])
         for poly in z["polys"]:
-            nz += 1; v0 += len(poly["ring"]); r = octi(poly["ring"], pts_own, sheet="bus" in z.get("kinds", []))
+            nz += 1; v0 += len(poly["ring"]); r = octi(poly["ring"], pts_own, sheet="bus" in z.get("kinds", []), rims=rims.get((z["net"], z["layer"]), []))
             if r is None: kz += 1; v1 += len(poly["ring"])
             else: poly["ring"] = r; rz += 1; v1 += len(r)
             hs = []
