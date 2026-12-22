@@ -106,6 +106,13 @@ def dijkstra(cost, start, goal):
     while end >= 0: path.append(end); end = prev[end // W, end % W]
     return path
 
+def pair_rules(dump, nets):
+    """The clearances between nets (clearance.py) from the .kicad_pro / .kicad_dru beside the dump, when the board has more than one"""
+    import clearance
+    C = clearance.of_board(os.path.splitext(dump)[0] if isinstance(dump, str) else None, nets)
+    if C is None or not C.multi: return None
+    print(C.text()); return C
+
 class Planner:
     def __init__(self, dump, cons, intent=None, escape=0.4, grow=0.0, mirror=0.0):
         self.d = Design(dump, cons); D = self.d.D; self.escape = escape; self.grow = grow; self.mirror = mirror
@@ -120,6 +127,7 @@ class Planner:
         self.inner_free = [l for l in self.layers[1:-1] if l not in self.planes]
         self.clr = D["clearance_mm"]; st = {s["layer"]: s for s in D["stackup"]}; self.t = {l: st.get(l, {}).get("t_mm", 0.035) for l in self.layers}
         self.board = unary_union([poly(r) for r in D["outline"]]); self.inside = self.board.buffer(-EDGE_MM)
+        self.pairs = pair_rules(dump, self.d.board_nets)
         x0, y0, x1, y1 = self.board.bounds; self.x0, self.y0 = x0 - 1, y0 - 1
         self.W = int((x1 + 1 - self.x0) / RES) + 1; self.H = int((y1 + 1 - self.y0) / RES) + 1
         self.lanes = [(l, LineString(ln["points"]).buffer(ln.get("width_mm", 1.0) / 2)) for ln in (intent or {}).get("lanes", []) for l in ln.get("layers", self.layers)]
@@ -193,6 +201,21 @@ class Planner:
     def fill(self, arr, g, v): arr[self.raster(g)] = v
     def xy(self, i, j): return (self.x0 + (j + 0.5) * RES, self.y0 + (i + 0.5) * RES)
 
+    # clearance by net pair: what a pair needs beyond self.clr. Every obstacle is drawn that much wider for the net that
+    # must keep away from it, so the rest of the planner goes on testing against self.clr
+    def xc(self, net, other, pad=False):
+        return max(0.0, self.pairs.clr(net, other, False, pad) - self.clr) if self.pairs else 0.0
+    def far(self, net, other, g, pad=False):
+        e = self.xc(net, other, pad); return g.buffer(e, 8) if e > 0 else g
+    def wide(self, net, L):
+        """Raster of the copper on L that net keeps more than self.clr from, drawn wider by the difference; None if there is none."""
+        if not self.pairs: return None
+        g = [(p["net"], pg, True) for p, pg in self.padpoly[L] if pg is not None] + [(n2, z["geom"], False) for (n2, L2), z in self.zones.items() if L2 == L and not z["soft"]]
+        g += [(v["net"], Point(v["x"], v["y"]).buffer(VIA_D / 2, 8), False) for v in self.vias] + [(n2, k, False) for n2, k in getattr(self, "gate_keep", {}).get(L, [])]
+        g += [(t["net"], LineString([t["a"], t["b"]]).buffer(t["w"] / 2, 4), False) for t in self.tracks if t["layer"] == L]
+        g = [self.far(net, n2, q, pad) for n2, q, pad in g if n2 != net and self.xc(net, n2, pad) > 0]
+        return self.raster(unary_union(g)) if g else None
+
     def room(self, net, L, loose=False):
         """Distance in mm from each cell to the nearest thing this net's copper must keep away from, less the
         clearance: copper of radius r fits at a cell where room >= r."""
@@ -200,6 +223,8 @@ class Planner:
         other = ((pn >= 0) & (pn != nid)) | self.block[L] | ((self.cu[L] >= 0) & (self.cu[L] != nid))
         other |= (self.viamap >= 0) & (self.viamap != nid)
         other |= (self.reserve[L] >= 0) & (self.reserve[L] != nid)
+        wd = self.wide(net, L)
+        if wd is not None: other |= wd
         dist = ndimage.distance_transform_edt(~other) * RES - self.clr
         if loose or self.escape <= 0: return dist
         sig = (pn >= 0) & (pn != nid) & self.signal[np.maximum(pn, 0)]
@@ -224,11 +249,11 @@ class Planner:
         for p, pg in self.padpoly[L]:
             if p["net"] == net or pg is None: continue
             extra = self.escape if self.d.role(p["net"]) == "signal" and (loose_near is None or pg.distance(loose_near) > NEAR_TERM_MM) else 0.0
-            cut.append(pg.buffer(self.clr + extra, 4))
+            cut.append(pg.buffer(self.clr + max(extra, self.xc(net, p["net"], True)), 4))
         for (n2, L2), z in self.zones.items():
-            if L2 == L and n2 != net and not z["soft"]: cut.append(z["geom"].buffer(self.clr, 4))
+            if L2 == L and n2 != net and not z["soft"]: cut.append(z["geom"].buffer(self.clr + self.xc(net, n2), 4))
         for v in self.vias:
-            if v["net"] != net: cut.append(Point(v["x"], v["y"]).buffer(VIA_D / 2 + self.clr, 8))
+            if v["net"] != net: cut.append(Point(v["x"], v["y"]).buffer(VIA_D / 2 + self.clr + self.xc(net, v["net"]), 8))
         return g.difference(unary_union(cut)) if cut else g
 
     def place_vias(self, net, near, count, layers_ok=None, inside=None, toward=None, link=None, link_w=0.4):
@@ -257,7 +282,7 @@ class Planner:
         for _, x, y in cand:
             if len(out) >= count: break
             if any(math.hypot(x - a, y - b) < max(VIA_PITCH, (d + VIA_DRILL) / 2 + gap(d)) for a, b, d in holes): continue
-            if any(LineString([t["a"], t["b"]]).distance(Point(x, y)) < r + t["w"] / 2 + self.clr for t in self.tracks if t["net"] != net): continue   # tracks are not on the raster
+            if any(LineString([t["a"], t["b"]]).distance(Point(x, y)) < r + t["w"] / 2 + self.clr + self.xc(net, t["net"]) for t in self.tracks if t["net"] != net): continue   # tracks are not on the raster
             v = dict(net=net, x=round(x, 3), y=round(y, 3), size=VIA_D, drill=VIA_DRILL)
             if link:
                 L, pg = link; q = pg.exterior.interpolate(pg.exterior.project(Point(x, y))) if isinstance(pg, Polygon) else pg.centroid
@@ -303,10 +328,10 @@ class Planner:
     def obstacles(self, net, L):
         """Exact shapes on L that copper of net must keep the clearance from: other nets' pads, planned copper,
         vias and tracks."""
-        g = [pg for p, pg in self.padpoly[L] if p["net"] != net and pg is not None]
-        g += [z["geom"] for (n2, L2), z in self.zones.items() if L2 == L and n2 != net and not z["soft"]]
-        g += [Point(v["x"], v["y"]).buffer(VIA_D / 2, 8) for v in self.vias if v["net"] != net]
-        g += [LineString([t["a"], t["b"]]).buffer(t["w"] / 2, 4) for t in self.tracks if t["layer"] == L and t["net"] != net]
+        g = [self.far(net, p["net"], pg, True) for p, pg in self.padpoly[L] if p["net"] != net and pg is not None]
+        g += [self.far(net, n2, z["geom"]) for (n2, L2), z in self.zones.items() if L2 == L and n2 != net and not z["soft"]]
+        g += [self.far(net, v["net"], Point(v["x"], v["y"]).buffer(VIA_D / 2, 8)) for v in self.vias if v["net"] != net]
+        g += [self.far(net, t["net"], LineString([t["a"], t["b"]]).buffer(t["w"] / 2, 4)) for t in self.tracks if t["layer"] == L and t["net"] != net]
         g += [h for h in self.npth]
         return unary_union(g)
 
@@ -404,9 +429,9 @@ class Planner:
         for how, shape, sup_first in [("hull, supply first", full, True), ("hull, return first", full, False), ("pairs, supply first", pairs, True), ("pairs, return first", pairs, False), ("thin pairs, supply first", thin, True), ("thin pairs, return first", thin, False)]:
             hP, hG = shape(pp), shape(gp)
             if sup_first:
-                sup = keep(self.clip_others(P, L, hP, loose_near=near), pp); ret = keep(self.clip_others(G, L, hG.difference(sup.buffer(self.clr, 4)), loose_near=near), gp)
+                sup = keep(self.clip_others(P, L, hP, loose_near=near), pp); ret = keep(self.clip_others(G, L, hG.difference(sup.buffer(self.clr + self.xc(G, P), 4)), loose_near=near), gp)
             else:
-                ret = keep(self.clip_others(G, L, hG, loose_near=near), gp); sup = keep(self.clip_others(P, L, hP.difference(ret.buffer(self.clr, 4)), loose_near=near), pp)
+                ret = keep(self.clip_others(G, L, hG, loose_near=near), gp); sup = keep(self.clip_others(P, L, hP.difference(ret.buffer(self.clr + self.xc(P, G), 4)), loose_near=near), pp)
             so, ro = sup.buffer(-0.1, 4).buffer(0.1, 4), ret.buffer(-0.1, 4).buffer(0.1, 4)
             def one(g, a, b): return any(q.intersects(pad(a)) and q.intersects(pad(b)) for q in getattr(g, "geoms", [g]))
             swP = [p for p in sw if p["net"] == P]; swG = [p for p in sw if p["net"] == G]
@@ -611,7 +636,7 @@ class Planner:
                 z = self.zones.get((net, L)); Lo = [l for l in self.outer if l != L][0]
                 if not z or z["soft"] or "mirror" in z["kinds"]: continue
                 g = self.clip_others(net, Lo, z["geom"])
-                tr = [LineString([t["a"], t["b"]]).buffer(t["w"] / 2 + self.clr, 4) for t in self.tracks if t["layer"] == Lo and t["net"] != net]
+                tr = [LineString([t["a"], t["b"]]).buffer(t["w"] / 2 + self.clr + self.xc(net, t["net"]), 4) for t in self.tracks if t["layer"] == Lo and t["net"] != net]
                 bl = [b.buffer(self.clr, 4) for b in self.blockgeom[Lo]] + self.npth
                 if tr or bl: g = g.difference(unary_union(tr + bl))
                 g = g.buffer(-0.15, 4).buffer(0.15, 4)          # no necks narrower than 0.3 mm
@@ -647,7 +672,7 @@ class Planner:
                     if not z or z["soft"] or "mirror" in z["kinds"]: continue      # the copy stays a copy: the other side is for routing
                     g = z["geom"].buffer(d, 4).intersection(self.inside)
                     g = self.clip_others(net, L, g)
-                    tr = [LineString([t["a"], t["b"]]).buffer(t["w"] / 2 + self.clr, 4) for t in self.tracks if t["layer"] == L and t["net"] != net]
+                    tr = [LineString([t["a"], t["b"]]).buffer(t["w"] / 2 + self.clr + self.xc(net, t["net"]), 4) for t in self.tracks if t["layer"] == L and t["net"] != net]
                     bl = [b.buffer(self.clr, 4) for b in self.blockgeom[L]] + self.npth
                     if tr or bl: g = g.difference(unary_union(tr + bl))
                     g = unary_union([q for q in getattr(g, "geoms", [g]) if q.intersects(z["geom"]) and q.intersection(z["geom"]).area > 0.05])

@@ -148,6 +148,17 @@ pieces holding these pads with 0.4 mm (<= 1 A), 0.8 mm (<= 2 A) or 1.2 mm tracks
 | `copper/plan.sh <run>`, `copper/score.sh <dir> <name> [--render]` | the copper and scoring halves of `place` |
 | `copper/planner/plan_copper_p.py` (+ `_a`, `_f`), `bus4.py`, `straps.py`, `split_spec.py` | planner P and copper steps |
 
+## A board with more than one clearance (high voltage)
+
+When some pair of nets needs more than the Default clearance (beyond the HighCurrent-to-signal rule), the copper planner,
+the router with all its steps, the via-site check, the cleanup and `hcheck` keep every pair's own clearance, pads, vias
+and refilled pours included. The values come from the net classes of the `.kicad_pro` and the clearance rules of the
+`.kicad_dru`, read the way KiCad reads them by `tools/copper/clearance.py` (`python3 tools/copper/clearance.py <run>/cu
+<run>/cu.e.json` prints them); the logs say `clearances by net class: ...`. Rule conditions on net classes, nets, net
+names and item types are understood. One that depends on anything else (an area, a footprint) is not held and is named
+in that line; a rule for some layers is held on all. A board with one clearance takes none of this path.
+Creepage, slots and a net's voltage are not looked at: the classes and rules have to state the distances.
+
 ## A large board, or a board whose copper is mostly given (`route/eroute.py` used directly)
 
 For a board with no pack that is already routed, the router is run by hand on the board as it stands: every track,
@@ -158,8 +169,8 @@ via and pour of the base board is fixed copper, `--only` / `--skip` pick the net
 |---|---|
 | `EROUTE_G=0.08` | grid in mm (default 0.05). The stores take about 90 bytes per cell and layer: a 250 x 250 mm six-layer board needs 14 GB at 0.05 and 6 GB at 0.08. The raster margins grow with the grid |
 | `EROUTE_ASTAR=1` | A* search (octile distance to the targets' box) instead of plain Dijkstra: same cheapest path, far fewer cells visited on long connections. `EROUTE_MAXN=60000000` raises the cells one search may visit (6 M by default, too few for a 150 mm connection) |
-| `EROUTE_CLASS_CLR=1` | clearances by net class as KiCad applies them: every net of a class whose clearance in the `.kicad_pro` is above the Default one keeps it to all other copper, pads and pours included |
-| `EROUTE_POWER_W="1:0.4,2:0.8,4:1.4,8:2.0,1e9:2.6"` | widths of the power pass by current (default 0.4 / 0.8 / 1.2 mm). A width above 1.2 mm also needs `EROUTE_DMAX` (at least half the width plus the largest clearance plus 0.06: 1.4 for 2.0 mm; 1.6 for 2.6 mm with the 0.15 clearance, 1.8 with `EROUTE_CLASS_CLR=1` and a 0.25 mm class): the distance stores see only that far, and `connect()` refuses a width they cannot check |
+| `EROUTE_CLASS_CLR=0` | switches the clearances by net pair off (they are on by themselves, see below) |
+| `EROUTE_POWER_W="1:0.4,2:0.8,4:1.4,8:2.0,1e9:2.6"` | widths of the power pass by current (default 0.4 / 0.8 / 1.2 mm). A width above 1.2 mm also needs `EROUTE_DMAX` (at least half the width plus the largest clearance plus 0.06: 1.4 for 2.0 mm; 1.6 for 2.6 mm with the 0.15 clearance, a board with several clearances raises it by itself to what a 1.2 mm track needs): the distance stores see only that far, and `connect()` refuses a width they cannot check |
 | `EROUTE_POWER_LCOST="3,9,6,9,6,1"` | price per layer for the power pass (here: bottom first, so wide joins do not wall in pins on the component side) |
 | `PLANE_LAYERS=In1.Cu,In3.Cu` | plane layers when the board's layer table types every layer `signal` |
 | `EROUTE_POWER_VIAS=1` | after the power pass, put parallel vias beside every via of a power join of 1.4 mm or wider (`route/evias.py`: one 0.45/0.3 via per 1.5 A, at most 8, only inside the copper both layers' tracks share). It prints the joins that stay short and the joins whose copper necks at the via. The same file runs alone on a routes file: `evias.py base.e.json routes.json out.routes.json [--min-w --amps-per-via --max]` |

@@ -86,7 +86,7 @@ class PlannerP(LateJoin, pa.PlannerA):
                     if d is None: continue
                     dx, dy, ex, ey = d; ln = float(OPT["connesc_len"]); w = float(OPT["connesc_w"])
                     strip = LineString([(cx, cy), (ex + dx * ln, ey + dy * ln)]).buffer(w / 2, cap_style=2)
-                    others = unary_union([qg for q, qg in self.padpoly[L] if q["net"] != p["net"] and qg is not None])
+                    others = unary_union([self.far(p["net"], q["net"], qg, True) for q, qg in self.padpoly[L] if q["net"] != p["net"] and qg is not None])
                     k = strip.difference(others.buffer(self.clr))
                     if k.is_empty: continue
                     self.gate_keep.setdefault(L, []).append((p["net"], k))
@@ -120,10 +120,10 @@ class PlannerP(LateJoin, pa.PlannerA):
                     vx, vy = ex + dx * ln, ey + dy * ln
                     strip = LineString([(cx, cy), (vx, vy)]).buffer(w / 2, cap_style=2)
                     vs = Point(vx, vy).buffer(pc.VIA_D / 2 + float(OPT["pinesc_via"]), 16)
-                    others = unary_union([qg for q, qg in self.padpoly[L] if q["net"] != p["net"] and qg is not None])
+                    others = unary_union([self.far(p["net"], q["net"], qg, True) for q, qg in self.padpoly[L] if q["net"] != p["net"] and qg is not None])
                     keep = unary_union([strip, vs]).difference(others.buffer(self.clr))
                     for LL in self.outer:
-                        k = keep if LL == L else vs.difference(unary_union([qg for q, qg in self.padpoly[LL] if q["net"] != p["net"] and qg is not None] or [Polygon()]).buffer(self.clr))
+                        k = keep if LL == L else vs.difference(unary_union([self.far(p["net"], q["net"], qg, True) for q, qg in self.padpoly[LL] if q["net"] != p["net"] and qg is not None] or [Polygon()]).buffer(self.clr))
                         if k.is_empty: continue
                         self.gate_keep.setdefault(LL, []).append((p["net"], k))
                         self.block[LL] |= self.raster(k.buffer(self.clr))
@@ -366,7 +366,7 @@ class PlannerP(LateJoin, pa.PlannerA):
                     if dd: g = g.difference(unary_union([q.buffer(self.clr + 0.02) for q in dd]))       # keep apart: a dead piece stays its pad
                     if vr.get(L) is not None: g = g.difference(vr[L].difference(z["geom"]))      # only new (grown) copper is kept out
                     g = self.clip_others(net, L, g)
-                    tr = [LineString([t["a"], t["b"]]).buffer(t["w"] / 2 + self.clr, 4) for t in self.tracks if t["layer"] == L and t["net"] != net]
+                    tr = [LineString([t["a"], t["b"]]).buffer(t["w"] / 2 + self.clr + self.xc(net, t["net"]), 4) for t in self.tracks if t["layer"] == L and t["net"] != net]
                     bl = [b.buffer(self.clr, 4) for b in self.blockgeom[L]] + self.npth
                     if tr or bl: g = g.difference(unary_union(tr + bl))
                     g = unary_union([q for q in getattr(g, "geoms", [g]) if q.intersects(base) and q.intersection(base).area > 0.05])

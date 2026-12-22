@@ -68,7 +68,7 @@ def keep_routes(W, path, log=print, onew=None):
     def legal(n, items):
         x0, y0, x1, y1 = W._items_bbox(items, 0.6)
         X0w, Y0w = W.X0 + x0 * er.G, W.Y0 + y0 * er.G
-        os_ = np.minimum(W.As.other(n, y0, y1, x0, x1), W.Ad.other(n, y0, y1, x0, x1))
+        os_ = np.minimum(W.sd(n, y0, y1, x0, x1), W.dd(n, y0, y1, x0, x1))
         if n in W.small: os_ = np.minimum(os_, np.minimum(W.Hs.other(n, y0, y1, x0, x1), W.Hd.other(n, y0, y1, x0, x1)) - (er.HC_CLR - er.CLR))
         elif n in W.hc: os_ = np.minimum(os_, np.minimum(W.Ss.other(n, y0, y1, x0, x1), W.Sd.other(n, y0, y1, x0, x1)) - (er.HC_CLR - er.CLR))
         hole = np.minimum(W.hole_s[y0:y1, x0:x1], W.hole_d[y0:y1, x0:x1])
@@ -914,7 +914,7 @@ def escape_pins(W, power_nets=(), log=print, whole=False):
         smd = [p for p in ps if max(p["drill"]) == 0 and p["shapes"]]
         for p in smd:
             nm = p["net"]; n = W.netid.get(nm)
-            if not nm or n is None or n not in W.small or n in W.soft_ids or nm in power_nets: continue
+            if not nm or n is None or n not in W.sig or n in W.soft_ids or nm in power_nets: continue
             b = p["box"]; pw, ph = b[2] - b[0], b[3] - b[1]
             if min(pw, ph) > 0.4 or max(pw, ph) < 1.5 * min(pw, ph): continue
             d = min([math.hypot(q["x"] - p["x"], q["y"] - p["y"]) for q in smd if q is not p] or [9.0])
@@ -957,8 +957,8 @@ def escape_cands(W, pin, reach, stub=False):
         # laid as copper: off the router's grid (5 um steps), checked against the exact distance store with the
         # bound d(p) >= d(cell) - |p - cell| (a distance is 1-Lipschitz)
         y0_, y1_, x0_, x1_ = win[1], win[3], win[0], win[2]
-        dd = W.As.other(n, y0_, y1_, x0_, x1_)
-        if W.Rs is not None: dd = np.minimum(dd, W.Rs.other(n, y0_, y1_, x0_, x1_))
+        dd = W.sd(n, y0_, y1_, x0_, x1_)
+        if W.Rs is not None: dd = np.minimum(dd, W.rd(n, y0_, y1_, x0_, x1_))
         if n in W.small: dd = np.minimum(dd, W.Hs.other(n, y0_, y1_, x0_, x1_) - (er.HC_CLR - er.CLR))
         dT = np.where(W.ko_trk[L, y0_:y1_, x0_:x1_] | pb[L], -9.0, dd[L])
         dV = np.where(W.ko_via[y0_:y1_, x0_:x1_] | pvb | (W.smd[y0_:y1_, x0_:x1_] != 0), -9.0, dd.min(axis=0))
@@ -1054,13 +1054,13 @@ def _exact_geo(W, n, L, box):
         for ln, recs in p["shapes"].items():
             for r in recs:
                 if len(r["ring"]) < 3: continue
-                g = _Pg(r["ring"]).buffer(0)
+                g = _Pg(r["ring"]).buffer(W.xtra(n, p["_n"], True) if W.cclr else 0)      # drawn wider by what the pair needs over CLR
                 anyL.append(g)
                 if ln == LN or max(p["drill"]) > 0: onL.append(g)
     small = n in W.small; dynL, dynA = [], []
     def items(it, net, dyn=False):
         # HighCurrent tracks and vias keep HC_CLR from a small signal: drawn that much wider
-        ex = (er.HC_CLR - er.CLR) if small and W.netid.get(net) in W.hc else 0.0
+        ex = (er.HC_CLR - er.CLR) if small and W.netid.get(net) in W.hc else W.xtra(n, W.netid[net]) if W.cclr and net in W.netid else 0.0
         oL, aL = (dynL, dynA) if dyn else (onL, anyL)
         if it[0] == "T":
             g = _Ls([(it[2], it[3]), (it[4], it[5])]).buffer(it[6] / 2 + ex)
@@ -1210,22 +1210,23 @@ def _escape_solve(W, pins, reach, reach2, budget, K):
         a, b = S[i], S[j]
         Qa, Qb = a["Q"], b["Q"][cj]; Va, Vb = Qa[:, 3], Qb[3]
         bc = lambda x: np.broadcast_to(x, Va.shape)
-        ha, hb = a["hv"], bool(b["hv"][cj])
-        m = (np.hypot(*(Va - Vb).T) < er.VIA_D + er.CLR + tol) & ha & hb
+        ha, hb = a["hv"], bool(b["hv"][cj]); CLR = er.CLR + W.xtra(a["n"], b["n"]) if W.cclr else er.CLR
+        m = (np.hypot(*(Va - Vb).T) < er.VIA_D + CLR + tol) & ha & hb
         for t in range(3):
-            if hb: m |= _segd_v(bc(Vb), Qa[:, t], Qa[:, t + 1]) < er.VIA_D / 2 + er.CLR + 0.075 + tol
-            m |= (_segd_v(Va, bc(Qb[t]), bc(Qb[t + 1])) < er.VIA_D / 2 + er.CLR + 0.075 + tol) & ha
+            if hb: m |= _segd_v(bc(Vb), Qa[:, t], Qa[:, t + 1]) < er.VIA_D / 2 + CLR + 0.075 + tol
+            m |= (_segd_v(Va, bc(Qb[t]), bc(Qb[t + 1])) < er.VIA_D / 2 + CLR + 0.075 + tol) & ha
         if a["L"] == b["L"]:
             for t in range(3):
                 for u in range(3):
-                    m |= _segseg_v(Qa[:, t], Qa[:, t + 1], bc(Qb[u]), bc(Qb[u + 1])) < 0.15 + er.CLR + tol
+                    m |= _segseg_v(Qa[:, t], Qa[:, t + 1], bc(Qb[u]), bc(Qb[u + 1])) < 0.15 + CLR + tol
         cache[key] = m
         return m
     # groups: slots whose escapes can touch
     def close(a, b):
         if a["n"] == b["n"] or not len(a["C"]) or not len(b["C"]): return False
         pa = a["Q"].reshape(-1, 2); pb = b["Q"].reshape(-1, 2)
-        return (pa.min(0) - 1.0 <= pb.max(0)).all() and (pb.min(0) - 1.0 <= pa.max(0)).all()
+        r = 1.0 + (W.xtra(a["n"], b["n"]) if W.cclr else 0.0)
+        return (pa.min(0) - r <= pb.max(0)).all() and (pb.min(0) - r <= pa.max(0)).all()
     near = [{j for j in range(len(S)) if j != i and close(S[i], S[j])} for i in range(len(S))]
     par = list(range(len(S)))
     def find(i):
@@ -1322,6 +1323,7 @@ def in_reserved(W, rec):
     def d(L, x, y):
         cx, cy = W.cell(x, y)
         if not (0 <= cx < W.NX and 0 <= cy < W.NY): return er.BIG
+        if W.cclr: return float(W.rd(n, cy, cy + 1, cx, cx + 1)[L, 0, 0])
         return float(R.d2[L, cy, cx] if R.n1[L, cy, cx] == n else R.d1[L, cy, cx])
     for it in rec["items"]:
         if it[0] == "T":

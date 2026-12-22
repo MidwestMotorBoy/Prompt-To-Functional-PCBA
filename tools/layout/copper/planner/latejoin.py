@@ -97,16 +97,18 @@ class LateJoin:
         if L in self.reserve: m = m | ((self.reserve[L] >= 0) & (self.reserve[L] != nid))
         tr = [LineString([t["a"], t["b"]]).buffer(t["w"] / 2 + 0.02, 4) for t in self.tracks if t["layer"] == L and t["net"] != net]
         if tr: m = m | self.raster(unary_union(tr))
+        wd = self.wide(net, L)
+        if wd is not None: m = m | wd
         return m
 
     def _lj_exact(self, net, L, a, b, w, clr=None):
         if L in self.outer: obs = self.obstacles(net, L)
         else:
-            g = [pg for p, pg in self.padpoly.get(L, []) if p["net"] != net and pg is not None]
-            g += [Point(v["x"], v["y"]).buffer(pc.VIA_D / 2, 8) for v in self.vias if v["net"] != net]
-            g += [LineString([t["a"], t["b"]]).buffer(t["w"] / 2, 4) for t in self.tracks if t["layer"] == L and t["net"] != net]
+            g = [self.far(net, p["net"], pg, True) for p, pg in self.padpoly.get(L, []) if p["net"] != net and pg is not None]
+            g += [self.far(net, v["net"], Point(v["x"], v["y"]).buffer(pc.VIA_D / 2, 8)) for v in self.vias if v["net"] != net]
+            g += [self.far(net, t["net"], LineString([t["a"], t["b"]]).buffer(t["w"] / 2, 4)) for t in self.tracks if t["layer"] == L and t["net"] != net]
             g += list(self.npth); obs = unary_union(g)
-        keep = [k for n, k in self.gate_keep.get(L, []) if n != net]
+        keep = [self.far(net, n, k) for n, k in self.gate_keep.get(L, []) if n != net]
         if keep: obs = unary_union([obs] + keep)
         return LineString([a, b]).buffer(w / 2, 4).distance(obs) >= (self.clr if clr is None else clr) - 1e-4
 
