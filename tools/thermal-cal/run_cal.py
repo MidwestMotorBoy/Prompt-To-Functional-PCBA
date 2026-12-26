@@ -3,7 +3,8 @@ Re-creates every vendor test board of vendor_curves.json as a .kicad_pcb (make_c
 it with the kit's cu_dump.py, then runs the kit's tools/copper/thermal.py on it (unchanged, as a subprocess) with 10 W
 declared on U1 (the tab pad) and a zero copper-loss map, for each film coefficient h. With kfr4/kcu other than 0.3/385 it goes through thermal_param.py, which sets
 thermal.py's two material constants and calls its main() (the spreading-factor fit); the defaults use thermal.py's
-own command line. Results (rise under the tab per watt) go to <work>/results.json, cached per (case, h, kfr4, kcu, step).
+own command line. It calibrates the legacy one-sheet model (--model=sheet, the model up to 2026-12-26); the multilayer
+model is calibrated in-process by fit_ml.py on the same coupons. Results (rise under the tab per watt) go to <work>/results.json, cached per (case, h, kfr4, kcu, step).
 Work dir: $THERMAL_CAL_WORK (default /home/user/work/thermal-cal/run). Needs numpy, scipy, pillow (thermal.py's own)."""
 import sys, os, json, math, subprocess, shutil
 from concurrent.futures import ThreadPoolExecutor
@@ -61,7 +62,7 @@ def run_one(c, h, kf, kc, step):
     np.savez(os.path.join(d, "loss.npz"), loss=np.zeros((int(math.ceil((H + 2) / step)), int(math.ceil((W + 2) / step)))), x0=x0, y0=y0, step=step)
     tool = [os.path.join(COPPER, "thermal.py")] if (kf, kc) == (0.3, 385.0) else [os.path.join(HERE, "thermal_param.py"), f"--kfr4={kf}", f"--kcu={kc}"]
     r = subprocess.run([sys.executable] + tool + [os.path.join(B, n + ".kicad_pcb"), os.path.join(d, "dump.json"),
-                        os.path.join(d, "cons.json"), os.path.join(d, "loss.npz"), f"--h={h}"], capture_output=True, text=True)
+                        os.path.join(d, "cons.json"), os.path.join(d, "loss.npz"), f"--h={h}", "--model=sheet"], capture_output=True, text=True)
     if r.returncode: raise RuntimeError(n + r.stderr[-2000:])
     res = json.loads(r.stdout.strip().splitlines()[-1])
     return key, dict(rise_per_W=res["parts"]["U1"] / P_W, max_per_W=res["max_rise_K"] / P_W, mean_per_W=res["mean_rise_K"] / P_W)

@@ -12,6 +12,11 @@ radiation** (ε 0.9, secant, iterated), FR4 in-plane k 0.8 / through 0.3, adiaba
 iteration with R(T). Ours is one 2.5D sheet (all layers merged, isothermal through the thickness), h = 10 both faces,
 no radiation, k_FR4 0.3. kct was installed only in `/home/user/venv-kct` in the cloud container (approved).
 
+**Update 2026-12-26:** items 1, 2, 3 and 5 below are now in `tools/copper/thermal.py` (multilayer default, calibrated
+in `tools/thermal-cal`; item 4 in part: no heat into no-net pads, optional `"pads": [...]` on a heat entry). Old vs
+new on PD Tap and Monolith: `results/ml_vs_sheet_boards.json` and `tools/thermal-cal/README.md`. "ours" below is the
+legacy sheet model (`thermal.py --model=sheet`).
+
 ## Verdict
 
 - **Not a grader.** Its per-part temperatures depend on how a part's heat is split over its pads, which the config

@@ -1,4 +1,4 @@
-"""fit.py [--plot=cal.png] [--calibration=calibration.json]
+"""fit.py [--plot=cal.png] [--calibration=calibration.json]   (legacy one-sheet model, thermal.py --model=sheet; the multilayer default is fitted by fit_ml.py)
 Reads <work>/cases.json and results.json (run_cal.py) and fits corrections that make tools/copper/thermal.py's rise
 under the tab per watt match the vendor theta-JA minus the package's own junction-to-tab resistance:
   a   one effective film coefficient h (both faces), materials as in thermal.py
@@ -114,6 +114,11 @@ def write_cal(out, fn):
                uncalibrated_default=dict(h=10.0, k_fr4=0.3, residual_fit_set=F["h10"]["fit_set"], residual_check_set=F["h10"]["check_set"]),
                not_covered="multi-layer boards whose far-layer copper is much larger than the copper on the part's side: the model has no layer-to-layer temperature drop and under-predicts by 15-50 % there (check set); enclosures, forced air, board orientation",
                sources="tools/thermal-cal/vendor_curves.json", how="tools/thermal-cal/README.md")
+    if os.path.exists(fn):          # since 2026-12-26 calibration.json leads with the multilayer model: update only its legacy part
+        cur = json.load(open(fn))
+        if str(cur.get("model_version", "")).startswith("multilayer"):
+            cur["legacy_sheet"] = {k: cal[k] for k in ("model_version", "recommended", "h_only", "board_size_aware", "uncalibrated_default")}
+            cal = cur
     json.dump(cal, open(fn, "w"), indent=1)
 
 def plot(fits, fn):

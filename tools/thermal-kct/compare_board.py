@@ -2,7 +2,7 @@
 Our chain and kicad-copper-thermal (kct 0.1.0) on the same routed board, same currents and part heat.
 <work dir>/<stem>.kicad_pcb (+ .kicad_pro/.kicad_dru). Steps:
   --prep    refill zones and save (kicad-cli in Docker kicad/kicad:10.0) and dump with tools/copper/cu_dump.py
-  ours      dc_score.py --lossmap (budgets off) -> thermal.py at h=10 and, with --fit=h,kfr4, thermal_param.py
+  ours      dc_score.py --lossmap (budgets off) -> thermal.py --model=sheet at h=10 (legacy), thermal.py default (multilayer, <stem>_th_ml.json) and, with --fit=h,kfr4, thermal_param.py
             (tools/thermal-cal) at the calibrated h / k_FR4
   kct       to_kct_yaml.py (same terminals as dc_score) -> kct check, stage 2, window auto (and --full: window full;
             --stage1: stage 1 for the IPC-2152 segment flags; --pairs: stage 1 once per sink terminal, dc_score's loss definition), saved fills (--refill-zones off; the board was
@@ -56,13 +56,14 @@ def main():
     r, dt = sh([PY, os.path.join(CU, "dc_score.py"), pcb, dump, C, S + "_dc.json", f"--lossmap={S}_loss.npz", "--budgets="], W)
     if r.returncode: sys.exit("dc_score failed: " + r.stderr[-2000:])
     res["timings"]["dc_score_s"] = round(dt, 1)
-    r, dt = sh([PY, os.path.join(CU, "thermal.py"), pcb, dump, C, S + "_loss.npz", S + "_th.json", f"--png={S}_th.png"], W)
+    r, dt = sh([PY, os.path.join(CU, "thermal.py"), pcb, dump, C, S + "_loss.npz", S + "_th.json", f"--png={S}_th.png", "--model=sheet"], W)
     if r.returncode: sys.exit("thermal.py failed: " + r.stderr[-2000:])
     res["timings"]["thermal_s"] = round(dt, 1)
     ours = {"h10": json.load(open(os.path.join(W, S + "_th.json")))}
     if "fit" in opt:
         h, kf = opt["fit"].split(",")
-        r, dt = sh([PY, os.path.join(CAL, "thermal_param.py"), f"--kfr4={kf}", "--kcu=385", pcb, dump, C, S + "_loss.npz", S + "_th_fit.json", f"--h={h}", f"--png={S}_th_fit.png"], W)
+        r, dt = sh([PY, os.path.join(CAL, "thermal_param.py"), f"--kfr4={kf}", "--kcu=385", pcb, dump, C, S + "_loss.npz", S + "_th_fit.json", f"--h={h}", f"--png={S}_th_fit.png", "--model=sheet"], W)
+        r2, _ = sh([PY, os.path.join(CU, "thermal.py"), pcb, dump, C, S + "_loss.npz", S + "_th_ml.json", f"--png={S}_th_ml.png"], W)   # multilayer default
         if r.returncode: sys.exit("thermal_param failed: " + r.stderr[-2000:])
         ours["fit"] = json.load(open(os.path.join(W, S + "_th_fit.json")))
     dc = json.load(open(os.path.join(W, S + "_dc.json")))

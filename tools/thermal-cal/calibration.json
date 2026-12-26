@@ -1,90 +1,368 @@
 {
  "date": "2026-12-26",
  "model": "tools/copper/thermal.py",
- "model_version": "c19b2cf",
+ "model_version": "multilayer 2026-12-26 (default; legacy one-sheet model = --model=sheet, calibrated at c19b2cf below)",
  "grid_step_mm": 0.5,
- "scope": "bare FR-4 board, still air, heat entering through the part's tab / exposed pad; quantity = rise of the board under the pad per watt (add the part's own theta-JC for the junction)",
+ "scope": "bare FR-4 board, still air, 25 C ambient, horizontal; heat entering through the part's soldered pads (shared by area over its netted pads); quantity = rise of the board under the pad per watt at about 30 K rise (add the part's own theta-JC x P for the junction)",
  "recommended": {
-  "fit": "c_a",
+  "fit": "multilayer, net-aware (fit_ml.py)",
   "params": {
-   "h": 13.736,
-   "k_fr4_inplane": 0.697,
-   "k_cu": 385.0
+   "h_top": 10.0,
+   "h_bottom": 8.0,
+   "c_conv": 1.027,
+   "eps": 0.9,
+   "k_in": 0.963,
+   "k_z": 0.3,
+   "plating_mm": 0.025,
+   "k_cu": 385.0,
+   "ta_C": 25.0
   },
+  "free_parameters": [
+   "c_conv",
+   "k_in"
+  ],
+  "fixed": "eps 0.9, k_z 0.3, plating 0.025 mm, convection base 10 / 8 W/m2K top / bottom (kct's defaults)",
   "residual_fit_set": {
    "rms_pct": 19.0,
-   "max_pct": 45.4,
-   "mean_pct": 1.1,
+   "mean_pct": 1.6,
+   "max_pct": 38.0,
    "n": 30
   },
   "residual_check_set": {
-   "rms_pct": 25.6,
-   "max_pct": 62.2,
-   "mean_pct": -13.6,
+   "rms_pct": 17.5,
+   "mean_pct": 4.6,
+   "max_pct": 70.0,
    "n": 34
   },
-  "needs": "thermal.py K_FR4 = k_fr4_inplane (today a constant 0.3) and --h=h; until then use h_only",
+  "four_layer": {
+   "rms_pct": 8.0,
+   "mean_pct": -7.0,
+   "max_pct": -13.2,
+   "n": 4
+  },
+  "rohm_2s2p": {
+   "target": 21.9,
+   "model": 21.14,
+   "err_pct": -3.5
+  },
+  "nexperia_4L": {
+   "nexperia_an50019_6_LFPAK33_4L": {
+    "target": 33.5,
+    "model": 32.07,
+    "err_pct": -4.3
+   },
+   "nexperia_an50019_7_LFPAK56_4L": {
+    "target": 33.0,
+    "model": 28.64,
+    "err_pct": -13.2
+   },
+   "nexperia_an50019_8_LFPAK88_4L": {
+    "target": 29.5,
+    "model": 27.38,
+    "err_pct": -7.2
+   }
+  },
+  "curve_shape_theta8_over_theta645": {
+   "ti_lm1117_sot223": {
+    "vendor": 2.3,
+    "model": 3.8
+   },
+   "ti_lm1117_to252": {
+    "vendor": 2.23,
+    "model": 3.65
+   }
+  },
   "error_bar_pct": {
    "one_sigma": 19,
-   "worst_seen": 45.4
+   "worst_seen_fit": 38.0,
+   "worst_seen_check": 70.0
+  },
+  "use": "thermal.py with no options (these are its defaults)"
+ },
+ "variants": {
+  "merged_nets_fit": {
+   "fitted": {
+    "c_conv": 0.996,
+    "k_in": 0.86
+   },
+   "summary": {
+    "fit_set": {
+     "rms_pct": 18.9,
+     "mean_pct": 1.5,
+     "max_pct": 39.0,
+     "n": 30
+    },
+    "check_set": {
+     "rms_pct": 16.3,
+     "mean_pct": 1.4,
+     "max_pct": 71.3,
+     "n": 34
+    },
+    "shape_8_over_645": {
+     "ti_lm1117_sot223": {
+      "vendor": 2.3,
+      "model": 3.81
+     },
+     "ti_lm1117_to252": {
+      "vendor": 2.23,
+      "model": 3.66
+     }
+    },
+    "rohm_2s2p": {
+     "target": 21.9,
+     "model": 21.02,
+     "err_pct": -4.0
+    },
+    "four_layer": {
+     "rms_pct": 7.4,
+     "mean_pct": -6.7,
+     "max_pct": -12.0,
+     "n": 4
+    }
+   }
+  },
+  "merged_nets_heat_tab_only_fit": {
+   "fitted": {
+    "c_conv": 1.085,
+    "k_in": 0.94
+   },
+   "summary": {
+    "fit_set": {
+     "rms_pct": 24.4,
+     "mean_pct": 3.7,
+     "max_pct": 61.2,
+     "n": 30
+    },
+    "check_set": {
+     "rms_pct": 22.3,
+     "mean_pct": 0.4,
+     "max_pct": 103.6,
+     "n": 34
+    },
+    "shape_8_over_645": {
+     "ti_lm1117_sot223": {
+      "vendor": 2.3,
+      "model": 4.17
+     },
+     "ti_lm1117_to252": {
+      "vendor": 2.23,
+      "model": 3.58
+     }
+    },
+    "rohm_2s2p": {
+     "target": 21.9,
+     "model": 20.64,
+     "err_pct": -5.7
+    },
+    "four_layer": {
+     "rms_pct": 11.1,
+     "mean_pct": -10.4,
+     "max_pct": -16.3,
+     "n": 4
+    }
+   }
+  },
+  "merged_nets_kct_defaults_c1_k0.8": {
+   "fit_set": {
+    "rms_pct": 19.4,
+    "mean_pct": 3.0,
+    "max_pct": 43.8,
+    "n": 30
+   },
+   "check_set": {
+    "rms_pct": 17.3,
+    "mean_pct": 3.3,
+    "max_pct": 78.5,
+    "n": 34
+   },
+   "shape_8_over_645": {
+    "ti_lm1117_sot223": {
+     "vendor": 2.3,
+     "model": 3.93
+    },
+    "ti_lm1117_to252": {
+     "vendor": 2.23,
+     "model": 3.74
+    }
+   },
+   "rohm_2s2p": {
+    "target": 21.9,
+    "model": 21.09,
+    "err_pct": -3.7
+   },
+   "four_layer": {
+    "rms_pct": 6.4,
+    "mean_pct": -5.7,
+    "max_pct": -10.8,
+    "n": 4
+   }
   }
  },
- "h_only": {
-  "fit": "a",
-  "params": {
-   "h": 17.868
+ "comparison": {
+  "legacy_sheet_h10": {
+   "fit_set": {
+    "rms_pct": 60.4,
+    "max_pct": 151.3,
+    "mean_pct": 48.3,
+    "n": 30
+   },
+   "check_set": {
+    "rms_pct": 55.0,
+    "max_pct": 205.0,
+    "mean_pct": 27.6,
+    "n": 34
+   },
+   "shape": {
+    "ti_lm1117_sot223": 5.13,
+    "ti_lm1117_to252": 4.39
+   },
+   "rohm_2s2p_K_W": 13.9,
+   "nexperia_4L_K_W": [
+    43.6,
+    42.6,
+    42.1
+   ]
   },
-  "residual_fit_set": {
-   "rms_pct": 29.4,
-   "max_pct": 97.3,
-   "mean_pct": 4.3,
-   "n": 30
+  "legacy_sheet_fitted_h13.7_k0.70": {
+   "fit_set": {
+    "rms_pct": 19.0,
+    "max_pct": 45.4,
+    "mean_pct": 1.1,
+    "n": 30
+   },
+   "check_set": {
+    "rms_pct": 25.6,
+    "max_pct": 62.2,
+    "mean_pct": -13.6,
+    "n": 34
+   },
+   "shape": {
+    "ti_lm1117_sot223": 3.71,
+    "ti_lm1117_to252": 3.5
+   },
+   "rohm_2s2p_K_W": 11.5,
+   "nexperia_4L_K_W": [
+    29.0,
+    28.0,
+    27.5
+   ]
   },
-  "residual_check_set": {
-   "rms_pct": 37.4,
-   "max_pct": 139.5,
-   "mean_pct": -8.6,
-   "n": 34
+  "kct_0.1.0_defaults": {
+   "fit_set": {
+    "rms_pct": 28,
+    "mean_pct": 12,
+    "max_pct": 73,
+    "n": 30
+   },
+   "check_set": {
+    "rms_pct": 49,
+    "mean_pct": 29,
+    "max_pct": 145,
+    "n": 34
+   },
+   "shape": {
+    "ti_lm1117_sot223": 4.61,
+    "ti_lm1117_to252": 4.3
+   },
+   "rohm_2s2p_K_W": 21.46,
+   "nexperia_4L_K_W": [
+    33.39,
+    30.69,
+    29.6
+   ],
+   "source": "tools/thermal-kct/results/three_way.json"
   },
-  "note": "no code change: run thermal.py --h=<h>. Over-predicts by +25 to +100 % when the copper is the pad or little more (< ~50 mm2); within about -25..+25 % from ~200 mm2 of copper up"
+  "vendor_nexperia_4L_K_W": [
+   33.5,
+   33.0,
+   29.5
+  ]
  },
- "board_size_aware": {
-  "fit": "c_b1",
-  "params": {
-   "c_conv": 1.167,
-   "k_fr4_inplane": 0.785
+ "not_covered": "enclosures (Monolith is sealed: compare boards only), forced air, orientation; heat leaving through leads / package body (pad-only copper reads +25..+40 % high, curve shape still too steep: theta(8 mm2)/theta(645 mm2) 3.7-3.8 vs vendor 2.2-2.3); a small heated pad isolated from copper over far-layer copper is grid-sensitive (+28 % at 0.25 mm on LT1117 100 mm2); no die node, heat split over pads by area",
+ "legacy_sheet": {
+  "model_version": "c19b2cf",
+  "recommended": {
+   "fit": "c_a",
+   "params": {
+    "h": 13.736,
+    "k_fr4_inplane": 0.697,
+    "k_cu": 385.0
+   },
+   "residual_fit_set": {
+    "rms_pct": 19.0,
+    "max_pct": 45.4,
+    "mean_pct": 1.1,
+    "n": 30
+   },
+   "residual_check_set": {
+    "rms_pct": 25.6,
+    "max_pct": 62.2,
+    "mean_pct": -13.6,
+    "n": 34
+   },
+   "needs": "thermal.py K_FR4 = k_fr4_inplane (today a constant 0.3) and --h=h; until then use h_only",
+   "error_bar_pct": {
+    "one_sigma": 19,
+    "worst_seen": 45.4
+   }
   },
-  "h_formula": "h = c_conv * 0.955 * (30 K / L)^0.25 + 5.83 (L = board area / perimeter, m)",
-  "residual_fit_set": {
-   "rms_pct": 17.0,
-   "max_pct": 39.5,
-   "mean_pct": 0.6,
-   "n": 30
+  "h_only": {
+   "fit": "a",
+   "params": {
+    "h": 17.868
+   },
+   "residual_fit_set": {
+    "rms_pct": 29.4,
+    "max_pct": 97.3,
+    "mean_pct": 4.3,
+    "n": 30
+   },
+   "residual_check_set": {
+    "rms_pct": 37.4,
+    "max_pct": 139.5,
+    "mean_pct": -8.6,
+    "n": 34
+   },
+   "note": "no code change: run thermal.py --h=<h>. Over-predicts by +25 to +100 % when the copper is the pad or little more (< ~50 mm2); within about -25..+25 % from ~200 mm2 of copper up"
   },
-  "residual_check_set": {
-   "rms_pct": 24.4,
-   "max_pct": 57.4,
-   "mean_pct": -12.3,
-   "n": 34
+  "board_size_aware": {
+   "fit": "c_b1",
+   "params": {
+    "c_conv": 1.167,
+    "k_fr4_inplane": 0.785
+   },
+   "h_formula": "h = c_conv * 0.955 * (30 K / L)^0.25 + 5.83 (L = board area / perimeter, m)",
+   "residual_fit_set": {
+    "rms_pct": 17.0,
+    "max_pct": 39.5,
+    "mean_pct": 0.6,
+    "n": 30
+   },
+   "residual_check_set": {
+    "rms_pct": 24.4,
+    "max_pct": 57.4,
+    "mean_pct": -12.3,
+    "n": 34
+   }
+  },
+  "uncalibrated_default": {
+   "h": 10.0,
+   "k_fr4": 0.3,
+   "residual_fit_set": {
+    "rms_pct": 60.4,
+    "max_pct": 151.3,
+    "mean_pct": 48.3,
+    "n": 30
+   },
+   "residual_check_set": {
+    "rms_pct": 55.0,
+    "max_pct": 205.0,
+    "mean_pct": 27.6,
+    "n": 34
+   }
   }
  },
- "uncalibrated_default": {
-  "h": 10.0,
-  "k_fr4": 0.3,
-  "residual_fit_set": {
-   "rms_pct": 60.4,
-   "max_pct": 151.3,
-   "mean_pct": 48.3,
-   "n": 30
-  },
-  "residual_check_set": {
-   "rms_pct": 55.0,
-   "max_pct": 205.0,
-   "mean_pct": 27.6,
-   "n": 34
-  }
- },
- "not_covered": "multi-layer boards whose far-layer copper is much larger than the copper on the part's side: the model has no layer-to-layer temperature drop and under-predicts by 15-50 % there (check set); enclosures, forced air, board orientation",
  "sources": "tools/thermal-cal/vendor_curves.json",
- "how": "tools/thermal-cal/README.md"
+ "how": "tools/thermal-cal/README.md",
+ "results": "tools/thermal-cal/fit_ml_results.json, analytic_results_ml.json, cal_ml.png"
 }

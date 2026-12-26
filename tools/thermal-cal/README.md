@@ -1,9 +1,99 @@
 # Thermal model calibration against vendor theta-JA data (2026-12-26)
 
 What: how far off `tools/copper/thermal.py`'s absolute numbers are, measured against published vendor
-junction-to-ambient data for power packages on described test boards, and a fitted correction with a residual,
-so that the thermal-derating skill can quote absolute K with an error bar instead of "relative only".
-Model version calibrated: `thermal.py` at commit `c19b2cf` (unchanged; grid 0.5 mm as `dc_score.py` writes it).
+junction-to-ambient data for power packages on described test boards, with a residual, so that the
+thermal-derating skill can quote absolute K with an error bar instead of "relative only".
+
+Two models are calibrated here:
+- **multilayer 2026-12-26 (thermal.py default)**: one node grid per copper layer, FR-4 and via-barrel coupling between
+  layers, convection + radiation from the outer faces only, net-aware in-plane copper. Section "Multilayer model" below;
+  `fit_ml.py`, `analytic_ml.py`, `plot_ml.py`, `fit_ml_results.json`, `analytic_results_ml.json`, `cal_ml.png`.
+- **legacy one-sheet model** (`thermal.py --model=sheet`, unchanged bit for bit since `c19b2cf`): the sections after
+  that; `run_cal.py`, `fit.py`, `analytic.py`, `fit_results.json`, `analytic_results.json`, `cal.png`.
+
+## Multilayer model (thermal.py default since 2026-12-26)
+
+Model (see thermal.py's docstring): nodes per copper layer on dc_score's 0.5 mm loss-map grid; in-plane copper fill x
+385 W/mK x thickness plus FR-4 `k_in` x half of each adjacent dielectric; copper conducts across a cell face only within
+one net (dominant net per cell), so clearances are not copper shorts; vertical FR-4 `k_z` 0.3 x area / dielectric
+thickness (stack-up z) plus plated barrels of vias and plated holes (385 x pi t (d + t) / layer pitch, t 0.025 mm);
+convection `c_conv` x 10 / 8 W/m2K top / bottom plus radiation eps 0.9 (linearised, iterated) from the two outer
+layers only, edges adiabatic; part heat on its own layer under its netted pads by area; copper loss split over layers
+by copper conductance. Solver: one sparse LU, then CG preconditioned by it for the radiation passes.
+
+Calibration (`fit_ml.py`, in-process `thermal.Board`, same coupons as below): P on U1 so that the vendor's rise under
+the tab is 30 K (the model is non-linear; kct comparison used the same), 2 free parameters fitted in log space on the
+30 fit points, everything else fixed. **Result: `c_conv` = 1.027, `k_in` = 0.963 W/mK** (the thermal.py defaults).
+Without the net rule the fit gives c 0.996, k 0.86, i.e. kct's own defaults (10 / 8, 0.8) almost exactly.
+
+| model | fit set (n 30) RMS / mean / worst | check set (n 34) RMS / mean / worst | shape θ(8)/θ(645) SOT-223 / TO-252 (vendor 2.30 / 2.23) | ROHM 2s2p (vendor 21.9 K/W) | Nexperia 4-layer LFPAK33 / 56 / 88 (vendor 33.5 / 33.0 / 29.5) |
+|---|---|---|---|---|---|
+| legacy sheet, h 10, k 0.3 | 60 / +48 / +151 % | 55 / +28 / +205 % | 5.13 / 4.39 | 13.9 (-37 %) | 43.6 / 42.6 / 42.1 |
+| legacy sheet fitted, h 13.7, k 0.70 | 19 / +1 / +45 % | 26 / -14 / +62 % | 3.71 / 3.50 | 11.5 (-47 %) | 29.0 / 28.0 / 27.5 |
+| **multilayer, c 1.027, k_in 0.963 (new default)** | **19.0 / +1.6 / +38 %** | **17.5 / +4.6 / +70 %** | 3.80 / 3.65 | **21.1 (-3.5 %)** | **32.1 / 28.6 / 27.4** |
+| kct 0.1.0 defaults (tools/thermal-kct) | 28 / +12 / +73 % | 49 / +29 / +145 % | 4.61 / 4.30 | 21.5 (-2 %) | 33.4 / 30.7 / 29.6 |
+
+Variants (`fit_ml_results.json` "variants"): multilayer without the net rule, fitted (c 0.996, k 0.86): 18.9 / 16.3 %
+RMS; same with kct's parameters unfitted (c 1, k 0.8): 19.4 / 17.3 %; heat on the tab pad only (no share on SOT-223's
+pin-2 lead pad), fitted (c 1.085, k 0.94): 24.4 / 22.3 % (worse, so the CLI's "all netted pads by area" stays).
+Four-layer boards: 8 % RMS (-7 % mean). Per curve (fit set mean): TI SOT-223 -3 %, TI TO-252 -1 %, LT1117 +15 %,
+LT1963 SOT-223 +25 %, Nexperia -9 %, ROHM 1s -6 %. The check set's worst (+70 %) is TI SNVA036's "approximately"
+endpoint (pad-only copper); without the two SNVA036 points every check curve is within 8-20 % RMS.
+
+Reading: the layer term fixes what the check set showed. Small top copper over large far-side copper no longer reads
+13-48 % low (TI rows 7-16, bottom or split copper: +3 % SOT-223 / -7 % TO-252 mean; LT 100-225 mm2 over 2500 mm2: +9 %; ROHM 2s2p -3.5 %), and the fit
+set did not get worse. **The curve shape did not improve** (3.8 vs vendor 2.3, legacy fit 3.7): copper at or near pad size (8-43 mm2)
+still reads +20 to +37 % high and 1 in2 on the big TI board -19 to -27 %. A layer model cannot fix that; the missing paths are heat
+through the leads and from the package body to air, and TI's area definition (see the legacy reading below).
+
+Checks (`analytic_ml.py`: two coupled sheets solved exactly by splitting into eigen-modes, radiation off, h 10,
+k_in = k_z = 0.3, so only the solver and grid are tested):
+
+| case | exact | 0.5 mm | 0.25 mm | 1 mm |
+|---|---|---|---|---|
+| plate 100 x 100, uniform heat (top layer) | 51.24 K | +1.5 % | +1.6 % | +1.3 % |
+| fin, 2 mm strip, 1 mm source (modes 1.0 / 19.2 mm) | 6606 K | +1.0 % | +0.2 % | -6.3 % |
+| 4 x 4 mm source on a 200 mm sheet (modes 1.0 / 26.7 mm) | 352.8 K | -0.8 % | -0.4 % | -1.8 % |
+
+Energy balance (surface convection + true radiation εσ(T⁴-Ta⁴) against heat in): within 0.003 % on every vendor
+coupon and analytic case, -0.013 % on Monolith; lowest rise > 0 everywhere. Grid on vendor coupons (0.25 / 1 mm
+against 0.5 mm, `grid_check_K_per_W`): within -2..+3.5 % on six of seven cases, ROHM 2s2p -7 % at 1 mm; the outlier is
+LT1117 100 mm2 top over 2500 mm2 back, **+28 % at 0.25 mm**: its hot spot is the SOT-223 pin-2 lead pad, heated and
+isolated from copper, whose vertical coupling a 0.5 mm cell overstates. Small heated pads not joined to copper are
+grid-sensitive; everything else is at a few %.
+
+Real boards (`tools/thermal-kct/results/ml_vs_sheet_boards.json`; same inputs as tools/thermal-kct section 2;
+bare board in still air, so Monolith's absolute values mean nothing):
+
+| rise, K | legacy h 10 | legacy fitted | **multilayer** | multilayer --nets=0 | kct |
+|---|---|---|---|---|---|
+| Monolith peak / mean | 289.9 / 254.8 | 219.9 / 186.0 | **227.0 / 130.3** | 173.0 / 131.0 | 261.1 / 145.5 |
+| Monolith Q501 / Q401 / L501 / R424 / U401 / RS101 | 289.9 / 284.0 / 285.1 / 269.9 / 266.9 / 228.0 | 219.9 / 214.2 / 215.2 / 200.1 / 197.0 / 160.8 | 227.0 / 220.7 / 199.8 / 152.2 / 146.2 / 99.9 | 173.0 / 169.0 / 165.2 / 143.8 / 140.6 / 110.3 | |
+| PD Tap peak / mean | 37.2 / 31.2 | 28.7 / 22.8 | **56.5 / 20.5** | 34.3 / 20.5 | 99.4 as declared (47.5-63.9 with the heat on real pins) / 20.7 |
+| PD Tap U201 / L201 / Q301 / R301 | 37.2 / 35.0 / 31.0 / 31.5 | 28.7 / 26.5 / 22.6 / 23.1 | 56.5 / 33.1 / 22.9 / 22.9 | 34.3 / 27.7 / 21.4 / 21.9 | |
+
+Per layer (multilayer): Monolith F.Cu 227.0, In1 188.2, In2 185.9, In3 183.9, In4 182.8, B.Cu 182.4 K; PD Tap F.Cu
+56.5, In1 32.4, B.Cu 27.6 K. The mean falls by half against h 10 (radiation, about 12 W/m2K at Monolith's 130 K, and
+bottom convection); hot spots on fine-pitch parts rise against the legacy fit, because the heat now has to cross the
+dielectric and cannot jump a clearance into another net's pour. kct agrees on both directions. Runtime (4 cores,
+whole process): Monolith 0.9 s legacy -> 4.1 s multilayer (8 radiation passes), PD Tap 0.4 -> 1.6 s.
+
+Use: quote the rise of the board under a part's pad as model x (1 +- 0.19) (bare board, still air), add the part's
+theta-JC x P for the junction. Grades change: `rise_k_max` budgets set against the legacy model need resetting, or
+grade with `--model=sheet` to reproduce old numbers.
+
+Rerun (about 6 min for the fit on 4 cores, 40 s per full evaluation; coupons from `run_cal.py --build`):
+```
+/home/user/venv-mech/bin/python -I tools/thermal-cal/fit_ml.py --jobs=4 --fit        # writes <work>/fit_ml_u1_nets.json
+/home/user/venv-mech/bin/python -I tools/thermal-cal/fit_ml.py --jobs=4 --fit --nets=0     # variant without the net rule
+/home/user/venv-mech/bin/python -I tools/thermal-cal/analytic_ml.py --step=0.25,0.5,1      # needs analytic.py --build coupons
+/home/user/venv-mech/bin/python -I tools/thermal-cal/plot_ml.py <work>/fit_ml_u1_nets.json fitted tools/thermal-cal/cal_ml.png
+```
+
+# Legacy one-sheet model (thermal.py --model=sheet)
+
+Model version calibrated: `thermal.py` at commit `c19b2cf`, reachable unchanged as `--model=sheet` (`run_cal.py` passes
+it; grid 0.5 mm as `dc_score.py` writes it).
 
 ## How it works
 
@@ -109,8 +199,8 @@ are a few %, far below the physics error (tens of %).**
   Rth(j-mb) for Nexperia); several inputs are ASSUMED and marked so in the json. Expect +-20-30 % on any one board.
 - The fit covers bare boards in still air with heat entering through a soldered tab or exposed pad. Not covered:
   enclosures (Monolith is sealed), forced air, parts on the far side of a multilayer board, heat through leads only.
-- The recommended correction needs `thermal.py`'s `K_FR4` to become 0.70 (a parameter or the constant): this task did
-  not edit `thermal.py`. Until it does, `--h=17.9` is the no-code-change option (worse at small copper).
+- (Superseded 2026-12-26 by the multilayer model above.) The sheet correction needs `K_FR4` 0.70: only through
+  `thermal_param.py --kfr4=0.7 ... --h=13.7 --model=sheet`.
 - Use: quote rise under pad = model x (1 +- 0.2) for single-layer or full-plane-under-the-part boards; add theta-JC; do
   not quote absolute numbers where the part's copper sits over larger far-layer copper without a layer model
   (under-prediction up to 50 %).
@@ -118,5 +208,6 @@ are a few %, far below the physics error (tens of %).**
   confirm this; vendor data is a second-hand calibration.
 
 Files: `vendor_curves.json`, `make_coupon.py`, `run_cal.py`, `thermal_param.py`, `fit.py`, `analytic.py`,
-`calibration.json` (fitted values for the derating skill), `fit_results.json` (every point, every fit),
+`calibration.json` (fitted values for the derating skill: multilayer first, legacy under `legacy_sheet`; `fit.py
+--calibration` only rewrites that part), `fit_results.json` (every point, every fit),
 `analytic_results.json`, `cal.png` (curve shape and parity plot).
