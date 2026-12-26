@@ -70,10 +70,25 @@
 #                                 several placements of one board: blind pairwise judging, the ranking with the faults
 #                                 named, and the folder for the lead engineer who merges them (judge/judge.sh,
 #                                 skills/layout-placement-team)
+#   state <run>                   the run state in at most 10 lines: stage, counts, caps, placecheck / score / gate / look
+#   freeze <run> [off]            freeze a run you keep: init, moves, place, route, clean, pns, apply-place on it refuse
+#                                 with 'ERROR FROZEN <run>' (fork it to go on; 'off' unfreezes)
 # Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).
+#
+# Run state (tools/layout/state.py). Every subcommand on a run (not help, fork, status, pinmap, judge, merge) logs its
+# whole output to <run>/logs/<sub>.<n>.log and then writes <run>/state.json, which the agent reads and never writes:
+# stage (last completed of placed/planned/routed/cleaned/graded), counts (runs that exited 0, per subcommand), failed,
+# last {sub, exit, seconds, at}, caps, facts (placecheck fail/warn, opens/drc/loss of the newest <board>.score.json,
+# gate of the newest grade_*/gate.json, verdict of the newest look_*/look.json), frozen.
+# Caps: LAYOUT_CAPS="place=4,block=2,route=6" and/or caps.txt (same syntax) in the folder holding the run ($RUNS);
+# LAYOUT_CAPS wins per key. A cap counts the runs of that subcommand that exited 0 over every run in the folder
+# ($RUNS/caps_used.json); when it is used up the subcommand refuses with 'ERROR CAP place 4/4 used: ...', exit 3.
+# LAYOUT_TERSE=1: print only ERROR/FAIL/REFUSED/WARN lines (12 at most), the summary lines (PLACECHECK, SITES, SCORE,
+# LOSS, HOT, LOOK, Gate, '[sub] N min' ...) and a last line 'OK <sub> <run> <secs>s log=<log>'. A failed subcommand,
+# terse or not, ends with 'ERROR <sub> exit <n>: <last line> log=<log>' and exits with its code.
 set -o pipefail
 LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
-case $1 in judge|merge) exec bash "$LAYOUT/judge/judge.sh" "$@";; esac      # many runs, own environment
+case $1 in judge|merge) unset LAYOUT_TERSE; exec bash "$LAYOUT/judge/judge.sh" "$@";; esac      # many runs, own environment
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 if [ "$1" = pinmap ]; then              # pinmap <REF...> [run]: the run is the argument that names a run folder
   _rr=${LAYOUT_RUNS:-$(cd "$LAYOUT/../../.." && pwd)/runs}; unset LAYOUT_RUN
@@ -82,7 +97,7 @@ fi
 . "$LAYOUT/env.sh"
 SUB=$1; shift
 if [ -n "$PACK_CONFLICT" ]; then echo "REFUSED: $PACK_CONFLICT" >&2; exit 1; fi
-usage() { sed -n '2,73p' "$LAYOUT/layout.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$LAYOUT/layout.sh"; exit 1; }   # the whole header comment
 [ -z "$SUB" ] && usage
 rundir() { case $1 in */*) mkdir -p "$1" && (cd "$1" && pwd);; "") echo "no run name" >&2; exit 1;; *) echo "$RUNS/$1";; esac; }
 useboard() {   # a run keeps the board pack it was made with
@@ -205,7 +220,7 @@ do_route() {
   bash $LAYOUT/route/route.sh "$R" "$N" || exit 1
   [ -f "$R/rt.kicad_pcb" ] || { echo "no rt.kicad_pcb"; exit 1; }
   bash $LAYOUT/copper/score.sh "$R" rt --render | tail -1; python3 $LAYOUT/copper/losscmp.py "$R" rt
-  if [ "${ROUTE_PNS:-0}" = 1 ] && ! grep -q '"unconnected": 0' "$R/rt.score.json"; then bash $LAYOUT/pns/pns.sh "$R" rt; fi; took
+  if [ "${ROUTE_PNS:-0}" = 1 ] && ! grep -q '"unconnected": 0' "$R/rt.score.json"; then bash $LAYOUT/pns/pns.sh "$R" rt || exit 1; fi; took
 }
 
 do_joins() {
@@ -229,7 +244,7 @@ do_clean() {
 
 do_score() {
   local R; R=$(rundir "$1"); useboard "$R"; local B=${2:-$(latest "$R")}
-  bash $LAYOUT/copper/score.sh "$R" "$B" | tail -1; took
+  bash $LAYOUT/copper/score.sh "$R" "$B" | tail -1 || exit 1; took
 }
 
 do_view() {
@@ -262,12 +277,42 @@ do_helper() {   # the bench agents' own helpers (tools/layout/helpers)
   esac
 }
 
+dispatch() {
 case $SUB in
   pads|win|free|hcheck|pieces|prox) do_helper "$@";;
-  pns) R=$(rundir "$1"); useboard "$R"; bash $LAYOUT/pns/pns.sh "$R" "${2:-rt}"; took;;
+  pns) R=$(rundir "$1"); useboard "$R"; bash $LAYOUT/pns/pns.sh "$R" "${2:-rt}"; RC=$?; took; exit $RC;;
   init) do_init "$@";; fork) do_fork "$@";; moves) do_moves "$@";; try) do_try "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
-  view) do_view "$@";; score) do_score "$@";; loss) R=$(rundir "$1"); useboard "$R"; python3 $LAYOUT/copper/losstab.py "$R" ${2:-cu};; status) do_status "$@";;
+  view) do_view "$@";; score) do_score "$@";; loss) R=$(rundir "$1"); useboard "$R"; python3 $LAYOUT/copper/losstab.py "$R" ${2:-cu} || exit 1;; status) do_status "$@";;
   -h|--help|help) usage;;
   *) for d in grade place copper route clean; do [ -f "$LAYOUT/$d/$SUB.sh" ] && exec bash "$LAYOUT/$d/$SUB.sh" "$@"; done
      echo "unknown subcommand $SUB"; usage;;
 esac
+}
+
+# run state (state.py): caps and the frozen flag before, state.json and the log after every subcommand on a run
+case $SUB in
+  state) [ -n "$1" ] || { echo "usage: layout.sh state <run>"; exit 1; }; python3 "$LAYOUT/state.py" show "$(rundir "$1")"; exit;;
+  freeze) [ -n "$1" ] || { echo "usage: layout.sh freeze <run> [off]"; exit 1; }; [ -d "$(rundir "$1")" ] || { echo "ERROR no run $1"; exit 1; }
+    python3 "$LAYOUT/state.py" freeze "$(rundir "$1")" "${2:-on}"; exit;;
+  ""|-h|--help|help|pinmap|fork|status) dispatch "$@"; exit;;
+esac
+if [ -z "$1" ] || [[ $1 == -* ]]; then dispatch "$@"; exit; fi
+case $1 in */*.kicad_pcb) SR=$(dirname "$(readlink -m "$1")");; */*) SR=$(readlink -m "$1");; *) SR=$RUNS/$1;; esac
+if [ -d "$SR" ]; then
+  python3 "$LAYOUT/state.py" frozen "$SR" "$SUB" || exit $?
+  python3 "$LAYOUT/state.py" cap "$SR" "$SUB" || exit $?
+fi
+SLOG=$(mktemp /tmp/layout_${SUB}_XXXXXX.log)
+if [ "${LAYOUT_TERSE:-0}" = 1 ] && [[ ! " pads win free pieces prox hcheck view parts " == *" $SUB "* ]]; then
+  ( dispatch "$@" ) > "$SLOG" 2>&1; RC=$?
+else ( dispatch "$@" ) 2>&1 | tee "$SLOG"; RC=${PIPESTATUS[0]}; fi
+SEC=$(( $(date +%s) - t0 ))
+if [ -d "$SR" ]; then
+  mkdir -p "$SR/logs"; SN=1; while [ -e "$SR/logs/$SUB.$SN.log" ]; do SN=$((SN + 1)); done
+  mv "$SLOG" "$SR/logs/$SUB.$SN.log"; SLOG=$SR/logs/$SUB.$SN.log
+  python3 "$LAYOUT/state.py" update "$SR" "$SUB" "$RC" "$SEC" || echo "WARN state.json not written"
+fi
+if [ "${LAYOUT_TERSE:-0}" = 1 ] && [[ ! " pads win free pieces prox hcheck view parts " == *" $SUB "* ]]; then
+  python3 "$LAYOUT/state.py" terse "$SLOG" "$SUB" "$SR" "$SEC" "$RC"
+elif [ "$RC" != 0 ]; then python3 "$LAYOUT/state.py" tail "$SLOG" "$SUB" "$RC"; fi
+exit $RC

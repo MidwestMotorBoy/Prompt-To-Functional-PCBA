@@ -147,6 +147,17 @@ the search; on a Monolith-sized board time ends it first, and three or four rout
 - If a cost limit was given for the job, check spend at each stage gate and stop at the limit with the best board so
   far graded.
 
+**Run state and caps.** Do not keep counts in your notes: the kit keeps them. After every subcommand on a run,
+`L` writes `<run>/state.json` (stage, runs per subcommand, caps used, placecheck fail/warn, opens / DRC / loss of
+the newest score, gate, look verdict, frozen) and the whole output to `<run>/logs/<sub>.<n>.log`; `L state <run>`
+prints it in ten lines. Read it, never write it. Caps are enforced by code: `LAYOUT_CAPS="place=12,route=8"` (or
+the same text in `caps.txt` in the runs folder) makes the 13th `L place` in that folder refuse with
+`ERROR CAP place 12/12 used`, exit 3 (a cap counts runs that exited 0, over every run in `$RUNS`, in
+`$RUNS/caps_used.json`). `L freeze <run>` protects a run you keep: anything that would rewrite its boards refuses
+with `ERROR FROZEN`; go on in `L fork`. `LAYOUT_TERSE=1` prints only ERROR / FAIL / WARN lines, the summary lines
+and `OK <sub> <run> <secs>s log=<path>`; any failure ends with one `ERROR <sub> exit <n>: ... log=<path>` line:
+grep for `^ERROR` and open the log only then.
+
 Grading inputs: run `L grade <run> --hot --jobs 2`. Leave `--placement-points`, `--cost-usd` and `--reuse-points`
 out unless you were given them (the reviewer sets those three lines). Report the raw numbers (nH per loop and sum,
 loss W, gate lines) first: the points are on a scale set per board, and where the pack gives none they mean little.
