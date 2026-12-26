@@ -15,7 +15,7 @@ Warnings (printed, exit 0):
 import json, os
 
 from design import Design
-from plan import SELV_V, sha
+from plan import SELV_V, sha, limits_sha
 
 
 def gate(ddir):
@@ -25,10 +25,14 @@ def gate(ddir):
     for k, path in (("netlist", "out/netlist.json"), ("constraints", "out/constraints.json"), ("hints", "bringup/hints.json")):
         if p["inputs"].get(k) != sha(os.path.join(d.dir, path)):
             err.append(f"stale: {k} changed since the plan was made; regenerate it")
+    if p["inputs"].get("limits") != limits_sha(d.dir):
+        err.append("stale: limits changed since the plan was made; regenerate it")
     for s in p["sources"]:
         if s.get("role"):
             continue
         c = s.get("ceiling_v")
+        if c is None:
+            err.append(f"ceiling: source {s['id']} has no ceiling (no part rating on the nets it reaches)")
         if c is not None:
             if s["v"] > c:
                 err.append(f"ceiling: source {s['id']} nominal {s['v']} V is above its ceiling {c} V")
@@ -56,13 +60,13 @@ def gate(ddir):
             err.append("hv: the board has nets above 60 V and no hazardous-voltage rule")
         for c in p["checks"]:
             nets = {c.get("net")} & hv
-            if nets and c["kind"] in ("v", "t", "ring", "f") and not c.get("hazardous"):
+            if nets and not c.get("hazardous"):
                 err.append(f"hv: {c['id']} measures {', '.join(sorted(nets))} and is not marked hazardous")
     for f in p["findings"]:
         if f["level"] == "error":
             err.append("analysis: " + f["text"])
-        elif "floats" in f["text"]:
-            warn.append("floating: " + f["text"])
+        elif f["level"] == "warn":
+            warn.append(("floating: " if "floats" in f["text"] else "analysis: ") + f["text"])
     if not d.hints:
         warn.append("nohints: no bringup/hints.json; blank-firmware behaviour is from the netlist alone")
     return err, warn

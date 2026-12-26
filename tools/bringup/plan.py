@@ -11,7 +11,7 @@ what a blank PD controller or a factory-default chip does, enable pins with inte
 first, extra states and functional checks. Without hints the plan is still made, from the netlist alone, and says
 what it had to assume.
 """
-import datetime, hashlib, json, math, os, re
+import datetime, glob, hashlib, json, math, os, re
 
 from design import Design, clean, diode_drop, farads, fmt_si, ohms
 from power import led_currents, propagate, regulators, resistor_currents, rail_target
@@ -23,6 +23,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()[:12] if os.path.exists(path) else None
+
+
+def limits_sha(ddir):
+    h = hashlib.sha256()
+    for f in sorted(glob.glob(os.path.join(ddir, "limits", "*.json"))) + [os.path.join(ddir, "limitsmap.json")]:
+        if os.path.exists(f):
+            h.update(os.path.basename(f).encode()); h.update(open(f, "rb").read())
+    return h.hexdigest()[:12]
 
 
 def r3(x):
@@ -74,10 +82,13 @@ class Plan:
             cands.append({"id": n.lower(), "net": n, "kind": kind, "v": v or d.netcons[n].get("normal_v") or d.netcons[n]["max_v"],
                           "connector": conns[0], "auto": True})
         # an input is a connector rail that does not come up when another candidate is applied
+        # with every regulator and switch on (worst case), and never a regulator output
+        all_on = {**{r: True for r in self.regs}, **{r: True for r, x in d.role.items() if x in ("fet_n", "fet_p")}}
+        reg_out = {R["out"] for R in self.regs.values()}
         prim = []
         for c in cands:
             others = [o for o in cands if o is not c]
-            fed = any(propagate(d, {o["net"]: o["v"]}, self.regs)["v"].get(c["net"]) for o in others)
+            fed = c["net"] in reg_out or any(propagate(d, {o["net"]: o["v"]}, self.regs, all_on)["v"].get(c["net"]) for o in others)
             if not fed:
                 prim.append(c)
         if not prim and cands:
@@ -87,33 +98,67 @@ class Plan:
                 c["role"] = "output or header (comes up from an input)"
         return prim + [c for c in cands if c not in prim]
 
-    def reached_passively(self, net, v):
-        """Nets a source on `net` reaches without any regulator or FET channel on (what a bench supply touches)."""
-        P = propagate(self.d, {net: v}, self.regs, assume={**{r: False for r in self.regs},
-                                                            **{r: False for r, x in self.d.role.items() if x in ("fet_n", "fet_p")}})
-        return [n for n, x in P["v"].items() if x and not self.d.is_ground(n)], P
+    def reached(self, net, v):
+        """Nets a supply on `net` can reach with no regulator running but every FET channel on (the worst case: a switch
+        that turns on passes the full voltage), and the nets behind resistors from them (a high-impedance pin behind a
+        series resistor sees the full voltage, a divider tap a fraction). Returns {net: fraction of the source voltage}.
+        No diode drop is credited: at small currents a Schottky drops far less than its typical value."""
+        d = self.d
+        P = propagate(d, {net: v}, self.regs, assume={**{r: False for r in self.regs},
+                                                     **{r: True for r, x in d.role.items() if x in ("fet_n", "fet_p")}})
+        direct = {n for n, x in P["v"].items() if x and not d.near_ground(n)}
+        frac = {n: 1.0 for n in direct}
+        fixed = {n: 1.0 for n in direct}
+        fixed.update({g: 0.0 for g in d.grounds})
+        for n, x in d.solve(fixed).items():
+            if x is not None and n not in frac and x > 1e-3 and not d.near_ground(n):
+                frac[n] = min(x, 1.0)
+        self._direct = direct
+        return frac
 
     def ceiling(self, net, v):
         d = self.d
-        nets, P = self.reached_passively(net, v)
-        rows = []
-        for n in nets:
-            drop = v - P["v"][n]
+        frac = self.reached(net, v)
+        waive = dict(d.hints.get("ceiling_waive", {}))
+        for k, why in d.cons.get("waive", {}).items():       # the design's own kernel.waive("absmax: U101.VBUS", ...)
+            m = re.match(r"^(absmax|recmax): (\S+?)\.?$", k.strip())
+            if m:
+                waive.setdefault(m.group(2), f"design waiver: {why}")
+        rows, waived = [], []
+        for n, f in frac.items():
             for row in d.net_limits(n):
-                rows.append({**row, "net": n, "v_at_source": row["v"] + drop})
-        rec = [r for r in rows if r["kind"] in ("rec_max", "tested_max")]
-        soft = [r for r in rows if r["kind"] == "standoff"]
-        soft_v = min((r["v_at_source"] for r in soft), default=None)
-        soft_by = min(soft, key=lambda r: r["v_at_source"]) if soft else None
+                r = {**row, "net": n, "v_at_source": row["v"] / f, "frac": f}
+                key = row["who"].split(" ")[0]
+                if key in waive or row["who"] in waive:
+                    waived.append(f"{row['who']} ({waive.get(key) or waive.get(row['who'])})")
+                    continue
+                rows.append(r)
+            mv = d.netcons.get(n, {}).get("max_v")
+            if mv and n in self._direct and n != net:
+                rows.append({"v": mv, "kind": "declared", "who": f"constraints max_v of {n}", "net": n, "v_at_source": mv, "frac": 1.0})
+        mv = d.netcons.get(net, {}).get("max_v")
+        if mv:
+            rows.append({"v": mv, "kind": "declared", "who": f"constraints max_v of {net}", "net": net, "v_at_source": mv, "frac": 1.0})
+        # clamps on a reached net with no limits row: a TVS conducts above its working voltage
+        for n in sorted(self._direct):
+            for ref in d.parts_on(n):
+                others = set(d.net_of[ref].values()) - {n}
+                if d.role[ref] == "tvs" and others and all(d.near_ground(o) for o in others) and not any(
+                        x.startswith(ref + " ") or x.startswith(ref + ".") for x in [r["who"] for r in rows] + waived):
+                    self.finding("warn", f"{ref} ({d.comps[ref].get('value')}) clamps {n} but has no standoff row in limits/: the supply "
+                                         "ceiling does not include its working voltage; add one")
+        hard = [r for r in rows if r["kind"] in ("rec_max", "tested_max", "standoff", "declared")]
         never = [r for r in rows if r["kind"] in ("abs_max", "cap")]
         never_v = min((r["v_at_source"] for r in never), default=None)
-        cands = [(r["v_at_source"], r) for r in rec] + [(0.9 * r["v_at_source"], {**r, "derated": 0.9}) for r in never]
+        cands = [(r["v_at_source"], r) for r in hard] + [(0.95 * r["v_at_source"], {**r, "derated": 0.95}) for r in never]
         ceil_v, by = min(cands, key=lambda x: x[0], default=(None, None))
-        unver = sorted({r["who"] for r in rows if r.get("unverified") and ceil_v is not None and r["v_at_source"] <= ceil_v / 0.9 + 1e-9})
-        return {"ceiling_v": r3(ceil_v), "never_v": r3(never_v), "limited_by": by and f"{by['who']} on {by['net']} ({by['kind']} {by['v']:g} V"
-                + (", x0.9" if by.get("derated") else "") + ")", "unverified_limits": unver,
-                "nets_touched": sorted(nets), "leak_above_v": r3(soft_v),
-                "leak_by": soft_by and f"{soft_by['who']} on {soft_by['net']} (clamp working voltage {soft_by['v']:g} V: leakage, not damage)"}
+        unver = sorted({r["who"] for r in rows if r.get("unverified") and ceil_v is not None and r["v_at_source"] <= ceil_v / 0.95 + 1e-9})
+        lim = None
+        if by:
+            lim = f"{by['who']} on {by['net']} ({by['kind']} {by['v']:g} V" + (", x0.95" if by.get("derated") else "")
+            lim += (f", the net sees {by['frac']:.3g} of the supply" if by["frac"] < 1 else "") + ")"
+        return {"ceiling_v": r3(ceil_v), "never_v": r3(never_v), "limited_by": lim, "unverified_limits": unver,
+                "nets_touched": sorted(frac), "waived": waived}
 
     # ------------------------------------------------ the plan
     def build(self):
@@ -124,24 +169,27 @@ class Plan:
             if s.get("role"):
                 continue
             c = self.ceiling(s["net"], s["v"])
+            hc = s.get("ceiling_v")
             s.update(c)
+            if hc is not None and (c["ceiling_v"] is None or hc < c["ceiling_v"]):
+                s["ceiling_v"], s["limited_by"] = hc, s.get("ceiling_why", "set in hints.json")
+                c = {**c, "ceiling_v": hc, "limited_by": s["limited_by"]}
             i_decl = d.netcons.get(s["net"], {}).get("current_a")
             s.setdefault("i_first_a", FIRST_I_A if (i_decl or 0) <= 1 else 0.1)
             s.setdefault("i_full_a", r3(1.2 * i_decl) if i_decl else None)
             if c["ceiling_v"] is not None:
                 s.setdefault("ovp_v", math.floor(min(c["ceiling_v"], max(s["v"] * 1.1, s["v"] + 0.5)) * 10) / 10)
                 if s["v"] > c["ceiling_v"]:
-                    self.finding("error", f"source {s['id']}: the nominal {s['v']:g} V is above the safe ceiling {c['ceiling_v']:g} V "
+                    self.finding("warn" if s.get("kind") == "usb" else "error", f"source {s['id']}: the nominal {s['v']:g} V is above the safe ceiling {c['ceiling_v']:g} V "
                                           f"set by {c['limited_by']}")
                 elif s["v"] > 0.95 * c["ceiling_v"]:
                     self.finding("warn", f"source {s['id']}: {s['v']:g} V leaves under 5 % to the ceiling {c['ceiling_v']:g} V "
                                          f"({c['limited_by']}); set OVP by hand at the front panel")
             else:
-                self.finding("warn", f"source {s['id']} on {s['net']}: no part rating found on the nets it touches, so no ceiling; "
-                                     "check the limits files")
-            if c.get("leak_above_v") is not None and s["v"] > c["leak_above_v"]:
-                self.finding("warn", f"source {s['id']}: {s['v']:g} V is above the working voltage of {c['leak_by']}; expect extra "
-                                     "leakage current, check that the design waives it")
+                self.finding("error", f"source {s['id']} on {s['net']}: no part rating found on the nets it touches, so no ceiling; "
+                                      "add limits rows or set ceiling_v in the source's hints")
+            for w in c["waived"]:
+                self.finding("info", f"source {s['id']}: ceiling row waived in hints: {w}")
             if c["unverified_limits"]:
                 self.finding("warn", f"source {s['id']}: the ceiling rests on limits marked UNVERIFIED: {', '.join(c['unverified_limits'])}")
             if (d.netcons.get(s["net"], {}).get("max_v") or 0) > SELV_V or any(
@@ -249,9 +297,11 @@ class Plan:
                 basis = f"no resistor path to {d.gnd}: expect a high reading" + (f" that climbs as {fmt_si(c, 'F')} charges" if c else "")
             if 0 < c and c > 10e-6:
                 basis += f"; {fmt_si(c, 'F')} on the net, wait for the reading to settle"
-            steps.append(self.add("S1", "r", f"R.{n}", f"{n} to {d.gnd}", f"DMM ohms, black lead on {d.gnd}", exp, basis,
-                                  "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
-                                  model="netlist", net=n))
+            hz = (d.netcons.get(n, {}).get("max_v") or 0) > SELV_V
+            steps.append(self.add("S1", "r", f"R.{n}", f"{n} to {d.gnd}", f"DMM ohms, black lead on {d.gnd}" +
+                                  (" (only after the HV discharge check reads under 60 V; a charged cap can kill the meter)" if hz else ""),
+                                  exp, basis, "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+                                  model="netlist", net=n, hazardous=hz))
         # each rail against the rail that feeds it
         st = next((s for s in self.states if s["id"].endswith("_blank")), None)
         pairs = set()
@@ -318,7 +368,7 @@ class Plan:
             hz = (d.netcons.get(n, {}).get("max_v") or 0) > SELV_V
             if r["v"] is None:
                 if n in d.rails:
-                    steps.append(self.add(sid, "v", f"V.{n}", f"{n} stays off", "DMM DC volts to " + d.gnd, {"max": 0.3, "unit": "V"},
+                    steps.append(self.add(sid, "v", f"V.{n}", f"{n} stays off", "DMM DC volts to " + d.gnd, {"max": 0.3, "abs": True, "unit": "V"},
                                           "not powered in this state: " + self.why_off(P, n), "power sequencing / default-off design intent",
                                           hazardous=hz, net=n))
                 continue
@@ -406,7 +456,7 @@ class Plan:
                 ref, kind = par
                 if kind == "regulated" and self.regs[ref]["kind"] != "linear":
                     up = max(self.regs[ref]["in"], key=lambda x: P["v"].get(x) or 0)
-                    i = i * v / max(P["v"].get(up) or 1, 0.1) / 0.85
+                    i = i * v / max(P["v"].get(up) or 1, 0.1)          # 100 % efficiency: this is a lower bound
                     m, v = up, P["v"].get(up) or 0
                 else:
                     ins = self.regs.get(ref, {}).get("in") if kind == "regulated" else [x for x in set(d.net_of[ref].values()) if x != m]
@@ -507,31 +557,55 @@ class Plan:
 
     # ------------------------------------------------ hint states (programmed, other inputs)
     def stage_hint_states(self):
+        """States from hints.json. Keys: id, name, sources {net: V} (supplies), rails {net: {expect_v, tol, why}} (what a
+        regulator is set to in this state, propagated like a source but not a supply), assume, firmware, after (S0, S1,
+        S2, S3 or S5: where the stage goes; default after S3), setup, note, stop_if, human_only, checks."""
         d = self.d
+        srcs = {s["net"]: s for s in self.src if not s.get("role")}
         for i, h in enumerate(d.hints.get("states", [])):
             sid = f"S4{chr(65 + i)}"
-            st = self.state(h["id"], h["name"], h["sources"], assume=h.get("assume"), firmware=h.get("firmware", "programmed"),
-                            note=h.get("note", ""))
+            fw = h.get("firmware", "programmed")
+            assume = {**self.assume_from_hints(fw), **(h.get("assume") or {})}
+            set_rails = {n: r["expect_v"] for n, r in (h.get("rails") or {}).items()}
+            st = self.state(h["id"], h["name"], {**h["sources"], **set_rails}, assume=assume, firmware=fw, note=h.get("note", ""))
+            st["supplies"] = h["sources"]
+            for n, v in h["sources"].items():                     # U5: every supply of a state within its ceiling
+                s = srcs.get(n)
+                c = s.get("ceiling_v") if s else self.ceiling(n, abs(v) or 1.0)["ceiling_v"]
+                if c is not None and abs(v) > c + 1e-9:
+                    self.finding("error", f"state '{h['name']}' puts {abs(v):g} V on {n}, above its ceiling {c:g} V")
+            live_hv = any((r["v"] or 0) > SELV_V for r in st["rails"].values()) or any(v > SELV_V for v in set_rails.values())
+            if live_hv and not h.get("human_only"):
+                self.finding("error", f"state '{h['name']}' has a net above {SELV_V:g} V and is not marked human_only in hints.json")
             steps = []
             for n, r in st["rails"].items():
                 if n in h["sources"] or n not in d.rails and not r["v"]:
                     continue
+                hz = (d.netcons.get(n, {}).get("max_v") or 0) > SELV_V or (r["v"] or 0) > SELV_V
                 if r["v"] is None:
-                    steps.append(self.add(sid, "v", f"V.{n}", f"{n} stays off", "DMM DC volts", {"max": 0.3, "unit": "V"},
-                                          self.why_off(st["_P"], n), "sequencing", net=n,
-                                          hazardous=(d.netcons.get(n, {}).get("max_v") or 0) > SELV_V))
+                    steps.append(self.add(sid, "v", f"V.{n}", f"{n} stays off", "DMM DC volts", {"max": 0.3, "abs": True, "unit": "V"},
+                                          self.why_off(st["_P"], n), "sequencing", net=n, hazardous=hz))
                 else:
-                    tv, basis, tol = rail_target(d, n)
-                    steps.append(self.add(sid, "v", f"V.{n}", n, "DMM DC volts", {"value": r["v"], "min": r3(r["v"] * (1 - (tol or 0.05))),
-                                                                                   "max": r3(r["v"] * (1 + (tol or 0.05))), "unit": "V"},
-                                          r["how"], "rail as designed", model="netlist", net=n,
-                                          hazardous=(d.netcons.get(n, {}).get("max_v") or 0) > SELV_V))
+                    hr = (h.get("rails") or {}).get(n, {})
+                    tol = hr.get("tol") or rail_target(d, n)[2] or 0.05
+                    steps.append(self.add(sid, "v", f"V.{n}", n, "DMM DC volts" + (" (measure only, HV probe)" if hz else ""),
+                                          {"value": r["v"], "min": r3(r["v"] * (1 - tol)), "max": r3(r["v"] * (1 + tol)), "unit": "V"},
+                                          (f"set for this state: {hr.get('why', '')}" if hr else r["how"]), "rail as designed",
+                                          model="netlist", net=n, hazardous=hz))
+            steps += self.network_checks(sid, st)
             for c in h.get("checks", []):
+                net = c.get("net")
+                hz = c.get("hazardous")
+                if hz is None:
+                    hz = live_hv if not net else ((d.netcons.get(net, {}).get("max_v") or 0) > SELV_V or
+                                                  ((st["rails"].get(net) or {}).get("v") or 0) > SELV_V or live_hv and net not in st["rails"])
                 steps.append(self.add(sid, c.get("kind", "text"), c["id"], c["what"], c.get("measure", ""), c.get("expect", {}),
-                                      c.get("basis", "hints.json"), c.get("feeds", ""), model=c.get("model"),
-                                      hazardous=c.get("hazardous", False)))
-            self.stages.append({"id": sid, "title": h["name"], "setup": h.get("setup", ""), "state": h["id"], "checks": steps,
-                                "stop_if": h.get("stop_if", [])})
+                                      c.get("basis", "hints.json"), c.get("feeds", ""), model=c.get("model"), net=net, hazardous=bool(hz)))
+            stg = {"id": sid, "title": h["name"], "setup": h.get("setup", ""), "state": h["id"], "checks": steps,
+                   "stop_if": h.get("stop_if", []), "after": h.get("after", "S3"), "note": h.get("note", "")}
+            if h.get("human_only") or live_hv:
+                stg["human_only"] = True
+            self.stages.append(stg)
 
     # ------------------------------------------------ stage 5: load, switching, heat, model calibration
     def stage_load_and_switching(self, prim):
@@ -544,6 +618,12 @@ class Plan:
         for ref, R in self.regs.items():
             if R["kind"] in ("buck", "boost") and R.get("sw") or R["kind"] in ("buck", "boost"):
                 f = d.fact(ref, "FSW")
+                fu = ((d.limits_of(ref) or {}).get("facts", {}).get("FSW") or {}).get("unit", "Hz")
+                if f:
+                    f = f * {"Hz": 1, "kHz": 1e3, "MHz": 1e6}.get(fu, 1)
+                hf = d.hints.get("regulators", {}).get(ref, {}).get("fsw_hz")
+                if hf:
+                    f = hf
                 sw = R.get("sw") or next((n for n, v in d.netcons.items() if v.get("kind") == "switching" and ref in d.parts_on(n)), None)
                 if sw:
                     steps.append(self.add("S5", "f", f"F.{sw}", f"{sw} switching frequency ({ref})", "scope on the switch node, spring-tip ground",
@@ -563,11 +643,23 @@ class Plan:
                                   exp, ("PEEC solver " + f"{L:g} nH from the layout grade" if L else "no layout grade given: the measured value is "
                                         "kept for when one is"), "gate resistors and snubbers; calibrates the hot-loop solver", model="peec_loop",
                                   loop=name, net=sw, hazardous=(d.netcons.get(sw, {}).get("max_v") or 0) > SELV_V))
+        mcus = set(d.mcus())
+        outs = {R["out"]: ref for ref, R in self.regs.items() if ref not in mcus}
+        stb = next((x for x in self.states if x["id"].endswith("_blank")), None)
         for n in d.rails:
             ia = d.netcons[n].get("current_a")
             if not ia or n in [s["net"] for s in prim]:
                 continue
-            tv, basis, tol = rail_target(d, n)
+            if n in outs:
+                R = self.regs[outs[n]]
+                tv, tol = R["target"], R["tol"]
+            else:
+                par = stb and stb["_P"]["parent"].get(n, (None, ""))
+                if not par or par[1] not in ("conductor", "diode", "fet") or not (stb["rails"].get(n) or {}).get("v"):
+                    continue
+                tv, tol = stb["rails"][n]["v"], 0.08
+                if not any(d.role[r] == "connector" for r in d.parts_on(n)):
+                    continue                      # an internal net on the way to a regulator: loaded through it, not here
             if tv is None:
                 continue
             exp = {"value": tv, "min": r3(tv * (1 - (tol or 0.05))), "max": r3(tv * (1 + (tol or 0.05))), "unit": "V"}
@@ -604,8 +696,10 @@ class Plan:
         hs = self.d.hints.get("functional", [])
         if not hs:
             return
+        hvnets = {n for n, v in self.d.netcons.items() if (v.get("max_v") or 0) > SELV_V}
         steps = [self.add("S6", c.get("kind", "text"), c["id"], c["what"], c.get("measure", ""), c.get("expect", {}), c.get("basis", ""),
-                          c.get("feeds", ""), model=c.get("model")) for c in hs]
+                          c.get("feeds", ""), model=c.get("model"), net=c.get("net"),
+                          hazardous=bool(c.get("hazardous", c.get("net") in hvnets))) for c in hs]
         self.stages.append({"id": "S6", "title": "Functional checks", "setup": "Programmed board.", "checks": steps})
 
     # ------------------------------------------------ hazards
@@ -628,7 +722,7 @@ class Plan:
                 v = d.netcons[n]
                 c, _ = d.cap_on(n)
                 r = d.r_to(n, d.gnd)
-                v0 = v.get("normal_v") or v["max_v"]
+                v0 = v.get("max_v") or v.get("normal_v")
                 if c < 10e-9 or v.get("kind") == "switching":
                     continue
                 if math.isfinite(r):
@@ -661,13 +755,34 @@ class Plan:
         d = self.d
         files = {k: sha(os.path.join(d.dir, p)) for k, p in (("netlist", "out/netlist.json"), ("constraints", "out/constraints.json"),
                                                             ("hints", "bringup/hints.json"))}
+        files["limits"] = limits_sha(d.dir)
         states = [{k: v for k, v in s.items() if not k.startswith("_")} for s in self.states]
+        # stage order: generated stages in their place, hint stages after the stage they name
+        order = ["S0", "S1", "S2", "S3", "S5", "S6"]
+        pos = {id(st): i for i, st in enumerate(self.stages)}
+        def key(st):
+            base = st["id"][:2]
+            if base == "S4":
+                a = st.get("after", "S3")[:2]
+                return (order.index(a) if a in order else 3, 1, pos[id(st)])
+            return (order.index(base) if base in order else 3, 0, pos[id(st)])
+        self.stages.sort(key=key)
+        skip = self.d.hints.get("skip_checks", {})
+        if skip:
+            gone = [c for c in self.checks if c["id"] in skip]
+            for c in gone:
+                self.finding("info", f"check {c['id']} left out by hints: {skip[c['id']]}")
+            self.checks = [c for c in self.checks if c["id"] not in skip]
+            for st in self.stages:
+                st["checks"] = [x for x in st["checks"] if x not in skip]
         return {"board": d.name, "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "status": "paper plan: worked out from the design files, not yet tried on hardware",
                 "inputs": files, "grade": self.grade.get("_dir") if self.grade else None,
                 "sources": self.src, "regulators": {r: {k: v for k, v in R.items()} for r, R in self.regs.items()},
                 "states": states, "stages": self.stages, "checks": self.checks, "hazards": self.hazards, "findings": self.findings,
-                "decisions": sorted({c["feeds"] for c in self.checks if c["feeds"]})}
+                "decisions": sorted({c["feeds"] for c in self.checks if c["feeds"]}),
+                "hints_why": {k: {r: (v.get("why") if isinstance(v, dict) else None) for r, v in h.items()}
+                              for k, h in self.d.hints.items() if k in ("regulators", "fets", "rails", "program") and isinstance(h, dict)}}
 
 
 def load_grade(gdir):
@@ -724,7 +839,8 @@ def to_md(p):
     L += ["", "## Power states", "", "What each rail does in each state, worked out from the netlist (diode drops and enable thresholds are "
           "typical unless the limits file gives them).", ""]
     rails = list(p["states"][0]["rails"].keys())
-    hdr = "| Rail | " + " | ".join(s["name"] for s in p["states"]) + " |"
+    L += ["States: " + "; ".join(f"`{s['id']}` {s['name']}" for s in p["states"]) + ".", ""]
+    hdr = "| Rail | " + " | ".join(f"`{s['id']}`" for s in p["states"]) + " |"
     L += [hdr, "|---|" + "---|" * len(p["states"])]
     for n in rails:
         row = []
@@ -735,10 +851,21 @@ def to_md(p):
     L += ["", "Regulators and switches:", ""]
     for s in p["states"][1:]:
         L.append(f"- *{s['name']}*: " + "; ".join(f"{r} {t}" for r, t in {**s["regulators"], **s["fets"]}.items()))
+    hw = [(k, r, w) for k, h in p.get("hints_why", {}).items() for r, w in h.items() if w]
+    if hw:
+        L += ["", "Facts taken from `hints.json`:", ""] + [f"- {k} {r}: {w}" for k, r, w in hw]
+    srcw = [s for s in p["sources"] if s.get("why")]
+    if srcw:
+        L += [""] + [f"- source {s['id']}: {s['why']}" for s in srcw]
     L += ["", "## Hazards and rules", ""] + [f"- {h['rule']} ({h['why']})" for h in p["hazards"]] + [""]
     byid = {c["id"]: c for c in p["checks"]}
     for st in p["stages"]:
-        L += [f"## {st['id']}: {st['title']}", "", st.get("setup", ""), ""]
+        L += [f"## {st['id']}: {st['title']}", ""]
+        if st.get("human_only"):
+            L += ["**Hazardous voltage: a person does this stage by hand. No agent or script enables this state.**", ""]
+        L += [st.get("setup", ""), ""]
+        if st.get("note"):
+            L += [st["note"], ""]
         if st.get("stop_if"):
             L += ["Stop if: " + "; ".join(st["stop_if"]) + ".", ""]
         L += ["| Check | What | How | Expect | Why | Feeds |", "|---|---|---|---|---|---|"]

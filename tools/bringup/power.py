@@ -31,7 +31,7 @@ def rail_target(d, net):
 def en_threshold(d, ref, pin):
     L = d.limits_of(ref) or {}
     for k, f in L.get("facts", {}).items():
-        if re.search(r"EN|SHDN|UVLO|CE", k) and f.get("unit", "V") == "V" and 0.3 < f["value"] < 5:
+        if re.match(r"^(EN|SHDN|UVLO|CE|ON)(_|$)", k) and f.get("unit", "V") == "V" and 0.3 < f["value"] < 5:
             return f["value"], f"{L.get('part', ref)} {k}"
     return DEF_EN_TH, "assumed 1.2 V (no threshold in the limits file)"
 
@@ -92,11 +92,19 @@ def regulators(d):
         if tv is None:
             tv, basis, tol = rail_target(d, out_net)
         names = {clean(p["name"]).upper() for p in pins.values()}
-        in_v = max((rail_target(d, n)[0] or d.netcons.get(n, {}).get("max_v") or 0 for n in ins), default=0)
+        in_v = max((d.netcons.get(n, {}).get("normal_v") or d.netcons.get(n, {}).get("max_v") or 0 for n in ins), default=0)
+        inductors = [(a, b) for r2, role, a, b, _ in d.dc_edges() if role == "conductor" and re.match(r"^L\d", r2)]
+        topo = None
+        for a, b in inductors:
+            ends = {a, b}
+            if sw and sw[0] in ends and out_net in ends:
+                topo = "buck"
+            elif ends & set(ins) and (sw and sw[0] in ends or any(d.netcons.get(x, {}).get("kind") == "switching" for x in ends)):
+                topo = "boost"
         if hint.get("kind"):
             kind = hint["kind"]
         elif sw or names & {"GATE", "TG", "BG", "DRVH", "DRVL", "LG", "HG"}:
-            kind = "boost" if tv and in_v and tv > in_v else "buck"
+            kind = topo or ("boost" if tv and in_v and tv > in_v else "buck")
         else:
             kind = "linear"
         out[ref] = {"in": hint.get("in", ins), "out": out_net, "sw": sw[0] if sw else None, "en": en, "target": tv,
@@ -131,12 +139,21 @@ def _enable_ok(d, ref, R, V, parent):
     return ok, why
 
 
-def _fet_on(d, ref, role, V, parent):
+def _fet_on(d, ref, role, V, parent, on_fets=()):
     g, s, dd = d.net_at(ref, "G"), d.net_at(ref, "S"), d.net_at(ref, "D")
-    known = {n: v for n, v in V.items() if v is not None and parent.get(n, (None, ""))[1] != "switching" and n != g}
-    vg = 0.0 if d.is_ground(g) else known.get(g)
+    live_g = parent.get(g, (None, ""))[1] in ("source", "regulated")
+    known = {n: v for n, v in V.items() if v is not None and parent.get(n, (None, ""))[1] != "switching" and (n != g or live_g)}
+    for n in list(known):
+        if d.near_ground(n):
+            known[n] = 0.0
+    vg = 0.0 if d.near_ground(g) else known.get(g)
     if vg is None:
-        vg = d.solve(known).get(g)
+        extra = []
+        for f in on_fets:                       # a switch that is on joins its drain and source for the gate solve
+            fs, fd = d.net_at(f, "S"), d.net_at(f, "D")
+            if fs and fd:
+                extra.append((fs, fd, 1.0))
+        vg = d.solve(known, extra_g=extra).get(g)
     vs = 0.0 if d.is_ground(s) else V.get(s)
     if vg is None or vs is None:
         return None, f"gate {g} not driven with blank firmware" if vg is None else f"source {s} not live"
@@ -158,7 +175,7 @@ def _passive(d, sources, decided, regs, edges):
                 V[R["sw"]], how[R["sw"]], parent[R["sw"]] = None, f"switching ({ref})", (ref, "switching")
 
     def setv(net, v, why, par):
-        if d.is_ground(net) or net in sources or v <= 0.05:
+        if d.near_ground(net) or net in sources or v <= 0.05:
             return False
         if parent.get(net, (None, ""))[1] in ("regulated", "switching"):
             return False
@@ -215,7 +232,8 @@ def propagate(d, sources, regs=None, assume=None):
             if ref in assume:
                 on, why = assume[ref], "set by hints.json"
             else:
-                on, why = _fet_on(d, ref, d.role[ref], V, parent)
+                on, why = _fet_on(d, ref, d.role[ref], V, parent,
+                                  [r for r, x in decided.items() if x[0] == "on" and r in fets])
             new[ref] = ("on" if on else "off", None)
             text[ref] = f"{'on' if on else 'off'} ({why})"
         for ref, R in regs.items():

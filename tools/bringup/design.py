@@ -89,7 +89,7 @@ def classify(ref, comp, pins):
         return "conductor" if r is not None and r < 1 else "resistor"
     if name.startswith("Thermistor"):
         return "resistor"
-    if re.match(r"^C(_|$)|^CP|C_Polarized|C_Small", name):
+    if re.match(r"^C(_|$)|^CP(_|$)|C_Polarized|C_Small", name):
         return "cap"
     if re.search(r"TVS|Zener|ESD|SM712|PESD|BAV199|USBLC", name + " " + val) and not re.search(r"Schottky_Feed", name):
         return "tvs"
@@ -100,7 +100,7 @@ def classify(ref, comp, pins):
     pn = {clean(p["name"]) for p in pins.values()}
     if lib.startswith("Transistor_FET") or {"G", "D", "S"} <= pn:
         txt = (name + " " + val + " " + comp.get("fields", {}).get("MPN", "")).upper()
-        if re.search(r"SQJ4|CSD25|P-?CH|PMOS|AO34|SI23|DMP", txt):
+        if re.search(r"SQJ409|SQJ401|CSD25|P-?CH|PMOS|AO3401|AO3407|AO3415|SI2301|SI2305|SI2333|DMP\d|BSS84|IRLML6401|NTR1P", txt):
             return "fet_p"
         return "fet_n"
     if {"B", "C", "E"} <= pn:
@@ -151,6 +151,8 @@ class Design:
         self.grounds = {n for n, v in self.netcons.items() if v.get("max_v") == 0 and not v.get("current_a")}
         self.grounds |= {n for n in self.nl["nets"] if re.match(r"^(GND|AGND|PGND|DGND|GNDA|GNDD|VSS)$", n)}
         # a 0 V net that carries current (a low-side shunt node, a switch source) is not the reference ground
+        # nets tied to a ground through a conductor (a shunt, a 0R, a ferrite) sit at ground for DC propagation
+        self.grounded = set()
         self.gnd = "GND" if "GND" in self.grounds else (sorted(self.grounds)[0] if self.grounds else None)
         self.rails = [n for n, v in self.netcons.items() if v.get("kind") == "power" and n not in self.grounds and (v.get("max_v") or 0) > 1.0]
         # power nets declared at 1 V or less (a low-side shunt node, a switch source) are sense nodes, not rails
@@ -189,6 +191,20 @@ class Design:
     def is_ground(self, net):
         return net in self.grounds
 
+    def near_ground(self, net):
+        """a ground, or a net joined to one by conductors only (a low-side shunt node)."""
+        if not hasattr(self, "_near_gnd"):
+            seen, todo = set(self.grounds), list(self.grounds)
+            edges = [(a, b) for _, role, a, b, _ in self.dc_edges() if role in ("conductor",)]
+            while todo:
+                x = todo.pop()
+                for a, b in edges:
+                    for p, q in ((a, b), (b, a)):
+                        if p == x and q not in seen and q not in self.rails:
+                            seen.add(q); todo.append(q)
+            self._near_gnd = seen
+        return net in self._near_gnd
+
     # -------------------------------------------------- what limits a net
     def net_limits(self, net):
         """Every rating that bounds the voltage on net: [{"v", "kind": abs_max|rec_max|cap|standoff|tested_max, "who", "page"}]."""
@@ -201,12 +217,21 @@ class Design:
                 other = [n for n in set(self.net_of[ref].values()) if n != net]
                 if rv and other and any(self.is_ground(o) for o in other):
                     out.append({"v": rv, "kind": "cap", "who": f"{ref} ({c['value']})"})
+            if role == "tvs":                 # clamp working voltage, matched on the part value in any limits file
+                txt = c.get("value", "") + " " + c.get("fields", {}).get("MPN", "")
+                for k, (sv, pg, src) in self.standoffs().items():
+                    if k and k in txt:
+                        out.append({"v": sv, "kind": "standoff", "who": f"{ref} ({k} working voltage)", "page": pg,
+                                    "unverified": "UNVERIFIED" in src})
+                        break
+                else:
+                    m = re.search(r"\b(SM[ABCDF]J|SMF|P4SMA|P6SMB|1SMA)(\d+(?:\.\d+)?)C?A\b", txt)
+                    if m and m.group(1) not in ("P4SMA", "P6SMB"):      # SMxJ / SMF / 1SMA: the number is the working voltage
+                        out.append({"v": float(m.group(2)), "kind": "standoff", "who": f"{ref} ({m.group(0)} working voltage)",
+                                    "unverified": True, "from_name": True})
             L = self.limits_of(ref)
             if not L:
                 continue
-            for k, s in L.get("standoff", {}).items():
-                if c.get("value", "").startswith(k):
-                    out.append({"v": s["max_v"], "kind": "standoff", "who": f"{ref} ({k} working voltage)", "page": s.get("page")})
             names = set(self.pins_on(ref, net))
             for kind in ("abs_max", "rec_max", "tested_max"):
                 for row in L.get(kind, []):
@@ -217,6 +242,19 @@ class Design:
                         out.append({"v": row["max_v"], "kind": kind, "who": f"{ref}.{sorted(hit)[0]}", "page": row.get("page"),
                                     "unverified": "UNVERIFIED" in row.get("quote", "")})
         return out
+
+    def standoffs(self):
+        """{part number prefix: (working volts, page, quote)} from every limits file: standoff rows and *_VRWM facts."""
+        if not hasattr(self, "_standoffs"):
+            out = {}
+            for L in self.limits.values():
+                for k, s in L.get("standoff", {}).items():
+                    out[k] = (s["max_v"], s.get("page"), s.get("quote", ""))
+                for k, f in L.get("facts", {}).items():
+                    if k.endswith("_VRWM"):
+                        out[k[:-5]] = (f["value"], f.get("page"), f.get("quote", ""))
+            self._standoffs = dict(sorted(out.items(), key=lambda kv: -len(kv[0])))
+        return self._standoffs
 
     # -------------------------------------------------- DC network
     def dc_edges(self):

@@ -1,45 +1,39 @@
 {
  "board": "sensor",
- "generated": "2026-12-26T20:51:23Z",
+ "generated": "2026-12-26T21:09:22Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "9f9d2cc6c3ae",
   "constraints": "6e9c1cf3e950",
-  "hints": null
+  "hints": "29a21e146491",
+  "limits": "01751d12c6e7"
  },
  "grade": null,
  "sources": [
   {
-   "id": "vin_raw",
+   "id": "vin24",
+   "name": "Bench supply on the 12-24 V terminal",
    "net": "VIN_RAW",
    "kind": "bench",
-   "v": 26.4,
+   "v": 24.0,
    "connector": "J101",
-   "auto": true,
-   "ceiling_v": 40.4,
-   "never_v": 50.4,
-   "limited_by": "U201.SHDN on VIN (rec_max 40 V)",
-   "unverified_limits": [],
+   "i_first_a": 0.05,
+   "i_full_a": 0.12,
+   "ovp_v": 27.5,
+   "why": "J101 is the only input. 24 V is the nominal of the 12-24 V range (26.4 V is high line, used once in stage S4C). 50 mA first-power limit: the blank board draws about 1 mA at 24 V and the 0.2 A polyfuse F101 is slower than the supply's limit. OVP 27.5 V by hand: under the SMBJ28A stand-off (28 V, breakdown 31.1 V min, UNVERIFIED from memory); D102 sits behind D101, so it sees 0.2 to 0.4 V less than the terminal. Brief constant-current at switch-on (about 35 uF to charge) is normal and is not the 'supply reaches its limit' stop condition.",
+   "ceiling_v": 28.0,
+   "never_v": 50.0,
+   "limited_by": "D102 (SMBJ28A working voltage) on VIN_P (standoff 28 V)",
+   "unverified_limits": [
+    "D102 (SMBJ28A working voltage)"
+   ],
    "nets_touched": [
     "VIN",
     "VIN_F",
     "VIN_P",
     "VIN_RAW"
    ],
-   "leak_above_v": null,
-   "leak_by": null,
-   "i_first_a": 0.05,
-   "i_full_a": 0.12,
-   "ovp_v": 29.0
-  },
-  {
-   "id": "3v3",
-   "net": "3V3",
-   "kind": "bench",
-   "v": 3.3,
-   "connector": "J501",
-   "auto": true,
-   "role": "output or header (comes up from an input)"
+   "waived": []
   }
  ],
  "regulators": {
@@ -75,7 +69,7 @@
     ]
    ],
    "target": 3.3,
-   "basis": "fixed-output part LP5907MFX-3.3",
+   "basis": "hints: LP5907MFX-3.3 fixed output; accuracy +/-2 % UNVERIFIED from memory (SNVS798 section 5.5). Without this entry the planner has no target for AVDD and leaves it out of the S5 load check",
    "tol": 0.03,
    "kind": "linear"
   },
@@ -157,11 +151,11 @@
    "assume": {}
   },
   {
-   "id": "vin_raw_blank",
-   "name": "vin_raw at 26.4 V, blank firmware",
+   "id": "vin24_blank",
+   "name": "Bench supply on the 12-24 V terminal at 24 V, blank firmware",
    "firmware": "blank",
    "sources": {
-    "VIN_RAW": 26.4
+    "VIN_RAW": 24.0
    },
    "rails": {
     "3V3": {
@@ -178,22 +172,22 @@
     },
     "AVDD": {
      "v": 3.3,
-     "how": "regulated by U301 (fixed-output part LP5907MFX-3.3)"
+     "how": "regulated by U301 (hints: LP5907MFX-3.3 fixed output; accuracy +/-2 % UNVERIFIED from memory (SNVS798 section 5.5). Without this entry the planner has no target for AVDD and leaves it out of the S5 load check)"
     },
     "VIN": {
-     "v": 26.0,
+     "v": 23.6,
      "how": "from VIN_P through FB101"
     },
     "VIN_F": {
-     "v": 26.4,
+     "v": 24.0,
      "how": "from VIN_RAW through F101"
     },
     "VIN_P": {
-     "v": 26.0,
+     "v": 23.6,
      "how": "from VIN_F through diode D101 (-0.4 V)"
     },
     "VIN_RAW": {
-     "v": 26.4,
+     "v": 24.0,
      "how": "applied source"
     },
     "SW": {
@@ -202,7 +196,7 @@
     }
    },
    "regulators": {
-    "U201": "on, regulating (SHDN at 26.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U201": "on, regulating (SHDN at 23.60 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U301": "on, regulating (EN at 5.05 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U302": "on, regulating (EN at 5.05 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
@@ -220,6 +214,262 @@
    },
    "note": "",
    "assume": {}
+  },
+  {
+   "id": "pre",
+   "name": "Unpowered: front end and bus by DMM (do this BEFORE stage S2)",
+   "firmware": "blank",
+   "sources": {},
+   "rails": {
+    "3V3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V0": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V0_A": {
+     "v": null,
+     "how": "not powered"
+    },
+    "AVDD": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VIN": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VIN_F": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VIN_P": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VIN_RAW": {
+     "v": null,
+     "how": "not powered"
+    }
+   },
+   "regulators": {
+    "U201": "off: no input",
+    "U301": "off: no input",
+    "U302": "off: no input"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D501",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {},
+   "note": "Checks the netlist-only stages do not make: the BAV199DW pinout (README open item 4), the Kelvin taps and filter resistors, the shield bleed, the bus.",
+   "assume": {},
+   "supplies": {}
+  },
+  {
+   "id": "reverse",
+   "name": "Reversed supply, 10 mA limit (may be done before S2)",
+   "firmware": "blank",
+   "sources": {
+    "VIN_RAW": -24.0
+   },
+   "rails": {
+    "3V3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V0": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V0_A": {
+     "v": null,
+     "how": "not powered"
+    },
+    "AVDD": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VIN": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VIN_F": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VIN_P": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VIN_RAW": {
+     "v": -24.0,
+     "how": "applied source"
+    }
+   },
+   "regulators": {
+    "U201": "off: no input",
+    "U301": "off: no input",
+    "U302": "off: no input"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D501",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {},
+   "note": "D101 (SS16, 60 V) blocks; D102, C101 and everything else sit behind it. F101 and D101's anode are at the reversed voltage, so VIN_F reads -24 V against GND: that is right, not a fault (the generated 'VIN_F stays off' line passes numerically for the wrong reason).",
+   "assume": {},
+   "supplies": {
+    "VIN_RAW": -24.0
+   }
+  },
+  {
+   "id": "line",
+   "name": "Line range: 12 V, then 26.4 V, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "VIN_RAW": 12.0
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U302 (fixed-output part AP2112K-3.3)"
+    },
+    "5V0": {
+     "v": 5.05,
+     "how": "regulated by U201 (expectation 'Buck 5V/5V0' (VFB * (1 + Rtop / Rbot)))"
+    },
+    "5V0_A": {
+     "v": 5.05,
+     "how": "from 5V0 through FB301"
+    },
+    "AVDD": {
+     "v": 3.3,
+     "how": "regulated by U301 (hints: LP5907MFX-3.3 fixed output; accuracy +/-2 % UNVERIFIED from memory (SNVS798 section 5.5). Without this entry the planner has no target for AVDD and leaves it out of the S5 load check)"
+    },
+    "VIN": {
+     "v": 11.6,
+     "how": "from VIN_P through FB101"
+    },
+    "VIN_F": {
+     "v": 12.0,
+     "how": "from VIN_RAW through F101"
+    },
+    "VIN_P": {
+     "v": 11.6,
+     "how": "from VIN_F through diode D101 (-0.4 V)"
+    },
+    "VIN_RAW": {
+     "v": 12.0,
+     "how": "applied source"
+    },
+    "SW": {
+     "v": null,
+     "how": "switching (U201)"
+    }
+   },
+   "regulators": {
+    "U201": "on, regulating (SHDN at 11.60 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U301": "on, regulating (EN at 5.05 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U302": "on, regulating (EN at 5.05 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D501",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "5V0": 7.652e-05
+   },
+   "note": "The low end of the declared range, and one look at high line.",
+   "assume": {},
+   "supplies": {
+    "VIN_RAW": 12.0
+   }
+  },
+  {
+   "id": "prog",
+   "name": "Programmed, ADC configured, bridge connected (excitation loaded)",
+   "firmware": "programmed",
+   "sources": {
+    "VIN_RAW": 24.0
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U302 (fixed-output part AP2112K-3.3)"
+    },
+    "5V0": {
+     "v": 5.05,
+     "how": "regulated by U201 (expectation 'Buck 5V/5V0' (VFB * (1 + Rtop / Rbot)))"
+    },
+    "5V0_A": {
+     "v": 5.05,
+     "how": "from 5V0 through FB301"
+    },
+    "AVDD": {
+     "v": 3.3,
+     "how": "regulated by U301 (hints: LP5907MFX-3.3 fixed output; accuracy +/-2 % UNVERIFIED from memory (SNVS798 section 5.5). Without this entry the planner has no target for AVDD and leaves it out of the S5 load check)"
+    },
+    "VIN": {
+     "v": 23.6,
+     "how": "from VIN_P through FB101"
+    },
+    "VIN_F": {
+     "v": 24.0,
+     "how": "from VIN_RAW through F101"
+    },
+    "VIN_P": {
+     "v": 23.6,
+     "how": "from VIN_F through diode D101 (-0.4 V)"
+    },
+    "VIN_RAW": {
+     "v": 24.0,
+     "how": "applied source"
+    },
+    "SW": {
+     "v": null,
+     "how": "switching (U201)"
+    }
+   },
+   "regulators": {
+    "U201": "on, regulating (SHDN at 23.60 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U301": "on, regulating (EN at 5.05 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U302": "on, regulating (EN at 5.05 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D501",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "5V0": 7.652e-05
+   },
+   "note": "The excitation has no switch: the bridge is powered from AVDD through R401 / R402 whenever the board is. 'Excitation on' therefore means 'bridge connected'. ADS1220 conversions stop only on POWERDOWN.",
+   "assume": {},
+   "supplies": {
+    "VIN_RAW": 24.0
+   }
   }
  ],
  "stages": [
@@ -258,25 +508,25 @@
    ]
   },
   {
-   "id": "S2VIN_RAW",
-   "title": "First power: vin_raw",
-   "setup": "Bench supply on VIN_RAW (J101): set 26.4 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 29 V by hand (ceiling 40.4 V: U201.SHDN on VIN (rec_max 40 V)).",
-   "source": "vin_raw",
-   "state": "vin_raw_blank",
+   "id": "S2VIN24",
+   "title": "First power: Bench supply on the 12-24 V terminal",
+   "setup": "Bench supply on VIN_RAW (J101): set 24 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 27.5 V by hand (ceiling 28 V: D102 (SMBJ28A working voltage) on VIN_P (standoff 28 V)).",
+   "source": "vin24",
+   "state": "vin24_blank",
    "checks": [
-    "S2VIN_RAW.I.low",
-    "S2VIN_RAW.I.idle",
-    "S2VIN_RAW.V.VIN_F",
-    "S2VIN_RAW.V.VIN_P",
-    "S2VIN_RAW.V.VIN",
-    "S2VIN_RAW.V.5V0",
-    "S2VIN_RAW.V.3V3",
-    "S2VIN_RAW.V.5V0_A",
-    "S2VIN_RAW.V.AVDD",
-    "S2VIN_RAW.V.ADC_CS",
-    "S2VIN_RAW.V.FB",
-    "S2VIN_RAW.V.REFP",
-    "S2VIN_RAW.LED.D501"
+    "S2VIN24.I.low",
+    "S2VIN24.I.idle",
+    "S2VIN24.V.VIN_F",
+    "S2VIN24.V.VIN_P",
+    "S2VIN24.V.VIN",
+    "S2VIN24.V.5V0",
+    "S2VIN24.V.3V3",
+    "S2VIN24.V.5V0_A",
+    "S2VIN24.V.AVDD",
+    "S2VIN24.V.ADC_CS",
+    "S2VIN24.V.FB",
+    "S2VIN24.V.REFP",
+    "S2VIN24.LED.D501"
    ],
    "stop_if": [
     "the supply reaches its current limit",
@@ -295,6 +545,115 @@
    ]
   },
   {
+   "id": "S4A",
+   "title": "Unpowered: front end and bus by DMM (do this BEFORE stage S2)",
+   "setup": "Run this right after S1, before any power: the planner can only place hint stages after S3. Nothing on J101, J401, J601. The 'stays off' lines below only confirm the capacitors are discharged.",
+   "state": "pre",
+   "checks": [
+    "S4A.V.3V3",
+    "S4A.V.5V0",
+    "S4A.V.5V0_A",
+    "S4A.V.AVDD",
+    "S4A.V.VIN",
+    "S4A.V.VIN_F",
+    "S4A.V.VIN_P",
+    "S4A.V.VIN_RAW",
+    "S4A.D402.to_AVDD",
+    "S4A.D402.from_GND",
+    "S4A.R.filters",
+    "S4A.R.exc_legs",
+    "S4A.R.shield",
+    "S4A.R.bus"
+   ],
+   "stop_if": [
+    "either BAV199 check reads under 0.3 V or open: the diode pairs are not wired as drawn; do not power the board with a sensor connected"
+   ],
+   "after": "S3",
+   "note": "Checks the netlist-only stages do not make: the BAV199DW pinout (README open item 4), the Kelvin taps and filter resistors, the shield bleed, the bus."
+  },
+  {
+   "id": "S4B",
+   "title": "Reversed supply, 10 mA limit (may be done before S2)",
+   "setup": "Swap the leads at J101 (supply + on pin 2 GND, supply - on pin 1). Current limit 10 mA. Go to 5 V first, read the current, then 24 V. Sensor and bus disconnected. Hold 10 s. Restore the leads and repeat S2 I.idle afterwards.",
+   "state": "reverse",
+   "checks": [
+    "S4B.V.3V3",
+    "S4B.V.5V0",
+    "S4B.V.5V0_A",
+    "S4B.V.AVDD",
+    "S4B.V.VIN",
+    "S4B.V.VIN_F",
+    "S4B.V.VIN_P",
+    "S4B.I.reverse",
+    "S4B.V.VINP.reverse",
+    "S4B.I.after"
+   ],
+   "stop_if": [
+    "the current reaches the 10 mA limit at any voltage: D101 is reversed, shorted, or bridged",
+    "VIN_P or any rail is more negative than -0.3 V"
+   ],
+   "after": "S3",
+   "note": "D101 (SS16, 60 V) blocks; D102, C101 and everything else sit behind it. F101 and D101's anode are at the reversed voltage, so VIN_F reads -24 V against GND: that is right, not a fault (the generated 'VIN_F stays off' line passes numerically for the wrong reason)."
+  },
+  {
+   "id": "S4C",
+   "title": "Line range: 12 V, then 26.4 V, blank firmware",
+   "setup": "Supply 12 V, 50 mA limit, sensor and bus disconnected. The rail lines below are at 12 V. Then raise to 26.4 V for the last check; OVP stays at 27.5 V.",
+   "state": "line",
+   "checks": [
+    "S4C.V.3V3",
+    "S4C.V.5V0",
+    "S4C.V.5V0_A",
+    "S4C.V.AVDD",
+    "S4C.V.VIN",
+    "S4C.V.VIN_F",
+    "S4C.V.VIN_P",
+    "S4C.V.ADC_CS",
+    "S4C.V.FB",
+    "S4C.V.REFP",
+    "S4C.I.12V",
+    "S4C.I.24V.blank",
+    "S4C.I.startup",
+    "S4C.I.26V4"
+   ],
+   "stop_if": [
+    "the current rises instead of falling when the voltage is raised above 24 V: D102 is conducting or a capacitor is failing"
+   ],
+   "after": "S3",
+   "note": "The low end of the declared range, and one look at high line."
+  },
+  {
+   "id": "S4D",
+   "title": "Programmed, ADC configured, bridge connected (excitation loaded)",
+   "setup": "Power off. Wire the bridge simulator to J401: four 350 ohm 0.1 % resistors as a bridge (pin 3 EXC+, pin 2 EXC-, pin 5 SIG+, pin 4 SIG-), short twisted leads, or a real 350 ohm load cell. Check the simulator alone first: 350 ohm between its EXC leads and between its SIG leads. Power on at 24 V, 100 mA limit. Firmware: RESET (06h), WREG 00h-03h = 0Eh 04h 40h 00h (AIN0-AIN1, gain 128, PGA on, 20 SPS normal mode, continuous, external reference REFP0/REFN0, no 50/60 filter), START/SYNC (08h), read on each DRDY falling edge, SPI mode 1.",
+   "state": "prog",
+   "checks": [
+    "S4D.V.3V3",
+    "S4D.V.5V0",
+    "S4D.V.5V0_A",
+    "S4D.V.AVDD",
+    "S4D.V.VIN",
+    "S4D.V.VIN_F",
+    "S4D.V.VIN_P",
+    "S4D.V.ADC_CS",
+    "S4D.V.FB",
+    "S4D.V.REFP",
+    "S4D.ADC.regs",
+    "S4D.ADC.drdy",
+    "S4D.EXC.diff",
+    "S4D.EXC.n",
+    "S4D.REF.drop",
+    "S4D.SIG.cm",
+    "S4D.I.prog"
+   ],
+   "stop_if": [
+    "AVDD under 3.2 V with the bridge connected",
+    "R401 or R402 warm: the excitation is shorted (see the hazard rule)"
+   ],
+   "after": "S3",
+   "note": "The excitation has no switch: the bridge is powered from AVDD through R401 / R402 whenever the board is. 'Excitation on' therefore means 'bridge connected'. ADS1220 conversions stop only on POWERDOWN."
+  },
+  {
    "id": "S5",
    "title": "Load, switching and heat (feeds the models)",
    "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
@@ -303,15 +662,35 @@
     "S5.RING.HL_BUCK",
     "S5.VLOAD.3V3",
     "S5.VLOAD.5V0",
-    "S5.VLOAD.5V0_A",
-    "S5.VLOAD.VIN",
-    "S5.VLOAD.VIN_F",
-    "S5.VLOAD.VIN_P",
+    "S5.VLOAD.AVDD",
     "S5.TEMP.D101",
     "S5.TEMP.D201",
     "S5.TEMP.U201",
     "S5.TEMP.U301",
     "S5.TEMP.U302"
+   ]
+  },
+  {
+   "id": "S6",
+   "title": "Functional checks",
+   "setup": "Programmed board.",
+   "checks": [
+    "S6.ADC.noise.int",
+    "S6.ADC.offset",
+    "S6.ADC.noise.ext",
+    "S6.ADC.noise.busy",
+    "S6.BRIDGE.zero",
+    "S6.BRIDGE.shunt",
+    "S6.BRIDGE.ratio",
+    "S6.ZERO.drift",
+    "S6.LINE.reading",
+    "S6.SENSOR.open",
+    "S6.BUCK.fsw",
+    "S6.5V0.ripple",
+    "S6.AVDD.ripple",
+    "S6.RS485.echo",
+    "S6.RS485.vod",
+    "S6.RS485.idle"
    ]
   }
  ],
@@ -390,7 +769,8 @@
    "basis": "no resistor path to GND: expect a high reading that climbs as 6 uF charges",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "3V3"
+   "net": "3V3",
+   "hazardous": false
   },
   {
    "id": "S1.R.5V0",
@@ -408,7 +788,8 @@
    "basis": "resistors alone give 66 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 23.1 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "5V0"
+   "net": "5V0",
+   "hazardous": false
   },
   {
    "id": "S1.R.5V0_A",
@@ -426,7 +807,8 @@
    "basis": "resistors alone give 66 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 11 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "5V0_A"
+   "net": "5V0_A",
+   "hazardous": false
   },
   {
    "id": "S1.R.AVDD",
@@ -442,7 +824,8 @@
    "basis": "no resistor path to GND: expect a high reading that climbs as 2.1 uF charges",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "AVDD"
+   "net": "AVDD",
+   "hazardous": false
   },
   {
    "id": "S1.R.VIN",
@@ -458,7 +841,8 @@
    "basis": "no resistor path to GND: expect a high reading that climbs as 12.3 uF charges; 12.3 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "VIN"
+   "net": "VIN",
+   "hazardous": false
   },
   {
    "id": "S1.R.VIN_F",
@@ -474,7 +858,8 @@
    "basis": "no resistor path to GND: expect a high reading",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "VIN_F"
+   "net": "VIN_F",
+   "hazardous": false
   },
   {
    "id": "S1.R.VIN_P",
@@ -490,7 +875,8 @@
    "basis": "no resistor path to GND: expect a high reading that climbs as 100 nF charges",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "VIN_P"
+   "net": "VIN_P",
+   "hazardous": false
   },
   {
    "id": "S1.R.VIN_RAW",
@@ -506,7 +892,8 @@
    "basis": "no resistor path to GND: expect a high reading",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "VIN_RAW"
+   "net": "VIN_RAW",
+   "hazardous": false
   },
   {
    "id": "S1.R.SW",
@@ -524,7 +911,8 @@
    "basis": "resistors alone give 66 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "SW"
+   "net": "SW",
+   "hazardous": false
   },
   {
    "id": "S1.R.5V0-3V3",
@@ -610,10 +998,10 @@
    "feeds": "orientation and part check"
   },
   {
-   "id": "S2VIN_RAW.I.low",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.I.low",
+   "stage": "S2VIN24",
    "kind": "i",
-   "what": "input current at 13.2 V, 50 mA limit",
+   "what": "input current at 12 V, 50 mA limit",
    "measure": "bench supply readout, ramp from 0 V",
    "expect": {
     "max": 0.04,
@@ -623,40 +1011,40 @@
    "feeds": "stop and find the short if it does",
    "supply": {
     "net": "VIN_RAW",
-    "v": 13.2,
+    "v": 12.0,
     "i_limit_a": 0.05
    }
   },
   {
-   "id": "S2VIN_RAW.I.idle",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.I.idle",
+   "stage": "S2VIN24",
    "kind": "i",
-   "what": "input current at 26.4 V, blank firmware",
+   "what": "input current at 24 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 1.749e-05,
+    "min": 1.637e-05,
     "max": 0.04,
     "unit": "A"
    },
-   "basis": "17.5 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "basis": "16.4 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
     "net": "VIN_RAW",
-    "v": 26.4,
+    "v": 24.0,
     "i_limit_a": 0.05
    }
   },
   {
-   "id": "S2VIN_RAW.V.VIN_F",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.VIN_F",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "VIN_F",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 26.4,
-    "min": 25.08,
-    "max": 27.72,
+    "value": 24.0,
+    "min": 22.8,
+    "max": 25.2,
     "unit": "V"
    },
    "basis": "from VIN_RAW through F101 (diode drops are typical values)",
@@ -666,15 +1054,15 @@
    "net": "VIN_F"
   },
   {
-   "id": "S2VIN_RAW.V.VIN_P",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.VIN_P",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "VIN_P",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 26.0,
-    "min": 23.92,
-    "max": 28.08,
+    "value": 23.6,
+    "min": 21.71,
+    "max": 25.49,
     "unit": "V"
    },
    "basis": "from VIN_F through diode D101 (-0.4 V) (diode drops are typical values)",
@@ -684,15 +1072,15 @@
    "net": "VIN_P"
   },
   {
-   "id": "S2VIN_RAW.V.VIN",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.VIN",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "VIN",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 26.0,
-    "min": 24.7,
-    "max": 27.3,
+    "value": 23.6,
+    "min": 22.42,
+    "max": 24.78,
     "unit": "V"
    },
    "basis": "from VIN_P through FB101 (diode drops are typical values)",
@@ -702,8 +1090,8 @@
    "net": "VIN"
   },
   {
-   "id": "S2VIN_RAW.V.5V0",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.5V0",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "5V0",
    "measure": "DMM DC volts to GND",
@@ -720,8 +1108,8 @@
    "net": "5V0"
   },
   {
-   "id": "S2VIN_RAW.V.3V3",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.3V3",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "3V3",
    "measure": "DMM DC volts to GND",
@@ -738,8 +1126,8 @@
    "net": "3V3"
   },
   {
-   "id": "S2VIN_RAW.V.5V0_A",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.5V0_A",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "5V0_A",
    "measure": "DMM DC volts to GND",
@@ -756,8 +1144,8 @@
    "net": "5V0_A"
   },
   {
-   "id": "S2VIN_RAW.V.AVDD",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.AVDD",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "AVDD",
    "measure": "DMM DC volts to GND",
@@ -767,15 +1155,15 @@
     "max": 3.399,
     "unit": "V"
    },
-   "basis": "regulated by U301 (fixed-output part LP5907MFX-3.3)",
+   "basis": "regulated by U301 (hints: LP5907MFX-3.3 fixed output; accuracy +/-2 % UNVERIFIED from memory (SNVS798 section 5.5). Without this entry the planner has no target for AVDD and leaves it out of the S5 load check)",
    "feeds": "regulator feedback resistors / part choice",
    "model": "netlist",
    "hazardous": false,
    "net": "AVDD"
   },
   {
-   "id": "S2VIN_RAW.V.ADC_CS",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.ADC_CS",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "ADC_CS",
    "measure": "DMM DC volts",
@@ -792,8 +1180,8 @@
    "hazardous": false
   },
   {
-   "id": "S2VIN_RAW.V.FB",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.FB",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "FB (U201 FB)",
    "measure": "DMM DC volts",
@@ -810,8 +1198,8 @@
    "hazardous": false
   },
   {
-   "id": "S2VIN_RAW.V.REFP",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.V.REFP",
+   "stage": "S2VIN24",
    "kind": "v",
    "what": "REFP",
    "measure": "DMM DC volts",
@@ -828,8 +1216,8 @@
    "hazardous": false
   },
   {
-   "id": "S2VIN_RAW.LED.D501",
-   "stage": "S2VIN_RAW",
+   "id": "S2VIN24.LED.D501",
+   "stage": "S2VIN24",
    "kind": "visual",
    "what": "D501 dark",
    "measure": "look",
@@ -844,9 +1232,9 @@
    "stage": "S3",
    "kind": "action",
    "what": "program U501 (STM32G030F6Px) with the bring-up firmware",
-   "measure": "see the part's datasheet",
+   "measure": "SWD on J501 (1 = 3V3 as VTref only, 2 = SWCLK, 3 = GND, 4 = SWDIO, 5 = NRST) with the board powered from J101. Probe set to sense, not supply, the target voltage; ST-LINK/V2 clone dongles that only offer a 3.3 V output: leave pin 1 unconnected. A blank G030 runs the system bootloader (empty check); it still answers on SWD. After the first flash power-cycle the board before judging the firmware: the empty-check / boot source is latched until a power-on reset (errata ES0486 section 2.2.9 as quoted on the ST community forum, not read in the PDF).",
    "expect": {
-    "ok": "the probe reads the part's ID and the flash verifies"
+    "ok": "the probe reads device ID 0x466 (STM32G030/G031, UNVERIFIED from memory), the flash verifies, and after a power cycle the LED D501 shows the firmware's heartbeat"
    },
    "basis": "",
    "feeds": "firmware toolchain and pin map"
@@ -858,10 +1246,932 @@
    "what": "input current after programming, firmware idle",
    "measure": "supply readout",
    "expect": {
-    "unit": "A"
+    "unit": "A",
+    "max": 0.012
    },
    "basis": "record: the first measured idle current",
    "feeds": "firmware power states"
+  },
+  {
+   "id": "S4A.V.3V3",
+   "stage": "S4A",
+   "kind": "v",
+   "what": "3V3 stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "U302 off: no input",
+   "feeds": "sequencing",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4A.V.5V0",
+   "stage": "S4A",
+   "kind": "v",
+   "what": "5V0 stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "U201 off: no input",
+   "feeds": "sequencing",
+   "net": "5V0",
+   "hazardous": false
+  },
+  {
+   "id": "S4A.V.5V0_A",
+   "stage": "S4A",
+   "kind": "v",
+   "what": "5V0_A stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "5V0_A",
+   "hazardous": false
+  },
+  {
+   "id": "S4A.V.AVDD",
+   "stage": "S4A",
+   "kind": "v",
+   "what": "AVDD stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "U301 off: no input",
+   "feeds": "sequencing",
+   "net": "AVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4A.V.VIN",
+   "stage": "S4A",
+   "kind": "v",
+   "what": "VIN stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "VIN",
+   "hazardous": false
+  },
+  {
+   "id": "S4A.V.VIN_F",
+   "stage": "S4A",
+   "kind": "v",
+   "what": "VIN_F stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "VIN_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4A.V.VIN_P",
+   "stage": "S4A",
+   "kind": "v",
+   "what": "VIN_P stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "VIN_P",
+   "hazardous": false
+  },
+  {
+   "id": "S4A.V.VIN_RAW",
+   "stage": "S4A",
+   "kind": "v",
+   "what": "VIN_RAW stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "VIN_RAW",
+   "hazardous": false
+  },
+  {
+   "id": "S4A.D402.to_AVDD",
+   "stage": "S4A",
+   "kind": "diode",
+   "what": "D402 upper diodes: J401.5 (SIG+) to AVDD, then J401.4 (SIG-) to AVDD; record the higher",
+   "measure": "DMM diode mode, red on the J401 pin, black on AVDD (C410). Then swap the leads: must read open (OL) or climb slowly as AVDD's capacitors charge",
+   "expect": {
+    "min": 0.45,
+    "max": 0.9,
+    "unit": "V"
+   },
+   "basis": "one low-leakage silicon junction at the meter's 1 mA; the parallel path through R406/R407 (1 k) and the ADC's input protection reads higher. A short (0 V) or open means the BAV199DW pinout guess in top.py is wrong (README open item 4)",
+   "feeds": "BAV199DW footprint pin order before any sensor is connected",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.D402.from_GND",
+   "stage": "S4A",
+   "kind": "diode",
+   "what": "D402 lower diodes: GND to J401.5 (SIG+), then GND to J401.4 (SIG-); record the higher",
+   "measure": "DMM diode mode, red on GND, black on the J401 pin; swapped leads must read open",
+   "expect": {
+    "min": 0.45,
+    "max": 0.9,
+    "unit": "V"
+   },
+   "basis": "one silicon junction, as above",
+   "feeds": "BAV199DW footprint pin order",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.filters",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "the four 1 k filter resistors from the connector pins: J401.3 to U401 pin 9 (REFP0), J401.2 to pin 8 (REFN0), J401.5 to pin 11 (AIN0), J401.4 to pin 10 (AIN1); record the one furthest from 1 k",
+   "measure": "DMM ohms, one probe on the J401 screw, the other on the ADC pin or its C0G capacitor",
+   "expect": {
+    "value": 1000,
+    "min": 975,
+    "max": 1030,
+    "unit": "ohm"
+   },
+   "basis": "R404 to R407, 1 % 1 k plus lead resistance. A reading of 1.01 k on REFP0 from pin 3 but 10 ohm more from R401's far pad shows the Kelvin tap is at the pin; a swapped pair reads megohms",
+   "feeds": "input and reference pair wiring; Kelvin taps at J401 pins 3 and 2",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.exc_legs",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "excitation leg resistors: J401.2 (EXC-) to GND, and J401.3 (EXC+) to AVDD; record the higher",
+   "measure": "DMM ohms, leads zeroed",
+   "expect": {
+    "value": 10,
+    "min": 9.5,
+    "max": 11,
+    "unit": "ohm"
+   },
+   "basis": "R402 and R401, 10 ohm 5 %",
+   "feeds": "excitation current limit resistors fitted",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.shield",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "J401.1 (SHIELD) to GND",
+   "measure": "DMM ohms",
+   "expect": {
+    "value": 1000000.0,
+    "min": 950000.0,
+    "max": 1050000.0,
+    "unit": "ohm"
+   },
+   "basis": "R403 1 M with C403 1 nF across it",
+   "feeds": "shield bleed fitted; a short here makes a ground loop through the cable shield",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.bus",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "J601.1 (A) to J601.2 (B) with JP601 open",
+   "measure": "DMM ohms; then bridge JP601 if this board ends the bus and read again: 120 ohm +/- 2 %",
+   "expect": {
+    "min": 10000,
+    "unit": "ohm"
+   },
+   "basis": "only the transceiver's inputs (12 k min each to ground) and the SM712 are on the bus; no bias resistors on this board",
+   "feeds": "termination jumper state; SM712 orientation",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.3V3",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "3V3 stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "U302 off: no input",
+   "feeds": "sequencing",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.5V0",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "5V0 stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "U201 off: no input",
+   "feeds": "sequencing",
+   "net": "5V0",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.5V0_A",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "5V0_A stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "5V0_A",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.AVDD",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "AVDD stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "U301 off: no input",
+   "feeds": "sequencing",
+   "net": "AVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.VIN",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "VIN stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "VIN",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.VIN_F",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "VIN_F stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "VIN_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.VIN_P",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "VIN_P stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "VIN_P",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.I.reverse",
+   "stage": "S4B",
+   "kind": "i",
+   "what": "supply current with the input reversed at 24 V",
+   "measure": "bench supply readout (or a DMM on mA in series: the readout's last digit is 1 mA)",
+   "expect": {
+    "max": 0.001,
+    "unit": "A"
+   },
+   "basis": "only the reverse leakage of D101: typically tens of uA at 24 V and 25 C, 0.5 mA max at 60 V",
+   "feeds": "reverse-polarity protection works; D101 orientation",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.VINP.reverse",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "VIN_P against GND with the input reversed (magnitude)",
+   "measure": "DMM DC volts at C101, black on GND",
+   "expect": {
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "D101 leakage into D102 (forward) and the buck's input: stays within a diode drop of ground; -0.3 V is the absolute minimum of U201.VIN",
+   "feeds": "no negative voltage reaches the buck or the 50 V capacitors",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.I.after",
+   "stage": "S4B",
+   "kind": "i",
+   "what": "input current at +24 V after the reverse test, blank or programmed as before",
+   "measure": "bench supply readout, leads restored",
+   "expect": {
+    "ok": "the same as before the reverse test, within 10 %"
+   },
+   "basis": "nothing was stressed",
+   "feeds": "reverse-polarity protection is non-destructive",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.3V3",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.135,
+    "max": 3.465,
+    "unit": "V"
+   },
+   "basis": "regulated by U302 (fixed-output part AP2112K-3.3)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.5V0",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "5V0",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 5.05,
+    "min": 4.797,
+    "max": 5.303,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (expectation 'Buck 5V/5V0' (VFB * (1 + Rtop / Rbot)))",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "5V0",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.5V0_A",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "5V0_A",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 5.05,
+    "min": 4.797,
+    "max": 5.303,
+    "unit": "V"
+   },
+   "basis": "from 5V0 through FB301",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "5V0_A",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.AVDD",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "AVDD",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U301 (hints: LP5907MFX-3.3 fixed output; accuracy +/-2 % UNVERIFIED from memory (SNVS798 section 5.5). Without this entry the planner has no target for AVDD and leaves it out of the S5 load check)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "AVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.VIN",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "VIN",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 11.6,
+    "min": 11.02,
+    "max": 12.18,
+    "unit": "V"
+   },
+   "basis": "from VIN_P through FB101",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VIN",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.VIN_F",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "VIN_F",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 12.0,
+    "min": 11.4,
+    "max": 12.6,
+    "unit": "V"
+   },
+   "basis": "from VIN_RAW through F101",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VIN_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.VIN_P",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "VIN_P",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 11.6,
+    "min": 11.02,
+    "max": 12.18,
+    "unit": "V"
+   },
+   "basis": "from VIN_F through diode D101 (-0.4 V)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VIN_P",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.ADC_CS",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "ADC_CS",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U501.PA4 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "ADC_CS",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.FB",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "FB (U201 FB)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 0.7652,
+    "min": 0.7169,
+    "max": 0.8134,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.765 V when the rail is right",
+   "feeds": "feedback divider: the regulator is regulating to the right point",
+   "model": "netlist",
+   "net": "FB",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.REFP",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "REFP",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "REFP",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.I.12V",
+   "stage": "S4C",
+   "kind": "i",
+   "what": "input current at 12 V, blank firmware, nothing connected",
+   "measure": "DMM on mA in series with the supply (the bench readout is too coarse)",
+   "expect": {
+    "value": 0.0024,
+    "min": 0.0006,
+    "max": 0.008,
+    "unit": "A"
+   },
+   "basis": "about 3.5 mA on 5V0 (blank MCU in its bootloader about 2.5 mA, SP3485 0.8 mA, LDO and ADC idle under 0.2 mA) = 18 mW, at about 65 % light-load efficiency. A blank ADS1220 converts once and goes to its low-power state",
+   "feeds": "quiescent budget; a much higher value points at a part drawing current, not at the buck",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4C.I.24V.blank",
+   "stage": "S4C",
+   "kind": "i",
+   "what": "input current at 24 V, blank firmware, nothing connected (tighter window than S2 I.idle)",
+   "measure": "DMM on mA in series with the supply",
+   "expect": {
+    "value": 0.0012,
+    "min": 0.0003,
+    "max": 0.004,
+    "unit": "A"
+   },
+   "basis": "the same 18 mW at 24 V",
+   "feeds": "quiescent budget",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4C.I.startup",
+   "stage": "S4C",
+   "kind": "text",
+   "what": "start-up from a slow ramp: raise the supply from 0 to 12 V by hand over a few seconds",
+   "measure": "watch 5V0 on a DMM and the supply current",
+   "expect": {
+    "ok": "5V0 follows the input up to about 4 V at the terminal, then regulates at 5.05 V by 6 V in; no latch at the current limit, no repeated restarts"
+   },
+   "basis": "UVLO rising 4 V max, falling 3 V min; below about 5.5 V in the buck runs at full duty and 5V0 sits under the input",
+   "feeds": "brown-out behaviour of the MCU and ADC on a sagging 12 V supply (firmware reset strategy)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4C.I.26V4",
+   "stage": "S4C",
+   "kind": "i",
+   "what": "input current at 26.4 V against the 24 V reading",
+   "measure": "DMM on mA in series; 100 x I(26.4 V) / I(24 V)",
+   "expect": {
+    "value": 91,
+    "min": 80,
+    "max": 102,
+    "unit": "%"
+   },
+   "basis": "a buck's input current falls as the voltage rises (constant power: 24 / 26.4 = 0.91). A rise means D102 is leaking: SMBJ28A stand-off 28 V, 1 uA",
+   "feeds": "TVS stand-off against high line (README open item 8)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.3V3",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.135,
+    "max": 3.465,
+    "unit": "V"
+   },
+   "basis": "regulated by U302 (fixed-output part AP2112K-3.3)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.5V0",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "5V0",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 5.05,
+    "min": 4.797,
+    "max": 5.303,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (expectation 'Buck 5V/5V0' (VFB * (1 + Rtop / Rbot)))",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "5V0",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.5V0_A",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "5V0_A",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 5.05,
+    "min": 4.797,
+    "max": 5.303,
+    "unit": "V"
+   },
+   "basis": "from 5V0 through FB301",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "5V0_A",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.AVDD",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "AVDD",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U301 (hints: LP5907MFX-3.3 fixed output; accuracy +/-2 % UNVERIFIED from memory (SNVS798 section 5.5). Without this entry the planner has no target for AVDD and leaves it out of the S5 load check)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "AVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.VIN",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "VIN",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 23.6,
+    "min": 22.42,
+    "max": 24.78,
+    "unit": "V"
+   },
+   "basis": "from VIN_P through FB101",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VIN",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.VIN_F",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "VIN_F",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 24.0,
+    "min": 22.8,
+    "max": 25.2,
+    "unit": "V"
+   },
+   "basis": "from VIN_RAW through F101",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VIN_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.VIN_P",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "VIN_P",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 23.6,
+    "min": 22.42,
+    "max": 24.78,
+    "unit": "V"
+   },
+   "basis": "from VIN_F through diode D101 (-0.4 V)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VIN_P",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.ADC_CS",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "ADC_CS",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U501.PA4 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "ADC_CS",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.FB",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "FB (U201 FB)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 0.7652,
+    "min": 0.7169,
+    "max": 0.8134,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.765 V when the rail is right",
+   "feeds": "feedback divider: the regulator is regulating to the right point",
+   "model": "netlist",
+   "net": "FB",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.REFP",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "REFP",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "REFP",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.ADC.regs",
+   "stage": "S4D",
+   "kind": "text",
+   "what": "read back the four configuration registers (RREG 23h)",
+   "measure": "firmware, over the RS-485 port or the debugger",
+   "expect": {
+    "ok": "0E 04 40 00"
+   },
+   "basis": "register map: MUX 0000 = AIN0/AIN1, GAIN 111 = 128, DR 000 = 20 SPS, CM = 1, VREF 01 = REFP0/REFN0",
+   "feeds": "SPI wiring, mode and the 47 ohm series resistors; firmware driver",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.ADC.drdy",
+   "stage": "S4D",
+   "kind": "t",
+   "what": "DRDY period (U401 pin 14, net ADC_DRDY)",
+   "measure": "scope or logic analyser on ADC_DRDY, 10 periods",
+   "expect": {
+    "value": 0.05,
+    "min": 0.0488,
+    "max": 0.0512,
+    "unit": "s"
+   },
+   "basis": "204768 tCLK per conversion at 4.096 MHz = 49.99 ms; internal oscillator +/-2 %",
+   "feeds": "data rate and the 50/60 Hz notch position (firmware timing; whether an external clock is needed)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.EXC.diff",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "excitation at the connector: J401.3 (EXC+) minus J401.2 (EXC-), 350 ohm bridge connected",
+   "measure": "DMM DC volts across the two screws",
+   "expect": {
+    "value": 3.122,
+    "min": 3.02,
+    "max": 3.22,
+    "unit": "V"
+   },
+   "basis": "AVDD x 350 / (350 + 10 + 10) = 3.3 V x 0.946; AVDD +/-2 %, resistors +/-1 % and 5 %",
+   "feeds": "bridge power and full-scale signal (2 mV/V x 3.12 V = 6.2 mV); this voltage is also the ADC reference",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.EXC.n",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "EXC- (J401.2) to GND: the drop across R402, which gives the bridge current",
+   "measure": "DMM DC millivolts",
+   "expect": {
+    "value": 0.0892,
+    "min": 0.079,
+    "max": 0.1,
+    "unit": "V"
+   },
+   "basis": "8.92 mA x 10 ohm. REFN0 sits at this voltage: inside the allowed AVSS - 0.1 V to REFP - 0.75 V",
+   "feeds": "bridge current (8.9 mA); reference negative input above ground as designed",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.REF.drop",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "voltage across R404 and across R405 (connector pin to ADC reference pin); record the larger magnitude",
+   "measure": "DMM DC millivolts directly across each resistor, 100 mV range",
+   "expect": {
+    "max": 0.0002,
+    "unit": "V"
+   },
+   "basis": "reference input current +/-10 nA x 1 k = 10 uV; more means leakage on the reference node (flux under C404 / C405 / C406, a damaged capacitor) and is a gain error of the same fraction",
+   "feeds": "board cleanliness at the reference filter; C0G parts fitted",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.SIG.cm",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "common mode: J401.5 (SIG+) and J401.4 (SIG-) to GND; record SIG+",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.65,
+    "min": 1.55,
+    "max": 1.75,
+    "unit": "V"
+   },
+   "basis": "bridge mid-point = AVDD / 2. Allowed with gain 128 and 6.2 mV full scale: 0.2 V + 0.5 x 128 x 6.2 mV = 0.6 V and AVDD / 4 = 0.83 V at the bottom, AVDD - 0.6 V = 2.7 V at the top (closes README open item 7 on paper)",
+   "feeds": "PGA common-mode range",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.I.prog",
+   "stage": "S4D",
+   "kind": "i",
+   "what": "input current at 24 V, firmware converting, bridge connected, bus idle",
+   "measure": "DMM on mA in series with the supply",
+   "expect": {
+    "value": 0.004,
+    "min": 0.0025,
+    "max": 0.009,
+    "unit": "A"
+   },
+   "basis": "about 14 mA on 5V0 (bridge 8.9 mA, ADC 0.5 mA, MCU 2 mA, LED 1.2 mA, transceiver 0.8 mA) = 70 mW at about 70 %",
+   "feeds": "power budget (README says 30 mA at the input: that figure is for the bus driven)",
+   "net": null,
+   "hazardous": false
   },
   {
    "id": "S5.F.SW",
@@ -870,9 +2180,9 @@
    "what": "SW switching frequency (U201)",
    "measure": "scope on the switch node, spring-tip ground",
    "expect": {
-    "value": 2100,
-    "min": 1785.0,
-    "max": 2415.0,
+    "value": 2100000.0,
+    "min": 1785000.0,
+    "max": 2415000.0,
     "unit": "Hz"
    },
    "basis": "U201 FSW from its limits file",
@@ -904,8 +2214,8 @@
    "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
    "expect": {
     "value": 3.3,
-    "min": 3.135,
-    "max": 3.465,
+    "min": 3.201,
+    "max": 3.399,
     "unit": "V"
    },
    "basis": "constraints current_a",
@@ -931,71 +2241,20 @@
    "hazardous": false
   },
   {
-   "id": "S5.VLOAD.5V0_A",
+   "id": "S5.VLOAD.AVDD",
    "stage": "S5",
    "kind": "v",
-   "what": "5V0_A at its declared load 0.02 A",
+   "what": "AVDD at its declared load 0.02 A",
    "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
    "expect": {
-    "value": 5.0,
-    "min": 4.75,
-    "max": 5.25,
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
     "unit": "V"
    },
    "basis": "constraints current_a",
    "feeds": "output capacitance and copper width",
-   "net": "5V0_A",
-   "hazardous": false
-  },
-  {
-   "id": "S5.VLOAD.VIN",
-   "stage": "S5",
-   "kind": "v",
-   "what": "VIN at its declared load 0.1 A",
-   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
-   "expect": {
-    "value": 26.4,
-    "min": 25.08,
-    "max": 27.72,
-    "unit": "V"
-   },
-   "basis": "constraints current_a",
-   "feeds": "output capacitance and copper width",
-   "net": "VIN",
-   "hazardous": false
-  },
-  {
-   "id": "S5.VLOAD.VIN_F",
-   "stage": "S5",
-   "kind": "v",
-   "what": "VIN_F at its declared load 0.1 A",
-   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
-   "expect": {
-    "value": 26.4,
-    "min": 25.08,
-    "max": 27.72,
-    "unit": "V"
-   },
-   "basis": "constraints current_a",
-   "feeds": "output capacitance and copper width",
-   "net": "VIN_F",
-   "hazardous": false
-  },
-  {
-   "id": "S5.VLOAD.VIN_P",
-   "stage": "S5",
-   "kind": "v",
-   "what": "VIN_P at its declared load 0.1 A",
-   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
-   "expect": {
-    "value": 26.4,
-    "min": 25.08,
-    "max": 27.72,
-    "unit": "V"
-   },
-   "basis": "constraints current_a",
-   "feeds": "output capacitance and copper width",
-   "net": "VIN_P",
+   "net": "AVDD",
    "hazardous": false
   },
   {
@@ -1062,12 +2321,260 @@
    "basis": "0.12 W (1.7 V at 70 mA (RS-485 driver into 54 ohm, MCU, LED))",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.12
+  },
+  {
+   "id": "S6.ADC.noise.int",
+   "stage": "S6",
+   "kind": "v",
+   "what": "ADC noise with the inputs shorted inside the chip (MUX = 1110: both inputs at mid-supply), gain 128, 20 SPS, bridge connected so the reference is present",
+   "measure": "firmware: WREG 00h = EEh, discard 2 readings, take 200 (10 s), standard deviation of the codes x 2 x VREF / (128 x 2^24), with VREF = the EXC.diff reading (2.9 nV per count at 3.12 V)",
+   "expect": {
+    "value": 9e-08,
+    "min": 5e-08,
+    "max": 1.5e-07,
+    "unit": "V"
+   },
+   "basis": "noise table: 0.09 uV rms (0.41 uV p-p) at 20 SPS, gain 128, AVDD 3.3 V, normal mode, PGA enabled; about 31 counts rms. The table is taken with the internal 2.048 V reference; at gain 128 the PGA dominates, so the external reference should not change it. A typical figure: the window is 0.55x to 1.7x. Under 50 nV means the readings are being averaged or the gain is not 128",
+   "feeds": "the 0.1 uV error unit that every pickup limit in budgets.json rests on (README open item 1)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.ADC.offset",
+   "stage": "S6",
+   "kind": "v",
+   "what": "mean of the same 200 readings (input-referred offset)",
+   "measure": "firmware, same data as ADC.noise.int",
+   "expect": {
+    "value": 0,
+    "min": -2e-05,
+    "max": 2e-05,
+    "unit": "V"
+   },
+   "basis": "offset typically +/-4 uV at gains 2 to 128; the window is five times that (no maximum read)",
+   "feeds": "whether firmware needs an offset calibration at start-up",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.ADC.noise.ext",
+   "stage": "S6",
+   "kind": "v",
+   "what": "noise through the real input path: MUX back to AIN0-AIN1 (00h = 0Eh), 350 ohm bridge simulator at zero (no shunt), board lying still, lid over the front end against draughts",
+   "measure": "firmware: 200 readings, standard deviation as above. Scope and debug probe disconnected, bench supply floating, RS-485 idle",
+   "expect": {
+    "value": 9.5e-08,
+    "min": 5e-08,
+    "max": 1.5e-07,
+    "unit": "V"
+   },
+   "basis": "ADC 90 nV with the thermal noise of 2 k + 350 ohm added (6 nV/rtHz, about 25 nV in the 20 SPS bandwidth). More than 1.3x the internal-short figure is pickup or thermocouple drift: look at lead dress and airflow first, then layout. At 20 SPS without the 50/60 filter the notches fall on multiples of 20 Hz, so 60 Hz is rejected and 50 Hz is not (UNVERIFIED from memory): where the mains is 50 Hz repeat with 02h = 50h before blaming the board",
+   "feeds": "layout pickup budget on AIN_P / AIN_N (0.1 uV); about 10 000 noise-free counts on a 2 mV/V cell",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.ADC.noise.busy",
+   "stage": "S6",
+   "kind": "v",
+   "what": "the same reading with the aggressors running: a 47 ohm 1 W resistor on 5V0 (107 mA, buck in fixed-frequency PWM) and the RS-485 port sending frames continuously",
+   "measure": "firmware: 200 readings, standard deviation; also record the mean shift against ADC.noise.ext",
+   "expect": {
+    "value": 9.5e-08,
+    "max": 1.5e-07,
+    "unit": "V"
+   },
+   "basis": "the design goal is no visible change. The buck's 595 to 805 kHz range includes 768 kHz = 3 x the 256 kHz modulator frequency, where the digital filter does not reject; a tone there shows as extra noise or a slow beat in the mean (README open item 2). Repeat with 100 ohm and 22 ohm loads to move the frequency and the mode",
+   "feeds": "buck frequency choice against the modulator; AVDD filter (FB301 / C301); switch-node and SPI distance rules",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.BRIDGE.zero",
+   "stage": "S6",
+   "kind": "v",
+   "what": "zero reading of the simulator in V/V (code / (128 x 2^23)); magnitude",
+   "measure": "firmware: mean of 100 readings",
+   "expect": {
+    "max": 0.0006,
+    "unit": "V/V"
+   },
+   "basis": "four 0.1 % resistors: each 0.1 % of mismatch is 0.25 mV/V, typically 0.3 mV/V in all, 1 mV/V worst case. It is the simulator's error, not the board's; it is needed as the baseline of the next two checks",
+   "feeds": "baseline for the shunt and ratiometric checks",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.BRIDGE.shunt",
+   "stage": "S6",
+   "kind": "v",
+   "what": "change of the reading when a 100 k 0.1 % resistor is put across one arm of the 350 ohm simulator (magnitude; the sign tells which arm)",
+   "measure": "firmware: mean of 100 readings with the shunt minus BRIDGE.zero, as V/V",
+   "expect": {
+    "value": 0.0008735,
+    "min": 0.000869,
+    "max": 0.000878,
+    "unit": "V/V"
+   },
+   "basis": "350 || 100 k = 348.78 ohm: the half bridge moves from 0.5 to 0.499127, 0.8735 mV/V = 937 880 counts at gain 128, 2.73 mV at the pins (44 % of a 2 mV/V cell's full scale). Window: shunt and arm tolerance 0.2 %, ADC gain error 0.1 % max, noise",
+   "feeds": "gain 128 and the reference path are right end to end: the scale factor firmware uses",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.BRIDGE.ratio",
+   "stage": "S6",
+   "kind": "v",
+   "what": "ratiometric check: with the shunt still on, add a 350 ohm resistor across the EXC+ / EXC- screws of J401 (excitation falls 5 %, from 3.12 V to 2.96 V); change of the V/V reading, magnitude",
+   "measure": "firmware: mean of 200 readings with and without the extra resistor; confirm with a DMM that EXC.diff really fell to 2.96 V",
+   "expect": {
+    "max": 4.4e-07,
+    "unit": "V/V"
+   },
+   "basis": "the reference is taken at the connector pins (Kelvin, R404 / R405), so the reading in V/V must not follow the excitation: allowed change 0.05 % of the 873.5 uV/V step, about 470 counts against 30 counts rms noise. A change of 5 % means the reference is not the excitation (wrong VREF bits or the taps are at R401 / R402). Lead resistance beyond the screws is not sensed on a 4-wire cell",
+   "feeds": "Kelvin taps and reference selection; whether AVDD tolerance matters to accuracy (it should not)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.ZERO.drift",
+   "stage": "S6",
+   "kind": "v",
+   "what": "zero drift from a cold start: simulator at zero, reading logged for 30 min from power-on; largest change after the first minute",
+   "measure": "firmware log, 1 reading per second (mean of 20)",
+   "expect": {
+    "unit": "V"
+   },
+   "basis": "record. Thermocouple voltages at unmatched joints are a few uV/K; U302 (0.12 W) and the buck warm one end of the board",
+   "feeds": "symmetry and heat-source distance rules of the layout; warm-up time in the manual",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.LINE.reading",
+   "stage": "S6",
+   "kind": "v",
+   "what": "change of the shunted V/V reading between 12 V and 26.4 V at the terminal, magnitude",
+   "measure": "firmware: mean of 200 readings at each voltage",
+   "expect": {
+    "max": 2e-07,
+    "unit": "V/V"
+   },
+   "basis": "AVDD does not move with the input, and the reading is ratiometric: only a change of buck mode or frequency could show, as noise or a shift (about 0.6 uV at the pins allowed)",
+   "feeds": "supply rejection over the whole input range",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.SENSOR.open",
+   "stage": "S6",
+   "kind": "text",
+   "what": "open-sensor detection: burn-out current sources on (01h = 05h), then lift the SIG+ wire at J401.5",
+   "measure": "firmware: reading before and after; restore 01h = 04h afterwards",
+   "expect": {
+    "ok": "the reading goes to full scale (7FFFFFh or 800000h) within a few conversions, and back when the wire is restored"
+   },
+   "basis": "the 10 uA burn-out sources pull an open input to the rails; without them an open SIG line floats on the 110 nF filter and reads a plausible weight. The sources add offset through the 1 k filters, so they are on for the test only",
+   "feeds": "firmware fault detection for a broken cable (a safety item on a weighing transmitter)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.BUCK.fsw",
+   "stage": "S6",
+   "kind": "f",
+   "what": "buck switching frequency in PWM: 47 ohm 1 W on 5V0 (107 mA), 24 V in. Replaces S5.F.SW, whose value is wrong",
+   "measure": "scope on SW at L201, spring-tip ground, 10 periods. Without the load the buck skips pulses and shows bursts: record that burst rate too",
+   "expect": {
+    "value": 700000,
+    "min": 595000,
+    "max": 805000,
+    "unit": "Hz"
+   },
+   "basis": "LMR16006X: 595 / 700 / 805 kHz. Record the distance to 768 kHz (3 x fMOD of the ADC)",
+   "feeds": "inductor ripple; whether this board's buck sits on a modulator multiple (README open item 2)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.5V0.ripple",
+   "stage": "S6",
+   "kind": "v",
+   "what": "5V0 ripple at C204, peak to peak: with no extra load (pulse skipping) and with 47 ohm; record the larger",
+   "measure": "scope, AC coupled, 20 MHz limit, spring-tip ground or a coax soldered across C204",
+   "expect": {
+    "max": 0.08,
+    "unit": "V"
+   },
+   "basis": "PWM: 0.26 A ripple current into about 15 uF effective is 3 to 5 mV plus edges. Pulse skipping at the board's real 14 mA load: larger and at a few kHz to tens of kHz, estimate 20 to 50 mV",
+   "feeds": "light-load ripple into the LDOs (README open item 3): a dummy load or a different buck",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.AVDD.ripple",
+   "stage": "S6",
+   "kind": "v",
+   "what": "AVDD ripple at C410, peak to peak, at the buck frequency and at the pulse-skip burst rate (both load cases of 5V0.ripple)",
+   "measure": "scope, AC coupled, 20 MHz limit, 1:1 probe or coax soldered across C410, 1 mV/div, averaging triggered from SW; or the scope's FFT. Take the reading with the probe tip shorted to its ground at the same spot first: that is the pickup floor",
+   "expect": {
+    "max": 0.001,
+    "unit": "V"
+   },
+   "basis": "expected far below what a scope shows: 5 mV at 700 kHz less about 30 dB in FB301 + C301 and about 40 dB in the LP5907 is tens of uV at most; 50 mV of burst ripple at a few kHz less 70 to 80 dB is under 20 uV. LDO noise 6.5 uV rms. Anything visible above the shorted-probe floor is ground or magnetic pickup, and the real test is ADC.noise.busy",
+   "feeds": "FB301 / C301 filter and LDO placement; whether AVDD needs more filtering",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.RS485.echo",
+   "stage": "S6",
+   "kind": "text",
+   "what": "RS-485 loopback through a USB adapter: the PC sends 1000 frames of 32 bytes at 115200 8N1, the firmware echoes each",
+   "measure": "USB-RS485 adapter on J601 (A, B and GND), JP601 bridged, 1 m of twisted pair. A wire loop on the board cannot work: DE and ~RE are tied, so the receiver is off while the driver is on",
+   "expect": {
+    "ok": "1000 of 1000 frames back, no framing errors"
+   },
+   "basis": "half duplex with hardware driver-enable on PA1 (USART2 RTS_DE)",
+   "feeds": "USART2 pin functions (README open item 10), DE timing, A/B polarity at the terminal",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.RS485.vod",
+   "stage": "S6",
+   "kind": "v",
+   "what": "differential bus voltage at J601 while this board drives, both terminations in (JP601 and the adapter's 120 ohm: 60 ohm)",
+   "measure": "scope, two channels A and B to GND, math A - B (or a differential probe); steady level of a long mark",
+   "expect": {
+    "value": 1.6,
+    "min": 1.2,
+    "unit": "V"
+   },
+   "basis": "the driver gives at least 1.5 V into 54 ohm at its pins; R603 + R604 (20 ohm) in series with 60 ohm leave 75 % of it at the terminal. The RS-485 minimum at the bus is 1.5 V: this board can fall short of it with a doubly terminated bus. Receivers need 0.2 V, so it works, with less margin on long cables",
+   "feeds": "value of the series resistors R603 / R604 (10 ohm against 4.7 ohm or less)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.RS485.idle",
+   "stage": "S6",
+   "kind": "text",
+   "what": "idle and turnaround: DE (U601 pins 2 and 3) low except during a frame; RX (PA3) high when idle",
+   "measure": "scope on RS485_DE and RS485_TX, trigger on DE: DE rises before the start bit and falls within one bit time after the last stop bit. Then unplug the adapter with JP601 bridged and watch RX",
+   "expect": {
+    "ok": "DE frames each transmission; RX stays high with the adapter connected"
+   },
+   "basis": "the receiver's fail-safe covers open inputs only. With the bus terminated and no master biasing it, A - B is 0 V and RX is undefined: this board has no bias resistors (README assumption)",
+   "feeds": "driver-enable assertion times in firmware; whether bias resistors are needed on this board",
+   "net": null,
+   "hazardous": false
   }
  ],
  "hazards": [
   {
-   "rule": "VIN_RAW: never above 50.4 V; keep the supply at or under 40.4 V (OVP 29.0 V, set by hand)",
-   "why": "U201.SHDN on VIN (rec_max 40 V)"
+   "rule": "VIN_RAW: never above 50.0 V; keep the supply at or under 28.0 V (OVP 27.5 V, set by hand)",
+   "why": "D102 (SMBJ28A working voltage) on VIN_P (standoff 28 V)"
   },
   {
    "rule": "connect the debug probe only while the board is powered, with the probe set to sense (not supply) the target voltage",
@@ -1076,28 +2583,108 @@
   {
    "rule": "SW: scope with a spring-tip ground only; a ground lead adds ringing and can short the node",
    "why": "26.4 V swing, 5 ns edges"
+  },
+  {
+   "rule": "keep the bench supply at or under 28 V in steady state (OVP 27.5 V), whatever the ceiling line above says",
+   "why": "D102 (SMBJ28A) starts to conduct at about 31 V (breakdown 31.1 V min, UNVERIFIED from memory) behind a 0.2 A polyfuse: between 31 V and the 40 V 'ceiling' the TVS, not the buck, is the part at risk"
+  },
+  {
+   "rule": "never short EXC+ (J401.3) to EXC- or to GND or the shield for more than a moment, and connect or change the bridge with the power off",
+   "why": "R401 / R402 are 10 ohm 0603: a short across the excitation draws 165 mA and puts 0.27 W in each (rated 0.1 W); EXC+ to ground draws up to the LP5907's current limit, about 1 W in R401. The resistors limit the current but do not survive it: a design finding for the schematic review"
+  },
+  {
+   "rule": "J501 pin 1 is the board's own 3V3: use it as the probe's voltage reference only, never feed it",
+   "why": "a probe's 3.3 V output would fight U302 and back-feed the rail"
+  },
+  {
+   "rule": "the board is not isolated: connect the RS-485 adapter's ground to J601.3 before A and B, and take the ADC noise readings with the scope and debug probe disconnected and the bench supply floating",
+   "why": "a second earth path (PC, scope) puts ground-loop current across the board's single ground plane and shows up as ADC noise that is not the board's"
+  },
+  {
+   "rule": "handle J401 as an ESD-sensitive input until the sensor cable is in",
+   "why": "a strike on SIG+ / SIG- goes through D402 into AVDD, which only the 5 V TVS on EXC+ clamps, through R401 (README open item 5)"
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "level": "warn",
+   "text": "source vin24: the ceiling rests on limits marked UNVERIFIED: D102 (SMBJ28A working voltage)"
+  }
+ ],
  "decisions": [
+  "BAV199DW footprint pin order",
+  "BAV199DW footprint pin order before any sensor is connected",
+  "FB301 / C301 filter and LDO placement; whether AVDD needs more filtering",
+  "Kelvin taps and reference selection; whether AVDD tolerance matters to accuracy (it should not)",
+  "PGA common-mode range",
+  "SPI wiring, mode and the 47 ohm series resistors; firmware driver",
+  "TVS stand-off against high line (README open item 8)",
+  "USART2 pin functions (README open item 10), DE timing, A/B polarity at the terminal",
   "a low reading means a failed or misplaced regulator: fix before power",
   "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
   "assembly rework",
   "assembly rework before any power",
+  "baseline for the shunt and ratiometric checks",
+  "board cleanliness at the reference filter; C0G parts fitted",
+  "bridge current (8.9 mA); reference negative input above ground as designed",
+  "bridge power and full-scale signal (2 mV/V x 3.12 V = 6.2 mV); this voltage is also the ADC reference",
+  "brown-out behaviour of the MCU and ADC on a sagging 12 V supply (firmware reset strategy)",
+  "buck frequency choice against the modulator; AVDD filter (FB301 / C301); switch-node and SPI distance rules",
+  "data rate and the 50/60 Hz notch position (firmware timing; whether an external clock is needed)",
   "default state of the LED's driver",
   "diode or switch drop as designed",
+  "driver-enable assertion times in firmware; whether bias resistors are needed on this board",
+  "excitation current limit resistors fitted",
   "feedback divider: the regulator is regulating to the right point",
+  "firmware fault detection for a broken cable (a safety item on a weighing transmitter)",
   "firmware power states",
   "firmware power states; quiescent budget",
   "firmware toolchain and pin map",
+  "gain 128 and the reference path are right end to end: the scale factor firmware uses",
   "gate resistors and snubbers; calibrates the hot-loop solver",
   "inductor and loss estimates",
+  "inductor ripple; whether this board's buck sits on a modulator multiple (README open item 2)",
+  "input and reference pair wiring; Kelvin taps at J401 pins 3 and 2",
+  "layout pickup budget on AIN_P / AIN_N (0.1 uV); about 10 000 noise-free counts on a 2 mV/V cell",
+  "light-load ripple into the LDOs (README open item 3): a dummy load or a different buck",
+  "no negative voltage reaches the buck or the 50 V capacitors",
   "orientation and part check",
   "output capacitance and copper width",
+  "power budget (README says 30 mA at the input: that figure is for the bus driven)",
   "pull-up / divider values",
+  "quiescent budget",
+  "quiescent budget; a much higher value points at a part drawing current, not at the buck",
+  "rail as designed",
   "regulator feedback resistors / part choice",
   "replace the regulator",
+  "reverse-polarity protection is non-destructive",
+  "reverse-polarity protection works; D101 orientation",
+  "sequencing",
+  "shield bleed fitted; a short here makes a ground loop through the cable shield",
   "stop and find the short if it does",
-  "thermal derating and copper area; calibrates the thermal model"
- ]
+  "supply rejection over the whole input range",
+  "symmetry and heat-source distance rules of the layout; warm-up time in the manual",
+  "termination jumper state; SM712 orientation",
+  "the 0.1 uV error unit that every pickup limit in budgets.json rests on (README open item 1)",
+  "thermal derating and copper area; calibrates the thermal model",
+  "value of the series resistors R603 / R604 (10 ohm against 4.7 ohm or less)",
+  "whether firmware needs an offset calibration at start-up"
+ ],
+ "hints_why": {
+  "rails": {
+   "VIN_F": "24 V less the polyfuse: 1812L020/60 is roughly 1 to 3 ohm cold (UNVERIFIED from memory), 0.1 to 0.3 V at the 0.1 A of the S5 load check; at the 1 to 5 mA of normal running the drop is millivolts (S2 shows 24 V)",
+   "VIN_P": "at the declared 0.1 A: fuse drop plus SS16 0.45 V (design note in top.py). At the real 1 to 5 mA the SS16 drops about 0.2 to 0.25 V, so S2 will read near 23.75 V, inside its window",
+   "VIN": "VIN_P through FB101 (DC resistance well under 1 ohm)",
+   "5V0_A": "5V0 through FB301; the net name says 5.0 but the buck is set to 5.05 V (0.765 V x (1 + 56k/10k), VFB from LMR16006 datasheet SNVSA24 (TI document viewer, 2026-12-26; the viewer has no page numbers) section 7.5)",
+   "AVDD": "LP5907MFX-3.3 fixed output; accuracy +/-2 % UNVERIFIED from memory (SNVS798 section 5.5). Without this entry the planner has no target for AVDD and leaves it out of the S5 load check"
+  },
+  "regulators": {
+   "U201": "No override needed for on/off: ~SHDN is tied to VIN (rising threshold 1.05 / 1.25 / 1.38 V, UVLO rising 4 V max, falling 3 V min: LMR16006 datasheet SNVSA24 (TI document viewer, 2026-12-26; the viewer has no page numbers) section 7.5), so the buck starts by about 4.4 V at the terminal. What the generic analysis misses: at the bring-up load (under 15 mA on 5V0) the part pulse-skips (Eco-mode), so SW shows bursts at a few kHz to tens of kHz, not 700 kHz, and the 5V0 ripple is larger than in PWM. IQ 28 uA typ (same section). The limits file gives FSW for the Y version (2100 kHz); this board has the X version: 595 / 700 / 805 kHz (section 7.6).",
+   "U301": "No override needed: EN is tied to 5V0_A. EN has an internal 1 Mohm pull-down (SNVS798P section 7.2.2.9, read 2026-12-26), so a broken EN joint means AVDD stays off, and it adds 5 uA to the 5V0_A draw. VIH 1.2 V UNVERIFIED from memory.",
+   "U302": "No override needed: EN is tied to 5V0. AP2112K EN threshold 1.5 V and output accuracy +/-1.5 % are UNVERIFIED from memory (Diodes Inc. AP2112 sheet)."
+  },
+  "program": {
+   "U501": "idle_max is the 24 V input current with the firmware idle and the 350 ohm bridge connected: about 14 mA on 5V0 (bridge 8.9 mA, ADS1220 AVDD 0.51 mA at gain 128 (ADS1220 datasheet SBAS501 (read 2026-12-26 through ti.com/lit/gpn/ads1220) p.8), MCU about 2 mA and LED 1.2 mA (UNVERIFIED from memory), SP3485 0.8 mA typ not driving (SP3485 datasheet (Sipex/Exar copy) p.3)) = 70 mW, about 4 mA at 24 V at 70 % efficiency; 12 mA leaves a factor of three. PA14 is SWCLK and BOOT0; with the factory option bytes (nBOOT_SEL = 1, UNVERIFIED from memory) the pin level is ignored."
+  }
+ }
 }

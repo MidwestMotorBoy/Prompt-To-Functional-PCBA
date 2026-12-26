@@ -27,6 +27,8 @@ def store(ddir, rev, serial):
 def ring_L(f1, f2, cadd_pf):
     """Loop inductance and parasitic capacitance from the ring frequency without (f1) and with (f2) a known C_add:
     f = 1 / (2 pi sqrt(L C)) -> L = (1/f2^2 - 1/f1^2) / (4 pi^2 C_add), C_par = C_add / ((f1/f2)^2 - 1)."""
+    if not (f1 > 0 and f2 > 0 and cadd_pf > 0) or f2 >= f1:
+        raise SystemExit("ring record: need f1 > f2 > 0 (adding C_add lowers the ring frequency) and C_add > 0")
     ca = cadd_pf * 1e-12
     L = (1 / f2 ** 2 - 1 / f1 ** 2) / (4 * math.pi ** 2 * ca)
     cp = ca / ((f1 / f2) ** 2 - 1)
@@ -42,6 +44,14 @@ def record(ddir, serial, check, value, unit=None, rev="A", instrument="", note="
     rec = {"check": check, "value": value, "unit": unit or c["expect"].get("unit"), "at": datetime.datetime.now(datetime.timezone.utc)
            .strftime("%Y-%m-%dT%H:%M:%SZ"), "plan": p["inputs"]["netlist"], "instrument": instrument, "conditions": conditions,
            "note": note, "by": by}
+    if ring and c["kind"] != "ring":
+        raise SystemExit(f"--ring is only for ring checks; {check} is a '{c['kind']}' check")
+    if isinstance(value, str) and c["kind"] in ("v", "i", "r", "f", "t", "temp", "drop", "diode"):
+        raise SystemExit(f"{check} wants a number (in {c['expect'].get('unit')}), got '{value}'")
+    if unit and c["expect"].get("unit") and unit != c["expect"]["unit"]:
+        rec["entered"] = f"{value} {unit}"
+        value, unit = convert(value, unit, c["expect"]["unit"])
+        rec["value"], rec["unit"] = value, unit
     if ring:
         f1, f2, ca = ring
         L, cp = ring_L(f1, f2, ca)
@@ -50,6 +60,23 @@ def record(ddir, serial, check, value, unit=None, rev="A", instrument="", note="
     with open(store(ddir, rev, serial), "a") as f:
         f.write(json.dumps(rec) + "\n")
     return rec, verdict(c, rec["value"])
+
+
+_PFX = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "": 1, "k": 1e3, "M": 1e6, "G": 1e9}
+
+
+def convert(value, unit, want):
+    """'2.2 kohm' against 'ohm', '330 mV' against 'V'. Refuses units that do not share a base."""
+    def split(u):
+        for p in sorted(_PFX, key=len, reverse=True):
+            if p and u.startswith(p) and len(u) > len(p):
+                return _PFX[p], u[len(p):]
+        return 1, u
+    fa, ba = split(unit)
+    fb, bb = split(want)
+    if ba != bb:
+        raise SystemExit(f"unit {unit} does not convert to {want}")
+    return value * fa / fb, want
 
 
 def import_csv(ddir, serial, path, rev="A", by=""):
@@ -76,6 +103,10 @@ def verdict(c, v):
         return "pass" if v.lower() in ("ok", "pass", "yes", "y", ok.lower()) else "fail"
     if v is None:
         return "recorded"
+    if isinstance(v, float) and math.isnan(v):
+        return "fail"
+    if e.get("abs"):
+        v = abs(v)
     if "min" in e and v < e["min"]:
         return "fail"
     if "max" in e and v > e["max"]:
