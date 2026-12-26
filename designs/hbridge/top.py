@@ -8,9 +8,9 @@ from kernel import *
 
 gnd, vin, vm, v3v3 = Net("GND"), Net("VIN"), Net("VM"), Net("3V3")
 volts(0, gnd)
-# 12-24 V supply (25 V high line); transients clamped by D101 at 38.9 V (SMBJ24CA clamping voltage at full pulse, maker table)
-declare(vin, kind="power", current_a=10.0, max_v=39, normal_v=25)
-declare(vm, kind="power", current_a=10.0, max_v=39, normal_v=25)
+# 12-24 V supply (24 V high line = D101's working voltage; above it the TVS leaks); transients clamped by D101 at 38.9 V (SMBJ24CA clamping voltage at full pulse, maker table)
+declare(vin, kind="power", current_a=10.0, max_v=39, normal_v=24)
+declare(vm, kind="power", current_a=10.0, max_v=39, normal_v=24)
 declare(v3v3, kind="power", current_a=0.15, max_v=3.6)
 
 def power_input(vm_sns):

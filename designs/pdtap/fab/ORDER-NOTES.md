@@ -5,6 +5,10 @@ These files belong to that one board file. If the board changes, make the whole 
 
 **Nothing here has been ordered. The owner places every order.**
 
+> **Out of date since 2026-12-26:** R101 moved from 0603 to 1206 (0.28 W at 20 V; see `top.py`). The board file
+> and this package still have the 0603. Swap the footprint on the board, re-route it and make the whole set again
+> before ordering.
+
 ## Pre-fab gate: pass
 
 - DRC on the refilled board: 0 errors, 0 unconnected.

@@ -376,11 +376,11 @@
   "R101": {
    "block": "PD Input",
    "fields": {
-    "LCSC": "C21190",
-    "MPN": "0603WAF1001T5E",
-    "Notes": "VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF"
+    "LCSC": "C844867",
+    "MPN": "CRCW12061K00FKEAHP",
+    "Notes": "VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF. At 20 V into the 3.3 V VDD clamp it takes (20 - 3.3)^2 / 1k = 0.28 W (0.31 W at 21 V): 1206 rated 0.75 W, not an 0603's 0.1 W"
    },
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
    "lib": "Device:R",
    "order": 4,
    "section": "CH224K PD sink controller",

@@ -32,8 +32,9 @@ def pd_input(pd_ok_n):
         u["VBUS"] += det; u["CFG1"] += cfg1; u["CFG2", "CFG3"] += NC   # single-resistor mode: CFG2/3 must stay open
         u["DP"] += dpdm; u["DM"] += dpdm                                # PD only: DP shorted to DM
         u["PG"] += pd_ok_n
-        R("R101", "1k", "0603", vbus, vdd, serves="U101.VDD", LCSC="C21190", MPN="0603WAF1001T5E",
-          Notes="VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF")
+        R("R101", "1k", "1206", vbus, vdd, serves="U101.VDD", LCSC="C844867", MPN="CRCW12061K00FKEAHP",
+          Notes="VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF. "
+                "At 20 V into the 3.3 V VDD clamp it takes (20 - 3.3)^2 / 1k = 0.28 W (0.31 W at 21 V): 1206 rated 0.75 W, not an 0603's 0.1 W")
         C("C102", "1u 25V", "0603", vdd, gnd, serves="U101.VDD", LCSC="C15849", MPN="CL10A105KB8NNNC")
         R("R102", "10k", "0603", vbus, det, serves="U101.VBUS", LCSC="C25804", MPN="0603WAF1002T5E",
           Notes="series resistor the datasheet asks for on the VBUS detect pin; value not confirmed against the PDF")
