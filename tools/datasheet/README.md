@@ -42,10 +42,10 @@ Against the 18 hand-read files in `spikes/02-seeded-faults/limits` (pin names ta
 
 | | rows |
 |---|---|
-| same value as the hand file | 163 |
-| different value | 2 (BQ40Z50 VC1 and VC4; the datasheet gives "VC3 + 8.5, or VSS + 30", the hand file kept 30, the draft 8.5. The draft is the stricter and, for VC1, the right one) |
-| in the hand file only | 9 (SiZ240DT dual-FET pin names, WSFB1514 has no rating table, BSC007N04LS6 gives VDS only in its key-parameter box) |
-| in the draft only | 73 (mostly rec_max rows the hand files never had). A blind audit of these and the 2 differences by another model: 70 right, 5 partly (relative-pin names, since fixed), 2 wrong (RF pins given a digital-pin limit, since fixed) |
+| same value as the hand file | 164 |
+| different value | 2 (BQ40Z50 VC2 and VC3: the datasheet gives "VC1 + 8.5, or VSS + 30"; the hand file, corrected 2026-12-26 after this check, now keeps the per-cell 8.5 V; the draft prefers the plain 30 V. Earlier the hand file had 30 V on VC1 to VC4, which this check found) |
+| in the hand file only | 8 (SiZ240DT dual-FET pin names, WSFB1514 has no rating table, BSC007N04LS6 gives VDS only in its key-parameter box) |
+| in the draft only | 74 (mostly rec_max rows the hand files never had). A blind audit of these and the 2 differences by another model: 70 right, 5 partly (relative-pin names, since fixed), 2 wrong (RF pins given a digital-pin limit, since fixed) |
 
 Row check: 115 of 120 drafted quotes pass `intent_check.py verify`; the 5 that fail are rows `promote` already sends
 to `check` (values that wrap onto a second line, one quote that lost its value).
@@ -71,3 +71,10 @@ refuses any quote that is not on that page.
   (research R4). STM32 abs-max tables are of that kind; `second_source.py` checks their pin list against ST's XML.
 - camelot, when installed, gives a second parse (`read_twice`). It is a hint only: its row matching gave false
   disagreements on merged TI cells.
+
+## Test-board files corrected with the real datasheet (2026-12-26)
+
+- `designs/hbridge` and `designs/sensor` `LMR16006.json`: the file was read from the LMR16006Y-Q1 sheet (rec max 40 V).
+  The non-Q1 sheet (SNVSA24, page 4) gives rec max VIN, SW and SHDN 60 V, abs max SW 65 V (not 60), rec CB 66 V to
+  GND and 6 V to SW. Pages and quotes now cite that PDF; sensor's FSW fact is the X version (700 kHz).
+- `spikes/02-seeded-faults/limits/BQ40Z50-R2.json`: VC1 8.5 V, VC2 to VC4 "previous tap + 8.5" (follows rows).

@@ -251,13 +251,13 @@ def read_table(t):
         L = dict(L, w=merge_subscripts(L["w"]))
         label, cells = split_line(L, cols)
         unit = next((" ".join(w["t"] for w in ws) for c, ws in cells if c["kind"] == "unit" and ws), None)
-        if unit and not re.match(r"(?i)^units?$", unit): unit_lines.append((pg, L["yc"], unit))
         vals = {}
         for c, ws in cells:
             if c["kind"] == "unit" or not ws: continue
             v = parse_value(ws)
             if v: vals.setdefault(c["kind"], []).append(v)
         parsed.append((pg, L, label, vals, unit))
+        if unit and not re.match(r"(?i)^units?$", unit): unit_lines.append((pg, L["yc"], unit, bool(vals)))
     # label sub-columns: the table's left edge holds the parameter name ("Input voltage"), often centred on its
     # group of rows; the pin or symbol column starts further right. Its x is the most common start of a label word
     # that is not at the left edge.
@@ -309,7 +309,9 @@ def read_table(t):
     for r in out:
         r["group"] = r["own_group"] or nearest(lab_lines, r) or ""
         if not r["label"]: r["label"], r["group"] = r["group"], ""
-        if not r["unit"]: r["unit_guess"] = nearest(unit_lines, r)
+        if not r["unit"]:                                # a unit alone on its line (centred on a group) lends first;
+            lone_u = [u for u in unit_lines if u[0] == r["page"] and not u[3]]   # a row's own unit only if none
+            r["unit_guess"] = nearest(lone_u or unit_lines, r)
     return out
 
 # ---------------------------------------------------------------- rows -> limits schema
@@ -355,12 +357,18 @@ def label_pins(label, group, pins):
     got, unknown = [], []
     for text in ([label, group] if label else [group]):
         if not text: continue
-        text = re.sub(r"\bV\s+([A-Z]{1,4}[A-Z(]*)", lambda m: "V" + m.group(1) if ("V" + m.group(1)).upper().strip("(") in FET else m.group(0), text)
+        def vjoin(m):                                    # 'V IN' (subscript box) -> 'VIN' when that is a FET symbol or a pin
+            j = ("V" + m.group(1)).upper().strip("(")
+            if j in FET or (known is not None and j in known and m.group(1).upper().strip("(") not in known): return "V" + m.group(1)
+            return m.group(0)
+        text = re.sub(r"\bV\s+([A-Z]{1,4}[A-Z(]*)", vjoin, text)
         for d in DASH: text = text.replace(d, "-")
         text = re.sub(r"\(\d\)|\(\w\)(?=\s|$)", " ", text)
         cond = None
-        m = re.search(r"(?:,\s*|\()\s*(DC|transient[^)]*|\d+\s*ns transient|pulse[^)]*|<[^)]*)\)?$", text, re.I)
+        m = re.search(r"\s+((?:less than|shorter than|<)\s*\d+\s*[nuµ]s\s+transients?.*)$", text, re.I)
         if m: cond = m.group(1); text = text[:m.start()]
+        m = re.search(r"(?:,\s*|\()\s*(DC|transient[^)]*|\d+\s*ns transient|pulse[^)]*|<[^)]*)\)?$", text, re.I)
+        if m: cond = (cond + "; " if cond else "") + m.group(1); text = text[:m.start()]
         ref = None
         m = re.search(r"\s(?:with respect to|relative to|referred to|to)\s+(\S+?)(?:\s+pins?)?\s*$", text, re.I)
         if m and not re.match(r"^\d", m.group(1)): ref = m.group(1).strip(",."); text = text[:m.start()]

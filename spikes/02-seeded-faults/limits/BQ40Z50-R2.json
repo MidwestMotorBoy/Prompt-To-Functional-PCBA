@@ -36,14 +36,38 @@
   },
   {
    "pins": [
-    "VC1",
-    "VC2",
-    "VC3",
+    "VC1"
+   ],
+   "max_v": 8.5,
+   "page": 8,
+   "quote": "VSS + 8.5, or VC1 VSS – 0.3 V VSS + 30"
+  },
+  {
+   "pins": [
+    "VC2"
+   ],
+   "follows": "VC1",
+   "max_v": 8.5,
+   "page": 8,
+   "quote": "VC1 + 8.5, or VC2 VC1 – 0.3 V VSS + 30"
+  },
+  {
+   "pins": [
+    "VC3"
+   ],
+   "follows": "VC2",
+   "max_v": 8.5,
+   "page": 8,
+   "quote": "VC2 + 8.5, or VC3 VC2 – 0.3 V VSS + 30"
+  },
+  {
+   "pins": [
     "VC4"
    ],
-   "max_v": 30,
+   "follows": "VC3",
+   "max_v": 8.5,
    "page": 8,
-   "quote": "VSS + 30"
+   "quote": "VC3 + 8.5, or VC4 VC3 – 0.3 V"
   },
   {
    "pins": [
@@ -95,5 +119,8 @@
    "page": 15,
    "quote": "VREG Regulator voltage 1.6 1.8 2.0 V"
   }
- }
+ },
+ "notes": [
+  "VC2-VC4 are each 'previous tap + 8.5, or VSS + 30' (p.8); one row per pin keeps the per-cell 8.5 V limit. VSS + 30 is also covered by the BAT/VCC 30 V row for a 4-cell stack."
+ ]
 }
