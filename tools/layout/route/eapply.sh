@@ -4,7 +4,7 @@ set -e
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/../env.sh"; O=$(cd "$1" && pwd); B=$2; RJ=$(readlink -f $3); N=$4
 cp $HERE/eapply.py $HERE/edump.py $O/; [ "$RJ" = "$O/$N.routes.json" ] || cp $RJ $O/$N.routes.json
 for e in kicad_pro kicad_dru; do cp $O/$B.$e $O/$N.$e; done
-kicad_run $O "python3 eapply.py $B.kicad_pcb $N.routes.json $N.kicad_pcb 2>&1 | grep -v swig; kicad-cli pcb drc --severity-all --format json -o $N.drc.json $N.kicad_pcb >/dev/null 2>&1; python3 edump.py $N.kicad_pcb $N.e.json 2>&1 | grep -v swig"
+kicad_steps $O "python3 eapply.py $B.kicad_pcb $N.routes.json $N.kicad_pcb 2>&1 | grep -v swig" "kicad-cli pcb drc --severity-all --format json -o $N.drc.json $N.kicad_pcb >/dev/null 2>&1" "python3 edump.py $N.kicad_pcb $N.e.json 2>&1 | grep -v swig"
 python3 - $O/$N.drc.json <<'P'
 import json, sys, collections
 d = json.load(open(sys.argv[1]))

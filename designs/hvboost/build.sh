@@ -15,7 +15,7 @@ bash $S/01-blocks-as-code/tools/check.sh $OUT/sheets hvboost $OUT/netlist.json
 cat > $OUT/sheets/hvboost.kicad_pro <<'PRO'
 {"erc": {"rule_severities": {"power_pin_not_driven": "warning"}}, "meta": {"filename": "hvboost.kicad_pro", "version": 3}}
 PRO
-docker run --rm -u 0 -v "$PWD/$OUT/sheets":/w -w /w kicad/kicad:10.0 sh -c "kicad-cli sch erc --severity-all --format json -o erc.json hvboost.kicad_sch | tail -1; kicad-cli sch export pdf -o hvboost.pdf hvboost.kicad_sch | tail -1; rm -f hvboost.kicad_prl; chmod a+rw *"
+docker run --rm -u 0 -v "$PWD/$OUT/sheets":/w -w /w ${KICAD_IMAGE:-kicad/kicad:10.0} sh -c "kicad-cli sch erc --severity-all --format json -o erc.json hvboost.kicad_sch | tail -1; kicad-cli sch export pdf -o hvboost.pdf hvboost.kicad_sch | tail -1; rm -f hvboost.kicad_prl; chmod a+rw *"
 python3 - $OUT/sheets/erc.json <<'PY'
 import json, sys
 v = [x for s in json.load(open(sys.argv[1])).get("sheets", []) for x in s.get("violations", [])]

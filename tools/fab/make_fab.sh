@@ -10,9 +10,13 @@ HERE=$(cd "$(dirname "$0")" && pwd); W=$OUT/work; rm -rf "$W" "$OUT/gerbers"; mk
 for e in kicad_pcb kicad_pro kicad_dru; do [ -f "${PCB%.kicad_pcb}.$e" ] && cp "${PCB%.kicad_pcb}.$e" "$W/$NAME.$e"; done
 cp "$HERE/../layout/route/edump.py" "$W/"
 LAYERS=$(grep -oE '\([0-9]+ "(F|In[0-9]+|B)\.Cu"' "$PCB" | grep -oE '(F|In[0-9]+|B)\.Cu' | tr '\n' ',')
-docker run --rm -u 0 -v "$W":/w -v "$OUT":/o -w /w ${KICAD_IMAGE:-kicad/kicad:10.0} sh -c "
+# kicad-cli on KICAD_IMAGE; the board dump (pcbnew python, which KiCad 11 does not ship) on KICAD_PY_IMAGE, default
+# KICAD_IMAGE, or kicad/kicad:10.0 when KICAD_IMAGE is KiCad 11. No step here saves the board.
+KI=${KICAD_IMAGE:-kicad/kicad:10.0}; KP=$KICAD_PY_IMAGE
+[ -n "$KP" ] || case ${KI##*:} in 1[1-9]*|[2-9][0-9]*) KP=kicad/kicad:10.0;; *) KP=$KI;; esac
+docker run --rm -u 0 -v "$W":/w -w /w $KP sh -c "python3 edump.py $NAME.kicad_pcb board.e.json 2>&1 | grep -v swig | tail -1; chmod -R a+rwX /w"
+docker run --rm -u 0 -v "$W":/w -v "$OUT":/o -w /w $KI sh -c "
   kicad-cli pcb drc --refill-zones --schematic-parity=false --severity-all --format json -o drc.json $NAME.kicad_pcb >/dev/null 2>&1 || kicad-cli pcb drc --refill-zones --severity-all --format json -o drc.json $NAME.kicad_pcb >/dev/null 2>&1
-  python3 edump.py $NAME.kicad_pcb board.e.json 2>&1 | grep -v swig | tail -1
   kicad-cli pcb export gerbers -o /o/gerbers/ --layers ${LAYERS}F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,Edge.Cuts $NAME.kicad_pcb | tail -1
   kicad-cli pcb export drill -o /o/gerbers/ --format excellon --excellon-units mm --excellon-separate-th $NAME.kicad_pcb | tail -1
   kicad-cli pcb export pos -o pos.csv --format csv --units mm --side both $NAME.kicad_pcb | tail -1

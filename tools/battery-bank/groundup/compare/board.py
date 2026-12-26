@@ -15,11 +15,17 @@ def f(x): return float(x)
 def netname(n):
     if n is None: return ''
     return n[1] if len(n)>1 else ''
+def fp_at(fp):
+    """a footprint's (at x y rot): KiCad 10 writes (at ...), KiCad 11 (transform (translate x y) (rotate r) (scale 1 1))"""
+    at = get(fp, 'at')
+    if at is not None: return at
+    tr = get(fp, 'transform') or []; t = get(tr, 'translate') or ['translate', '0', '0']; r = get(tr, 'rotate')
+    return ['at', t[1], t[2]] + ([r[1]] if r is not None and len(r) > 1 else [])
 FP=[]
 for fp in find(t,'footprint'):
     name=fp[1]
     layer=get(fp,'layer')[1]
-    at=get(fp,'at'); x,y=f(at[1]),f(at[2]); rot=f(at[3]) if len(at)>3 else 0
+    at=fp_at(fp); x,y=f(at[1]),f(at[2]); rot=f(at[3]) if len(at)>3 else 0
     props={p[1]:p[2] for p in find(fp,'property')}
     pads=[]
     for p in find(fp,'pad'):

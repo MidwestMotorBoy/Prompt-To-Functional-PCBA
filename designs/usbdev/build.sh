@@ -9,4 +9,4 @@ python3 top.py $OUT
 python3 $S/02-seeded-faults/intent_check.py check $OUT limits limitsmap.json $S/01-blocks-as-code/design
 rm -rf $OUT/sheets; HERE=$PWD; (cd $S/01-blocks-as-code/design && python3 draw.py $HERE/$OUT $HERE/$OUT/sheets usbdev)
 bash $S/01-blocks-as-code/tools/check.sh $OUT/sheets usbdev $OUT/netlist.json
-docker run --rm -u 0 -v "$PWD/$OUT/sheets":/w -w /w kicad/kicad:10.0 sh -c "kicad-cli sch erc --severity-error --format json -o erc.json usbdev.kicad_sch | tail -1; kicad-cli sch export pdf -o usbdev.pdf usbdev.kicad_sch | tail -1; chmod a+rw *"
+docker run --rm -u 0 -v "$PWD/$OUT/sheets":/w -w /w ${KICAD_IMAGE:-kicad/kicad:10.0} sh -c "kicad-cli sch erc --severity-error --format json -o erc.json usbdev.kicad_sch | tail -1; kicad-cli sch export pdf -o usbdev.pdf usbdev.kicad_sch | tail -1; chmod a+rw *"

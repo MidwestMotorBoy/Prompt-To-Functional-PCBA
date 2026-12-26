@@ -30,6 +30,15 @@ RESULTS.md, PICTURE-REVIEW.md), `docs/layout-teams/`, `docs/layout-cleanup/`, `b
 the kit's scripts were ported from (`tools/grade/`, `tools/score/score_board.sh`, `tools/floorplan/apply_placement.py`)
 and the spike READMEs. They are named as provenance; nothing the kit runs needs them.
 
+## KiCad 11 (tested on 11.0.0-rc1, 2026-12-26)
+
+KiCad 10 stays the default. KiCad 11 has no `pcbnew` python module, and KiCad 10 cannot read a board KiCad 11 saved.
+`KICAD_IMAGE=kicad/kicad:11.0.0-rc1` runs every kicad-cli DRC on 11 and the pcbnew-python steps (and any
+`--save-board`) on `KICAD_PY_IMAGE`, which then defaults to `kicad/kicad:10.0` (`env.sh`, `kicad_run`, `kicad_steps`).
+`layout.sh pns` uses `PNS_IMAGE`, else `KICAD_PY_IMAGE`. Place, route, clean and grade on the pdtap example gave the same
+boards and scores as on 10.0.9; DRC on 11 adds 175 `line_width` silk warnings and one `connection_width` warning.
+Full results: `/mnt/project-files/kicad11-readiness/RESULTS.md`.
+
 ## Subcommands
 
 | Command | Does | Details |
