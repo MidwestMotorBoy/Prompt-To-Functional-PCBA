@@ -104,8 +104,8 @@ def num(s):
 # ---------------------------------------------------------------- finding the tables
 
 SECTIONS = {"abs_max": r"absolute\s*maximum\s*ratings?|^\W*(\d\s*|table\s*\d+\.?\s*)?maximum\s*ratings?\b|^\W*table\s*\d+\.?\s*voltage characteristics",
-            "rec_max": r"recommended\s*operating\s*conditions?|operating\s+conditions"}
-HEAD_MAX = {"MAX", "MAX.", "MAXIMUM", "VALUE", "VALUES", "RATING", "RATINGS", "LIMIT", "LIMITS", "MAXIMUM RATINGS"}
+            "rec_max": r"recommended\s*operating\s*conditions?|operating\s+conditions|^\W*(\d+(\.\d+)*\s*)?operating\s+ranges?\b"}
+HEAD_MAX = {"MAX", "MAX.", "MAXIMUM", "VALUE", "VALUES", "RATING", "RATINGS", "LIMIT", "LIMITS", "MAXIMUM RATINGS", "RANGE"}
 HEAD_MIN = {"MIN", "MIN.", "MINIMUM"}
 HEAD_NOM = {"NOM", "NOM.", "TYP", "TYP.", "TYPICAL"}
 HEAD_UNIT = {"UNIT", "UNITS", "UNIT.", "UNITS."}
@@ -155,6 +155,8 @@ def find_tables(pdf):
                 if re.search(r"\.{5,}|…", L["text"]) or len(L["w"]) > 14: continue        # contents line or prose
                 if kind == "rec_max" and re.search(r"absolute", L["text"], re.I): continue
                 if re.match(r"^[•\-\u2022\u2013]", L["text"]) or re.search(r"\b(updated|added|modified|changed|deleted|see)\b", L["text"], re.I): continue
+                if re.match(r"^[a-z]", L["text"]) or re.search(r"[a-z]{2}\.\s+[A-Z][a-z]*\s+\S+\s+\S+", L["text"]): continue   # mid-sentence, or a sentence after it
+                if re.search(r"\b(may|exposure|stresses|beyond|implied|extended periods)\b|[\u2015\u2016\u201c\u201d\"]", L["text"], re.I): continue   # a sentence quoting the heading
                 cols = []
                 for j in range(i + 1, min(i + 6, len(lines))):
                     if re.search(pat, lines[j]["text"], re.I): cols = []; break      # another heading: this one has no table
@@ -172,7 +174,9 @@ def find_tables(pdf):
                     nxt = lines_of(page_words(pdf, pg + 1)); hdr = None
                     for jj, LL in enumerate(nxt[:25]):
                         if any(c["kind"] == "max" for c in header_cols(nxt, jj)): hdr = jj; break
-                    if hdr is None or not re.search(r"continued|" + pat, " ".join(x["text"] for x in nxt[:hdr + 1]), re.I): break
+                    same = hdr is not None and hdr <= 3 and (lambda hc: [c["kind"] for c in hc] == [c["kind"] for c in cols] and
+                            all(abs(a["xc"] - b["xc"]) < 12 for a, b in zip(hc, cols)))(header_cols(nxt, hdr))   # repeated header
+                    if hdr is None or not (same or re.search(r"continued|" + pat, " ".join(x["text"] for x in nxt[:hdr + 1]), re.I)): break
                     pg += 1; lines = nxt; k = hdr + 1 + (hdr + 1 < len(nxt) and bool(header_cols(nxt, hdr + 1)) and
                                                         all(re.match(r"(?i)^(min|max|typ|nom)\.?$", w["t"]) for w in nxt[hdr + 1]["w"]))
                 if any(f["page"] == p and f["section"] == kind and f.get("hdr") == j for f in found): continue
@@ -182,7 +186,7 @@ def find_tables(pdf):
 
 # ---------------------------------------------------------------- reading rows
 
-VOLT_UNITS = {"V": 1, "MV": 1e-3, "KV": 1e3}
+VOLT_UNITS = {"V": 1, "MV": 1e-3, "KV": 1e3, "VDC": 1, "V(DC)": 1}
 
 def split_line(line, cols):
     """Label words, and value words per column (by nearest column centre), for one table line."""
@@ -193,14 +197,26 @@ def split_line(line, cols):
     ws = line["w"]
     unitc = [c for c in vcols if c["kind"] == "unit"]
     right = max(c["x1"] for c in vcols) + (12 if unitc and unitc[-1] is vcols[-1] else 40)
+    # a long label runs into the first value column ('External voltage on VBAT pin  -0.3'): words before the line's
+    # first number stay in the label
+    firstnum = next((k for k, w in enumerate(ws) if re.match(r"^[+\-%s±]?\d" % DASH, w["t"]) or w["t"] in ("-", "–", "—")
+                     or re.match(r"^[+\-%s]$" % DASH, ws[k + 1]["t"] if k + 1 < len(ws) else "")), len(ws))
+    sym = set()                                          # 'Collector-Emitter Voltage  V CEO  300': a symbol column
+    for k in range(min(firstnum, len(ws))):              # the header did not name, read as part of the label
+        t = ws[k]["t"]; t2 = t + ws[k + 1]["t"] if k + 1 < firstnum else ""
+        if t2.upper() in FET and t == "V": sym |= {k, k + 1}
+        elif t.upper() in FET: sym.add(k)
     for k, w in enumerate(ws):
         xc = (w["x0"] + w["x1"]) / 2
+        if k in sym: label.append(w); continue
         if w["x0"] > right: continue                          # a test-condition column right of UNIT
         if w["t"] in ("-", "–", "—") and xc >= first - 5: continue      # empty-cell dash
         nxt = ws[k + 1]["t"] if k + 1 < len(ws) else ""
         if w["x1"] >= left and re.match(r"^[A-Z][A-Za-z0-9_]*$", w["t"]) and re.match(r"^[+%s-]$|^[+%s-]\d" % (DASH, DASH), nxt):
             c = min(vcols, key=lambda c: abs(c["xc"] - ws[min(k + 2, len(ws) - 1)]["x0"]))
             vals[id(c)].append(w); continue
+        if k < firstnum < len(ws) and label and label[-1] is ws[k - 1] and w["x0"] - ws[k - 1]["x1"] < 6:
+            label.append(w); continue                     # same run of text as the label word before it
         numeric = re.match(r"^[+\-%s±]?\d|^to$|^[+\-%s]$|^[,;]$|^[A-Za-z]{1,6}\d?$" % (DASH, DASH), w["t"])
         if w["x1"] < left or (xc < first and not re.match(r"^[+\-%s±]?\d" % DASH, w["t"])):
             label.append(w); continue
@@ -220,6 +236,10 @@ def parse_value(ws):
     if m and re.match(r"^[A-Za-z]", s): return (None, float(m.group(1)), None)
     m = re.match(r"^([A-Za-z][A-Za-z0-9_]*)\s*\+\s*(\d+(?:\.\d+)?)$", s)
     if m: return (None, float(m.group(2)), m.group(1))
+    m = re.match(r"^([+-]?\s?\d+(?:\.\d+)?)\s?V?\s+to\s+([A-Za-z][A-Za-z0-9_]*)\s*\+\s*(\d+(?:\.\d+)?)\s?V?$", s)   # Winbond '-0.6 to VCC+0.4'
+    if m: return (num(m.group(1)), float(m.group(3)), m.group(2))
+    m = re.match(r"^([A-Z][A-Z0-9_]{1,7})$", s)
+    if m and not re.match(r"^(MIN|MAX|TYP|NOM|UNIT|V|MV|KV|A|MA|W|NA|SEE|N/?A)$", s): return (None, 0.0, m.group(1))   # DRV8701 CPL: 'VM'
     m = re.match(r"^±\s?(\d+(?:\.\d+)?)$", s)
     if m: return (-float(m.group(1)), float(m.group(1)), None)
     m = re.match(r"^([+-]?\s?\d+(?:\.\d+)?)\s*(?:to|~|\.\.)\s*([+-]?\s?\d+(?:\.\d+)?)$", s)
@@ -300,7 +320,8 @@ def read_table(t):
     lone = [r for r in out if not r["label"] and not r["own_group"]]
     keep = [r for r in out if r not in lone]
     for r in lone:
-        near = [k for k in keep if k["page"] == r["page"] and abs(k["yc"] - r["yc"]) < 25]
+        near = [k for k in keep if k["page"] == r["page"] and abs(k["yc"] - r["yc"]) < 25
+                and not (r["unit"] and k["unit"] and r["unit"] != k["unit"])]    # '-40 125 °C' is not a wrapped volt value
         if not near: keep.append(r); continue
         k = min(near, key=lambda k: abs(k["yc"] - r["yc"]))
         for kk, v in r["vals"].items(): k["vals"].setdefault(kk, []).extend(v)
@@ -316,9 +337,9 @@ def read_table(t):
 
 # ---------------------------------------------------------------- rows -> limits schema
 
-GROUNDS = {"GND", "VSS", "AGND", "PGND", "DGND", "GROUND", "SGND", "EP", "PAD", "PowerPAD", "THERMAL PAD"}
+GROUNDS = {"GND", "VSS", "AVSS", "DVSS", "VSSA", "GNDA", "GNDD", "AGND", "PGND", "DGND", "GROUND", "SGND", "EP", "PAD", "PowerPAD", "THERMAL PAD"}
 FET = {"VDS": ("D", None), "VDSS": ("D", None), "VGS": ("G", "S"), "VGSS": ("G", "S"), "VCE": ("C", None),
-       "VCEO": ("C", None), "VCBO": ("C", None), "VEBO": ("B", "E"), "VEB": ("B", "E"), "VR": ("K", None),
+       "VCEO": ("C", None), "VCBO": ("C", None), "VCB": ("C", None), "VCES": ("C", None), "VEBO": ("B", "E"), "VEB": ("B", "E"), "VR": ("K", None),
        "VRRM": ("K", None), "VRWM": ("K", None), "VDGR": ("D", None)}
 
 def clean(t):
@@ -387,6 +408,13 @@ def label_pins(label, group, pins):
                     if known is not None and a.upper() not in known: unknown.append(f"{tok} (as {a})"); continue
                 if r2 and r2.upper() in GROUNDS: r2 = None
                 cands = [a] if is_pin(a) else [x for x in a.split("/") if is_pin(x)]
+                if not cands and known is not None:
+                    alias = {"VIN": "VI", "VOUT": "VO", "VI": "VIN", "VO": "VOUT"}.get(a.upper())
+                    if alias and is_pin(alias): cands = [alias]          # Diodes Inc. symbols name the pins VI and VO
+                    elif len(a) > 2 and a[0] in "n~/" and is_pin(a[1:]): cands = [a[1:]]   # 'nSLEEP' on a symbol pin SLEEP
+                if not cands and known is not None and len(a) > 2 and a[:1] in "Vv" and is_pin(a[1:]) \
+                        and text.split() and text.split()[0].strip(",.:()") == tok:
+                    cands = [a[1:]]                      # 'VEN Enable input voltage' on a symbol whose pin is EN
                 ex = None if cands else expand(a)
                 if ex:
                     for pn, rf in ex:
@@ -410,8 +438,8 @@ def is_voltage(r):
     often centred on it). When the borrowed ones disagree, a small negative MIN (-0.3 V style) decides, flagged unsure."""
     own = (r["unit"] or "").upper().replace(" ", "")
     guess = (r.get("unit_guess") or "").upper().replace(" ", "")
-    V = r"voltage|\bpin to \w+ pin|with respect to"
-    O = r"current|temperature|power|energy|dissipation|frequency|capacitance|resistance|esd|electrostatic|time\b|slew|charge|soldering|sink|source"
+    V = r"voltage|\bpin to \w+ pin|with respect to|power[- ]supply|\bsupply\b"
+    O = r"current|temperature|power(?![- ]supply)|energy|dissipation|frequency|capacitance|resistance|esd|electrostatic|time\b|slew|charge|soldering|sink|source"
     if own: return ((True, VOLT_UNITS[own], False) if own in VOLT_UNITS else (False, None, False))
     lab, og, bg = r["label"].lower(), r.get("own_group", "").lower(), r["group"].lower()
     if re.search(V, lab) or re.match(r"^V[A-Z]", r["label"]): return True, VOLT_UNITS.get(guess, 1.0), False
@@ -425,7 +453,7 @@ def is_voltage(r):
     mins_ = [v[0] for v in r["vals"].get("min", []) if isinstance(v[0], float)]
     if (go or uo) and not (gv or uv) and not (mins_ and -2.5 <= min(mins_) < 0): return False, None, False
     mins = [v[0] for v in r["vals"].get("min", []) if isinstance(v[0], float)]
-    pinlike = bool(re.match(r"^[A-Z][A-Z0-9_/]*(,\s*[A-Z][A-Z0-9_/]*)*$", r["label"].strip()))
+    pinlike = bool(re.match(r"^[A-Z][A-Z0-9_/]*((,\s*| to )[A-Z][A-Z0-9_/]*)*$", r["label"].strip()))
     if (gv or uv or pinlike) and mins and -2.5 <= min(mins) < 0: return True, VOLT_UNITS.get(guess, 1.0), True
     return False, None, False
 
@@ -457,13 +485,17 @@ def draft(pdf, part, pins=None):
             ok, scale, unsure = is_voltage(r)
             if not ok:
                 continue
+            if re.search(r"\bV\s?(IL|IH|OL|OH|IT[+-]?|HYS|ID|IC|CM|OD)\b|low-level|high-level|threshold|hysteresis|"
+                         r"differential|common-mode|^figure\b", lab, re.I):
+                notes.append(f"p.{r['page']} {sec}: a logic level, threshold or differential row, not a pin limit; not kept: {quote!r}")
+                continue
             if r.get("wrapped"): notes.append(f"p.{r['page']} {sec}: the value wraps onto another line, so the quote cannot hold it; "
                                               f"read by hand: {quote!r}")
             if unsure: notes.append(f"p.{r['page']} {sec}: read as a voltage row on weak evidence (its unit and parameter name "
                                     f"are written on other rows and disagree): {quote!r}")
             if not r["unit"] and not r.get("unit_guess"):
                 notes.append(f"p.{r['page']} {sec}: no unit on the row or its group, read as V: {quote!r}")
-            CLASS = r"any (other |digital |i/o |input |logic )?pins?|all other pins|other pins|input or output|i/o pins?|\bVIO\b"
+            CLASS = r"any (other |digital |i/o |input |logic )?pins?|all other pins|other pins|input or output|i/o pins?|\bVIO\b|voltage at (any )?(io|i/o)\b|\bV ?PIN\b"
             prs, unknown = label_pins(r["label"], r["group"], pins)
             if pins is not None and re.search(CLASS, r["label"], re.I) and not label_pins(r["label"], "", pins)[0]:
                 classrows.append((sec, r, quote, hi)); continue
@@ -476,7 +508,7 @@ def draft(pdf, part, pins=None):
             for v in hi:
                 for pin, ref, cond in prs:
                     val = round(v[1] * scale, 6)
-                    row = {"pins": [pin], "max_v": val, "page": r["page"], "quote": quote, "status": "draft"}
+                    row = {"pins": [pin], "max_v": val, "page": r["page"], "quote": quote, "status": "draft", "_np": len(prs)}
                     fol = v[2]
                     if fol and pins is not None and fol not in pins and fol[:1] == "V" and fol[1:] in pins: fol = fol[1:]   # 'VVSS' = voltage on VSS
                     if fol and fol[:1] == "V" and fol[1:].upper() in GROUNDS: fol = fol[1:]
@@ -493,13 +525,19 @@ def draft(pdf, part, pins=None):
     for sec, r, quote, hi in classrows:
         named = {p for sec2 in rows_by.values() for p in sec2}
         rest = [p for p in pins if p not in named and p.upper() not in GROUNDS and p.upper() not in ("NC", "DNC", "N/C")
-                and not re.match(r"^(ANT|RF)", p.upper())]                # RF pins: their limit is a power level, not volts
+                and not re.match(r"^(ANT|RF)", p.upper())                 # RF pins: their limit is a power level, not volts
+                and not re.search(r"VDD|VCC|VREG|VBAT|^VIN|VOUT|VSS|^VBUS", p.upper())]   # supplies: not an I/O pin
         plain = [v for v in hi if not v[2]]
-        if not rest or not plain: continue
-        val = min(v[1] for v in plain)
+        rel = [v for v in hi if v[2] and (pins is None or v[2] in pins)]     # 'IOVDD + 0.5' on a symbol with IOVDD
+        if not rest or not (plain or rel): continue
+        val = min(v[1] for v in (plain or rel))
+        fol = None if plain else rel[0][2]
         for p in rest:
-            rows_by[sec].setdefault(p, []).append({"pins": [p], "max_v": val, "page": r["page"], "quote": quote, "status": "draft",
-                                                   "pins_from": "class row: every symbol pin no other row names; check the list"})
+            if fol and p == fol: continue
+            row = {"pins": [p], "max_v": val, "page": r["page"], "quote": quote, "status": "draft",
+                   "pins_from": "class row: every symbol pin no other row names; check the list"}
+            if fol: row["follows"] = fol
+            rows_by[sec].setdefault(p, []).append(row)
         notes.append(f"p.{r['page']} {sec}: class row given to {len(rest)} pins by elimination ({', '.join(rest[:12])}"
                      f"{' ...' if len(rest) > 12 else ''}): {quote!r}")
     out = {}
@@ -509,12 +547,16 @@ def draft(pdf, part, pins=None):
             # one row per pin (intent_check keys rows by pin): plain limit first, then a two-pin limit, then a relative one;
             # among plain ones the lowest (several rows for one pin, or per-channel columns)
             plain = [c for c in cands if not c.get("ref") and not c.get("follows")]
-            pick = min(plain, key=lambda c: c["max_v"]) if plain else (
+            # rec_max: several plain rows for one pin are usually operating modes (unipolar or split supply, clock
+            # speed), so the highest is kept and promote sends the row to check; abs_max keeps the lowest
+            best = max if sec == "rec_max" and all(c.get("_np") == 1 for c in plain) else min
+            pick = best(plain, key=lambda c: c["max_v"]) if plain else (
                 min([c for c in cands if c.get("ref")], key=lambda c: c["max_v"]) if any(c.get("ref") for c in cands)
                 else min(cands, key=lambda c: c["max_v"]))
             if len({(c["max_v"], c.get("ref"), c.get("follows")) for c in cands}) > 1:
                 pick = dict(pick); pick["also"] = sorted({f"{c['max_v']:g}" + (f" ref {c['ref']}" if c.get("ref") else "")
                                                           + (f" follows {c['follows']}" if c.get("follows") else "") for c in cands})
+            pick = dict(pick); pick.pop("_np", None)
             rows.append(pick)
         # merge pins that share one quote and value, as the hand files do
         merged = {}
@@ -772,6 +814,9 @@ def promote(L, pdf, mpn=None, lcsc=None, pcbparts=None, stpins=None, hand=None, 
             elif any(v == "agree" for _, v, _ in srcs): r["status"] = "verified"; r.pop("why", None)
             else: r["status"] = "draft"; r.pop("why", None)
             if r.get("pins_from", "").startswith("class row") and r["status"] == "verified": r["status"] = "draft"
+            plain_also = {a for a in r.get("also", []) if " " not in a}
+            if r["status"] != "check" and len(plain_also) > 1:      # two plain limits for one pin: often two operating
+                r["status"], r["why"] = "check", f"the table gives this pin several limits ({', '.join(sorted(plain_also))}); abs_max keeps the lowest and rec_max the highest; they may belong to different modes"
             counts[r["status"]] = counts.get(r["status"], 0) + 1
             if not r["second"]: r.pop("second")
     for name, f in (L.get("facts") or {}).items():

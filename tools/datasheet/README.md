@@ -78,3 +78,35 @@ refuses any quote that is not on that page.
   The non-Q1 sheet (SNVSA24, page 4) gives rec max VIN, SW and SHDN 60 V, abs max SW 65 V (not 60), rec CB 66 V to
   GND and 6 V to SW. Pages and quotes now cite that PDF; sensor's FSW fact is the X version (700 kHz).
 - `spikes/02-seeded-faults/limits/BQ40Z50-R2.json`: VC1 8.5 V, VC2 to VC4 "previous tap + 8.5" (follows rows).
+
+## Held-out test: the five test boards (2026-12-26)
+
+The reader was tuned on the Monolith sheets, then run on 19 new datasheets for the parts in `designs/*/limits` (21 PDFs
+downloaded on Logan's PC; 23 limits files, pins taken from those files). The first run matched the hand files on 53
+rows. The gaps were general, so they were fixed in the reader. The Monolith result stayed the same after every fix
+(164 match, 2 differ, 8 hand only).
+
+| | first run | after fixes |
+|---|---|---|
+| same value as the hand file | 53 | 156 |
+| different value | 14 | 55 (43 RP2040 and 6 W25Q128JV I/O rows, where the sheet says "IOVDD + 0.5" / "VCC + 0.4" and the hand file has a fixed number) |
+| hand file only | 179 | 37 |
+| draft only | 42 | 14 (rec_max rows the hand files lack) |
+
+Fixes: a pin name split into V and a subscript box ("V IN"); "VEN"/"VIN"/"VOUT" for symbol pins EN/IN/OUT and VI/VO;
+"nSLEEP" for SLEEP; a label that runs into the first value column; a unit alone on its line is lent before a
+neighbour row's own unit; "less than 30 ns transients" is a condition; a sentence that quotes the heading is not a
+heading; a table that goes on to the next page under a repeated header; RANGE columns and "-0.6 to VCC+0.4";
+"Operating Ranges"; logic-level, threshold and differential rows are not pin limits; class rows written relative to a
+pin ("Voltage at IO: IOVDD + 0.5") and supplies left out of class rows; BJT symbols in an unnamed column, "Vdc";
+AVSS/DVSS as grounds; for rec_max, several one-pin rows (operating modes) keep the highest, and `promote` sends any
+row with several plain limits to `check`.
+
+Blind Haiku second reader on the 19 packets: 0 quotes refused, 129 agreements, 11 disagreements, all sent to
+`check`. In every one the draft is right and the reader took the transient or pulsed limit (W25Q128JV VCC + 2.0 for
+under 20 ns, SN65HVD230 25 V through 100 ohm, DRV8701 SHx VM + 2 pulsed) or read MJD340 VCB as C to B. Statuses
+over 225 pin rows: verified 88, draft 122 (mostly the RP2040 class row, which never goes past draft), check 15.
+
+Not read yet (left to the second reader or by hand): dotted-leader lists (SP3485, the LT parts), TI FET sidebar
+boxes (CSD18540Q5B, CSD25402Q3A), multi-part columns (ES1G "ES1F ES1G ES1H"), ST USBLC6 "Absolute ratings", AP2112's
+VCC row on a symbol whose pin is VIN. Data: /mnt/project-files/datasheet-limits/testboards.
