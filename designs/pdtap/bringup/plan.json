@@ -1,0 +1,1428 @@
+{
+ "board": "pdtap",
+ "generated": "2026-12-26T20:51:23Z",
+ "status": "paper plan: worked out from the design files, not yet tried on hardware",
+ "inputs": {
+  "netlist": "902f2de31ca6",
+  "constraints": "b4f2a9bf6473",
+  "hints": null
+ },
+ "grade": null,
+ "sources": [
+  {
+   "id": "5v_out",
+   "net": "5V_OUT",
+   "kind": "bench",
+   "v": 5.0,
+   "connector": "J301",
+   "auto": true,
+   "ceiling_v": 6.48,
+   "never_v": 7.2,
+   "limited_by": "U401.EN on 5V (abs_max 6.5 V, x0.9)",
+   "unverified_limits": [
+    "U401.EN"
+   ],
+   "nets_touched": [
+    "5V",
+    "5V_OUT",
+    "5V_SW",
+    "SW"
+   ],
+   "leak_above_v": null,
+   "leak_by": null,
+   "i_first_a": 0.1,
+   "i_full_a": 3.6,
+   "ovp_v": 5.5
+  },
+  {
+   "id": "vbus",
+   "net": "VBUS",
+   "kind": "usb",
+   "v": 5.0,
+   "connector": "J101",
+   "auto": true,
+   "ceiling_v": 27.0,
+   "never_v": 30.0,
+   "limited_by": "U201.VIN on VBUS (abs_max 30 V, x0.9)",
+   "unverified_limits": [
+    "U201.VIN"
+   ],
+   "nets_touched": [
+    "VBUS"
+   ],
+   "leak_above_v": null,
+   "leak_by": null,
+   "i_first_a": 0.05,
+   "i_full_a": 1.2,
+   "ovp_v": 5.5
+  },
+  {
+   "id": "3v3",
+   "net": "3V3",
+   "kind": "bench",
+   "v": 3.3,
+   "connector": "J401",
+   "auto": true,
+   "role": "output or header (comes up from an input)"
+  }
+ ],
+ "regulators": {
+  "U201": {
+   "in": [
+    "VBUS"
+   ],
+   "out": "5V",
+   "sw": "SW",
+   "en": [],
+   "target": 5.08,
+   "basis": "expectation 'Buck 5V/5V' (VFB * (1 + Rtop / Rbot))",
+   "tol": 0.04,
+   "kind": "buck"
+  },
+  "U401": {
+   "in": [
+    "5V"
+   ],
+   "out": "3V3",
+   "sw": null,
+   "en": [
+    [
+     "EN",
+     "5V",
+     false
+    ]
+   ],
+   "target": 3.3,
+   "basis": "fixed-output part AP2112K-3.3",
+   "tol": 0.03,
+   "kind": "linear"
+  }
+ },
+ "states": [
+  {
+   "id": "off",
+   "name": "Unpowered",
+   "firmware": "blank",
+   "sources": {},
+   "rails": {
+    "3V3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V_OUT": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V_SW": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VBUS": {
+     "v": null,
+     "how": "not powered"
+    }
+   },
+   "regulators": {
+    "U201": "off: no input",
+    "U401": "off: no input"
+   },
+   "fets": {
+    "Q301": "off (source 5V_SW not live)",
+    "Q302": "off (VGS +0.00 V against +2 V)"
+   },
+   "leds": [
+    {
+     "ref": "D401",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED_G not driven (GPIO with blank firmware?)"
+    },
+    {
+     "ref": "D402",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED_R not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {},
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "5v_out_blank",
+   "name": "5v_out at 5 V, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "5V_OUT": 5.0
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U401 (fixed-output part AP2112K-3.3)"
+    },
+    "5V": {
+     "v": 4.3,
+     "how": "from 5V_SW through R301"
+    },
+    "5V_OUT": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "5V_SW": {
+     "v": 4.3,
+     "how": "from 5V_OUT through the body diode of Q301 (-0.7 V, channel off)"
+    },
+    "VBUS": {
+     "v": null,
+     "how": "not powered"
+    }
+   },
+   "regulators": {
+    "U201": "off: no input",
+    "U401": "on, regulating (EN at 4.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+   },
+   "fets": {
+    "Q301": "off (VGS +0.00 V against -2 V)",
+    "Q302": "off (VGS +0.00 V against +2 V)"
+   },
+   "leds": [
+    {
+     "ref": "D401",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED_G not driven (GPIO with blank firmware?)"
+    },
+    {
+     "ref": "D402",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED_R not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "5V": 3.795e-05,
+    "5V_OUT": 0.00025,
+    "3V3": 0.000165
+   },
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "vbus_blank",
+   "name": "vbus at 5 V, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "VBUS": 5.0
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U401 (fixed-output part AP2112K-3.3)"
+    },
+    "5V": {
+     "v": 4.75,
+     "how": "regulated by U201 (expectation 'Buck 5V/5V' (VFB * (1 + Rtop / Rbot)))"
+    },
+    "5V_OUT": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V_SW": {
+     "v": 4.75,
+     "how": "from 5V through R301"
+    },
+    "VBUS": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "SW": {
+     "v": null,
+     "how": "switching (U201)"
+    }
+   },
+   "regulators": {
+    "U201": "on, below regulation with 5.00 V in",
+    "U401": "on, regulating (EN at 4.75 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+   },
+   "fets": {
+    "Q301": "off (VGS +0.00 V against -2 V)",
+    "Q302": "off (VGS +0.00 V against +2 V)"
+   },
+   "leds": [
+    {
+     "ref": "D401",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED_G not driven (GPIO with blank firmware?)"
+    },
+    {
+     "ref": "D402",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED_R not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "5V": 4.192e-05,
+    "VBUS": 4.348e-05,
+    "3V3": 0.000165
+   },
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "all_blank",
+   "name": "All inputs, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "5V_OUT": 5.0,
+    "VBUS": 5.0
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U401 (fixed-output part AP2112K-3.3)"
+    },
+    "5V": {
+     "v": 4.75,
+     "how": "regulated by U201 (expectation 'Buck 5V/5V' (VFB * (1 + Rtop / Rbot)))"
+    },
+    "5V_OUT": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "5V_SW": {
+     "v": 4.75,
+     "how": "from 5V through R301"
+    },
+    "VBUS": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "SW": {
+     "v": null,
+     "how": "switching (U201)"
+    }
+   },
+   "regulators": {
+    "U201": "on, below regulation with 5.00 V in",
+    "U401": "on, regulating (EN at 4.75 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+   },
+   "fets": {
+    "Q301": "off (VGS +0.00 V against -2 V)",
+    "Q302": "off (VGS +0.00 V against +2 V)"
+   },
+   "leds": [
+    {
+     "ref": "D401",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED_G not driven (GPIO with blank firmware?)"
+    },
+    {
+     "ref": "D402",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: LED_R not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "5V": 4.192e-05,
+    "5V_OUT": 0.00025,
+    "VBUS": 4.348e-05,
+    "3V3": 0.000165
+   },
+   "note": "",
+   "assume": {}
+  }
+ ],
+ "stages": [
+  {
+   "id": "S0",
+   "title": "Inspect, no power",
+   "setup": "Nothing connected.",
+   "checks": [
+    "S0.led",
+    "S0.ic",
+    "S0.tvs",
+    "S0.fet",
+    "S0.bridges"
+   ]
+  },
+  {
+   "id": "S1",
+   "title": "Unpowered resistance",
+   "setup": "Board unpowered, all caps discharged, nothing connected.",
+   "checks": [
+    "S1.R.3V3",
+    "S1.R.5V",
+    "S1.R.5V_OUT",
+    "S1.R.5V_SW",
+    "S1.R.VBUS",
+    "S1.R.SW",
+    "S1.R.5V-3V3",
+    "S1.R.SW-VBUS"
+   ]
+  },
+  {
+   "id": "S25V_OUT",
+   "title": "First power: 5v_out",
+   "setup": "Bench supply on 5V_OUT (J301): set 5 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 5.5 V by hand (ceiling 6.48 V: U401.EN on 5V (abs_max 6.5 V, x0.9)).",
+   "source": "5v_out",
+   "state": "5v_out_blank",
+   "checks": [
+    "S25V_OUT.I.low",
+    "S25V_OUT.I.idle",
+    "S25V_OUT.V.VBUS",
+    "S25V_OUT.V.5V_SW",
+    "S25V_OUT.V.5V",
+    "S25V_OUT.V.3V3",
+    "S25V_OUT.V.FB",
+    "S25V_OUT.V.NTC",
+    "S25V_OUT.V.PD_OK_N",
+    "S25V_OUT.V.SCL",
+    "S25V_OUT.V.SDA",
+    "S25V_OUT.V.SNS_N",
+    "S25V_OUT.V.SNS_P",
+    "S25V_OUT.V.SW_GATE",
+    "S25V_OUT.V.VOUT_SNS",
+    "S25V_OUT.LED.D401",
+    "S25V_OUT.LED.D402"
+   ],
+   "stop_if": [
+    "the supply reaches its current limit",
+    "any part gets hot to the touch (or above 20 K rise on a thermal camera)",
+    "any rail is outside its window",
+    "smell or smoke"
+   ]
+  },
+  {
+   "id": "S2VBUS",
+   "title": "First power: vbus",
+   "setup": "USB into J101 through a USB power meter. Start with a 5 V-only port (a computer port or a plain 5 V charger) before any PD charger. A USB port has no OVP to set: the meter must read at most 27 V (U201.VIN on VBUS (abs_max 30 V, x0.9)).",
+   "source": "vbus",
+   "state": "vbus_blank",
+   "checks": [
+    "S2VBUS.I.idle",
+    "S2VBUS.V.5V_OUT",
+    "S2VBUS.V.5V",
+    "S2VBUS.V.3V3",
+    "S2VBUS.V.5V_SW",
+    "S2VBUS.V.FB",
+    "S2VBUS.V.NTC",
+    "S2VBUS.V.PD_OK_N",
+    "S2VBUS.V.SCL",
+    "S2VBUS.V.SDA",
+    "S2VBUS.V.SNS_N",
+    "S2VBUS.V.SNS_P",
+    "S2VBUS.V.SW_GATE",
+    "S2VBUS.V.VIN_SNS",
+    "S2VBUS.LED.D401",
+    "S2VBUS.LED.D402"
+   ],
+   "stop_if": [
+    "the supply reaches its current limit",
+    "any part gets hot to the touch (or above 20 K rise on a thermal camera)",
+    "any rail is outside its window",
+    "smell or smoke"
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Program",
+   "setup": "Powered as at the end of stage 2. Connect the debug probe only while the board is powered.",
+   "checks": [
+    "S3.FLASH.U402",
+    "S3.I.after.U402"
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "Load, switching and heat (feeds the models)",
+   "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
+   "checks": [
+    "S5.F.SW",
+    "S5.RING.HL_BUCK",
+    "S5.VLOAD.3V3",
+    "S5.VLOAD.5V",
+    "S5.VLOAD.5V_SW",
+    "S5.TEMP.L201",
+    "S5.TEMP.Q301",
+    "S5.TEMP.R301",
+    "S5.TEMP.U201"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "S0.led",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "LED cathode mark: D401, D402",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.ic",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "pin 1 mark of each IC: U101, U201, U301, U401, U402",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.tvs",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "TVS / ESD part orientation: D101, D301",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.fet",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "transistor orientation: Q301, Q302",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.bridges",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "solder bridges on fine-pitch pins and no missing parts",
+   "measure": "microscope; compare the BOM count with the board",
+   "expect": {
+    "ok": "none"
+   },
+   "basis": "",
+   "feeds": "assembly rework"
+  },
+  {
+   "id": "S1.R.3V3",
+   "stage": "S1",
+   "kind": "r",
+   "what": "3V3 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 22000.0,
+    "model": 20000.0
+   },
+   "basis": "resistors alone give 20 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "3V3"
+  },
+  {
+   "id": "S1.R.5V",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 124600.0,
+    "model": 113300.0
+   },
+   "basis": "resistors alone give 113 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 45 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "5V"
+  },
+  {
+   "id": "S1.R.5V_OUT",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V_OUT to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 22000.0,
+    "model": 20000.0
+   },
+   "basis": "resistors alone give 20 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 22 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "5V_OUT"
+  },
+  {
+   "id": "S1.R.5V_SW",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V_SW to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 124600.0,
+    "model": 113300.0
+   },
+   "basis": "resistors alone give 113 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "5V_SW"
+  },
+  {
+   "id": "S1.R.VBUS",
+   "stage": "S1",
+   "kind": "r",
+   "what": "VBUS to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 126500.0,
+    "model": 115000.0
+   },
+   "basis": "resistors alone give 115 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 10.2 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "VBUS"
+  },
+  {
+   "id": "S1.R.SW",
+   "stage": "S1",
+   "kind": "r",
+   "what": "SW to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 124600.0,
+    "model": 113300.0
+   },
+   "basis": "resistors alone give 113 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "SW"
+  },
+  {
+   "id": "S1.R.5V-3V3",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V to 3V3 (input to output of the part between them)",
+   "measure": "DMM ohms",
+   "expect": {
+    "min": 1000.0,
+    "unit": "ohm",
+    "model": 133300.0
+   },
+   "basis": "a regulator or switch that is shorted input to output reads low here",
+   "feeds": "a low reading means a failed or misplaced regulator: fix before power",
+   "model": "netlist"
+  },
+  {
+   "id": "S1.R.SW-VBUS",
+   "stage": "S1",
+   "kind": "r",
+   "what": "SW (switch node of U201) to VBUS",
+   "measure": "DMM ohms",
+   "expect": {
+    "min": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "a shorted high-side switch reads low",
+   "feeds": "replace the regulator"
+  },
+  {
+   "id": "S25V_OUT.I.low",
+   "stage": "S25V_OUT",
+   "kind": "i",
+   "what": "input current at 2.5 V, 100 mA limit",
+   "measure": "bench supply readout, ramp from 0 V",
+   "expect": {
+    "max": 0.08,
+    "unit": "A"
+   },
+   "basis": "the supply must not reach its current limit at half voltage (no short)",
+   "feeds": "stop and find the short if it does",
+   "supply": {
+    "net": "5V_OUT",
+    "v": 2.5,
+    "i_limit_a": 0.1
+   }
+  },
+  {
+   "id": "S25V_OUT.I.idle",
+   "stage": "S25V_OUT",
+   "kind": "i",
+   "what": "input current at 5 V, blank firmware",
+   "measure": "bench supply readout or USB meter",
+   "expect": {
+    "min": 0.000453,
+    "max": 0.08,
+    "unit": "A"
+   },
+   "basis": "453 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
+   "feeds": "firmware power states; quiescent budget",
+   "model": "netlist",
+   "supply": {
+    "net": "5V_OUT",
+    "v": 5.0,
+    "i_limit_a": 0.1
+   }
+  },
+  {
+   "id": "S25V_OUT.V.VBUS",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "VBUS stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: no path from the applied source",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "VBUS"
+  },
+  {
+   "id": "S25V_OUT.V.5V_SW",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "5V_SW",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 4.3,
+    "min": 3.956,
+    "max": 4.644,
+    "unit": "V"
+   },
+   "basis": "from 5V_OUT through the body diode of Q301 (-0.7 V, channel off) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "5V_SW"
+  },
+  {
+   "id": "S25V_OUT.V.5V",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "5V",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 4.3,
+    "min": 4.085,
+    "max": 4.515,
+    "unit": "V"
+   },
+   "basis": "from 5V_SW through R301 (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "5V"
+  },
+  {
+   "id": "S25V_OUT.V.3V3",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U401 (fixed-output part AP2112K-3.3)",
+   "feeds": "regulator feedback resistors / part choice",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "3V3"
+  },
+  {
+   "id": "S25V_OUT.V.FB",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "FB (U201 FB)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 0.5048,
+    "min": 0.4695,
+    "max": 0.54,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.596 V when the rail is right",
+   "feeds": "feedback divider: the regulator is regulating to the right point",
+   "model": "netlist",
+   "net": "FB",
+   "hazardous": false
+  },
+  {
+   "id": "S25V_OUT.V.NTC",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "NTC",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.65,
+    "min": 1.557,
+    "max": 1.742,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U402.PA5 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "NTC",
+   "hazardous": false
+  },
+  {
+   "id": "S25V_OUT.V.PD_OK_N",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "PD_OK_N",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U101.PG, U402.PA7 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "PD_OK_N",
+   "hazardous": false
+  },
+  {
+   "id": "S25V_OUT.V.SCL",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "SCL",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U402.PA9/PA11 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SCL",
+   "hazardous": false
+  },
+  {
+   "id": "S25V_OUT.V.SDA",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "SDA",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U402.PA10/PA12 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SDA",
+   "hazardous": false
+  },
+  {
+   "id": "S25V_OUT.V.SNS_N",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "SNS_N",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.3,
+    "min": 4.075,
+    "max": 4.525,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SNS_N",
+   "hazardous": false
+  },
+  {
+   "id": "S25V_OUT.V.SNS_P",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "SNS_P",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.3,
+    "min": 4.075,
+    "max": 4.525,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SNS_P",
+   "hazardous": false
+  },
+  {
+   "id": "S25V_OUT.V.SW_GATE",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "SW_GATE",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.3,
+    "min": 4.075,
+    "max": 4.525,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SW_GATE",
+   "hazardous": false
+  },
+  {
+   "id": "S25V_OUT.V.VOUT_SNS",
+   "stage": "S25V_OUT",
+   "kind": "v",
+   "what": "VOUT_SNS",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 2.5,
+    "min": 2.365,
+    "max": 2.635,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U402.PA1 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "VOUT_SNS",
+   "hazardous": false
+  },
+  {
+   "id": "S25V_OUT.LED.D401",
+   "stage": "S25V_OUT",
+   "kind": "visual",
+   "what": "D401 dark",
+   "measure": "look",
+   "expect": {
+    "ok": "dark"
+   },
+   "basis": "off: LED_G not driven (GPIO with blank firmware?)",
+   "feeds": "default state of the LED's driver"
+  },
+  {
+   "id": "S25V_OUT.LED.D402",
+   "stage": "S25V_OUT",
+   "kind": "visual",
+   "what": "D402 dark",
+   "measure": "look",
+   "expect": {
+    "ok": "dark"
+   },
+   "basis": "off: LED_R not driven (GPIO with blank firmware?)",
+   "feeds": "default state of the LED's driver"
+  },
+  {
+   "id": "S2VBUS.I.idle",
+   "stage": "S2VBUS",
+   "kind": "i",
+   "what": "input current at 5 V, blank firmware",
+   "measure": "bench supply readout or USB meter",
+   "expect": {
+    "min": 0.0002747,
+    "max": 0.04,
+    "unit": "A"
+   },
+   "basis": "275 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "feeds": "firmware power states; quiescent budget",
+   "model": "netlist",
+   "supply": {
+    "net": "VBUS",
+    "v": 5.0,
+    "i_limit_a": 0.05
+   }
+  },
+  {
+   "id": "S2VBUS.V.5V_OUT",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "5V_OUT stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q301 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "5V_OUT"
+  },
+  {
+   "id": "S2VBUS.V.5V",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "5V",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 4.75,
+    "min": 4.275,
+    "max": 5.225,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (expectation 'Buck 5V/5V' (VFB * (1 + Rtop / Rbot))); on, below regulation with 5.00 V in",
+   "feeds": "regulator feedback resistors / part choice",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "5V"
+  },
+  {
+   "id": "S2VBUS.V.3V3",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U401 (fixed-output part AP2112K-3.3)",
+   "feeds": "regulator feedback resistors / part choice",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "3V3"
+  },
+  {
+   "id": "S2VBUS.V.5V_SW",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "5V_SW",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 4.75,
+    "min": 4.513,
+    "max": 4.987,
+    "unit": "V"
+   },
+   "basis": "from 5V through R301 (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "5V_SW"
+  },
+  {
+   "id": "S2VBUS.V.FB",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "FB (U201 FB)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 0.5576,
+    "min": 0.5197,
+    "max": 0.5955,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.596 V when the rail is right",
+   "feeds": "feedback divider: the regulator is regulating to the right point",
+   "model": "netlist",
+   "net": "FB",
+   "hazardous": false
+  },
+  {
+   "id": "S2VBUS.V.NTC",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "NTC",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.65,
+    "min": 1.557,
+    "max": 1.742,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U402.PA5 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "NTC",
+   "hazardous": false
+  },
+  {
+   "id": "S2VBUS.V.PD_OK_N",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "PD_OK_N",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U101.PG, U402.PA7 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "PD_OK_N",
+   "hazardous": false
+  },
+  {
+   "id": "S2VBUS.V.SCL",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "SCL",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U402.PA9/PA11 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SCL",
+   "hazardous": false
+  },
+  {
+   "id": "S2VBUS.V.SDA",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "SDA",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U402.PA10/PA12 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SDA",
+   "hazardous": false
+  },
+  {
+   "id": "S2VBUS.V.SNS_N",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "SNS_N",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.75,
+    "min": 4.503,
+    "max": 4.997,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SNS_N",
+   "hazardous": false
+  },
+  {
+   "id": "S2VBUS.V.SNS_P",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "SNS_P",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.75,
+    "min": 4.503,
+    "max": 4.997,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SNS_P",
+   "hazardous": false
+  },
+  {
+   "id": "S2VBUS.V.SW_GATE",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "SW_GATE",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.75,
+    "min": 4.503,
+    "max": 4.998,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SW_GATE",
+   "hazardous": false
+  },
+  {
+   "id": "S2VBUS.V.VIN_SNS",
+   "stage": "S2VBUS",
+   "kind": "v",
+   "what": "VIN_SNS",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 0.6522,
+    "min": 0.6096,
+    "max": 0.6948,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U402.PA4 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "VIN_SNS",
+   "hazardous": false
+  },
+  {
+   "id": "S2VBUS.LED.D401",
+   "stage": "S2VBUS",
+   "kind": "visual",
+   "what": "D401 dark",
+   "measure": "look",
+   "expect": {
+    "ok": "dark"
+   },
+   "basis": "off: LED_G not driven (GPIO with blank firmware?)",
+   "feeds": "default state of the LED's driver"
+  },
+  {
+   "id": "S2VBUS.LED.D402",
+   "stage": "S2VBUS",
+   "kind": "visual",
+   "what": "D402 dark",
+   "measure": "look",
+   "expect": {
+    "ok": "dark"
+   },
+   "basis": "off: LED_R not driven (GPIO with blank firmware?)",
+   "feeds": "default state of the LED's driver"
+  },
+  {
+   "id": "S3.FLASH.U402",
+   "stage": "S3",
+   "kind": "action",
+   "what": "program U402 (STM32G030F6Px) with the bring-up firmware",
+   "measure": "see the part's datasheet",
+   "expect": {
+    "ok": "the probe reads the part's ID and the flash verifies"
+   },
+   "basis": "",
+   "feeds": "firmware toolchain and pin map"
+  },
+  {
+   "id": "S3.I.after.U402",
+   "stage": "S3",
+   "kind": "i",
+   "what": "input current after programming, firmware idle",
+   "measure": "supply readout",
+   "expect": {
+    "unit": "A"
+   },
+   "basis": "record: the first measured idle current",
+   "feeds": "firmware power states"
+  },
+  {
+   "id": "S5.F.SW",
+   "stage": "S5",
+   "kind": "f",
+   "what": "SW switching frequency (U201)",
+   "measure": "scope on the switch node, spring-tip ground",
+   "expect": {
+    "unit": "Hz"
+   },
+   "basis": "no FSW fact: record it",
+   "feeds": "inductor and loss estimates",
+   "net": "SW",
+   "hazardous": false
+  },
+  {
+   "id": "S5.RING.HL_BUCK",
+   "stage": "S5",
+   "kind": "ring",
+   "what": "hot loop HL_BUCK: ringing frequency on SW, then again with a known capacitor (C_add, about 100 pF to 1 nF C0G) across the low-side switch",
+   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance",
+   "expect": {
+    "unit": "nH"
+   },
+   "basis": "no layout grade given: the measured value is kept for when one is",
+   "feeds": "gate resistors and snubbers; calibrates the hot-loop solver",
+   "model": "peec_loop",
+   "loop": "HL_BUCK",
+   "net": "SW",
+   "hazardous": false
+  },
+  {
+   "id": "S5.VLOAD.3V3",
+   "stage": "S5",
+   "kind": "v",
+   "what": "3V3 at its declared load 0.05 A",
+   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
+   "expect": {
+    "value": 3.3,
+    "min": 3.135,
+    "max": 3.465,
+    "unit": "V"
+   },
+   "basis": "constraints current_a",
+   "feeds": "output capacitance and copper width",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S5.VLOAD.5V",
+   "stage": "S5",
+   "kind": "v",
+   "what": "5V at its declared load 3 A",
+   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
+   "expect": {
+    "value": 5.08,
+    "min": 4.877,
+    "max": 5.283,
+    "unit": "V"
+   },
+   "basis": "constraints current_a",
+   "feeds": "output capacitance and copper width",
+   "net": "5V",
+   "hazardous": false
+  },
+  {
+   "id": "S5.VLOAD.5V_SW",
+   "stage": "S5",
+   "kind": "v",
+   "what": "5V_SW at its declared load 3 A",
+   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
+   "expect": {
+    "value": 5.0,
+    "min": 4.75,
+    "max": 5.25,
+    "unit": "V"
+   },
+   "basis": "constraints current_a",
+   "feeds": "output capacitance and copper width",
+   "net": "5V_SW",
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.L201",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "L201 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.35 W (about 30 mohm DCR at 3 A plus core, estimate)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.35
+  },
+  {
+   "id": "S5.TEMP.Q301",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "Q301 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.1 W (about 10 mohm at 3 A with 5 V gate drive)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.1
+  },
+  {
+   "id": "S5.TEMP.R301",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "R301 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.09 W (10 mohm at 3 A)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.09
+  },
+  {
+   "id": "S5.TEMP.U201",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "U201 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.75 W (15 W out at about 91 % from 20 V: 85 and 40 mohm FETs at 3 A plus switching, estimate)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.75
+  }
+ ],
+ "hazards": [
+  {
+   "rule": "5V_OUT: never above 7.2 V; keep the supply at or under 6.48 V (OVP 5.5 V, set by hand)",
+   "why": "U401.EN on 5V (abs_max 6.5 V, x0.9)"
+  },
+  {
+   "rule": "connect the debug probe only while the board is powered, with the probe set to sense (not supply) the target voltage",
+   "why": "a probe's pull-ups back-power an unpowered MCU through its pins"
+  },
+  {
+   "rule": "SW: scope with a spring-tip ground only; a ground lead adds ringing and can short the node",
+   "why": "21 V swing, 5 ns edges"
+  }
+ ],
+ "findings": [
+  {
+   "level": "warn",
+   "text": "source 5v_out: the ceiling rests on limits marked UNVERIFIED: U401.EN"
+  },
+  {
+   "level": "warn",
+   "text": "source vbus: the ceiling rests on limits marked UNVERIFIED: U201.VIN"
+  }
+ ],
+ "decisions": [
+  "a low reading means a failed or misplaced regulator: fix before power",
+  "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+  "assembly rework",
+  "assembly rework before any power",
+  "default state of the LED's driver",
+  "diode or switch drop as designed",
+  "feedback divider: the regulator is regulating to the right point",
+  "firmware power states",
+  "firmware power states; quiescent budget",
+  "firmware toolchain and pin map",
+  "gate resistors and snubbers; calibrates the hot-loop solver",
+  "inductor and loss estimates",
+  "output capacitance and copper width",
+  "power sequencing / default-off design intent",
+  "pull-up / divider values",
+  "regulator feedback resistors / part choice",
+  "replace the regulator",
+  "stop and find the short if it does",
+  "thermal derating and copper area; calibrates the thermal model"
+ ]
+}
