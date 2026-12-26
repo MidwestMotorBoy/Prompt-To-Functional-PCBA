@@ -23,7 +23,7 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
   clamp level, 46 V, is the `max_v` of every supply-side net), a ferrite and 10 uF. A series diode and not a FET:
   the board draws 30 mA, so the diode costs 15 mW.
 - Buck: **LMR16006X** (60 V, 0.6 A, SOT-23-6, external Schottky), 22 uH, 5.05 V. The X version switches at 0.7 MHz:
-  at 26.4 V in its on-time is 270 ns, where the 2.1 MHz Y version (used on the H-bridge board) would sit at its
+  at 26.4 V in its on-time is 270 ns, where the 2.1 MHz Y version (on the H-bridge board until 2026-12-26) would sit at its
   minimum on-time. Load is about 80 mA, so the buck is far inside its rating; it is there because a linear
   regulator from 24 V would burn 1.7 W.
 - Rails: **AVDD** 3.3 V from an LP5907 (6.5 uVrms) behind a ferrite and 10 uF, feeding only the ADC's analog side
