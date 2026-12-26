@@ -244,14 +244,14 @@
   "D101": {
    "block": "PD Input",
    "fields": {
-    "LCSC": "C353466",
-    "MPN": "SMAJ20A"
+    "LCSC": "C523793",
+    "MPN": "TVS2200DRVR"
    },
-   "footprint": "Diode_SMD:D_SMA",
-   "lib": "Device:D_TVS",
+   "footprint": "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+   "lib": "Power_Protection:TVS2200DRV",
    "order": 1,
    "section": "USB-C receptacle and clamp",
-   "value": "SMAJ20A"
+   "value": "TVS2200DRVR"
   },
   "D301": {
    "block": "Output",
@@ -1046,7 +1046,19 @@
    ],
    [
     "D101",
+    "1"
+   ],
+   [
+    "D101",
     "2"
+   ],
+   [
+    "D101",
+    "3"
+   ],
+   [
+    "D101",
+    "7"
    ],
    [
     "D301",
@@ -1466,7 +1478,15 @@
    ],
    [
     "D101",
-    "1"
+    "4"
+   ],
+   [
+    "D101",
+    "5"
+   ],
+   [
+    "D101",
+    "6"
    ],
    [
     "J101",

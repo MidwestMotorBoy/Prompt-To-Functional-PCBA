@@ -20,8 +20,12 @@ def pd_input(pd_ok_n):
         j["VBUS"] += vbus; j["GND"] += gnd; j["SHIELD"] += gnd
         j["CC1"] += cc1; j["CC2"] += cc2
         j["D+", "D-", "SBU1", "SBU2"] += NC          # PD only: data pins unused (CH224K section 5.5)
-        d = part("Device", "D_TVS", "D101", "SMAJ20A", "Diode_SMD:D_SMA", LCSC="C353466", MPN="SMAJ20A")
-        d[1] += vbus; d[2] += gnd
+        # TVS2200 flat clamp (2026-12-26): an SMAJ20A clamps at 32.4 V, over the TPS54302's 30 V VIN abs max, and its
+        # 20 V working voltage is under a 21 V PD bus. The TVS2200 works to 22 V and clamps at 27.7 V (datasheet p.3).
+        # In-stock clone if TI stock runs out: C55616459 (Maxinmicro TVS2200DRVR(MX), used on the Monolith board).
+        d = part("Power_Protection", "TVS2200DRV", "D101", "TVS2200DRVR", "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+                 LCSC="C523793", MPN="TVS2200DRVR")
+        d["IN"] += vbus; d["GND"] += gnd
         C("C101", "100n 50V", "0603", vbus, gnd, serves="J101.VBUS", LCSC="C14663", MPN="CC0603KRX7R9BB104")
 
         section("CH224K PD sink controller")
