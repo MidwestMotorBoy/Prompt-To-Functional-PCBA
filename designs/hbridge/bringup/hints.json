@@ -77,14 +77,14 @@
  "states": [
   {
    "id": "prepower",
-   "name": "DO BEFORE S2: unpowered bridge and protection-FET checks",
+   "name": "Unpowered bridge and protection-FET checks",
    "sources": {},
    "firmware": "blank",
    "assume": {
     "U201": false
    },
    "why": "the tool's S1 has no diode-mode check of FET body diodes and no gate checks; a single shorted bridge FET passes S1.R.MOT_x (it then reads the 107 kohm of VM) and is found only when the bridge first switches into it",
-   "setup": "Do this straight after S1 and before any power (the tool can only place hint states after S3). Board unpowered, J201 (motor) open, VM discharged below 0.1 V (short VM to GND through about 100 ohm for a few seconds if it was ever powered). DMM in diode mode unless said. The 'stays off' rows below are trivially true here.",
+   "setup": "Board unpowered, J201 (motor) open, VM discharged below 0.1 V (short VM to GND through about 100 ohm for a few seconds if it was ever powered). DMM in diode mode unless said.",
    "stop_if": [
     "any body diode reads under 0.1 V in both directions (shorted FET)",
     "any gate reads under 1 kohm to its source"
@@ -236,11 +236,13 @@
      "basis": "only the transceiver's differential input resistance (tens of kohm, UNVERIFIED from memory) and the PESD1CAN; 120 ohm here means JP401 is bridged",
      "feeds": "termination jumper state as built"
     }
-   ]
+   ],
+   "after": "S1",
+   "note": "the tool's S1 has no diode-mode check of FET body diodes and no gate checks; a single shorted bridge FET passes S1.R.MOT_x (it then reads the 107 kohm of VM) and is found only when the bridge first switches into it"
   },
   {
    "id": "reverse",
-   "name": "DO BEFORE S2: reverse-polarity test, supply reversed at 10 mA limit",
+   "name": "Reverse-polarity test, supply reversed at 10 mA limit",
    "sources": {
     "VIN": -12.0
    },
@@ -255,7 +257,7 @@
     "Q204": false
    },
    "why": "Q101 is the only thing between a reversed supply and the electrolytics, the buck and the driver. Forward power proves nothing about it (the body diode conducts either way), so it needs its own test, at a current limit that cannot hurt a board on which it fails",
-   "setup": "Do this before S2 if you can, on the blank board. VM discharged below 0.1 V first (Q101 sees supply plus whatever VM holds; its limit is 40 V). Bench supply with its + lead on GND (J101.2) and its - lead on VIN (J101.1): 12 V, current limit 10 mA, output off while connecting. Read, then repeat at 24 V. Nothing else connected: no debug probe, no CAN, no scope ground (a grounded instrument would tie board GND to earth; harmless with a floating supply, but keep it simple).",
+   "setup": "Blank board, before first forward power. VM discharged below 0.1 V first (Q101 sees supply plus whatever VM holds; its limit is 40 V). Bench supply with its + lead on GND (J101.2) and its - lead on VIN (J101.1): 12 V, current limit 10 mA, output off while connecting. Read, then repeat at 24 V. Nothing else connected: no debug probe, no CAN, no scope ground (a grounded instrument would tie board GND to earth; harmless with a floating supply, but keep it simple).",
    "stop_if": [
     "the supply reaches its 10 mA limit",
     "VM goes more negative than -0.5 V"
@@ -284,7 +286,8 @@
       "unit": "V"
      },
      "basis": "blocked: VM stays near 0 V (leakage through Q101 into the 107 kohm divider gives a few mV negative)",
-     "feeds": "the electrolytics C102, C103 never see reverse voltage"
+     "feeds": "the electrolytics C102, C103 never see reverse voltage",
+     "net": "VM"
     },
     {
      "id": "I.rev24",
@@ -309,7 +312,8 @@
       "unit": "V"
      },
      "basis": "as at -12 V",
-     "feeds": "reverse protection at the full supply voltage"
+     "feeds": "reverse protection at the full supply voltage",
+     "net": "VM"
     },
     {
      "id": "RPG.rev",
@@ -322,13 +326,16 @@
       "unit": "V"
      },
      "basis": "gate at GND through R101, no current in D102",
-     "feeds": "gate network as designed"
+     "feeds": "gate network as designed",
+     "net": "RP_GATE"
     }
-   ]
+   ],
+   "after": "S1",
+   "note": "Q101 is the only thing between a reversed supply and the electrolytics, the buck and the driver. Forward power proves nothing about it (the body diode conducts either way), so it needs its own test, at a current limit that cannot hurt a board on which it fails"
   },
   {
    "id": "blank24",
-   "name": "DO WITH S2 (before S3): blank board at 24 V, what the netlist checks miss",
+   "name": "Blank board at 24 V: what the netlist checks miss",
    "sources": {
     "VIN": 24.0
    },
@@ -343,7 +350,7 @@
     "Q204": false
    },
    "why": "the generated S2 cannot tell Q101's channel from its body diode (5 % window on VM), has no check on the gate clamp, on the driver being asleep or on the idle current a healthy board draws, and assumes a blank MCU has every pin high-impedance",
-   "setup": "Same connection as S2, 24 V at 100 mA limit, motor open, blank MCU. Do these with S2, before the probe is connected. If ENC_A, ENC_B, NFAULT or VREF read wrong in S2 on a blank board, repeat them after programming before reworking anything: a blank STM32G0B1 runs its ROM bootloader, which configures PA4 to PA7 (SPI1), PA2/PA3, PA9 to PA12 and PB6/PB7 as interface pins with pulls or drivers (AN2606, UNVERIFIED from memory), so the tool's 'must be high-impedance (blank firmware)' does not hold for those nets.",
+   "setup": "Same connection as S2, 24 V at 100 mA limit, motor open, blank MCU. Before the probe is connected. If ENC_A, ENC_B, NFAULT or VREF read wrong in S2 on a blank board, repeat them after programming before reworking anything: a blank STM32G0B1 runs its ROM bootloader, which configures PA4 to PA7 (SPI1), PA2/PA3, PA9 to PA12 and PB6/PB7 as interface pins with pulls or drivers (AN2606, UNVERIFIED from memory), so the tool's 'must be high-impedance (blank firmware)' does not hold for those nets.",
    "stop_if": [
     "input current above 20 mA",
     "AVDD or DVDD above 0.5 V (the driver is awake with no firmware)",
@@ -389,7 +396,8 @@
       "unit": "V"
      },
      "basis": "D102 (MMSZ5245B, 15 V at 8.5 mA; less at the 0.19 mA it gets here, UNVERIFIED from memory) clamps VGS: RP_GATE = VM - about 15 V. 0 V means the zener is open or missing and Q101 has the full 24 V on a gate rated 20 V (limits/SQJ409EP.json, UNVERIFIED); about 23.3 V means the zener is reversed",
-     "feeds": "gate clamp value; Q101 gate stress"
+     "feeds": "gate clamp value; Q101 gate stress",
+     "net": "RP_GATE"
     },
     {
      "id": "RPG.12",
@@ -402,7 +410,8 @@
       "unit": "V"
      },
      "basis": "below 15 V the zener does not conduct and R101 holds the gate at GND (VGS = -12 V)",
-     "feeds": "gate network at the low end of the range"
+     "feeds": "gate network at the low end of the range",
+     "net": "RP_GATE"
     },
     {
      "id": "SLEEP.pins",
@@ -491,9 +500,12 @@
       "unit": "V"
      },
      "basis": "at about 10 mA the LMR16006 skips pulses (light-load mode, UNVERIFIED from memory): bursts well under 2.1 MHz, so the ripple is larger and slower than at load. Do not judge the switching frequency here (see S6 BUCK.FSW)",
-     "feeds": "output capacitor; ADC noise floor"
+     "feeds": "output capacitor; ADC noise floor",
+     "net": "3V3"
     }
-   ]
+   ],
+   "after": "S2",
+   "note": "the generated S2 cannot tell Q101's channel from its body diode (5 % window on VM), has no check on the gate clamp, on the driver being asleep or on the idle current a healthy board draws, and assumes a blank MCU has every pin high-impedance"
   },
   {
    "id": "prog_idle",
@@ -512,7 +524,7 @@
     "Q204": false
    },
    "why": "the firmware's reset state must leave the bridge exactly as the blank board did, now with driven pins instead of floating ones",
-   "setup": "24 V at 100 mA limit, motor open, bring-up firmware running with NSLEEP low, EN low, PH low, DAC at 0 V.",
+   "setup": "24 V at 100 mA limit, motor open, bring-up firmware running with NSLEEP low, EN low, PH low, DAC at 0 V. The V.ENC_x, V.NFAULT and V.SNSOUT rows repeat S2 on purpose: with the firmware's pins as inputs they must now read 3.29 V even if the blank part's bootloader loaded them in S2.",
    "stop_if": [
     "AVDD or DVDD above 0.5 V",
     "input current above 20 mA"
@@ -530,20 +542,6 @@
      },
      "basis": "push-pull outputs low; DAC at 0",
      "feeds": "firmware pin map (PB2, PA8, PB1, PA4 as in top.py)"
-    },
-    {
-     "id": "PINS.pullups",
-     "kind": "v",
-     "what": "ENC_A, ENC_B, ENC_I, NFAULT, SNSOUT to GND with those MCU pins as inputs",
-     "measure": "DMM DC volts on each",
-     "expect": {
-      "value": 3.29,
-      "min": 3.12,
-      "max": 3.46,
-      "unit": "V"
-     },
-     "basis": "10k pull-ups to 3V3, nothing pulling down: the same as S2 expects, repeated because a blank MCU's bootloader may have loaded them there",
-     "feeds": "pull-up values; clears any S2 failure that was the bootloader's"
     },
     {
      "id": "LDO.off",
@@ -570,7 +568,8 @@
       "unit": "V"
      },
      "basis": "internal pull-up of the STM32 on PF2-NRST (about 40 kohm, UNVERIFIED from memory) with C403 100 nF",
-     "feeds": "reset network"
+     "feeds": "reset network",
+     "net": "NRST"
     },
     {
      "id": "LED.fault",
@@ -583,7 +582,8 @@
      "basis": "(3.29 V - 1.9 V) / 1k = 1.4 mA when PB3 is high",
      "feeds": "LED pin map"
     }
-   ]
+   ],
+   "note": "the firmware's reset state must leave the bridge exactly as the blank board did, now with driven pins instead of floating ones"
   },
   {
    "id": "drv_awake",
@@ -623,7 +623,8 @@
      },
      "basis": "DRV8701 datasheet SLVSCX5B section 6.5: AVDD 4.4 / 4.8 / 5.2 V (limits/DRV8701.json, TI document viewer)",
      "feeds": "driver alive; SO full scale and the ISENSE divider (AVDD x 0.6875 must stay under 3.6 V)",
-     "model": "netlist"
+     "model": "netlist",
+     "net": "AVDD"
     },
     {
      "id": "DVDD",
@@ -637,7 +638,8 @@
       "unit": "V"
      },
      "basis": "DRV8701 datasheet SLVSCX5B section 7.3.11 (TI document viewer, read 2026-12-26): nominal 3.3 V; 3.0 / 3.3 / 3.5 V in section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)",
-     "feeds": "driver logic supply"
+     "feeds": "driver logic supply",
+     "net": "DVDD"
     },
     {
      "id": "VCP",
@@ -651,7 +653,8 @@
       "unit": "V"
      },
      "basis": "DRV8701 datasheet SLVSCX5B section 7.3.10 (TI document viewer, read 2026-12-26): above VM = 12 V, VCP = VM + 9.5 V. C203 is rated 25 V; absolute maximum VM + 12 V (limits/DRV8701.json)",
-     "feeds": "charge-pump capacitors C203, C204; high-side gate drive available"
+     "feeds": "charge-pump capacitors C203, C204; high-side gate drive available",
+     "net": "VCP"
     },
     {
      "id": "GL.brake",
@@ -705,7 +708,8 @@
       "unit": "V"
      },
      "basis": "open drain, released with no fault; R203 10k to 3V3",
-     "feeds": "no undervoltage, charge-pump, pre-driver or thermal fault at idle"
+     "feeds": "no undervoltage, charge-pump, pre-driver or thermal fault at idle",
+     "net": "NFAULT"
     },
     {
      "id": "SNSOUT.idle",
@@ -719,7 +723,8 @@
       "unit": "V"
      },
      "basis": "open drain, pulled low only during current-chopping decay (DRV8701 datasheet SLVSCX5B section 7.3.4.1 (TI document viewer, read 2026-12-26)); R204 10k to 3V3",
-     "feeds": "SNSOUT pull-up and pin map"
+     "feeds": "SNSOUT pull-up and pin map",
+     "net": "SNSOUT"
     },
     {
      "id": "VREF.dac",
@@ -733,7 +738,8 @@
       "unit": "V"
      },
      "basis": "DAC1 OUT1 on PA4, buffered, into R202 100k and C207. ICHOP = (VREF - VOFF) / (AV x R207) = (1.2 - 0.05) / (20 x 0.003) = 19.2 A (DRV8701 datasheet SLVSCX5B section 7.3.3 (TI document viewer, read 2026-12-26))",
-     "feeds": "current-limit setting; DAC scaling in firmware"
+     "feeds": "current-limit setting; DAC scaling in firmware",
+     "net": "VREF"
     },
     {
      "id": "SO.zero",
@@ -747,7 +753,8 @@
       "unit": "V"
      },
      "basis": "DRV8701 datasheet SLVSCX5B section 7.3.4 (TI document viewer, read 2026-12-26): with SP and SN at 0 V, SO outputs VOFF, 50 mV in the datasheet's example; the limits of VOFF are UNVERIFIED",
-     "feeds": "amplifier offset to subtract in firmware"
+     "feeds": "amplifier offset to subtract in firmware",
+     "net": "SO"
     },
     {
      "id": "ISENSE.zero",
@@ -761,7 +768,8 @@
       "unit": "V"
      },
      "basis": "SO x R206 / (R205 + R206) = SO x 0.6875 (top.py). In brake with a load connected the motor current circulates in the two low sides and does not pass the shunt: zero must be taken here or during brake",
-     "feeds": "ADC zero offset; the ADC and the DMM must agree within 2 %"
+     "feeds": "ADC zero offset; the ADC and the DMM must agree within 2 %",
+     "net": "ISENSE"
     },
     {
      "id": "I.awake",
@@ -775,7 +783,8 @@
      "basis": "DRV8701 datasheet SLVSCX5B section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED): IVM operating 6 mA typ, 9.5 mA max at 24 V, on top of the idle current",
      "feeds": "standby power with the driver enabled; firmware sleep policy"
     }
-   ]
+   ],
+   "note": "first time the DRV8701's regulators, charge pump and gate outputs run; with EN low the DRV8701E brakes (both low sides on), which carries no current with the motor open, so the static levels of every driver pin can be read with a DMM"
   },
   {
    "id": "drive_dc",
@@ -824,7 +833,8 @@
       "unit": "V"
      },
      "basis": "DRV8701 datasheet SLVSCX5B table 1 (TI document viewer, read 2026-12-26): EN 1, PH 1 = forward, SH1 high, SH2 low. VM minus 0.55 A x 2.2 mohm",
-     "feeds": "direction sense for firmware; Q201 on"
+     "feeds": "direction sense for firmware; Q201 on",
+     "net": "MOT_A"
     },
     {
      "id": "FWD.MOT_B",
@@ -837,7 +847,8 @@
       "unit": "V"
      },
      "basis": "0.55 A x (2.2 mohm + 3 mohm) = 3 mV; tens of mV means Q204 is not fully enhanced",
-     "feeds": "Q204 on; low-side gate drive"
+     "feeds": "Q204 on; low-side gate drive",
+     "net": "MOT_B"
     },
     {
      "id": "FWD.GH1",
@@ -879,7 +890,8 @@
       "unit": "V"
      },
      "basis": "DRV8701 datasheet SLVSCX5B table 1: EN 1, PH 0 = reverse, SH2 high, SH1 low",
-     "feeds": "Q203 on; direction sense"
+     "feeds": "Q203 on; direction sense",
+     "net": "MOT_B"
     },
     {
      "id": "REV.MOT_A",
@@ -892,7 +904,8 @@
       "unit": "V"
      },
      "basis": "0.55 A x 5.2 mohm = 3 mV",
-     "feeds": "Q202 on"
+     "feeds": "Q202 on",
+     "net": "MOT_A"
     },
     {
      "id": "REV.GH2",
@@ -933,9 +946,11 @@
       "unit": "V"
      },
      "basis": "no fault expected",
-     "feeds": "no pre-driver or VDS fault with the chosen IDRIVE (R201 1M: 100 mA source / 200 mA sink, DRV8701 datasheet SLVSCX5B section 7.3.6 table 5 (TI document viewer, read 2026-12-26); top.py says 300 mA sink)"
+     "feeds": "no pre-driver or VDS fault with the chosen IDRIVE (R201 1M: 100 mA source / 200 mA sink, DRV8701 datasheet SLVSCX5B section 7.3.6 table 5 (TI document viewer, read 2026-12-26); top.py says 300 mA sink)",
+     "net": "NFAULT"
     }
-   ]
+   ],
+   "note": "first current through the bridge, with a load that cannot store energy or spin up, at half voltage and a supply limit of 1 A; proves the direction table and each of the four FETs as a DC switch before anything switches fast"
   },
   {
    "id": "pwm_res",
@@ -989,7 +1004,8 @@
       "unit": "V"
      },
      "basis": "duty x VM with a resistive load and brake during the off time",
-     "feeds": "duty transfer; minimum on-time"
+     "feeds": "duty transfer; minimum on-time",
+     "net": "MOT_A"
     },
     {
      "id": "PWM.I",
@@ -1061,7 +1077,8 @@
       "unit": "V"
      },
      "basis": "DRV8701 SH pins: VM + 1.2 V continuous, VM + 2 V for 10 us pulses (limits/DRV8701.json, TI document viewer). The FETs take 60 V",
-     "feeds": "bus ceramic placement (C210 to C213), snubber or more gate resistance; pairs with S5.RING.HL_HB_A"
+     "feeds": "bus ceramic placement (C210 to C213), snubber or more gate resistance; pairs with S5.RING.HL_HB_A",
+     "net": "MOT_A"
     },
     {
      "id": "RING.A.under",
@@ -1073,7 +1090,8 @@
       "unit": "V"
      },
      "basis": "DRV8701 SH pins: -1.2 V continuous, -2 V for 10 us pulses (limits/DRV8701.json). With a resistive load there is no freewheel current, so this is ringing only; the motor stage adds the body-diode drop",
-     "feeds": "driver pin stress; layout of the low-side source return through R207"
+     "feeds": "driver pin stress; layout of the low-side source return through R207",
+     "net": "MOT_A"
     },
     {
      "id": "VM.ripple",
@@ -1085,7 +1103,8 @@
       "unit": "V"
      },
      "basis": "0.55 A steps into 473 uF and the supply leads; spikes at the edges are the hot-loop inductance",
-     "feeds": "bulk capacitor ESR and ripple current (README open item 8); bus ceramic count"
+     "feeds": "bulk capacitor ESR and ripple current (README open item 8); bus ceramic count",
+     "net": "VM"
     },
     {
      "id": "HB.B",
@@ -1109,7 +1128,8 @@
      "basis": "R205 || R206 = 1.03 kohm with C208 10 nF: tau 10.3 us, 15 kHz corner (top.py values). The shunt carries current only while a high side is on (it is under both low sides), so the signal is a pulse train at the PWM frequency",
      "feeds": "ADC sampling instant in firmware; whether C208 should be 1 nF"
     }
-   ]
+   ],
+   "note": "first fast edges. A resistor keeps the current small and gives no freewheel current, so the edges show the gate drive and the loop parasitics alone; the supply limit and 12 V keep a shoot-through event to the energy of the bus capacitors"
   },
   {
    "id": "pwm_motor",
@@ -1157,7 +1177,8 @@
       "unit": "V"
      },
      "basis": "the low-side body diode carries the motor current for the dead time: about -0.7 to -1 V for a few hundred ns. DRV8701 SH pins: -1.2 V continuous, -2 V for 10 us (limits/DRV8701.json)",
-     "feeds": "driver pin stress at full current (scale to 10 A); Schottky clamps or not"
+     "feeds": "driver pin stress at full current (scale to 10 A); Schottky clamps or not",
+     "net": "MOT_A"
     },
     {
      "id": "M.over",
@@ -1169,7 +1190,8 @@
       "unit": "V"
      },
      "basis": "reverse recovery of Q202's body diode adds to the loop ringing; limit VM + 2 V pulsed on SH (limits/DRV8701.json)",
-     "feeds": "snubber, gate resistor and IDRIVE choice"
+     "feeds": "snubber, gate resistor and IDRIVE choice",
+     "net": "MOT_A"
     },
     {
      "id": "M.vm",
@@ -1181,7 +1203,8 @@
       "unit": "V"
      },
      "basis": "low-side slow decay (brake) circulates the current in the low sides and does not pump the bus; lowering the duty faster than the motor slows does (the bridge acts as a boost converter from the back-EMF into VM). A bench supply does not sink current, so the bus capacitors take it: 473 uF rises 1 V per 0.47 mC",
-     "feeds": "duty slew limit in firmware; need for a brake resistor or a bus clamp below the 38.9 V TVS level and the 40 V of Q101"
+     "feeds": "duty slew limit in firmware; need for a brake resistor or a bus clamp below the 38.9 V TVS level and the 40 V of Q101",
+     "net": "VM"
     },
     {
      "id": "M.coast",
@@ -1193,7 +1216,8 @@
       "unit": "V"
      },
      "basis": "with the bridge high-impedance the four body diodes rectify the back-EMF into VM: a turning motor powers the board (3V3 comes up above about 4.5 V on VM) with the supply off",
-     "feeds": "what the firmware does when it wakes from motor-generated power; sleep policy while the motor can be back-driven"
+     "feeds": "what the firmware does when it wakes from motor-generated power; sleep policy while the motor can be back-driven",
+     "net": "VM"
     },
     {
      "id": "M.chop",
@@ -1218,7 +1242,8 @@
      "basis": "the motor's no-load current; record it as the baseline for S5",
      "feeds": "baseline before the load steps of S5"
     }
-   ]
+   ],
+   "note": "an inductive load makes the bridge commutate real current: body-diode conduction in the dead time, a negative step on the switch node, and energy coming back into the bus when the motor slows"
   }
  ],
  "functional": [
@@ -1346,7 +1371,7 @@
     "max": 2415000.0,
     "unit": "Hz"
    },
-   "basis": "limits/LMR16006.json: fSW 1785 / 2100 / 2415 kHz (Y version). This replaces the expected value of S5.F.SW_3V3, which the tool prints as 2.1 kHz (it reads the kHz fact as Hz). At the blank-board load the part skips pulses and shows a lower, irregular frequency (UNVERIFIED from memory)",
+   "basis": "limits/LMR16006.json: fSW 1785 / 2100 / 2415 kHz (Y version). S5.F.SW_3V3 expects the same value but names no load: measure it here, loaded. At the blank-board load the part skips pulses and shows a lower, irregular frequency (UNVERIFIED from memory)",
    "feeds": "inductor ripple and the loss estimate of U301",
    "model": null
   },
@@ -1376,7 +1401,7 @@
  ],
  "hazards": [
   {
-   "rule": "bench supply never above 26 V DC on VIN, whatever the 36 V ceiling above says",
+   "rule": "bench supply never above 24 V DC on VIN for longer than a reading, and never above 26 V at all",
    "why": "the SMBJ24CA across the input conducts from about 26.7 V (breakdown minimum, UNVERIFIED from memory); it is a surge part, not a regulator, and a supply holding it in breakdown at even 100 mA puts about 3 W into it"
   },
   {
@@ -1411,5 +1436,59 @@
    "rule": "the motor terminals J201 are live at VM potential whenever the bridge drives and float when it sleeps; fit and remove loads with the supply off",
    "why": "both MOT_A and MOT_B reach VM; a resistor load at 12 V dissipates 6.5 W and stays hot"
   }
- ]
+ ],
+ "skip_checks": {
+  "S4A.V.3V3": "unpowered stage: a 'stays off' row says nothing",
+  "S4A.V.VIN": "unpowered stage: a 'stays off' row says nothing",
+  "S4A.V.VM": "unpowered stage: a 'stays off' row says nothing",
+  "S4C.V.ENC_A": "same reading as S2VIN, same state",
+  "S4C.V.ENC_A_IN": "same reading as S2VIN, same state",
+  "S4C.V.ENC_B": "same reading as S2VIN, same state",
+  "S4C.V.ENC_B_IN": "same reading as S2VIN, same state",
+  "S4C.V.ENC_I": "same reading as S2VIN, same state",
+  "S4C.V.ENC_I_IN": "same reading as S2VIN, same state",
+  "S4C.V.FB_3V3": "same reading as S2VIN, same state",
+  "S4C.V.NFAULT": "same reading as S2VIN, same state",
+  "S4C.V.SNSOUT": "same reading as S2VIN, same state",
+  "S4C.V.VM_SNS": "same reading as S2VIN, same state",
+  "S4E.V.ENC_A": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4E.V.ENC_A_IN": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4E.V.ENC_B": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4E.V.ENC_B_IN": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4E.V.ENC_I": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4E.V.ENC_I_IN": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4E.V.FB_3V3": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4E.V.NFAULT": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4E.V.SNSOUT": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4E.V.VM_SNS": "repeat of S4D; NFAULT and SNSOUT have their own rows with the driver awake",
+  "S4F.V.ENC_A": "repeat of S4D; not what this stage is about",
+  "S4F.V.ENC_A_IN": "repeat of S4D; not what this stage is about",
+  "S4F.V.ENC_B": "repeat of S4D; not what this stage is about",
+  "S4F.V.ENC_B_IN": "repeat of S4D; not what this stage is about",
+  "S4F.V.ENC_I": "repeat of S4D; not what this stage is about",
+  "S4F.V.ENC_I_IN": "repeat of S4D; not what this stage is about",
+  "S4F.V.FB_3V3": "repeat of S4D; not what this stage is about",
+  "S4F.V.NFAULT": "repeat of S4D; not what this stage is about",
+  "S4F.V.SNSOUT": "repeat of S4D; not what this stage is about",
+  "S4G.V.ENC_A": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4G.V.ENC_A_IN": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4G.V.ENC_B": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4G.V.ENC_B_IN": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4G.V.ENC_I": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4G.V.ENC_I_IN": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4G.V.FB_3V3": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4G.V.NFAULT": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4G.V.SNSOUT": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4G.V.VM_SNS": "repeat of S4D; SNSOUT and the sense nodes are not DC while the bridge switches",
+  "S4H.V.ENC_A": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here",
+  "S4H.V.ENC_A_IN": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here",
+  "S4H.V.ENC_B": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here",
+  "S4H.V.ENC_B_IN": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here",
+  "S4H.V.ENC_I": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here",
+  "S4H.V.ENC_I_IN": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here",
+  "S4H.V.FB_3V3": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here",
+  "S4H.V.NFAULT": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here",
+  "S4H.V.SNSOUT": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here",
+  "S4H.V.VM_SNS": "the encoder may turn with the motor and SNSOUT pulses when chopping: a DC window is wrong here"
+ }
 }

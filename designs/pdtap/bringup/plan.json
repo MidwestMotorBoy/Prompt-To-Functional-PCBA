@@ -1,11 +1,11 @@
 {
  "board": "pdtap",
- "generated": "2026-12-26T21:09:22Z",
+ "generated": "2026-12-26T21:26:23Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "902f2de31ca6",
   "constraints": "b4f2a9bf6473",
-  "hints": "3cb5202753d1",
+  "hints": "1602add64700",
   "limits": "b4bb79c48b01"
  },
  "grade": null,
@@ -48,7 +48,7 @@
    "i_first_a": 0.1,
    "ovp_v": 20.0,
    "entry": "No test point parts are in the netlist. VBUS is reachable at J101 pins A4/A9/B4/B9 (a breakout plug), D101 (SMA), C202 (1206) and C101/C201 (0603); GND at J301 pin 2, J401 pin 3, J402 pin 1. D101, C202 and R101 are on the top side (fab/pdtap-cpl.csv); clearance for clips or soldered wires was not checked against the layout.",
-   "why": "A PD charger at 20 V can deliver 3 to 5 A and the board has no fuse, so the first time the 20 V parts (U201 VIN, C101/C201/C202, R101, R102, R310, D101) see 20 V should be from a supply limited to 100 mA. With CC open the CH224K is powered through R101 but has no partner, which is harmless. OVP 21 V by hand: D101 (SMAJ20A) has a 20 V working voltage and a breakdown of 22.2 V minimum (UNVERIFIED from memory), so the tool's default of 22 V would sit on the TVS knee; 21 V is also the design's declared maximum for VBUS (top.py). Expected draw about 20 mA: (20 - 3.3) V / R101 1k = 16.7 mA into the CH224K's shunt regulator (CH224DS1 section 7, 'internal power regulator VDD parallel voltage 3.24/3.3/3.36 V, 0 to 30 mA', p.7 of the web copy), plus about 2 mA for the 5 V side referred to 20 V. OVP 20.0 V: D101 SMAJ20A works to 20 V (from its part number); a PD source may sit up to 21 V, so the TVS leaks there (design item).",
+   "why": "A PD charger at 20 V can deliver 3 to 5 A and the board has no fuse, so the first time the 20 V parts (U201 VIN, C101/C201/C202, R101, R102, R310, D101) see 20 V should be from a supply limited to 100 mA. With CC open the CH224K is powered through R101 but has no partner, which is harmless. OVP 20.0 V: D101 (SMAJ20A) has a 20 V working voltage and a breakdown of 22.2 V minimum (UNVERIFIED from memory), and the tool now takes the working voltage as the ceiling, so the supply is set to 20.0 V exactly with OVP at the same value. A real 20 V contract may sit up to 21 V, above D101's working voltage: a design item (TVS choice), not a bring-up one. Expected draw about 20 mA: (20 - 3.3) V / R101 1k = 16.7 mA into the CH224K's shunt regulator (CH224DS1 section 7, 'internal power regulator VDD parallel voltage 3.24/3.3/3.36 V, 0 to 30 mA', p.7 of the web copy), plus about 2 mA for the 5 V side referred to 20 V. OVP 20.0 V: D101 SMAJ20A works to 20 V (from its part number); a PD source may sit up to 21 V, so the TVS leaks there (design item).",
    "ceiling_v": 20.0,
    "never_v": 25.0,
    "limited_by": "D101 (SMAJ20A working voltage) on VBUS (standoff 20 V)",
@@ -356,11 +356,12 @@
    }
   },
   {
-   "id": "usb5_prog",
-   "name": "5 V-only port, programmed, output off: PD controller and input checks",
-   "firmware": "programmed",
+   "id": "usb5_checks",
+   "name": "5 V-only port, blank firmware: PD controller and input checks",
+   "firmware": "blank",
    "sources": {
-    "VBUS": 5.0
+    "VBUS": 5.0,
+    "5V": 4.75
    },
    "rails": {
     "3V3": {
@@ -369,7 +370,7 @@
     },
     "5V": {
      "v": 4.75,
-     "how": "regulated by U201 (expectation 'Buck 5V/5V' (VFB * (1 + Rtop / Rbot)))"
+     "how": "applied source"
     },
     "5V_OUT": {
      "v": null,
@@ -382,10 +383,6 @@
     "VBUS": {
      "v": 5.0,
      "how": "applied source"
-    },
-    "SW": {
-     "v": null,
-     "how": "switching (U201)"
     }
    },
    "regulators": {
@@ -463,8 +460,8 @@
     "U401": "on, regulating (EN at 5.08 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
    "fets": {
-    "Q301": "off (set by hints.json)",
-    "Q302": "off (set by hints.json)"
+    "Q301": "off (VGS +0.00 V against -2 V)",
+    "Q302": "off (VGS +0.00 V against +2 V)"
    },
    "leds": [
     {
@@ -487,9 +484,7 @@
    },
    "note": "Third power source, only after the bench20 stage passed. The CH224K negotiates on its own, with blank or programmed firmware; the MCU only reads PD_OK_N and VIN_SNS. VBUS is 5 V first, then 20 V. A charger has no current limit to set.",
    "assume": {
-    "U201": true,
-    "Q301": false,
-    "Q302": false
+    "U201": true
    },
    "supplies": {
     "VBUS": 20.0
@@ -500,7 +495,8 @@
    "name": "20 V in, output switch enabled by firmware, no load",
    "firmware": "programmed",
    "sources": {
-    "VBUS": 20.0
+    "VBUS": 20.0,
+    "OUT_EN": 3.3
    },
    "rails": {
     "3V3": {
@@ -533,8 +529,8 @@
     "U401": "on, regulating (EN at 5.08 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
    "fets": {
-    "Q301": "on (set by hints.json)",
-    "Q302": "on (set by hints.json)"
+    "Q301": "on (VGS -4.62 V against -2 V)",
+    "Q302": "on (VGS +3.30 V against +2 V)"
    },
    "leds": [
     {
@@ -552,15 +548,15 @@
    ],
    "resistor_draw_a": {
     "5V": 4.484e-05,
+    "5V_SW": 4.618e-05,
+    "OUT_EN": 3.3e-05,
     "5V_OUT": 0.000254,
     "VBUS": 0.0001739,
     "3V3": 0.000165
    },
    "note": "Q302 on pulls SW_GATE to 5V x R306 / (R305 + R306); Q301 turns on with about 1 ms gate time constant and off with about 10 ms.",
    "assume": {
-    "U201": true,
-    "Q301": true,
-    "Q302": true
+    "U201": true
    },
    "supplies": {
     "VBUS": 20.0
@@ -571,7 +567,8 @@
    "name": "20 V in, output on, 3 A load",
    "firmware": "programmed",
    "sources": {
-    "VBUS": 20.0
+    "VBUS": 20.0,
+    "OUT_EN": 3.3
    },
    "rails": {
     "3V3": {
@@ -604,8 +601,8 @@
     "U401": "on, regulating (EN at 5.08 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
    "fets": {
-    "Q301": "on (set by hints.json)",
-    "Q302": "on (set by hints.json)"
+    "Q301": "on (VGS -4.62 V against -2 V)",
+    "Q302": "on (VGS +3.30 V against +2 V)"
    },
    "leds": [
     {
@@ -623,15 +620,15 @@
    ],
    "resistor_draw_a": {
     "5V": 4.484e-05,
+    "5V_SW": 4.618e-05,
+    "OUT_EN": 3.3e-05,
     "5V_OUT": 0.000254,
     "VBUS": 0.0001739,
     "3V3": 0.000165
    },
    "note": "Input power at 3 A is about 16.5 W: 0.83 A at 20 V, 1.1 A at 15 V, 1.4 A at 12 V, 1.85 A at 9 V. From a 5 V source it is not possible.",
    "assume": {
-    "U201": true,
-    "Q301": true,
-    "Q302": true
+    "U201": true
    },
    "supplies": {
     "VBUS": 20.0
@@ -680,7 +677,6 @@
     "S2USB5.V.3V3",
     "S2USB5.V.5V_SW",
     "S2USB5.V.FB",
-    "S2USB5.V.NTC",
     "S2USB5.V.PD_OK_N",
     "S2USB5.V.SCL",
     "S2USB5.V.SDA",
@@ -712,7 +708,6 @@
     "S2BENCH20.V.3V3",
     "S2BENCH20.V.5V_SW",
     "S2BENCH20.V.FB",
-    "S2BENCH20.V.NTC",
     "S2BENCH20.V.PD_OK_N",
     "S2BENCH20.V.SCL",
     "S2BENCH20.V.SDA",
@@ -731,6 +726,29 @@
    ]
   },
   {
+   "id": "S4A",
+   "title": "5 V-only port, blank firmware: PD controller and input checks",
+   "setup": "On the 5 V port, blank firmware, DMM only. The tool places this after both S2 stages; do it straight after S2USB5, before the bench supply stage, or go back to the 5 V port (which is also where S3 programs the board).",
+   "state": "usb5_checks",
+   "checks": [
+    "S4A.V.3V3",
+    "S4A.V.5V",
+    "S4A.V.5V_OUT",
+    "S4A.V.5V_SW",
+    "S4A.V.VBUS",
+    "S4A.V.PD_VDD",
+    "S4A.V.CC",
+    "S4A.I.idle5",
+    "S4A.V.NTC.room"
+   ],
+   "stop_if": [
+    "VBUS at the board below 4.4 V",
+    "PD_VDD above 3.6 V"
+   ],
+   "after": "S2",
+   "note": "No PD partner: the CH224K only presents Rd on CC and VBUS stays 5 V. The buck runs at maximum duty."
+  },
+  {
    "id": "S3",
    "title": "Program",
    "setup": "Powered as at the end of stage 2. Connect the debug probe only while the board is powered.",
@@ -738,39 +756,6 @@
     "S3.FLASH.U402",
     "S3.I.after.U402"
    ]
-  },
-  {
-   "id": "S4A",
-   "title": "5 V-only port, programmed, output off: PD controller and input checks",
-   "setup": "As stage 2 on the 5 V port, after programming. These checks do not need firmware and can be done before stage 3; they are here because a source stage cannot carry extra checks.",
-   "state": "usb5_prog",
-   "checks": [
-    "S4A.V.3V3",
-    "S4A.V.5V",
-    "S4A.V.5V_OUT",
-    "S4A.V.5V_SW",
-    "S4A.V.FB",
-    "S4A.V.NTC",
-    "S4A.V.PD_OK_N",
-    "S4A.V.SCL",
-    "S4A.V.SDA",
-    "S4A.V.SNS_N",
-    "S4A.V.SNS_P",
-    "S4A.V.SW_GATE",
-    "S4A.V.VIN_SNS",
-    "S4A.V.VBUS",
-    "S4A.V.PD_VDD",
-    "S4A.V.CC",
-    "S4A.V.PD_OK_N.2",
-    "S4A.V.5V.dropout",
-    "S4A.I.idle5"
-   ],
-   "stop_if": [
-    "VBUS at the board below 4.4 V",
-    "PD_VDD above 3.6 V"
-   ],
-   "after": "S3",
-   "note": "No PD partner: the CH224K only presents Rd on CC and VBUS stays 5 V. The buck runs at maximum duty."
   },
   {
    "id": "S4B",
@@ -782,23 +767,12 @@
     "S4B.V.5V",
     "S4B.V.5V_OUT",
     "S4B.V.5V_SW",
-    "S4B.V.FB",
-    "S4B.V.NTC",
-    "S4B.V.PD_OK_N",
-    "S4B.V.SCL",
-    "S4B.V.SDA",
-    "S4B.V.SNS_N",
-    "S4B.V.SNS_P",
-    "S4B.V.SW_GATE",
-    "S4B.V.VIN_SNS",
     "S4B.V.VBUS",
     "S4B.T.contract",
-    "S4B.V.PD_OK_N.2",
     "S4B.V.PD_VDD",
     "S4B.I.R101",
     "S4B.TEMP.R101",
     "S4B.V.PD_VBUS_DET",
-    "S4B.V.VIN_SNS.2",
     "S4B.I.idle20",
     "S4B.RESET.contract",
     "S4B.FALLBACK.charger"
@@ -822,19 +796,7 @@
     "S4C.V.5V",
     "S4C.V.5V_OUT",
     "S4C.V.5V_SW",
-    "S4C.V.FB",
-    "S4C.V.NTC",
-    "S4C.V.PD_OK_N",
-    "S4C.V.SCL",
-    "S4C.V.SDA",
-    "S4C.V.SNS_N",
-    "S4C.V.SNS_P",
-    "S4C.V.SW_GATE",
-    "S4C.V.VIN_SNS",
-    "S4C.V.VOUT_SNS",
-    "S4C.V.OUT_EN",
-    "S4C.V.SW_GATE.2",
-    "S4C.V.VOUT_SNS.2",
+    "S4C.V.SW_GATE.on",
     "S4C.T.on",
     "S4C.V.dip",
     "S4C.T.off",
@@ -859,16 +821,6 @@
     "S4D.V.5V",
     "S4D.V.5V_OUT",
     "S4D.V.5V_SW",
-    "S4D.V.FB",
-    "S4D.V.NTC",
-    "S4D.V.PD_OK_N",
-    "S4D.V.SCL",
-    "S4D.V.SDA",
-    "S4D.V.SNS_N",
-    "S4D.V.SNS_P",
-    "S4D.V.SW_GATE",
-    "S4D.V.VIN_SNS",
-    "S4D.V.VOUT_SNS",
     "S4D.I.in",
     "S4D.F.SW",
     "S4D.V.J301",
@@ -894,7 +846,6 @@
    "title": "Load, switching and heat (feeds the models)",
    "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
    "checks": [
-    "S5.F.SW",
     "S5.RING.HL_BUCK",
     "S5.VLOAD.3V3",
     "S5.VLOAD.5V",
@@ -1251,24 +1202,6 @@
    "hazardous": false
   },
   {
-   "id": "S2USB5.V.NTC",
-   "stage": "S2USB5",
-   "kind": "v",
-   "what": "NTC",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.65,
-    "min": 1.557,
-    "max": 1.742,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NTC",
-   "hazardous": false
-  },
-  {
    "id": "S2USB5.V.PD_OK_N",
    "stage": "S2USB5",
    "kind": "v",
@@ -1545,24 +1478,6 @@
    "hazardous": false
   },
   {
-   "id": "S2BENCH20.V.NTC",
-   "stage": "S2BENCH20",
-   "kind": "v",
-   "what": "NTC",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.65,
-    "min": 1.557,
-    "max": 1.742,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NTC",
-   "hazardous": false
-  },
-  {
    "id": "S2BENCH20.V.PD_OK_N",
    "stage": "S2BENCH20",
    "kind": "v",
@@ -1763,11 +1678,11 @@
    "measure": "DMM DC volts",
    "expect": {
     "value": 4.75,
-    "min": 4.56,
-    "max": 4.94,
+    "min": 4.18,
+    "max": 5.32,
     "unit": "V"
    },
-   "basis": "regulated by U201 (expectation 'Buck 5V/5V' (VFB * (1 + Rtop / Rbot)))",
+   "basis": "set for this state: TPS54302 at maximum duty from a 5 V input: VBUS less the high-side drop and the off-time loss. Maximum duty was not read from the datasheet (UNVERIFIED), so 0.95 x VIN with a wide window; record the value with the VBUS reading. UVLO falling is 3.3/3.6/3.9 V (SLVSDG6B 5.5)",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V",
@@ -1805,168 +1720,6 @@
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V_SW",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.FB",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "FB (U201 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.5576,
-    "min": 0.5197,
-    "max": 0.5955,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.596 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.NTC",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "NTC",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.65,
-    "min": 1.557,
-    "max": 1.742,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NTC",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.PD_OK_N",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "PD_OK_N",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U101.PG, U402.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "PD_OK_N",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.SCL",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA9/PA11 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.SDA",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA10/PA12 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.SNS_N",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "SNS_N",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 4.75,
-    "min": 4.503,
-    "max": 4.997,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNS_N",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.SNS_P",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "SNS_P",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 4.75,
-    "min": 4.503,
-    "max": 4.997,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNS_P",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.SW_GATE",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "SW_GATE",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 4.75,
-    "min": 4.503,
-    "max": 4.998,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SW_GATE",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.VIN_SNS",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "VIN_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.6522,
-    "min": 0.6096,
-    "max": 0.6948,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA4 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VIN_SNS",
    "hazardous": false
   },
   {
@@ -2020,39 +1773,6 @@
    "hazardous": false
   },
   {
-   "id": "S4A.V.PD_OK_N.2",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "PD_OK_N high (no contract)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.1,
-    "max": 3.4,
-    "unit": "V"
-   },
-   "basis": "PG is open drain and released without a contract (CH224DS1 p.2); R104 10k to 3V3",
-   "feeds": "firmware's contract detection",
-   "net": null,
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.5V.dropout",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "5 V rail with VBUS at 5 V: record, with the VBUS reading",
-   "measure": "DMM DC volts at C204",
-   "expect": {
-    "min": 4.0,
-    "max": 5.2,
-    "unit": "V"
-   },
-   "basis": "TPS54302 at maximum duty: VBUS less the high-side drop and the off-time loss. The maximum duty cycle was not read from the datasheet (UNVERIFIED); the tool's 0.95 x VIN is a guess. UVLO falling is 3.3/3.6/3.9 V (SLVSDG6B 5.5): a sagging port can make the buck cycle",
-   "feeds": "whether the MCU stays up on a weak 5 V port (3.3 V LDO needs about 3.6 V)",
-   "net": null,
-   "hazardous": false
-  },
-  {
    "id": "S4A.I.idle5",
    "stage": "S4A",
    "kind": "i",
@@ -2067,6 +1787,23 @@
    "basis": "CH224K 1.7 mA through R101, MCU about 2 mA at 16 MHz, LEDs up to 2.7 mA if lit, INA180 0.26 mA max, dividers 0.3 mA (IC currents UNVERIFIED from memory)",
    "feeds": "standby power on a 5 V port",
    "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.V.NTC.room",
+   "stage": "S4A",
+   "kind": "v",
+   "what": "NTC at room temperature (note the room temperature)",
+   "measure": "DMM DC volts at C307",
+   "expect": {
+    "value": 1.65,
+    "min": 1.45,
+    "max": 1.92,
+    "unit": "V"
+   },
+   "basis": "10k B3950 with R312 10k to 3.3 V: 1.91 V at 18 C, 1.72 V at 23 C, 1.65 V at 25 C, 1.47 V at 30 C (beta equation; no MPN chosen, tolerance unknown). Replaces the tool's NTC rows, which take the thermistor as a fixed 10k",
+   "feeds": "R312 and thermistor fitted and of the right value",
+   "net": "NTC",
    "hazardous": false
   },
   {
@@ -2116,7 +1853,7 @@
     "abs": true,
     "unit": "V"
    },
-   "basis": "Q301 off (set by hints.json)",
+   "basis": "Q301 off (VGS +0.00 V against -2 V)",
    "feeds": "sequencing",
    "net": "5V_OUT",
    "hazardous": false
@@ -2137,168 +1874,6 @@
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V_SW",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.FB",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "FB (U201 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.5963,
-    "min": 0.5565,
-    "max": 0.6361,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.596 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.NTC",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "NTC",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.65,
-    "min": 1.557,
-    "max": 1.742,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NTC",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.PD_OK_N",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "PD_OK_N",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U101.PG, U402.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "PD_OK_N",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.SCL",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA9/PA11 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.SDA",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA10/PA12 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.SNS_N",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "SNS_N",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNS_N",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.SNS_P",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "SNS_P",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNS_P",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.SW_GATE",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "SW_GATE",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SW_GATE",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.VIN_SNS",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "VIN_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 2.609,
-    "min": 2.468,
-    "max": 2.749,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA4 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VIN_SNS",
    "hazardous": false
   },
   {
@@ -2330,21 +1905,6 @@
    },
    "basis": "record: PD negotiation takes a few hundred ms (UNVERIFIED from memory); the 5 V plateau is the time the firmware must wait before enabling the output",
    "feeds": "firmware start-up sequencing: output enable delay after reset",
-   "net": null,
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.PD_OK_N.2",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "PD_OK_N low once VBUS is at 20 V (and high, 3.3 V, during the 5 V plateau)",
-   "measure": "DMM or scope on PD_OK_N",
-   "expect": {
-    "max": 0.4,
-    "unit": "V"
-   },
-   "basis": "PG is open drain, power-good, active low (CH224DS1 section 4.3 p.2), pulled to 3V3 by R104 10k (0.33 mA sink). Low level at that current UNVERIFIED",
-   "feeds": "firmware reads PA7 as 'contract made'; R104 value",
    "net": null,
    "hazardous": false
   },
@@ -2409,23 +1969,6 @@
    },
    "basis": "absolute maximum of the CH224K VBUS detect pin is 13.5 V (CH224DS1 p.6); the datasheet asks for a series resistor but gives no value in the text (p.2). If the pin does not clamp it reads 20 V here: record the value",
    "feeds": "R102 value and the waiver 'absmax: U101.VBUS' in top.py",
-   "net": null,
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.VIN_SNS.2",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "VIN_SNS at 20 V",
-   "measure": "DMM DC volts at C306",
-   "expect": {
-    "value": 2.609,
-    "min": 2.53,
-    "max": 2.69,
-    "unit": "V"
-   },
-   "basis": "20 V x 15k / (100k + 15k), 1 % resistors, VBUS +-0 (scale by the measured VBUS / 20)",
-   "feeds": "R310/R311 and the firmware's VIN scale (7.667 V per volt)",
    "net": null,
    "hazardous": false
   },
@@ -2549,204 +2092,7 @@
    "hazardous": false
   },
   {
-   "id": "S4C.V.FB",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "FB (U201 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.5963,
-    "min": 0.5565,
-    "max": 0.6361,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.596 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.NTC",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "NTC",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.65,
-    "min": 1.557,
-    "max": 1.742,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NTC",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.PD_OK_N",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "PD_OK_N",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U101.PG, U402.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "PD_OK_N",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.SCL",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA9/PA11 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.SDA",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA10/PA12 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.SNS_N",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "SNS_N",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNS_N",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.SNS_P",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "SNS_P",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNS_P",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.SW_GATE",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "SW_GATE",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SW_GATE",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.VIN_SNS",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "VIN_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 2.609,
-    "min": 2.468,
-    "max": 2.749,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA4 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VIN_SNS",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.VOUT_SNS",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "VOUT_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 2.54,
-    "min": 2.403,
-    "max": 2.677,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA1 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VOUT_SNS",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.OUT_EN",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "OUT_EN high",
-   "measure": "DMM DC volts at R307",
-   "expect": {
-    "value": 3.3,
-    "min": 3.1,
-    "max": 3.4,
-    "unit": "V"
-   },
-   "basis": "PA6 push-pull high into R307 100k (33 uA)",
-   "feeds": "firmware pin map",
-   "net": null,
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.SW_GATE.2",
+   "id": "S4C.V.SW_GATE.on",
    "stage": "S4C",
    "kind": "v",
    "what": "SW_GATE with the switch on",
@@ -2757,26 +2103,9 @@
     "max": 0.56,
     "unit": "V"
    },
-   "basis": "5.08 V x 10k / (100k + 10k) = 0.462 V plus the 2N7002's drop at 46 uA (a few mV): VGS of Q301 = -4.6 V, where it is specified at 7.7 mohm (SLPS454B, web viewer) and inside +-12 V",
+   "basis": "5.08 V x R306 10k / (R305 100k + R306 10k) = 0.462 V plus the 2N7002's drop at 46 uA (a few mV): VGS of Q301 = -4.6 V, where it is specified at 7.7 mohm (SLPS454B, web viewer) and inside +-12 V",
    "feeds": "R305/R306 divider; gate drive margin",
-   "net": null,
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.VOUT_SNS.2",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "VOUT_SNS with the output on, no load",
-   "measure": "DMM DC volts at C305",
-   "expect": {
-    "value": 2.54,
-    "min": 2.46,
-    "max": 2.62,
-    "unit": "V"
-   },
-   "basis": "5.08 V x 10k / (10k + 10k); under the 2.8 V the design allows on this net",
-   "feeds": "R308/R309 and the firmware's VOUT scale (x2)",
-   "net": null,
+   "net": "SW_GATE",
    "hazardous": false
   },
   {
@@ -2926,186 +2255,6 @@
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V_SW",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.FB",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "FB (U201 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.5963,
-    "min": 0.5565,
-    "max": 0.6361,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.596 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.NTC",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "NTC",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.65,
-    "min": 1.557,
-    "max": 1.742,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NTC",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.PD_OK_N",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "PD_OK_N",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U101.PG, U402.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "PD_OK_N",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.SCL",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA9/PA11 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.SDA",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA10/PA12 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.SNS_N",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "SNS_N",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNS_N",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.SNS_P",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "SNS_P",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNS_P",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.SW_GATE",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "SW_GATE",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SW_GATE",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.VIN_SNS",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "VIN_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 2.609,
-    "min": 2.468,
-    "max": 2.749,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA4 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VIN_SNS",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.VOUT_SNS",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "VOUT_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 2.54,
-    "min": 2.403,
-    "max": 2.677,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U402.PA1 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VOUT_SNS",
    "hazardous": false
   },
   {
@@ -3272,25 +2421,11 @@
    "hazardous": false
   },
   {
-   "id": "S5.F.SW",
-   "stage": "S5",
-   "kind": "f",
-   "what": "SW switching frequency (U201)",
-   "measure": "scope on the switch node, spring-tip ground",
-   "expect": {
-    "unit": "Hz"
-   },
-   "basis": "no FSW fact: record it",
-   "feeds": "inductor and loss estimates",
-   "net": "SW",
-   "hazardous": false
-  },
-  {
    "id": "S5.RING.HL_BUCK",
    "stage": "S5",
    "kind": "ring",
-   "what": "hot loop HL_BUCK: ringing frequency on SW, then again with a known capacitor (C_add, about 100 pF to 1 nF C0G) across the low-side switch",
-   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance",
+   "what": "hot loop HL_BUCK: ringing frequency on SW, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",
+   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance. C_add dissipates C x V^2 x f_sw: keep the run short",
    "expect": {
     "unit": "nH"
    },
@@ -3346,7 +2481,8 @@
    },
    "basis": "0.35 W (about 30 mohm DCR at 3 A plus core, estimate)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.35
+   "w": 0.35,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.Q301",
@@ -3359,7 +2495,8 @@
    },
    "basis": "0.1 W (about 10 mohm at 3 A with 5 V gate drive)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.1
+   "w": 0.1,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.R301",
@@ -3372,7 +2509,8 @@
    },
    "basis": "0.09 W (10 mohm at 3 A)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.09
+   "w": 0.09,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.U201",
@@ -3385,7 +2523,8 @@
    },
    "basis": "0.75 W (15 W out at about 91 % from 20 V: 85 and 40 mohm FETs at 3 A plus switching, estimate)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.75
+   "w": 0.75,
+   "hazardous": false
   },
   {
    "id": "S6.ADC.ISENSE.zero",
@@ -3637,6 +2776,10 @@
   {
    "level": "warn",
    "text": "source bench20: the ceiling rests on limits marked UNVERIFIED: D101 (SMAJ20A working voltage)"
+  },
+  {
+   "level": "info",
+   "text": "4 generated checks left out by hints.json skip_checks (reasons in the hints file): S2USB5.V.NTC, S2BENCH20.V.NTC, S4B.V.PD_OK_N, S5.F.SW"
   }
  ],
  "decisions": [
@@ -3652,8 +2795,7 @@
   "R305 value (a lower value turns off faster at the cost of on-state current); firmware overcurrent strategy",
   "R305/R306 divider; gate drive margin",
   "R306/C308 values, or a gate-to-drain capacitor for a real slew limit; maximum load capacitance in the spec",
-  "R308/R309 and the firmware's VOUT scale (x2)",
-  "R310/R311 and the firmware's VIN scale (7.667 V per volt)",
+  "R312 and thermistor fitted and of the right value",
   "R403 value or the LED part",
   "R404 value",
   "VIN scale constant; whether to calibrate against the internal reference",
@@ -3672,21 +2814,17 @@
   "feedback divider: the regulator is regulating to the right point",
   "firmware current scale (2 A per volt) and calibration constants",
   "firmware interlock: minimum VIN and PD_OK_N before OUT_EN",
-  "firmware pin map",
   "firmware pin map; whether J402 should carry 3V3 at all",
   "firmware power states",
   "firmware power states; quiescent budget",
-  "firmware reads PA7 as 'contract made'; R104 value",
   "firmware rule for enabling the output (minimum VIN and PD_OK_N), and what the product tells the user about small chargers",
   "firmware sequencing after a watchdog reset",
   "firmware start-up sequencing: output enable delay after reset",
   "firmware toolchain and pin map",
   "firmware trip level and filter; R305 (turn-off speed)",
   "firmware zero offset and the smallest current it reports",
-  "firmware's contract detection",
   "gate drive level; Q301 heat figure (0.1 W declared)",
   "gate resistors and snubbers; calibrates the hot-loop solver",
-  "inductor and loss estimates",
   "inductor ripple and loss estimates (L201 choice, README open item 2)",
   "output capacitance and copper width",
   "output capacitance and whether a feed-forward capacitor across R201 is needed",
@@ -3706,7 +2844,6 @@
   "thermal derating and copper area; calibrates the thermal model",
   "thermistor part choice and the firmware's conversion table",
   "whether an external pull-up and debounce capacitor are needed",
-  "whether the MCU stays up on a weak 5 V port (3.3 V LDO needs about 3.6 V)",
   "which sources the board runs from; firmware's 'no PD' detection threshold on VIN_SNS"
  ],
  "hints_why": {

@@ -154,7 +154,7 @@ def _fet_on(d, ref, role, V, parent, on_fets=()):
             if fs and fd:
                 extra.append((fs, fd, 1.0))
         vg = d.solve(known, extra_g=extra).get(g)
-    vs = 0.0 if d.is_ground(s) else V.get(s)
+    vs = 0.0 if d.near_ground(s) else V.get(s)
     if vg is None or vs is None:
         return None, f"gate {g} not driven with blank firmware" if vg is None else f"source {s} not live"
     vth = d.fact(ref, "VGS_TH_MAX") or DEF_VTH
@@ -297,12 +297,23 @@ def led_currents(d, V):
     return out
 
 
-def resistor_currents(d, V):
+def on_channels(d, P):
+    """conductances for the FET channels a propagation left on: [(source net, drain net, 1 S)]."""
+    out = []
+    for r, x in (P.get("decided") or {}).items():
+        if x[0] == "on" and d.role.get(r) in ("fet_n", "fet_p"):
+            s, dd = d.net_at(r, "S"), d.net_at(r, "D")
+            if s and dd:
+                out.append((s, dd, 1.0))
+    return out
+
+
+def resistor_currents(d, V, extra_g=None):
     """{rail: amps} drawn from each live rail by the resistor network alone (dividers, pull-downs, bleeders)."""
     fixed = {n: v for n, v in V.items() if v is not None}
     for g in d.grounds:
         fixed[g] = 0.0
-    sol = d.solve(fixed)
+    sol = d.solve(fixed, extra_g=extra_g)
     draw = {}
     for ref, role, a, b, r in d.dc_edges():
         if role != "resistor":

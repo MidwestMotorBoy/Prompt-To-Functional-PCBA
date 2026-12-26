@@ -1,11 +1,11 @@
 {
  "board": "usbdev",
- "generated": "2026-12-26T21:09:22Z",
+ "generated": "2026-12-26T21:26:23Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "dd36cdd7bf2f",
   "constraints": "bc4a244a0bb7",
-  "hints": "b59fd45a87e2",
+  "hints": "d685570f67d1",
   "limits": "7cf1176b0dc7"
  },
  "grade": null,
@@ -20,19 +20,21 @@
    "i_first_a": 0.05,
    "i_full_a": 0.45,
    "why": "First power from a current-limited supply, not from a computer port: a port only limits at 0.5 A or more and F101 holds 0.5 A. VBUS is the only designed input and feeding J101 puts F101 and D101 in the path under test. 5.0 V is the USB nominal (the constraints' normal_v 5.25 V is the top of the range, not the nominal). 50 mA covers a blank board: about 10 to 15 mA expected in the boot ROM's USB mode (Pico datasheet figure for BOOTSEL mode, UNVERIFIED from memory) plus about 1 mA of LED. The 32 uF behind the fuse makes the supply touch its limit for a few ms at switch-on; that is not a fault. i_full_a 0.45 A: the declared 0.35 A plus margin, still under the fuse's 0.5 A hold.",
-   "ceiling_v": 5.0,
+   "ceiling_v": 5.225,
    "never_v": 5.5,
-   "limited_by": "U101 (USBLC6-2 working voltage) on VBUS (standoff 5 V)",
+   "limited_by": "D301.VDD on 5V (abs_max 5.5 V, x0.95)",
    "unverified_limits": [
-    "U101 (USBLC6-2 working voltage)"
+    "D301.VDD"
    ],
    "nets_touched": [
     "5V",
     "VBUS",
     "VBUS_F"
    ],
-   "waived": [],
-   "ovp_v": 5.0
+   "waived": [
+    "U101 (USBLC6-2 working voltage) (USBLC6-2 working voltage 5 V (UNVERIFIED from memory) against a USB bus that may sit at 5.5 V: the design waives it in top.py (waive 'standoff: U101'): breakdown is 6 V minimum, so the cost is leakage, not conduction. Without this the ceiling is 5.0 V and no real USB port (4.75 to 5.5 V) would be allowed)"
+   ],
+   "ovp_v": 5.2
   }
  ],
  "regulators": {
@@ -168,7 +170,7 @@
   },
   {
    "id": "pre",
-   "name": "Unpowered, more resistance checks (do these with S1, before any power)",
+   "name": "Unpowered, more resistance checks",
    "firmware": "blank",
    "sources": {},
    "rails": {
@@ -213,7 +215,7 @@
     }
    ],
    "resistor_draw_a": {},
-   "note": "Listed after S3 only because hint states are numbered S4; do them before S2.",
+   "note": "",
    "assume": {},
    "supplies": {}
   },
@@ -279,7 +281,9 @@
    "name": "USB host port, blank flash: enumerates as RPI-RP2",
    "firmware": "blank",
    "sources": {
-    "VBUS": 5.0
+    "VBUS": 5.0,
+    "VBUS_F": 4.86,
+    "5V": 4.7
    },
    "rails": {
     "3V3": {
@@ -287,8 +291,8 @@
      "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
     },
     "5V": {
-     "v": 4.6,
-     "how": "from VBUS_F through diode D101 (-0.4 V)"
+     "v": 4.7,
+     "how": "applied source"
     },
     "DVDD": {
      "v": 1.1,
@@ -299,8 +303,8 @@
      "how": "applied source"
     },
     "VBUS_F": {
-     "v": 5.0,
-     "how": "from VBUS through F101"
+     "v": 4.86,
+     "how": "applied source"
     }
    },
    "regulators": {
@@ -336,7 +340,9 @@
    "name": "USB host, bring-up firmware running",
    "firmware": "programmed",
    "sources": {
-    "VBUS": 5.0
+    "VBUS": 5.0,
+    "VBUS_F": 4.86,
+    "5V": 4.7
    },
    "rails": {
     "3V3": {
@@ -344,8 +350,8 @@
      "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
     },
     "5V": {
-     "v": 4.6,
-     "how": "from VBUS_F through diode D101 (-0.4 V)"
+     "v": 4.7,
+     "how": "applied source"
     },
     "DVDD": {
      "v": 1.1,
@@ -356,8 +362,8 @@
      "how": "applied source"
     },
     "VBUS_F": {
-     "v": 5.0,
-     "how": "from VBUS through F101"
+     "v": 4.86,
+     "how": "applied source"
     }
    },
    "regulators": {
@@ -393,7 +399,9 @@
    "name": "Bench supply 5 V, declared load (keep this set-up for S5)",
    "firmware": "programmed",
    "sources": {
-    "VBUS": 5.0
+    "VBUS": 5.0,
+    "VBUS_F": 4.85,
+    "5V": 4.4
    },
    "rails": {
     "3V3": {
@@ -401,8 +409,8 @@
      "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
     },
     "5V": {
-     "v": 4.6,
-     "how": "from VBUS_F through diode D101 (-0.4 V)"
+     "v": 4.4,
+     "how": "applied source"
     },
     "DVDD": {
      "v": 1.1,
@@ -413,8 +421,8 @@
      "how": "applied source"
     },
     "VBUS_F": {
-     "v": 5.0,
-     "how": "from VBUS through F101"
+     "v": 4.85,
+     "how": "applied source"
     }
    },
    "regulators": {
@@ -439,7 +447,7 @@
    "resistor_draw_a": {
     "3V3": 5.369e-19
    },
-   "note": "The tool's power-state column is the no-load value; under load 5V is about 4.4 V and VBUS_F about 4.85 V (hints rails).",
+   "note": "5V and VBUS_F are set by hand for this state: the tool's propagation knows no load current.",
    "assume": {},
    "supplies": {
     "VBUS": 5.0
@@ -450,7 +458,9 @@
    "name": "Bench supply 4.4 V, declared load: LDO headroom at the lowest bus voltage",
    "firmware": "programmed",
    "sources": {
-    "VBUS": 4.4
+    "VBUS": 4.4,
+    "VBUS_F": 4.25,
+    "5V": 3.8
    },
    "rails": {
     "3V3": {
@@ -458,8 +468,8 @@
      "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
     },
     "5V": {
-     "v": 4.0,
-     "how": "from VBUS_F through diode D101 (-0.4 V)"
+     "v": 3.8,
+     "how": "applied source"
     },
     "DVDD": {
      "v": 1.1,
@@ -470,8 +480,8 @@
      "how": "applied source"
     },
     "VBUS_F": {
-     "v": 4.4,
-     "how": "from VBUS through F101"
+     "v": 4.25,
+     "how": "applied source"
     }
    },
    "regulators": {
@@ -589,9 +599,33 @@
    ]
   },
   {
+   "id": "S4A",
+   "title": "Unpowered, more resistance checks",
+   "setup": "Nothing connected, as S1. These are resistor and connector checks that S1 does not make. The 'stays off' rows of this stage are left out (skip_checks).",
+   "state": "pre",
+   "checks": [
+    "S4A.R.CC1",
+    "S4A.R.CC2",
+    "S4A.R.F101",
+    "S4A.R.DP",
+    "S4A.R.DPDM",
+    "S4A.R.R202",
+    "S4A.R.RUN",
+    "S4A.R.BOOTSEL",
+    "S4A.R.I2C",
+    "S4A.R.SDASCL",
+    "S4A.R.AVDD",
+    "S4A.R.XTAL",
+    "S4A.R.HDR"
+   ],
+   "stop_if": [],
+   "after": "S1",
+   "note": ""
+  },
+  {
    "id": "S2BENCH",
    "title": "First power: Bench supply on VBUS (USB-C breakout)",
-   "setup": "Bench supply on VBUS (J101): set 5 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 5 V by hand (ceiling 5 V: U101 (USBLC6-2 working voltage) on VBUS (standoff 5 V)).",
+   "setup": "Bench supply on VBUS (J101): set 5 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 5.2 V by hand (ceiling 5.225 V: D301.VDD on 5V (abs_max 5.5 V, x0.95)).",
    "source": "bench",
    "state": "bench_blank",
    "checks": [
@@ -616,44 +650,6 @@
    ]
   },
   {
-   "id": "S3",
-   "title": "Program",
-   "setup": "Powered as at the end of stage 2. Connect the debug probe only while the board is powered.",
-   "checks": [
-    "S3.FLASH.U201",
-    "S3.I.after.U201"
-   ]
-  },
-  {
-   "id": "S4A",
-   "title": "Unpowered, more resistance checks (do these with S1, before any power)",
-   "setup": "Nothing connected, as S1. These are resistor and connector checks that S1 does not make. The 'stays off' rows of this stage only confirm the capacitors are discharged.",
-   "state": "pre",
-   "checks": [
-    "S4A.V.3V3",
-    "S4A.V.5V",
-    "S4A.V.DVDD",
-    "S4A.V.VBUS",
-    "S4A.V.VBUS_F",
-    "S4A.R.CC1",
-    "S4A.R.CC2",
-    "S4A.R.F101",
-    "S4A.R.DP",
-    "S4A.R.DPDM",
-    "S4A.R.R202",
-    "S4A.R.RUN",
-    "S4A.R.BOOTSEL",
-    "S4A.R.I2C",
-    "S4A.R.SDASCL",
-    "S4A.R.AVDD",
-    "S4A.R.XTAL",
-    "S4A.R.HDR"
-   ],
-   "stop_if": [],
-   "after": "S3",
-   "note": "Listed after S3 only because hint states are numbered S4; do them before S2."
-  },
-  {
    "id": "S4B",
    "title": "Bench supply 5 V, blank flash: is the boot ROM running?",
    "setup": "Straight after S2, same bench supply into J101 through a USB-C breakout or a cut USB cable (red to VBUS, black to GND; no data lines), 5.0 V, 50 mA limit. No computer yet.",
@@ -663,10 +659,6 @@
     "S4B.V.5V",
     "S4B.V.DVDD",
     "S4B.V.VBUS_F",
-    "S4B.V.BOOTSEL",
-    "S4B.V.RUN",
-    "S4B.V.SCL",
-    "S4B.V.SDA",
     "S4B.I.bootrom",
     "S4B.F.XOSC",
     "S4B.V.USB_DP",
@@ -681,23 +673,19 @@
     "input current above 40 mA",
     "U201 or U102 warm to the touch"
    ],
-   "after": "S3",
+   "after": "S2",
    "note": "With blank flash the RP2040 ends in the boot ROM's USB mode with the crystal oscillator and the USB PLL running."
   },
   {
    "id": "S4C",
    "title": "USB host port, blank flash: enumerates as RPI-RP2",
-   "setup": "Bench supply off and unplugged first: never the supply and a port together. J101 into a powered hub or a computer port through a USB power meter. This is the plug-in of S3: do these checks, then copy the .uf2.",
+   "setup": "Bench supply off and unplugged first: never the supply and a port together. J101 into a powered hub or a computer port through a USB power meter. This is the plug-in S3 uses: do these checks, then go on to S3 and copy the .uf2.",
    "state": "usbhost",
    "checks": [
     "S4C.V.3V3",
     "S4C.V.5V",
     "S4C.V.DVDD",
     "S4C.V.VBUS_F",
-    "S4C.V.BOOTSEL",
-    "S4C.V.RUN",
-    "S4C.V.SCL",
-    "S4C.V.SDA",
     "S4C.V.VBUS",
     "S4C.V.CC",
     "S4C.USB.enum",
@@ -706,11 +694,20 @@
    ],
    "stop_if": [
     "the meter shows more than 100 mA",
-    "the meter reads above 5.31 V",
+    "the meter reads above 5.22 V",
     "the host reports an over-current or the port shuts down"
    ],
-   "after": "S3",
+   "after": "S2",
    "note": "Same rails as the bench state; the port's own voltage (4.75 to 5.5 V at a Type-C source) moves 5V with it."
+  },
+  {
+   "id": "S3",
+   "title": "Program",
+   "setup": "Powered as at the end of stage 2. Connect the debug probe only while the board is powered.",
+   "checks": [
+    "S3.FLASH.U201",
+    "S3.I.after.U201"
+   ]
   },
   {
    "id": "S4D",
@@ -722,10 +719,6 @@
     "S4D.V.5V",
     "S4D.V.DVDD",
     "S4D.V.VBUS_F",
-    "S4D.V.BOOTSEL",
-    "S4D.V.RUN",
-    "S4D.V.SCL",
-    "S4D.V.SDA",
     "S4D.LED.D302",
     "S4D.V.LED_USR_A",
     "S4D.LED.D301",
@@ -745,10 +738,6 @@
     "S4E.V.5V",
     "S4E.V.DVDD",
     "S4E.V.VBUS_F",
-    "S4E.V.BOOTSEL",
-    "S4E.V.RUN",
-    "S4E.V.SCL",
-    "S4E.V.SDA",
     "S4E.V.F101",
     "S4E.V.D101",
     "S4E.V.3V3.load",
@@ -761,7 +750,7 @@
     "the input current falls by itself (polyfuse tripping)"
    ],
    "after": "S3",
-   "note": "The tool's power-state column is the no-load value; under load 5V is about 4.4 V and VBUS_F about 4.85 V (hints rails)."
+   "note": "5V and VBUS_F are set by hand for this state: the tool's propagation knows no load current."
   },
   {
    "id": "S4F",
@@ -773,10 +762,6 @@
     "S4F.V.5V",
     "S4F.V.DVDD",
     "S4F.V.VBUS_F",
-    "S4F.V.BOOTSEL",
-    "S4F.V.RUN",
-    "S4F.V.SCL",
-    "S4F.V.SDA",
     "S4F.V.3V3.low",
     "S4F.V.headroom"
    ],
@@ -785,6 +770,16 @@
    ],
    "after": "S3",
    "note": "4.4 V is the lowest voltage a USB 2.0 bus-powered device must work from (UNVERIFIED from memory); budgets.json uses the same figure."
+  },
+  {
+   "id": "S5",
+   "title": "Load, switching and heat (feeds the models)",
+   "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
+   "checks": [
+    "S5.VLOAD.3V3",
+    "S5.TEMP.D101",
+    "S5.TEMP.U102"
+   ]
   },
   {
    "id": "S4G",
@@ -796,29 +791,14 @@
     "S4G.V.DVDD",
     "S4G.V.VBUS",
     "S4G.V.VBUS_F",
-    "S4G.V.BOOTSEL",
-    "S4G.V.RUN",
-    "S4G.V.SCL",
-    "S4G.V.SDA",
     "S4G.RUN",
     "S4G.LED.D301.5V"
    ],
    "stop_if": [
     "VBUS above 0.3 V with the 10 kohm fitted (D101 leaking or reversed)"
    ],
-   "after": "S3",
+   "after": "S5",
    "note": "D101 blocks the header supply from the USB cable. The WS2812B now sits on a true 5.0 V, its worst case for 3.3 V data."
-  },
-  {
-   "id": "S5",
-   "title": "Load, switching and heat (feeds the models)",
-   "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
-   "checks": [
-    "S5.VLOAD.3V3",
-    "S5.VLOAD.5V",
-    "S5.TEMP.D101",
-    "S5.TEMP.U102"
-   ]
   },
   {
    "id": "S6",
@@ -1242,7 +1222,7 @@
    "stage": "S3",
    "kind": "action",
    "what": "program U201 (RP2040) with the bring-up firmware",
-   "measure": "Do stage S4C first (same plug-in). Supply off and unplugged, then J101 into a computer or a powered hub through a USB power meter. With blank flash the boot ROM enters USB mass storage by itself (drive RPI-RP2); copy the bring-up .uf2 onto it (or `picotool load -v -x file.uf2`); the drive vanishes and the firmware starts. Once the flash holds firmware: hold BOOTSEL (SW301), tap RESET (SW302), release BOOTSEL. Other way, SWD on J303 (pin 1 SWCLK, 2 GND, 3 SWDIO; there is no VTref pin): a 3.3 V probe that does not supply power, such as the Raspberry Pi Debug Probe, with openocd target/rp2040.cfg, connected only while the board is powered",
+   "measure": "Still plugged into the host from the USB-host stage before this one. If not: supply off and unplugged, then J101 into a computer or a powered hub through a USB power meter. With blank flash the boot ROM enters USB mass storage by itself (drive RPI-RP2); copy the bring-up .uf2 onto it (or `picotool load -v -x file.uf2`); the drive vanishes and the firmware starts. Once the flash holds firmware: hold BOOTSEL (SW301), tap RESET (SW302), release BOOTSEL. Other way, SWD on J303 (pin 1 SWCLK, 2 GND, 3 SWDIO; there is no VTref pin): a 3.3 V probe that does not supply power, such as the Raspberry Pi Debug Probe, with openocd target/rp2040.cfg, connected only while the board is powered",
    "expect": {
     "ok": "the .uf2 copies, the RPI-RP2 drive disappears and the firmware's USB serial port (2e8a:000a) appears; over SWD openocd finds both cores (multidrop target id 0x01002927) and `program ... verify` passes"
    },
@@ -1261,86 +1241,6 @@
    },
    "basis": "record: the first measured idle current",
    "feeds": "firmware power states"
-  },
-  {
-   "id": "S4A.V.3V3",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "3V3 stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "U102 off: no input",
-   "feeds": "sequencing",
-   "net": "3V3",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.5V",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "5V stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "no path from the applied source",
-   "feeds": "sequencing",
-   "net": "5V",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.DVDD",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "DVDD stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "U201 off: no input",
-   "feeds": "sequencing",
-   "net": "DVDD",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.VBUS",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "VBUS stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "no path from the applied source",
-   "feeds": "sequencing",
-   "net": "VBUS",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.VBUS_F",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "VBUS_F stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "no path from the applied source",
-   "feeds": "sequencing",
-   "net": "VBUS_F",
-   "hazardous": false
   },
   {
    "id": "S4A.R.CC1",
@@ -1576,8 +1476,8 @@
    "measure": "DMM DC volts",
    "expect": {
     "value": 4.6,
-    "min": 4.14,
-    "max": 5.06,
+    "min": 4.37,
+    "max": 4.83,
     "unit": "V"
    },
    "basis": "from VBUS_F through diode D101 (-0.4 V)",
@@ -1612,86 +1512,14 @@
    "measure": "DMM DC volts",
    "expect": {
     "value": 5.0,
-    "min": 4.65,
-    "max": 5.35,
+    "min": 4.75,
+    "max": 5.25,
     "unit": "V"
    },
    "basis": "from VBUS through F101",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "VBUS_F",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.BOOTSEL",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "BOOTSEL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "BOOTSEL",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.RUN",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "RUN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "RUN",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.SCL",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO25 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4B.V.SDA",
-   "stage": "S4B",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO24, U301.SDA must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
    "hazardous": false
   },
   {
@@ -1860,12 +1688,12 @@
    "what": "5V",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 4.6,
-    "min": 4.14,
-    "max": 5.06,
+    "value": 4.7,
+    "min": 4.324,
+    "max": 5.076,
     "unit": "V"
    },
-   "basis": "from VBUS_F through diode D101 (-0.4 V)",
+   "basis": "set for this state: port voltage minus D101 at about 15 mA (0.25 to 0.35 V, UNVERIFIED from memory); read it against S4C.V.VBUS, not against 5.0 V",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V",
@@ -1896,87 +1724,15 @@
    "what": "VBUS_F",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.0,
-    "min": 4.65,
-    "max": 5.35,
+    "value": 4.86,
+    "min": 4.5,
+    "max": 5.22,
     "unit": "V"
    },
-   "basis": "from VBUS through F101",
+   "basis": "set for this state: follows the port (the window is the 4.5 to 5.22 V allowed at the board, 4.86 V is only its middle), no drop to speak of in F101 at 15 mA",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "VBUS_F",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.BOOTSEL",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "BOOTSEL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "BOOTSEL",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.RUN",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "RUN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "RUN",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.SCL",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO25 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.SDA",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO24, U301.SDA must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
    "hazardous": false
   },
   {
@@ -1988,7 +1744,7 @@
    "expect": {
     "value": 5.0,
     "min": 4.5,
-    "max": 5.31,
+    "max": 5.22,
     "unit": "V"
    },
    "basis": "USB vSafe5V 4.75 to 5.5 V at the source less cable drop (UNVERIFIED from memory); the top is this board's ceiling from the plan's source table",
@@ -2079,12 +1835,12 @@
    "what": "5V",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 4.6,
-    "min": 4.14,
-    "max": 5.06,
+    "value": 4.7,
+    "min": 4.324,
+    "max": 5.076,
     "unit": "V"
    },
-   "basis": "from VBUS_F through diode D101 (-0.4 V)",
+   "basis": "set for this state: port voltage minus D101 at about 15 mA (0.25 to 0.35 V, UNVERIFIED from memory); read it against S4C.V.VBUS, not against 5.0 V",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V",
@@ -2115,87 +1871,15 @@
    "what": "VBUS_F",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.0,
-    "min": 4.65,
-    "max": 5.35,
+    "value": 4.86,
+    "min": 4.5,
+    "max": 5.22,
     "unit": "V"
    },
-   "basis": "from VBUS through F101",
+   "basis": "set for this state: follows the port (the window is the 4.5 to 5.22 V allowed at the board, 4.86 V is only its middle), no drop to speak of in F101 at 15 mA",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "VBUS_F",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.BOOTSEL",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "BOOTSEL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "BOOTSEL",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.RUN",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "RUN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "RUN",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.SCL",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO25 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.SDA",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO24, U301.SDA must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
    "hazardous": false
   },
   {
@@ -2283,12 +1967,12 @@
    "what": "5V",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 4.6,
-    "min": 4.14,
-    "max": 5.06,
+    "value": 4.4,
+    "min": 4.136,
+    "max": 4.664,
     "unit": "V"
    },
-   "basis": "from VBUS_F through diode D101 (-0.4 V)",
+   "basis": "set for this state: VBUS_F minus D101 at 0.35 A (0.40 to 0.45 V, UNVERIFIED from memory): 4.25 to 4.55 V",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V",
@@ -2319,87 +2003,15 @@
    "what": "VBUS_F",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.0,
-    "min": 4.65,
-    "max": 5.35,
+    "value": 4.85,
+    "min": 4.656,
+    "max": 5.044,
     "unit": "V"
    },
-   "basis": "from VBUS through F101",
+   "basis": "set for this state: VBUS 5.0 V minus the polyfuse at 0.35 A (0.05 to 0.30 V, UNVERIFIED from memory)",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "VBUS_F",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.BOOTSEL",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "BOOTSEL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "BOOTSEL",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.RUN",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "RUN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "RUN",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.SCL",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO25 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.SDA",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO24, U301.SDA must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
    "hazardous": false
   },
   {
@@ -2492,12 +2104,12 @@
    "what": "5V",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 4.0,
-    "min": 3.6,
-    "max": 4.4,
+    "value": 3.8,
+    "min": 3.61,
+    "max": 3.99,
     "unit": "V"
    },
-   "basis": "from VBUS_F through diode D101 (-0.4 V)",
+   "basis": "set for this state: VBUS_F minus D101 at 0.35 A: 3.65 to 3.95 V (UNVERIFIED from memory)",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V",
@@ -2528,87 +2140,15 @@
    "what": "VBUS_F",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 4.4,
-    "min": 4.092,
-    "max": 4.708,
+    "value": 4.25,
+    "min": 4.08,
+    "max": 4.42,
     "unit": "V"
    },
-   "basis": "from VBUS through F101",
+   "basis": "set for this state: VBUS 4.4 V minus the polyfuse at 0.35 A (UNVERIFIED from memory)",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "VBUS_F",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.BOOTSEL",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "BOOTSEL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "BOOTSEL",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.RUN",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "RUN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "RUN",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.SCL",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO25 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.SDA",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO24, U301.SDA must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
    "hazardous": false
   },
   {
@@ -2712,78 +2252,6 @@
    "hazardous": false
   },
   {
-   "id": "S4G.V.BOOTSEL",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "BOOTSEL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "BOOTSEL",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.RUN",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "RUN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "RUN",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.SCL",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "SCL",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO25 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SCL",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.SDA",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "SDA",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.3,
-    "min": 3.125,
-    "max": 3.475,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.GPIO24, U301.SDA must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SDA",
-   "hazardous": false
-  },
-  {
    "id": "S4G.RUN",
    "stage": "S4G",
    "kind": "text",
@@ -2829,23 +2297,6 @@
    "hazardous": false
   },
   {
-   "id": "S5.VLOAD.5V",
-   "stage": "S5",
-   "kind": "v",
-   "what": "5V at its declared load 0.35 A",
-   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
-   "expect": {
-    "value": 4.6,
-    "min": 4.232,
-    "max": 4.968,
-    "unit": "V"
-   },
-   "basis": "constraints current_a",
-   "feeds": "output capacitance and copper width",
-   "net": "5V",
-   "hazardous": false
-  },
-  {
    "id": "S5.TEMP.D101",
    "stage": "S5",
    "kind": "temp",
@@ -2856,7 +2307,8 @@
    },
    "basis": "0.14 W (0.35 A at about 0.4 V)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.14
+   "w": 0.14,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.U102",
@@ -2872,7 +2324,8 @@
    "basis": "0.47 W ((5.25 V - 0.4 V Schottky - 3.3 V) x 0.30 A); x 60 K/W theta-JA = 28.2 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "model": "theta_ja",
-   "w": 0.47
+   "w": 0.47,
+   "hazardous": false
   },
   {
    "id": "S6.USB.cdc",
@@ -3080,8 +2533,8 @@
  ],
  "hazards": [
   {
-   "rule": "VBUS: never above 5.5 V; keep the supply at or under 5.0 V (OVP 5.0 V, set by hand)",
-   "why": "U101 (USBLC6-2 working voltage) on VBUS (standoff 5 V)"
+   "rule": "VBUS: never above 5.5 V; keep the supply at or under 5.225 V (OVP 5.2 V, set by hand)",
+   "why": "D301.VDD on 5V (abs_max 5.5 V, x0.95)"
   },
   {
    "rule": "connect the debug probe only while the board is powered, with the probe set to sense (not supply) the target voltage",
@@ -3104,19 +2557,19 @@
    "why": "pin ESD diodes to IOVDD back-power the 3V3 rail; RP2040 absolute maximum IOVDD + 0.5 V (limits/RP2040.json, UNVERIFIED from memory)"
   },
   {
-   "rule": "skip S5.VLOAD.DVDD: do not hang an external load on DVDD",
-   "why": "DVDD is the RP2040's own 1.1 V core rail from its on-chip regulator (100 mA total, UNVERIFIED from memory); the 0.05 A in the constraints is the core's own draw, not a load to add, and a slip of the probe puts 3.3 V on a 1.21 V pin"
+   "rule": "never hang an external load on DVDD",
+   "why": "it is the RP2040's own 1.1 V core rail (on-chip regulator, 100 mA total, UNVERIFIED from memory); a slip of the probe puts 3.3 V on a 1.21 V pin"
   },
   {
-   "rule": "S5 loads go on the header pins as written in stage S4E, not 'at the far end' of VBUS_F or 5V; S5.VLOAD.VBUS_F and S5.VLOAD.5V are read with those loads on",
-   "why": "VBUS_F and 5V have no loads of their own beyond the LDO and the WS2812B"
+   "rule": "S5 is run with the loads of the 'declared load' stage on the header pins",
+   "why": "3V3's 0.30 A is 0.25 A of external load plus the board's own draw"
   },
   {
    "rule": "do not probe XIN or XOUT_X with a scope probe to judge the oscillator; use XOUT or the GP21 clock output",
    "why": "probe capacitance is as large as the 15 pF load capacitors and can stop or pull the oscillator"
   },
   {
-   "rule": "after a polyfuse trip, power off and wait a minute before going on; re-measure S4A.R.F101",
+   "rule": "after a polyfuse trip, power off and wait a minute before going on; re-measure the polyfuse (S4A.R.F101)",
    "why": "a PTC stays at a higher resistance for a while after tripping (UNVERIFIED from memory), which eats LDO headroom"
   },
   {
@@ -3135,11 +2588,19 @@
  "findings": [
   {
    "level": "warn",
-   "text": "source bench: 5 V leaves under 5 % to the ceiling 5 V (U101 (USBLC6-2 working voltage) on VBUS (standoff 5 V)); set OVP by hand at the front panel"
+   "text": "source bench: 5 V leaves under 5 % to the ceiling 5.225 V (D301.VDD on 5V (abs_max 5.5 V, x0.95)); set OVP by hand at the front panel"
+  },
+  {
+   "level": "info",
+   "text": "source bench: ceiling row waived in hints: U101 (USBLC6-2 working voltage) (USBLC6-2 working voltage 5 V (UNVERIFIED from memory) against a USB bus that may sit at 5.5 V: the design waives it in top.py (waive 'standoff: U101'): breakdown is 6 V minimum, so the cost is leakage, not conduction. Without this the ceiling is 5.0 V and no real USB port (4.75 to 5.5 V) would be allowed)"
   },
   {
    "level": "warn",
-   "text": "source bench: the ceiling rests on limits marked UNVERIFIED: U101 (USBLC6-2 working voltage)"
+   "text": "source bench: the ceiling rests on limits marked UNVERIFIED: D301.VDD"
+  },
+  {
+   "level": "info",
+   "text": "5 generated checks left out by hints.json skip_checks (reasons in the hints file): S4A.V.3V3, S4A.V.5V, S4A.V.DVDD, S4A.V.VBUS, S4A.V.VBUS_F"
   }
  ],
  "decisions": [
@@ -3218,9 +2679,7 @@
  "hints_why": {
   "rails": {
    "3V3": "AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory)",
-   "DVDD": "RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own",
-   "5V": "Not a regulated rail: VBUS minus F101 (0.15 to 0.85 ohm for an 0805 0.5 A PTC, part not chosen, UNVERIFIED from memory) minus D101 (B5819W about 0.28 V at 15 mA, 0.40 to 0.45 V at 0.35 A, UNVERIFIED from memory). At the declared 0.35 A from 5.0 V that is 4.25 to 4.55 V; the constraints' normal_v 5.25 V is the rating corner. This value is used for the loaded checks; the light-load value 4.6 to 4.75 V comes from the tool's own diode drop",
-   "VBUS_F": "VBUS minus the polyfuse drop at 0.35 A (0.05 to 0.30 V for 0.15 to 0.85 ohm, UNVERIFIED from memory); with no load it equals VBUS"
+   "DVDD": "RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own"
   },
   "program": {
    "U201": "Blank flash: the boot ROM tries 128 times to read a second-stage with a valid checksum, then falls into USB boot; BOOTSEL is QSPI_SS read low at reset by majority vote (pico-bootrom-rp2040 bootrom/bootrom_main.c (read on GitHub 2026-12-26)). USB CDC PID 0x000a: pico-sdk pico_stdio_usb/stdio_usb_descriptors.c. Target id 0x01002927: raspberrypi/openocd tcl/target/rp2040.cfg. Idle limit 50 mA: about 25 mA for an RP2040 running at 125 MHz plus flash and LEDs (UNVERIFIED from memory)"

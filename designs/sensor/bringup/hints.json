@@ -15,21 +15,6 @@
   }
  ],
  "rails": {
-  "VIN_F": {
-   "expect_v": 23.8,
-   "tol": 0.05,
-   "why": "24 V less the polyfuse: 1812L020/60 is roughly 1 to 3 ohm cold (UNVERIFIED from memory), 0.1 to 0.3 V at the 0.1 A of the S5 load check; at the 1 to 5 mA of normal running the drop is millivolts (S2 shows 24 V)"
-  },
-  "VIN_P": {
-   "expect_v": 23.4,
-   "tol": 0.05,
-   "why": "at the declared 0.1 A: fuse drop plus SS16 0.45 V (design note in top.py). At the real 1 to 5 mA the SS16 drops about 0.2 to 0.25 V, so S2 will read near 23.75 V, inside its window"
-  },
-  "VIN": {
-   "expect_v": 23.4,
-   "tol": 0.05,
-   "why": "VIN_P through FB101 (DC resistance well under 1 ohm)"
-  },
   "5V0_A": {
    "expect_v": 5.05,
    "tol": 0.05,
@@ -43,6 +28,7 @@
  },
  "regulators": {
   "U201": {
+   "fsw_hz": 700000.0,
    "why": "No override needed for on/off: ~SHDN is tied to VIN (rising threshold 1.05 / 1.25 / 1.38 V, UVLO rising 4 V max, falling 3 V min: LMR16006 datasheet SNVSA24 (TI document viewer, 2026-12-26; the viewer has no page numbers) section 7.5), so the buck starts by about 4.4 V at the terminal. What the generic analysis misses: at the bring-up load (under 15 mA on 5V0) the part pulse-skips (Eco-mode), so SW shows bursts at a few kHz to tens of kHz, not 700 kHz, and the 5V0 ripple is larger than in PWM. IQ 28 uA typ (same section). The limits file gives FSW for the Y version (2100 kHz); this board has the X version: 595 / 700 / 805 kHz (section 7.6)."
   },
   "U301": {
@@ -63,10 +49,11 @@
  "states": [
   {
    "id": "pre",
-   "name": "Unpowered: front end and bus by DMM (do this BEFORE stage S2)",
+   "name": "Unpowered: front end and bus by DMM",
    "sources": {},
    "firmware": "blank",
-   "setup": "Run this right after S1, before any power: the planner can only place hint stages after S3. Nothing on J101, J401, J601. The 'stays off' lines below only confirm the capacitors are discharged.",
+   "after": "S1",
+   "setup": "Nothing on J101, J401, J601. The 'stays off' lines below only confirm the capacitors are discharged.",
    "note": "Checks the netlist-only stages do not make: the BAV199DW pinout (README open item 4), the Kelvin taps and filter resistors, the shield bleed, the bus.",
    "stop_if": [
     "either BAV199 check reads under 0.3 V or open: the diode pairs are not wired as drawn; do not power the board with a sensor connected"
@@ -162,13 +149,14 @@
   },
   {
    "id": "reverse",
-   "name": "Reversed supply, 10 mA limit (may be done before S2)",
+   "name": "Reversed supply, 10 mA limit",
    "sources": {
     "VIN_RAW": -24.0
    },
    "firmware": "blank",
-   "setup": "Swap the leads at J101 (supply + on pin 2 GND, supply - on pin 1). Current limit 10 mA. Go to 5 V first, read the current, then 24 V. Sensor and bus disconnected. Hold 10 s. Restore the leads and repeat S2 I.idle afterwards.",
-   "note": "D101 (SS16, 60 V) blocks; D102, C101 and everything else sit behind it. F101 and D101's anode are at the reversed voltage, so VIN_F reads -24 V against GND: that is right, not a fault (the generated 'VIN_F stays off' line passes numerically for the wrong reason).",
+   "after": "S1",
+   "setup": "Swap the leads at J101 (supply + on pin 2 GND, supply - on pin 1). Current limit 10 mA. Go to 5 V first, read the current, then 24 V. Sensor and bus disconnected. Hold 10 s. Restore the leads before S2.",
+   "note": "D101 (SS16, 60 V) blocks; D102, C101 and everything else sit behind it. F101 and D101's anode are at the reversed voltage, so VIN_F reads -24 V against GND: that is right, not a fault (the generated 'VIN_F stays off' line is skipped for that reason).",
    "stop_if": [
     "the current reaches the 10 mA limit at any voltage: D101 is reversed, shorted, or bridged",
     "VIN_P or any rail is more negative than -0.3 V"
@@ -194,23 +182,12 @@
      "measure": "DMM DC volts at C101, black on GND",
      "expect": {
       "max": 0.3,
+      "abs": true,
       "unit": "V"
      },
      "basis": "D101 leakage into D102 (forward) and the buck's input: stays within a diode drop of ground; -0.3 V is the absolute minimum of U201.VIN",
      "feeds": "no negative voltage reaches the buck or the 50 V capacitors",
      "why": "LMR16006 VIN to GND -0.3 V min: LMR16006 datasheet SNVSA24 (TI document viewer, 2026-12-26; the viewer has no page numbers) section 7.1"
-    },
-    {
-     "id": "I.after",
-     "kind": "i",
-     "what": "input current at +24 V after the reverse test, blank or programmed as before",
-     "measure": "bench supply readout, leads restored",
-     "expect": {
-      "ok": "the same as before the reverse test, within 10 %"
-     },
-     "basis": "nothing was stressed",
-     "feeds": "reverse-polarity protection is non-destructive",
-     "why": "design intent (README, supply assumptions)"
     }
    ]
   },
@@ -221,6 +198,7 @@
     "VIN_RAW": 12.0
    },
    "firmware": "blank",
+   "after": "S2",
    "setup": "Supply 12 V, 50 mA limit, sensor and bus disconnected. The rail lines below are at 12 V. Then raise to 26.4 V for the last check; OVP stays at 27.5 V.",
    "note": "The low end of the declared range, and one look at high line.",
    "stop_if": [
@@ -293,6 +271,7 @@
     "VIN_RAW": 24.0
    },
    "firmware": "programmed",
+   "after": "S3",
    "setup": "Power off. Wire the bridge simulator to J401: four 350 ohm 0.1 % resistors as a bridge (pin 3 EXC+, pin 2 EXC-, pin 5 SIG+, pin 4 SIG-), short twisted leads, or a real 350 ohm load cell. Check the simulator alone first: 350 ohm between its EXC leads and between its SIG leads. Power on at 24 V, 100 mA limit. Firmware: RESET (06h), WREG 00h-03h = 0Eh 04h 40h 00h (AIN0-AIN1, gain 128, PGA on, 20 SPS normal mode, continuous, external reference REFP0/REFN0, no 50/60 filter), START/SYNC (08h), read on each DRDY falling edge, SPI mode 1.",
    "note": "The excitation has no switch: the bridge is powered from AVDD through R401 / R402 whenever the board is. 'Excitation on' therefore means 'bridge connected'. ADS1220 conversions stop only on POWERDOWN.",
    "stop_if": [
@@ -542,19 +521,16 @@
    "why": "ADS1220 datasheet SBAS501 (read 2026-12-26 through ti.com/lit/gpn/ads1220) p.31 (burn-out current sources, BCS bit p.44)"
   },
   {
-   "id": "BUCK.fsw",
+   "id": "BUCK.skip",
    "kind": "f",
-   "what": "buck switching frequency in PWM: 47 ohm 1 W on 5V0 (107 mA), 24 V in. Replaces S5.F.SW, whose value is wrong",
-   "measure": "scope on SW at L201, spring-tip ground, 10 periods. Without the load the buck skips pulses and shows bursts: record that burst rate too",
+   "what": "buck burst rate at the board's own load (no extra resistor): the part skips pulses. S5.F.SW (700 kHz) must be taken with 47 ohm 1 W on 5V0 (107 mA)",
+   "measure": "scope on SW at L201, spring-tip ground: time between bursts",
    "expect": {
-    "value": 700000,
-    "min": 595000,
-    "max": 805000,
     "unit": "Hz"
    },
-   "basis": "LMR16006X: 595 / 700 / 805 kHz. Record the distance to 768 kHz (3 x fMOD of the ADC)",
-   "feeds": "inductor ripple; whether this board's buck sits on a modulator multiple (README open item 2)",
-   "why": "LMR16006 datasheet SNVSA24 (TI document viewer, 2026-12-26; the viewer has no page numbers) section 7.6"
+   "basis": "record. Eco-mode at light load; the burst rate lands in the audio to tens-of-kHz range where FB301 does nothing and only the LDO's rejection protects AVDD. Also record how far S5.F.SW is from 768 kHz (3 x the ADC's 256 kHz modulator)",
+   "feeds": "README open items 2 and 3: dummy load, or a buck with a set frequency",
+   "why": "LMR16006 datasheet SNVSA24 (TI document viewer, 2026-12-26; the viewer has no page numbers) section 8 (Eco-mode); burst rate itself UNVERIFIED from memory"
   },
   {
    "id": "5V0.ripple",
@@ -623,10 +599,6 @@
  ],
  "hazards": [
   {
-   "rule": "keep the bench supply at or under 28 V in steady state (OVP 27.5 V), whatever the ceiling line above says",
-   "why": "D102 (SMBJ28A) starts to conduct at about 31 V (breakdown 31.1 V min, UNVERIFIED from memory) behind a 0.2 A polyfuse: between 31 V and the 40 V 'ceiling' the TVS, not the buck, is the part at risk"
-  },
-  {
    "rule": "never short EXC+ (J401.3) to EXC- or to GND or the shield for more than a moment, and connect or change the bridge with the power off",
    "why": "R401 / R402 are 10 ohm 0603: a short across the excitation draws 165 mA and puts 0.27 W in each (rated 0.1 W); EXC+ to ground draws up to the LP5907's current limit, about 1 W in R401. The resistors limit the current but do not survive it: a design finding for the schematic review"
   },
@@ -642,5 +614,11 @@
    "rule": "handle J401 as an ESD-sensitive input until the sensor cable is in",
    "why": "a strike on SIG+ / SIG- goes through D402 into AVDD, which only the 5 V TVS on EXC+ clamps, through R401 (README open item 5)"
   }
- ]
+ ],
+ "skip_checks": {
+  "S4B.V.VIN_F": "with the supply reversed VIN_F sits at the reversed voltage through F101 by design; D101 blocks behind it. The check that matters is S4B.V.VINP.reverse",
+  "S4D.V.REFP": "computed with J401 open (3.3 V); in this state the bridge is connected and REFP is 3.21 V. S4D.EXC.diff, EXC.n and REF.drop cover the reference",
+  "S4D.V.ADC_CS": "the firmware drives PA4 in this state: the pull-up value is checked in S2 with blank firmware",
+  "S5.VLOAD.3V3": "nowhere to hang 0.1 A on 3V3 but the SWD header pin; the rail's real worst case (RS-485 driving 60 ohm) is exercised by S6.ADC.noise.busy and S5.TEMP.U302"
+ }
 }

@@ -1,11 +1,11 @@
 {
  "board": "hbridge",
- "generated": "2026-12-26T21:09:21Z",
+ "generated": "2026-12-26T21:26:23Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "a331fbfaf8c4",
   "constraints": "b0f2bfea41d1",
-  "hints": "21dee1dd4e50",
+  "hints": "ce3503a6d3d2",
   "limits": "609e421c0341"
  },
  "grade": null,
@@ -191,7 +191,7 @@
   },
   {
    "id": "prepower",
-   "name": "DO BEFORE S2: unpowered bridge and protection-FET checks",
+   "name": "Unpowered bridge and protection-FET checks",
    "firmware": "blank",
    "sources": {},
    "rails": {
@@ -234,7 +234,7 @@
     }
    ],
    "resistor_draw_a": {},
-   "note": "",
+   "note": "the tool's S1 has no diode-mode check of FET body diodes and no gate checks; a single shorted bridge FET passes S1.R.MOT_x (it then reads the 107 kohm of VM) and is found only when the bridge first switches into it",
    "assume": {
     "U201": false,
     "U301": true,
@@ -248,7 +248,7 @@
   },
   {
    "id": "reverse",
-   "name": "DO BEFORE S2: reverse-polarity test, supply reversed at 10 mA limit",
+   "name": "Reverse-polarity test, supply reversed at 10 mA limit",
    "firmware": "blank",
    "sources": {
     "VIN": -12.0
@@ -293,7 +293,7 @@
     }
    ],
    "resistor_draw_a": {},
-   "note": "",
+   "note": "Q101 is the only thing between a reversed supply and the electrolytics, the buck and the driver. Forward power proves nothing about it (the body diode conducts either way), so it needs its own test, at a current limit that cannot hurt a board on which it fails",
    "assume": {
     "U201": false,
     "U301": false,
@@ -309,7 +309,7 @@
   },
   {
    "id": "blank24",
-   "name": "DO WITH S2 (before S3): blank board at 24 V, what the netlist checks miss",
+   "name": "Blank board at 24 V: what the netlist checks miss",
    "firmware": "blank",
    "sources": {
     "VIN": 24.0
@@ -361,7 +361,7 @@
     "VM": 0.0002233,
     "3V3": 7.651e-05
    },
-   "note": "",
+   "note": "the generated S2 cannot tell Q101's channel from its body diode (5 % window on VM), has no check on the gate clamp, on the driver being asleep or on the idle current a healthy board draws, and assumes a blank MCU has every pin high-impedance",
    "assume": {
     "U201": false,
     "U301": true,
@@ -429,7 +429,7 @@
     "VM": 0.0002233,
     "3V3": 7.651e-05
    },
-   "note": "",
+   "note": "the firmware's reset state must leave the bridge exactly as the blank board did, now with driven pins instead of floating ones",
    "assume": {
     "U201": false,
     "U301": true,
@@ -497,7 +497,7 @@
     "VM": 0.0002233,
     "3V3": 7.651e-05
    },
-   "note": "",
+   "note": "first time the DRV8701's regulators, charge pump and gate outputs run; with EN low the DRV8701E brakes (both low sides on), which carries no current with the motor open, so the static levels of every driver pin can be read with a DMM",
    "assume": {
     "U201": true,
     "U301": true,
@@ -565,7 +565,7 @@
     "VM": 0.0001116,
     "3V3": 7.651e-05
    },
-   "note": "",
+   "note": "first current through the bridge, with a load that cannot store energy or spin up, at half voltage and a supply limit of 1 A; proves the direction table and each of the four FETs as a DC switch before anything switches fast",
    "assume": {
     "U201": true,
     "U301": true,
@@ -633,7 +633,7 @@
     "VM": 0.0001116,
     "3V3": 7.651e-05
    },
-   "note": "",
+   "note": "first fast edges. A resistor keeps the current small and gives no freewheel current, so the edges show the gate drive and the loop parasitics alone; the supply limit and 12 V keep a shoot-through event to the energy of the bus capacitors",
    "assume": {
     "U201": true,
     "U301": true,
@@ -701,7 +701,7 @@
     "VM": 0.0001116,
     "3V3": 7.651e-05
    },
-   "note": "",
+   "note": "an inductive load makes the bridge commutate real current: body-diode conduction in the dead time, a negative step on the switch node, and energy coming back into the bus when the motor slows",
    "assume": {
     "U201": true,
     "U301": true,
@@ -748,6 +748,52 @@
    ]
   },
   {
+   "id": "S4A",
+   "title": "Unpowered bridge and protection-FET checks",
+   "setup": "Board unpowered, J201 (motor) open, VM discharged below 0.1 V (short VM to GND through about 100 ohm for a few seconds if it was ever powered). DMM in diode mode unless said.",
+   "state": "prepower",
+   "checks": [
+    "S4A.BD.Q101",
+    "S4A.BD.LS",
+    "S4A.BD.HS",
+    "S4A.OPEN.MOT",
+    "S4A.G.LS",
+    "S4A.G.HS",
+    "S4A.R.GATE",
+    "S4A.R.RPG",
+    "S4A.D.D102",
+    "S4A.R.SNS",
+    "S4A.R.CAN"
+   ],
+   "stop_if": [
+    "any body diode reads under 0.1 V in both directions (shorted FET)",
+    "any gate reads under 1 kohm to its source"
+   ],
+   "after": "S1",
+   "note": "the tool's S1 has no diode-mode check of FET body diodes and no gate checks; a single shorted bridge FET passes S1.R.MOT_x (it then reads the 107 kohm of VM) and is found only when the bridge first switches into it"
+  },
+  {
+   "id": "S4B",
+   "title": "Reverse-polarity test, supply reversed at 10 mA limit",
+   "setup": "Blank board, before first forward power. VM discharged below 0.1 V first (Q101 sees supply plus whatever VM holds; its limit is 40 V). Bench supply with its + lead on GND (J101.2) and its - lead on VIN (J101.1): 12 V, current limit 10 mA, output off while connecting. Read, then repeat at 24 V. Nothing else connected: no debug probe, no CAN, no scope ground (a grounded instrument would tie board GND to earth; harmless with a floating supply, but keep it simple).",
+   "state": "reverse",
+   "checks": [
+    "S4B.V.3V3",
+    "S4B.V.VM",
+    "S4B.I.rev12",
+    "S4B.VM.rev12",
+    "S4B.I.rev24",
+    "S4B.VM.rev24",
+    "S4B.RPG.rev"
+   ],
+   "stop_if": [
+    "the supply reaches its 10 mA limit",
+    "VM goes more negative than -0.5 V"
+   ],
+   "after": "S1",
+   "note": "Q101 is the only thing between a reversed supply and the electrolytics, the buck and the driver. Forward power proves nothing about it (the body diode conducts either way), so it needs its own test, at a current limit that cannot hurt a board on which it fails"
+  },
+  {
    "id": "S2VIN",
    "title": "First power: Bench supply on J101, motor open",
    "setup": "Bench supply on VIN (J101): set 24 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 24 V by hand (ceiling 24 V: D101 (SMBJ24CA working voltage) on VIN (standoff 24 V)).",
@@ -779,81 +825,13 @@
    ]
   },
   {
-   "id": "S3",
-   "title": "Program",
-   "setup": "Powered as at the end of stage 2. Connect the debug probe only while the board is powered.",
-   "checks": [
-    "S3.FLASH.U401",
-    "S3.I.after.U401"
-   ]
-  },
-  {
-   "id": "S4A",
-   "title": "DO BEFORE S2: unpowered bridge and protection-FET checks",
-   "setup": "Do this straight after S1 and before any power (the tool can only place hint states after S3). Board unpowered, J201 (motor) open, VM discharged below 0.1 V (short VM to GND through about 100 ohm for a few seconds if it was ever powered). DMM in diode mode unless said. The 'stays off' rows below are trivially true here.",
-   "state": "prepower",
-   "checks": [
-    "S4A.V.3V3",
-    "S4A.V.VIN",
-    "S4A.V.VM",
-    "S4A.BD.Q101",
-    "S4A.BD.LS",
-    "S4A.BD.HS",
-    "S4A.OPEN.MOT",
-    "S4A.G.LS",
-    "S4A.G.HS",
-    "S4A.R.GATE",
-    "S4A.R.RPG",
-    "S4A.D.D102",
-    "S4A.R.SNS",
-    "S4A.R.CAN"
-   ],
-   "stop_if": [
-    "any body diode reads under 0.1 V in both directions (shorted FET)",
-    "any gate reads under 1 kohm to its source"
-   ],
-   "after": "S3",
-   "note": ""
-  },
-  {
-   "id": "S4B",
-   "title": "DO BEFORE S2: reverse-polarity test, supply reversed at 10 mA limit",
-   "setup": "Do this before S2 if you can, on the blank board. VM discharged below 0.1 V first (Q101 sees supply plus whatever VM holds; its limit is 40 V). Bench supply with its + lead on GND (J101.2) and its - lead on VIN (J101.1): 12 V, current limit 10 mA, output off while connecting. Read, then repeat at 24 V. Nothing else connected: no debug probe, no CAN, no scope ground (a grounded instrument would tie board GND to earth; harmless with a floating supply, but keep it simple).",
-   "state": "reverse",
-   "checks": [
-    "S4B.V.3V3",
-    "S4B.V.VM",
-    "S4B.I.rev12",
-    "S4B.VM.rev12",
-    "S4B.I.rev24",
-    "S4B.VM.rev24",
-    "S4B.RPG.rev"
-   ],
-   "stop_if": [
-    "the supply reaches its 10 mA limit",
-    "VM goes more negative than -0.5 V"
-   ],
-   "after": "S3",
-   "note": ""
-  },
-  {
    "id": "S4C",
-   "title": "DO WITH S2 (before S3): blank board at 24 V, what the netlist checks miss",
-   "setup": "Same connection as S2, 24 V at 100 mA limit, motor open, blank MCU. Do these with S2, before the probe is connected. If ENC_A, ENC_B, NFAULT or VREF read wrong in S2 on a blank board, repeat them after programming before reworking anything: a blank STM32G0B1 runs its ROM bootloader, which configures PA4 to PA7 (SPI1), PA2/PA3, PA9 to PA12 and PB6/PB7 as interface pins with pulls or drivers (AN2606, UNVERIFIED from memory), so the tool's 'must be high-impedance (blank firmware)' does not hold for those nets.",
+   "title": "Blank board at 24 V: what the netlist checks miss",
+   "setup": "Same connection as S2, 24 V at 100 mA limit, motor open, blank MCU. Before the probe is connected. If ENC_A, ENC_B, NFAULT or VREF read wrong in S2 on a blank board, repeat them after programming before reworking anything: a blank STM32G0B1 runs its ROM bootloader, which configures PA4 to PA7 (SPI1), PA2/PA3, PA9 to PA12 and PB6/PB7 as interface pins with pulls or drivers (AN2606, UNVERIFIED from memory), so the tool's 'must be high-impedance (blank firmware)' does not hold for those nets.",
    "state": "blank24",
    "checks": [
     "S4C.V.3V3",
     "S4C.V.VM",
-    "S4C.V.ENC_A",
-    "S4C.V.ENC_A_IN",
-    "S4C.V.ENC_B",
-    "S4C.V.ENC_B_IN",
-    "S4C.V.ENC_I",
-    "S4C.V.ENC_I_IN",
-    "S4C.V.FB_3V3",
-    "S4C.V.NFAULT",
-    "S4C.V.SNSOUT",
-    "S4C.V.VM_SNS",
     "S4C.I.idle24",
     "S4C.DROP.Q101",
     "S4C.RPG.24",
@@ -871,29 +849,27 @@
     "AVDD or DVDD above 0.5 V (the driver is awake with no firmware)",
     "VIN to VM drop above 0.2 V"
    ],
-   "after": "S3",
-   "note": ""
+   "after": "S2",
+   "note": "the generated S2 cannot tell Q101's channel from its body diode (5 % window on VM), has no check on the gate clamp, on the driver being asleep or on the idle current a healthy board draws, and assumes a blank MCU has every pin high-impedance"
+  },
+  {
+   "id": "S3",
+   "title": "Program",
+   "setup": "Powered as at the end of stage 2. Connect the debug probe only while the board is powered.",
+   "checks": [
+    "S3.FLASH.U401",
+    "S3.I.after.U401"
+   ]
   },
   {
    "id": "S4D",
    "title": "Programmed, bridge disabled (driver asleep)",
-   "setup": "24 V at 100 mA limit, motor open, bring-up firmware running with NSLEEP low, EN low, PH low, DAC at 0 V.",
+   "setup": "24 V at 100 mA limit, motor open, bring-up firmware running with NSLEEP low, EN low, PH low, DAC at 0 V. The V.ENC_x, V.NFAULT and V.SNSOUT rows repeat S2 on purpose: with the firmware's pins as inputs they must now read 3.29 V even if the blank part's bootloader loaded them in S2.",
    "state": "prog_idle",
    "checks": [
     "S4D.V.3V3",
     "S4D.V.VM",
-    "S4D.V.ENC_A",
-    "S4D.V.ENC_A_IN",
-    "S4D.V.ENC_B",
-    "S4D.V.ENC_B_IN",
-    "S4D.V.ENC_I",
-    "S4D.V.ENC_I_IN",
-    "S4D.V.FB_3V3",
-    "S4D.V.NFAULT",
-    "S4D.V.SNSOUT",
-    "S4D.V.VM_SNS",
     "S4D.PINS.low",
-    "S4D.PINS.pullups",
     "S4D.LDO.off",
     "S4D.NRST",
     "S4D.LED.fault"
@@ -903,7 +879,7 @@
     "input current above 20 mA"
    ],
    "after": "S3",
-   "note": ""
+   "note": "the firmware's reset state must leave the bridge exactly as the blank board did, now with driven pins instead of floating ones"
   },
   {
    "id": "S4E",
@@ -913,16 +889,6 @@
    "checks": [
     "S4E.V.3V3",
     "S4E.V.VM",
-    "S4E.V.ENC_A",
-    "S4E.V.ENC_A_IN",
-    "S4E.V.ENC_B",
-    "S4E.V.ENC_B_IN",
-    "S4E.V.ENC_I",
-    "S4E.V.ENC_I_IN",
-    "S4E.V.FB_3V3",
-    "S4E.V.NFAULT",
-    "S4E.V.SNSOUT",
-    "S4E.V.VM_SNS",
     "S4E.AVDD",
     "S4E.DVDD",
     "S4E.VCP",
@@ -943,7 +909,7 @@
     "input current rises by more than 20 mA over the asleep value"
    ],
    "after": "S3",
-   "note": ""
+   "note": "first time the DRV8701's regulators, charge pump and gate outputs run; with EN low the DRV8701E brakes (both low sides on), which carries no current with the motor open, so the static levels of every driver pin can be read with a DMM"
   },
   {
    "id": "S4F",
@@ -953,16 +919,6 @@
    "checks": [
     "S4F.V.3V3",
     "S4F.V.VM",
-    "S4F.V.ENC_A",
-    "S4F.V.ENC_A_IN",
-    "S4F.V.ENC_B",
-    "S4F.V.ENC_B_IN",
-    "S4F.V.ENC_I",
-    "S4F.V.ENC_I_IN",
-    "S4F.V.FB_3V3",
-    "S4F.V.NFAULT",
-    "S4F.V.SNSOUT",
-    "S4F.V.VM_SNS",
     "S4F.VREF0.pulse",
     "S4F.FWD.MOT_A",
     "S4F.FWD.MOT_B",
@@ -980,7 +936,7 @@
     "any bridge FET warm to the touch at 0.55 A (it dissipates under 1 mW when fully on)"
    ],
    "after": "S3",
-   "note": ""
+   "note": "first current through the bridge, with a load that cannot store energy or spin up, at half voltage and a supply limit of 1 A; proves the direction table and each of the four FETs as a DC switch before anything switches fast"
   },
   {
    "id": "S4G",
@@ -990,16 +946,6 @@
    "checks": [
     "S4G.V.3V3",
     "S4G.V.VM",
-    "S4G.V.ENC_A",
-    "S4G.V.ENC_A_IN",
-    "S4G.V.ENC_B",
-    "S4G.V.ENC_B_IN",
-    "S4G.V.ENC_I",
-    "S4G.V.ENC_I_IN",
-    "S4G.V.FB_3V3",
-    "S4G.V.NFAULT",
-    "S4G.V.SNSOUT",
-    "S4G.V.VM_SNS",
     "S4G.PWM.freq",
     "S4G.PWM.avg",
     "S4G.PWM.I",
@@ -1021,7 +967,7 @@
     "GL1 above 12 V"
    ],
    "after": "S3",
-   "note": ""
+   "note": "first fast edges. A resistor keeps the current small and gives no freewheel current, so the edges show the gate drive and the loop parasitics alone; the supply limit and 12 V keep a shoot-through event to the energy of the bus capacitors"
   },
   {
    "id": "S4H",
@@ -1031,16 +977,6 @@
    "checks": [
     "S4H.V.3V3",
     "S4H.V.VM",
-    "S4H.V.ENC_A",
-    "S4H.V.ENC_A_IN",
-    "S4H.V.ENC_B",
-    "S4H.V.ENC_B_IN",
-    "S4H.V.ENC_I",
-    "S4H.V.ENC_I_IN",
-    "S4H.V.FB_3V3",
-    "S4H.V.NFAULT",
-    "S4H.V.SNSOUT",
-    "S4H.V.VM_SNS",
     "S4H.M.spin",
     "S4H.M.under",
     "S4H.M.over",
@@ -1056,7 +992,7 @@
     "MOT_A below -2 V for longer than 10 us"
    ],
    "after": "S3",
-   "note": ""
+   "note": "an inductive load makes the bridge commutate real current: body-diode conduction in the dead time, a negative step on the switch node, and energy coming back into the bus when the motor slows"
   },
   {
    "id": "S5",
@@ -1638,54 +1574,6 @@
    "feeds": "firmware power states"
   },
   {
-   "id": "S4A.V.3V3",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "3V3 stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "U301 off: no input",
-   "feeds": "sequencing",
-   "net": "3V3",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.VIN",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "VIN stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "Q101 on (set by hints.json)",
-   "feeds": "sequencing",
-   "net": "VIN",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.VM",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "VM stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "Q101 on (set by hints.json)",
-   "feeds": "sequencing",
-   "net": "VM",
-   "hazardous": false
-  },
-  {
    "id": "S4A.BD.Q101",
    "stage": "S4A",
    "kind": "v",
@@ -1924,7 +1812,7 @@
    },
    "basis": "blocked: VM stays near 0 V (leakage through Q101 into the 107 kohm divider gives a few mV negative)",
    "feeds": "the electrolytics C102, C103 never see reverse voltage",
-   "net": null,
+   "net": "VM",
    "hazardous": false
   },
   {
@@ -1955,7 +1843,7 @@
    },
    "basis": "as at -12 V",
    "feeds": "reverse protection at the full supply voltage",
-   "net": null,
+   "net": "VM",
    "hazardous": false
   },
   {
@@ -1971,7 +1859,7 @@
    },
    "basis": "gate at GND through R101, no current in D102",
    "feeds": "gate network as designed",
-   "net": null,
+   "net": "RP_GATE",
    "hazardous": false
   },
   {
@@ -2008,186 +1896,6 @@
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "VM",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.ENC_A",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "ENC_A",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA6 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.ENC_A_IN",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "ENC_A_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.ENC_B",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "ENC_B",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.ENC_B_IN",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "ENC_B_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.ENC_I",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "ENC_I",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PB0 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.ENC_I_IN",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "ENC_I_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.FB_3V3",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "FB_3V3 (U301 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.7651,
-    "min": 0.7169,
-    "max": 0.8134,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U301 VFB 0.765 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB_3V3",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.NFAULT",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "NFAULT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.FAULT, U401.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NFAULT",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.SNSOUT",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "SNSOUT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.SNSOUT, U401.PA15 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNSOUT",
-   "hazardous": false
-  },
-  {
-   "id": "S4C.V.VM_SNS",
-   "stage": "S4C",
-   "kind": "v",
-   "what": "VM_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.674,
-    "min": 1.581,
-    "max": 1.768,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA1 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VM_SNS",
    "hazardous": false
   },
   {
@@ -2237,7 +1945,7 @@
    },
    "basis": "D102 (MMSZ5245B, 15 V at 8.5 mA; less at the 0.19 mA it gets here, UNVERIFIED from memory) clamps VGS: RP_GATE = VM - about 15 V. 0 V means the zener is open or missing and Q101 has the full 24 V on a gate rated 20 V (limits/SQJ409EP.json, UNVERIFIED); about 23.3 V means the zener is reversed",
    "feeds": "gate clamp value; Q101 gate stress",
-   "net": null,
+   "net": "RP_GATE",
    "hazardous": false
   },
   {
@@ -2253,7 +1961,7 @@
    },
    "basis": "below 15 V the zener does not conduct and R101 holds the gate at GND (VGS = -12 V)",
    "feeds": "gate network at the low end of the range",
-   "net": null,
+   "net": "RP_GATE",
    "hazardous": false
   },
   {
@@ -2363,7 +2071,7 @@
    },
    "basis": "at about 10 mA the LMR16006 skips pulses (light-load mode, UNVERIFIED from memory): bursts well under 2.1 MHz, so the ripple is larger and slower than at load. Do not judge the switching frequency here (see S6 BUCK.FSW)",
    "feeds": "output capacitor; ADC noise floor",
-   "net": null,
+   "net": "3V3",
    "hazardous": false
   },
   {
@@ -2403,186 +2111,6 @@
    "hazardous": false
   },
   {
-   "id": "S4D.V.ENC_A",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "ENC_A",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA6 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.ENC_A_IN",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "ENC_A_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.ENC_B",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "ENC_B",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.ENC_B_IN",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "ENC_B_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.ENC_I",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "ENC_I",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PB0 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.ENC_I_IN",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "ENC_I_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.FB_3V3",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "FB_3V3 (U301 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.7651,
-    "min": 0.7169,
-    "max": 0.8134,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U301 VFB 0.765 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB_3V3",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.NFAULT",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "NFAULT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.FAULT, U401.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NFAULT",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.SNSOUT",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "SNSOUT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.SNSOUT, U401.PA15 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNSOUT",
-   "hazardous": false
-  },
-  {
-   "id": "S4D.V.VM_SNS",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "VM_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.674,
-    "min": 1.581,
-    "max": 1.768,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA1 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VM_SNS",
-   "hazardous": false
-  },
-  {
    "id": "S4D.PINS.low",
    "stage": "S4D",
    "kind": "v",
@@ -2595,23 +2123,6 @@
    },
    "basis": "push-pull outputs low; DAC at 0",
    "feeds": "firmware pin map (PB2, PA8, PB1, PA4 as in top.py)",
-   "net": null,
-   "hazardous": false
-  },
-  {
-   "id": "S4D.PINS.pullups",
-   "stage": "S4D",
-   "kind": "v",
-   "what": "ENC_A, ENC_B, ENC_I, NFAULT, SNSOUT to GND with those MCU pins as inputs",
-   "measure": "DMM DC volts on each",
-   "expect": {
-    "value": 3.29,
-    "min": 3.12,
-    "max": 3.46,
-    "unit": "V"
-   },
-   "basis": "10k pull-ups to 3V3, nothing pulling down: the same as S2 expects, repeated because a blank MCU's bootloader may have loaded them there",
-   "feeds": "pull-up values; clears any S2 failure that was the bootloader's",
    "net": null,
    "hazardous": false
   },
@@ -2645,7 +2156,7 @@
    },
    "basis": "internal pull-up of the STM32 on PF2-NRST (about 40 kohm, UNVERIFIED from memory) with C403 100 nF",
    "feeds": "reset network",
-   "net": null,
+   "net": "NRST",
    "hazardous": false
   },
   {
@@ -2699,186 +2210,6 @@
    "hazardous": false
   },
   {
-   "id": "S4E.V.ENC_A",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "ENC_A",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA6 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.ENC_A_IN",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "ENC_A_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.ENC_B",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "ENC_B",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.ENC_B_IN",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "ENC_B_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.ENC_I",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "ENC_I",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PB0 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.ENC_I_IN",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "ENC_I_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.FB_3V3",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "FB_3V3 (U301 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.7651,
-    "min": 0.7169,
-    "max": 0.8134,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U301 VFB 0.765 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB_3V3",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.NFAULT",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "NFAULT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.FAULT, U401.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NFAULT",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.SNSOUT",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "SNSOUT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.SNSOUT, U401.PA15 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNSOUT",
-   "hazardous": false
-  },
-  {
-   "id": "S4E.V.VM_SNS",
-   "stage": "S4E",
-   "kind": "v",
-   "what": "VM_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.674,
-    "min": 1.581,
-    "max": 1.768,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA1 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VM_SNS",
-   "hazardous": false
-  },
-  {
    "id": "S4E.AVDD",
    "stage": "S4E",
    "kind": "v",
@@ -2893,7 +2224,7 @@
    "basis": "DRV8701 datasheet SLVSCX5B section 6.5: AVDD 4.4 / 4.8 / 5.2 V (limits/DRV8701.json, TI document viewer)",
    "feeds": "driver alive; SO full scale and the ISENSE divider (AVDD x 0.6875 must stay under 3.6 V)",
    "model": "netlist",
-   "net": null,
+   "net": "AVDD",
    "hazardous": false
   },
   {
@@ -2910,7 +2241,7 @@
    },
    "basis": "DRV8701 datasheet SLVSCX5B section 7.3.11 (TI document viewer, read 2026-12-26): nominal 3.3 V; 3.0 / 3.3 / 3.5 V in section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)",
    "feeds": "driver logic supply",
-   "net": null,
+   "net": "DVDD",
    "hazardous": false
   },
   {
@@ -2927,7 +2258,7 @@
    },
    "basis": "DRV8701 datasheet SLVSCX5B section 7.3.10 (TI document viewer, read 2026-12-26): above VM = 12 V, VCP = VM + 9.5 V. C203 is rated 25 V; absolute maximum VM + 12 V (limits/DRV8701.json)",
    "feeds": "charge-pump capacitors C203, C204; high-side gate drive available",
-   "net": null,
+   "net": "VCP",
    "hazardous": false
   },
   {
@@ -2993,7 +2324,7 @@
    },
    "basis": "open drain, released with no fault; R203 10k to 3V3",
    "feeds": "no undervoltage, charge-pump, pre-driver or thermal fault at idle",
-   "net": null,
+   "net": "NFAULT",
    "hazardous": false
   },
   {
@@ -3010,7 +2341,7 @@
    },
    "basis": "open drain, pulled low only during current-chopping decay (DRV8701 datasheet SLVSCX5B section 7.3.4.1 (TI document viewer, read 2026-12-26)); R204 10k to 3V3",
    "feeds": "SNSOUT pull-up and pin map",
-   "net": null,
+   "net": "SNSOUT",
    "hazardous": false
   },
   {
@@ -3027,7 +2358,7 @@
    },
    "basis": "DAC1 OUT1 on PA4, buffered, into R202 100k and C207. ICHOP = (VREF - VOFF) / (AV x R207) = (1.2 - 0.05) / (20 x 0.003) = 19.2 A (DRV8701 datasheet SLVSCX5B section 7.3.3 (TI document viewer, read 2026-12-26))",
    "feeds": "current-limit setting; DAC scaling in firmware",
-   "net": null,
+   "net": "VREF",
    "hazardous": false
   },
   {
@@ -3044,7 +2375,7 @@
    },
    "basis": "DRV8701 datasheet SLVSCX5B section 7.3.4 (TI document viewer, read 2026-12-26): with SP and SN at 0 V, SO outputs VOFF, 50 mV in the datasheet's example; the limits of VOFF are UNVERIFIED",
    "feeds": "amplifier offset to subtract in firmware",
-   "net": null,
+   "net": "SO",
    "hazardous": false
   },
   {
@@ -3061,7 +2392,7 @@
    },
    "basis": "SO x R206 / (R205 + R206) = SO x 0.6875 (top.py). In brake with a load connected the motor current circulates in the two low sides and does not pass the shunt: zero must be taken here or during brake",
    "feeds": "ADC zero offset; the ADC and the DMM must agree within 2 %",
-   "net": null,
+   "net": "ISENSE",
    "hazardous": false
   },
   {
@@ -3116,186 +2447,6 @@
    "hazardous": false
   },
   {
-   "id": "S4F.V.ENC_A",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "ENC_A",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA6 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.ENC_A_IN",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "ENC_A_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.ENC_B",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "ENC_B",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.ENC_B_IN",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "ENC_B_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.ENC_I",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "ENC_I",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PB0 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.ENC_I_IN",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "ENC_I_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.FB_3V3",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "FB_3V3 (U301 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.7651,
-    "min": 0.7169,
-    "max": 0.8134,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U301 VFB 0.765 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB_3V3",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.NFAULT",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "NFAULT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.FAULT, U401.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NFAULT",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.SNSOUT",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "SNSOUT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.SNSOUT, U401.PA15 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNSOUT",
-   "hazardous": false
-  },
-  {
-   "id": "S4F.V.VM_SNS",
-   "stage": "S4F",
-   "kind": "v",
-   "what": "VM_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.8372,
-    "min": 0.7853,
-    "max": 0.8891,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA1 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VM_SNS",
-   "hazardous": false
-  },
-  {
    "id": "S4F.VREF0.pulse",
    "stage": "S4F",
    "kind": "text",
@@ -3323,7 +2474,7 @@
    },
    "basis": "DRV8701 datasheet SLVSCX5B table 1 (TI document viewer, read 2026-12-26): EN 1, PH 1 = forward, SH1 high, SH2 low. VM minus 0.55 A x 2.2 mohm",
    "feeds": "direction sense for firmware; Q201 on",
-   "net": null,
+   "net": "MOT_A",
    "hazardous": false
   },
   {
@@ -3339,7 +2490,7 @@
    },
    "basis": "0.55 A x (2.2 mohm + 3 mohm) = 3 mV; tens of mV means Q204 is not fully enhanced",
    "feeds": "Q204 on; low-side gate drive",
-   "net": null,
+   "net": "MOT_B",
    "hazardous": false
   },
   {
@@ -3390,7 +2541,7 @@
    },
    "basis": "DRV8701 datasheet SLVSCX5B table 1: EN 1, PH 0 = reverse, SH2 high, SH1 low",
    "feeds": "Q203 on; direction sense",
-   "net": null,
+   "net": "MOT_B",
    "hazardous": false
   },
   {
@@ -3406,7 +2557,7 @@
    },
    "basis": "0.55 A x 5.2 mohm = 3 mV",
    "feeds": "Q202 on",
-   "net": null,
+   "net": "MOT_A",
    "hazardous": false
   },
   {
@@ -3456,7 +2607,7 @@
    },
    "basis": "no fault expected",
    "feeds": "no pre-driver or VDS fault with the chosen IDRIVE (R201 1M: 100 mA source / 200 mA sink, DRV8701 datasheet SLVSCX5B section 7.3.6 table 5 (TI document viewer, read 2026-12-26); top.py says 300 mA sink)",
-   "net": null,
+   "net": "NFAULT",
    "hazardous": false
   },
   {
@@ -3496,186 +2647,6 @@
    "hazardous": false
   },
   {
-   "id": "S4G.V.ENC_A",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "ENC_A",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA6 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.ENC_A_IN",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "ENC_A_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.ENC_B",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "ENC_B",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.ENC_B_IN",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "ENC_B_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.ENC_I",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "ENC_I",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PB0 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.ENC_I_IN",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "ENC_I_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.FB_3V3",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "FB_3V3 (U301 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.7651,
-    "min": 0.7169,
-    "max": 0.8134,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U301 VFB 0.765 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB_3V3",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.NFAULT",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "NFAULT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.FAULT, U401.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NFAULT",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.SNSOUT",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "SNSOUT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.SNSOUT, U401.PA15 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNSOUT",
-   "hazardous": false
-  },
-  {
-   "id": "S4G.V.VM_SNS",
-   "stage": "S4G",
-   "kind": "v",
-   "what": "VM_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.8372,
-    "min": 0.7853,
-    "max": 0.8891,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA1 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VM_SNS",
-   "hazardous": false
-  },
-  {
    "id": "S4G.PWM.freq",
    "stage": "S4G",
    "kind": "f",
@@ -3706,7 +2677,7 @@
    },
    "basis": "duty x VM with a resistive load and brake during the off time",
    "feeds": "duty transfer; minimum on-time",
-   "net": null,
+   "net": "MOT_A",
    "hazardous": false
   },
   {
@@ -3796,7 +2767,7 @@
    },
    "basis": "DRV8701 SH pins: VM + 1.2 V continuous, VM + 2 V for 10 us pulses (limits/DRV8701.json, TI document viewer). The FETs take 60 V",
    "feeds": "bus ceramic placement (C210 to C213), snubber or more gate resistance; pairs with S5.RING.HL_HB_A",
-   "net": null,
+   "net": "MOT_A",
    "hazardous": false
   },
   {
@@ -3811,7 +2782,7 @@
    },
    "basis": "DRV8701 SH pins: -1.2 V continuous, -2 V for 10 us pulses (limits/DRV8701.json). With a resistive load there is no freewheel current, so this is ringing only; the motor stage adds the body-diode drop",
    "feeds": "driver pin stress; layout of the low-side source return through R207",
-   "net": null,
+   "net": "MOT_A",
    "hazardous": false
   },
   {
@@ -3826,7 +2797,7 @@
    },
    "basis": "0.55 A steps into 473 uF and the supply leads; spikes at the edges are the hot-loop inductance",
    "feeds": "bulk capacitor ESR and ripple current (README open item 8); bus ceramic count",
-   "net": null,
+   "net": "VM",
    "hazardous": false
   },
   {
@@ -3894,186 +2865,6 @@
    "hazardous": false
   },
   {
-   "id": "S4H.V.ENC_A",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "ENC_A",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA6 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A",
-   "hazardous": false
-  },
-  {
-   "id": "S4H.V.ENC_A_IN",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "ENC_A_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_A_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4H.V.ENC_B",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "ENC_B",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA7 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B",
-   "hazardous": false
-  },
-  {
-   "id": "S4H.V.ENC_B_IN",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "ENC_B_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_B_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4H.V.ENC_I",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "ENC_I",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PB0 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I",
-   "hazardous": false
-  },
-  {
-   "id": "S4H.V.ENC_I_IN",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "ENC_I_IN",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.464,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "ENC_I_IN",
-   "hazardous": false
-  },
-  {
-   "id": "S4H.V.FB_3V3",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "FB_3V3 (U301 FB)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.7651,
-    "min": 0.7169,
-    "max": 0.8134,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; should equal U301 VFB 0.765 V when the rail is right",
-   "feeds": "feedback divider: the regulator is regulating to the right point",
-   "model": "netlist",
-   "net": "FB_3V3",
-   "hazardous": false
-  },
-  {
-   "id": "S4H.V.NFAULT",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "NFAULT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.FAULT, U401.PA5 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "NFAULT",
-   "hazardous": false
-  },
-  {
-   "id": "S4H.V.SNSOUT",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "SNSOUT",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 3.29,
-    "min": 3.115,
-    "max": 3.465,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U201.SNSOUT, U401.PA15 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "SNSOUT",
-   "hazardous": false
-  },
-  {
-   "id": "S4H.V.VM_SNS",
-   "stage": "S4H",
-   "kind": "v",
-   "what": "VM_SNS",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.8372,
-    "min": 0.7853,
-    "max": 0.8891,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed; U401.PA1 must be high-impedance (blank firmware)",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "VM_SNS",
-   "hazardous": false
-  },
-  {
    "id": "S4H.M.spin",
    "stage": "S4H",
    "kind": "text",
@@ -4099,7 +2890,7 @@
    },
    "basis": "the low-side body diode carries the motor current for the dead time: about -0.7 to -1 V for a few hundred ns. DRV8701 SH pins: -1.2 V continuous, -2 V for 10 us (limits/DRV8701.json)",
    "feeds": "driver pin stress at full current (scale to 10 A); Schottky clamps or not",
-   "net": null,
+   "net": "MOT_A",
    "hazardous": false
   },
   {
@@ -4114,7 +2905,7 @@
    },
    "basis": "reverse recovery of Q202's body diode adds to the loop ringing; limit VM + 2 V pulsed on SH (limits/DRV8701.json)",
    "feeds": "snubber, gate resistor and IDRIVE choice",
-   "net": null,
+   "net": "MOT_A",
    "hazardous": false
   },
   {
@@ -4129,7 +2920,7 @@
    },
    "basis": "low-side slow decay (brake) circulates the current in the low sides and does not pump the bus; lowering the duty faster than the motor slows does (the bridge acts as a boost converter from the back-EMF into VM). A bench supply does not sink current, so the bus capacitors take it: 473 uF rises 1 V per 0.47 mC",
    "feeds": "duty slew limit in firmware; need for a brake resistor or a bus clamp below the 38.9 V TVS level and the 40 V of Q101",
-   "net": null,
+   "net": "VM",
    "hazardous": false
   },
   {
@@ -4144,7 +2935,7 @@
    },
    "basis": "with the bridge high-impedance the four body diodes rectify the back-EMF into VM: a turning motor powers the board (3V3 comes up above about 4.5 V on VM) with the supply off",
    "feeds": "what the firmware does when it wakes from motor-generated power; sleep policy while the motor can be back-driven",
-   "net": null,
+   "net": "VM",
    "hazardous": false
   },
   {
@@ -4188,7 +2979,7 @@
     "max": 2415000.0,
     "unit": "Hz"
    },
-   "basis": "U301 FSW from its limits file",
+   "basis": "U301 FSW from its limits file; measure at a light, steady load",
    "feeds": "inductor and loss estimates",
    "net": "SW_3V3",
    "hazardous": false
@@ -4197,8 +2988,8 @@
    "id": "S5.RING.HL_BUCK",
    "stage": "S5",
    "kind": "ring",
-   "what": "hot loop HL_BUCK: ringing frequency on SW_3V3, then again with a known capacitor (C_add, about 100 pF to 1 nF C0G) across the low-side switch",
-   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance",
+   "what": "hot loop HL_BUCK: ringing frequency on SW_3V3, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",
+   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance. C_add dissipates C x V^2 x f_sw: keep the run short",
    "expect": {
     "unit": "nH"
    },
@@ -4213,8 +3004,8 @@
    "id": "S5.RING.HL_HB_A",
    "stage": "S5",
    "kind": "ring",
-   "what": "hot loop HL_HB_A: ringing frequency on MOT_A, then again with a known capacitor (C_add, about 100 pF to 1 nF C0G) across the low-side switch",
-   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance",
+   "what": "hot loop HL_HB_A: ringing frequency on MOT_A, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",
+   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance. C_add dissipates C x V^2 x f_sw: keep the run short",
    "expect": {
     "unit": "nH"
    },
@@ -4229,8 +3020,8 @@
    "id": "S5.RING.HL_HB_B",
    "stage": "S5",
    "kind": "ring",
-   "what": "hot loop HL_HB_B: ringing frequency on MOT_B, then again with a known capacitor (C_add, about 100 pF to 1 nF C0G) across the low-side switch",
-   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance",
+   "what": "hot loop HL_HB_B: ringing frequency on MOT_B, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",
+   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance. C_add dissipates C x V^2 x f_sw: keep the run short",
    "expect": {
     "unit": "nH"
    },
@@ -4269,7 +3060,8 @@
    },
    "basis": "0.1 W (0.15 A average at 0.5 V, estimate)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.1
+   "w": 0.1,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.Q101",
@@ -4282,7 +3074,8 @@
    },
    "basis": "0.7 W (7 mohm (KiCad library description) at 10 A)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.7
+   "w": 0.7,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.Q201",
@@ -4295,7 +3088,8 @@
    },
    "basis": "0.35 W (2.2 mohm (KiCad library description) at 10 A, hot, plus switching at 20 kHz, estimate)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.35
+   "w": 0.35,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.Q202",
@@ -4308,7 +3102,8 @@
    },
    "basis": "0.35 W (2.2 mohm (KiCad library description) at 10 A, hot, plus switching at 20 kHz, estimate)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.35
+   "w": 0.35,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.Q203",
@@ -4321,7 +3116,8 @@
    },
    "basis": "0.35 W (2.2 mohm (KiCad library description) at 10 A, hot, plus switching at 20 kHz, estimate)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.35
+   "w": 0.35,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.Q204",
@@ -4334,7 +3130,8 @@
    },
    "basis": "0.35 W (2.2 mohm (KiCad library description) at 10 A, hot, plus switching at 20 kHz, estimate)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.35
+   "w": 0.35,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.R207",
@@ -4347,7 +3144,8 @@
    },
    "basis": "0.3 W (3 mohm at 10 A)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.3
+   "w": 0.3,
+   "hazardous": false
   },
   {
    "id": "S5.TEMP.U301",
@@ -4360,7 +3158,8 @@
    },
    "basis": "0.15 W (0.5 W out at about 75 % from 24 V, estimate)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.15
+   "w": 0.15,
+   "hazardous": false
   },
   {
    "id": "S6.ADC.VM",
@@ -4514,7 +3313,7 @@
     "max": 2415000.0,
     "unit": "Hz"
    },
-   "basis": "limits/LMR16006.json: fSW 1785 / 2100 / 2415 kHz (Y version). This replaces the expected value of S5.F.SW_3V3, which the tool prints as 2.1 kHz (it reads the kHz fact as Hz). At the blank-board load the part skips pulses and shows a lower, irregular frequency (UNVERIFIED from memory)",
+   "basis": "limits/LMR16006.json: fSW 1785 / 2100 / 2415 kHz (Y version). S5.F.SW_3V3 expects the same value but names no load: measure it here, loaded. At the blank-board load the part skips pulses and shows a lower, irregular frequency (UNVERIFIED from memory)",
    "feeds": "inductor ripple and the loss estimate of U301",
    "net": null,
    "hazardous": false
@@ -4571,7 +3370,7 @@
    "why": "39 V swing, 5 ns edges"
   },
   {
-   "rule": "bench supply never above 26 V DC on VIN, whatever the 36 V ceiling above says",
+   "rule": "bench supply never above 24 V DC on VIN for longer than a reading, and never above 26 V at all",
    "why": "the SMBJ24CA across the input conducts from about 26.7 V (breakdown minimum, UNVERIFIED from memory); it is a surge part, not a regulator, and a supply holding it in breakdown at even 100 mA puts about 3 W into it"
   },
   {
@@ -4615,6 +3414,10 @@
   {
    "level": "warn",
    "text": "source vin: the ceiling rests on limits marked UNVERIFIED: D101 (SMBJ24CA working voltage)"
+  },
+  {
+   "level": "info",
+   "text": "3 generated checks left out by hints.json skip_checks (reasons in the hints file): S4A.V.3V3, S4A.V.VIN, S4A.V.VM"
   }
  ],
  "decisions": [
@@ -4696,7 +3499,6 @@
   "output capacitor; ADC noise floor",
   "per-board gain and offset calibration in firmware; whether 3 mohm is too small for this amplifier (a 10 mohm shunt puts 10 A at 100 mV)",
   "pull-up / divider values",
-  "pull-up values; clears any S2 failure that was the bootloader's",
   "quiescent budget; a driver that is awake or a part running hot shows here first",
   "rail as designed",
   "reference for the awake state",

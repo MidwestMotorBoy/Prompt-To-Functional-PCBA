@@ -23,21 +23,11 @@
    "expect_v": 1.1,
    "tol": 0.05,
    "why": "RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own"
-  },
-  "5V": {
-   "expect_v": 4.4,
-   "tol": 0.1,
-   "why": "Not a regulated rail: VBUS minus F101 (0.15 to 0.85 ohm for an 0805 0.5 A PTC, part not chosen, UNVERIFIED from memory) minus D101 (B5819W about 0.28 V at 15 mA, 0.40 to 0.45 V at 0.35 A, UNVERIFIED from memory). At the declared 0.35 A from 5.0 V that is 4.25 to 4.55 V; the constraints' normal_v 5.25 V is the rating corner. This value is used for the loaded checks; the light-load value 4.6 to 4.75 V comes from the tool's own diode drop"
-  },
-  "VBUS_F": {
-   "expect_v": 4.85,
-   "tol": 0.07,
-   "why": "VBUS minus the polyfuse drop at 0.35 A (0.05 to 0.30 V for 0.15 to 0.85 ohm, UNVERIFIED from memory); with no load it equals VBUS"
   }
  },
  "program": {
   "U201": {
-   "how": "Do stage S4C first (same plug-in). Supply off and unplugged, then J101 into a computer or a powered hub through a USB power meter. With blank flash the boot ROM enters USB mass storage by itself (drive RPI-RP2); copy the bring-up .uf2 onto it (or `picotool load -v -x file.uf2`); the drive vanishes and the firmware starts. Once the flash holds firmware: hold BOOTSEL (SW301), tap RESET (SW302), release BOOTSEL. Other way, SWD on J303 (pin 1 SWCLK, 2 GND, 3 SWDIO; there is no VTref pin): a 3.3 V probe that does not supply power, such as the Raspberry Pi Debug Probe, with openocd target/rp2040.cfg, connected only while the board is powered",
+   "how": "Still plugged into the host from the USB-host stage before this one. If not: supply off and unplugged, then J101 into a computer or a powered hub through a USB power meter. With blank flash the boot ROM enters USB mass storage by itself (drive RPI-RP2); copy the bring-up .uf2 onto it (or `picotool load -v -x file.uf2`); the drive vanishes and the firmware starts. Once the flash holds firmware: hold BOOTSEL (SW301), tap RESET (SW302), release BOOTSEL. Other way, SWD on J303 (pin 1 SWCLK, 2 GND, 3 SWDIO; there is no VTref pin): a 3.3 V probe that does not supply power, such as the Raspberry Pi Debug Probe, with openocd target/rp2040.cfg, connected only while the board is powered",
    "ok": "the .uf2 copies, the RPI-RP2 drive disappears and the firmware's USB serial port (2e8a:000a) appears; over SWD openocd finds both cores (multidrop target id 0x01002927) and `program ... verify` passes",
    "idle_max_a": 0.05,
    "why": "Blank flash: the boot ROM tries 128 times to read a second-stage with a valid checksum, then falls into USB boot; BOOTSEL is QSPI_SS read low at reset by majority vote (pico-bootrom-rp2040 bootrom/bootrom_main.c (read on GitHub 2026-12-26)). USB CDC PID 0x000a: pico-sdk pico_stdio_usb/stdio_usb_descriptors.c. Target id 0x01002927: raspberrypi/openocd tcl/target/rp2040.cfg. Idle limit 50 mA: about 25 mA for an RP2040 running at 125 MHz plus flash and LEDs (UNVERIFIED from memory)"
@@ -46,11 +36,11 @@
  "states": [
   {
    "id": "pre",
-   "name": "Unpowered, more resistance checks (do these with S1, before any power)",
+   "name": "Unpowered, more resistance checks",
    "sources": {},
    "firmware": "blank",
-   "setup": "Nothing connected, as S1. These are resistor and connector checks that S1 does not make. The 'stays off' rows of this stage only confirm the capacitors are discharged.",
-   "note": "Listed after S3 only because hint states are numbered S4; do them before S2.",
+   "after": "S1",
+   "setup": "Nothing connected, as S1. These are resistor and connector checks that S1 does not make. The 'stays off' rows of this stage are left out (skip_checks).",
    "checks": [
     {
      "id": "R.CC1",
@@ -230,6 +220,7 @@
     "VBUS": 5.0
    },
    "firmware": "blank",
+   "after": "S2",
    "setup": "Straight after S2, same bench supply into J101 through a USB-C breakout or a cut USB cable (red to VBUS, black to GND; no data lines), 5.0 V, 50 mA limit. No computer yet.",
    "note": "With blank flash the RP2040 ends in the boot ROM's USB mode with the crystal oscillator and the USB PLL running.",
    "stop_if": [
@@ -360,11 +351,24 @@
     "VBUS": 5.0
    },
    "firmware": "blank",
-   "setup": "Bench supply off and unplugged first: never the supply and a port together. J101 into a powered hub or a computer port through a USB power meter. This is the plug-in of S3: do these checks, then copy the .uf2.",
+   "after": "S2",
+   "rails": {
+    "VBUS_F": {
+     "expect_v": 4.86,
+     "tol": 0.074,
+     "why": "follows the port (the window is the 4.5 to 5.22 V allowed at the board, 4.86 V is only its middle), no drop to speak of in F101 at 15 mA"
+    },
+    "5V": {
+     "expect_v": 4.7,
+     "tol": 0.08,
+     "why": "port voltage minus D101 at about 15 mA (0.25 to 0.35 V, UNVERIFIED from memory); read it against S4C.V.VBUS, not against 5.0 V"
+    }
+   },
+   "setup": "Bench supply off and unplugged first: never the supply and a port together. J101 into a powered hub or a computer port through a USB power meter. This is the plug-in S3 uses: do these checks, then go on to S3 and copy the .uf2.",
    "note": "Same rails as the bench state; the port's own voltage (4.75 to 5.5 V at a Type-C source) moves 5V with it.",
    "stop_if": [
     "the meter shows more than 100 mA",
-    "the meter reads above 5.31 V",
+    "the meter reads above 5.22 V",
     "the host reports an over-current or the port shuts down"
    ],
    "checks": [
@@ -376,7 +380,7 @@
      "expect": {
       "value": 5.0,
       "min": 4.5,
-      "max": 5.31,
+      "max": 5.22,
       "unit": "V"
      },
      "basis": "USB vSafe5V 4.75 to 5.5 V at the source less cable drop (UNVERIFIED from memory); the top is this board's ceiling from the plan's source table",
@@ -437,6 +441,19 @@
     "VBUS": 5.0
    },
    "firmware": "programmed",
+   "after": "S3",
+   "rails": {
+    "VBUS_F": {
+     "expect_v": 4.86,
+     "tol": 0.074,
+     "why": "follows the port (the window is the 4.5 to 5.22 V allowed at the board, 4.86 V is only its middle), no drop to speak of in F101 at 15 mA"
+    },
+    "5V": {
+     "expect_v": 4.7,
+     "tol": 0.08,
+     "why": "port voltage minus D101 at about 15 mA (0.25 to 0.35 V, UNVERIFIED from memory); read it against S4C.V.VBUS, not against 5.0 V"
+    }
+   },
    "setup": "After S3, still on the USB port. Firmware: USB serial console, drives GP13 high, cycles the WS2812B on GP12.",
    "checks": [
     {
@@ -496,8 +513,21 @@
     "VBUS": 5.0
    },
    "firmware": "programmed",
+   "after": "S3",
+   "rails": {
+    "VBUS_F": {
+     "expect_v": 4.85,
+     "tol": 0.04,
+     "why": "VBUS 5.0 V minus the polyfuse at 0.35 A (0.05 to 0.30 V, UNVERIFIED from memory)"
+    },
+    "5V": {
+     "expect_v": 4.4,
+     "tol": 0.06,
+     "why": "VBUS_F minus D101 at 0.35 A (0.40 to 0.45 V, UNVERIFIED from memory): 4.25 to 4.55 V"
+    }
+   },
    "setup": "Back on the bench supply into J101 through a USB-C breakout or a cut USB cable (red to VBUS, black to GND; no data lines). Loads: 13 ohm 2 W (two 27 ohm 1 W in parallel) from J301 pin 14 (3V3) to J301 pin 1 (GND) = 0.25 A, which with the MCU's own draw is the declared 0.30 A on 3V3; 91 ohm 0.5 W from J302 pin 1 (5V) to J302 pin 2 (GND) = 0.05 A. Supply current limit 0.45 A. Fit the loads with the supply off. Do not load DVDD (see the rules).",
-   "note": "The tool's power-state column is the no-load value; under load 5V is about 4.4 V and VBUS_F about 4.85 V (hints rails).",
+   "note": "5V and VBUS_F are set by hand for this state: the tool's propagation knows no load current.",
    "stop_if": [
     "the supply reaches 0.45 A",
     "3V3 below 3.1 V",
@@ -567,6 +597,19 @@
     "VBUS": 4.4
    },
    "firmware": "programmed",
+   "after": "S3",
+   "rails": {
+    "VBUS_F": {
+     "expect_v": 4.25,
+     "tol": 0.04,
+     "why": "VBUS 4.4 V minus the polyfuse at 0.35 A (UNVERIFIED from memory)"
+    },
+    "5V": {
+     "expect_v": 3.8,
+     "tol": 0.05,
+     "why": "VBUS_F minus D101 at 0.35 A: 3.65 to 3.95 V (UNVERIFIED from memory)"
+    }
+   },
    "setup": "As the stage before, supply turned down to 4.4 V with the loads on.",
    "note": "4.4 V is the lowest voltage a USB 2.0 bus-powered device must work from (UNVERIFIED from memory); budgets.json uses the same figure.",
    "stop_if": [
@@ -608,6 +651,7 @@
     "5V": 5.0
    },
    "firmware": "programmed",
+   "after": "S5",
    "setup": "USB unplugged, loads removed. Bench supply 5.0 V, 100 mA limit, to J302 pin 1 (+) and pin 2 (GND): this input has no fuse and no reverse protection, so check polarity twice. Hang 10 kohm from VBUS (C101) to GND for the two 'stays off' rows: D101's reverse leakage (microamps, UNVERIFIED from memory) lifts an unloaded VBUS to volts on a 10 Mohm meter.",
    "note": "D101 blocks the header supply from the USB cable. The WS2812B now sits on a true 5.0 V, its worst case for 3.3 V data.",
    "stop_if": [
@@ -802,6 +846,33 @@
    "feeds": "decoupling placement round the QFN"
   }
  ],
+ "skip_checks": {
+  "S4A.V.3V3": "unpowered stage: the rail is off by definition; S1 already asks for discharged capacitors",
+  "S4A.V.5V": "unpowered stage: the rail is off by definition; S1 already asks for discharged capacitors",
+  "S4A.V.DVDD": "unpowered stage: the rail is off by definition; S1 already asks for discharged capacitors",
+  "S4A.V.VBUS": "unpowered stage: the rail is off by definition; S1 already asks for discharged capacitors",
+  "S4A.V.VBUS_F": "unpowered stage: the rail is off by definition; S1 already asks for discharged capacitors",
+  "S4D.V.BOOTSEL": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4D.V.RUN": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4D.V.SCL": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4D.V.SDA": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4E.V.BOOTSEL": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4E.V.RUN": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4E.V.SCL": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4E.V.SDA": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4F.V.BOOTSEL": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4F.V.RUN": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4F.V.SCL": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4F.V.SDA": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4G.V.BOOTSEL": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4G.V.RUN": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4G.V.SCL": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S4G.V.SDA": "pull-up node already measured with blank firmware in S2; with firmware running the pin is no longer high-impedance (I2C traffic on SDA / SCL), so the generated basis does not hold",
+  "S5.VLOAD.5V": "5V is not a regulator output; the generated row expects the no-load 4.6 V at 0.35 A. The loaded value (4.4 V, 4.14 to 4.66 V) is measured as S4E.V.5V with the fuse and diode drops beside it"
+ },
+ "ceiling_waive": {
+  "U101": "USBLC6-2 working voltage 5 V (UNVERIFIED from memory) against a USB bus that may sit at 5.5 V: the design waives it in top.py (waive 'standoff: U101'): breakdown is 6 V minimum, so the cost is leakage, not conduction. Without this the ceiling is 5.0 V and no real USB port (4.75 to 5.5 V) would be allowed"
+ },
  "hazards": [
   {
    "rule": "one supply at a time: unplug USB before feeding 5 V into J302 pin 1, and never set a header supply below the USB voltage minus 0.4 V while a cable is in",
@@ -820,19 +891,19 @@
    "why": "pin ESD diodes to IOVDD back-power the 3V3 rail; RP2040 absolute maximum IOVDD + 0.5 V (limits/RP2040.json, UNVERIFIED from memory)"
   },
   {
-   "rule": "skip S5.VLOAD.DVDD: do not hang an external load on DVDD",
-   "why": "DVDD is the RP2040's own 1.1 V core rail from its on-chip regulator (100 mA total, UNVERIFIED from memory); the 0.05 A in the constraints is the core's own draw, not a load to add, and a slip of the probe puts 3.3 V on a 1.21 V pin"
+   "rule": "never hang an external load on DVDD",
+   "why": "it is the RP2040's own 1.1 V core rail (on-chip regulator, 100 mA total, UNVERIFIED from memory); a slip of the probe puts 3.3 V on a 1.21 V pin"
   },
   {
-   "rule": "S5 loads go on the header pins as written in stage S4E, not 'at the far end' of VBUS_F or 5V; S5.VLOAD.VBUS_F and S5.VLOAD.5V are read with those loads on",
-   "why": "VBUS_F and 5V have no loads of their own beyond the LDO and the WS2812B"
+   "rule": "S5 is run with the loads of the 'declared load' stage on the header pins",
+   "why": "3V3's 0.30 A is 0.25 A of external load plus the board's own draw"
   },
   {
    "rule": "do not probe XIN or XOUT_X with a scope probe to judge the oscillator; use XOUT or the GP21 clock output",
    "why": "probe capacitance is as large as the 15 pF load capacitors and can stop or pull the oscillator"
   },
   {
-   "rule": "after a polyfuse trip, power off and wait a minute before going on; re-measure S4A.R.F101",
+   "rule": "after a polyfuse trip, power off and wait a minute before going on; re-measure the polyfuse (S4A.R.F101)",
    "why": "a PTC stays at a higher resistance for a while after tripping (UNVERIFIED from memory), which eats LDO headroom"
   },
   {

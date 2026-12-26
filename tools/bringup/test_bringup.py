@@ -43,6 +43,18 @@ check("pdtap OUT_EN high turns the output on", (P["v"].get("5V_OUT") or 0) > 5, 
 P = propagate(d, {"VBUS": 20.0})
 check("pdtap blank: output off", not P["v"].get("5V_OUT"), P["fets"])
 
+# an N-FET whose source sits on a low-side shunt node turns on (round 2)
+d = bare("hbridge")
+P = propagate(d, {"VIN": 24.0, "G_LS1": 10.0})
+check("hbridge Q202 on with its gate at 10 V over the shunt node", P["fets"]["Q202"].startswith("on"), P["fets"]["Q202"])
+
+# a state set-point above the net's ceiling is an error unless the state says why (round 2)
+d = bare("pdtap")
+d.hints = {"states": [{"id": "x", "name": "x", "sources": {"VBUS": 5.0}, "rails": {"VBUS_X": {"expect_v": 1}},
+                       "checks": []}, {"id": "y", "name": "y", "sources": {"VBUS": 40.0}}]}
+pp = plan.Plan(d).build()
+check("a 40 V supply on pdtap VBUS is an error", any(f["level"] == "error" and "40 V" in f["text"] for f in pp["findings"]))
+
 # buck stays a buck when a hint lowers its input's expected voltage (review W2)
 d.hints = {"rails": {"VBUS": {"expect_v": 5.0}}}
 check("pdtap U201 is a buck", regulators(d)["U201"]["kind"] == "buck")

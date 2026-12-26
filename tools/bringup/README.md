@@ -21,7 +21,7 @@ python3 tools/bringup/bringup.py all                                            
 
 | Part of the plan | Worked out from |
 |---|---|
-| **Sources** and their safe limits: nominal voltage, first-power current limit (50 mA, 100 mA above 1 A declared), OVP setting, *ceiling* (lowest recommended maximum on every net the source reaches without a regulator or switch turning on, or 0.9 x the lowest absolute maximum or capacitor rating), *never above* (lowest absolute maximum or capacitor rating) | connector rails in `constraints.json`; `limits/*.json` rows (abs_max, rec_max, tested_max, standoff) matched to the symbol pin names; capacitor voltage ratings in the part values; diode drops on the way |
+| **Sources** and their safe limits: nominal voltage, first-power current limit (50 mA, 100 mA above 1 A declared), OVP setting, *ceiling* (the lowest of: recommended maximum, clamp working voltage (TVS; from a limits `standoff` row, a `*_VRWM` fact, or an SMxJ part number) and declared `max_v` on every net the source reaches with no regulator running and every switch on; 0.95 x the lowest absolute maximum or capacitor rating; and pins behind resistors, scaled by the divider fraction (a high-impedance pin behind a series resistor sees the full supply). No diode drop is credited. The design's own `waive("absmax: REF.PIN", ...)` and hints `ceiling_waive` remove a row and say so), *never above* (lowest absolute maximum or capacitor rating) | connector rails in `constraints.json`; `limits/*.json` rows (abs_max, rec_max, tested_max, standoff) matched to the symbol pin names; capacitor voltage ratings in the part values; diode drops on the way |
 | **Power states**: each rail's voltage with each input alone and all together, blank firmware, and any state from the hints (programmed, PD contract, enabled output) | a DC propagation through conductors (inductors, fuses, ferrites, sub-ohm resistors), diodes, FET body diodes and channels (gate voltage from the resistor network against the gate threshold), and regulators. A regulator turns on when its enable pins are high enough (pin sense from the name: EN, ~CE, SHDN, ~SHDN, SHDN/UVLO; threshold from the limits facts, else 1.2 V) and regulates to: the hints, then the `expect` entry that names its rail, then a limits fact (VOUT), then a fixed-output part name (`-3.3`), then `normal_v`, then the net name. LDOs in dropout and bucks below regulation are shown as such |
 | **S0 inspect**: polarity and pin-1 lists | part roles from the netlist |
 | **S1 unpowered**: resistance from every rail and current-carrying switch node to ground, with the resistor-only value as an upper bound (a reading well above it means a resistor is open or missing); input to output of every regulator; switch node to input; diode-mode drops | the resistor network (nodal solve) and capacitance per net |
@@ -81,6 +81,22 @@ datasheet page or "UNVERIFIED from memory". All keys are optional.
 }
 ```
 
+Other keys (added after the 2026-12-26 review rounds):
+
+| Key | What it does |
+|---|---|
+| `sources[].ceiling_v`, `ceiling_why` | a lower ceiling than the computed one |
+| `sources[].i_idle_a` | `[min, max]` idle-current window for first power (the computed lower bound only counts LEDs and resistors) |
+| `ceiling_waive` | `{"U101.VDD": "why"}` removes a rating row from every ceiling (for a pin the datasheet feeds through a resistor and clamps inside) |
+| `skip_checks` | `{"S5.VLOAD.DVDD": "why"}` leaves a generated check out; the gate warns with the count |
+| `regulators.<ref>.fsw_hz`, `fsw_tol`, `sw_net` | switching frequency, its window (default 0.15) and the node to probe for a controller with no SW pin |
+| `states[].rails` | `{net: {expect_v, tol, why}}`: a set-point the board holds in this state (a regulator's output), propagated like a source; checked against the net's ceiling |
+| `states[].over_ceiling_ok` | reason a set-point is above its ceiling on purpose (an over-voltage test) |
+| `states[].after` | where the stage goes: `S1`, `S2`, an exact first-power stage id such as `S2USB5`, `S3` (default) or `S5` |
+| `states[].human_only` | a person does this state by hand; required (gate error) when any net in the state is above 60 V |
+| `states[].network` | `true` to repeat the divider / pull-up checks in this state (off by default: they are made once, at first power) |
+| `states[].checks[].net`, `hazardous` | the net a hand-written check probes; on a board with nets above 60 V a check with no net is taken as hazardous |
+
 - `sources` replaces the automatic choice (connector rails that no other input powers). A source's `v` is the
   nominal; `ovp_v`, `i_first_a`, `i_full_a` can be set by hand.
 - `regulators.<ref>.assume`: `true` / `false` for every state, or `{"blank": .., "programmed": ..}`. The `assume` of
@@ -106,4 +122,8 @@ the solvers have had. Commit the measurement files: they are the record of the b
 - Bidirectional and analog IC pins are taken as high-impedance with blank firmware; a pin with an internal pull or
   a strap driven by the chip at reset needs a hint.
 - The resistance-to-ground upper bound ignores ESD diodes and IC paths that a DMM's test voltage can forward-bias.
+- A design `standoff:` waiver (leakage accepted in use) does not lift the bench ceiling: a bench supply held above a TVS working voltage at a high current limit heats the TVS.
+- When the ceiling equals the nominal (a 5 V board with a 5 V ESD array), the OVP equals the set-point.
+- Open-drain outputs and NTCs are taken at their idle state and 25 C; a state where a chip pulls a line low needs a hand-written check and a skip.
+- Reverse-polarity states only check that rails stay within 0.3 V of zero; reverse ratings are not analysed.
 - Monolith is not covered: its build needs the KiCad libraries (no drawn sheets in the repo).

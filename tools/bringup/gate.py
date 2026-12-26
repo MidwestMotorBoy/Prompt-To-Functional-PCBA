@@ -69,4 +69,8 @@ def gate(ddir):
             warn.append(("floating: " if "floats" in f["text"] else "analysis: ") + f["text"])
     if not d.hints:
         warn.append("nohints: no bringup/hints.json; blank-firmware behaviour is from the netlist alone")
+    if d.hints.get("skip_checks"):
+        warn.append(f"skipped: {len(d.hints['skip_checks'])} generated checks are left out by hints.json skip_checks")
+    seen = set()
+    warn = [w for w in warn if not (w in seen or seen.add(w))]
     return err, warn

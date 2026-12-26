@@ -14,7 +14,7 @@ what it had to assume.
 import datetime, glob, hashlib, json, math, os, re
 
 from design import Design, clean, diode_drop, farads, fmt_si, ohms
-from power import led_currents, propagate, regulators, resistor_currents, rail_target
+from power import led_currents, on_channels, propagate, regulators, resistor_currents, rail_target
 
 SELV_V = 60.0            # DC voltage above which a net is treated as hazardous to touch (SELV limit)
 FIRST_I_A = 0.05         # first-power current limit, the bring-up skill's default
@@ -59,6 +59,9 @@ class Plan:
         c.update(kw)
         self.checks.append(c)
         return cid
+
+    def checks_by_id(self, cid):
+        return next((c for c in self.checks if c["id"] == cid), {})
 
     def finding(self, level, text):
         if not any(f["text"] == text for f in self.findings):
@@ -212,7 +215,7 @@ class Plan:
         d = self.d
         P = propagate(d, sources, self.regs, assume)
         leds = led_currents(d, P["v"])
-        rdraw, sol = resistor_currents(d, P["v"])
+        rdraw, sol = resistor_currents(d, P["v"], on_channels(d, P))
         rails = {}
         for n in d.rails + [x for x in d.cons.get("nets", {}) if d.netcons[x].get("kind") == "switching"]:
             v = P["v"].get(n)
@@ -356,8 +359,9 @@ class Plan:
                                   supply={"net": s["net"], "v": low_v, "i_limit_a": s["i_first_a"]}))
         # idle input current, lower bound from LEDs and resistors
         i_low = self.input_current(st, s)
+        iw = s.get("i_idle_a")
         steps.append(self.add(sid, "i", "I.idle", f"input current at {s['v']:g} V, blank firmware", "bench supply readout or USB meter",
-                              {"min": r3(i_low), "max": r3(s["i_first_a"] * 0.8), "unit": "A"},
+                              {"min": r3(iw[0] if iw else i_low), "max": r3(iw[1] if iw else s["i_first_a"] * 0.8), "unit": "A"},
                               f"{fmt_si(i_low, 'A')} is what the LEDs and resistor networks alone draw (ICs add their quiescent "
                               f"current, not modelled); the limit is {s['i_first_a'] * 1000:g} mA", "firmware power states; quiescent budget",
                               model="netlist", supply={"net": s["net"], "v": s["v"], "i_limit_a": s["i_first_a"]}))
@@ -499,7 +503,7 @@ class Plan:
             if abs(v) < 0.02:
                 continue
             fixed = {k: x for k, x in st["_P"]["v"].items() if x is not None and st["_P"]["parent"].get(k, (None, ""))[1] != "switching"}
-            vm = d.solve({**fixed, **{g: 0.0 for g in d.grounds}}, extra_g=[(n, d.gnd, 1e-7)]).get(n)
+            vm = d.solve({**fixed, **{g: 0.0 for g in d.grounds}}, extra_g=[(n, d.gnd, 1e-7)] + on_channels(d, st["_P"])).get(n)
             what = f"{n}"
             feeds = "pull-up / divider values"
             basis = "resistor network with the live rails fixed"
@@ -574,6 +578,14 @@ class Plan:
                 c = s.get("ceiling_v") if s else self.ceiling(n, abs(v) or 1.0)["ceiling_v"]
                 if c is not None and abs(v) > c + 1e-9:
                     self.finding("error", f"state '{h['name']}' puts {abs(v):g} V on {n}, above its ceiling {c:g} V")
+            for n, v in set_rails.items():                       # a set-point is held by the board: check it against the net's ratings
+                c = self.ceiling(n, abs(v) or 1.0)["ceiling_v"]
+                if c is not None and abs(v) > c + 1e-9:
+                    if h.get("over_ceiling_ok"):
+                        self.finding("info", f"state '{h['name']}' sets {n} to {abs(v):g} V, above its ceiling {c:g} V, on purpose: {h['over_ceiling_ok']}")
+                    else:
+                        self.finding("error", f"state '{h['name']}' sets {n} to {abs(v):g} V, above its ceiling {c:g} V "
+                                              "(give over_ceiling_ok with a reason if that is the test)")
             live_hv = any((r["v"] or 0) > SELV_V for r in st["rails"].values()) or any(v > SELV_V for v in set_rails.values())
             if live_hv and not h.get("human_only"):
                 self.finding("error", f"state '{h['name']}' has a net above {SELV_V:g} V and is not marked human_only in hints.json")
@@ -592,7 +604,8 @@ class Plan:
                                           {"value": r["v"], "min": r3(r["v"] * (1 - tol)), "max": r3(r["v"] * (1 + tol)), "unit": "V"},
                                           (f"set for this state: {hr.get('why', '')}" if hr else r["how"]), "rail as designed",
                                           model="netlist", net=n, hazardous=hz))
-            steps += self.network_checks(sid, st)
+            if h.get("network"):
+                steps += self.network_checks(sid, st)
             for c in h.get("checks", []):
                 net = c.get("net")
                 hz = c.get("hazardous")
@@ -624,11 +637,19 @@ class Plan:
                 hf = d.hints.get("regulators", {}).get(ref, {}).get("fsw_hz")
                 if hf:
                     f = hf
+                ftol = d.hints.get("regulators", {}).get(ref, {}).get("fsw_tol", 0.15)
                 sw = R.get("sw") or next((n for n, v in d.netcons.items() if v.get("kind") == "switching" and ref in d.parts_on(n)), None)
+                if not sw:
+                    for hl in d.cons.get("hot_loops", {}).values():
+                        if any(p.split(".")[0] == ref for p in hl["switch_pins"]) or hl.get("controller") == ref:
+                            sw = next((n for n, v in d.netcons.items() if v.get("kind") == "switching" and
+                                       any(p.split(".")[0] in d.parts_on(n) for p in hl["switch_pins"])), None)
+                    if not sw and len(self.regs) and d.hints.get("regulators", {}).get(ref, {}).get("sw_net"):
+                        sw = d.hints["regulators"][ref]["sw_net"]
                 if sw:
                     steps.append(self.add("S5", "f", f"F.{sw}", f"{sw} switching frequency ({ref})", "scope on the switch node, spring-tip ground",
-                                          {"value": f, "min": r3(f * 0.85), "max": r3(f * 1.15), "unit": "Hz"} if f else {"unit": "Hz"},
-                                          f"{ref} FSW from its limits file" if f else "no FSW fact: record it", "inductor and loss estimates", net=sw,
+                                          {"value": f, "min": r3(f * (1 - ftol)), "max": r3(f * (1 + ftol)), "unit": "Hz"} if f else {"unit": "Hz"},
+                                          (f"{ref} switching frequency from hints.json" if hf else f"{ref} FSW from its limits file") + "; measure at a light, steady load" if f else "no FSW fact: record it", "inductor and loss estimates", net=sw,
                                           hazardous=(d.netcons.get(sw, {}).get("max_v") or 0) > SELV_V))
         for name, h in d.cons.get("hot_loops", {}).items():
             L = (hot.get(name) or {}).get("all_parallel_with_esl_nH")
@@ -637,9 +658,13 @@ class Plan:
             if L:
                 exp.update({"model": L})
             steps.append(self.add("S5", "ring", f"RING.{name}", f"hot loop {name}: ringing frequency on {sw or 'the switch node'}, then again "
-                                  f"with a known capacitor (C_add, about 100 pF to 1 nF C0G) across the low-side switch",
-                                  "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add "
-                                  "(`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance",
+                                  f"with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, "
+                                  f"rated at least 2 x the switch-node swing; fit it with the board off and discharged)",
+                                  ("HV: probe and C_add fitted with the board off, a 100x or differential probe rated for the swing, hands off "
+                                   "while live" if (d.netcons.get(sw, {}).get("max_v") or 0) > SELV_V else
+                                   "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node")
+                                  + "; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance. "
+                                  "C_add dissipates C x V^2 x f_sw: keep the run short",
                                   exp, ("PEEC solver " + f"{L:g} nH from the layout grade" if L else "no layout grade given: the measured value is "
                                         "kept for when one is"), "gate resistors and snubbers; calibrates the hot-loop solver", model="peec_loop",
                                   loop=name, net=sw, hazardous=(d.netcons.get(sw, {}).get("max_v") or 0) > SELV_V))
@@ -653,6 +678,8 @@ class Plan:
             if n in outs:
                 R = self.regs[outs[n]]
                 tv, tol = R["target"], R["tol"]
+            elif True:
+                continue                        # a rail fed through a diode or fuse: its load test is the regulator's or the source's
             else:
                 par = stb and stb["_P"]["parent"].get(n, (None, ""))
                 if not par or par[1] not in ("conductor", "diode", "fet") or not (stb["rails"].get(n) or {}).get("v"):
@@ -684,11 +711,14 @@ class Plan:
             elif tj:
                 exp.update({"model": r3(h["w"] * tj), "max": r3(h["w"] * tj * 1.3)}); basis += f"; x {tj} K/W theta-JA = {h['w'] * tj:.3g} K"
                 model = "theta_ja"
-            steps.append(self.add("S5", "temp", f"TEMP.{ref}", f"{ref} temperature rise at full load after 30 min", "thermocouple on the part "
-                                  "or a thermal camera with a tape spot for emissivity; subtract ambient", exp, basis,
-                                  "thermal derating and copper area; calibrates the thermal model", model=model, w=h["w"]))
+            hzp = any((d.netcons.get(n, {}).get("max_v") or 0) > SELV_V for n in set(d.net_of[ref].values()))
+            steps.append(self.add("S5", "temp", f"TEMP.{ref}", f"{ref} temperature rise at full load after 30 min",
+                                  ("thermal camera only (the part sits on a hazardous-voltage net), tape spot for emissivity" if hzp else
+                                   "thermocouple on the part or a thermal camera with a tape spot for emissivity") + "; subtract ambient", exp, basis,
+                                  "thermal derating and copper area; calibrates the thermal model", model=model, w=h["w"], hazardous=hzp))
         if steps:
-            self.stages.append({"id": "S5", "title": "Load, switching and heat (feeds the models)",
+            hv5 = any(self.checks_by_id(x).get("hazardous") for x in steps)
+            self.stages.append({"id": "S5", "title": "Load, switching and heat (feeds the models)", **({"human_only": True} if hv5 else {}),
                                 "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter "
                                          "of the declared current; watch the input current and part temperatures.", "checks": steps})
 
@@ -699,8 +729,9 @@ class Plan:
         hvnets = {n for n, v in self.d.netcons.items() if (v.get("max_v") or 0) > SELV_V}
         steps = [self.add("S6", c.get("kind", "text"), c["id"], c["what"], c.get("measure", ""), c.get("expect", {}), c.get("basis", ""),
                           c.get("feeds", ""), model=c.get("model"), net=c.get("net"),
-                          hazardous=bool(c.get("hazardous", c.get("net") in hvnets))) for c in hs]
-        self.stages.append({"id": "S6", "title": "Functional checks", "setup": "Programmed board.", "checks": steps})
+                          hazardous=bool(c.get("hazardous", bool(hvnets) and (c.get("net") in hvnets or not c.get("net"))))) for c in hs]
+        self.stages.append({"id": "S6", "title": "Functional checks", "setup": "Programmed board.", "checks": steps,
+                            **({"human_only": True} if hvnets else {})})
 
     # ------------------------------------------------ hazards
     def hazard_rules(self, prim):
@@ -763,15 +794,20 @@ class Plan:
         def key(st):
             base = st["id"][:2]
             if base == "S4":
-                a = st.get("after", "S3")[:2]
+                a = st.get("after", "S3")
+                exact = [x for x in self.stages if x["id"] == a]
+                if exact and a[:2] == "S2":                    # right after that one input's stage
+                    return (order.index("S2"), 0, pos[id(exact[0])] + 0.5)
+                a = a[:2]
                 return (order.index(a) if a in order else 3, 1, pos[id(st)])
             return (order.index(base) if base in order else 3, 0, pos[id(st)])
         self.stages.sort(key=key)
         skip = self.d.hints.get("skip_checks", {})
         if skip:
             gone = [c for c in self.checks if c["id"] in skip]
-            for c in gone:
-                self.finding("info", f"check {c['id']} left out by hints: {skip[c['id']]}")
+            if gone:
+                self.finding("info", f"{len(gone)} generated checks left out by hints.json skip_checks (reasons in the hints file): "
+                                     + ", ".join(c["id"] for c in gone))
             self.checks = [c for c in self.checks if c["id"] not in skip]
             for st in self.stages:
                 st["checks"] = [x for x in st["checks"] if x not in skip]
