@@ -51,6 +51,9 @@
 #                                 the best so far routed with --keep and --drop of the open nets, then their neighbours,
 #                                 more passes, pns; keeps the best; one 'ERROR OPEN net pad at x,y: class -> fix' line per
 #                                 connection left; last line 'CLOSE best=..'; logs in <run>/close/ (route/close.sh)
+#   rtry  <run> <route_plan file> [--metric=loss|quiet|opens|tidy] [--keep]   (route/rtry.sh) try per-board router prices
+#                                 (route/eplan.py) on a routed run: fork, re-route only the nets the plan names, compare;
+#                                 one line RTRY KEEP|REVERT, exit 0 for KEEP; --keep copies a KEEP plan into <run>
 #   clean <run> [board]           shared trace cleanup on rt.kicad_pcb (pn.kicad_pcb when pns made a newer one)
 #                                 -> clean.kicad_pcb, scored (clean.score.json)
 #   view  <run> x0 y0 x1 y1 [nets] [--board=NAME] [--layers=F,In2,B] [--scale=PX_PER_MM] (default: the non-plane layers)
