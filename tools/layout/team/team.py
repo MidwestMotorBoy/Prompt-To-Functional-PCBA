@@ -29,7 +29,8 @@ What the code enforces, so no agent has to be trusted with it:
   - limits: placers get caps.txt place=4 block=2 and route/hot/grade/joins 0, leads place=3 block=2 (layout.sh refuses
     past a cap: ERROR CAP).
   - the order of steps: no merge before the ranking is complete, no winner before the merges are judged against the
-    best single placement; the winner is the top of that ranking (a single placement if no merge beats it).
+    best single placement; the winner is the top of that ranking (a single placement if no merge beats it). Two merges
+    that tie there are judged against each other (judge3, 4 prompts) before one is picked.
 Output is short: one line per task or step, ERROR lines for refusals; full logs in W/logs/."""
 import sys, os, json, re, glob, shutil, subprocess, secrets, time, hashlib, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -39,7 +40,7 @@ L = os.path.join(LAYOUT, "layout.sh"); sys.path.insert(0, HERE)
 JAIL_ROOT = os.environ.get("TEAM_JAIL_ROOT") or os.path.join(os.path.expanduser("~"), ".layout-jail")
 PLACER_CAPS = "place=4\nblock=2\nroute=0\nhot=0\ngrade=0\njoins=0\nclose=0\nrtry=0\n"
 LEAD_CAPS = "place=3\nblock=2\nroute=0\nhot=0\ngrade=0\njoins=0\nclose=0\nrtry=0\n"
-PHASES = ["place", "judge1", "merge", "judge2", "done"]
+PHASES = ["place", "judge1", "merge", "judge2", "judge3", "done"]
 
 
 def err(msg, code=1):
@@ -229,8 +230,8 @@ def advance(T, W):
         if ph == "place":
             if any(t["phase"] == "place" and t["status"] != "done" for t in T["tasks"].values() if t["status"] != "dropped"): break
             T["phase"] = "judge1"; continue
-        if ph in ("judge1", "judge2"):
-            names = [n for n, r in T["runs"].items() if r["kind"] == "placer" and not r.get("dropped")] if ph == "judge1" else T["judge2_runs"]
+        if ph in ("judge1", "judge2", "judge3"):
+            names = [n for n, r in T["runs"].items() if r["kind"] == "placer" and not r.get("dropped")] if ph == "judge1" else T[ph + "_runs"]
             got = judge_step(T, W, ph, names, T.get("top") if ph == "judge2" else None)
             if isinstance(got, str):          # a placement failed the placement check: drop it if three remain, else redo it
                 bad = got.split(":", 1)[1].split(",") if ":" in got else []
@@ -252,10 +253,17 @@ def advance(T, W):
             if ph == "judge1":
                 T["top"] = T["judge"]["judge1"]["ranking"][0]["run"]; T["phase"] = "merge"
             else:
-                win = T["judge"]["judge2"]["ranking"][0]["run"]; T["winner"] = win; T["phase"] = "done"
+                rk = T["judge"][ph]["ranking"]
+                if ph == "judge2" and len(rk) > 2 and abs(rk[0]["strength"] - rk[1]["strength"]) < 0.01 and \
+                        all(T["runs"][x["run"]]["kind"] == "lead" for x in rk[:2]):
+                    T["judge3_runs"] = [rk[0]["run"], rk[1]["run"]]; T["phase"] = "judge3"
+                    print("STEP judge2: the two merges tie against the best single: judge3 compares them directly"); continue
+                if ph == "judge3" and abs(rk[0]["strength"] - rk[1]["strength"]) < 0.01:
+                    rk = T["judge"]["judge2"]["ranking"]; print("STEP judge3: tie again: the judge2 order stands")
+                win = rk[0]["run"]; T["winner"] = win; T["phase"] = "done"
                 shutil.copy(os.path.join(T["runs"][win]["dir"], "final_moves.txt"), os.path.join(W, "winner_moves.txt"))
                 json.dump(dict(winner=win, kind=T["runs"][win]["kind"], top_single=T["top"], judge1=T["judge"]["judge1"]["ranking"],
-                               judge2=T["judge"]["judge2"]["ranking"]), open(os.path.join(W, "winner.json"), "w"), indent=1)
+                               judge2=T["judge"]["judge2"]["ranking"], judge3=T["judge"].get("judge3", {}).get("ranking")), open(os.path.join(W, "winner.json"), "w"), indent=1)
             continue
         if ph == "merge":
             if "leads" not in T:
@@ -335,7 +343,7 @@ def status(W):
     for tid, t in T["tasks"].items():
         r = t.get("result", {})
         print("  %s %-6s %-6s %-7s %s%s" % (tid, t["role"], t["phase"], t["status"], t.get("run", ""), "  $%s %ss" % (r.get("cost_usd"), r.get("duration_s")) if r else ""))
-    for ph in ("judge1", "judge2"):
+    for ph in ("judge1", "judge2", "judge3"):
         if T.get("judge", {}).get(ph, {}).get("ranking"): print("  %s: %s" % (ph, "  ".join("%s %+.2f" % (x["run"], x["strength"]) for x in T["judge"][ph]["ranking"])))
     if T.get("winner"): print("  winner %s" % T["winner"])
 
