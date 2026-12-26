@@ -23,6 +23,13 @@ slots:
     ask: "What is the board for, in one sentence, and what is out of scope?"
     why: "Without it every later trade is guessed."
 
+  parts.named:
+    tags: [all]
+    impact: 3
+    phase: goal
+    ask: "Any parts, packages or reference circuits you already have in mind (a controller, a connector series, a stack-up)?"
+    why: "Owners often have parts in mind; asking once up front saves questions later and stops the agent swapping them to fix a budget."
+
   source.input:
     tags: [all]
     impact: 5

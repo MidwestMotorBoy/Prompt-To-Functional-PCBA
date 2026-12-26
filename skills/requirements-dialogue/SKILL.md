@@ -28,7 +28,9 @@ File format and every check: `tools/requirements/README.md`. Worked example: `de
    battery, rf: they decide which slots are mandatory, see `tools/requirements/slots.yaml`) and the prompt verbatim.
    A requirement's slot may be a sub-slot (`load.motor`, `faults.short`): it counts toward its parent slot.
 2. Write one requirement per fact the prompt states: `source: stated`, `status: agreed`. Split compound
-   sentences: one `shall` each. A number in the prompt goes in `value` with its unit; "about 50 x 30 mm" is a
+   sentences: one `shall` each. Keep your own additions out of a stated requirement: "12-24 V in" is stated,
+   "clamped at 38.9 V" is yours and goes in a separate `assumed` requirement, or it is never asked.
+   Parts, packages and reference circuits the prompt names go in `parts_fixed` (`{part, ref, why, req}`). A number in the prompt goes in `value` with its unit; "about 50 x 30 mm" is a
    stated target, not a hard limit, so say so in the rationale.
 3. For every other mandatory slot, write your best default as a requirement with `source: assumed`,
    `status: open`. These are the answers you will propose, not decisions.
@@ -74,7 +76,11 @@ Rules for the question (check each one before you send it, as a separate pass: t
 - Say what changes downstream in the "Why it matters" line, in one sentence.
 - Ask for needs, not for designs, unless the option is your proposed default ("which controller?" is your job;
   "is 100 kHz switching OK given the 12 x 12 mm inductor it needs?" is a fair default to confirm).
-- Ask what the owner can answer. If the answer is a computation, compute it and offer it as option A.
+- Ask what the owner can answer. If the answer is a computation (a drive current from a bus standard, a
+  dropout from a datasheet), compute it, write it as `source: derived`, and do not spend a question on it.
+- Never fix a budget by silently changing something the owner named or stated (a part, a package, a size):
+  that change is the question. In the simulated interviews an agent moved a named LQFP MCU to QFN to make the
+  area pass, and the owner never saw it.
 - Surface tacit assumptions: blank firmware, a reversed or hot-plugged supply, what the wires are and which
   side they enter from, who touches the board.
 - Never show the queue of later questions. Give the running count ("Q3 of about 8") so the owner can see the end.
@@ -86,12 +92,19 @@ Send one question, then stop and wait: in a chat the question is your whole turn
 
 ## 3. After each answer
 
-1. Apply it to the requirement at once: replace the text and value, set `source` (`stated` if the owner gave it,
-   `default-accepted` if they said yes to your option), `status: agreed`. Do not append a second requirement
+1. Apply it to the requirement at once: replace the text and value, set `source` (`stated` if the owner gave it
+   or changed your option, as in "A, but 5.5 V"; `default-accepted` if they said yes to your option as it was),
+   `status: agreed`. "No preference, you pick" is an answer: take your recommended option, `source:
+   default-accepted`, `status: agreed`, and log the reply as it was, so the slot leaves the queue.
+   A part the owner names goes into `parts_fixed`. Work the owner must do outside the dialogue (get a quote,
+   check a datasheet) goes into `actions` (`{what, who}`); the summary lists both. Do not append a second requirement
    that contradicts the first; edit the first.
 2. Log it under `clarifications`, one session per date:
    `clarifications: [{session: 2026-12-26, qa: [{q: "Q3 input transients", a: "B", applied_to: [SRC-004]}]}]`.
-3. Update the budgets the answer touches, run `gate --draft`. A new budget failure jumps the queue.
+3. Update the budgets the answer touches, run `gate --draft`. A new budget failure jumps the queue. An answer
+   that sets a new number (a size, an efficiency, a clamp level) usually touches more than its own slot: check
+   every budget it feeds. Put clamp levels and the parts on the clamped net into `budgets.voltage.clamps`, and
+   any regulator behind series drops (a fuse, a diode) into `budgets.voltage.headroom`, so the gate checks them.
 4. "Not needed" means `status: waived` with `waiver: {date, by: owner, reason}`, not a deleted requirement.
 
 ## 4. When to stop
@@ -123,6 +136,17 @@ not settle. Ask it then, in the same shape, and log it as a new clarification se
 A changed requirement is edited in place, logged as a clarification with the date, and the gate and emit run
 again. The emit diff lists exactly which budgets.json and mech.json keys moved; the stages that read those keys
 (see each requirement's `consumers`) are the ones to re-run.
+
+## Measured (2026-12-26, five test boards, simulated owner)
+
+Five interviewers (Opus 5.5) each got only a board's prompt; a separate agent played the owner from the answers
+the design README had assumed. All five reached a signed-off file that passes the stage gate, in 8-12
+questions. A third agent scored the result against the owner's hidden answers: 179 of 239 facts captured (75 %;
+68-100 % per board), 5 conflicts. Each interviewer caught a budget failure in its own first draft (area on all
+five, LDO heat on the USB board), and three caught a fault no check covered then (clamp above a part rating,
+LDO dropout behind a fuse and diode, a header longer than the space between corner holes); the gate now checks
+all three. Most misses were parts the owner already had in mind, hence the `parts.named` slot. 26 % of the
+captured facts arrived only at sign-off: the summary is doing real work, so keep it complete.
 
 ## What this stage does not do
 

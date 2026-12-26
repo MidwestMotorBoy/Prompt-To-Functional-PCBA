@@ -90,6 +90,8 @@ SEEDS = [
     ("connector on no edge", lambda d: d["mech"]["connectors"][0].update(edge="middle"), "FAIL", "mech.conn", True),
     ("clarification applied to a missing id", lambda d: d.setdefault("clarifications", []).append({"session": "2026-12-26", "qa": [{"q": "x", "a": "y", "applied_to": ["ZZ-001"]}]}), "FAIL", "trace", True),
     ("two requirements in one sentence", lambda d: r(d, "SRC-001").update(text="The board shall run from 9-16 V and the board shall survive 26 V."), "WARN", "SRC-001", True),
+    ("part rated under its net's clamp", lambda d: d["budgets"]["voltage"]["clamps"][0]["parts"].append({"what": "25 V capacitor", "rating_v": 25}), "FAIL", "voltage.clamp", True),
+    ("regulator without headroom", lambda d: d["budgets"]["voltage"]["headroom"][0].update(v_in_min=3.4), "FAIL", "voltage.headroom", True),
     ("open requirement at sign-off", lambda d: None, "FAIL", "open", False),
 ]
 caught = 0

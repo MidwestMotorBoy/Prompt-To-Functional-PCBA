@@ -312,6 +312,18 @@ budgets:
       - {what: SOD-123, class: sod123, n: 1}
       - {what: headers and jumper, area_mm2: 36.5, n: 3}
       - {what: screw terminals 2-pin and 4-pin, area_mm2: 175.6, n: 2}
+  voltage:
+    clamps:
+      - net: VIN
+        clamp_v: 26
+        req: SRC-003
+        parts:
+          - {what: LT3757 VIN, rating_v: 40}
+          - {what: C102 10 uF input capacitor, rating_v: 50}
+          - {what: C103 100 uF electrolytic, rating_v: 35}
+          - {what: HT7533 input (UNVERIFIED), rating_v: 30}
+    headroom:
+      - {what: HT7533 3.3 V LDO, v_in_min: 9, drops: [{what: fuse, v: 0.1}], v_out: 3.3, dropout_v: 0.2, req: RAIL-001}
   cost:
     req: PRD-001
     qty: 5

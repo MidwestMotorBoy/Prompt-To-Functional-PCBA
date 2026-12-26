@@ -298,7 +298,13 @@ def budget_thermal(doc, rep, pw):
         w, th, tj = part.get("w"), part.get("theta_ja_k_per_w"), part.get("tj_max_c")
         if w is None or th is None:
             rep.warn("thermal." + str(part.get("ref")), "needs w and theta_ja_k_per_w"); continue
-        tjun = amb + w * th
+        # theta_ja is from ambient. A part that sits on warm copper can give theta_jb_k_per_w instead: its
+        # junction is then the board-average temperature plus w x theta_jb.
+        if part.get("theta_jb_k_per_w") is not None and res.get("board_rise_est_k") is not None:
+            th = part["theta_jb_k_per_w"]
+            tjun = amb + res["board_rise_est_k"] + w * th
+        else:
+            tjun = amb + w * th
         lim = tj or tmax
         derate = part.get("margin_k", 0)
         if tjun > lim - derate:
@@ -372,6 +378,37 @@ def budget_area(doc, rep):
     else:
         rep.ok("area", msg)
     return res
+
+def budget_voltage(doc, rep):
+    """budgets.voltage.clamps: every part on a clamped net must be rated above the clamp's highest level
+    (with derate_pct headroom); budgets.voltage.headroom: a regulator's input at its lowest, less every
+    series drop, must stay above its output plus dropout."""
+    v = (doc.get("budgets") or {}).get("voltage")
+    if not v:
+        return None
+    for c in v.get("clamps", []):
+        clamp = c.get("clamp_v"); der = c.get("derate_pct", 0) / 100.0
+        ref_check(doc, c.get("req"), rep, "voltage.clamp." + str(c.get("net")))
+        for p in c.get("parts", []):
+            need = clamp * (1 + der)
+            if p.get("rating_v") is None:
+                rep.warn("voltage.clamp." + str(c.get("net")), "%s has no rating_v" % p.get("what")); continue
+            if p["rating_v"] < need:
+                rep.fail("voltage.clamp." + str(c.get("net")), "%s is rated %g V; the clamp lets %s reach %g V%s"
+                         % (p.get("what"), p["rating_v"], c.get("net"), clamp, " (+%g %% = %.1f V)" % (der * 100, need) if der else ""))
+            else:
+                rep.ok("voltage.clamp." + str(c.get("net")), "%s %g V over %.1f V" % (p.get("what"), p["rating_v"], need))
+    for h in v.get("headroom", []):
+        vin = h.get("v_in_min"); drops = sum(d.get("v", 0) for d in h.get("drops", []))
+        need = h.get("v_out", 0) + h.get("dropout_v", 0)
+        ref_check(doc, h.get("req"), rep, "voltage.headroom." + str(h.get("what")))
+        got = vin - drops
+        if got < need:
+            rep.fail("voltage.headroom." + str(h.get("what")), "%.2f V in at the lowest less %.2f V of series drops = %.2f V, "
+                     "below %.2f V out + %.2f V dropout" % (vin, drops, got, h.get("v_out", 0), h.get("dropout_v", 0)))
+        else:
+            rep.ok("voltage.headroom." + str(h.get("what")), "%.2f V available, %.2f V needed" % (got, need))
+    return True
 
 def budget_cost(doc, rep):
     c = (doc.get("budgets") or {}).get("cost")
@@ -463,6 +500,7 @@ def gate(doc, draft=False, rep=None):
     th = budget_thermal(doc, rep, pw)
     ar = budget_area(doc, rep)
     co = budget_cost(doc, rep)
+    budget_voltage(doc, rep)
     for k, v in (("power", pw), ("thermal", th), ("area", ar), ("cost", co)):
         if v is None:
             (rep.warn if k == "cost" or draft else rep.fail)("budget." + k, "no %s budget" % k)
@@ -563,9 +601,12 @@ def summary(doc, rep, nums):
     L = []
     L.append("# Requirements summary: %s" % doc.get("design"))
     L.append("")
-    L.append("Gate: **%s** (%d failures, %d warnings)." % ("PASS" if not rep.fails else "FAIL", rep.fails, rep.warns))
+    signoff = ("open", "slots.", "sign-off")
+    bud = [l for l in rep.lines if l[0] == "FAIL" and not l[1].startswith(signoff)]
+    pend = [l for l in rep.lines if l[0] == "FAIL" and l[1].startswith(signoff)]
+    L.append("Checks: **%s**%s." % ("numbers close" if not bud else "%d failures" % len(bud),
+                                    "; waiting for your sign-off" if pend else "; signed off, stage gate passes" if not bud else ""))
     L.append("")
-    bud = [l for l in rep.lines if l[0] == "FAIL" and not l[1].startswith(("open", "slots.", "sign-off"))]
     if bud:
         L.append("**Settle these first** (the numbers do not close):")
         L.append("")
@@ -594,8 +635,8 @@ def summary(doc, rep, nums):
     L.append("")
     for title, pick in (("Needs your answer (open)", lambda r: r.get("status") == "open" and r.get("source") != "assumed"),
                         ("Assumed: accept or change", lambda r: r.get("source") == "assumed"),
-                        ("Defaults you accepted, and derived numbers", lambda r: r.get("source") in ("default-accepted", "derived") and r.get("status") != "open"),
-                        ("You stated", lambda r: r.get("source") == "stated" and r.get("status") != "open"),
+                        ("Defaults you accepted, and derived numbers", lambda r: r.get("source") in ("default-accepted", "derived") and r.get("status") == "agreed"),
+                        ("You stated", lambda r: r.get("source") == "stated" and r.get("status") == "agreed"),
                         ("Waived", lambda r: r.get("status") == "waived")):
         rs = [r for r in doc["requirements"] if pick(r)]
         if not rs:
@@ -609,7 +650,21 @@ def summary(doc, rep, nums):
             vs = " / ".join(str(v[k]) for k in ("min", "typ", "max", "eq") if k in v)
             L.append("| %s | %s | %s |" % (r["id"], " ".join(str(r.get("text", "")).split()), (vs + " " + v.get("unit", "")).strip()))
         L.append("")
-    fails = [l for l in rep.lines if l[0] == "FAIL" and l[1].startswith(("open", "slots.", "sign-off"))]
+    fixed = doc.get("parts_fixed") or []
+    if fixed:
+        L.append("## Parts you named (%d)" % len(fixed))
+        L.append("")
+        for f in fixed:
+            L.append("- %s%s%s" % (f.get("part"), " (%s)" % f["ref"] if f.get("ref") else "", ": " + f["why"] if f.get("why") else ""))
+        L.append("")
+    acts = doc.get("actions") or []
+    if acts:
+        L.append("## Actions before the next stage (%d)" % len(acts))
+        L.append("")
+        for a in acts:
+            L.append("- %s%s" % (a.get("what"), " (owner: %s)" % a["who"] if a.get("who") else ""))
+        L.append("")
+    fails = pend
     if fails:
         L.append("## Sign-off state")
         L.append("")

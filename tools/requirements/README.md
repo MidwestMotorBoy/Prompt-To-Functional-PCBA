@@ -55,6 +55,10 @@ budgets:
   area:    {req, util_max, spacing_factor, keepout_mm2,
             parts: [{what, n, class | footprint | area_mm2, length_mm, between_holes}]}
   cost:    {req, qty, unit_max_usd, pcb_usd_total, assembly_usd_total, bom: [{what, n, usd_each}]}
+  voltage: {clamps: [{net, clamp_v, derate_pct, req, parts: [{what, rating_v}]}],
+            headroom: [{what, v_in_min, drops: [{what, v}], v_out, dropout_v, req}]}
+parts_fixed: [{part, ref, why, req}]   # parts the owner named; the summary lists them
+actions: [{what, who}]                 # work outside the dialogue (a quote, a datasheet check)
 mech:
   req: MECH-001
   origin_mm: [100, 100]         # KiCad page coordinates of the top-left corner
@@ -91,10 +95,12 @@ Budgets, all in code (an LLM judge misses most requirement defects):
 | `power.copper` | the copper loss budget plus part losses exceed the allowed loss |
 | `power.input` | the source cannot give the input current: P_in / v_min for a constant-power load (a converter), P_in / v_op for `model: current` (a motor, a linear chain) |
 | `thermal.board` | board-average rise, total loss / (h x 2 faces x area), h = 12 W/m2K still air or 30 with a fan, is over board_max_c - ambient_c |
-| `thermal.<ref>` | ambient + w x theta_ja is over tj_max_c - margin_k |
+| `thermal.<ref>` | ambient + w x theta_ja (or board-average temperature + w x theta_jb_k_per_w) is over tj_max_c - margin_k |
 | `area` | courtyards x spacing_factor over (outline - hole lands - keepout_mm2) is over util_max; the message gives a board size 3 points under the limit |
 | `area.length` | a part with `length_mm` is longer than the board's longest edge (less the corner holes with `between_holes`) |
 | `cost` | parts + (fab + assembly) / qty is over unit_max_usd |
+| `voltage.clamp` | a part on a clamped net is rated under the clamp level (plus derate_pct) |
+| `voltage.headroom` | lowest input less the series drops is under the regulator's output plus dropout |
 | `mech` | outline larger than the requirement it cites (per dimension when the value is a list); connector edge or `at` invalid |
 | `trace` | a budget, mech entry or clarification cites an id that does not exist; a number lies outside the value of the requirement it cites (same unit) |
 
