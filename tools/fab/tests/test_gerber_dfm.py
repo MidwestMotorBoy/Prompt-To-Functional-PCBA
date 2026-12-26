@@ -21,8 +21,8 @@ def drill_add(text, hits, tool=None):
 
 def find(names, pat): return next(n for n in names if re.search(pat, n))
 
-FAULTS = {   # name: (expected failing check, edit(files dict) -> None)
-    "silk past edge":    ("extents",   lambda f, n: f.__setitem__(find(n, r"F_Silk"), gerb_add(f[find(n, r"F_Silk")], "C,0.150000", [c(120, 101) + "D02*", c(120, 99.2) + "D01*"]))),
+FAULTS = {   # name: (expected failing check, or "check:warn" for a warning only, edit(files dict) -> None)
+    "silk past edge":    ("extents:warn",   lambda f, n: f.__setitem__(find(n, r"F_Silk"), gerb_add(f[find(n, r"F_Silk")], "C,0.150000", [c(120, 101) + "D02*", c(120, 99.2) + "D01*"]))),
     "copper at edge":    ("edge",      lambda f, n: f.__setitem__(find(n, r"B_Cu"), gerb_add(f[find(n, r"B_Cu")], "C,0.300000", [c(140, 135.95) + "D02*", c(142, 135.95) + "D01*"]))),
     "overlapping holes": ("drill",     lambda f, n: f.__setitem__(find(n, r"-PTH"), drill_add(f[find(n, r"-PTH")], [(125.0, 133.5), (125.15, 133.5)]))),
     "hole at edge":      ("drill",     lambda f, n: f.__setitem__(find(n, r"-PTH"), drill_add(f[find(n, r"-PTH")], [(157.9, 118.0)]))),
@@ -52,7 +52,8 @@ def main():
             f = dict(base); edit(f, list(f)); r = run(f, tmp, "f%d" % i)
             reds = [k for k, v in r["checks"].items() if v == "FAIL"]
             # the planted holes have no pads, so "ring" may fail too; copper over the edge is also outside the outline
-            ok = want in reds and set(reds) <= {want, "ring" if want == "drill" else want, "extents" if want == "edge" else want}
+            if want.endswith(":warn"): ok = not reds and r["checks"].get(want[:-5]) == "warn"   # silk past the edge warns (Logan, 2026-12-26)
+            else: ok = want in reds and set(reds) <= {want, "ring" if want == "drill" else want, "extents" if want == "edge" else want}
             bad += not ok
             print("%-18s expect %-9s got %-22s %s" % (name, want, ",".join(reds) or "pass", "ok" if ok else "MISSED"))
     finally:

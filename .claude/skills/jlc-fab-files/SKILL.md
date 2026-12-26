@@ -42,7 +42,7 @@ Via arrays at a tight pitch produce hundreds of hole-to-hole warnings. Check the
   attributes), drill sizes, hole to hole and hole to edge, overlapping holes, annular rings, paste (stencil limit,
   bare SMD pads, open vias under full paste) and silk. Limits live in `tools/fab/jlc_rules.json`, one set per
   stack-up (`--stackup jlc_4l_1oz`, or `DFM_STACKUP=` for `make_fab.sh`). It caught what KiCad's DRC let through
-  here: silk up to 1.3 mm past the edge on all five bench boards (JLC trims it without asking) and overlapping
+  here: silk up to 1.3 mm past the edge on all five bench boards (JLC trims it without asking; a warning, not a failure, by Logan's call) and overlapping
   0.3 mm vias on a Monolith bench board. It is not JLC's checker (that one is online only); their upload page stays
   the final word.
 - **Silk past the edge:** run `tools/fab/silk_fix.py board.kicad_pcb` in KiCad's python first. It hides mounting

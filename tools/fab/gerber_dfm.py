@@ -3,7 +3,7 @@ Offline DFM gate on the files that are actually uploaded (not the board): the ge
 It never contacts a fab. Checks, each with fail/warn limits from tools/fab/jlc_rules.json:
   layers     layer set, copper count against the job file, file names safe for upload
   outline    Edge.Cuts closes into one board shape
-  extents    every layer inside the outline (silk past the edge fails: JLC trims it without asking)
+  extents    every layer inside the outline (copper fails; silk past the edge warns: JLC trims it without asking)
   edge       copper to board edge, every copper layer
   clearance  copper to copper of different nets on each layer (uses the gerbers' own net attributes)
   drill      min drill, NPTH min, hole to hole, hole to edge, plated holes with no pad, duplicate holes

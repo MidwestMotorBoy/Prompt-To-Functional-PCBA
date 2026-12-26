@@ -16,7 +16,7 @@
       "copper_clearance":     {"fail": 0.10, "warn": 0.15, "_note": "different nets, same layer, from the gerbers' own net attributes"},
       "paste_min_side":       {"fail": 0.20, "warn": 0.25},
       "silk_line_width":      {"fail": 0.10, "warn": 0.12, "_note": "JLC asks for 0.153 mm for crisp print; KiCad footprints use 0.12, which prints fine, so only thinner warns"},
-      "silk_past_edge":       "fail",
+      "silk_past_edge":       "warn",
       "silk_on_pads":         "warn",
       "large_pad_mm2": 4.0,
       "ep_paste_coverage":    {"low": 0.40, "high": 0.90, "_note": "pads >= large_pad_mm2 with vias in them: windowpane to 40-90 %"}
@@ -34,7 +34,7 @@
       "copper_clearance":     {"fail": 0.09, "warn": 0.127},
       "paste_min_side":       {"fail": 0.20, "warn": 0.25},
       "silk_line_width":      {"fail": 0.10, "warn": 0.12, "_note": "JLC asks for 0.153 mm for crisp print; KiCad footprints use 0.12, which prints fine, so only thinner warns"},
-      "silk_past_edge":       "fail",
+      "silk_past_edge":       "warn",
       "silk_on_pads":         "warn",
       "large_pad_mm2": 4.0,
       "ep_paste_coverage":    {"low": 0.40, "high": 0.90}
