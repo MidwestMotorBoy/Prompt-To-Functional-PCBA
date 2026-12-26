@@ -882,11 +882,17 @@ def main(build, out, project):
         if b not in blocks: blocks.append(b)
     root = [f'(kicad_sch (version {VERSION}) (generator "p2p_draw") (generator_version "10.0") (uuid {q(root_uuid)}) (paper "A4") '
             f'(title_block (title {q(project)}) (comment 1 "Generated from code. Do not edit: change the source and rebuild.")) (lib_symbols)']
+    keep = os.environ.get("DRAW_KEEP")            # keep a person's edits: "1" = the sheets already in <out dir>, or a folder
+    prev = (out if keep == "1" else keep) if keep else None
     for i, b in enumerate(blocks):
         fn = b.lower().replace(" ", "_") + ".kicad_sch"
         s = Sheet(b, project, root_uuid, b)
         draw_block(s, b, comps, nets, nc, cons, order)
-        s.write(f"{out}/{fn}", i + 2)
+        if prev and os.path.exists(f"{prev}/{fn}"):
+            import reconcile
+            reconcile.write(f"{prev}/{fn}", f"{out}/{fn}", s, comps, nets, nc, sys.modules[__name__], i + 2)
+        else:
+            s.write(f"{out}/{fn}", i + 2)
         x, y = 30 + (i % 3) * 80, 40 + (i // 3) * 50
         root.append(
             f'(sheet (at {x} {y}) (size 60 30) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (stroke (width 0.1524) (type solid)) '
@@ -895,6 +901,9 @@ def main(build, out, project):
             f'(property "Sheetfile" {q(fn)} (at {x} {y + 30.6} 0) (effects (font (size 1.27 1.27)) (justify left top))) '
             f'(instances (project {q(project)} (path {q("/" + root_uuid)} (page {q(i + 2)})))))')
     root.append('(sheet_instances (path "/" (page "1"))) (embedded_fonts no))')
+    if prev and os.path.exists(f"{prev}/{project}.kicad_sch"):
+        import reconcile
+        root = reconcile.keep_root(open(f"{prev}/{project}.kicad_sch").read(), root)
     open(f"{out}/{project}.kicad_sch", "w").write("\n".join(root) + "\n")
     print("wrote", len(blocks), "sheets to", out)
 
