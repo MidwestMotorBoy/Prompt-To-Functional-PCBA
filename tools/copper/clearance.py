@@ -3,7 +3,10 @@
   C = Clearances(pro, dru, nets, netclass=None)
       nets: the board's net names. netclass: {net: "HV,HighCurrent"} as KiCad reports it (edump.py), else the patterns
       and assignments of the .kicad_pro are matched here
-  C.clr(a, b, pad_a=False, pad_b=False)   mm between copper of net a and copper of net b (a pad, or a track / via)
+  C.clr(a, b, pad_a=False, pad_b=False, layer=None)   mm between copper of net a and copper of net b (a pad, or a track /
+                   via) on copper layer `layer` ("F.Cu", "In2.Cu", ...); layer None: the largest over all layers
+  C.edge(a, pad=False, layer=None)   mm from copper of net a to the board edge asked by an edge_clearance rule that names
+                   the net or its class (None when no such rule: the board's own edge clearance holds)
   C.multi          True when some pair of nets needs more than the one clearance (plus the HighCurrent-to-signal rule)
                    the planner, router and cleanup already know: only then do they use this file, so a board with one
                    clearance gives the same result with or without it. EROUTE_CLASS_CLR=0 switches it off.
@@ -15,7 +18,8 @@ takes the clearance of the class with the highest priority (lowest number) that 
 Conditions understood: hasNetclass, hasExactNetclass, NetClass, NetName, Net, Type with == != && || ! and brackets. A rule
 with anything else in its condition (areas, footprints, layers) is not applied unless the parts understood already
 decide it; one that asks for more than the board clearance is named in C.skipped, and the tools print it.
-A rule limited to some layers is held on all of them."""
+A rule limited to some layers by its (layer ...) clause (outer, inner, or a layer name such as F.Cu) is held only on those
+layers, as KiCad does: on another layer the next matching rule decides."""
 import fnmatch, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -115,11 +119,15 @@ class Clearances:
             s = (netclass or {}).get(n)
             cs = [c for c in s.split(",") if c] if s else self._match(n)
             self._cls[n] = tuple(sorted([c for c in cs if c != "Default"] or ["Default"], key=lambda c: self.C.get(c, {}).get("priority", 1 << 30)))
-        self.rules = []; self.skipped = []; self._byname = False
+        self.rules = []; self.skipped = []; self._byname = False; self.erules = []
         if dru and os.path.exists(dru):
             txt = "\n".join(l for l in open(dru, encoding="utf-8").read().splitlines() if not l.strip().startswith("#"))
             for m in re.finditer(r"\(rule\s", txt):
                 body = stack._block(txt[m.start():], "(rule"); c = re.search(r'\(condition\s+"(.*?)"\s*\)', body, re.S)
+                e = re.search(r"\(constraint\s+edge_clearance\b[^()]*\(min\s+([0-9.]+\s*(?:mm|mil)?)\)", body)
+                if e and c and _per_net(c.group(1)) and not re.search(r"\(severity\s+ignore\)", body):
+                    et = _tokens(c.group(1))
+                    if et is not None: self.erules.append((stack._num(e.group(1)), et, _layer_clause(body)))
                 v = re.search(r"\(constraint\s+clearance\b[^()]*(?:\([^()]*\)[^()]*)*?\(min\s+([0-9.]+\s*(?:mm|mil)?)\)", body)
                 v = stack._num(v.group(1)) if v else None
                 if v is None or re.search(r"\(severity\s+ignore\)", body): continue
@@ -127,7 +135,10 @@ class Clearances:
                 toks = _tokens(c.group(1)) if c else []
                 if toks is None: self._skip(nm, v); continue
                 if any(k == "id" and s.endswith((".NetName", ".Net")) for k, s in toks): self._byname = True
-                self.rules.append((nm, v, toks))
+                self.rules.append((nm, v, toks, _layer_clause(body)))
+        named = sorted({l for r in self.rules + [(None,) + e for e in self.erules] if r[3] for l in r[3] if l not in ("outer", "inner")})
+        self._named = set(named)
+        self.layers = ["~outer", "~inner"] + named      # every layer the rules can tell apart: the max over them is layer=None
         self.sigs = sorted({self.sig(n) for n in [""] + self.nets})
         self._rep = {}
         for n in [""] + self.nets: self._rep.setdefault(self.sig(n), []).append(n)
@@ -166,13 +177,17 @@ class Clearances:
             if v is not None: return float(v)
         return float(self.C.get("Default", {}).get("clearance") or 0)
 
-    def sclr(self, sa, sb, pad_a=False, pad_b=False):
-        key = (sa, sb, bool(pad_a), bool(pad_b))
+    def sclr(self, sa, sb, pad_a=False, pad_b=False, layer=None):
+        key = (sa, sb, bool(pad_a), bool(pad_b), layer)
         if key in self._memo: return self._memo[key]
+        if layer is None:
+            v = self._memo[key] = max(self.sclr(sa, sb, pad_a, pad_b, l) for l in self.layers); return v
+        if layer not in self.layers: v = self._memo[key] = self.sclr(sa, sb, pad_a, pad_b, self.layer_name(layer)); return v
         def one(ta, tb):
             na = sa[1] or "\0a"; nb = sb[1] or "\0b"       # two different nets
             A = dict(net=na, cls=sa[0], type=ta); B = dict(net=nb, cls=sb[0], type=tb)
-            for nm, v, toks in reversed(self.rules):
+            for nm, v, toks, ls in reversed(self.rules):
+                if not _on(ls, layer): continue
                 r = [True] if not toks else [_Eval(toks, i).run() for i in (dict(A=A, B=B), dict(A=B, B=A))]
                 if True in r: return max(v, self.min)
                 if None in r: self._skip(nm, v)
@@ -180,7 +195,30 @@ class Clearances:
         v = max(one(ta, tb) for ta in (("Pad",) if pad_a else ("Track", "Via")) for tb in (("Pad",) if pad_b else ("Track", "Via")))
         self._memo[key] = v; return v
 
-    def clr(self, a, b, pad_a=False, pad_b=False): return self.sclr(self.sig(a), self.sig(b), pad_a, pad_b)
+    def layer_name(self, layer):
+        """the layer as the rules tell it apart: itself when a rule names it, else "~outer" or "~inner" (fewer layers to evaluate)"""
+        if layer in self._named: return layer
+        return "~outer" if layer in ("F.Cu", "B.Cu", "~outer") else "~inner"
+
+    def clr(self, a, b, pad_a=False, pad_b=False, layer=None): return self.sclr(self.sig(a), self.sig(b), pad_a, pad_b, layer)
+
+    def sedge(self, sa, pad=False, layer=None):
+        """edge clearance of a net signature from the per-net edge_clearance rules (the last that matches), else None"""
+        key = ("edge", sa, bool(pad), layer)
+        if key in self._memo: return self._memo[key]
+        if layer is not None and layer not in self.layers: v = self._memo[key] = self.sedge(sa, pad, self.layer_name(layer)); return v
+        if layer is None:
+            vs = [self.sedge(sa, pad, l) for l in self.layers]; vs = [x for x in vs if x is not None]
+            v = self._memo[key] = max(vs) if vs else None; return v
+        out = None
+        for ta in (("Pad",) if pad else ("Track", "Via")):
+            A = dict(net=sa[1] or "\0a", cls=sa[0], type=ta)
+            for v, toks, ls in reversed(self.erules):
+                if _on(ls, layer) and _Eval(toks, dict(A=A)).run() is True:
+                    out = max(out or 0.0, v); break
+        self._memo[key] = out; return out
+
+    def edge(self, a, pad=False, layer=None): return self.sedge(self.sig(a), pad, layer)
 
     def text(self):
         by = {}
@@ -190,6 +228,23 @@ class Clearances:
         t = "; ".join("%g mm round %s" % (v, " ".join(ns)) for v, ns in sorted(by.items(), reverse=True))
         return "clearances by net class: base %g mm%s%s" % (self.base, "; " + t if t else ", up to %g mm between some nets" % self.max,
                                                              "; rules not understood, not held: " + ", ".join(self.skipped) if self.skipped else "")
+
+
+def _layer_clause(body):
+    """the layers a rule's (layer ...) clause names, None when it has none (all layers)"""
+    m = re.search(r'\(layer\s+"?([^")\s]+)"?\s*\)', body)
+    return (m.group(1),) if m else None
+
+
+def _on(ls, layer):
+    if not ls or layer is None: return True
+    outer = layer in ("F.Cu", "B.Cu", "~outer")
+    return any(l == layer or (l == "outer" and outer) or (l == "inner" and not outer) for l in ls)
+
+
+def _per_net(cond):
+    """a condition that picks nets (by class or name): such an edge_clearance rule is a net's own, not the board's"""
+    return re.search(r"\b(?:hasNetclass|hasExactNetclass|NetClass|Net_Class|NetName|Net)\b", cond) is not None
 
 
 def of_board(base, nets, netclass=None, clr=None):

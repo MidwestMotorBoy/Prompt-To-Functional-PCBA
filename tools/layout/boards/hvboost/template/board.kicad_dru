@@ -29,19 +29,41 @@
 	(constraint hole_to_hole (min 0.45mm))
 	(condition "(A.Type == 'Pad' && A.Hole_Size_X >= 0.5mm) || (B.Type == 'Pad' && B.Hole_Size_X >= 0.5mm)"))
 
-# ---- high-voltage spacing (functional spacing, IPC-2221B table 6-1; designs/hvboost/budgets.json has the arithmetic).
-# These two rules repeat the clearance of the net classes HVmid (0.6 mm) and HV (1.25 mm) so that no rule above can
-# lower it: a custom rule outranks a net class, and of two custom rules that match the later one wins. They apply to
-# every copper item of the net on every layer: pads, tracks, vias and pour fills, against every other net, including
-# another high-voltage net (HV against the switch node or an output is the full output voltage).
-# OVP_A (1.6 V in normal use, at HV only while D202 has failed short) is in this class as well.
-# Divider, bleeder and monitor mid-points, 57 to 150 V: B2 (external, uncoated) 0.6 mm for 31 to 150 V.
-(rule "Mid-voltage nodes to all other copper"
-	(constraint clearance (min 0.6mm))
-	(condition "A.hasNetclass('HVmid') && A.Net != B.Net"))
+# >>> spacing.py (generated: do not edit by hand; edit spacing.json and run tools/spacing/spacing.py)
+# Voltage spacing from designs/hvboost/spacing.json. PROVISIONAL (table rows not yet checked against the standard)
+# Functional spacing between conductors of one circuit (policy {"creepage": true, "edge": "outer", "inner": "B1", "insulation": "functional", "outer": "B2", "pollution_degree": 2}). Not a safety-isolation claim.
 
-# HV, the switch node, OUT1, OUT2: 171 V working, 225 V in the limited fault, 250 V switch-node peak:
-# B2 (external, uncoated) 1.25 mm for 171 to 250 V. Held on the inner layers as well (B1 asks for 0.2 mm there).
-(rule "High-voltage nets to all other copper"
+# HVmid: 150 V peak / 150 V rms. outer 0.64 mm (IPC-2221 B2, up to 150 V; creepage IEC 60664-1 PWB PD2, up to 160 V = 0.4 mm); inner 0.2 mm (IPC-2221 B1, up to 150 V)
+(rule "spacing HVmid outer"
+	(layer outer)
+	(constraint clearance (min 0.64mm))
+	(condition "A.hasNetclass('HVmid') && A.Net != B.Net"))
+(rule "spacing HVmid inner"
+	(layer inner)
+	(constraint clearance (min 0.2mm))
+	(condition "A.hasNetclass('HVmid') && A.Net != B.Net"))
+(rule "spacing HVmid creepage"
+	(layer outer)
+	(constraint creepage (min 0.4mm))
+	(condition "A.hasNetclass('HVmid') && A.Net != B.Net"))
+(rule "spacing HVmid edge"
+	(constraint edge_clearance (min 0.64mm))
+	(condition "A.hasNetclass('HVmid')"))
+
+# HV: 250 V peak / 250 V rms. outer 1.25 mm (IPC-2221 B2, up to 250 V; creepage IEC 60664-1 PWB PD2, up to 250 V = 1 mm); inner 0.2 mm (IPC-2221 B1, up to 250 V)
+(rule "spacing HV outer"
+	(layer outer)
 	(constraint clearance (min 1.25mm))
 	(condition "A.hasNetclass('HV') && A.Net != B.Net"))
+(rule "spacing HV inner"
+	(layer inner)
+	(constraint clearance (min 0.2mm))
+	(condition "A.hasNetclass('HV') && A.Net != B.Net"))
+(rule "spacing HV creepage"
+	(layer outer)
+	(constraint creepage (min 1mm))
+	(condition "A.hasNetclass('HV') && A.Net != B.Net"))
+(rule "spacing HV edge"
+	(constraint edge_clearance (min 1.25mm))
+	(condition "A.hasNetclass('HV')"))
+# <<< spacing.py
