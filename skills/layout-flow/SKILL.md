@@ -98,7 +98,7 @@ Time your first `L place` and first `L route` and plan the session from them. Ti
 | 1b | Placement review | `L look <run> --place`; a fresh reviewer writes `findings.json`; `L look <run> --place --check` | no open `reject` (a power part away from its partner, a path through another block); each `fix` tried | minutes |
 | 2 | Power copper | edit `copper.txt`, `plan.env`; `L place` | every current-carrying pad on copper; loss near the best known plan (or your best so far); Kelvin taps in place | one `L place` per try |
 | 3 | Route | edit `routes.txt`; `L joins` (dry run: no `SHUT IN` or `SHUTIN` line, every `BOXED` and `NOSITE` line read); `L route` (`--keep` after a small change) | 0 unconnected, 0 DRC; `LOSS rt`: a small share of the planned loss taken out by tracks and via holes | one route |
-| 4 | Close | `L fork <old> <new>`; `L view`, hand lines in `copper.txt` / small moves; `L place`, `L route <new> --keep=...` | same as 3 | 8 routes at most |
+| 4 | Close | `L close <run>` first (its `ERROR OPEN` lines name class and fix); then `L fork <best> <new>`; `L view`, hand lines in `copper.txt` / small moves; `L place`, `L route <new> --keep=...` | same as 3 | 8 routes at most |
 | 5 | Clean | `L clean` | still 0 / 0; loss within about 1 % | minutes |
 | 6 | Picture review | `L look <run>`; a fresh reviewer writes `findings.json`; `L look <run> --check`; work through `todo.md`, then review again with `--prev` | verdict `accept`, or `rework` with every finding tried; no open `reject` | 3 reviews at most |
 | 7 | Grade | `L grade <run> --hot --need-look`; read `gate.json`, `score.json`, renders | gate `pass` including `picture_review`; report the raw numbers and the points | one `--hot` grade |
