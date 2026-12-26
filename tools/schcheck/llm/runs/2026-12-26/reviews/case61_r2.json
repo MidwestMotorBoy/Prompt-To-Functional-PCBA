@@ -1,0 +1,6 @@
+{"findings": [
+{"severity": "note", "refs": ["R201"], "nets": ["EN_ARM", "SHDN"], "what": "83.3k is not an E96/E192 value (nearest 82.5k or 83.5k), so it may not be stockable for JLCPCB assembly. 82.5k gives 1.81 V on SHDN and still meets the 1.80 V +/-2 % expectation."},
+{"severity": "note", "refs": ["L201", "R207"], "nets": ["HV_SW", "V12"], "what": "At full load the converter runs in DCM with about 1.75 A peak (5 W / 100 kHz into 33 uH). During start-up or a fault the current limit can reach 0.12 V / 47 mOhm = 2.55 A, which is right at L201's 2.6 A rating. Confirm that this is the saturation current and not the thermal rating."},
+{"severity": "note", "refs": ["J402", "U402.16", "U402.17"], "nets": ["SDA", "SCL"], "what": "SDA and SCL have no pull-ups on this board. That only works if the external device is the bus master. If U402 is the I2C master, add pull-ups of about 4.7k to 3V3."},
+{"severity": "note", "refs": ["J401"], "nets": ["SWCLK", "SWDIO", "NRST", "3V3"], "what": "The 1x5 SWD header (3V3, SWCLK, GND, SWDIO, NRST) does not follow a standard pinout such as the ARM 10-pin 1.27 mm header. The wiring to the MCU pins is correct, but it needs a matching adapter cable and clear silkscreen labels."}
+]}

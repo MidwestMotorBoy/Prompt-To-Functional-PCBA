@@ -1,0 +1,5 @@
+{"findings": [
+{"severity": "should fix", "refs": ["R303"], "nets": ["RUN", "3V3"], "what": "R303 is valued 1k but its MPN 0402WGF1002TCE is a 10k part (1002 = 10k); the BOM and the value field disagree, so the assembled part will not match the schematic. Pick one value (1k-10k both work as a RUN pull-up) and make value and MPN agree."},
+{"severity": "should fix", "refs": ["D301", "U201.15", "D101"], "nets": ["GP12", "5V"], "what": "The WS2812B-2020 runs from 5V (VBUS minus one Schottky drop, about 4.7-4.95 V at the LED's light load, not the 4.6 V the note assumes), so VIH = 0.7 x VDD is about 3.3-3.47 V, at or above the RP2040's 3.3 V high level; the data input is out of spec and may glitch. Add a level shifter (e.g. 74AHCT1G125 on 5V) or power the LED from a lower rail / via a diode drop."},
+{"severity": "note", "refs": ["D301", "U201.15"], "nets": ["GP12"], "what": "GP12 drives the WS2812 data pin directly with no series resistor; a 33-330 ohm series resistor near the source is usual to damp ringing and limit current into the LED input when the LED is powered and the MCU is not."}
+]}

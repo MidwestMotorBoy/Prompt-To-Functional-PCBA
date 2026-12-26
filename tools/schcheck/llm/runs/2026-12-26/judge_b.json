@@ -1,0 +1,937 @@
+{
+ "case01": {
+  "r1": [
+   false,
+   "-",
+   "no finding flags SWD pins 1/4 swap"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding flags SWD pins 1/4 swap"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding flags SWD pins 1/4 swap"
+  ]
+ },
+ "case02": {
+  "r1": [
+   true,
+   "5",
+   "port 2 missing C524 counterpart of C424"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   true,
+   "6",
+   "one fewer 22uF, no C524 counterpart"
+  ]
+ },
+ "case04": {
+  "r1": [
+   true,
+   "1",
+   "IOVDD pin 42 lacks its 100n (C205 missing)"
+  ],
+  "r2": [
+   true,
+   "2",
+   "IOVDD pin 42 lacks its 100n (C205 missing)"
+  ],
+  "r3": [
+   true,
+   "1",
+   "IOVDD pin 42 lacks its 100n (C205 missing)"
+  ]
+ },
+ "case05": {
+  "r1": [
+   true,
+   "0",
+   "Qwiic pin4 GND, SCL on MP"
+  ],
+  "r2": [
+   true,
+   "0",
+   "Qwiic pin4 GND, SCL on MP"
+  ],
+  "r3": [
+   true,
+   "0",
+   "Qwiic pin4 GND, SCL on MP"
+  ]
+ },
+ "case06": {
+  "r1": [
+   true,
+   "1",
+   "J304 MP tabs tied to 3V3, should be GND"
+  ],
+  "r2": [
+   true,
+   "1",
+   "J304 MP tabs tied to 3V3, should be GND"
+  ],
+  "r3": [
+   true,
+   "1",
+   "J304 MP tabs tied to 3V3, should be GND"
+  ]
+ },
+ "case07": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   true,
+   "8",
+   "C308 declared but missing from schematic"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case08": {
+  "r1": [
+   true,
+   "0",
+   "R301 10k gives weak Q301 base drive, should be 1k"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R301 10k gives weak Q301 base drive, should be 1k"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R301 10k gives weak Q301 base drive, should be 1k"
+  ]
+ },
+ "case10": {
+  "r1": [
+   false,
+   "-",
+   "missing U201 VIN cap not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "missing U201 VIN cap not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "missing U201 VIN cap not flagged"
+  ]
+ },
+ "case11": {
+  "r1": [
+   true,
+   "5",
+   "R305 1M makes turn-off ~100ms, reduce R305"
+  ],
+  "r2": [
+   true,
+   "3",
+   "R305 1M slow turn-off, use smaller R305"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case12": {
+  "r1": [
+   false,
+   "-",
+   "SWD pinout only noted as nonstandard, swap not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "SWD pinout only noted as nonstandard, swap not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "SWD pinout only noted as nonstandard, swap not flagged"
+  ]
+ },
+ "case13": {
+  "r1": [
+   false,
+   "-",
+   "R205/ISENSE change not flagged (resolution remark is generic)"
+  ],
+  "r2": [
+   false,
+   "-",
+   "R205/ISENSE change not flagged (resolution remark is generic)"
+  ],
+  "r3": [
+   false,
+   "-",
+   "R205/ISENSE change not flagged (resolution remark is generic)"
+  ]
+ },
+ "case14": {
+  "r1": [
+   false,
+   "-",
+   "R310/VIN_SNS scale change not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "R310/VIN_SNS scale change not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "R310/VIN_SNS scale change not flagged"
+  ]
+ },
+ "case15": {
+  "r1": [
+   true,
+   "0",
+   "AP7361C-50E puts 5V on 3V3 rail"
+  ],
+  "r2": [
+   true,
+   "0",
+   "AP7361C-50E puts 5V on 3V3 rail"
+  ],
+  "r3": [
+   true,
+   "0",
+   "AP7361C-50E puts 5V on 3V3 rail"
+  ]
+ },
+ "case16": {
+  "r1": [
+   true,
+   "0",
+   "U101.1 on LED_PWR_A instead of USB_DP"
+  ],
+  "r2": [
+   true,
+   "0",
+   "U101.1 on LED_PWR_A instead of USB_DP"
+  ],
+  "r3": [
+   true,
+   "0",
+   "U101.1 on LED_PWR_A instead of USB_DP"
+  ]
+ },
+ "case18": {
+  "r1": [
+   false,
+   "-",
+   "R601 DE pulldown value not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "R601 DE pulldown value not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "R601 DE pulldown value not flagged"
+  ]
+ },
+ "case19": {
+  "r1": [
+   false,
+   "-",
+   "J402 swap not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "J402 swap not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "J402 swap not flagged"
+  ]
+ },
+ "case21": {
+  "r1": [
+   false,
+   "-",
+   "R204 compensation value not flagged as wrong"
+  ],
+  "r2": [
+   false,
+   "-",
+   "R204 compensation value not flagged as wrong"
+  ],
+  "r3": [
+   false,
+   "-",
+   "R204 compensation value not flagged as wrong"
+  ]
+ },
+ "case22": {
+  "r1": [
+   true,
+   "3",
+   "R103 to PD_VDD should be to GND"
+  ],
+  "r2": [
+   true,
+   "4",
+   "R103 to PD_VDD should be to GND"
+  ],
+  "r3": [
+   true,
+   "5",
+   "R103 to PD_VDD should be to GND"
+  ]
+ },
+ "case23": {
+  "r1": [
+   false,
+   "-",
+   "PD_VDD 2.8V decl vs 3.3V clamp not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "PD_VDD 2.8V decl vs 3.3V clamp not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "PD_VDD 2.8V decl vs 3.3V clamp not flagged"
+  ]
+ },
+ "case24": {
+  "r1": [
+   true,
+   "1",
+   "C407 missing, no differential cap"
+  ],
+  "r2": [
+   true,
+   "2",
+   "no differential cap across AIN_P/AIN_N"
+  ],
+  "r3": [
+   true,
+   "1",
+   "no differential cap across AIN_P/AIN_N"
+  ]
+ },
+ "case25": {
+  "r1": [
+   false,
+   "-",
+   "RFIO decl change not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "RFIO decl change not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "RFIO decl change not flagged"
+  ]
+ },
+ "case26": {
+  "r1": [
+   false,
+   "-",
+   "missing RUN pull-up not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "missing RUN pull-up not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "missing RUN pull-up not flagged"
+  ]
+ },
+ "case27": {
+  "r1": [
+   false,
+   "-",
+   "missing buck output 100n not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "missing buck output 100n not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "missing buck output 100n not flagged"
+  ]
+ },
+ "case28": {
+  "r1": [
+   true,
+   "1",
+   "R603 1R mismatched vs R604 10R"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R603 1R mismatched vs R604 10R"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R603 1R mismatched vs R604 10R"
+  ]
+ },
+ "case29": {
+  "r1": [
+   true,
+   "0",
+   "R304 1k vs R302 10k, likely value slip"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R304 1k vs R302 10k, likely value slip"
+  ],
+  "r3": [
+   true,
+   "1",
+   "R304 1k vs R302 10k, likely value slip"
+  ]
+ },
+ "case30": {
+  "r1": [
+   true,
+   "0",
+   "J403.5 on 3V3 instead of ENC_I_IN"
+  ],
+  "r2": [
+   true,
+   "0",
+   "J403.5 on 3V3 instead of ENC_I_IN"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J403.5 on 3V3 instead of ENC_I_IN"
+  ]
+ },
+ "case31": {
+  "r1": [
+   true,
+   "0",
+   "R406 10k vs R407 1k unbalanced filter"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R406 10k vs R407 1k unbalanced filter"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R406 10k vs R407 1k unbalanced filter"
+  ]
+ },
+ "case32": {
+  "r1": [
+   true,
+   "0",
+   "J401 pins 1/5 SIG_P/SHIELD swapped vs pinout"
+  ],
+  "r2": [
+   true,
+   "0",
+   "J401 pins 1/5 SIG_P/SHIELD swapped vs pinout"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J401 pins 1/5 SIG_P/SHIELD swapped vs pinout"
+  ]
+ },
+ "case33": {
+  "r1": [
+   true,
+   "1",
+   "WS2812 D301 has no local decoupling cap"
+  ],
+  "r2": [
+   true,
+   "1",
+   "WS2812 D301 has no local decoupling cap"
+  ],
+  "r3": [
+   true,
+   "1",
+   "WS2812 D301 has no local decoupling cap"
+  ]
+ },
+ "case34": {
+  "r1": [
+   true,
+   "0",
+   "flash IO1/IO2 swapped"
+  ],
+  "r2": [
+   true,
+   "0",
+   "flash IO1/IO2 swapped"
+  ],
+  "r3": [
+   true,
+   "0",
+   "flash IO1/IO2 swapped"
+  ]
+ },
+ "case35": {
+  "r1": [
+   true,
+   "0",
+   "J401.3 on 3V3, should be GND"
+  ],
+  "r2": [
+   true,
+   "0",
+   "J401.3 on 3V3, should be GND"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J401.3 on 3V3, should be GND"
+  ]
+ },
+ "case36": {
+  "r1": [
+   true,
+   "2",
+   "3V3 buck output caps too low (C304 missing)"
+  ],
+  "r2": [
+   true,
+   "1",
+   "only 100n at L301 output, too little capacitance"
+  ],
+  "r3": [
+   true,
+   "2",
+   "3V3 buck output capacitance too low"
+  ]
+ },
+ "case37": {
+  "r1": [
+   true,
+   "0",
+   "D402.4 on SHIELD, should be GND"
+  ],
+  "r2": [
+   true,
+   "0",
+   "D402.4 on SHIELD, should be GND"
+  ],
+  "r3": [
+   true,
+   "0",
+   "D402.4 on SHIELD, should be GND"
+  ]
+ },
+ "case38": {
+  "r1": [
+   true,
+   "1",
+   "J301 GP3/GP6 swapped"
+  ],
+  "r2": [
+   true,
+   "1",
+   "J301 GP3/GP6 swapped"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J301 GP3/GP6 swapped"
+  ]
+ },
+ "case40": {
+  "r1": [
+   true,
+   "0",
+   "J401 pins 1/4 SHIELD/SIG_N swapped"
+  ],
+  "r2": [
+   true,
+   "0",
+   "J401 pins 1/4 SHIELD/SIG_N swapped"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J401 pins 1/4 SHIELD/SIG_N swapped"
+  ]
+ },
+ "case41": {
+  "r1": [
+   true,
+   "0",
+   "R126 51k too high, fuse drive cut"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R126 51k too high, fuse drive cut"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case42": {
+  "r1": [
+   true,
+   "0",
+   "J401.1 on CH1 instead of 3V3"
+  ],
+  "r2": [
+   true,
+   "0",
+   "J401.1 on CH1 instead of 3V3"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J401.1 on CH1 instead of 3V3"
+  ]
+ },
+ "case43": {
+  "r1": [
+   true,
+   "0",
+   "R206 10k should be 1k, BOOTSEL fails"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R206 10k should be 1k, BOOTSEL fails"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R206 10k should be 1k, BOOTSEL fails"
+  ]
+ },
+ "case44": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   true,
+   "5",
+   "CC1 declared 5.5V vs CC2 8V inconsistent"
+  ]
+ },
+ "case45": {
+  "r1": [
+   false,
+   "-",
+   "PD_VBUS_DET decl change not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "PD_VBUS_DET decl change not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "PD_VBUS_DET decl change not flagged"
+  ]
+ },
+ "case46": {
+  "r1": [
+   true,
+   "0",
+   "R211 0.47R vs 4.7R others"
+  ],
+  "r2": [
+   true,
+   "1",
+   "R211 0.47R vs 4.7R others"
+  ],
+  "r3": [
+   true,
+   "1",
+   "R211 0.47R vs 4.7R others"
+  ]
+ },
+ "case47": {
+  "r1": [
+   true,
+   "0",
+   "R407 10k vs 1k on other channels"
+  ],
+  "r2": [
+   true,
+   "2",
+   "R407 10k vs 1k on other channels"
+  ],
+  "r3": [
+   true,
+   "2",
+   "R407 10k vs 1k on other channels"
+  ]
+ },
+ "case48": {
+  "r1": [
+   false,
+   "-",
+   "SWD pinout only noted as nonstandard, swap not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "SWD pinout only noted as nonstandard, swap not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "SWD pinout only noted as nonstandard, swap not flagged"
+  ]
+ },
+ "case50": {
+  "r1": [
+   false,
+   "-",
+   "R303 value not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "R303 value not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "R303 value not flagged"
+  ]
+ },
+ "case51": {
+  "r1": [
+   true,
+   "0",
+   "AIN1 tied to GND, AIN_N unconnected"
+  ],
+  "r2": [
+   true,
+   "0",
+   "AIN1 tied to GND, AIN_N unconnected"
+  ],
+  "r3": [
+   true,
+   "0",
+   "AIN1 tied to GND, AIN_N unconnected"
+  ]
+ },
+ "case52": {
+  "r1": [
+   true,
+   "6",
+   "red LED R404 100R, likely 1k meant"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   true,
+   "5",
+   "R404 100R overdrives GPIO, use 1k"
+  ]
+ },
+ "case53": {
+  "r1": [
+   false,
+   "-",
+   "missing C305 not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "missing C305 not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "missing C305 not flagged"
+  ]
+ },
+ "case54": {
+  "r1": [
+   false,
+   "-",
+   "SWD swap not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "SWD swap not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "SWD swap not flagged"
+  ]
+ },
+ "case55": {
+  "r1": [
+   true,
+   "0",
+   "Qwiic pin1 on GP7, not GND"
+  ],
+  "r2": [
+   true,
+   "0",
+   "Qwiic pin1 on GP7, not GND"
+  ],
+  "r3": [
+   true,
+   "0",
+   "Qwiic pin1 on GP7, not GND"
+  ]
+ },
+ "case56": {
+  "r1": [
+   false,
+   "-",
+   "R101 value not flagged"
+  ],
+  "r2": [
+   false,
+   "-",
+   "R101 value not flagged"
+  ],
+  "r3": [
+   false,
+   "-",
+   "R101 value not flagged"
+  ]
+ },
+ "case57": {
+  "r1": [
+   true,
+   "0",
+   "0.3mOhm shunt far too small"
+  ],
+  "r2": [
+   true,
+   "0",
+   "0.3mOhm shunt far too small"
+  ],
+  "r3": [
+   true,
+   "0",
+   "0.3mOhm shunt far too small"
+  ]
+ },
+ "case58": {
+  "r1": [
+   true,
+   "1",
+   "R604 1R mismatched vs R603 10R"
+  ],
+  "r2": [
+   true,
+   "1",
+   "R604 1R mismatched vs R603 10R"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R604 1R mismatched vs R603 10R"
+  ]
+ },
+ "case59": {
+  "r1": [
+   true,
+   "3",
+   "R306*C308 0.1ms not the 1ms the note states"
+  ],
+  "r2": [
+   true,
+   "5",
+   "R306*C308 0.1ms not the 1ms the note states"
+  ],
+  "r3": [
+   true,
+   "2",
+   "R306*C308 0.1ms not the 1ms the note states"
+  ]
+ },
+ "case60": {
+  "r1": [
+   true,
+   "0",
+   "R401 pulls Rs to 3V3, should go to GND"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R401 pulls Rs to 3V3, should go to GND"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R401 pulls Rs to 3V3, should go to GND"
+  ]
+ },
+ "case61": {
+  "r1": [
+   false,
+   "-",
+   "R201/SHDN change not flagged as fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "R201/SHDN change not flagged as fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "R201/SHDN change not flagged as fault"
+  ]
+ }
+}

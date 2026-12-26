@@ -1,0 +1,4 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301", "D101", "U201.15"], "nets": ["GP12", "5V"], "what": "WS2812B-2020 VDD is on the 5V rail behind the B5819W; at the LED's light load the Schottky drops only ~0.2-0.3 V, so VDD is ~4.8-5.0 V and VIH = 0.7 x VDD is ~3.4-3.5 V, above the RP2040's 3.3 V output high. The data input is out of spec (the 4.6 V assumed in the note is too low a figure); add a level shifter (e.g. 74AHCT1G125 on 5V) or power the LED from a lower rail within its VDD range."},
+{"severity": "note", "refs": ["D101"], "nets": ["5V"], "what": "The 5V net is declared with normal_v 5.25 V, but it sits behind the Schottky D101, so it normally runs ~0.2-0.4 V below VBUS. The declaration should reflect the drop, because the LDO headroom and the WS2812 logic-level checks depend on it."}
+]}

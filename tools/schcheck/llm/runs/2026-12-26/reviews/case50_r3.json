@@ -1,0 +1,5 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301", "D101", "F101", "U201.15"], "nets": ["GP12", "5V"], "what": "The WS2812B-2020 runs from 5V, which is VBUS minus the PTC and Schottky drop, so about 4.8-5.0 V at a normal 5.0-5.25 V VBUS. Its VIH of 0.7 x VDD then works out to about 3.4-3.5 V, above the RP2040's 3.3 V output (and its VOH under load is lower still), so the data input sits out of spec and may not be read reliably. The 4.6 V in the part's note is a best case. Fit a 5 V-tolerant level shifter (e.g. 74AHCT1G125) or lower the LED's supply."},
+{"severity": "note", "refs": ["R304", "D302", "U201.16"], "nets": ["GP13", "LED_USR_A"], "what": "The blue status LED has a 1k resistor on a 3.3 V GPIO. With a forward voltage of about 2.8-3.0 V that gives only about 0.3-0.5 mA, so the LED will be very dim. Consider about 100-220 ohm."},
+{"severity": "note", "refs": ["D101"], "nets": ["5V"], "what": "The 5V net is declared with normal_v 5.25 V, but it sits after F101 and the D101 Schottky, so in normal running it is about 0.3-0.4 V below VBUS. The declaration (and the 4.6 V in D301's note) should match the circuit."}
+]}

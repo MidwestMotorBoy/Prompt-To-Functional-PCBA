@@ -1,0 +1,6 @@
+{"findings": [
+{"severity": "should fix", "refs": ["R604", "R603", "U601.B", "U601.A"], "nets": ["RS485_B", "BUS_B", "RS485_A", "BUS_A"], "what": "The series resistors on the RS-485 lines don't match: A has 10R (R603) but B has only 1R (R604). B gets almost no current limiting into the transceiver while D601 clamps, and the unequal impedance unbalances the differential pair. Make R604 10R, the same as R603."},
+{"severity": "note", "refs": ["D102", "U201.VIN", "U201.SW"], "nets": ["VIN", "SW"], "what": "SMBJ28A clamps at about 45 V, which is the declared VIN maximum of 46 V. That is inside the LMR16006's 65 V absolute maximum but above its 40 V recommended maximum, so during a surge the buck runs outside its recommended range. This is acceptable for transients only."},
+{"severity": "note", "refs": ["U601", "R605", "JP601"], "nets": ["BUS_A", "BUS_B"], "what": "No fail-safe bias resistors are fitted on the bus. When the bus is terminated and idle, A-B is near 0 V and the SP3485 receiver output is undefined, so RX can pick up noise unless the master biases the bus."},
+{"severity": "note", "refs": ["J401.2", "R402", "C402"], "nets": ["EXC_N"], "what": "EXC_N has no ESD clamp; the other bridge lines have D401 or D402. The 100n cap and 10R to ground will mostly absorb ESD, but a clamp on this line would be more robust."}
+]}

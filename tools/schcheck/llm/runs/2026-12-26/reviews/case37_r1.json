@@ -1,0 +1,4 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D402.4", "D402.6", "D402.1", "J401.1"], "nets": ["SHIELD", "SIG_P", "GND"], "what": "The two BAV199 pairs in D402 are wired differently: pair 1 has its low-side anode (pin 1) on GND, but the matching pin 4 of pair 2 goes to SHIELD, which reaches GND only through 1M/1nF. So SIG_P has no clamp to ground, and an ESD or surge hit on the cable shield forward-biases D402 straight into SIG_P/AIN_P and AVDD. Pin 4 should go to GND."},
+{"severity": "note", "refs": ["U201.VIN", "U201.CB", "D102"], "nets": ["VIN", "BOOT"], "what": "The declared surge maximum of 46 V on VIN (the SMBJ28A clamp) and 53 V on BOOT is above the LMR16006's recommended operating maximum (VIN 40 V, CB 46 V), though still under its absolute maximum (65 V and SW+7 V). That is acceptable only for short clamped transients; confirm the surge profile, or choose a TVS with a lower clamp voltage."}
+]}

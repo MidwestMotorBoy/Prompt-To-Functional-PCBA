@@ -1,0 +1,5 @@
+{"findings": [
+{"severity": "blocks", "refs": ["U102", "U102.VO"], "nets": ["3V3", "5V"], "what": "The regulator is valued/ordered as AP7361C-50E (fixed 5.0 V output) although the symbol is AP7361C-33E and its output drives the 3V3 rail. Fitted as specified it puts roughly the full input (~4.6-5 V) onto IOVDD, USB_VDD, VREG_VIN, the flash and the SHT40, all with abs max 3.63-4.6 V; use the AP7361C-33E (3.3 V) part."},
+{"severity": "should fix", "refs": ["D301", "U201.15"], "nets": ["GP12", "5V"], "what": "WS2812B-2020 runs from 5V (VBUS 5.0-5.25 V minus ~0.3 V Schottky = ~4.7-4.95 V), so VIH = 0.7 x VDD is ~3.3-3.47 V; a 3.3 V GPIO high is at or below threshold in normal operation, not only at 5.5 V. The note's 4.6 V assumption is optimistic. Add a level shifter (e.g. 74AHCT1G125) or power the LED from a lower rail / extra diode drop."},
+{"severity": "note", "refs": ["D302", "R304"], "nets": ["LED_USR_A", "GP13"], "what": "Blue LED (Vf ~2.8-3.1 V) driven from a 3.3 V GPIO through 1k gives only ~0.2-0.5 mA and may be very dim or vary widely part to part; consider ~220-330 ohm or a lower-Vf colour."}
+]}
