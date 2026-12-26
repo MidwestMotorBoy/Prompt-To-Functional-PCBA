@@ -5,11 +5,13 @@ description: Entry point for laying out a power board with the layout kit - read
 
 # Layout flow: clean start board to graded board
 
-One agent does the whole board. You edit three text files in a run folder; the kit turns them into a board and tells
-you what is wrong. All commands run from the repo root as `tools/layout/layout.sh ...` (`L` below). Setup, every
-subcommand and the board pack: `tools/layout/README.md` (and `tools/layout/docs/board-pack.md` where it exists).
-The board is chosen by its pack: `LAYOUT_BOARD=<pack> L init <run>`; a run remembers its pack. Without
-`LAYOUT_BOARD` the kit falls back to a default pack, so set it every time and check the pack the run names.
+One agent does the whole board, except where you can start other agents and the board is worth more than one hour of
+placement: then stage 1 goes to a team (`skills/layout-placement-team`: several placers, blind judging, a merge). You
+edit three text files in a run folder; the kit turns them into a board and tells you what is wrong. All commands run
+from the repo root as `tools/layout/layout.sh ...` (`L` below). Setup, every subcommand and the board pack:
+`tools/layout/README.md` (and `tools/layout/docs/board-pack.md` where it exists). The board is chosen by its pack:
+`LAYOUT_BOARD=<pack> L init <run>`; a run remembers its pack. Without `LAYOUT_BOARD` the kit falls back to a default
+pack, so set it every time and check the pack the run names.
 
 | File | What it holds | Skill |
 |---|---|---|
@@ -92,7 +94,7 @@ Time your first `L place` and first `L route` and plan the session from them. Ti
 | # | Stage | Commands | Gate to pass before moving on | Effort |
 |---|---|---|---|---|
 | 0 | Set up | `L init <run>`; `L parts <run>`; read the design folder and board pack | start board renders; stack, fixed parts, hot loops, power and quiet nets, floorplan written down | 30-45 min |
-| 1 | Placement | edit `moves.txt`; `L moves` (seconds, as often as needed), `L sites` when a block is done, then `L place` | nothing `UNPLACED`, nothing movable on the bottom (`BOTTOM`), no FAIL, no `SHUTIN` from `L sites` and every `NOSITE` line read; `power_open` clean; 0 DRC; `L loose` prints none; hot loops tier 1; picture orderly | the longest stage; 12 `L place` screens at most |
+| 1 | Placement | edit `moves.txt`; `L moves` (seconds, as often as needed), `L sites` when a block is done, then `L place` | nothing `UNPLACED`, nothing movable on the bottom (`BOTTOM`), no FAIL, no `SHUTIN` from `L sites` and every `NOSITE` line read; `power_open` clean apart from nets `L loose` names as left to the router on purpose; 0 DRC; no `pads not joined` line from `L loose`; hot loops tier 1; picture orderly | the longest stage; 12 `L place` screens at most |
 | 1b | Placement review | `L look <run> --place`; a fresh reviewer writes `findings.json`; `L look <run> --place --check` | no open `reject` (a power part away from its partner, a path through another block); each `fix` tried | minutes |
 | 2 | Power copper | edit `copper.txt`, `plan.env`; `L place` | every current-carrying pad on copper; loss near the best known plan (or your best so far); Kelvin taps in place | one `L place` per try |
 | 3 | Route | edit `routes.txt`; `L joins` (dry run: no `SHUT IN` or `SHUTIN` line, every `BOXED` and `NOSITE` line read); `L route` (`--keep` after a small change) | 0 unconnected, 0 DRC; `LOSS rt`: a small share of the planned loss taken out by tracks and via holes | one route |
@@ -163,6 +165,7 @@ loss W, gate lines) first: the points are on a scale set per board, and where th
 ## Which skill when
 
 - Moving parts, a pin that cannot escape, power parts that sprawl: `skills/layout-placement`.
+- Placement on a board worth more than an hour, by an agent that can start others: `skills/layout-placement-team`.
 - Planner copper wrong, Kelvin taps, open connections, loss jumped after routing, untidy tracks:
   `skills/layout-power-and-routing`.
 - Is it done, how good is it, comparing two boards, what a solver number means: `skills/layout-verify-and-grade`.

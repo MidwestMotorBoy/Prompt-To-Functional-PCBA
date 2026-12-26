@@ -1,0 +1,62 @@
+# USB DEV FLOORPLAN (55 x 30 mm, top side only; free area x 109.5-148, y 104.2-125.8)
+# stack: F.Cu 1 oz, In1 GND plane, In2 power + signal, B.Cu 1 oz. No hot loops (no converter). Everything <= 0.35 A.
+# power: J101 VBUS (N pads) -> F101 -> D101 -> 5V (header pin 1, C102) -> U102 -> 3V3 -> MCU; block x 104-121, y 104-113.7
+# USB:   J101 -> R101/R102 + U101 -> R203/R202 -> U201 west pins, one straight lane at y 115 (x 109-123)
+# MCU:   U201 turned so QSPI/USB face west, GP0-11 face J301, GP16-29 face J302, crystal/SWD east; no header crossing
+# flash: south-west of the MCU, x 112-121, y 118.6-124.6, SD3/SCLK/SD0 pins in the MCU's own order
+# crystal: east, y 117-122.5, clear of the flash clock. I2C + sensor: right end, far from U102's 0.47 W
+# quiet: XIN/XOUT, ADC_AVDD, GP26-29, SDA/SCL. aggressor: QSPI_SCLK (west side only)
+
+# --- power input: fuse, Schottky, LDO in current order
+F101 110.75 109.8 r270      # VBUS end down towards the connector, output up beside D101
+D101 108.6 106.6 r90       # VBUS_F end next to F101, 5V end up at header pin 1
+C102 110.95 105.95 r90     # LDO input capacitor between D101 and pin 1, 5V up
+U102 116.5 107.95          # 5V pin and 3V3 pin west, GND tab east with free copper and vias
+C103 117.8 112.65          # LDO output capacitor just below the 3V3 pin
+C101 110.7 112.1           # VBUS 100 nF at the connector VBUS pad, on the way to the fuse
+# --- USB lane
+U101 113.85 115.0 r180     # flow-through: D- on top, D+ below = same order as the MCU pins
+R101 110.65 113.1          # CC1 at its pad, above the pair
+R102 110.65 116.95         # CC2 at its pad, below the pair
+# --- MCU
+U201 127.5 116.5 r270      # QSPI/USB pins west, GP0-11 south, GP18-29 north
+R203 119.70 114.5          # 27R D-, pair passes between C211 and C207
+R202 119.70 115.55         # 27R D+
+C214 121.97 112.0 r180     # ADC_AVDD pin 43
+C210 121.80 113.05 r180    # VREG_VIN pin 44
+C211 121.80 114.1 r180     # VREG_VOUT pin 45
+C207 121.80 115.9 r180     # USB_VDD pin 48
+C206 121.80 116.9 r180     # IOVDD pin 49
+C209 121.80 117.9 r180     # DVDD pin 50; QSPI drops through the gap beside it
+C213 122.6 110.65 r180     # ADC filter 2.2 uF next to C214
+R201 122.95 109.3          # ADC filter resistor, 3V3 from the LDO side
+C212 119.05 116.85 r180     # 10 uF bulk at the 3V3 pins of the west side
+C205 124.75 110.9 r270     # IOVDD pin 42
+C204 128.1 110.9 r270      # IOVDD pin 33, in front of the two nc pins
+C201 125.1 122.1 r90       # IOVDD pin 1
+C202 128.5 122.1 r90       # IOVDD pin 10
+C203 133.15 116.25         # IOVDD pin 22
+C208 133.5 115.2           # DVDD pin 23, set back so SWCLK / SWDIO get out
+# --- crystal: XOUT through R204, C216 in line; XIN down the west side of the crystal
+R204 133.2 117.3
+C216 135.25 117.3
+Y201 134.8 119.7
+C215 134.1 122.05
+# --- flash
+U202 116.6 121.6
+C217 119.75 118.1 r180      # flash VCC pin 8
+R206 110.8 119.65 r180     # BOOTSEL resistor at flash CS pin
+R205 110.8 120.75          # CS pull-up
+# --- LEDs
+D301 105.8 106.7           # RGB LED beside the 5V source, so 5V stays in one corner
+C302 106.4 104.7 r180
+R103 110.8 122.6 r180      # power LED
+D102 107.8 122.6
+R304 140.2 122.6           # user LED
+D302 142.9 122.6
+# --- I2C, sensor, reset
+R302 146.0 117.5           # SCL pull-up facing the Qwiic pin
+R301 146.0 118.6           # SDA pull-up
+U301 147.3 110.6           # sensor in the cool corner
+C301 149.3 110.6 r270
+R303 142.9 124.6           # RUN pull-up beside the RESET button

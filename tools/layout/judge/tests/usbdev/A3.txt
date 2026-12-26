@@ -1,0 +1,67 @@
+# USB Dev, clean start. All movable parts on top.
+# STACK: F.Cu 1oz / In1 GND plane / In2 3V3 + signals / B.Cu 1oz signals. No hot loops (no converter).
+# FIXED: J101 USB-C left (pads x 108, y 111.7-118.3), J302 row B top, J301 row A bottom, SWD + Qwiic right, SW301/302.
+# POWER (0.35 A): J101 VBUS -> F101 -> D101 -> U102 pin 1 -> pin 3 -> 3V3 plane area -> U201 / headers. Left to right.
+# QUIET: crystal nets east of U201, ADC_AVDD + GP26-29 at its NW corner. AGGRESSOR: QSPI_SCLK, west side, 4 mm long.
+# FLOORPLAN (x, y): power 109-123 x 104-114 | USB lane 109-126 x 113-117 | flash 113-123 x 117-123
+#   MCU 126-135 x 112-122 | crystal 135-141 x 117-123 | SHT40 + pull-ups 145-150 x 109-119 | LEDs 137-150 x 122-126
+#   power LED 100-109 x 105-109
+
+# --- MCU: r270 puts USB + QSPI to the west (connector), GP0-11 south to J301, ADC/GP16-21 north to J302, crystal/SWD east
+U201 130.3 117.0 r270
+# --- USB: DM on top, DP below, straight lane at y 114.5-115.5
+U101 111.75 115.55 r180          # flow-through, DM row north like the MCU's pin order; 1 mm from the connector pads
+R203 122.6 114.4 r0            # DM 27R, mouth of the lane between the capacitors
+R202 122.6 115.42 r0           # DP 27R
+R101 110.6 118.85 r0            # CC1, slow net, first free row under CC2
+R102 110.6 117.8 r0             # CC2, first row under U101, next to pad B5
+# --- flash: r0 faces SD3/SCLK/SD0 to pins 51-53 in the same order
+U202 118.6 119.9 r0
+C217 122.0 116.4 r180           # VCC pad over flash pin 8
+# --- west column: one capacitor per pin, lane left open at y 115 for the USB pair
+C214 124.65 112.15 r180         # pin 43
+C210 124.65 113.15 r180         # pin 44
+C211 124.65 114.15 r180         # pin 45
+C207 124.65 115.85 r180         # pin 48
+C206 124.65 116.85 r180         # pin 49
+C209 124.4 117.85 r180          # pin 50; 0.25 back so QSPI_SD2 gets out (block fix)
+# --- north / south pins
+C205 127.3 111.35 r270           # pin 42; keep here: 0.35 further out the DVDD join runs under the caps and boxes 3 nets
+C204 130.9 111.35 r270           # pin 33, over the two unused pins
+C201 127.3 122.65 r90
+C202 131.3 122.65 r90
+# --- east: core cap, 3V3 cap, then the crystal line
+C208 136.2 115.75 r0           # pin 23
+C203 136.2 116.75 r0           # pin 22
+R204 136.25 117.77 r0            # XOUT resistor in line
+C216 138.35 117.77 r0            # XOUT_X pad between R204 and Y201 pad 3
+Y201 137.95 120.15 r0           # XIN pad SW, XOUT_X pad NE
+C215 137.4 122.55 r0            # XIN pad under Y201 pad 1
+# --- ADC filter and bulk
+C213 124.35 110.8 r180
+R201 124.35 109.4 r0             # 3V3 side west, ADC side over C213
+C212 121.9 112.85 r180          # 10 uF bulk at pin 44's cap
+# --- power path
+F101 112.5 112.6 r0             # level with J101's upper VBUS pads
+D101 116.95 112.75 r180         # cathode under U102 pin 1
+U102 114.5 107.8 r180           # tab west over free copper, 5V in at the bottom, 3V3 out at the top next to J302.3
+C102 120.8 110.1 r0             # 5V pad at pin 1
+C103 120.8 105.5 r0             # 3V3 pad at pin 3
+C101 110.1 112.6 r270           # VBUS cap across the upper VBUS + GND pads, in the path to the fuse
+# --- power LED
+D102 104.0 107.0 r0
+R103 107.0 107.0 r180
+# --- BOOTSEL / RUN
+R205 115.15 116.4 r180          # SS pad over flash pin 1
+R206 117.3 116.4 r0             # SS pad beside R205's
+R303 146.5 116.3 r180         # stacked with the I2C pull-ups, RUN pad west
+# --- I2C sensor and pull-ups
+U301 148.3 111.0 r0             # farthest free spot from U102 and U201 (heat)
+C301 148.3 112.9 r180
+R302 146.5 117.4 r0
+R301 146.5 118.5 r0
+# --- LEDs
+D301 141.5 123.9 r180           # GP12 pad towards the MCU
+C302 138.7 124.3 r180           # 5V pad at D301 pin 4
+R304 145.0 123.9 r0
+D302 147.8 123.9 r180

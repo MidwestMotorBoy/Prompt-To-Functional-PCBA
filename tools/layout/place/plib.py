@@ -70,7 +70,8 @@ class Board:
             b = p["box"]
             f["pads"].append(dict(num=str(p["num"]), net=norm_net(p["net"]), lx=p["x"] - f["x0"], ly=p["y"] - f["y0"],
                                   box=[b[0] - f["x0"], b[1] - f["y0"], b[2] - f["x0"], b[3] - f["y0"]],
-                                  layers=ls, th=len(ls) > 2))
+                                  layers=ls, th=len(ls) > 2, raw=p["net"] or "",
+                                  rings={l: [[(q[0] - f["x0"], q[1] - f["y0"]) for q in rec["ring"]] for rec in recs] for l, recs in p["shapes"].items()} if "shapes" in p else {}))
         if d.get("outline"):
             self.outline = [o["ring"] for o in d["outline"]]
         else:
@@ -125,8 +126,15 @@ class Board:
             x, y = self._xf(r, p["lx"], p["ly"])
             ls = p["layers"]
             if flip and not p["th"]: ls = [("B.Cu" if l == "F.Cu" else "F.Cu" if l == "B.Cu" else l) for l in ls]
-            out.append(dict(ref=r, num=p["num"], net=p["net"], x=x, y=y, box=self._xbox(r, p["box"]), layers=ls, th=p["th"]))
+            out.append(dict(ref=r, num=p["num"], net=p["net"], x=x, y=y, box=self._xbox(r, p["box"]), layers=ls, th=p["th"], raw=p["raw"]))
         return out
+    def pad_polys(self, r):
+        """the pads' copper in the order of pads(r): [{layer: shapely shape}], {} for a dump without pad shapes"""
+        from shapely.geometry import Polygon
+        from shapely.ops import unary_union
+        flip = self.P[r][3] != self.fp[r]["side0"]; swap = {"F.Cu": "B.Cu", "B.Cu": "F.Cu"}
+        return [{(swap.get(l, l) if flip and not p["th"] else l): unary_union([Polygon([self._xf(r, *q) for q in g]).buffer(0) for g in gs])
+                 for l, gs in p["rings"].items() if gs} for p in self.fp[r]["pads"]]
     def pad(self, r, num):
         ps = [p for p in self.pads(r) if p["num"] == str(num)]
         if not ps: raise SystemExit("no pad %s.%s" % (r, num))
@@ -249,11 +257,21 @@ class Board:
 NORM = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}
 
 
+def corner_tie(p, dx, dy):
+    """side of a pad as far along one axis as along the other (within 15 %, dx and dy as shares of the half courtyard: the
+    corner pins of a SOT-23-6), from its long axis, which points out of the package; None when there is no tie or no long axis"""
+    b = p["box"]; w, h = b[2] - b[0], b[3] - b[1]
+    if abs(abs(dx) - abs(dy)) > 0.15 * max(abs(dx), abs(dy)) or max(w, h) < 1.3 * min(w, h): return None
+    return ("E" if dx > 0 else "W") if w > h else ("S" if dy > 0 else "N")
+
+
 def pad_side(B, r, pads):
     """N/E/S/W per pad from its position in the courtyard; C for a centre pad"""
     c = B.court(r); cx, cy = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2; out = []
     for p in pads:
         dx, dy = p["x"] - cx, p["y"] - cy; hw, hh = (c[2] - c[0]) / 2, (c[3] - c[1]) / 2
         if abs(dx) < 0.35 * hw and abs(dy) < 0.35 * hh: out.append("C"); continue
+        t = corner_tie(p, dx / max(hw, 1e-6), dy / max(hh, 1e-6))
+        if t: out.append(t); continue
         out.append(("E" if dx > 0 else "W") if abs(dx) / max(hw, 1e-6) > abs(dy) / max(hh, 1e-6) else ("S" if dy > 0 else "N"))
     return out

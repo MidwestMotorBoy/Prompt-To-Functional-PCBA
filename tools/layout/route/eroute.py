@@ -20,9 +20,12 @@
                     laid again
   --keep=FILE       after the taps and power joins: lay the loose routes of an earlier result (a routes.json) again wherever they are
                     still legal and still join two pieces of their net; the rest is routed as usual (keep_routes)
+  --drop=NET,NET    with --keep: every route of these nets in that file is thrown away and the nets are routed afresh.
+                    NET: full name, the end of it, or NAME@N (as in copper.txt); a name that fits no net stops the run
   --taps=FILE       first lay the Kelvin taps listed in FILE (see tap_pass); these stay pinned
   --alone           after the taps and joins, test every signal net on its own (alone_check), print the ones that
                     are shut in and stop: no routing, no KiCad (layout.sh joins)
+  <dir>/route_plan.txt, when there: net order and per-net prices (layer, corridor, box to avoid), see eplan.py
   --power[=terms.json]  first join the power pieces (pads that carry current) with wide tracks; these stay pinned"""
 import sys, os, re, json, time, subprocess, math
 import numpy as np
@@ -49,16 +52,27 @@ def load_routes(W, path, pin=False):
             if e["net"] in W.netid: W.reserve(W.netid[e["net"]], [tuple(it) for it in e["items"]])
     return n
 
-def keep_routes(W, path, log=print, onew=None):
+def drop_nets(names, words):
+    """--drop: the board nets the comma list names (full name, end of the name after a '/', or NAME@N)."""
+    out = set()
+    for w in [x.strip() for x in words.split(",") if x.strip()]:
+        n = os.environ.get("NET_AT_FMT", "%s/%s") % (w.split("@")[1], w.split("@")[0]) if "@" in w else w
+        m = [x for x in names if x == n] or [x for x in names if x.endswith("/" + n)]
+        if len(m) != 1: sys.exit("--drop: net %r matches %s" % (w, m or "no net of this board"))
+        out.add(m[0])
+    return out
+
+def keep_routes(W, path, log=print, onew=None, drop=()):
     """--keep: lay the loose routes of an earlier result again where they still fit. A route is kept when every track
     and via of it is legal against the board as it stands now (parts, planned and hand copper, taps, power joins and
     the routes kept before it) and it still joins two pieces of its net; everything else is left to the router.
-    Kept routes stay rip-able. Pinned routes of the file (taps, joins, power) are not taken: this pass lays its own."""
-    J = json.load(open(path)); kept = tot = 0; cand = []; why = {}; rew = [0]
+    Kept routes stay rip-able. Nets in drop lose every route of the file. Pinned routes of the file (taps, joins, power) are not taken: this pass lays its own."""
+    J = json.load(open(path)); kept = tot = 0; cand = []; why = {}; rew = [0]; gone = {}
     for r in J["routes"]:
         m = r.get("meta", {})
         if m.get("pin") or m.get("tap") or m.get("join") or m.get("power") or not r.get("items"): continue
         tot += 1; n = W.netid.get(r["net"])
+        if r["net"] in drop: gone[r["net"]] = gone.get(r["net"], 0) + 1; continue
         if n is None or W.net_window(n) is None: why[r["net"]] = "net not on this board"; continue
         its = [tuple(it) for it in r["items"]]
         if onew:                              # one signal width: the two-width tracks of an older result come down to it
@@ -68,7 +82,7 @@ def keep_routes(W, path, log=print, onew=None):
     def legal(n, items):
         x0, y0, x1, y1 = W._items_bbox(items, 0.6)
         X0w, Y0w = W.X0 + x0 * er.G, W.Y0 + y0 * er.G
-        os_ = np.minimum(W.As.other(n, y0, y1, x0, x1), W.Ad.other(n, y0, y1, x0, x1))
+        os_ = np.minimum(W.sd(n, y0, y1, x0, x1), W.dd(n, y0, y1, x0, x1))
         if n in W.small: os_ = np.minimum(os_, np.minimum(W.Hs.other(n, y0, y1, x0, x1), W.Hd.other(n, y0, y1, x0, x1)) - (er.HC_CLR - er.CLR))
         elif n in W.hc: os_ = np.minimum(os_, np.minimum(W.Ss.other(n, y0, y1, x0, x1), W.Sd.other(n, y0, y1, x0, x1)) - (er.HC_CLR - er.CLR))
         hole = np.minimum(W.hole_s[y0:y1, x0:x1], W.hole_d[y0:y1, x0:x1])
@@ -106,6 +120,7 @@ def keep_routes(W, path, log=print, onew=None):
         if W.pieces(n)[2] > 1: why.setdefault(W.netname[n], "joins nothing as the board stands")
         else: why.pop(W.netname[n], None)
     log("kept %d of %d earlier routes from %s" % (kept, tot, os.path.basename(path)))
+    for nm in sorted(drop): log("  dropped, routed afresh: %s (%d routes thrown away)" % (nm, gone.get(nm, 0)))
     if rew[0]: log("  one signal width: %d tracks of the earlier routes narrowed to %.2f mm" % (rew[0], onew))
     left = sorted(nm for nm in why if nm in W.netid and W.net_window(W.netid[nm]) is not None and W.pieces(W.netid[nm])[2] > 1)
     for nm in left: log("  not kept, routed again: %s (%s)" % (nm, why[nm]))
@@ -914,7 +929,7 @@ def escape_pins(W, power_nets=(), log=print, whole=False):
         smd = [p for p in ps if max(p["drill"]) == 0 and p["shapes"]]
         for p in smd:
             nm = p["net"]; n = W.netid.get(nm)
-            if not nm or n is None or n not in W.small or n in W.soft_ids or nm in power_nets: continue
+            if not nm or n is None or n not in W.sig or n in W.soft_ids or nm in power_nets: continue
             b = p["box"]; pw, ph = b[2] - b[0], b[3] - b[1]
             if min(pw, ph) > 0.4 or max(pw, ph) < 1.5 * min(pw, ph): continue
             d = min([math.hypot(q["x"] - p["x"], q["y"] - p["y"]) for q in smd if q is not p] or [9.0])
@@ -957,8 +972,8 @@ def escape_cands(W, pin, reach, stub=False):
         # laid as copper: off the router's grid (5 um steps), checked against the exact distance store with the
         # bound d(p) >= d(cell) - |p - cell| (a distance is 1-Lipschitz)
         y0_, y1_, x0_, x1_ = win[1], win[3], win[0], win[2]
-        dd = W.As.other(n, y0_, y1_, x0_, x1_)
-        if W.Rs is not None: dd = np.minimum(dd, W.Rs.other(n, y0_, y1_, x0_, x1_))
+        dd = W.sd(n, y0_, y1_, x0_, x1_)
+        if W.Rs is not None: dd = np.minimum(dd, W.rd(n, y0_, y1_, x0_, x1_))
         if n in W.small: dd = np.minimum(dd, W.Hs.other(n, y0_, y1_, x0_, x1_) - (er.HC_CLR - er.CLR))
         dT = np.where(W.ko_trk[L, y0_:y1_, x0_:x1_] | pb[L], -9.0, dd[L])
         dV = np.where(W.ko_via[y0_:y1_, x0_:x1_] | pvb | (W.smd[y0_:y1_, x0_:x1_] != 0), -9.0, dd.min(axis=0))
@@ -1054,13 +1069,13 @@ def _exact_geo(W, n, L, box):
         for ln, recs in p["shapes"].items():
             for r in recs:
                 if len(r["ring"]) < 3: continue
-                g = _Pg(r["ring"]).buffer(0)
+                g = _Pg(r["ring"]).buffer(W.xtra(n, p["_n"], True) if W.cclr else 0)      # drawn wider by what the pair needs over CLR
                 anyL.append(g)
                 if ln == LN or max(p["drill"]) > 0: onL.append(g)
     small = n in W.small; dynL, dynA = [], []
     def items(it, net, dyn=False):
         # HighCurrent tracks and vias keep HC_CLR from a small signal: drawn that much wider
-        ex = (er.HC_CLR - er.CLR) if small and W.netid.get(net) in W.hc else 0.0
+        ex = (er.HC_CLR - er.CLR) if small and W.netid.get(net) in W.hc else W.xtra(n, W.netid[net]) if W.cclr and net in W.netid else 0.0
         oL, aL = (dynL, dynA) if dyn else (onL, anyL)
         if it[0] == "T":
             g = _Ls([(it[2], it[3]), (it[4], it[5])]).buffer(it[6] / 2 + ex)
@@ -1210,22 +1225,23 @@ def _escape_solve(W, pins, reach, reach2, budget, K):
         a, b = S[i], S[j]
         Qa, Qb = a["Q"], b["Q"][cj]; Va, Vb = Qa[:, 3], Qb[3]
         bc = lambda x: np.broadcast_to(x, Va.shape)
-        ha, hb = a["hv"], bool(b["hv"][cj])
-        m = (np.hypot(*(Va - Vb).T) < er.VIA_D + er.CLR + tol) & ha & hb
+        ha, hb = a["hv"], bool(b["hv"][cj]); CLR = er.CLR + W.xtra(a["n"], b["n"]) if W.cclr else er.CLR
+        m = (np.hypot(*(Va - Vb).T) < er.VIA_D + CLR + tol) & ha & hb
         for t in range(3):
-            if hb: m |= _segd_v(bc(Vb), Qa[:, t], Qa[:, t + 1]) < er.VIA_D / 2 + er.CLR + 0.075 + tol
-            m |= (_segd_v(Va, bc(Qb[t]), bc(Qb[t + 1])) < er.VIA_D / 2 + er.CLR + 0.075 + tol) & ha
+            if hb: m |= _segd_v(bc(Vb), Qa[:, t], Qa[:, t + 1]) < er.VIA_D / 2 + CLR + 0.075 + tol
+            m |= (_segd_v(Va, bc(Qb[t]), bc(Qb[t + 1])) < er.VIA_D / 2 + CLR + 0.075 + tol) & ha
         if a["L"] == b["L"]:
             for t in range(3):
                 for u in range(3):
-                    m |= _segseg_v(Qa[:, t], Qa[:, t + 1], bc(Qb[u]), bc(Qb[u + 1])) < 0.15 + er.CLR + tol
+                    m |= _segseg_v(Qa[:, t], Qa[:, t + 1], bc(Qb[u]), bc(Qb[u + 1])) < 0.15 + CLR + tol
         cache[key] = m
         return m
     # groups: slots whose escapes can touch
     def close(a, b):
         if a["n"] == b["n"] or not len(a["C"]) or not len(b["C"]): return False
         pa = a["Q"].reshape(-1, 2); pb = b["Q"].reshape(-1, 2)
-        return (pa.min(0) - 1.0 <= pb.max(0)).all() and (pb.min(0) - 1.0 <= pa.max(0)).all()
+        r = 1.0 + (W.xtra(a["n"], b["n"]) if W.cclr else 0.0)
+        return (pa.min(0) - r <= pb.max(0)).all() and (pb.min(0) - r <= pa.max(0)).all()
     near = [{j for j in range(len(S)) if j != i and close(S[i], S[j])} for i in range(len(S))]
     par = list(range(len(S)))
     def find(i):
@@ -1322,6 +1338,7 @@ def in_reserved(W, rec):
     def d(L, x, y):
         cx, cy = W.cell(x, y)
         if not (0 <= cx < W.NX and 0 <= cy < W.NY): return er.BIG
+        if W.cclr: return float(W.rd(n, cy, cy + 1, cx, cx + 1)[L, 0, 0])
         return float(R.d2[L, cy, cx] if R.n1[L, cy, cx] == n else R.d1[L, cy, cx])
     for it in rec["items"]:
         if it[0] == "T":
@@ -1528,8 +1545,8 @@ def route_all(W, nets, opt, log=print):
     # left more nets open on the tight December board (the swaps and knots found worse orders).
     if failed and W.flow is not None:
         log("  %d nets failed with the flow prices on: trying them without" % len(failed)); W.price_off = True
-    if failed and ((er.STAIR > 0 and W.stair_on) or W.allpen is not None or W.netpen):
-        log("  %d nets failed: trying them without the stair, hot-loop and quiet prices" % len(failed)); W.look_off = True
+    if failed and ((er.STAIR > 0 and W.stair_on) or W.allpen is not None or W.netpen or W.plan is not None):
+        log("  %d nets failed: trying them without the stair, hot-loop, quiet and route plan prices" % len(failed)); W.look_off = True
     seen = set()
     for n in list(failed):
         ok, ripped = route_net(W, n, opt, stats, log)
@@ -1597,6 +1614,8 @@ if __name__ == "__main__":
             kw = dict(zip(("k", "cap", "kvia", "par"), [float(v) for v in fa[1:]]))
             print("flow prices from %s for %d nets %s" % (os.path.basename(fp_), len(W.set_flow(fp_, **kw)), kw or ""), flush=True)
         else: print("no flow map %s: tracks across the planned current are not priced" % fp_, flush=True)
+    if os.path.exists(d + "/route_plan.txt"):      # order and prices by hand (eplan.py); no file: the fixed order below
+        import eplan; eplan.load(W, d + "/route_plan.txt", lambda s: print(s, flush=True))
     if "fills" in O:
         F = json.load(open(O["fills"])); W.fill_override = {}
         for n in W.net_items: W.net_items[n] = [it for it in W.net_items[n] if it[0] != "Z"]
@@ -1620,7 +1639,7 @@ if __name__ == "__main__":
     def key(n):
         c = W.cls.get(n, "")
         rank = 0 if "Kelvin" in c else 1 if "GateDrive" in c else 3 if W.netname[n] in er.SOFTNETS else 2
-        return (rank, net_span(W, n))
+        return (rank, net_span(W, n)) if W.plan is None else (W.plan.rank(n), rank, net_span(W, n))
     nets.sort(key=key)
     if "taps" in O:
         print("taps: %d laid, %d failed" % tap_pass(W, O["taps"], opt, lambda s: print(s, flush=True)), flush=True)
@@ -1642,8 +1661,9 @@ if __name__ == "__main__":
         if os.environ.get("EROUTE_POWER_VIAS") == "1":      # parallel vias for the wide joins, before the signals (evias.py)
             import evias; evias.multiply(W, [r_ for r_ in W.dyn.values() if r_["meta"].get("power")], log=lambda s_: print(s_, flush=True))
         nets = [n for n in nets if W.pieces(n)[2] > 1]
+    dropped = drop_nets(list(W.netname.values()), O["drop"]) if "drop" in O else ()
     if "keep" in O and os.path.exists(O["keep"]):
-        keep_routes(W, O["keep"], lambda s: print(s, flush=True), onew=opt["w"] if abs(opt["w"] - opt["neck"]) < 1e-6 and opt["w"] < 0.2 else None)
+        keep_routes(W, O["keep"], lambda s: print(s, flush=True), onew=opt["w"] if abs(opt["w"] - opt["neck"]) < 1e-6 and opt["w"] < 0.2 else None, drop=dropped)
         nets = [n for n in nets if W.pieces(n)[2] > 1]
     if "quiet" in O:               # --quiet=AGGRESSORS;;QUIET: no routing; move quiet nets away from switching copper
         open0 = {n: W.pieces(n)[2] for n in nets}

@@ -1,0 +1,57 @@
+# --- MCU: USB/QSPI side west to the connector, GP0-11 south to row A, ADC and GP16-21 north to row B
+U201 126.00 114.8 r270
+# --- flash SW of the MCU: pad order 7,6,5 (north row) 3,2,1 (south row) follows MCU pads 51..56, bus planar on F.Cu
+U202 118.40 121.15 r270
+C217 114.45 117.75 r180 # flash VCC pad 8
+R205 114.40 124.9 r0 # SS pull-up, SS pad at flash pad 1
+R206 114.40 123.85 r180 # BOOTSEL 1k at the flash: long BOOTSEL run is behind it
+# --- west edge, column 1: caps at their own pins, lane at y 113.6 left open for the USB pair
+C211 120.75 112.65 r180 # VREG_VOUT 45
+C210 120.87 111.6 r180 # VREG_VIN 44
+C214 120.90 110.55 r180 # ADC_AVDD 43
+C207 120.90 114.45 r180 # USB_VDD 48
+C209 120.33 115.46 r180 # DVDD 50, set back so SD3/SCLK slip under it
+# column 2
+C206 118.95 114.45 r180 # IOVDD 49
+R202 118.8 113.4 r0 # 27R DP
+R203 118.8 112.35 r0 # 27R DM
+# ADC filter and bulk, north of the column
+C213 121.6 107.6 r180 # 2.2u
+R201 121.4 108.95 r0 # 200R
+C212 121.6 105.95 r180 # 10u bulk on 3V3
+# --- north edge
+C205 123.4 109.4 r270 # IOVDD 42
+C204 127.00 109.4 r270 # IOVDD 33
+# --- south edge
+C201 123.30 119.96 r90 # IOVDD 1
+C202 127.00 119.96 r90 # IOVDD 10
+# --- east edge
+R204 131.17 114.65 r0             # XOUT 1k at pad 21, its far pad above crystal pad 3
+C203 131.6 113.62 r0            # IOVDD 22
+C208 131.6 112.6 r0             # DVDD 23
+Y201 131.99 117.36 r270          # pad 3 (XOUT_X) under R204; XIN enters between pads 3 and 4 to pad 1
+C216 133.15 114.65 r0            # load cap, pad 3
+C215 134.77 118.46 r0            # load cap, pad 1
+# --- USB entry
+U101 113.05 115.4 r180 # DM north, DP south as at the MCU
+R101 110.35 112.7 r270 # CC1
+R102 111.0 117.75 r0 # CC2
+C101 111.0 118.8 r0 # VBUS
+# --- power: VBUS up past the shell, fuse, Schottky, LDO
+F101 109.25 108.6 r180
+D101 106.27 106.75 r90
+C102 109.25 106.2 r180
+U102 115.45 107.85 r0
+C103 113.95 112.55 r0
+D102 107.9 122.3 r180
+R103 107.9 123.8 r180
+# --- east: LEDs, reset, I2C
+D301 138.6 120.0 r180
+C302 138.6 121.9 r0
+R304 137.6 117.6 r0
+D302 140.3 117.6 r180
+R303 142.2 125.0 r180
+U301 145.6 118.0 r180
+C301 143.2 118.0 r180
+R302 145.6 115.9 r0
+R301 145.6 114.8 r0

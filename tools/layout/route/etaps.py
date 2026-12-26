@@ -23,7 +23,7 @@ for p in pads:
     n=W.netid[p['net']]; cx,cy=W.cell(p['x'],p['y']); m=int(2.4/G)
     x0,y0,x1,y1=max(cx-m,0),max(cy-m,0),cx+m+1,cy+m+1; win=(x0,y0,x1,y1)
     fs,fsd,vs,_,_,_=W.masks(n,win,0.1)
-    os_=W.As.other(n,y0,y1,x0,x1); od=W.Ad.other(n,y0,y1,x0,x1)
+    os_=W.sd(n,y0,y1,x0,x1); od=W.dd(n,y0,y1,x0,x1)
     vneed=er.CLR+er.VIA_D/2+er.TOL_O+0.11
     hole=(W.hole_s[y0:y1,x0:x1]>=er.HOLE2HOLE+er.VIA_DRILL/2+er.TOL_O+0.06)&~(W.hole_d[y0:y1,x0:x1]<er.HOLE2HOLE+er.VIA_DRILL/2+er.TOL_O+0.06)
     ok=(os_.min(axis=0)>=vneed)&(od.min(axis=0)>=vneed)&~W.ko_via[y0:y1,x0:x1]&hole

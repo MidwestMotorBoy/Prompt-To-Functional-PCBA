@@ -121,6 +121,7 @@ def main():
         edge = W.As.d1[0, reach_y0:reach_y0 + reach.shape[0], reach_x0:reach_x0 + reach.shape[1]]
         en = W.As.n1[0, reach_y0:reach_y0 + reach.shape[0], reach_x0:reach_x0 + reach.shape[1]]
         m_edge = (en == er.EDGE_NET) & (edge < need) & reach
+        if W.cclr: m_edge = (W.edge[reach_y0:reach_y0 + reach.shape[0], reach_x0:reach_x0 + reach.shape[1]] < need) & reach
         cause["the board edge or a bare hole"] = int(m_edge.sum())
         ko = W.ko_via[reach_y0:reach_y0 + reach.shape[0], reach_x0:reach_x0 + reach.shape[1]] & reach
         cause["a no-via keep-out"] = int(ko.sum())
@@ -128,7 +129,7 @@ def main():
         for q in near:
             b = q["box"]; dr = max(q["drill"])
             d = np.hypot(np.maximum(np.maximum(b[0] - X, X - b[2]), 0), np.maximum(np.maximum(b[1] - Y, Y - b[3]), 0))
-            c = int((d < need + (0.1 if dr else 0)).sum())
+            c = int((d < need + (W.xtra(n, q["_n"], True) if W.cclr else 0.0) + (0.1 if dr else 0)).sum())
             if not c: continue
             if dr: k = "%s's drilled pads" % q["ref"]
             elif fpside.get(q["ref"], "F") == "B": k = "back-side part %s" % q["ref"]
@@ -216,7 +217,9 @@ def main():
         for k, s, _ in warns: print("WARN %-8s %s" % (k, s))
     nbox = sum(1 for k, _, _ in warns if k == "BOXED")
     summ = "SITES fail %d warn %d%s | nets %d tested%s | pins needing a via %d, sited %d | %.0f s" % (
-        len(fails), len(warns), (" (trial route left %d nets open: these will likely stay open in the real route too)" % nbox) if "trial" in opt else "", len(sig), (", %d parts beside the board left out" % len(parked)) if parked else "", len(cands), sited, time.time() - t0)
+        len(fails), len(warns), ((" (trial route left %d nets open: these will likely stay open in the real route too)" % nbox) if nbox else " (trial route closed every signal net)") if "trial" in opt else "", len(sig), (", %d parts beside the board left out" % len(parked)) if parked else "", len(cands), sited, time.time() - t0)
+    left = sorted({short(nm) for nm, ps in padsof.items() if nn(nm) in skipn - plane and len(ps) > 1})
+    if left: summ += " | not tested (power): " + " ".join(left)
     print(summ)
     if opt.get("json"):
         json.dump(dict(fail=[dict(kind=k, what=s, parts=ps) for k, s, ps in fails], warn=[dict(kind=k, what=s, parts=ps) for k, s, ps in warns],

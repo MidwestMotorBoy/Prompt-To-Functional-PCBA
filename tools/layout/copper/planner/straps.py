@@ -13,7 +13,7 @@ How: the net's vias in the spec (the bus via arrays the planner put at every ter
 on --layer (or an L of two tracks, either corner) at the widest of --w that keeps the clearance from every other
 net's via, plated hole and hard zone on that layer and stays inside the net's own pour outline on that layer. An
 edge with no legal strap is reported and left to the pour. Tracks are appended to spec['tracks']."""
-import sys, json, math
+import sys, json, math, os
 import numpy as np
 from shapely.geometry import Point, LineString, Polygon
 from shapely.ops import unary_union
@@ -23,16 +23,21 @@ if "net" not in opt or "layer" not in opt: sys.exit("straps.py: --net=NET and --
 NET = opt["net"]; LAY = opt["layer"]; WS = [float(v) for v in opt.get("w", "1.5,1.0,0.6").split(",")]
 JOIN = float(opt.get("join", 1.5)); MAXL = float(opt.get("maxlen", 30)); OUT = opt.get("out", a[0])
 S = json.load(open(a[0])); D = json.load(open(a[1])); clr = max(S.get("clearance_mm", 0.2), 0.2)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "copper"))
+import clearance
+PC = clearance.of_board(os.path.splitext(a[1])[0], {p["net"] for p in D["pads"]})      # clearances between nets, when the board has more than one
+PC = PC if PC and PC.multi else None
+def xc(net, pad=False): return max(0.0, PC.clr(NET, net, False, pad) - clr) if PC else 0.0     # what this pair needs over clr
 
 def zpoly(p): return Polygon(p["ring"], p.get("holes", []))
 own = unary_union([zpoly(p) for z in S["zones"] if z["net"] == NET and z["layer"] == LAY for p in z["polys"]])
 if own.is_empty: sys.exit(f"straps: no {NET} zone on {LAY}")
-obs = [Point(v["x"], v["y"]).buffer(v["size"] / 2, 12) for v in S["vias"] if v["net"] != NET]
-obs += [zpoly(p) for z in S["zones"] if z["net"] != NET and z["layer"] == LAY and not z.get("soft") for p in z["polys"]]
-obs += [LineString([t["a"], t["b"]]).buffer(t["w"] / 2) for t in S["tracks"] if t["layer"] == LAY and t["net"] != NET]
+obs = [Point(v["x"], v["y"]).buffer(v["size"] / 2 + xc(v["net"]), 12) for v in S["vias"] if v["net"] != NET]
+obs += [zpoly(p).buffer(xc(z["net"])) if xc(z["net"]) else zpoly(p) for z in S["zones"] if z["net"] != NET and z["layer"] == LAY and not z.get("soft") for p in z["polys"]]
+obs += [LineString([t["a"], t["b"]]).buffer(t["w"] / 2 + xc(t["net"])) for t in S["tracks"] if t["layer"] == LAY and t["net"] != NET]
 for p in D["pads"]:
     if p.get("drill") and p.get("net") != NET:
-        obs.append(Point(p["x"], p["y"]).buffer(p["drill"] / 2 + 0.25, 12))      # plated hole: drill + annulus on inner layers
+        obs.append(Point(p["x"], p["y"]).buffer(p["drill"] / 2 + 0.25 + xc(p["net"], True), 12))      # plated hole: drill + annulus on inner layers
     if p.get("npth"): obs.append(Point(p["x"], p["y"]).buffer(p.get("drill", 0) / 2 + 0.3, 12))
 O = unary_union(obs)
 

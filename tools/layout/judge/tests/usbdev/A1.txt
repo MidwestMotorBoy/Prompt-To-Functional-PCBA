@@ -1,0 +1,61 @@
+# USB Dev placement. 4 layers: F, In1 GND plane, In2 3V3/5V + signals, B. Zero hot loops. Fixed: J*, SW*, H*.
+# Power: J101 VBUS -> F101 -> D101 -> C102 -> U102 -> C103 -> 3V3, one way up the left edge and right (0.35 A).
+# Data: J101 -> U101 -> R202/R203 -> U201 straight right at y 115. Quiet: ADC_AVDD, GP26-29, crystal nodes, I2C.
+# Floorplan: x110-123 y104-113 supply; x110-115 y113-118 ESD+CC; x113-123 y117-124 flash; x123-136 y108-123 MCU ring;
+#   x134-141 y117-123 crystal; x141-148 y113-125 sensor, pull-ups, blue LED, away from the LDO's heat.
+# MCU: QSPI/USB side faces west, so GP0-11 face J301 and GP29-16 face J302 in pin order
+U201 130 116.5 r270
+# USB pair: ESD flow-through, DM on top as at the MCU; 27R first in front of pins 46/47, 0.95 mm off, so no 3V3 pour can close the gap
+U101 113.0 115.0 r180
+R203 124.4 114.2
+R202 124.4 115.23
+# CC pull-downs above and below the ESD array, VBUS 100n at the lower VBUS pads
+R101 112.75 112.5
+R102 112.4 117.5
+C101 110.2 118.42 r90
+# supply chain
+F101 110.75 111.35 r270
+D101 110.75 107.15 r90
+C102 113.3 106.3 r90
+U102 118.85 108.0
+C103 117.0 112.7
+# MCU west side: capacitors at the pins, a channel for the USB tracks at y 115.3
+C211 124.65 113.18 r180
+C210 124.65 112.17 r180
+C214 125.2 111.16 r180
+C212 121.75 112.75 r180
+C213 125.0 108.8 r180
+R201 125.2 110.13
+C207 124.80 116.26 r180
+C206 122.86 116.26 r180
+C209 123.9 117.28 r180
+# MCU south, north, east supply pins
+C201 126.65 122.1 r90
+C202 131.0 122.1 r90
+C205 127.0 111.26 r270
+C204 130.8 111.26 r270
+C203 135.2 116.25
+C208 135.7 115.2
+# flash: SD3/SCLK/SD0 pads face the MCU in pin order
+U202 118.2 120.9
+C217 121.3 117.35 r180
+R206 112.3 119.0 r180
+R205 112.3 120.1
+# crystal: XOUT through R204 along its top, XIN round to its lower left pad
+R204 135.7 117.3
+Y201 136.9 119.8
+C216 140.1 118.95
+C215 136.3 122.2
+# IO: I2C runs east past the SHT40 (cool upper right) to the pull-ups at J304; blue LED at GP13's corner;
+# RGB LED D301 beside the 5V header pin so all of 5V stays within 8.5 mm and is planned as copper (GP12 is the long one)
+R302 145.9 116.6
+R301 145.9 118.4
+U301 146.0 110.8
+C301 146.0 112.5 r180
+R303 145.9 124.8
+D301 107.9 105.8 r90
+C302 107.9 107.95 r180
+R304 139.4 122.2
+D302 142.3 122.2 r180
+D102 102.2 107.2
+R103 105.0 107.2 r180

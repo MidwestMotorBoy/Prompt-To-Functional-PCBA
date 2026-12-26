@@ -47,7 +47,13 @@ for nm in ('cu', 'bare', 'base'):
 if not CLS: CLS = {'Default': 0.15}
 if not SRC: HC = [dict(name='HighCurrent copper to small signals', v=0.25, a={'HighCurrent'}, notb={'HighCurrent', 'Power', 'GND', 'GateDrive', 'Kelvin'}, pads=False)]
 def cls(n): return nc.get(n, 'Default')
+# a board with more than one clearance: KiCad's own order of rules and classes (tools/copper/clearance.py)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'copper'))
+import clearance
+_b = next((f'{run}/{nm}' for nm in ('cu', 'bare', 'base') if os.path.exists(f'{run}/{nm}.kicad_pro')), None)
+PC = clearance.of_board(_b, nc, nc); PC = PC if PC and PC.multi else None
 def need(n1, n2, pad=False):
+    if PC: return PC.clr(n1, n2, False, pad)
     c1, c2 = cls(n1), cls(n2); v = max(CLS.get(c1, CLS.get('Default', 0.15)), CLS.get(c2, CLS.get('Default', 0.15)))
     for r in HC:
         if pad and not r['pads']: continue
@@ -55,7 +61,8 @@ def need(n1, n2, pad=False):
             if x in r['a'] and y not in r['notb']: v = max(v, r['v'])
     return v
 base = sorted(set(CLS.values()))
-print('rules (%s): %s mm between nets (net class clearance)%s; pads by their real outline' % (
+if PC: print(PC.text())
+else: print('rules (%s): %s mm between nets (net class clearance)%s; pads by their real outline' % (
     ', '.join(SRC) or 'defaults: no .kicad_pro / .kicad_dru in the run', '/'.join('%g' % v for v in base),
     ''.join('; %g mm "%s"%s' % (r['v'], r['name'], '' if r['pads'] else ' (not to pads)') for r in HC)))
 
@@ -128,7 +135,7 @@ for p in d['pads']:
 bad = 0
 for k, net, lay, w, pts, ln in H:
     r = w / 2; geo = LineString(pts) if k == 'trk' else Point(pts[0])
-    x0 = min(q[0] for q in pts) - 1; x1 = max(q[0] for q in pts) + 1; y0 = min(q[1] for q in pts) - 1; y1 = max(q[1] for q in pts) + 1
+    m = max(1, PC.max + r) if PC else 1; x0 = min(q[0] for q in pts) - m; x1 = max(q[0] for q in pts) + m; y0 = min(q[1] for q in pts) - m; y1 = max(q[1] for q in pts) + m
     seen = {}
     for p, L, g, bx in PADS:
         if p['net'] == net or (k == 'trk' and L != lay): continue

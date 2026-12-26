@@ -26,6 +26,8 @@ to cross under a sheet.
 1. **Plan the power copper.** `L place <run> <moves.txt>`. It moves the parts, runs the copper planner, adds any
    bus copy of the pack and your `copper.txt`, then KiCad DRC and the DC loss. Read the `SCORE cu` line:
    - `drc_errors` must be 0. `unconnected` is high here (no signals yet), that is normal.
+   - The planner draws every net of 1 A or more, and below that switching nodes, nets named in the constraints'
+     `copper.terminals`, and hops of 15 mm or less. A long low-current supply tree is left to the router's power pass.
    - `power_open`: every net listed must be closed by copper before routing. The only ones to leave are the board
      pack's plane nets (`POWER_OPEN_OK`: nets that land on their planes by via in the route). For any other power
      net left open, `L place` prints under the LOSS table
@@ -106,6 +108,7 @@ to cross under a sheet.
    Last, rip-up stubs are trimmed (`etidy`) and `rt` is scored with its own copper. Read `route<i>.log`
    (`routed`, `open:`, `DRC errors .., unconnected ..`), the `improve:` and `quiet:` lines (`quiet.log` names
    each net and its price before and after), the `SCORE rt` line and the `LOSS rt` line.
+   To redo a legal but bad route, or a net you now draw by hand, add `--drop=NET,NET` to `--keep`.
    After a small change (a hand track, one small part moved) use `L route <run> --keep` (or
    `--keep=$RUNS/<old run>/rt.routes.json` for a new run with the same placement): every earlier route that is still
    legal and still joins its net is laid again as it was, and only the rest is routed. This keeps a board that was

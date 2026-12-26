@@ -47,22 +47,29 @@
 #   of those nets and their neighbours within 2.5 mm get escapes (a short track out of the pad and a via site) solved
 #   together per chip; round 1 reserves them, round 2 lays them as pinned copper with exact clearances. Boards that
 #   close without it are not touched. 0 = off. Lines: "escapes: ..." in route<i>.log.
+# route_plan.txt in the run folder (optional): net order, preferred layers, corridors and boxes to avoid, as order and
+#   prices in every step, never blocks (format: head of eplan.py). Without the file nothing changes.
 # FLOW=<prices>: the --flow values K:CAP:KVIA:PAR for the improve step (default: the router's own, 10:60:30:0.25).
 # FLOW_FROM_START=1: price the planned current in every pass too. Wins a little more loss on a board that routes
 #   easily; on a tight board it leaves more nets open (nets that fail are retried without the flow prices). Off by default.
 # KEEP=<routes.json | 1>: pass 1 lays the loose routes of that earlier result again wherever they still fit and still
 #   join their net (1 = this run's own last result, rt.routes.json); only the rest is routed. For a small change.
+# KEEP_DROP=NET,NET (layout.sh route --keep --drop=NET,NET): the kept routes of these nets are thrown away.
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/../env.sh"
 : "${EROUTE_OPTS=$EROUTE_OPTS_DEFAULT}"
 : "${EROUTE_RRR=1}"; : "${EROUTE_ESC=1}"; export EROUTE_RRR EROUTE_ESC
 D=$(cd "$1" && pwd) || exit 1; cd "$D"; [ -f cu.kicad_pcb ] || { echo "no cu.kicad_pcb: run layout.sh place first"; exit 1; }
-KP=""; if [ -n "$KEEP" ]; then [ "$KEEP" = 1 ] && KEEP=$D/rt.routes.json
+KP=""; DROP=(); [ -n "$KEEP_DROP" ] && DROP=("--drop=$KEEP_DROP"); if [ -n "$KEEP" ]; then [ "$KEEP" = 1 ] && KEEP=$D/rt.routes.json
   if [ -f "$KEEP" ]; then cp "$KEEP" keep.routes.json; KP="--keep=$D/keep.routes.json"; else echo "no earlier routes $KEEP: routing from nothing"; fi; fi
+if [ -n "$KEEP_DROP" ]; then      # a mistyped net name stops here, before the last result is removed
+  python3 -c "
+import sys, json; sys.path.insert(0, sys.argv[1]); from eroute import drop_nets
+drop_nets({p['net'] for p in json.load(open('cu.e.json'))['pads'] if p.get('net')}, sys.argv[2])" "$HERE" "$KEEP_DROP" || exit 1; fi
 rm -f r[0-9]*.routes.json ri.* rk.* rq0.* rq.* rt.*; TAPS=""; [ -s routes.txt ] && TAPS="--taps=$D/routes.txt"
 SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
 FL="--flow=cu.jmap.npz${FLOW:+:$FLOW}"; FS=""; [ "$FLOW_FROM_START" = 1 ] && [ -f cu.jmap.npz ] && FS=$FL
-python3 $HERE/eroute.py . cu r1 $TAPS --power $KP $SK $EROUTE_OPTS $FS > route1.log 2>&1
-grep -h "^taps\|^power pass\|^kept\|^  one signal\|^  not kept\|^escapes\|^  rrr: done\|^RRR GUARD\|^routed\|^  open\|^DRC" route1.log
+python3 $HERE/eroute.py . cu r1 $TAPS --power $KP "${DROP[@]}" $SK $EROUTE_OPTS $FS > route1.log 2>&1 || { [ -f r1.routes.json ] || { echo "pass 1 failed:"; tail -3 route1.log; exit 1; }; }
+grep -h "^taps\|^power pass\|^kept\|^  one signal\|^  dropped\|^  not kept\|^escapes\|^  rrr: done\|^RRR GUARD\|^routed\|^  open\|^DRC" route1.log
 for i in $(seq 2 ${2:-4}); do
   grep -q "unconnected 0$" route$((i-1)).log && break
   # two passes in a row that leave the same nets open and the same DRC line: a further pass rarely changes it

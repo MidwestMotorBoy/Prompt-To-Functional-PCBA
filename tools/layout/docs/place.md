@@ -10,9 +10,10 @@ matplotlib, shapely (`yard` only).
 | `plib.py` | geometry library: base dump + placement -> courtyards, pads, nets; turns and flips; `beside` / `row` helpers |
 | `pcheck.py` | the placement check (FAIL / WARN lines, `placecheck.json`) |
 | `render.py` | placement picture, power-path parts in colour, FAIL parts red |
+| `nets.py` | connections of a placement by class (from constraints, budgets, pack, names), worst first; crossings; pin order at chip edges; pictures |
 | `pinmap.py` | which pad of a part is on which side, with nets |
 | `yard.py` | can planned power copper leak into an escape yard in front of a pin row |
-| `loose.py` | power pads off the planned copper although `power_open` is empty (reads the run's dc.json) |
+| `loose.py` | power pads off the planned copper although `power_open` is empty (reads the run's dc.json); then the power nets still open, and which of them the planner left to the router on purpose |
 | `apply.py` | KiCad python: placement -> board, with flips (same call form as `tools/floorplan/apply_placement.py`) |
 | `fpdump.py`, `fromboard.py` | KiCad python: board -> footprint dump; board dump -> placement relative to the template |
 | `parts.py` | the schematic for placing: sections and parts, per-pad neighbours, served pins, hot loops, what is still unplaced (`layout.sh parts`) |
@@ -36,6 +37,7 @@ layout.sh check-place <run|board.kicad_pcb> [--refs=U401,U403]
                                            #    WALLED and FRONT print as one count line each when there are 10 or
                                            #    more of the kind (PLACE_FEW=N moves the limit); the lines stay in
                                            #    placecheck.txt
+layout.sh nets <run> [REF | x0 y0 x1 y1]      # connections as text and pictures: <run>/nets.txt, nets_all.txt, nets.png, nets_<chip>.png
 layout.sh render-place <run|board.kicad_pcb> [--window=x0,y0,x1,y1] [--out=file.png]
                                            # -> place.png (window: place_<x0>_<y0>_<x1>_<y1>.png); runs the check first
 layout.sh yard <run> x0,y0,x1,y1 [--side=F] [--png=out.png]
@@ -68,7 +70,9 @@ drawn). A flip mirrors local x first, then turns. `placement.json` holds only pa
 
 FAIL: `BOTTOM` (rules `top_only`: a movable part on the bottom side; `layout.sh place` plans no copper), `UNPLACED` (clean start:
 parts still parked beside the board), `HOLE` (a moved part's pad within `hole_clear_mm`, 0.2, of a drilled pad of
-another part on another net: tooling holes and wire pads outside a courtyard), `OVERLAP` (courtyards on one side, > 0.06 mm both ways, at least one part moved; the template's own 24 are
+another part on another net: tooling holes and wire pads outside a courtyard), `SPACING` (two pads of different nets closer than
+their net classes ask for, read from the template's `.kicad_pro` / `.kicad_dru` by `tools/copper/clearance.py`: the pairs KiCad's DRC
+reports as clearance errors after `layout.sh place`), `OVERLAP` (courtyards on one side, > 0.06 mm both ways, at least one part moved; the template's own 24 are
 counted apart), `OFFBOARD` (outline polygon), `KEEPOUT`, `FIXED`, `HOTCAP` (first capacitor of each hot loop: supply
 and return pads within 1.5 mm of the switch pads, same side), `FAR` (rules `near`: PD chip within 11 mm of its USB-C
 connector, 5 V buck within 8 mm of its connector or PD chip, FETs within 3 mm of the inductor, shunts, charger, pack
@@ -76,10 +80,11 @@ parts; courtyard gaps). WARN: `NOVIA` (fine-pitch pin whose net leaves, or GND/3
 no own via spot within 1.6 mm: clear of pads by 0.45/2 + 0.15, out of courtyards and of other pins' 0.7 mm access
 strips, one spot per pin), `WALLED` (no 1 mm straight escape past other nets' pads), `FRONT` (a two-pad part within
 1 mm in front of a pin row on none of the faced pins' nets), `DECAP` (served decoupling capacitor, other pad on a plane or
-return net, beyond 2 / 4 / 10 mm for <= 1 uF / <= 10 uF / larger), `SERVE` (any other served part beyond
+return net, beyond 2 / 4 / 10 mm for <= 1 uF / <= 10 uF / larger; not a filter capacitor on a net declared `sensitive`), `SERVE` (any other served part beyond
 `serve_other_mm`, 3). `HOTCAP` for a switch of several parts (switch_pins a path, `tools/floorplan/hotpath.py`):
 supply pad to the first pin as above, return pad to the last pin a WARN beyond `hot_cap_ret_mm` (6) on a plane net. Info: twin count, parts on the bottom, the near gaps (in the JSON).
 The examples older than the top-side-only rule carry `ALLOW_BOTTOM=1` in their `plan.env` so that `place` still builds them; never set it on new work.
+`place` also stops on an `OVERLAP` line before it plans copper (`ALLOW_OVERLAP=1` in `plan.env` lets it through).
 
 Reference numbers (`PLACECHECK` line):
 
@@ -114,6 +119,8 @@ check; `layout.sh joins` runs it with `--cu` on the planned board, where planned
   without one shares a gap with more pins than the gap has room for.
 - `--trial`: all signal nets one after another with a small rip-up budget (2 more minutes). `WARN BOXED <net> ...
   in its way: A, B`: where routing order will decide. Both passing bench placements of December still show 4 to 8.
+- Power and pour nets are not routed here (nor by `layout.sh block`): the summary names them. A net under 1 A that the
+  copper planner leaves to the router needs its lane checked by eye.
 - Output: `<run>/sites.txt`, `sites.json` (every pin's site). Summary line `SITES fail n warn m | ...`.
 
 Test: a placement that passed the December bench, with one of its own fixes taken back (a column of filter
