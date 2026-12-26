@@ -1,0 +1,87 @@
+{
+ "about": "Simulation checks for the USB device board (tools/sim): tolerance spread only; the regulators here have internal compensation, so there is no external loop to check. Run by tools/sim/checks/spread.py; syntax in tools/sim/checks/README_spread.md.",
+ "checks": [
+  {
+   "kind": "spread",
+   "name": "spread",
+   "policy": {
+    "R": "1%",
+    "C": "10%",
+    "L": "20%"
+   },
+   "mc": {
+    "n": 4000,
+    "seed": 1,
+    "k": 3
+   },
+   "gate": "wc",
+   "params": {
+    "CS": {
+     "typ": 3,
+     "min": 2,
+     "max": 5,
+     "source": "stray capacitance of the RP2040 XIN/XOUT pins and the traces: ASSUMED 2-5 pF (the expect fixes it at 3 pF)"
+    },
+    "V3A": {
+     "typ": 3.3,
+     "min": 3.234,
+     "max": 3.366,
+     "source": "AP7361C-33 output: ASSUMED +-2 % (top.py declares 3.3 V + 2 %); limits/AP7361C.json gives typ only"
+    }
+   },
+   "windows": [
+    {
+     "id": "xtal_cl",
+     "name": "Crystal load with the stray capacitance as an input",
+     "unit": "pF",
+     "expr": "Ca * Cb / (Ca + Cb) + CS",
+     "bind": {
+      "Ca": "C215",
+      "Cb": "C216",
+      "CS": "param:CS"
+     },
+     "range": [
+      9.66,
+      11.34
+     ],
+     "range_why": "the expect's own 10.5 pF +-8 %",
+     "hard": false
+    },
+    {
+     "id": "v33_fact",
+     "name": "3V3 from the AP7361C fact (typ only)",
+     "unit": "V",
+     "expr": "V",
+     "bind": {
+      "V": "AP7361C.VOUT"
+     },
+     "require": [
+      {
+       "lt": "net_max:3V3",
+       "label": "3V3 declared max_v"
+      }
+     ]
+    },
+    {
+     "id": "v33",
+     "name": "3V3 with an assumed +-2 % regulator",
+     "unit": "V",
+     "expr": "V",
+     "bind": {
+      "V": "param:V3A"
+     },
+     "require": [
+      {
+       "lt": "net_max:3V3",
+       "label": "3V3 declared max_v"
+      },
+      {
+       "lt": "absmax:RP2040/IOVDD",
+       "label": "RP2040 IOVDD abs max"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

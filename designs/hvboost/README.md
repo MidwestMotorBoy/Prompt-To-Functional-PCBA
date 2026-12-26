@@ -178,8 +178,13 @@ summary, not read from the page). The other limits are marked UNVERIFIED in thei
 
 1. **Safety review by the owner** (see the top). Decide there: the spacing standard that applies to the real use,
    coating, the enclosure, isolation of the I2C and SWD headers, a cover over the HV terminal, a discharge method.
-2. **Loop compensation is a starting value** (10k + 47 nF on VC), not simulated. Soft start (100 nF) and the
-   start-up overshoot against the 225 V limit are not checked.
+2. **Loop compensation fails the simulation gate** (`python3 tools/sim/sim.py gate designs/hvboost`, 2026-12-26,
+   LT3757 constants from the data sheet: gm 230 uS, Ro 5 Mohm, current-mode gain 5.5 V/V). With 10k + 47 nF the
+   phase margin is 47 deg at full load and typical values but 21 deg with both outputs off (only the on-board
+   dividers load HV, about 1 mA), 13 deg at the worst corner; 47 nF is also above the data sheet's 470 pF-22 nF range.
+   56k + 27 nF passes every corner (PM 48 deg or more, crossover 6.6 kHz or less) and keeps the start-up peak at
+   176 V, under the 178 V lowest over-voltage lockout (`--set R204=56k C206=27n`). Not changed in `top.py` yet: the
+   owner's call. The gate also lists the tolerance findings (feedback window, current limit at 9 V, clamp vs max_v).
 3. **Inductor**: the saturation current of SWRB1205S-330MT was not read from a datasheet. It must be above 2.55 A
    (the highest current limit). The footprint was taken from KiCad's library by name.
 4. **Inductor insulation**: a shielded drum inductor has no stated voltage rating between winding and core; at
