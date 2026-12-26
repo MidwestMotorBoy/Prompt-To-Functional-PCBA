@@ -14,6 +14,7 @@ stack.py), geometry with shapely. One text line per rule on stdout; --out writes
   len        routed pad-to-pad length of each net (mm_max, mm_min)
   decouple   capacitor pad to IC pin pad distance (mm_max), and a via or pour of the return net at the capacitor's
              other pad (return_mm_max)
+  return_path, plane_cut, esd_path, crystal, antenna: EMC kinds in rules_emc.py (keepout there also takes poly_mm)
 
 A rule with "hard": true is a gate line of the grade (design_rules); the others give the line Rules /10.
 --stage placed (a placed board without signal routing): only near, keepout and the distance part of decouple are
@@ -612,6 +613,13 @@ def rule_id(r, i):
     if k == "keepout": return "keepout:%s" % ",".join("%g" % v for v in r.get("box_mm", []) if isinstance(v, (int, float)))
     if k == "decouple": return "decouple:%s>%s" % (r.get("cap"), r.get("pin"))
     return "%s:%d" % (k, i + 1)
+
+
+# ---- EMC kinds from rules_emc.py: return_path, plane_cut, esd_path, crystal, antenna; keepout also takes poly_mm
+if HERE not in sys.path: sys.path.insert(0, HERE)
+import rules_emc as _emc
+_k, _ke, _ne, _po = _emc.bind(sys.modules[__name__])
+KINDS.update(_k); KEYS.update(_ke); NEED.update(_ne); PLACED_OK = tuple(PLACED_OK) + tuple(_po)
 
 
 def run(board, rules, stage="routed", pin_pads=None, only=None):
