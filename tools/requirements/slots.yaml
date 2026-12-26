@@ -1,0 +1,174 @@
+# Slot taxonomy for the requirements stage.
+#
+# A slot is one thing a board's requirements must settle. `req.py coverage` marks each slot Clear / Partial /
+# Missing for a requirements.yaml and ranks the open ones by impact x uncertainty; that ranking is the question
+# order of the dialogue (skills/requirements-dialogue). `req.py gate` fails when a mandatory slot has no agreed
+# or waived requirement.
+#
+# Fields:
+#   tags      which boards need it: "all", or board tags (power, hv, motor, analog, usb, mcu, battery, rf).
+#             The slot is mandatory when any tag matches the board's `tags`.
+#   impact    1-5: how much of the design changes if the answer is wrong (5 = architecture or safety).
+#   phase     goal | constraint | detail. Goal and constraint slots are asked first, before any architecture
+#             work; detail slots may wait for a second round.
+#   numeric   true when the requirement must carry a `value` with a unit.
+#   ask       the question in plain words, and what usually answers it (the default the interviewer proposes).
+#   why       one line: what goes wrong downstream when this is missing.
+
+slots:
+  purpose:
+    tags: [all]
+    impact: 5
+    phase: goal
+    ask: "What is the board for, in one sentence, and what is out of scope?"
+    why: "Without it every later trade is guessed."
+
+  source.input:
+    tags: [all]
+    impact: 5
+    phase: constraint
+    numeric: true
+    ask: "What feeds the board: voltage range in steady state (min / nominal / max), and how much current it can give?"
+    why: "Sets every voltage rating, the input protection and the converter's duty range."
+
+  source.transients:
+    tags: [power, motor, hv, battery]
+    impact: 4
+    phase: constraint
+    numeric: true
+    ask: "What surges, hot-plug spikes or load-dump events can reach the input, and must the board survive a reversed supply?"
+    why: "Sets the clamp level, which becomes the max_v of every supply-side net and so the part ratings."
+
+  load:
+    tags: [all]
+    impact: 5
+    phase: goal
+    numeric: true
+    ask: "What does each output drive: voltage, steady current, peak current and for how long?"
+    why: "Sets the power budget, copper widths, the converter and the heat."
+
+  rails:
+    tags: [all]
+    impact: 4
+    phase: detail
+    numeric: true
+    ask: "Which internal rails are needed (voltage, tolerance, current, noise)?"
+    why: "Sets regulators and the quiet-net list."
+
+  efficiency:
+    tags: [power, motor, hv, battery]
+    impact: 3
+    phase: constraint
+    numeric: true
+    ask: "What efficiency (or total loss) is acceptable at the worst operating point?"
+    why: "Closes the power budget; the loss budget for copper comes from it."
+
+  thermal.environment:
+    tags: [all]
+    impact: 4
+    phase: constraint
+    numeric: true
+    ask: "Highest ambient temperature, airflow (still air / fan), enclosure (open, vented, sealed)?"
+    why: "With the losses it sets the allowed board rise (budgets.json rise_k_max)."
+
+  thermal.limit:
+    tags: [all]
+    impact: 3
+    phase: constraint
+    numeric: true
+    ask: "Hottest the board may run (copper or part case temperature)?"
+    why: "The other half of rise_k_max; usually the lowest part rating (often 85 C)."
+
+  faults:
+    tags: [all]
+    impact: 5
+    phase: constraint
+    ask: "For each fault (output short, reversed supply, over-voltage, over-temperature, open feedback, blank or hung firmware): what must the board do?"
+    why: "Fault responses drive protection parts and fail-safe defaults; written as EARS 'If ... then' requirements."
+
+  safety:
+    tags: [hv, battery]
+    impact: 5
+    phase: constraint
+    ask: "Which voltage is touchable, which standard applies (functional spacing only, or isolation), and is the board coated or enclosed?"
+    why: "Sets clearance and creepage rules, which set footprints and board size."
+
+  mech.envelope:
+    tags: [all]
+    impact: 5
+    phase: constraint
+    numeric: true
+    ask: "Board size limit (or the enclosure), layer count, copper weight, parts on one side or two?"
+    why: "The area gate checks the parts fit; layers and copper set the stack-up."
+
+  mech.holes:
+    tags: [all]
+    impact: 2
+    phase: detail
+    ask: "Mounting holes: how many, screw size, where?"
+    why: "Holes and their keep-outs are fixed before placement."
+
+  mech.connectors:
+    tags: [all]
+    impact: 4
+    phase: constraint
+    ask: "Which connector types, which board edge each sits on, which side the wires enter from?"
+    why: "Connector edges fix the power and data flow across the board (mech.json fixed parts)."
+
+  interfaces:
+    tags: [mcu, usb, analog]
+    impact: 4
+    phase: constraint
+    ask: "Which buses and signals leave the board (I2C, UART, CAN, RS-485, USB, GPIO), at what voltage, with what protection?"
+    why: "Sets transceivers, ESD parts and which nets are signal pairs."
+
+  controls:
+    tags: [mcu]
+    impact: 3
+    phase: detail
+    ask: "What must the MCU measure and switch, and what state must outputs be in at reset?"
+    why: "Sets the sense chain and the default-off pull resistors."
+
+  measurement:
+    tags: [analog]
+    impact: 4
+    phase: constraint
+    numeric: true
+    ask: "What is measured, to what resolution, noise and accuracy, at what rate?"
+    why: "Sets the ADC, reference, filter and the noise budget for the quiet nets."
+
+  programming:
+    tags: [mcu]
+    impact: 2
+    phase: detail
+    ask: "How is firmware loaded and debugged (SWD header, USB bootloader, pads)?"
+    why: "A header must be placed at an edge; forgetting it costs a respin."
+
+  test:
+    tags: [all]
+    impact: 2
+    phase: detail
+    ask: "What will be measured at bring-up, and which nets need test points?"
+    why: "Feeds the bring-up plan and test-point placement."
+
+  standards:
+    tags: [hv, usb, battery]
+    impact: 3
+    phase: constraint
+    ask: "Which standards or specs must it meet (USB-PD, IPC-2221B class, UL, CE)?"
+    why: "Each brings rules that later gates check."
+
+  production:
+    tags: [all]
+    impact: 3
+    phase: constraint
+    numeric: true
+    ask: "How many boards, target cost per board, assembly house, basic-parts preference?"
+    why: "Closes the cost budget and steers part choice."
+
+  out_of_scope:
+    tags: [all]
+    impact: 2
+    phase: goal
+    ask: "What is explicitly NOT needed (enclosure, firmware, isolation, certification)?"
+    why: "Stops later stages from adding work nobody asked for."

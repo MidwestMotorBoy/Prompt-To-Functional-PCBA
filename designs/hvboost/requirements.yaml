@@ -1,0 +1,343 @@
+# Requirements for HV Boost, written back from the design (2026-12-26) to test the requirements stage.
+# Nobody asked the owner these questions: every answer the README lists as assumed is `source: assumed`,
+# `status: open` here, so the full gate fails on sign-off until the owner accepts or changes them.
+# `tools/requirements/req.py gate designs/hvboost/requirements.yaml --draft` checks everything else.
+schema: requirements/1
+design: hvboost
+tags: [power, hv, mcu]
+prompt: >
+  A small high-voltage boost supply: 12 V in, about 170 V at 25 mA out (nixie tubes or similar), a boost
+  controller with an external FET, ultrafast diode, HV ceramics, current-sense resistor, feedback divider, a
+  small MCU that enables the supply and switches HV outputs, screw terminals. 4 layers, about 50 x 30 mm, all
+  parts on top, JLCPCB assembly.
+
+requirements:
+  - id: GEN-001
+    slot: purpose
+    text: The board shall supply about 170 V DC to nixie tubes or similar loads, switched by an on-board MCU.
+    source: stated
+    status: agreed
+    rationale: The prompt.
+    verification: {method: inspection, check: owner sign-off}
+    consumers: [schematic]
+
+  - id: GEN-002
+    slot: out_of_scope
+    text: The board shall not provide an enclosure, isolation barrier, safety certification or firmware.
+    source: assumed
+    status: open
+    rationale: README safety section; no enclosure is designed and the HV ground is shared.
+    verification: {method: inspection, check: owner sign-off}
+    consumers: [README]
+
+  - id: SRC-001
+    slot: source.input
+    text: The board shall run from 9 V to 16 V DC in steady state on the supply terminal (12 V nominal).
+    value: {min: 9, typ: 12, max: 16, unit: V}
+    source: assumed
+    status: open
+    rationale: Prompt says 12 V; 9-16 V covers an unregulated adapter and a 4S pack.
+    verification: {method: analysis, check: limits gate max_v on VIN, V12}
+    consumers: [top.py, limits, budgets.json:operating_point]
+
+  - id: SRC-002
+    slot: source.input
+    text: The supply shall be able to deliver 1.0 A continuous.
+    value: {max: 1.0, unit: A}
+    source: assumed
+    status: open
+    rationale: 5.4 W at 9 V is 0.6 A; a 1 A adapter leaves margin for start-up.
+    verification: {method: analysis, check: req.py power.input}
+    consumers: [budgets.power]
+
+  - id: SRC-003
+    slot: source.transients
+    text: If the input sees a surge, then a clamp after the fuse shall hold it at 26 V or less.
+    value: {max: 26, unit: V}
+    source: assumed
+    status: open
+    rationale: SMBJ16A clamps at 26 V; that clamp level is the max_v of the supply-side nets.
+    verification: {method: gate, check: intent gate clamp rule on D101}
+    consumers: [top.py, limits]
+
+  - id: SRC-004
+    slot: source.transients
+    text: If the supply is connected reversed, then the board shall blow the input fuse through the TVS and not be damaged otherwise.
+    source: assumed
+    status: open
+    rationale: Fuse F101 then TVS D101; the fuse I2t must sit under the TVS surge rating (open item 8).
+    verification: {method: analysis, check: fuse I2t vs SMBJ16A forward surge}
+    consumers: [top.py]
+
+  - id: LOAD-001
+    slot: load.hv
+    text: The board shall deliver 171 V at up to 25 mA continuous on the HV terminal.
+    value: {min: 164, typ: 171, max: 178, unit: V}
+    source: assumed
+    status: open
+    rationale: Prompt says about 170 V at 25 mA; 171 V is what the 3 x 360k / 10.2k divider gives; +-4 % error budget.
+    verification: {method: bench, check: bring-up HV at 25 mA, 9 V and 16 V in}
+    consumers: [top.py, budgets.power]
+
+  - id: LOAD-002
+    slot: load.outputs
+    text: The board shall switch two loads fed from HV with open-collector outputs rated 300 V.
+    value: {eq: 2, unit: count}
+    source: assumed
+    status: open
+    rationale: Output count reduced to two to keep the board small.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: RAIL-001
+    slot: rails
+    text: The board shall make a 3.3 V rail of at least 20 mA for the MCU from the input.
+    value: {typ: 3.3, unit: V}
+    source: assumed
+    status: open
+    rationale: HT7533 LDO; MCU and LEDs draw under 20 mA.
+    verification: {method: analysis, check: limits gate}
+    consumers: [top.py, budgets.power]
+
+  - id: EFF-001
+    slot: efficiency
+    text: The board shall convert at 76 % efficiency or better at 9 V in and full load.
+    value: {min: 76, unit: "%"}
+    source: assumed
+    status: open
+    rationale: >
+      The README assumes 80 % (5.4 W in), but its own loss list at 9 V (FET 0.8 W, inductor 0.3 W, diode,
+      shunt, LDO 0.11 W) is 1.30 W against 4.34 W out: 77 %. The power closure check caught it on
+      2026-12-26; 76 % is what the listed losses support with the copper budget on top.
+    verification: {method: bench, check: input and output power at 9 V, 25 mA}
+    consumers: [budgets.power]
+
+  - id: ENV-001
+    slot: thermal.environment
+    text: The board shall run in still air at an ambient of up to 40 C, without an enclosure.
+    value: {max: 40, unit: C}
+    source: assumed
+    status: open
+    rationale: budgets.json operating point.
+    verification: {method: solver, check: layout thermal model}
+    consumers: [budgets.json:rise_k_max]
+
+  - id: ENV-002
+    slot: thermal.limit
+    text: The board copper under the hottest part shall stay at or below 85 C.
+    value: {max: 85, unit: C}
+    source: derived
+    status: agreed
+    rationale: 85 C is the ambient rating of the HT7533 and the STM32G030 ...6 grade.
+    verification: {method: solver, check: grade rise_k_max}
+    consumers: [budgets.json:rise_k_max]
+
+  - id: FLT-001
+    slot: faults.firmware
+    text: If the MCU is unpowered, unprogrammed or its pins float, then the converter and both outputs shall stay off.
+    source: assumed
+    status: open
+    rationale: SHDN pulled down by 100k, 10k base pull-downs.
+    verification: {method: analysis, check: schematic review fail-safe defaults}
+    consumers: [top.py]
+
+  - id: FLT-002
+    slot: faults.overvoltage
+    text: If the feedback path fails open or short, then a second path shall hold the output at 225 V or less.
+    value: {max: 225, unit: V}
+    source: assumed
+    status: open
+    rationale: D202 SMAJ180A + R218 into FBX.
+    verification: {method: analysis, check: limits gate max_v 225 V on HV nets}
+    consumers: [top.py, limits]
+
+  - id: FLT-003
+    slot: faults.short
+    text: If an output is shorted to HV with its transistor on, then the board shall limit the current.
+    source: assumed
+    status: waived
+    waiver: {date: 2026-12-16, by: design agent, reason: "not done: outputs are not short-circuit proof (README open item 11); owner to confirm"}
+    rationale: README open item 11.
+    verification: {method: analysis, check: none}
+    consumers: [README]
+
+  - id: SAF-001
+    slot: safety
+    text: The board shall use IPC-2221B B2 functional spacing (1.25 mm at 171-250 V) and claim no safety isolation.
+    value: {min: 1.25, unit: mm}
+    source: assumed
+    status: open
+    rationale: README safety section; shares ground with the 12 V input and headers.
+    verification: {method: gate, check: budgets.json clearance rules, board.kicad_dru}
+    consumers: [budgets.json:rules, board.kicad_dru]
+
+  - id: SAF-002
+    slot: safety.discharge
+    text: When the input is removed, the output shall fall below 50 V within 2 s.
+    value: {max: 2, unit: s}
+    source: assumed
+    status: open
+    rationale: 440 kohm bleeder; 0.66 s time constant.
+    verification: {method: bench, check: scope HV after switch-off}
+    consumers: [top.py]
+
+  - id: MECH-001
+    slot: mech.envelope
+    text: The board shall be 66 x 40 mm or smaller, 4 layers, 1 oz copper, with all parts on the top side.
+    value: {max: 66, unit: mm}
+    source: assumed
+    status: open
+    rationale: The prompt said about 50 x 30 mm; that does not hold the parts with their HV spacings (area gate).
+    verification: {method: gate, check: req.py area}
+    consumers: [mech.json:outline]
+
+  - id: MECH-002
+    slot: mech.holes
+    text: The board shall have four M2.5 mounting holes, one in each corner, 3 mm from the edges.
+    source: assumed
+    status: open
+    rationale: As the other test boards.
+    verification: {method: inspection, check: mech.json holes}
+    consumers: [mech.json:holes]
+
+  - id: MECH-003
+    slot: mech.connectors
+    text: The supply terminal shall sit on the left edge and the HV load terminal on the right edge, with SWD and I2C headers on the bottom edge.
+    source: assumed
+    status: open
+    rationale: Low and high voltage at opposite ends.
+    verification: {method: inspection, check: req.py emit edge check}
+    consumers: [mech.json:fixed]
+
+  - id: IF-001
+    slot: interfaces
+    text: The board shall offer an I2C control header (3.3 V, no pull-ups, no protection).
+    source: assumed
+    status: open
+    rationale: README open item 13.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: CTL-001
+    slot: controls
+    text: The MCU shall enable the converter, switch both outputs and measure the HV output through a divider.
+    source: stated
+    status: agreed
+    rationale: The prompt.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: PRG-001
+    slot: programming
+    text: The board shall have a 5-pin SWD header.
+    source: assumed
+    status: open
+    rationale: Usual for STM32.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: TST-001
+    slot: test
+    text: The bring-up shall measure the HV output, the input current and HV_SW ringing.
+    source: assumed
+    status: open
+    rationale: The three numbers the budgets predict.
+    verification: {method: bench, check: bring-up plan}
+    consumers: [bring-up]
+
+  - id: STD-001
+    slot: standards
+    text: The board shall meet IPC-2221B table 6-1 spacing and no other standard.
+    source: assumed
+    status: open
+    rationale: Hobby test-set board.
+    verification: {method: gate, check: clearance rules}
+    consumers: [budgets.json:rules]
+
+  - id: PRD-001
+    slot: production
+    text: The board shall be assembled by JLCPCB, 5 boards, at 40 USD or less per board.
+    value: {max: 40, unit: USD}
+    source: assumed
+    status: open
+    rationale: Prompt names JLCPCB assembly; the count and cost are assumed.
+    verification: {method: analysis, check: req.py cost}
+    consumers: [budgets.cost]
+
+budgets:
+  power:
+    req: EFF-001
+    operating_point: "9 V in (worst case for current), 171 V out at 25 mA (4.3 W), 100 kHz discontinuous conduction, 40 C ambient, still air"
+    inputs:
+      - {name: VIN, v_min: 9, v_nom: 12, v_max: 16, i_max: 1.0, req: [SRC-001, SRC-002]}
+    outputs:
+      - {name: HV, v: 171, i: 0.025, req: LOAD-001}
+      - {name: 3V3, v: 3.3, i: 0.02, req: RAIL-001}
+    efficiency_min: 0.76
+    losses:
+      - {what: Q201 conduction, turn-off and Coss, w: 0.8}
+      - {what: L201, w: 0.3}
+      - {what: D201, w: 0.05}
+      - {what: R207 shunt, w: 0.04}
+      - {what: U401 LDO at 9 V, w: 0.11}
+    copper_w_max: 0.04
+    copper_req: EFF-001
+    copper_why: "1 % of the 4.3 W output; copper must stay invisible beside the 1.1 W of stage losses."
+  thermal:
+    req_ambient: ENV-001
+    req_limit: ENV-002
+    ambient_c: 40
+    board_max_c: 85
+    airflow: still
+    why: "Q201 needs copper on its tab (HV_SW), and every mm2 of that copper is switching-node area."
+    parts:
+      - {ref: Q201, w: 0.8, theta_ja_k_per_w: 50, tj_max_c: 150, margin_k: 25}
+      - {ref: U401, w: 0.25, theta_ja_k_per_w: 110, tj_max_c: 125, margin_k: 10}
+  area:
+    req: MECH-001
+    util_max: 0.60
+    parts:
+      - {what: 0603 passives, class: chip_0603, n: 26}
+      - {what: 0805 passives, class: chip_0805, n: 3}
+      - {what: 1206 HV resistors and caps, class: chip_1206, n: 16}
+      - {what: 1812 250 V capacitors, class: chip_1812, n: 2}
+      - {what: DPAK FET and transistors, class: dpak, n: 3}
+      - {what: 12 x 12 mm inductor, area_mm2: 173}
+      - {what: electrolytic 100 uF, area_mm2: 67}
+      - {what: LT3757 MSOP-10, class: msop, n: 1}
+      - {what: STM32G030 TSSOP-20, class: tssop, n: 1}
+      - {what: HT7533 SOT-89, class: sot89, n: 1}
+      - {what: SMA diodes, class: sma, n: 2}
+      - {what: SMB TVS, class: smb, n: 1}
+      - {what: SOD-123, class: sod123, n: 1}
+      - {what: headers and jumper, area_mm2: 36.5, n: 3}
+      - {what: screw terminals 2-pin and 4-pin, area_mm2: 175.6, n: 2}
+  cost:
+    req: PRD-001
+    qty: 5
+    unit_max_usd: 40
+    pcb_usd_total: 30
+    assembly_usd_total: 60
+    bom:
+      - {what: LT3757A, n: 1, usd_each: 6.0}
+      - {what: IPD50R380CE, n: 1, usd_each: 1.2}
+      - {what: STM32G030F6P6, n: 1, usd_each: 0.9}
+      - {what: MJD340, n: 2, usd_each: 0.4}
+      - {what: inductor SWRB1205S, n: 1, usd_each: 0.6}
+      - {what: 250 V ceramics, n: 3, usd_each: 0.3}
+      - {what: screw terminals, n: 2, usd_each: 0.8}
+      - {what: other passives and diodes, n: 48, usd_each: 0.03}
+
+mech:
+  req: MECH-001
+  origin_mm: [100, 100]
+  outline_mm: [66, 40]
+  layers: 4
+  copper_oz: {outer: 1, inner: 1}
+  sides: top
+  holes: {fp: "MountingHole:MountingHole_2.7mm_M2.5", at: corners, inset_mm: 3}
+  connectors:
+    - {ref: J101, what: 12 V supply screw terminal, edge: left, at: 0.24, req: MECH-003}
+    - {ref: J301, what: HV load screw terminal, edge: right, at: 0.69, req: MECH-003}
+    - {ref: J401, what: SWD header, edge: bottom, at: 0.13, req: PRG-001}
+    - {ref: J402, what: I2C header, edge: bottom, at: 0.36, req: IF-001}
