@@ -73,6 +73,12 @@
 #                                 score; free): the nets marked are long or narrow because of where their parts sit
 #   score <run> [board]           DRC + DC loss of <run>/<board>.kicad_pcb with its own copper (default: latest)
 #   status <run>                  one line per stage that has run
+#   team init|next|run|status <W> [options]   placement by a team run by code (team/team.py, skills/layout-placement-team):
+#                                 opaque run names, judges in jails outside W with a leak scan, both orders checked,
+#                                 caps for placers and leads, ranking only when every verdict is in, the winner picked;
+#                                 `next` prints 'TASK <id> <role> NEW AGENT: Read <file> ...' lines, `run` starts the agents
+#   review <run> [board] [--place] [--backend=print|claude|cmd:..]   picture review by a fresh agent in a jail; run again
+#                                 to collect: findings copied back and stamped (review.json), then look --check
 #   judge plan [--against=RUN] [--out=DIR] RUN RUN ... | judge rank DIR | merge DIR NEW
 #                                 several placements of one board: blind pairwise judging, the ranking with the faults
 #                                 named, and the folder for the lead engineer who merges them (judge/judge.sh,
@@ -95,7 +101,7 @@
 # terse or not, ends with 'ERROR <sub> exit <n>: <last line> log=<log>' and exits with its code.
 set -o pipefail
 LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
-case $1 in judge|merge) unset LAYOUT_TERSE; exec bash "$LAYOUT/judge/judge.sh" "$@";; esac      # many runs, own environment
+case $1 in judge|merge) unset LAYOUT_TERSE; exec bash "$LAYOUT/judge/judge.sh" "$@";; team|review) unset LAYOUT_TERSE; exec python3 "$LAYOUT/team/team.py" "$@";; esac      # many runs, own environment
 if [ "$1" != init ] && [ -n "$2" ]; then export LAYOUT_RUN=$2; fi   # the run's own board pack (env.sh)
 if [ "$1" = pinmap ]; then              # pinmap <REF...> [run]: the run is the argument that names a run folder
   _rr=${LAYOUT_RUNS:-$(cd "$LAYOUT/../../.." && pwd)/runs}; unset LAYOUT_RUN

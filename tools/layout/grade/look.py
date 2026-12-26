@@ -519,6 +519,11 @@ def check(argv):
     res = dict(board=P["board"], sha1=P["sha1"], stage=P["stage"], reviewer=F.get("reviewer"), verdict=verdict, reviewer_overall=F.get("overall"),
                overall_why=F.get("overall_why"), open=cnt, open_reject=[f["id"] for f in openf if f["severity"] == "reject"], not_found_at_place=unseen,
                errors=errs, warnings=warn, answers=ans, findings=fs, rechecked=F.get("rechecked", {}))
+    # reviewer_fresh: the findings came from a reviewer that `layout.sh review` started in a jail (review.json holds
+    # the sha1 of the findings it collected); anything else (written by hand, or by the layout agent) is false
+    rv = os.path.join(out, "review.json"); sha = hashlib.sha1(open(fj, "rb").read()).hexdigest()
+    res["reviewer_fresh"] = bool(os.path.exists(rv) and json.load(open(rv)).get("findings_sha1") == sha)
+    if not res["reviewer_fresh"]: print("WARN REVIEWER not started by `layout.sh review` (or findings.json changed since): reviewer_fresh false")
     json.dump(res, open(os.path.join(out, "look.json"), "w"), indent=1)
     T = ["# Picture review: %s" % verdict, "", "Board `%s`, reviewer %s. Open: %d reject, %d fix, %d note." % (P["board"], F.get("reviewer"), cnt["reject"], cnt["fix"], cnt["note"]), ""]
     if F.get("overall_why"): T += ["Reviewer: " + F["overall_why"], ""]
