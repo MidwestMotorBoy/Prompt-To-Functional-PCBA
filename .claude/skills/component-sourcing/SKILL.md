@@ -27,7 +27,15 @@ Lessons that generalise:
 
 ## 3. Check stock and price
 
-From a cloud container, `curl` to distributor sites is often blocked by the proxy; WebFetch usually works.
+**Run the sourcing gate first** (`tools/sourcing/README.md`). Run `tools/sourcing/fetch_data.sh` once a day, then
+`python3 tools/sourcing/gate.py <netlist.json or bom.csv> --boards N`. It is offline and makes no JLC API calls. For
+every line it checks stock against the order's need, the part class (basic, preferred or extended), sold-out history,
+and whether the code really is the part the design names. On 2026-12-26 it found 4 wrong codes on the test boards,
+including a "SHT40" code that is a TI flip-flop. It lists in-stock replacements for R, C and LEDs and estimates the
+Economic and Standard assembly fees. Confirm a flagged code with **one** live lookup (KiCad MCP `get_jlcpcb_part`), and
+record the result in `tools/sourcing/live_checks.json`. Never loop over the JLC API.
+
+Only when the gate can't answer (no snapshot, or a part JLC doesn't stock), use the manual routes below. From a cloud container, `curl` to distributor sites is often blocked by the proxy; WebFetch usually works.
 - **LCSC:** `https://www.lcsc.com/product-detail/C<number>.html` gives stock, price breaks and basic specs. Stock can disagree between fetches or sit only in the page metadata, so treat it as approximate.
 - **JLC parts library:** `hardware/Production/tools/jlc.py KEYWORD` searches JLC's parts API (code, basic/extended, stock, price, package). jlcpcb.com part pages show basic or extended but not stock.
 - **Datasheets:** the maker's PDF (find it by web search) or `datasheet.lcsc.com/...pdf?productCode=C...` from the product page. `lcsc.com/datasheet/C....pdf` returns a JavaScript shell.
