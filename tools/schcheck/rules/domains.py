@@ -95,7 +95,8 @@ def check(d, cons, ctx):
     gnd = {n for n in nets if decl.get(n) == 0 or GNDN.search(n.split("/")[-1].upper())}
     lib = {r: c["lib"] for r, c in comps.items()}
     def is_ic(r):
-        return not lib[r].startswith(("Device:", "Connector", "Jumper:", "Switch:")) and not r[:1] in "QDJ" and len(pins[r]) >= 3
+        return (not lib[r].startswith(("Device:", "Connector", "Jumper:", "Switch:")) and not r[:1] in "QDJ" and len(pins[r]) >= 3
+                and not re.match(r"(R|C|L|FB|F|TH|RN)\d", r))
     ics = [r for r in comps if is_ic(r)]
     out = set()
 
@@ -106,10 +107,10 @@ def check(d, cons, ctx):
         return ns if len(ns) == 2 and all(ns) else None
     for r, c in comps.items():
         L, v = c["lib"], c["value"]
-        if L.startswith("Device:R"):
+        if L.startswith("Device:R") or (re.match(r"R\d", r) and len(on.get(r, {})) == 2):
             ns, o = two(r), ohms(v)
             if not ns or o is None or ns[0] == ns[1]: continue
-            (same.append((ns[0], ns[1], False)) if o <= LOW_OHM else None)
+            if o <= LOW_OHM: same.append((ns[0], ns[1], False))
             res.append((ns[0], ns[1], max(o, 1e-3)))
         elif re.match(r"Device:(L|L_\w+|FerriteBead\w*|Fuse\w*|Polyfuse\w*)$", L) or (r.startswith("F") and len(on.get(r, {})) >= 2):
             ns = [on[r].get("1"), on[r].get("2")]

@@ -101,7 +101,9 @@ def check(d, cons, ctx):
     kind = {}
     for r, c in comps.items():
         lib = c["lib"]
-        kind[r] = ("R" if re.match(r"Device:R($|_)", lib) else "C" if re.match(r"Device:C($|_)", lib) else
+        two = len(nets_of.get(r, {})) == 2
+        kind[r] = ("R" if re.match(r"Device:R($|_)", lib) or (two and re.match(r"R\d", r)) else
+                   "C" if re.match(r"Device:C($|_)", lib) or (two and re.match(r"C\d", r)) else
                    "FB" if "Ferrite" in lib else "L" if re.match(r"Device:L($|_)", lib) else
                    "TH" if "Thermistor" in lib else "J" if re.match(r"(J|TP|P)\d", r) or lib.startswith("Connector") else
                    "Q" if r.startswith("Q") or lib.startswith("Transistor") else
