@@ -74,6 +74,11 @@ and end inside copper (two cells from a pad's rim where the pad is that wide; `E
 rim ends). `route/edump.py` sorts zones, tracks and vias: KiCad returns them in the order of their random ids, and
 the router's result depends on that order.
 
+Coupled pairs: pass 1 lays each differential pair of a non-standard net class (`_P`/`_N`, `+`/`-`, `DP`/`DM` names)
+as a coupled run at the class width and gap, after taps and power and before signals (`route/pairs.py`, pinned, locked
+in `rt`). `EROUTE_PAIRS=0` turns it off, `EROUTE_PAIRS=P:N,...` names pairs. `route/pairdrc.py <board>` runs KiCad's
+pair gap, uncoupled length and skew checks on a renamed copy. See README "Differential pairs".
+
 Route environment: `IMPROVE=0|1|2` (improve rounds, default 1), `QUIET=0` (no quiet step), `FLOW=K:CAP:KVIA:PAR` (prices of the improve step,
 default 10:60:30:0.25), `FLOW_FROM_START=1` (price the planned current in every pass), `KEEP=<routes.json|1>`.
 `place` writes `cu.jmap.npz` (`tools/copper/dc_score.py --jmap`): per power net and layer the planned current per
