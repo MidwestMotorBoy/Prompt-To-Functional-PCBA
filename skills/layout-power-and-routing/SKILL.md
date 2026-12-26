@@ -153,6 +153,15 @@ right under a hot loop solid ground, with no signal crossing it there.
 
 ## Closing open connections
 
+Run `L close <run>` first (`--fast`: one try, about one route's time). It does the hand `route --keep` rounds for
+you: each try is a new run `<run>_c<k>` forked from the best so far (no new place), routed with `--keep` and
+`--drop=` the open nets, then also the nets beside them (knot lines, pins without a site, routes within 1.5 / 3 mm
+of an open pad), more passes, and KiCad push-and-shove; it keeps the try with the fewest open, never one with more
+DRC errors. Read only its last lines: `CLOSE best=<run> open=<n>`, and for what is left one
+`ERROR OPEN <net> <pad> at x,y: <class> -> <fix>` line, class and fix from the table below (`grep ERROR`). It
+never edits moves.txt or copper.txt: make the fix it names in the best run, then `L route <best> --keep`. Logs and
+every try: `<run>/close/` (close.log, try<k>.log, close.json).
+
 With the rip-up loop and escapes on, a board from a sound placement should close with no hand copper. When a net
 stays open after `L route`: read the last `escapes:` line. A pin named "without a site" has no room for a via next
 to it once its neighbours have theirs: that is a placement or copper-plan fault, fix it with the table below (move
