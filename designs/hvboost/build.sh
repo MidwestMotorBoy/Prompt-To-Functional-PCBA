@@ -7,7 +7,8 @@ export SYMBOL_DIRS=${SYMBOL_DIRS:?set SYMBOL_DIRS to the KiCad symbol folder}:$P
 export PYTHONPATH=$PWD/$S/01-blocks-as-code/design
 python3 top.py $OUT
 python3 $S/02-seeded-faults/intent_check.py check $OUT limits limitsmap.json $S/01-blocks-as-code/design
-rm -rf $OUT/sheets; HERE=$PWD; (cd $S/01-blocks-as-code/design && python3 draw.py $HERE/$OUT $HERE/$OUT/sheets hvboost)
+# DRAW_KEEP=1 keeps edits made to out/sheets in KiCad (spikes/09-drawer-reconcile)
+[ -n "$DRAW_KEEP" ] || rm -rf $OUT/sheets; HERE=$PWD; (cd $S/01-blocks-as-code/design && python3 draw.py $HERE/$OUT $HERE/$OUT/sheets hvboost)
 bash $S/01-blocks-as-code/tools/check.sh $OUT/sheets hvboost $OUT/netlist.json
 # ERC. The sheet drawer places no power flags, so KiCad reports "power pin not driven" for every net that is fed
 # through a passive part (here V12 through the fuse, and GND). That one rule is set to a warning in the sheets' project
