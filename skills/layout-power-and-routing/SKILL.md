@@ -220,6 +220,25 @@ orange = blocked only by routes, green dots = via sites).
 - **Knots**: when rip-up and swap fail, the loose routes of the local nets are pulled and laid again in every order
   (60 s cap per knot).
 
+## Board-specific router prices (route_plan.txt, `L rtry`)
+
+The pack's prices fit every board; a board may need one more. Write a route plan line (format: head of
+`route/eplan.py`) only for a fault you can name on the routed board:
+- a sensitive net (crystal, ADC input, sense, CC, USB pair) running beside an aggressor the pack's `QUIET_NETS` /
+  `QUIET_AGG` do not cover (`L prox <run> VICTIM AGGR`): `NET keepaway=AGGR|AGGR2:MM[:PRICE]` (tracks of NET pay
+  PRICE, default 4, within MM of the aggressors' pads, pours, planned and already-laid copper, same layer);
+- a net that wanders where a corridor is plain: `via=x,y,...`; a box it must stay out of: `avoid=`; a layer it
+  should keep to: `layer=`; `price=K` scales the whole line.
+Then `L rtry <run> <plan file>` (about 1 min on a 55 x 30 mm board): it forks the run, re-routes only the nets the
+plan names with every other route kept, and compares opens, DRC errors, routed loss and the chosen metric (`quiet`,
+the default with keepaway lines: mm of the line's nets within MM of the named copper; `loss`, `opens`, `tidy`). Keep
+the line only on `RTRY KEEP` (`--keep` copies the plan into the run); on REVERT drop it, do not raise the price
+until it passes. A keepaway costs length (USB Dev: GP12 1 mm off the USB pair and XIN took it from 10.7 mm to 0 mm
+alongside, and 32.9 to 35.6 mm of track, so under `--metric=tidy` the same line is a REVERT). Never more than a few
+lines per board; every line carries a `#` comment naming the fault it cures. A new try on a run that already has a
+plan takes the whole plan file (old lines and the new one); the nets of both are re-routed. Prices are never walls: a
+net that finds no way is retried without them.
+
 ## Traps (short; evidence in references/traps.md)
 
 - Zones with several outlines lose all but the first when KiCad saves again; the kit writes one zone per outline.

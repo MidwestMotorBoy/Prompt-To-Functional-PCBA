@@ -71,6 +71,9 @@
 #                                 named, and the folder for the lead engineer who merges them (judge/judge.sh,
 #                                 skills/layout-placement-team)
 # Other subcommands are looked up as tools/layout/{grade,place}/<subcommand>.sh (grade, pinmap, render-place).
+#   rtry  <run> <route_plan file> [--metric=loss|quiet|opens|tidy] [--keep]   (route/rtry.sh) try per-board router prices
+#                                 (route/eplan.py) on a routed run: fork, re-route only the nets the plan names, compare;
+#                                 one line RTRY KEEP|REVERT, exit 0 for KEEP; --keep copies a KEEP plan into <run>
 set -o pipefail
 LAYOUT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 case $1 in judge|merge) exec bash "$LAYOUT/judge/judge.sh" "$@";; esac      # many runs, own environment
