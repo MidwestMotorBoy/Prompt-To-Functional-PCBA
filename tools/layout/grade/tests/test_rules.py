@@ -132,6 +132,9 @@ def test_esd_path():
     assert C(a, "order")["ok"] is True and near(C(a, "stub")["measured"], 2.7) and C(a, "stub")["ok"] is False
     assert C(a, "gnd_vias")["measured"] == 0 and C(a, "gnd_vias")["ok"] is False and near(C(a, "gnd_path")["measured"], 3.0) and C(a, "gnd_path")["ok"] is False
     assert C(a, "overshoot")["ok"] is False and C(a, "overshoot")["measured"] > C(run("esd_ok", [ESD])[0][0], "overshoot")["measured"] * 4
+    for b in ("esd_thru", "esd_pour"):                   # a track straight through the TVS pad; a line made of a pour
+        (a,), _ = run(b, [ESD]); ln = C(a, "order")["lines"][0]
+        assert a["ok"] is True and near(ln["to_tvs"], 4.0) and ln["stub"] < 0.01, b
     (a,), _ = run("esd_ok", [dict(kind="esd_path", connector="J1", tvs="D1")])                 # all signal pins of J1 (GND left out)
     assert a["ok"] is True and len(C(a, "order")["lines"]) == 1
     (a,), _ = run("esd_ok", [dict(kind="esd_path", connector_pins=["J1.1"], tvs="TP1")])       # a "TVS" with no ground pad

@@ -92,6 +92,10 @@ def d1(x, y): return fp("D1", x, y + 0.5, [pad("1", 0, -0.5, "LINE", 0.6, 0.6), 
 write("esd_ok", ESD_BASE + d1(14, 10) + fp("TP1", 18, 12, [pad("1", 0, 0, "LINE", 0.6, 0.6)]) + ESD_PLANE
       + seg(10, 10, 14, 10, "LINE") + seg(14, 10, 24, 10, "LINE") + seg(18, 10, 18, 12, "LINE") + seg(14, 11, 14, 12, "GND") + via(14, 12, "GND"))
 write("esd_late", ESD_BASE + d1(28, 10) + ESD_PLANE + seg(10, 10, 24, 10, "LINE") + seg(24, 10, 28, 10, "LINE") + seg(28, 11, 28, 12, "GND") + via(28, 12, "GND"))
+# esd_thru: as esd_ok, but one straight track from J1.1 to U1.1 runs through D1.1 with no vertex in the pad
+# esd_pour: no line track; a LINE zone fill on F.Cu (x 9.5..24.5, y 9.6..10.4) joins J1.1, D1.1 and U1.1
+write("esd_thru", ESD_BASE + d1(14, 10) + ESD_PLANE + seg(10, 10, 24, 10, "LINE") + seg(14, 11, 14, 12, "GND") + via(14, 12, "GND"))
+write("esd_pour", ESD_BASE + d1(14, 10) + ESD_PLANE + zone("LINE", "F.Cu", (9.5, 9.6, 24.5, 10.4)) + seg(14, 11, 14, 12, "GND") + via(14, 12, "GND"))
 write("esd_stub", ESD_BASE + d1(14, 13) + ESD_PLANE + seg(10, 10, 14, 10, "LINE") + seg(14, 10, 24, 10, "LINE") + seg(14, 10, 14, 13, "LINE")
       + seg(14, 14, 14, 17, "GND") + via(14, 17, "GND"))
 

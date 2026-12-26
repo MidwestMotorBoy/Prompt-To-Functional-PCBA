@@ -39,7 +39,7 @@ GROUND_RE = re.compile(r"(^|/)(P|A|D|S|CHASSIS_|EARTH_)?(GND|VSS|AGND|DGND|PGND|
 KEYS = {
     "return_path": {"nets", "kinds", "plane_gap_mm_max", "plane_end_mm", "via_return_mm_max", "allow_cap_return", "layers", "check"},
     "plane_cut": {"layers", "nets", "kinds", "cut_mm_min", "edge_mm", "plane_end_mm"},
-    "esd_path": {"connector", "connector_pins", "tvs", "protected", "gnd_net", "stub_mm_max", "gnd_vias_min", "gnd_path_mm_max", "overshoot_v_max", "di_dt_a_per_ns"},
+    "esd_path": {"connector", "connector_pins", "tvs", "protected", "allow_before", "gnd_net", "stub_mm_max", "gnd_vias_min", "gnd_path_mm_max", "overshoot_v_max", "di_dt_a_per_ns"},
     "crystal": {"crystal", "pins", "caps", "mm_max", "cap_mm_max", "len_mm_max", "aggressors", "aggressor_mm_min", "gnd_net", "gnd_layer", "cross_layers"},
     "antenna": {"part", "poly_mm", "rule_area", "layers", "what", "allow_nets", "allow_parts", "edge_mm_max", "metal_mm_min", "mech", "hole_metal_mm"},
 }
@@ -355,6 +355,7 @@ def plane_cuts(B, L, cut_min, edge, holes):
         if nh: what.append("%d holes" % nh)
         nv = sum(1 for v in B.vias if L in v["layers"] and g.distance(Point(v["x"], v["y"])) < v["size"] / 2)
         if nv: what.append("%d via antipads" % nv)
+        if not tn and not zn and wd > 0.5 * ln: continue      # a round void (a hole's clearance, an antipad cluster) does not cut the plane in two
         if ol is not None and g.distance(ol.exterior) < edge + 0.05: what.append("open to the board edge")
         c = g.representative_point()
         out.append(dict(layer=L, plane=pnet, length=ln, width=wd, area=g.area, x=c.x, y=c.y, poly=g, what="; ".join(what) or "void"))
@@ -415,6 +416,61 @@ def tree_path(prev, node):
     return nodes, edges
 
 
+POUR_W = 2.0                  # esd_path: width taken for a stretch through a pour in the inductance estimate, mm
+
+
+def graph_plus(B, net):
+    """Board.graph, plus two joins it does not make: a track that runs straight through a pad without a vertex
+    inside it (a flow-through TVS footprint) is cut at the point nearest the pad centre and joined to the pad; and
+    everything on one filled zone piece of the net (track nodes, via nodes, pads) is joined pairwise in a straight
+    line through the pour (each node to its 8 nearest when a piece holds more than 60)."""
+    G, pads, nv = B.graph(net)
+    K = lambda x, y, L: (RC.r3(x), RC.r3(y), L)
+    pk = lambda p: ("pad", p["ref"], p["num"])
+    E = []; seen = set()
+    for u, adj in G.items():
+        for v, w, e in adj:
+            key = (min(repr(u), repr(v)), max(repr(u), repr(v)), id(e) if e is not None else 0)
+            if key in seen: continue
+            seen.add(key); E.append([u, v, w, e])
+    linked = {k for k in G if k[0] == "pad" and G[k]}
+    for p in pads:
+        if pk(p) in linked: continue
+        for i, (u, v, w, e) in enumerate(list(E)):
+            if e is None or "via" in e or e.get("inpad") or e.get("pour") or e["layer"] not in p["layers"]: continue
+            line = LineString([e["a"], e["b"]])
+            if line.length == 0 or not line.intersects(p["poly"]): continue
+            m = line.interpolate(line.project(Point(p["x"], p["y"])))
+            nm = K(m.x, m.y, e["layer"])
+            if nm in (u, v): E.append([pk(p), nm, math.hypot(m.x - p["x"], m.y - p["y"]), None]); break
+            ua = (u[0], u[1]) if u[0] != "pad" else None
+            # keep the edge's walking geometry: a stays at the end nearer u
+            a_, b_ = (e["a"], e["b"]) if ua is None or math.hypot(e["a"][0] - ua[0], e["a"][1] - ua[1]) <= math.hypot(e["b"][0] - ua[0], e["b"][1] - ua[1]) else (e["b"], e["a"])
+            E[i] = None
+            E.append([u, nm, math.hypot(a_[0] - m.x, a_[1] - m.y), dict(e, a=a_, b=(m.x, m.y))])
+            E.append([nm, v, math.hypot(b_[0] - m.x, b_[1] - m.y), dict(e, a=(m.x, m.y), b=b_)])
+            E.append([pk(p), nm, math.hypot(m.x - p["x"], m.y - p["y"]), None])
+            E = [x for x in E if x is not None]
+            break
+    nodes = {x for ed in E for x in ed[:2]}
+    for z in B.zones:
+        if z["net"] != net: continue
+        L = z["layer"]
+        for piece in getattr(z["poly"], "geoms", [z["poly"]]):
+            on = [(k, k[0], k[1]) for k in nodes if k[0] != "pad" and len(k) == 3 and k[2] == L and piece.covers(Point(k[0], k[1]))]
+            on += [(pk(p), p["x"], p["y"]) for p in pads if L in p["layers"] and p["poly"].intersects(piece) and p["poly"].intersection(piece).area > 0.01]
+            if len(on) < 2: continue
+            for i, (ka, xa, ya) in enumerate(on):
+                cand = sorted(((math.hypot(xa - xb, ya - yb), kb, xb, yb) for kb, xb, yb in on if kb != ka), key=lambda q: q[0])
+                for d, kb, xb, yb in (cand if len(on) <= 60 else cand[:8]):
+                    if repr(ka) < repr(kb) or len(on) > 60: E.append([ka, kb, d, dict(layer=L, a=(xa, ya), b=(xb, yb), w=POUR_W, pour=True)])
+    H = {}
+    for u, v, w, e in E:
+        H.setdefault(u, []).append((v, w, e)); H.setdefault(v, []).append((u, w, e))
+    for p in pads: H.setdefault(pk(p), [])
+    return H, pads, nv
+
+
 def k_esd_path(B, r, ctx):
     pp = ctx["pin_pads"]
     specs = r["tvs"] if isinstance(r["tvs"], list) else [r["tvs"]]
@@ -436,6 +492,7 @@ def k_esd_path(B, r, ctx):
     if "protected" in r:
         ps = r["protected"] if isinstance(r["protected"], list) else [r["protected"]]
         prot = [p for s in ps for p in B.pins(s, pp)]
+    okb = set(r.get("allow_before", []))      # parts that may branch off before the TVS (a bypass capacitor at the connector)
     lines = {}
     for p in src: lines.setdefault(p["net"], []).append(p)
     didt = float(r.get("di_dt_a_per_ns", DIDT_A_NS))
@@ -446,12 +503,12 @@ def k_esd_path(B, r, ctx):
         res.append(x)
         T = [p for p in tvs if p["net"] == net]
         if not T: x.update(ok=False, why="no TVS pad on this net"); continue
-        G, pads, _ = B.graph(net); G = dict(G); sref = {p["ref"] for p in S}
+        G, pads, _ = graph_plus(B, net); sref = {p["ref"] for p in S}
         G[("src",)] = [(pk(p), 0.0, None) for p in S]
         dist, prev = RC.Board.dijkstra(G, ("src",))
         Tr = [t for t in T if pk(t) in dist]
         if not Tr: x.update(ok=False, why="the TVS pad is not reached along tracks from the connector"); continue
-        others = [p for p in pads if p["net"] == net and p["ref"] not in sref and p["ref"] not in tref]
+        others = [p for p in pads if p["net"] == net and p["ref"] not in sref and p["ref"] not in tref and p["ref"] not in okb]
         Q = [p for p in prot if p["net"] == net] if prot is not None else others
         if prot is not None and not Q: x.update(ok=False, why="protected %s has no pad on this net" % ",".join(r["protected"] if isinstance(r["protected"], list) else [r["protected"]])); continue
         Qr = [q for q in Q if pk(q) in dist]
@@ -466,6 +523,9 @@ def k_esd_path(B, r, ctx):
             for i in range(len(nodes) - 1, -1, -1):
                 if nodes[i] in ton and nodes[i] != pk(p): return nodes[i], nodes[i:], edges[i:]
             return nodes[0], nodes, edges
+        def pos(p):            # where along the line a pad joins it; a branch through a pour joins where the pad itself is
+            a, nodes, edges = attach(p)
+            return dist[pk(p)] if any(e is not None and e.get("pour") for e in edges) else dist[a]
         def first_in(p):       # where the trunk first enters the pad's copper
             for k in trunk:
                 if k[0] != "pad" and k[0] != "src" and k[2] in p["layers"] and p["poly"].distance(Point(k[0], k[1])) < 0.005: return dist[k]
@@ -473,7 +533,7 @@ def k_esd_path(B, r, ctx):
         best = None
         for t in Tr:
             a, nodes, edges = attach(t)
-            if best is None or dist[a] < best[0]: best = (dist[a], t, a, edges, nodes)
+            if best is None or pos(t) < best[0]: best = (pos(t), t, a, edges, nodes)
         dt, t, a, sedges, snodes = best
         stub = 0.0; vseen = set(); sw = []; Lsv = 0.0
         for j, e in enumerate(sedges):
@@ -482,7 +542,7 @@ def k_esd_path(B, r, ctx):
                 vseen.add((round(e["via"][0], 3), round(e["via"][1], 3))); na, nb = snodes[j], snodes[j + 1]
                 h = abs((z_of(B, na[2]) or 0) - (z_of(B, nb[2]) or 0)); Lsv += l_via_nH(h, extra(B)["drills"].get((round(e["via"][0], 3), round(e["via"][1], 3)), 0.3))
                 continue
-            if e.get("inpad"): continue
+            if e.get("inpad") or e.get("pour"): continue      # a stretch through a pour is part of the line, not a stub
             seg = LineString([e["a"], e["b"]])
             ln = seg.difference(t["poly"]).length if seg.length > 0 else 0.0
             stub += ln; sw.append((ln, e["w"]))
@@ -498,8 +558,8 @@ def k_esd_path(B, r, ctx):
             if dt >= dq - 0.01: early.append("protected %s.%s at %.1f mm, TVS joins at %.1f mm" % (q0["ref"], q0["num"], dq, dt))
         for p in others:
             if pk(p) not in dist or (q0 is not None and p is q0): continue
-            if prot is not None and p in Q: dp = first_in(p) if pk(p) in ton else dist[attach(p)[0]]
-            else: dp = dist[attach(p)[0]]
+            if prot is not None and p in Q: dp = first_in(p) if pk(p) in ton else pos(p)
+            else: dp = pos(p)
             if dp < dt - 0.01: early.append("%s.%s branches off at %.1f mm, before the TVS (%.1f mm)" % (p["ref"], p["num"], dp, dt))
         x["order_ok"] = not early; x["early"] = early
     # ground side of each TVS part
