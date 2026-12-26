@@ -21,8 +21,8 @@ Read `tools/sim/README.md` first (commands, checks, row format). This skill is t
 
 ## What the corners must include (lessons from HV Boost, 2026-12-26)
 
-- The lightest load the board really has, not only full load. On HV Boost the loop had 47 deg at full load and
-  13-25 deg with both outputs off (only the 1 mA of on-board dividers): a DCM boost's output pole falls with load.
+- The lightest load the board really has, not only full load. On HV Boost the first compensation had 47 deg at full
+  load and 13-25 deg with both outputs off (only the 1 mA of on-board dividers): a DCM boost's output pole falls with load.
 - Output capacitance DC-bias derated (high-voltage X7R keeps about a third at its working voltage).
 - Controller constants from the data sheet itself. The research run used a guessed VC-to-sense gain (11.8 V/V);
   the sheet says 5.5 V/V, which doubles the modulator gain and moves every number.
