@@ -316,6 +316,80 @@
    "mm_max": 3,
    "hard": false,
    "why": "WS2812B VDD: it switches 3 x 12 mA at about 2 kHz"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J101.A6",
+    "J101.B6",
+    "J101.A7",
+    "J101.B7"
+   ],
+   "tvs": "U101",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "USBLC6-2SC6 is a flow-through array (D+ in on pin 1, out on pin 6; D- on 3 and 4, BOM note): along the track from the receptacle it must be the first pad, before the 27 ohm resistors, with no stub, and its GND pin (2) needs a via to the In1 plane within 2 mm. Overshoot is reported, not limited: it is an estimate (partial inductance x 37.5 A/ns) and no limit has a source yet."
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J101.VBUS"
+   ],
+   "tvs": "U101.5",
+   "allow_before": [
+    "C101"
+   ],
+   "stub_mm_max": 2.0,
+   "gnd_vias_min": 1,
+   "hard": false,
+   "why": "VBUS pin of the array (its rail clamp) on VBUS before the fuse F101; C101 (the bypass at the receptacle) may branch off first. A long stub to pin 5 makes the rail clamp late."
+  },
+  {
+   "kind": "crystal",
+   "crystal": "Y201",
+   "pins": [
+    "U201.20",
+    "U201.21"
+   ],
+   "caps": [
+    "C215",
+    "C216"
+   ],
+   "mm_max": 5,
+   "cap_mm_max": 2.5,
+   "len_mm_max": 10,
+   "aggressor_mm_min": 3,
+   "hard": false,
+   "why": "the crystal recipe in one rule (the near, len and no_cross rules above stay as they were): XIN pad 20, XOUT pad 21 through R204; the hull of Y201, C215, C216 free of other copper on F.Cu with unbroken GND under it on In1; QSPI_SCLK (constraints kind switching, 2 ns edges) 3 mm from the hull"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "QSPI_SCLK",
+    "USB_DP",
+    "USB_DM",
+    "USB_DP_MCU",
+    "USB_DM_MCU"
+   ],
+   "hard": false,
+   "why": "the fastest edges on the board (2 ns QSPI clock, USB at 12 Mbit/s): plane copper under every track, and a return via within 1.5 mm wherever a via takes them to the other side (F.Cu over In1 GND, B.Cu over In2 3V3)"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "QSPI_SCLK",
+    "USB_DP",
+    "USB_DM",
+    "USB_DP_MCU",
+    "USB_DM_MCU",
+    "XIN",
+    "XOUT",
+    "XOUT_X"
+   ],
+   "hard": false,
+   "why": "no track of another net or slot in the In1 GND plane under the clock, USB and crystal nets"
   }
  ]
 }
