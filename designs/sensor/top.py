@@ -114,8 +114,10 @@ def afe(sclk, din, dout, cs, drdy):
         j = part("Connector", "Screw_Terminal_01x05", "J401", "LOAD CELL", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",
                  LCSC="", MPN="PT 1,5/ 5-3,5-H (1984646)", Notes="1 SHIELD, 2 EXC-, 3 EXC+, 4 SIG-, 5 SIG+; through-hole: hand-solder or consign")
         j[1] += shield; j[2] += exc_n; j[3] += exc_p; j[4] += sig_n; j[5] += sig_p     # the order the ADC pins leave its package: no pair crosses another
-        R("R401", "10R", "0603", avdd, exc_p, **P10R, Notes="limits the current into a shorted cable; its drop is outside the measurement (reference sensed behind it)")
-        R("R402", "10R", "0603", exc_n, gnd, **P10R)
+        # 1206 0.75 W (Vishay CRCW-HP): a shorted excitation puts 3.3 V / 20 ohm = 165 mA through both, 0.27 W each (an 0603 is 0.1 W)
+        P10R_HP = dict(LCSC="C511457", MPN="CRCW120610R0FKEAHP")
+        R("R401", "10R", "1206", avdd, exc_p, **P10R_HP, Notes="limits the current into a shorted cable; its drop is outside the measurement (reference sensed behind it); 0.27 W into a short, rated 0.75 W")
+        R("R402", "10R", "1206", exc_n, gnd, **P10R_HP)
         C("C401", "100n 50V", "0603", exc_p, gnd, **P100N)
         C("C402", "100n 50V", "0603", exc_n, gnd, **P100N)
         t = part("Device", "D_TVS", "D401", "PESD5V0S1BA", "Diode_SMD:D_SOD-323", LCSC="", MPN="PESD5V0S1BA",

@@ -16,8 +16,11 @@ holes are placed. **Nothing has been laid out, ordered or built.**
 Nobody was asked the questions a requirements stage would ask, so these answers are assumed. To change one, edit
 `top.py`:
 
-- Supply 12-24 V nominal, **25 V maximum in steady state** (no 24 V lead-acid charging at 28.8 V). Surges are
-  clamped by an SMBJ24CA at 38.9 V. That clamp level is the `max_v` of every supply-side net.
+- Supply 12-24 V nominal, **24 V maximum in steady state** (no 24 V lead-acid charging at 28.8 V). 24 V is the
+  SMBJ24CA's working voltage: above it the TVS starts to leak, so a supply that sits higher needs a different clamp.
+  A higher-voltage TVS is not a drop-in: the next size up (SMBJ26CA) clamps at about 42 V, over the 40 V FETs and
+  the 40 V rows of the P-FET and buck. Surges are clamped by the SMBJ24CA at 38.9 V. That clamp level is the `max_v`
+  of every supply-side net. (Until 2026-12-26 this said 25 V, above the TVS working voltage; the bring-up plan found it.)
 - Gate driver: **DRV8701E** (PH/EN interface: PWM on EN, direction on PH). It drives the high-side gates from a
   **charge pump** (VCP, CPH/CPL), not from bootstrap capacitors. The prompt named the DRV8701 and also said
   "bootstrap supplies". The two do not fit together, so the named part was kept. Its charge pump allows 100 % duty.

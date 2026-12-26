@@ -49,6 +49,8 @@ symbols and from web-page summaries. Each limits file says which numbers are unv
 
 1. CH224K: value of R102 (series resistor on the VBUS detect pin) and R101 (VDD feed, 1k) not confirmed against the
    datasheet drawing. The gate flags the pin (13.5 V limit against 21 V); waived in writing in `top.py`.
+   R101 is a 1206 rated 0.75 W since 2026-12-26: at 20 V it dissipates about 0.28 W, which an 0603 (0.1 W) cannot
+   take. If the datasheet asks for a different value, recheck that power.
 2. L201: the part named (SRP7028A-100M) is rated 3.5 A, too little for 3 A out with a 4 to 6 A current limit. Pick a
    10 uH part of 5 A or more with a live stock lookup; the footprint may change.
 3. D101 (SMAJ20A) clamps near 32 V at full surge, above the buck's 30 V input rating (itself unverified).
