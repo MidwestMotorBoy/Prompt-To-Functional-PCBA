@@ -107,9 +107,12 @@ but not the MPN, so reviewers caught 17 of 17 value faults from the mismatch alo
 Packets now leave order codes out. The mismatch is still a real check for real boards, though: a deterministic
 value-vs-order-code rule (or the sourcing gate's BOM check, `tools/sourcing`) would catch those faults for free.
 
-### Real issues the reviewers raised on the clean boards (unconfirmed)
+### Real issues the reviewers raised on the clean boards
 
-These were raised in all three runs unless marked otherwise. Each needs a datasheet check before anyone acts on it:
+**Checked against the datasheets afterwards: see `llm/runs/2026-12-26/verify/SUMMARY.md`.** Of 25 issues, 7 are real
+(pdtap R101 and the D101 clamp vs TPS54302 30 V, hbridge LMR16006Y on-time, sensor R401/R402, the hvboost D202-short
+fault into 3V3, monolith R101-R104 package vs note, and the monolith receptacle rated 20 V), and 1 more is real on main
+but already fixed by PR 26 (usbdev WS2812B). The Q301 pinout "blocks" is a false alarm. The raw list as raised:
 
 - **pdtap:** CH224K VDD is fed from 20 V VBUS through R101 (1k 0603), about 0.28 W in an 0603 (3/3; marked "blocks"
   once). D101 SMAJ20A has a 20 V standoff against about 21 V VBUS, and its clamp (about 32 V) is above the TPS54302's
