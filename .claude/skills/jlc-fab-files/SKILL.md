@@ -36,6 +36,18 @@ Via arrays at a tight pitch produce hundreds of hole-to-hole warnings. Check the
 - Schematic netlist against board pads: an exact match, apart from intended exceptions.
 - Kelvin taps and other critical copper unchanged since the last review (rerun the checks from `pcb-layout-review` if anything nearby moved).
 - Enclosure fit and height zones still met by any part that was swapped late.
+- **Offline DFM on the zip that will be uploaded**, not on the board: `python3 tools/fab/gerber_dfm.py <zip>`
+  (`make_fab.sh` runs it and appends the result to `ORDER-NOTES.md`). It checks the layer set and file names, the
+  outline, every layer inside it, copper to edge, copper clearance between nets (from the gerbers' own net
+  attributes), drill sizes, hole to hole and hole to edge, overlapping holes, annular rings, paste (stencil limit,
+  bare SMD pads, open vias under full paste) and silk. Limits live in `tools/fab/jlc_rules.json`, one set per
+  stack-up (`--stackup jlc_4l_1oz`, or `DFM_STACKUP=` for `make_fab.sh`). It caught what KiCad's DRC let through
+  here: silk up to 1.3 mm past the edge on all five bench boards (JLC trims it without asking) and overlapping
+  0.3 mm vias on a Monolith bench board. It is not JLC's checker (that one is online only); their upload page stays
+  the final word.
+- **Silk past the edge:** run `tools/fab/silk_fix.py board.kicad_pcb` in KiCad's python first. It hides mounting
+  hole and fiducial references, moves other references beside their part where there is room (hides them when
+  there is none), slides small marks such as pin-1 arrows inside, and lists larger footprint graphics to fix by hand.
 
 ## 3. Generate
 
@@ -45,7 +57,7 @@ kicad-cli pcb export gerbers -o gerbers/ --layers F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.
 kicad-cli pcb export drill -o gerbers/ --format excellon --excellon-units mm --excellon-separate-th board.kicad_pcb
 kicad-cli pcb export pos -o kicad-pos.csv --format csv --units mm --side both board.kicad_pcb
 ```
-- Zip the gerbers, drill files and job file. Rename inner-layer files so there are no spaces in the names.
+- Zip the gerbers, drill files and job file. Rename inner-layer files so there are no spaces, brackets or `+` in the names (`make_fab.sh` drops KiCad's `(GND)`-style layer names and rewrites the job file to match).
 - **Build the BOM and CPL by script from the board's footprints**, not by hand. That way they match the copper exactly.
   - Skip footprints marked exclude-from-BOM, DNP or exclude-from-position-files, and test-point or wire pads.
   - BOM columns: Comment, Designator, Footprint, LCSC Part #, MPN, Qty, with one line per unique part.
@@ -55,10 +67,17 @@ kicad-cli pcb export pos -o kicad-pos.csv --format csv --units mm --side both bo
 
 ## 4. Rotations: check every part in JLC's preview
 
-JLC's library footprints don't always share KiCad's zero orientation. Go through the placement preview part by part, especially QFNs, diodes and TVSs (pin 1), USB-C, FETs and anything on the bottom side. Then correct the CPL:
+JLC's library footprints don't always share KiCad's zero orientation. Go through the placement preview part by part, especially QFNs, diodes and TVSs (pin 1), USB-C, FETs and anything on the bottom side.
+
+`make_fab.sh` (through `tools/fab/cpl_rot.py`) helps in two ways. Footprint families that JLC's preview often shows
+turned (`cpl_rotation_rules.csv`: SOT-23, SOIC/TSSOP, no-lead packages, USB-C, diodes, LEDs) are **flagged** in the
+order notes with the usual fix and drawn in red on `<name>-cpl-check.png`; the fix is never applied from a flag,
+because JLC re-orients library parts over time. Fixes Logan has **confirmed** in a preview go in
+`cpl_corrections.csv`, keyed by LCSC part number with date and board, and those are applied to every later CPL.
+So each order makes the next one more right. Then correct the CPL:
 - The CPL rotation is counter-clockwise positive, so "turn 90° clockwise" means −90.
 - If JLC's body outline sits off its pads, correct Mid X / Mid Y (one fuse needed +0.65 mm).
-- Write every correction into the order notes (part, change, time) and apply it to every CPL variant (full and top-only).
+- Write every correction into the order notes (part, change, time), add it to `tools/fab/cpl_corrections.csv`, and apply it to every CPL variant (full and top-only).
 - A diode or TVS at the wrong rotation can short a rail (VBUS to GND). Flag those for a second look.
 
 ## 5. Order notes

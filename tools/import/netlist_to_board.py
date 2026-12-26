@@ -88,6 +88,7 @@ for ref, c in sorted(nl["comps"].items(), key=lambda kv: kv[1].get("order", 0)):
     b.Add(fp)
 for ref, (hx, hy) in mech.get("holes", {}).items():
     fp = load(mech["hole_fp"]); fp.SetReference(ref); fp.SetValue("hole"); fp.SetPosition(pcbnew.VECTOR2I(FM(hx), FM(hy)))
+    fp.Reference().SetVisible(False)   # holes sit near corners: a visible "H1" lands past the board edge (gerber_dfm.py fails it)
     fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES); b.Add(fp)
 for w in sorted(set(warns)): print("WARN", w)
 if errs:

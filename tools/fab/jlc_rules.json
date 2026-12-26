@@ -1,0 +1,43 @@
+{
+  "_about": "Fab limits read by tools/fab/gerber_dfm.py. One set per stack-up. 'fail' is the fab's hard limit (the board cannot be made, or JLC changes it silently); 'warn' is the margin this project designs to. Values for jlc_6l_2oz come from .claude/skills/jlc-fab-files/SKILL.md section 1 (JLC capabilities page, checked 2026-10-30) and designs/pdtap/layout/pdtap.kicad_dru. Values marked in _unverified were not read off JLC's page in this session: recheck before relying on them. Keep these in step with the board's .kicad_dru by hand until a .kicad_dru writer reads this file.",
+  "_unverified": ["hole_to_edge", "paste_min_side", "copper_clearance on inner layers"],
+  "default": "jlc_6l_2oz",
+  "stackups": {
+    "jlc_6l_2oz": {
+      "copper_layers": 6,
+      "drill_min":            {"fail": 0.15, "warn": 0.30},
+      "npth_min":             {"fail": 0.50, "warn": 0.50},
+      "via_ring":             {"fail": 0.05, "warn": 0.075, "_note": "holes under 0.5 mm (vias, EP thermal vias): 0.3 drill / 0.45 pad = 0.075"},
+      "pth_ring":             {"fail": 0.15, "warn": 0.25, "_note": "component holes >= 0.5 mm on 2 oz outer"},
+      "hole_to_hole_via":     {"fail": 0.20, "warn": 0.20, "_note": "edge to edge, both holes under 0.5 mm"},
+      "hole_to_hole_pad":     {"fail": 0.45, "warn": 0.45, "_note": "edge to edge, either hole >= 0.5 mm"},
+      "hole_to_edge":         {"fail": 0.25, "warn": 0.30},
+      "copper_to_edge":       {"fail": 0.20, "warn": 0.25},
+      "copper_clearance":     {"fail": 0.10, "warn": 0.15, "_note": "different nets, same layer, from the gerbers' own net attributes"},
+      "paste_min_side":       {"fail": 0.20, "warn": 0.25},
+      "silk_line_width":      {"fail": 0.10, "warn": 0.12, "_note": "JLC asks for 0.153 mm for crisp print; KiCad footprints use 0.12, which prints fine, so only thinner warns"},
+      "silk_past_edge":       "fail",
+      "silk_on_pads":         "warn",
+      "large_pad_mm2": 4.0,
+      "ep_paste_coverage":    {"low": 0.40, "high": 0.90, "_note": "pads >= large_pad_mm2 with vias in them: windowpane to 40-90 %"}
+    },
+    "jlc_4l_1oz": {
+      "copper_layers": 4,
+      "drill_min":            {"fail": 0.15, "warn": 0.30},
+      "npth_min":             {"fail": 0.50, "warn": 0.50},
+      "via_ring":             {"fail": 0.05, "warn": 0.075},
+      "pth_ring":             {"fail": 0.13, "warn": 0.18},
+      "hole_to_hole_via":     {"fail": 0.20, "warn": 0.25},
+      "hole_to_hole_pad":     {"fail": 0.45, "warn": 0.45},
+      "hole_to_edge":         {"fail": 0.25, "warn": 0.30},
+      "copper_to_edge":       {"fail": 0.20, "warn": 0.25},
+      "copper_clearance":     {"fail": 0.09, "warn": 0.127},
+      "paste_min_side":       {"fail": 0.20, "warn": 0.25},
+      "silk_line_width":      {"fail": 0.10, "warn": 0.12, "_note": "JLC asks for 0.153 mm for crisp print; KiCad footprints use 0.12, which prints fine, so only thinner warns"},
+      "silk_past_edge":       "fail",
+      "silk_on_pads":         "warn",
+      "large_pad_mm2": 4.0,
+      "ep_paste_coverage":    {"low": 0.40, "high": 0.90}
+    }
+  }
+}
