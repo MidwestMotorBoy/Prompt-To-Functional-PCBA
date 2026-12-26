@@ -29,7 +29,8 @@ UNVERIFIED.
   - The converter is off unless the MCU drives EN high **and** the arming jumper JP201 is fitted (`SHDN` is pulled
     down by 100k: no 3.3 V, no firmware, a floating pin or no jumper = off).
   - Two independent paths limit the output: the feedback divider (171 V) and the 180 V TVS D202 through R218 into
-    FBX (about 200-225 V). D203 clamps FBX to the 3.3 V rail if R212 opens or D202 shorts.
+    FBX (about 200-225 V). D203 clamps FBX to the 3.3 V rail if R212 opens or D202 shorts, and U403 (a TL431 shunt set to 3.63 V)
+    keeps that current from lifting the rail past the MCU's rating.
   - Feedback faults: a shorted resistor in the top string lowers the output (114 V with one of three shorted). An
     open top resistor or a shorted R212 takes FBX to 0 V and the controller drives the output up: only the D202 path
     stops it then (225 V or less). An open R212 lifts FBX, the output falls, D203 clamps FBX.
@@ -66,7 +67,7 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
 | Block | Parts |
 |---|---|
 | Input (1xx) | MKDS 1,5 2-pin terminal, 2 A slow fuse (1206), SMBJ16A after the fuse, 100 nF, 10 uF 50 V, 100 uF 35 V electrolytic |
-| Boost (2xx) | LT3757 with VIN 100 nF + 10 uF, INTVCC 4.7 uF, RT 140k, SS 100 nF, compensation 68k + 22 nF. Enable: MCU pin, arming jumper JP201, 10k / 100k / 100 nF into SHDN. L201 33 uH (12 x 12 mm), Q201 IPD50R380CE (500 V, DPAK) with 4.7 ohm gate resistor, D201 ES1G (400 V, SMA), C208 100 nF 250 V (1206), C209 / C210 1 uF 250 V (1812). R207 47 mohm sense resistor with 22 ohm / 1 nF filter. Feedback 3 x 360k (1206) over 10.2k. Over-voltage: D202 SMAJ180A + R218 10k (1206) into FBX, D203 1N4148W from FBX to 3V3. Bleeder 2 x 220k (1206). "High voltage present" LED: 2 x 180k (1206), red LED, 22k across it |
+| Boost (2xx) | LT3757 with VIN 100 nF + 10 uF, INTVCC 4.7 uF, RT 140k, SS 100 nF, compensation 68k + 22 nF. Enable: MCU pin, arming jumper JP201, 10k / 100k / 100 nF into SHDN. L201 33 uH (12 x 12 mm), Q201 IPD50R380CE (500 V, DPAK) with 4.7 ohm gate resistor, D201 ES1G (400 V, SMA), C208 100 nF 250 V (1206), C209 / C210 1 uF 250 V (1812). R207 47 mohm sense resistor with 22 ohm / 1 nF filter. Feedback 3 x 360k (1206) over 10.2k. Over-voltage: D202 SMAJ180A + R218 10k (1206) into FBX, D203 1N4148W from FBX to 3V3; U403 TL431 shunt clamp on 3V3 (10k / 22k, 3.63 V). Bleeder 2 x 220k (1206). "High voltage present" LED: 2 x 180k (1206), red LED, 22k across it |
 | HV outputs (3xx) | 2 x MJD340 (DPAK) with 1k base resistor and 10k pull-down; MKDS 1,5 4-pin terminal: GND, OUT1, OUT2, HV |
 | MCU (4xx) | HT7533-1 (SOT-89) with 1 uF in and 10 uF out; STM32G030F6P6 with 4.7 uF + 100 nF and NRST 100 nF; HV monitor 3 x 1M (1206) / 43k / 10 nF; SWD header (5-pin), I2C header (4-pin), green status LED with 1k |
 
@@ -114,7 +115,8 @@ of the series bought, so the BOM lines say "200 V working" and the buyer checks 
 are used only on nets under 11 V.
 
 Fault note for R218: if D202 fails short, OVP_A is at HV, FBX is held at 3.9 V by D203 and the controller stops. HV
-then falls to the input voltage, and R218 carries about 1.2 mA into the 3.3 V rail. During the fall R218 sees up
+then falls to the input voltage, and R218 carries about 1.2 mA into the 3.3 V rail. At the start of the fall it is
+17 mA: U403 sinks it and holds 3V3 at 3.71 V or less (MCU abs max 4.0 V). During the fall R218 sees up
 to 170 V (2.9 W) for the discharge time of 2.1 uF through 10 kohm: about 20 ms, 30 mJ in total.
 
 **Losses** (9 V in, full load): Q201 about 0.8 W (conduction 0.82 A rms in 0.38 ohm x 1.5 hot = 0.39 W; turn-off
@@ -205,8 +207,10 @@ summary, not read from the page). The other limits are marked UNVERIFIED in thei
 9. **No input under-voltage lockout**: SHDN is driven from the MCU pin, so the converter runs down to the
    controller's own start voltage (2.9 V) if firmware keeps EN high. At low input the current limit (2.13 A) is what
    bounds the input current.
-10. **D203 feeds fault current into the 3.3 V rail** (about 1.2 mA steady, more for milliseconds). The LDO cannot
-    sink current; with the MCU asleep the rail can rise. A zener on 3V3 or a clamp to ground would fix it.
+10. Closed 2026-12-26: **D203 fed fault current into the 3.3 V rail** (17 mA at the start of a D202 short, about 1.2
+    mA after; the LDO cannot sink it, so the rail passed the MCU's 4.0 V abs max in about 1 ms). U403, a TL431 shunt
+    on 3V3 set to 3.63 V, now takes that current; it is off in normal use. A zener from FBX to ground was the other
+    option, but its leakage (3 uA at 2 V, spec) would add up to 3 V of output error.
 11. **Outputs are not short-circuit proof.** A short from OUTx to HV with the transistor on is limited only by the
     supply's power and the transistor's gain. There is no current limit per output and no flyback path for an
     inductive load.

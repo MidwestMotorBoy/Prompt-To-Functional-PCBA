@@ -191,7 +191,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 52,
+   "order": 55,
    "section": "STM32G030F6P6",
    "value": "4.7u 10V"
   },
@@ -203,7 +203,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 53,
+   "order": 56,
    "section": "STM32G030F6P6",
    "value": "100n 50V"
   },
@@ -215,7 +215,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 54,
+   "order": 57,
    "section": "STM32G030F6P6",
    "value": "100n 50V"
   },
@@ -227,7 +227,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 59,
+   "order": 62,
    "section": "Output voltage measurement",
    "value": "10n 50V"
   },
@@ -275,7 +275,7 @@
    "fields": {
     "LCSC": "C81598",
     "MPN": "1N4148W",
-    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail"
+    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it"
    },
    "footprint": "Diode_SMD:D_SOD-123",
    "lib": "Device:D",
@@ -304,7 +304,7 @@
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
-   "order": 63,
+   "order": 66,
    "section": "Headers and status LED",
    "value": "green"
   },
@@ -355,7 +355,7 @@
    },
    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
    "lib": "Connector_Generic:Conn_01x05",
-   "order": 60,
+   "order": 63,
    "section": "Headers and status LED",
    "value": "SWD"
   },
@@ -368,7 +368,7 @@
    },
    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
    "lib": "Connector_Generic:Conn_01x04",
-   "order": 61,
+   "order": 64,
    "section": "Headers and status LED",
    "value": "I2C"
   },
@@ -698,7 +698,7 @@
    },
    "footprint": "Resistor_SMD:R_1206_3216Metric",
    "lib": "Device:R",
-   "order": 55,
+   "order": 58,
    "section": "Output voltage measurement",
    "value": "1M"
   },
@@ -710,7 +710,7 @@
    },
    "footprint": "Resistor_SMD:R_1206_3216Metric",
    "lib": "Device:R",
-   "order": 56,
+   "order": 59,
    "section": "Output voltage measurement",
    "value": "1M"
   },
@@ -722,7 +722,7 @@
    },
    "footprint": "Resistor_SMD:R_1206_3216Metric",
    "lib": "Device:R",
-   "order": 57,
+   "order": 60,
    "section": "Output voltage measurement",
    "value": "1M"
   },
@@ -734,7 +734,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 58,
+   "order": 61,
    "section": "Output voltage measurement",
    "value": "43k"
   },
@@ -746,9 +746,33 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 62,
+   "order": 65,
    "section": "Headers and status LED",
    "value": "1k"
+  },
+  "R406": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 52,
+   "section": "3.3 V regulator",
+   "value": "10k"
+  },
+  "R407": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 53,
+   "section": "3.3 V regulator",
+   "value": "22k"
   },
   "U201": {
    "block": "Boost",
@@ -783,9 +807,22 @@
    },
    "footprint": "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
    "lib": "MCU_ST_STM32G0:STM32G030F6Px",
-   "order": 51,
+   "order": 54,
    "section": "STM32G030F6P6",
    "value": "STM32G030F6P6"
+  },
+  "U403": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C41283",
+    "MPN": "TL431BIDBZR",
+    "Notes": "3V3 shunt clamp for the D202-short fault (README); off in normal use"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Reference_Voltage:TL431DBZ",
+   "order": 51,
+   "section": "3.3 V regulator",
+   "value": "TL431BIDBZR"
   }
  },
  "nc": [
@@ -849,12 +886,20 @@
     "2"
    ],
    [
+    "R406",
+    "1"
+   ],
+   [
     "U401",
     "3"
    ],
    [
     "U402",
     "4"
+   ],
+   [
+    "U403",
+    "1"
    ]
   ],
   "B1": [
@@ -913,6 +958,20 @@
    [
     "U402",
     "10"
+   ]
+  ],
+  "CLAMP_REF": [
+   [
+    "R406",
+    "2"
+   ],
+   [
+    "R407",
+    "1"
+   ],
+   [
+    "U403",
+    "2"
    ]
   ],
   "CS_P": [
@@ -1151,6 +1210,10 @@
     "2"
    ],
    [
+    "R407",
+    "2"
+   ],
+   [
     "U201",
     "11"
    ],
@@ -1165,6 +1228,10 @@
    [
     "U402",
     "5"
+   ],
+   [
+    "U403",
+    "3"
    ]
   ],
   "G_SW": [
