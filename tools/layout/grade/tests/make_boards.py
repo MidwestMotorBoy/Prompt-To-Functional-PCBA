@@ -70,4 +70,32 @@ write("misc", fp("U1", 51, 50.5, [pad("1", -1, -0.5, "VDD", pin="VDD"), pad("2",
       + seg(50, 50.5, 60, 50.5, "SIG", 0.2, "B.Cu") + via(55.5, 50.5, "SIG") + via(59, 50.5, "SIG")
       + seg(52, 50, 55, 50, "XIN") + seg(52, 51, 55, 51, "XOUT")
       + seg(50, 53, 50, 58, "CLK") + seg(50, 58, 54, 58, "CLK") + seg(50, 55, 48, 55, "CLK"))
+# ---- impedance boards (rules_si.py). Tracks 0.25 mm wide on F.Cu over In1 (no stack-up block: the default
+# JLC04161H-7628 stack, 0.2104 mm prepreg er 4.4, 15 um mask er 3.8, 35 um copper).
+#   imp_pair: D_P and D_N side by side for 20 mm, centres 0.4 apart: copper gap 0.15 mm all along, pads at both ends
+IMP_PADS = fp("J3", 10, 10, [pad("1", 0, 0, "D_P"), pad("2", 0, 0.4, "D_N")]) + fp("U3", 30, 10, [pad("1", 0, 0, "D_P"), pad("2", 0, 0.4, "D_N")])
+write("imp_pair", IMP_PADS + seg(10, 10, 30, 10, "D_P", 0.25) + seg(10, 10.4, 30, 10.4, "D_N", 0.25) + zone("GND", "In1.Cu", (5, 5, 35, 15)))
+#   imp_split: D_N leaves F.Cu at x 15 and runs x 15..25 on B.Cu (two vias), D_P stays on F.Cu. On B.Cu D_N has no
+#   partner: 10 mm uncoupled. D_P from x 25 - 1.18 to x 15 + 1.18 has no D_N within 1 mm on F.Cu either: the
+#   partner's track ends at x 15 and x 25, so D_P is coupled (gap under 1 mm to the end of D_N) for 1.18 mm past each
+#   end: sqrt(1.25^2 - 0.4^2) = 1.184 (centre distance 1 + 0.25)
+write("imp_split", IMP_PADS + seg(10, 10, 30, 10, "D_P", 0.25) + seg(10, 10.4, 15, 10.4, "D_N", 0.25) + via(15, 10.4, "D_N")
+      + seg(15, 10.4, 25, 10.4, "D_N", 0.25, "B.Cu") + via(25, 10.4, "D_N") + seg(25, 10.4, 30, 10.4, "D_N", 0.25) + zone("GND", "In1.Cu", (5, 5, 35, 15)))
+#   imp_se: CLK 10 mm at 0.36 mm wide (about 50 ohm), then 10 mm at 0.20 mm (about 66 ohm), on F.Cu
+write("imp_se", fp("J4", 10, 20, [pad("1", 0, 0, "CLK")]) + fp("U4", 30, 20, [pad("1", 0, 0, "CLK")])
+      + seg(10, 20, 20, 20, "CLK", 0.36) + seg(20, 20, 30, 20, "CLK", 0.2) + zone("GND", "In1.Cu", (5, 15, 35, 25)))
+#   imp_stack: imp_pair with its own stack-up block: 0.15 mm prepreg er 4.0 under F.Cu, 18 um copper, 20 um mask er 3.5
+STACK = """ (setup (stackup
+  (layer "F.Mask" (type "Top Solder Mask") (thickness 0.02) (epsilon_r 3.5))
+  (layer "F.Cu" (type "copper") (thickness 0.018))
+  (layer "dielectric 1" (type "prepreg") (thickness 0.15) (material "FR4") (epsilon_r 4.0) (loss_tangent 0.02))
+  (layer "In1.Cu" (type "copper") (thickness 0.018))
+  (layer "dielectric 2" (type "core") (thickness 1.2) (material "FR4") (epsilon_r 4.6) (loss_tangent 0.02))
+  (layer "In2.Cu" (type "copper") (thickness 0.018))
+  (layer "dielectric 3" (type "prepreg") (thickness 0.15) (material "FR4") (epsilon_r 4.0) (loss_tangent 0.02))
+  (layer "B.Cu" (type "copper") (thickness 0.018))
+  (layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.02) (epsilon_r 3.5))
+ ))
+"""
+write("imp_stack", STACK + IMP_PADS + seg(10, 10, 30, 10, "D_P", 0.25) + seg(10, 10.4, 30, 10.4, "D_N", 0.25) + zone("GND", "In1.Cu", (5, 5, 35, 15)))
 print("boards written to", os.path.join(HERE, "boards"))

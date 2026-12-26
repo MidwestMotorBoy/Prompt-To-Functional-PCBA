@@ -7,6 +7,7 @@
  },
  "rise_k_max": 60,
  "rise_why": "85 C copper at 25 C ambient at the buck converter (0.75 W in a SOT-23-6, the hot spot of the board), which keeps its junction under 125 C. The thermal model is still air on both faces with no enclosure; the declared 1.33 W alone put this 58 x 36 mm board about 32 K over ambient.",
+ "_impedance": "No impedance rule: this board has no USB data pair. J101's D+ and D- are not connected (PD only) and the CH224K's DP and DM are tied together on PD_DPDM (top.py). Should data ever be wired, the kit's solver gives 90 ohm differential on this stack (the template's stack-up block, same as usbdev's) at 0.259 mm width and 0.15 mm gap on F.Cu or B.Cu (tools/layout/si/zcalc.py, 2026-12-26).",
  "noise": {
   "default_mV": 10,
   "victims": {

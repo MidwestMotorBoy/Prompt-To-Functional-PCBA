@@ -170,6 +170,59 @@ def test_no_hot_loops():
         assert c["ok"] is True and c["detail"] == "no loops declared" and g["gate"] == "pass"
         assert "ringing" not in s and "ringing" not in s["missing"] and "Ringing" not in md and s["max_total"] == 80
 
+# ---- impedance (rules_si.py). Expected numbers from the field solver called directly on the cross-section the
+# board should give (the default JLC04161H-7628 stack: 0.2104 mm er 4.4 to In1, 35 um copper, 15 um mask er 3.8),
+# so these tests check the board side (widths, layers, gaps, lengths, stack reading); tools/layout/si/tests checks
+# the solver against closed forms.
+def _xsec():
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "si")); import xsec; return xsec
+
+def test_impedance_pair_coupled():
+    X = _xsec(); z = X.microstrip(0.25, 0.2104, 0.035, 4.4, s=0.15, mask_t=0.015, mask_er=3.8)["Zdiff"]     # 89.94 ohm
+    (a, b), _ = run("imp_pair", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, tol_pct=15),
+                                 dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=100, tol_pct=5, id="tight")])
+    assert a["ok"] is True and C(a, "share")["measured"] == 1.0 and "40.0 mm" in C(a, "share")["show"]
+    assert abs(C(a, "mean")["measured"] - z) < 0.02 and abs(C(a, "worst")["measured"] - z) < 0.02
+    assert "gap 0.150" in C(a, "worst")["text"] and "JLC04161H-7628" in C(a, "share")["text"]
+    assert b["ok"] is False and C(b, "share")["measured"] == 0.0 and b["id"] == "tight"
+
+def test_impedance_pair_split_layers():
+    X = _xsec()
+    # D_N on B.Cu: In2 is a signal layer on these boards, so its plane is In1 through prepreg, In2's copper (er of
+    # its neighbours, 4.5) and the core; no partner on B.Cu: Zdiff = 2 Z0
+    zb = 2 * X.solve(X.build(0.25, 0.035, ([(0.2104, 4.4), (0.0152, 4.5), (1.065, 4.6)], True), ([], False), mask=(0.015, 3.8)))["Z0"]
+    (a,), _ = run("imp_split", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, tol_pct=15)])
+    sh, wo = C(a, "share"), C(a, "worst")
+    assert a["ok"] is False and abs(wo["measured"] - zb) < 0.05 and wo["where"]["layer"] == "B.Cu" and "uncoupled" in wo["text"]
+    assert "17.6 mm uncoupled" in sh["text"]          # 10 mm of D_N on B.Cu + D_P's 10 mm less 1.2 mm near each end of D_N
+    assert 0.5 <= sh["measured"] <= 0.56               # 20 mm coupled at 0.15 + part of the 2.4 mm near the ends, of 40
+    (a,), _ = run("imp_split", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, layers=["F.Cu"])])
+    assert "B.Cu" not in C(a, "share")["text"]
+
+def test_impedance_single_ended():
+    X = _xsec()
+    z36 = X.microstrip(0.36, 0.2104, 0.035, 4.4, mask_t=0.015, mask_er=3.8)["Z0"]; z20 = X.microstrip(0.2, 0.2104, 0.035, 4.4, mask_t=0.015, mask_er=3.8)["Z0"]
+    (a, b), _ = run("imp_se", [dict(kind="impedance", nets=["CLK"], z0_ohm=50, tol_pct=10),
+                               dict(kind="impedance", nets=["CLK"], z0_ohm=50, tol_pct=10, share_min=0.5, id="half")])
+    assert a["ok"] is False and C(a, "share")["measured"] == 0.5 and b["ok"] is True
+    assert abs(C(a, "worst")["measured"] - z20) < 0.02 and near(C(a, "worst")["where"]["x"], 25.0)        # 65.5 ohm on the 0.2 mm half
+    assert abs(C(a, "mean")["measured"] - (z36 + z20) / 2) < 0.02
+
+def test_impedance_reads_board_stack():
+    X = _xsec(); z = X.microstrip(0.25, 0.15, 0.018, 4.0, s=0.15, mask_t=0.02, mask_er=3.5)["Zdiff"]          # 87.16 ohm
+    (a,), _ = run("imp_stack", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, tol_pct=15)])
+    assert abs(C(a, "mean")["measured"] - z) < 0.02 and "board stack" in C(a, "share")["text"]
+
+def test_impedance_errors():
+    out, _ = run("imp_pair", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, z0_ohm=50),
+                              dict(kind="impedance", nets=["D_P"], zdiff_ohm=90),
+                              dict(kind="impedance", nets=["D_P", "NOPE"], zdiff_ohm=90),
+                              dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, tol=5)])
+    assert all(x["error"] and x["ok"] is False for x in out)
+    assert "not both" in out[0]["error"] and "[P, N]" in out[1]["error"] and "NOPE" in out[2]["error"] and "unknown key" in out[3]["error"]
+    (p,), _ = run("imp_pair", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90)], stage="placed")
+    assert p.get("skipped") and p["id"] == "impedance:D_P/D_N"
+
 if __name__ == "__main__":
     n = 0
     for k, f in sorted(globals().items()):

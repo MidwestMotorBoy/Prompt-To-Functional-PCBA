@@ -3,6 +3,10 @@
   layers(pcb_text)        -> [(name, kicad type)] copper layers in stack order (F.Cu, In1.Cu, ..., B.Cu)
   stackup(pcb_text)       -> {layer: dict(t=thickness mm, ztop=top of the copper from the top of F.Cu, z=centre)},
                              plus '_total' (copper top of F.Cu to copper bottom of B.Cu, mm)
+  dielectric_stack(pcb_text) -> (items, source): the whole stack top to bottom for impedance: mask, copper and
+                             dielectric items with thickness (mm) and er, from the board's (setup (stackup ...)) block;
+                             without one (or with copper layers missing from it), the default stack for the layer
+                             count (DEFAULT_STACKS: JLC04161H-7628 for 4 layers, UNVERIFIED numbers). source says which.
   planes(layers, types)   -> names of the plane layers: $PLANE_LAYERS (comma list) when set, else the inner layers
                              KiCad marks "power" in the board's layer table, else none
   rules(pro, dru)         -> rule values the router and checks use (mm): clr, hc_clr, edge, via_d, via_drill,
@@ -121,6 +125,58 @@ def board_stack(pcb_path):
     lt = layers(txt); names = [n for n, _ in lt]; types = [t for _, t in lt]
     return dict(layers=names, layer_types=types, planes=planes(names, types), stackup=stackup(txt),
                 rules=rules(base + ".kicad_pro", base + ".kicad_dru"))
+
+
+# Default stacks for impedance when a board has no stack-up block. JLC04161H-7628 numbers are from JLCPCB's table as
+# the PD Tap design used them; UNVERIFIED (jlcpcb.com not reachable when this was written). The 2-layer one is a plain
+# 1.6 mm FR-4 guess. Mask: ~15 um, er 3.8 (assumed). Dielectric er without a value in the board: 4.5 (KiCad's FR4).
+MASK_T, MASK_ER, DIEL_ER = 0.015, 3.8, 4.5
+DEFAULT_STACKS = {
+    4: ("JLC04161H-7628 (default, UNVERIFIED)", [
+        ("mask", "F.Mask", MASK_T, MASK_ER), ("copper", "F.Cu", 0.035, None), ("prepreg", "dielectric 1", 0.2104, 4.4),
+        ("copper", "In1.Cu", 0.0152, None), ("core", "dielectric 2", 1.065, 4.6), ("copper", "In2.Cu", 0.0152, None),
+        ("prepreg", "dielectric 3", 0.2104, 4.4), ("copper", "B.Cu", 0.035, None), ("mask", "B.Mask", MASK_T, MASK_ER)]),
+    2: ("2-layer 1.6 mm FR-4 (default guess)", [
+        ("mask", "F.Mask", MASK_T, MASK_ER), ("copper", "F.Cu", 0.035, None), ("core", "dielectric 1", 1.51, 4.5),
+        ("copper", "B.Cu", 0.035, None), ("mask", "B.Mask", MASK_T, MASK_ER)]),
+}
+
+
+def dielectric_stack(txt):
+    """[(kind, name, thickness mm, er, er_from_board)] top to bottom; kind is mask, copper, core or prepreg (a
+    dielectric with sub-layers gives one item per sub-layer; er_from_board False: er is the assumed default). Returns (items, source) with source 'board' or the default's name."""
+    names = [n for n, _ in layers(txt)]
+    b = _block(txt, "(stackup")
+    items = []
+    k = 0
+    while b:
+        m = re.search(r'\(layer "([^"]+)"', b[k:])
+        if not m: break
+        body = _block(b[k + m.start():], "(layer"); k += m.start() + len(body)
+        nm = m.group(1); ty = re.search(r'\(type "([^"]+)"\)', body); ty = ty.group(1) if ty else ""
+        if ty == "copper":
+            th = re.search(r"\(thickness ([0-9.eE+-]+)", body); items.append(("copper", nm, float(th.group(1)) if th else 0.035, None, False))
+        elif nm.endswith(".Mask"):
+            th = re.search(r"\(thickness ([0-9.eE+-]+)", body); er = re.search(r"\(epsilon_r ([0-9.eE+-]+)", body)
+            items.append(("mask", nm, float(th.group(1)) if th else MASK_T, float(er.group(1)) if er else MASK_ER, bool(er)))
+        elif ty in ("core", "prepreg") or nm.startswith("dielectric"):
+            parts = re.split(r"(?=\(thickness )", body)[1:]          # one part per sub-layer
+            for q in parts:
+                th = re.search(r"\(thickness ([0-9.eE+-]+)", q); er = re.search(r"\(epsilon_r ([0-9.eE+-]+)", q)
+                items.append((ty or "core", nm, float(th.group(1)) if th else 0.0, float(er.group(1)) if er else DIEL_ER, bool(er)))
+    cu = [x[1] for x in items if x[0] == "copper"]
+    if items and names and cu == names:
+        return items, "board"
+    n = len(names) or 2
+    if n in DEFAULT_STACKS:
+        return [x + (False,) for x in DEFAULT_STACKS[n][1]], DEFAULT_STACKS[n][0]
+    # other layer counts: equal dielectrics of er 4.5 between 35 um copper layers, 1.6 mm in all (a plain guess)
+    d = (1.6 - 0.035 * n) / max(1, n - 1); out = [("mask", "F.Mask", MASK_T, MASK_ER, False)]
+    for i, nm in enumerate(names):
+        out.append(("copper", nm, 0.035, None, False))
+        if i < n - 1: out.append(("core", "dielectric %d" % (i + 1), d, DIEL_ER, False))
+    out.append(("mask", "B.Mask", MASK_T, MASK_ER, False))
+    return out, "%d-layer equal-dielectric guess" % n
 
 
 if __name__ == "__main__":

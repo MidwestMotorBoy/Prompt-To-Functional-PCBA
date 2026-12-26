@@ -48,7 +48,19 @@
    "vias_max": 2,
    "gap_mm": 0.15,
    "hard": false,
-   "why": "good practice a reviewer asks for: the two tracks run side by side on one layer over the unbroken In1 ground plane, 0.25 mm wide with a 0.15 mm gap from the ESD array to the series resistors. 90 ohm differential on this stack by the IPC-2141 edge-coupled microstrip formula: Z0 = 87 / sqrt(er + 1.41) x ln(5.98 h / (0.8 w + t)) = 60.6 ohm for w 0.25, h 0.2104, t 0.035, er 4.4; Zdiff = 2 Z0 (1 - 0.48 exp(-0.96 s / h)) = 91.8 ohm for s 0.15 (solder mask takes off 2 to 4 ohm). USB allows 90 ohm +-15 %. Not checked in JLCPCB's calculator. Design guide 2.4.1 asks for 90 ohm over an unbroken ground plane (Track width for the pair: 0.25 mm, set in the net class; the checker does not measure width.)"
+   "why": "good practice a reviewer asks for: the two tracks run side by side on one layer over the unbroken In1 ground plane, 0.25 mm wide with a 0.15 mm gap from the ESD array to the series resistors. 90 ohm differential on this stack by the kit's 2-D field solver (tools/layout/si, 2026-12-26; stack from the template's stack-up block: 0.2104 mm prepreg er 4.4, 35 um copper, 10 um mask with er 3.8 assumed): w 0.25 s 0.15 gives Zdiff 91.3 ohm (Zodd 45.6, Zeven 72.0); 94.6 ohm without mask, 89.9 with 15 um of mask; exactly 90.0 at w 0.259. The IPC-2141 formula used before gave 91.8 ohm: close here by chance (it leaves out the mask and misses the bare line by 3 ohm). Sensitivity: er 4.2 / 4.6 gives 92.8 / 89.7, prepreg 0.19 / 0.23 mm gives 88.7 / 93.3, 20 um etch-back per side at the top of the track 94.9. USB allows 90 ohm +-15 %. Not checked in JLCPCB's calculator. Design guide 2.4.1 asks for 90 ohm over an unbroken ground plane (Track width for the pair: 0.25 mm, set in the net class; the impedance rule below measures widths and gaps.)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_DP",
+    "USB_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.8,
+   "hard": false,
+   "why": "90 ohm differential +-15 % (USB 2.0) along at least 80 % of the routed length of D+ and D-, each track solved from its own width, layer and gap to its partner (rules_si.py). Full speed does not strictly need it (12 Mbit/s, 4 ns edges against a few cm of track), hence soft. The short runs at the connector pads and the 0.15 mm breakouts are where the length outside the band is expected. The MCU side after the 27 ohm resistors (USB_DP_MCU, USB_DM_MCU, under 6 mm) is left out: too short to matter"
   },
   {
    "kind": "len",

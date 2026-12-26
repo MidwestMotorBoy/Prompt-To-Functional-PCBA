@@ -47,7 +47,7 @@ Differences from the draft spec (`BUDGETS-SPEC.md`, 2026-12-16), all additions: 
 victim may be an object with `mV` and `why`; rule keys `id`, `from`, `to`, `len_mm_min`, `gap_tol_mm`,
 `coupled_share_min`, `same_layers`, `plane`, `plane_end_mm` (diff_pair), `skip_plane_layers`, `hull` (no_cross),
 `layers`, `ignore` (clearance), `allow_nets`, `allow_parts` (keepout), `mm_min`, `from`, `to` (len), `return_net`,
-`return_mm_max` (decouple). A file written to the draft is valid as it is.
+`return_mm_max` (decouple), the kind `impedance`. A file written to the draft is valid as it is.
 
 ## Points with a budgets file
 
@@ -172,8 +172,8 @@ plane layer; without one next to it, the neighbour with the most pour copper (th
 Blind spots: via barrels add no length. Length is geometric, not delay: inner and outer layers count the same.
 Skew is the total only, not where along the run it builds up, and serpentine compensation is not judged. Series
 parts split a pair into two nets: write one rule per section. The gap is measured to the partner only, not to
-other copper beside the pair, and nothing computes impedance (track width and stack are not checked against a
-target). The plane check sees filled zones only (a plane drawn as tracks is not seen), takes the one net that
+other copper beside the pair, and impedance is not judged here (the `impedance` rule below does that).
+The plane check sees filled zones only (a plane drawn as tracks is not seen), takes the one net that
 covers most of the run (a run that changes from one plane net to another is reported as a gap), does not check
 that return vias sit beside the pair's own layer change, and on a board with no plane layer it is not judged.
 All vias of a net count, also those on a stub.
@@ -251,6 +251,40 @@ within `return_mm_max` (default 2 mm) of the pad centre. On a placed board only 
 Blind spots: the via is found by distance, not by following the track to it, and what the via lands on is not
 checked (that it reaches a plane). Nothing about the track from capacitor to pin: its length and width, or
 whether the supply reaches the pin through the capacitor or past it. Capacitor value and package are not judged.
+
+### impedance
+
+`{"kind": "impedance", "nets": ["USB_DP", "USB_DM"], "zdiff_ohm": 90, "tol_pct": 15}` (a pair) or
+`{"kind": "impedance", "nets": ["CLK"], "z0_ohm": 50, "tol_pct": 10}` (single-ended, one or more nets).
+Code: `grade/rules_si.py`; the field solver and the stack reader: `tools/layout/si/README.md`.
+
+Every track segment of the nets (all of their tracks, stubs included; `layers` keeps only those layers) is solved
+with the kit's 2-D field solver from its width, its layer and the board's stack. For a pair the copper gap to the
+nearest track of the partner on the same layer is taken every 0.1 mm along the track; the pair line at that point is
+solved for the mean of the two widths at that gap. A gap of 1 mm or more, or no partner track on the layer, counts as
+two uncoupled lines (Zdiff = 2 Z0).
+
+| Check | Measured | Limit |
+|---|---|---|
+| share | share of the length (both nets added) whose Z is within `tol_pct` (default 10) of the target | `share_min`, default 0.8 |
+| worst | the Z furthest from the target, with its net, width, gap and place (the rule's `where`) | none (shown) |
+| mean | length-weighted mean Z | none (shown) |
+
+Stack: the board's own `(setup (stackup ...))` block (Board Setup > Physical Stackup), else the default stack for its
+layer count (4 layers: JLCPCB JLC04161H-7628, 0.2104 mm prepreg er 4.4 under each outer layer, 1.065 mm core er 4.6,
+35 um outer and 15.2 um inner copper, 15 um mask er 3.8; these numbers are UNVERIFIED against JLCPCB). The line
+says which (`board stack` or the default's name). Mask er is 3.8 when the block gives none (the pack templates give
+only the 10 um thickness). Reference planes: the inner layers typed `power` or `mixed` in the layer table (else
+`PLANE_LAYERS`, else every other copper layer), the nearest one on each side of the track; `refs` names them.
+
+Blind spots: the solve is quasi-static, lossless and per cross-section: no dispersion, no via or pad
+discontinuity, no effect of other nets' copper or pours on the same layer beside the track (a coplanar ground pour
+lowers Z), no plane gaps under the track (the `diff_pair` plane check does that). The gap is the distance to the
+nearest partner copper, so the end of a partner track within 1 mm counts as coupling. Widths are the drawn
+widths (no etch). A pair with unequal widths is solved at their mean.
+
+For width and gap before routing: `python3 tools/layout/si/zcalc.py <board.kicad_pcb> --diff 90 --write-pro
+--class USB` writes the net class (`tools/layout/si/README.md`).
 
 ## Checklist for a design
 

@@ -14,6 +14,8 @@ stack.py), geometry with shapely. One text line per rule on stdout; --out writes
   len        routed pad-to-pad length of each net (mm_max, mm_min)
   decouple   capacitor pad to IC pin pad distance (mm_max), and a via or pour of the return net at the capacitor's
              other pad (return_mm_max)
+  impedance  Z of every track of the nets from the 2-D field solver (zdiff_ohm for a pair, z0_ohm), share of the
+             length within tol_pct (share_min); rules_si.py
 
 A rule with "hard": true is a gate line of the grade (design_rules); the others give the line Rules /10.
 --stage placed (a placed board without signal routing): only near, keepout and the distance part of decouple are
@@ -600,6 +602,10 @@ def k_decouple(B, r, ctx):
 
 
 KINDS = dict(diff_pair=k_diff_pair, near=k_near, no_cross=k_no_cross, clearance=k_clearance, keepout=k_keepout, len=k_len, decouple=k_decouple)
+import rules_si as _si                       # impedance: tools/layout/grade/rules_si.py (field solver in tools/layout/si)
+def _rule_error(msg): raise RuleError(msg)
+KINDS["impedance"] = lambda B, r, ctx: _si.k_impedance(B, r, ctx, chk, W, _rule_error)
+KEYS["impedance"] = _si.KEYS; NEED["impedance"] = _si.NEED
 
 
 def rule_id(r, i):
@@ -607,6 +613,7 @@ def rule_id(r, i):
     k = r.get("kind", "?")
     j = lambda v: "/".join(v) if isinstance(v, list) else str(v)
     if k in ("diff_pair", "clearance", "len") and "nets" in r: return "%s:%s" % (k, j(r["nets"]))
+    if k == "impedance" and "nets" in r: return "impedance:%s" % j(r["nets"])
     if k == "near": return "near:%s>%s" % (r.get("part"), r.get("to"))
     if k == "no_cross": return "no_cross:%s" % j(r.get("under", "?"))
     if k == "keepout": return "keepout:%s" % ",".join("%g" % v for v in r.get("box_mm", []) if isinstance(v, (int, float)))
