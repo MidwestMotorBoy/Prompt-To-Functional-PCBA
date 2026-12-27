@@ -1,0 +1,119 @@
+# written by tools/thermal-kct/to_kct_yaml.py from our constraints.json (roles.py terminals); do not edit by hand
+version: 1
+ambient:
+  t_ambient_c: 25
+  h_top_w_m2k: 10
+  h_bottom_w_m2k: 8
+  emissivity: 0.9
+limits:
+  delta_t_max_k: 60
+  t_max_c: 105
+solver:
+  stage: 2
+  grid_mm: 0.5
+  window: auto
+  window_margin_mm: 10
+nets:
+  "/Cells and Gauge/CELL_P":
+    irms_a: 10
+    source: ["Q101.1", "Q101.2", "Q101.3"]
+    sink: ["F102.2"]
+  "/Cells and Gauge/CELL_P_RAW":
+    irms_a: 10
+    source: ["F102.1"]
+    sink: ["J112.1"]
+  "/Cells and Gauge/FET_MID":
+    irms_a: 10
+    source: ["Q101.5", "Q101.6", "Q101.7", "Q101.8"]
+    sink: ["Q102.5", "Q102.6", "Q102.7", "Q102.8"]
+  "/USB Port 1/AC_SNS_N":
+    irms_a: 5
+    source: ["Q401.2", "Q401.3", "Q401.4"]
+    sink: ["R424.2"]
+  "/USB Port 1/BAT_SNS_P":
+    irms_a: 5
+    source: ["Q402.2", "Q402.3", "Q402.4"]
+    sink: ["R427.1"]
+  "/USB Port 1/PP5V":
+    irms_a: 1.5
+    source: ["L402.2"]
+    sink: ["U401.34"]
+  "/USB Port 1/PPHV":
+    irms_a: 5
+    source: ["R424.1"]
+    sink: ["U401.20"]
+  "/USB Port 1/SW1":
+    irms_a: 5
+    source: ["L401.1"]
+    sink: ["Q401.9"]
+  "/USB Port 1/SW2":
+    irms_a: 5
+    source: ["L401.2"]
+    sink: ["Q402.9"]
+  "/USB Port 1/VBUS":
+    irms_a: 5
+    source: ["J401.A4", "J401.A9", "J401.B4", "J401.B9"]
+    sink: ["U401.23", "U401.32"]
+  "/USB Port 2/AC_SNS_N":
+    irms_a: 5
+    source: ["Q501.2", "Q501.3", "Q501.4"]
+    sink: ["R524.2"]
+  "/USB Port 2/BAT_SNS_P":
+    irms_a: 5
+    source: ["Q502.2", "Q502.3", "Q502.4"]
+    sink: ["R527.1"]
+  "/USB Port 2/PP5V":
+    irms_a: 1.5
+    source: ["L502.2"]
+    sink: ["U501.34"]
+  "/USB Port 2/PPHV":
+    irms_a: 5
+    source: ["R524.1"]
+    sink: ["U501.20"]
+  "/USB Port 2/SW1":
+    irms_a: 5
+    source: ["L501.1"]
+    sink: ["Q501.9"]
+  "/USB Port 2/SW2":
+    irms_a: 5
+    source: ["L501.2"]
+    sink: ["Q502.9"]
+  "/USB Port 2/VBUS":
+    irms_a: 5
+    source: ["J501.A4", "J501.A9", "J501.B4", "J501.B9"]
+    sink: ["U501.23", "U501.32"]
+  "3V3":
+    irms_a: 0.5
+    source: ["J301.1"]
+    sink: ["L201.2"]
+  "CELL_N":
+    irms_a: 10
+    source: ["J108.1"]
+    sink: ["RS101.1"]
+  "PACK_P":
+    irms_a: 23.5
+    source: ["Q102.1", "Q102.2", "Q102.3"]
+    sink: {"J113.1": 10, "R427.2": 5, "R527.2": 5, "D103.2": 1, "U404.3": 1, "U504.3": 1, "U204.2": 0.5}
+  "GND":
+    irms_a: 53.5
+    source: ["RS101.2"]
+    sink: {"Q401.5": 2, "Q401.6": 2, "Q401.7": 2, "Q402.5": 2, "Q402.6": 2, "Q402.7": 2, "Q501.5": 2, "Q501.6": 2, "Q501.7": 2, "Q502.5": 2, "Q502.6": 2, "Q502.7": 2, "J401.A1": 0.446606, "J401.A12": 0.446606, "J401.B1": 0.446606, "J401.B12": 0.446606, "J401.SH": 3.21358, "J501.A1": 0.446606, "J501.A12": 0.446606, "J501.B1": 0.446606, "J501.B12": 0.446606, "J501.SH": 3.21358, "U204.1": 0.0835638, "U204.11": 0.916436, "U401.39": 1, "U501.39": 1, "J114.1": 1, "J302.5": 1, "Q103.2": 1, "Q104.2": 1, "Q409.2": 1, "Q509.2": 1, "U402.4": 1, "U403.37": 1, "U404.4": 1, "U405.21": 1, "U406.9": 1, "U502.4": 1, "U503.37": 1, "U504.4": 1, "U505.21": 1, "U506.9": 1, "J301.5": 0.5}
+heat_sources:
+  "Q401": 2.44
+  "Q402": 1.33
+  "L401": 1.43
+  "R427": 0.51
+  "R424": 0.13
+  "U401": 0.45
+  "J401": 0.25
+  "Q501": 2.44
+  "Q502": 1.33
+  "L501": 1.43
+  "R527": 0.51
+  "R524": 0.13
+  "U501": 0.45
+  "J501": 0.25
+  "Q101": 0.58
+  "Q102": 0.58
+  "F102": 0.51
+  "RS101": 0.1

@@ -1,0 +1,789 @@
+{
+ "about": "Vendor theta-JA data against copper area, transcribed 2026-12-26 for calibrating tools/copper/thermal.py. Every number here was read from a numeric TABLE or from explicit text of the source (the fetch tool returned the PDF/HTML text; plots without numeric point labels could not be digitised and were not used). Areas: mm2 (in2 x 645.16). 'top_mm2' is the copper area on the part's side as the source states it (the tab pad is inside it; when it is smaller than the tab pad, the coupon gets the pad only). 'use': fit = single copper layer, or copper of equal extent on every layer, where the model's no-layer-to-layer-dT assumption is fair; check = top copper smaller than the copper on other layers (tests the layer coupling the model does not have); not_run = board not described well enough. Values marked ASSUMED were not read from the source of that curve.",
+ "curves": [
+  {
+   "id": "ti_lm1117_sot223",
+   "vendor": "TI",
+   "package": "SOT-223",
+   "footprint": [
+    "Package_TO_SOT_SMD",
+    "SOT-223-3_TabPin2"
+   ],
+   "source": "TI LM1117 datasheet SNOS412, Table 9-2 'RthetaJA Different Heat Sink Area' (pages 18-19), SOT-223 column; Figure 9-11 caption says 1-oz copper",
+   "url": "https://www.ti.com/lit/gpn/lm1117",
+   "board": {
+    "w_mm": 127.0,
+    "h_mm": 114.3,
+    "thick_mm": 1.575,
+    "cu_oz": 1,
+    "note": "ASSUMED: same test board as TI AN-1028/SNVA036 (5.00 x 4.50 in, 0.062 in FR-4, top and bottom connected by 0.02 in vias): the layout numbering 1-16 and the areas are identical to SNVA036 Table 1. Copper weight 1 oz from Figure 9-11's caption (SNVA036 says 2 oz for its board; the TO-252 figure 9-12 says 2 oz)."
+   },
+   "conditions": "still air not stated in LM1117 (SNVA036: still air in a 1 cubic foot chamber); power not stated; tab attached to topside copper (table footnote)",
+   "theta_jc": {
+    "value": 12.0,
+    "unc": 3.0,
+    "source": "SNVA036 Figure 1: SOT-223 theta-JC 12 C/W (TI LM1117 thermal table: psi-JB 10.3, RthetaJB 10.4)"
+   },
+   "reading": {
+    "method": "numeric table",
+    "unc_KW": 0.5
+   },
+   "points": [
+    {
+     "row": 1,
+     "top_mm2": 7.94,
+     "bottom_mm2": 0,
+     "theta_ja": 136,
+     "use": "fit"
+    },
+    {
+     "row": 2,
+     "top_mm2": 42.58,
+     "bottom_mm2": 0,
+     "theta_ja": 123,
+     "use": "fit"
+    },
+    {
+     "row": 3,
+     "top_mm2": 193.5,
+     "bottom_mm2": 0,
+     "theta_ja": 84,
+     "use": "fit"
+    },
+    {
+     "row": 4,
+     "top_mm2": 341.9,
+     "bottom_mm2": 0,
+     "theta_ja": 75,
+     "use": "fit"
+    },
+    {
+     "row": 5,
+     "top_mm2": 490.3,
+     "bottom_mm2": 0,
+     "theta_ja": 69,
+     "use": "fit"
+    },
+    {
+     "row": 6,
+     "top_mm2": 645.2,
+     "bottom_mm2": 0,
+     "theta_ja": 66,
+     "use": "fit"
+    },
+    {
+     "row": 7,
+     "top_mm2": 0,
+     "bottom_mm2": 129.0,
+     "theta_ja": 115,
+     "use": "check"
+    },
+    {
+     "row": 8,
+     "top_mm2": 0,
+     "bottom_mm2": 258.1,
+     "theta_ja": 98,
+     "use": "check"
+    },
+    {
+     "row": 9,
+     "top_mm2": 0,
+     "bottom_mm2": 387.1,
+     "theta_ja": 89,
+     "use": "check"
+    },
+    {
+     "row": 10,
+     "top_mm2": 0,
+     "bottom_mm2": 516.1,
+     "theta_ja": 82,
+     "use": "check"
+    },
+    {
+     "row": 11,
+     "top_mm2": 0,
+     "bottom_mm2": 645.2,
+     "theta_ja": 79,
+     "use": "check"
+    },
+    {
+     "row": 12,
+     "top_mm2": 42.58,
+     "bottom_mm2": 42.58,
+     "theta_ja": 125,
+     "use": "check"
+    },
+    {
+     "row": 13,
+     "top_mm2": 112.9,
+     "bottom_mm2": 112.9,
+     "theta_ja": 93,
+     "use": "check"
+    },
+    {
+     "row": 14,
+     "top_mm2": 183.2,
+     "bottom_mm2": 183.2,
+     "theta_ja": 83,
+     "use": "check"
+    },
+    {
+     "row": 15,
+     "top_mm2": 252.9,
+     "bottom_mm2": 252.9,
+     "theta_ja": 75,
+     "use": "check"
+    },
+    {
+     "row": 16,
+     "top_mm2": 322.6,
+     "bottom_mm2": 322.6,
+     "theta_ja": 70,
+     "use": "check"
+    }
+   ]
+  },
+  {
+   "id": "ti_lm1117_to252",
+   "vendor": "TI",
+   "package": "TO-252 (DPAK, NDP)",
+   "footprint": [
+    "Package_TO_SOT_SMD",
+    "TO-252-2"
+   ],
+   "source": "TI LM1117 datasheet SNOS412, Table 9-2 (pages 18-19), TO-252 column; same values in TI LM117/LM317 datasheet SNVS774 section 11.1.1.2.3 Table 1 (that copy lists rows 7-11 with 0.066 in2 top copper instead of 0); Figure 9-12 caption: 2-oz copper",
+   "url": "https://www.ti.com/lit/gpn/lm1117",
+   "url_alt": "https://ti.com/document-viewer/LM117/datasheet/heatsinking-the-to-252-ndp-package-snvs7743279",
+   "board": {
+    "w_mm": 127.0,
+    "h_mm": 114.3,
+    "thick_mm": 1.575,
+    "cu_oz": 2,
+    "note": "ASSUMED board size/thickness from SNVA036 (see SOT-223 curve); 2 oz from the figure caption and SNVA036"
+   },
+   "conditions": "as SOT-223 curve",
+   "theta_jc": {
+    "value": 1.3,
+    "unc": 1.0,
+    "source": "TI LM1117 thermal information table: TO-252 RthetaJC(bot) 1.3 C/W"
+   },
+   "reading": {
+    "method": "numeric table",
+    "unc_KW": 0.5
+   },
+   "points": [
+    {
+     "row": 1,
+     "top_mm2": 7.94,
+     "bottom_mm2": 0,
+     "theta_ja": 103,
+     "use": "fit"
+    },
+    {
+     "row": 2,
+     "top_mm2": 42.58,
+     "bottom_mm2": 0,
+     "theta_ja": 87,
+     "use": "fit"
+    },
+    {
+     "row": 3,
+     "top_mm2": 193.5,
+     "bottom_mm2": 0,
+     "theta_ja": 60,
+     "use": "fit"
+    },
+    {
+     "row": 4,
+     "top_mm2": 341.9,
+     "bottom_mm2": 0,
+     "theta_ja": 54,
+     "use": "fit"
+    },
+    {
+     "row": 5,
+     "top_mm2": 490.3,
+     "bottom_mm2": 0,
+     "theta_ja": 52,
+     "use": "fit"
+    },
+    {
+     "row": 6,
+     "top_mm2": 645.2,
+     "bottom_mm2": 0,
+     "theta_ja": 47,
+     "use": "fit"
+    },
+    {
+     "row": 7,
+     "top_mm2": 0,
+     "bottom_mm2": 129.0,
+     "theta_ja": 84,
+     "use": "check"
+    },
+    {
+     "row": 8,
+     "top_mm2": 0,
+     "bottom_mm2": 258.1,
+     "theta_ja": 70,
+     "use": "check"
+    },
+    {
+     "row": 9,
+     "top_mm2": 0,
+     "bottom_mm2": 387.1,
+     "theta_ja": 63,
+     "use": "check"
+    },
+    {
+     "row": 10,
+     "top_mm2": 0,
+     "bottom_mm2": 516.1,
+     "theta_ja": 57,
+     "use": "check"
+    },
+    {
+     "row": 11,
+     "top_mm2": 0,
+     "bottom_mm2": 645.2,
+     "theta_ja": 57,
+     "use": "check"
+    },
+    {
+     "row": 12,
+     "top_mm2": 42.58,
+     "bottom_mm2": 42.58,
+     "theta_ja": 89,
+     "use": "check"
+    },
+    {
+     "row": 13,
+     "top_mm2": 112.9,
+     "bottom_mm2": 112.9,
+     "theta_ja": 72,
+     "use": "check"
+    },
+    {
+     "row": 14,
+     "top_mm2": 183.2,
+     "bottom_mm2": 183.2,
+     "theta_ja": 61,
+     "use": "check"
+    },
+    {
+     "row": 15,
+     "top_mm2": 252.9,
+     "bottom_mm2": 252.9,
+     "theta_ja": 55,
+     "use": "check"
+    },
+    {
+     "row": 16,
+     "top_mm2": 322.6,
+     "bottom_mm2": 322.6,
+     "theta_ja": 53,
+     "use": "check"
+    }
+   ]
+  },
+  {
+   "id": "ti_snva036_sot223",
+   "vendor": "TI",
+   "package": "SOT-223",
+   "footprint": [
+    "Package_TO_SOT_SMD",
+    "SOT-223-3_TabPin2"
+   ],
+   "source": "TI AN-1028 SNVA036B 'Maximum Power Enhancement Techniques for Power Packages', section 3 text with Table 1 and Figure 3 (page 3); board in section 3 and Appendix B.2",
+   "url": "https://www.ti.com/lit/an/snva036/snva036.pdf",
+   "board": {
+    "w_mm": 127.0,
+    "h_mm": 114.3,
+    "thick_mm": 1.575,
+    "cu_oz": 2,
+    "note": "stated: 5.00 x 4.50 in FR-4, 0.062 in, 2 oz, top and bottom connected by 0.02 in vias, k(FR-4) 0.29 W/mK"
+   },
+   "conditions": "still air in a 1 cubic foot chamber, no heat sink (stated); power not stated",
+   "theta_jc": {
+    "value": 12.0,
+    "unc": 3.0,
+    "source": "SNVA036 Figure 1"
+   },
+   "reading": {
+    "method": "text only: 'from approximately 110 C/W to 40 C/W' over 0.0123 to 1 in2 top copper; the plot itself has no point labels",
+    "unc_KW": 5,
+    "note": "kept out of the fit: values are the text's 'approximately' endpoints, and 40 C/W at 1 in2 for SOT-223 is below TI's own TO-252 value on the same 2 oz pattern (47), so the device or board probably differs from LM1117's"
+   },
+   "points": [
+    {
+     "row": 1,
+     "top_mm2": 7.94,
+     "bottom_mm2": 0,
+     "theta_ja": 110,
+     "use": "check"
+    },
+    {
+     "row": 6,
+     "top_mm2": 645.2,
+     "bottom_mm2": 0,
+     "theta_ja": 40,
+     "use": "check"
+    }
+   ]
+  },
+  {
+   "id": "lt1117_sot223",
+   "vendor": "Analog Devices (Linear Technology)",
+   "package": "SOT-223",
+   "footprint": [
+    "Package_TO_SOT_SMD",
+    "SOT-223-3_TabPin2"
+   ],
+   "source": "LT1117 datasheet (rev D), Applications Information, Table 1 (page 9)",
+   "url": "https://www.analog.com/media/en/knowledge-bundles/1117fd.md",
+   "board": {
+    "w_mm": null,
+    "h_mm": null,
+    "thick_mm": 1.5875,
+    "cu_oz": 1,
+    "note": "stated: 1/16 in FR-4, 1 oz copper; board area per row (square board ASSUMED); top and back copper squares centred on the tab ASSUMED; vias not stated"
+   },
+   "conditions": "'rough guideline'; still air not stated for LT1117 (stated for LT1963 with the same table layout); tab on topside copper",
+   "theta_jc": {
+    "value": 15.0,
+    "unc": 3.0,
+    "source": "LT1117 datasheet: junction-to-case (tab) 15 C/W for the ST package"
+   },
+   "reading": {
+    "method": "numeric table",
+    "unc_KW": 0.5
+   },
+   "points": [
+    {
+     "top_mm2": 2500,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 45,
+     "use": "fit"
+    },
+    {
+     "top_mm2": 1000,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 45,
+     "use": "check"
+    },
+    {
+     "top_mm2": 225,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 53,
+     "use": "check"
+    },
+    {
+     "top_mm2": 100,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 59,
+     "use": "check"
+    },
+    {
+     "top_mm2": 1000,
+     "bottom_mm2": 1000,
+     "board_mm2": 1000,
+     "theta_ja": 52,
+     "use": "fit"
+    },
+    {
+     "top_mm2": 1000,
+     "bottom_mm2": 0,
+     "board_mm2": 1000,
+     "theta_ja": 55,
+     "use": "fit"
+    }
+   ]
+  },
+  {
+   "id": "lt1963_sot223",
+   "vendor": "Analog Devices (Linear Technology)",
+   "package": "SOT-223",
+   "footprint": [
+    "Package_TO_SOT_SMD",
+    "SOT-223-3_TabPin2"
+   ],
+   "source": "LT1963 datasheet (rev C), Table 3 (page 13)",
+   "url": "https://www.analog.com/media/en/knowledge-bundles/1963fc.md",
+   "board": {
+    "w_mm": null,
+    "h_mm": null,
+    "thick_mm": 1.5875,
+    "cu_oz": 1,
+    "note": "stated: 1/16 in FR-4, one ounce copper, still air; square board and centred squares ASSUMED; vias not stated. Probably the same LT test-board family as LT1117, so not independent of it"
+   },
+   "conditions": "still air (stated)",
+   "theta_jc": {
+    "value": 15.0,
+    "unc": 5.0,
+    "source": "ASSUMED: not given in LT1963; LT1117's SOT-223 value borrowed"
+   },
+   "reading": {
+    "method": "numeric table",
+    "unc_KW": 0.5
+   },
+   "points": [
+    {
+     "top_mm2": 2500,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 42,
+     "use": "fit"
+    },
+    {
+     "top_mm2": 1000,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 42,
+     "use": "check"
+    },
+    {
+     "top_mm2": 225,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 50,
+     "use": "check"
+    },
+    {
+     "top_mm2": 100,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 56,
+     "use": "check"
+    },
+    {
+     "top_mm2": 1000,
+     "bottom_mm2": 1000,
+     "board_mm2": 1000,
+     "theta_ja": 49,
+     "use": "fit"
+    },
+    {
+     "top_mm2": 1000,
+     "bottom_mm2": 0,
+     "board_mm2": 1000,
+     "theta_ja": 52,
+     "use": "fit"
+    }
+   ]
+  },
+  {
+   "id": "lt1963_dd",
+   "vendor": "Analog Devices (Linear Technology)",
+   "package": "DD-Pak 5-lead (TO-263-5, Q)",
+   "footprint": [
+    "Package_TO_SOT_SMD",
+    "TO-263-5_TabPin3"
+   ],
+   "source": "LT1963 datasheet (rev C), Table 1 (page 13)",
+   "url": "https://www.analog.com/media/en/knowledge-bundles/1963fc.md",
+   "board": {
+    "w_mm": null,
+    "h_mm": null,
+    "thick_mm": 1.5875,
+    "cu_oz": 1,
+    "note": "as lt1963_sot223"
+   },
+   "conditions": "still air (stated)",
+   "theta_jc": {
+    "value": 3.0,
+    "unc": 2.0,
+    "source": "ASSUMED, not read (TI TO-263 RthetaJC(bot) is 1.3; LT1117 lists 10 C/W junction-to-case for its DD part)"
+   },
+   "reading": {
+    "method": "numeric table",
+    "unc_KW": 0.5
+   },
+   "points": [
+    {
+     "top_mm2": 2500,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 23,
+     "use": "fit"
+    },
+    {
+     "top_mm2": 1000,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 25,
+     "use": "check"
+    },
+    {
+     "top_mm2": 125,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 33,
+     "use": "check"
+    }
+   ]
+  },
+  {
+   "id": "lt1963_tssop16e",
+   "vendor": "Analog Devices (Linear Technology)",
+   "package": "TSSOP-16 exposed pad (FE)",
+   "footprint": [
+    "Package_SO",
+    "TSSOP-16-1EP_4.4x5mm_P0.65mm"
+   ],
+   "source": "LT1963 datasheet (rev C), Table 4 (page 13)",
+   "url": "https://www.analog.com/media/en/knowledge-bundles/1963fc.md",
+   "board": {
+    "w_mm": null,
+    "h_mm": null,
+    "thick_mm": 1.5875,
+    "cu_oz": 1,
+    "note": "as lt1963_sot223"
+   },
+   "conditions": "still air (stated); exposed pad soldered",
+   "theta_jc": {
+    "value": 10.0,
+    "unc": 5.0,
+    "source": "ASSUMED, not read"
+   },
+   "reading": {
+    "method": "numeric table",
+    "unc_KW": 0.5
+   },
+   "points": [
+    {
+     "top_mm2": 2500,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 38,
+     "use": "fit"
+    },
+    {
+     "top_mm2": 1000,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 43,
+     "use": "check"
+    },
+    {
+     "top_mm2": 225,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 48,
+     "use": "check"
+    },
+    {
+     "top_mm2": 100,
+     "bottom_mm2": 2500,
+     "board_mm2": 2500,
+     "theta_ja": 60,
+     "use": "check"
+    }
+   ]
+  },
+  {
+   "id": "rohm_to252",
+   "vendor": "ROHM",
+   "package": "TO252-3",
+   "footprint": [
+    "Package_TO_SOT_SMD",
+    "TO-252-2"
+   ],
+   "source": "ROHM 'TO252 Thermal Resistance Information' application note, Table 2-2 (page 2); boards Table 2-3-1 (page 3) and Table 2-4-1 (page 4)",
+   "url": "https://fscdn.rohm.com/en/products/databook/applinote/ic/power/linear_regulator/to252_thermal_resistance_information_an-e.pdf",
+   "board": {
+    "w_mm": 76.2,
+    "h_mm": 114.3,
+    "thick_mm": 1.57,
+    "cu_oz": 2,
+    "note": "stated: JESD51-3 1s board 76.2 x 114.3 x 1.57 mm, top 70 um, copper = footprint only (49 mm2). 2s2p (JESD51-7): 1.60 mm, top 70 um footprint only, In1/In2 35 um and bottom 70 um each 74.2 x 74.2 mm, phi 0.30 mm through vias (count not stated)"
+   },
+   "conditions": "JESD51-2A still air (stated); power not stated",
+   "theta_jc": {
+    "value": 1.3,
+    "unc": 1.0,
+    "source": "ASSUMED: not given by ROHM (only psi-JT 13 / 2); TI TO-252 RthetaJC(bot) borrowed"
+   },
+   "reading": {
+    "method": "numeric table",
+    "unc_KW": 0.1
+   },
+   "points": [
+    {
+     "label": "1s",
+     "top_mm2": 0,
+     "bottom_mm2": 0,
+     "theta_ja": 132.2,
+     "use": "fit"
+    },
+    {
+     "label": "2s2p",
+     "top_mm2": 0,
+     "inner_mm2": 5505.6,
+     "bottom_mm2": 5505.6,
+     "theta_ja": 23.2,
+     "use": "check"
+    }
+   ]
+  },
+  {
+   "id": "nexperia_an50019",
+   "vendor": "Nexperia",
+   "package": "LFPAK33 / LFPAK56 / LFPAK88",
+   "footprint": [
+    "Package_TO_SOT_SMD",
+    "LFPAK56"
+   ],
+   "source": "Nexperia AN50019 'Power MOSFET thermal boundary conditions study', Table 2 still air (page 7), board description section 2 (page 6)",
+   "url": "https://assets.nexperia.com/documents/application-note/AN50019.pdf",
+   "board": {
+    "w_mm": 70.0,
+    "h_mm": 50.0,
+    "thick_mm": 1.6,
+    "cu_oz": 2,
+    "note": "stated: FR4 70 x 50 x 1.6 mm, 1 in2 copper planes, 2 oz, plated vias (25 um plating, 1.2 x 1.2 mm array) on the multilayer boards; suspended in a 305 mm cube enclosure, natural convection. ASSUMED: the 1 in2 is a 25.4 mm square centred on the drain tab, inner layers also 70 um, via array 5 x 5"
+   },
+   "conditions": "still air, measured (stated)",
+   "theta_jc": {
+    "note": "Rth(j-mb) not given in AN50019; per-package values below ASSUMED, not read"
+   },
+   "reading": {
+    "method": "numeric table",
+    "unc_KW": 0.5
+   },
+   "points": [
+    {
+     "pkg": "LFPAK33",
+     "fp": "LFPAK33",
+     "rth_jmb": 2.5,
+     "rth_jmb_unc": 1.5,
+     "layers": 1,
+     "top_mm2": 645.16,
+     "theta_ja": 48,
+     "use": "fit"
+    },
+    {
+     "pkg": "LFPAK56",
+     "fp": "LFPAK56",
+     "rth_jmb": 1.0,
+     "rth_jmb_unc": 0.7,
+     "layers": 1,
+     "top_mm2": 645.16,
+     "theta_ja": 42,
+     "use": "fit"
+    },
+    {
+     "pkg": "LFPAK88",
+     "fp": "LFPAK88",
+     "rth_jmb": 0.5,
+     "rth_jmb_unc": 0.4,
+     "layers": 1,
+     "top_mm2": 645.16,
+     "theta_ja": 36,
+     "use": "fit"
+    },
+    {
+     "pkg": "LFPAK33",
+     "fp": "LFPAK33",
+     "rth_jmb": 2.5,
+     "rth_jmb_unc": 1.5,
+     "layers": 2,
+     "top_mm2": 645.16,
+     "theta_ja": 41,
+     "use": "fit"
+    },
+    {
+     "pkg": "LFPAK56",
+     "fp": "LFPAK56",
+     "rth_jmb": 1.0,
+     "rth_jmb_unc": 0.7,
+     "layers": 2,
+     "top_mm2": 645.16,
+     "theta_ja": 36,
+     "use": "fit"
+    },
+    {
+     "pkg": "LFPAK88",
+     "fp": "LFPAK88",
+     "rth_jmb": 0.5,
+     "rth_jmb_unc": 0.4,
+     "layers": 2,
+     "top_mm2": 645.16,
+     "theta_ja": 32,
+     "use": "fit"
+    },
+    {
+     "pkg": "LFPAK33",
+     "fp": "LFPAK33",
+     "rth_jmb": 2.5,
+     "rth_jmb_unc": 1.5,
+     "layers": 4,
+     "top_mm2": 645.16,
+     "theta_ja": 36,
+     "use": "fit"
+    },
+    {
+     "pkg": "LFPAK56",
+     "fp": "LFPAK56",
+     "rth_jmb": 1.0,
+     "rth_jmb_unc": 0.7,
+     "layers": 4,
+     "top_mm2": 645.16,
+     "theta_ja": 34,
+     "use": "fit"
+    },
+    {
+     "pkg": "LFPAK88",
+     "fp": "LFPAK88",
+     "rth_jmb": 0.5,
+     "rth_jmb_unc": 0.4,
+     "layers": 4,
+     "top_mm2": 645.16,
+     "theta_ja": 30,
+     "use": "fit"
+    }
+   ]
+  }
+ ],
+ "not_used": [
+  {
+   "source": "ST AN1703 'Guidelines for using ST's MOSFET SMD packages', Table 2 (page 20)",
+   "url": "https://www.st.com/resource/en/application_note/an1703-guidelines-for-using-sts-mosfet-smd-packages-stmicroelectronics.pdf",
+   "data": "Rth j-pcb, FR-4 2 oz: DPAK 62 C/W at 45 mm2 (min footprint), 50 C/W at ~1 in2; D2PAK 42 at 120 mm2, 34 at ~1 in2; SOT-223 38 at ~1 in2; PowerFLAT 5x6 31.2 at ~1 in2",
+   "why": "board size, layers and air not stated; the curves (Figs 3, 6, ...) have no point labels"
+  },
+  {
+   "source": "Diodes 'Understanding Thermal Resistance in the Real World' (pages 2-4)",
+   "url": "https://www.diodes.com/assets/Uploads/Understanding-Thermal-Resistance-in-the-Real-World-Application-Note.pdf",
+   "data": "PowerDI5060-8 (DMTH41M8SPSQ) measured 48.8 C/W at the largest pad (25.4 x 25.4 mm), 1 oz single-layer FR-4; RthJC 1.0 (datasheet) / 1.57 (measured)",
+   "why": "board size not stated, curves unlabelled; one point only"
+  },
+  {
+   "source": "onsemi AND8220/D Figure 1 'Theta-JA vs copper area for a Dpak'",
+   "url": "https://onsemi.com/pub/Collateral/AND8220-D.PDF",
+   "data": "plot only (about 150-750 mm2, 30-110 C/W, 1 and 2 oz)",
+   "why": "no point labels, board not stated"
+  },
+  {
+   "source": "ROHM TO252 note Figures 3-1-1 to 3-1-9 (theta-JA vs copper area, 1-8 layers)",
+   "url": "https://fscdn.rohm.com/en/products/databook/applinote/ic/power/linear_regulator/to252_thermal_resistance_information_an-e.pdf",
+   "data": "plots without point labels",
+   "why": "could not be digitised through the text fetch (direct PDF download blocked by the container's network allow-list)"
+  },
+  {
+   "source": "TI LM1117 thermal information table (JEDEC, simulated)",
+   "url": "https://www.ti.com/lit/gpn/lm1117",
+   "data": "RthetaJA: SOT-223 61.6, TO-252 45.1, TO-263 41.3 C/W; psi-JB 10.3 / 29.4 / 23.2",
+   "why": "JESD51-7 board, but TI's model board details (thermal vias, copper) not stated in the datasheet"
+  },
+  {
+   "source": "TI SNVAA39 (LM5013 thermals)",
+   "url": "https://ti.com/document-viewer/lit/html/SNVAA39",
+   "data": "none in the fetched text",
+   "why": "body not in the HTML returned"
+  }
+ ]
+}
