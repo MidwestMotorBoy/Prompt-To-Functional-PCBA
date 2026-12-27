@@ -101,15 +101,15 @@
   "C206": {
    "block": "Boost",
    "fields": {
-    "LCSC": "",
-    "MPN": "0603 X7R 47 nF 50 V",
-    "Notes": "compensation: starting values, not simulated"
+    "LCSC": "C21122",
+    "MPN": "CL10B223KB8NNNC",
+    "Notes": "compensation: simulated, see sim.json"
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "order": 13,
    "section": "LT3757 controller",
-   "value": "47n 50V"
+   "value": "22n 50V"
   },
   "C207": {
    "block": "Boost",
@@ -299,8 +299,8 @@
   "D401": {
    "block": "MCU",
    "fields": {
-    "LCSC": "C72043",
-    "MPN": "0603 green LED"
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04"
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
@@ -474,19 +474,19 @@
   "R204": {
    "block": "Boost",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C23231",
+    "MPN": "0603WAF6802T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 12,
    "section": "LT3757 controller",
-   "value": "10k"
+   "value": "68k"
   },
   "R205": {
    "block": "Boost",
    "fields": {
-    "LCSC": "C23140",
+    "LCSC": "C23164",
     "MPN": "0603WAF470KT5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -753,8 +753,8 @@
   "U201": {
    "block": "Boost",
    "fields": {
-    "LCSC": "C671464",
-    "MPN": "LT3757AEMSE#PBF",
+    "LCSC": "C671465",
+    "MPN": "LT3757AEMSE#TRPBF",
     "Notes": "LCSC number is the LT3757A (same pins; faster load response)"
    },
    "footprint": "Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm",

@@ -102,8 +102,8 @@ def hbridge(en_pwm, ph, nsleep, nfault, snsout, vref, isense):
         for ref, d_, s_, g_, gd in (("Q201", vm, mot_a, gha, gh1), ("Q202", mot_a, ls, gla, gl1)):
             q = part("Transistor_FET", "CSD18540Q5B", ref, "CSD18540Q5B", "Package_TO_SOT_SMD:TDSON-8-1", LCSC="C86513", MPN="CSD18540Q5B")
             q["D"] += d_; q["S"] += s_; q["G"] += g_
-        R("R210", "4.7R", "0603", gh1, gha, serves="Q201.G", LCSC="C23140", MPN="0603WAF470KT5E")
-        R("R211", "4.7R", "0603", gl1, gla, serves="Q202.G", LCSC="C23140", MPN="0603WAF470KT5E")
+        R("R210", "4.7R", "0603", gh1, gha, serves="Q201.G", LCSC="C23164", MPN="0603WAF470KT5E")
+        R("R211", "4.7R", "0603", gl1, gla, serves="Q202.G", LCSC="C23164", MPN="0603WAF470KT5E")
         C("C210", "10u 50V", "1206", vm, gnd, serves="Q201.D", LCSC="C13585", MPN="CL31A106KBHNNNE")
         C("C211", "100n 50V", "0603", vm, gnd, serves="Q201.D", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         # the input loop of half bridge A, as the path the current takes: C211/C210 -> Q201 drain to source -> MOT_A -> Q202
@@ -117,8 +117,8 @@ def hbridge(en_pwm, ph, nsleep, nfault, snsout, vref, isense):
         for ref, d_, s_, g_ in (("Q203", vm, mot_b, ghb), ("Q204", mot_b, ls, glb)):
             q = part("Transistor_FET", "CSD18540Q5B", ref, "CSD18540Q5B", "Package_TO_SOT_SMD:TDSON-8-1", LCSC="C86513", MPN="CSD18540Q5B")
             q["D"] += d_; q["S"] += s_; q["G"] += g_
-        R("R212", "4.7R", "0603", gh2, ghb, serves="Q203.G", LCSC="C23140", MPN="0603WAF470KT5E")
-        R("R213", "4.7R", "0603", gl2, glb, serves="Q204.G", LCSC="C23140", MPN="0603WAF470KT5E")
+        R("R212", "4.7R", "0603", gh2, ghb, serves="Q203.G", LCSC="C23164", MPN="0603WAF470KT5E")
+        R("R213", "4.7R", "0603", gl2, glb, serves="Q204.G", LCSC="C23164", MPN="0603WAF470KT5E")
         C("C212", "10u 50V", "1206", vm, gnd, serves="Q203.D", LCSC="C13585", MPN="CL31A106KBHNNNE")
         C("C213", "100n 50V", "0603", vm, gnd, serves="Q203.D", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         hot_loop("HL_HB_B", vm, gnd, ["Q203.D", "Q203.S", "Q204.D", "Q204.S", "R207.1", "R207.2"], ["C213", "C212"])
@@ -142,7 +142,7 @@ def buck():
         sw = declare(Net("SW_3V3"), kind="switching", current_a=0.6, swing_v=39, edge_ns=5, max_v=39)
         cb, fb = Net("CB_3V3"), Net("FB_3V3")
         u["VIN"] += vm; u["~{SHDN}"] += vm; u["GND"] += gnd; u["SW"] += sw; u["CB"] += cb; u["FB"] += fb
-        C("C301", "2.2u 50V", "1206", vm, gnd, serves="U301.VIN", LCSC="C13832", MPN="CL31B225KBHNNNE")
+        C("C301", "2.2u 50V", "1206", vm, gnd, serves="U301.VIN", LCSC="C50254", MPN="CL31B225KBHNNNE")
         C("C302", "100n 50V", "0603", vm, gnd, serves="U301.VIN", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         C("C303", "100n 50V", "0603", cb, sw, serves="U301.CB", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         d = part("Device", "D_Schottky", "D301", "SS16", "Diode_SMD:D_SMA", LCSC="C408259", MPN="SS16")
@@ -225,7 +225,7 @@ def mcu(en_pwm, ph, nsleep, nfault, snsout, vref, isense, vm_sns):
         ap, af = Net("LED_PWR_A"), Net("LED_FAULT_A")
         R("R409", "1k", "0603", v3v3, ap, LCSC="C21190", MPN="0603WAF1001T5E")
         R("R410", "1k", "0603", led_f, af, LCSC="C21190", MPN="0603WAF1001T5E")
-        for ref, a, col, lcsc in (("D402", ap, "green", "C72043"), ("D403", af, "red", "C2286")):
+        for ref, a, col, lcsc in (("D402", ap, "green", "C965804"), ("D403", af, "red", "C2286")):
             d = part("Device", "LED", ref, col, "LED_SMD:LED_0603_1608Metric", LCSC=lcsc, MPN=f"0603 {col} LED")
             d["A"] += a; d["K"] += gnd
         volts(3.6, nrst, swdio, swclk, led_f, ap, af)

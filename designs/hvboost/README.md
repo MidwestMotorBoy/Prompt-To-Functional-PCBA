@@ -66,7 +66,7 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
 | Block | Parts |
 |---|---|
 | Input (1xx) | MKDS 1,5 2-pin terminal, 2 A slow fuse (1206), SMBJ16A after the fuse, 100 nF, 10 uF 50 V, 100 uF 35 V electrolytic |
-| Boost (2xx) | LT3757 with VIN 100 nF + 10 uF, INTVCC 4.7 uF, RT 140k, SS 100 nF, compensation 10k + 47 nF. Enable: MCU pin, arming jumper JP201, 10k / 100k / 100 nF into SHDN. L201 33 uH (12 x 12 mm), Q201 IPD50R380CE (500 V, DPAK) with 4.7 ohm gate resistor, D201 ES1G (400 V, SMA), C208 100 nF 250 V (1206), C209 / C210 1 uF 250 V (1812). R207 47 mohm sense resistor with 22 ohm / 1 nF filter. Feedback 3 x 360k (1206) over 10.2k. Over-voltage: D202 SMAJ180A + R218 10k (1206) into FBX, D203 1N4148W from FBX to 3V3. Bleeder 2 x 220k (1206). "High voltage present" LED: 2 x 180k (1206), red LED, 22k across it |
+| Boost (2xx) | LT3757 with VIN 100 nF + 10 uF, INTVCC 4.7 uF, RT 140k, SS 100 nF, compensation 68k + 22 nF. Enable: MCU pin, arming jumper JP201, 10k / 100k / 100 nF into SHDN. L201 33 uH (12 x 12 mm), Q201 IPD50R380CE (500 V, DPAK) with 4.7 ohm gate resistor, D201 ES1G (400 V, SMA), C208 100 nF 250 V (1206), C209 / C210 1 uF 250 V (1812). R207 47 mohm sense resistor with 22 ohm / 1 nF filter. Feedback 3 x 360k (1206) over 10.2k. Over-voltage: D202 SMAJ180A + R218 10k (1206) into FBX, D203 1N4148W from FBX to 3V3. Bleeder 2 x 220k (1206). "High voltage present" LED: 2 x 180k (1206), red LED, 22k across it |
 | HV outputs (3xx) | 2 x MJD340 (DPAK) with 1k base resistor and 10k pull-down; MKDS 1,5 4-pin terminal: GND, OUT1, OUT2, HV |
 | MCU (4xx) | HT7533-1 (SOT-89) with 1 uF in and 10 uF out; STM32G030F6P6 with 4.7 uF + 100 nF and NRST 100 nF; HV monitor 3 x 1M (1206) / 43k / 10 nF; SWD header (5-pin), I2C header (4-pin), green status LED with 1k |
 
@@ -178,8 +178,14 @@ summary, not read from the page). The other limits are marked UNVERIFIED in thei
 
 1. **Safety review by the owner** (see the top). Decide there: the spacing standard that applies to the real use,
    coating, the enclosure, isolation of the I2C and SWD headers, a cover over the HV terminal, a discharge method.
-2. **Loop compensation is a starting value** (10k + 47 nF on VC), not simulated. Soft start (100 nF) and the
-   start-up overshoot against the 225 V limit are not checked.
+2. **Loop compensation is now set by the simulation gate** (`python3 tools/sim/sim.py gate designs/hvboost`,
+   2026-12-26, LT3757 constants from the data sheet: gm 230 uS, Ro 5 Mohm, current-mode gain 5.5 V/V). The first
+   values, 10k + 47 nF, had 47 deg phase margin at full load but 21 deg with both outputs off (only the on-board
+   dividers load HV, about 1 mA) and 13 deg at the worst corner; 47 nF was also above the data sheet's 470 pF-22 nF
+   range. Now **68k + 22 nF** (both JLC basic parts, C23231 and C21122): PM 51.7 deg or more and crossover 8.1 kHz or
+   less at all 192 corners, start-up peak 175 V, under the 178 V lowest over-voltage lockout. 56k + 27 nF also passes
+   (PM 48 deg) but 27 nF is an extended part. The gate's tolerance rows still fail (feedback window tighter than the
+   parts allow, current limit at 9 V, clamp vs max_v): see `out/sim/results.json` after a run.
 3. **Inductor**: the saturation current of SWRB1205S-330MT was not read from a datasheet. It must be above 2.55 A
    (the highest current limit). The footprint was taken from KiCad's library by name.
 4. **Inductor insulation**: a shielded drum inductor has no stated voltage rating between winding and core; at
@@ -190,7 +196,7 @@ summary, not read from the page). The other limits are marked UNVERIFIED in thei
    `budgets.json`), gate charge and the DPAK pin order; MJD340 pin order and gain at 25 mA; ES1G; SMAJ180A breakdown
    range and leakage; HT7533 input limit; the STM32G030 I2C pins (PA9 / PA10 remap, as on PD Tap); MKDS 1,5 voltage
    rating and the wire-entry side of its footprint (assumed +y local, as on the other boards).
-7. **Part numbers**: no LCSC number for F101, D101, D201, D202, C103, C203, C206, C208-C210, C401, C402, the 1206
+7. **Part numbers**: no LCSC number for F101, D101, D201, D202, C103, C203, C208-C210, C401, C402, the 1206
    high-voltage resistors, R203, R207, R208, R212, R217, R404 and the through-hole connectors. Found by web search
    this session: C671464 (LT3757A), C536786 (IPD50R380CE), C140579 (MJD340), C169386 (inductor). Stock was not
    checked. The LCSC part for U201 is the LT3757**A**.

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/hvboost.kicad_sch")
-		(date "2026-12-16T22:32:25")
+		(date "2026-12-26T21:12:42")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -1009,16 +1009,15 @@
 		)
 		(comp
 			(ref "C206")
-			(value "47n 50V")
+			(value "22n 50V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C21122")
 				(field
-					(name "MPN") "0603 X7R 47 nF 50 V")
+					(name "MPN") "CL10B223KB8NNNC")
 				(field
-					(name "Notes") "compensation: starting values, not simulated")
+					(name "Notes") "compensation: simulated, see sim.json")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -1035,15 +1034,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C21122")
 			)
 			(property
 				(name "MPN")
-				(value "0603 X7R 47 nF 50 V")
+				(value "CL10B223KB8NNNC")
 			)
 			(property
 				(name "Notes")
-				(value "compensation: starting values, not simulated")
+				(value "compensation: simulated, see sim.json")
 			)
 			(property
 				(name "Sheetname")
@@ -2050,13 +2049,13 @@
 		)
 		(comp
 			(ref "R204")
-			(value "10k")
+			(value "68k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C23231")
 				(field
-					(name "MPN") "0603WAF1002T5E")
+					(name "MPN") "0603WAF6802T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2073,11 +2072,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C23231")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF1002T5E")
+				(value "0603WAF6802T5E")
 			)
 			(property
 				(name "Sheetname")
