@@ -1,8 +1,66 @@
-{"part": "LP5907", "pdf": "lp5907.pdf (SNVS798; not in the repo)",
+{
+ "part": "LP5907",
+ "pdf": "lp5907.pdf (SNVS798Q, July 2025; downloaded from ti.com 2026-12-26)",
  "abs_max": [
-  {"pins": ["IN"], "max_v": 6, "page": 0, "quote": "UNVERIFIED from memory: VIN -0.3 6"},
-  {"pins": ["EN", "OUT"], "follows": "IN", "max_v": 0.3, "page": 0, "quote": "UNVERIFIED from memory: VOUT, VEN -0.3 to VIN + 0.3 (6 V max)"}],
- "rec_max": [{"pins": ["IN"], "max_v": 5.5, "page": 0, "quote": "UNVERIFIED from memory: VIN 2.2 5.5"}],
+  {
+   "pins": [
+    "IN"
+   ],
+   "max_v": 6,
+   "page": 4,
+   "quote": "VIN Input voltage –0.3 6 V"
+  },
+  {
+   "pins": [
+    "EN"
+   ],
+   "max_v": 6,
+   "page": 4,
+   "quote": "VEN Enable input voltage –0.3 6 V"
+  },
+  {
+   "pins": [
+    "OUT"
+   ],
+   "follows": "IN",
+   "max_v": 0.3,
+   "page": 4,
+   "quote": "Abs Max VOUT is the lessor of VIN + 0.3V, or 6V."
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "IN"
+   ],
+   "max_v": 5.5,
+   "page": 4,
+   "quote": "VIN Input supply voltage 2.2 5.5 V"
+  },
+  {
+   "pins": [
+    "EN"
+   ],
+   "max_v": 5.5,
+   "page": 4,
+   "quote": "VEN Enable input voltage 0 5.5 V"
+  }
+ ],
  "facts": {
-  "NOISE": {"value": 6.5, "unit": "uVrms", "page": 0, "quote": "UNVERIFIED from memory: output noise 6.5 uVrms, 10 Hz to 100 kHz, at 250 mA (10 uVrms at 1 mA)"},
-  "PSRR_1K": {"value": 82, "unit": "dB", "page": 0, "quote": "UNVERIFIED from memory: PSRR 82 dB at 1 kHz; it falls to roughly 40 dB near 1 MHz, which is why FB301 + C301 stand before it"}}}
+  "NOISE": {
+   "value": 6.5,
+   "unit": "uVrms",
+   "page": 0,
+   "quote": "UNVERIFIED from memory: output noise 6.5 uVrms, 10 Hz to 100 kHz, at 250 mA (10 uVrms at 1 mA)"
+  },
+  "PSRR_1K": {
+   "value": 82,
+   "unit": "dB",
+   "page": 0,
+   "quote": "UNVERIFIED from memory: PSRR 82 dB at 1 kHz; it falls to roughly 40 dB near 1 MHz, which is why FB301 + C301 stand before it"
+  }
+ },
+ "notes": [
+  "The earlier file gave EN 'VIN + 0.3'; the sheet gives EN its own 6 V limit. VOUT is also capped at 6 V."
+ ]
+}
