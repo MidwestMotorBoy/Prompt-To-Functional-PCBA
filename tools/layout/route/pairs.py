@@ -906,6 +906,10 @@ def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_pr
                 if it[0] == "T" and it[1] == L: er.paint_seg(am, it[2], it[3], it[4], it[5], it[6] / 2 + er.CLR + hb, X0w, Y0w, 1)
                 elif it[0] == "V": er.paint_seg(am, it[2], it[3], it[2], it[3], it[4] / 2 + er.CLR + hb, X0w, Y0w, 1)
             pen[i] += am.astype(np.float32) * avoid_price
+            for it in avoid:           # items that carry their own price (the bus corridors of other pairs)
+                if len(it) > 7 and it[0] == "T" and it[1] == L:
+                    bm = np.zeros((h, wd), np.uint8); er.paint_seg(bm, it[2], it[3], it[4], it[5], it[6] / 2 + er.CLR + hb, X0w, Y0w, 1)
+                    pen[i] += bm.astype(np.float32) * (float(it[7]) - avoid_price)
         nbl = L + 1 if L == 0 else L - 1 if L == er.NL - 1 else None
         if nbl is not None and nbl not in er.PLANES:
             # the run's reference is the next layer, which is not a plane: where another net pours there the run has
@@ -1065,7 +1069,7 @@ def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_pr
     return dict(rids=rids, layer=Ls[0], layers=Ls, vias=len(joints), stitch=st, swap=len(xv) == 2, a_off=a_off, run=run, lenP=lp_, lenN=ln_, brk=brk, trunkP=_length(itP), trunkN=_length(itN))
 
 
-def lay_moving_power(W, pr, A, B, opt, log=print):
+def lay_moving_power(W, pr, A, B, opt, log=print, extra_avoid=()):
     """lay_run where pinned power-pass joins (er.relayable) are in the way: they are pulled, the run is searched with
     a price on their old copper, and each join that the run now blocks is laid again around it (eroute.power_relay:
     its own two ends, its width, the power pass's prices); the rest go back as they were. Everything is undone when
@@ -1081,7 +1085,7 @@ def lay_moving_power(W, pr, A, B, opt, log=print):
     if not pw: return dict(why="no power join to move")
     snap = W.snapshot(); old = [(W.dyn[r]["net"], dict(W.dyn[r]["meta"]), list(W.dyn[r]["items"])) for r in pw]
     W.rip(pw)
-    res = lay_run(W, pr, A, B, opt, log, avoid=[it for _, _, its in old for it in its])
+    res = lay_run(W, pr, A, B, opt, log, avoid=[it for _, _, its in old for it in its] + list(extra_avoid))
     if not res or "rids" not in res:
         W.restore(snap); return dict(why=(res or {}).get("why", "no run") + " (with the power joins pulled too)")
     moved = []
@@ -1245,9 +1249,40 @@ def _lay_links(W, pr, c, opt, log):
     return out
 
 
+BUS = os.environ.get("EROUTE_PAIR_BUS", "0") != "0"               # pairs into one chip: keep out of the others' corridors
+BUS_PRICE = float(os.environ.get("EROUTE_PAIR_BUS_PRICE", "30"))
+
+
+def _corridors(W, pr, prs, done_names, chip_ref, log):
+    """the ways the pairs not laid yet will need into the chip chip_ref: from the midpoint of their two pins, across
+    the chip on the far outer layer and a little way out in front of the pins (where their crossover vias go) on both
+    outer layers. Returned as thin tracks for lay_run's avoid (each costs BUS_PRICE a cell within the run's half band)"""
+    out = []
+    for q in prs:
+        if q["name"] == pr["name"] or q["name"] in done_names: continue
+        cl, _ = _clusters(W, q["p"], q["n"])
+        for c in cl:
+            pp = [p for p in c["P"] if p["ref"] == chip_ref]; nn = [p for p in c["N"] if p["ref"] == chip_ref]
+            if not pp or not nn: continue
+            p, n = pp[0], nn[0]; M = ((p["x"] + n["x"]) / 2, (p["y"] + n["y"]) / 2)
+            f = _outward(W, p)
+            if not f: continue
+            a = (M[0] - f[0] * 8.0, M[1] - f[1] * 8.0); b = (M[0] + f[0] * 2.5, M[1] + f[1] * 2.5)
+            cw = 2 * (q["w"] + q["gap"] / 2)        # the other pair's own band: the run keeps its band plus the clearance from it
+            out.append(("T", er.NL - 1, a[0], a[1], b[0], b[1], cw, BUS_PRICE))
+            # and the straight way from the pair's other end to the top of that corridor (a rubber band of its route)
+            far = [c2 for c2 in cl if c2 is not c]
+            if far and os.environ.get("EROUTE_PAIR_BUS_BAND", "1") != "0":
+                fx, fy = far[0]["xy"]
+                for Lb in (0, er.NL - 1):
+                    out.append(("T", Lb, fx, fy, a[0], a[1], cw, BUS_PRICE / 4))
+            out.append(("T", 0, M[0] + f[0] * 0.8, M[1] + f[1] * 0.8, b[0], b[1], cw, BUS_PRICE))
+    return out
+
+
 def _lay_pairs(W, prs, opt, log):
     """one try of the pair pass in this order: (laid, left, names left, total skew)"""
-    done = left = 0; failed = []; skew = 0.0
+    done = left = 0; failed = []; skew = 0.0; laid_names = set()
     for pr in prs:
         P, N = pr["p"], pr["n"]
         if any(rec["meta"].get("pair") == pr["name"] for rec in W.dyn.values()):
@@ -1272,17 +1307,18 @@ def _lay_pairs(W, prs, opt, log):
             res = None; tag = ""
             for A, B in (good[:3] or combos[:1]):
                 tag = "%s.%s/%s.%s -> %s.%s/%s.%s" % (A[0]["ref"], A[0]["num"], A[1]["ref"], A[1]["num"], B[0]["ref"], B[0]["num"], B[1]["ref"], B[1]["num"])
-                res = lay_run(W, pr, A, B, opt, log)
+                av = _corridors(W, pr, prs, laid_names, B[0]["ref"], log) if BUS else ()
+                res = lay_run(W, pr, A, B, opt, log, avoid=av, avoid_price=4.0) if av else lay_run(W, pr, A, B, opt, log)
                 if (res is None or "rids" not in res) and good:
-                    res2 = lay_run(W, pr, A, B, opt, log, margin=9.0)
+                    res2 = lay_run(W, pr, A, B, opt, log, margin=9.0, avoid=av, avoid_price=4.0) if av else lay_run(W, pr, A, B, opt, log, margin=9.0)
                     if res2 and "rids" in res2: res = res2
                 if (res is None or "rids" not in res) and good and os.environ.get("EROUTE_PAIR_MOVE", "1") == "1":
-                    res2 = lay_moving_power(W, pr, A, B, opt, log)
+                    res2 = lay_moving_power(W, pr, A, B, opt, log, extra_avoid=av)
                     if os.environ.get("PAIR_DEBUG"): log("    moving power joins: %s" % ("laid" if res2 and "rids" in res2 else (res2 or {}).get("why")))
                     if res2 and "rids" in res2: res = res2
                 if res and "rids" in res: break
             if res and "rids" in res:
-                done += 1
+                done += 1; laid_names.add(pr["name"])
                 res["lenP"] += links.get(P, 0.0); res["lenN"] += links.get(N, 0.0)     # skew counted pad to pad
                 if os.environ.get("EROUTE_PAIR_TUNE", "1") != "0": _tune_skew(W, pr, res, log)
                 b = res["brk"]

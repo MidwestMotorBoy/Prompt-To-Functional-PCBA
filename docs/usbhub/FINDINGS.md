@@ -90,9 +90,32 @@ the pairs sharing a chip edge as one nested group into a via row**, then each pa
 board like this one is better served by the agent drawing the pairs and the router leaving them alone (which it
 does).
 
+## Bus step (same day): stopped, falls short
+
+Asked next: lay the four downstream pairs as a bus, and stop if it still falls short of the hand board. What was
+tried (`EROUTE_PAIR_BUS=1`, off by default): while a pair is laid, every pair not yet laid into the same chip has a
+priced corridor (its column across the chip on B.Cu and its via row in front of its pins, as wide as its band), plus
+a priced straight line from its far end to that column. Four settings (corridor price 30 and 1000, crossover end
+0.5 and 0.85 mm beside the pins, with and without the straight lines) all gave **3 of 5 pairs together**, the same
+count as without the step, so no full route was run. Picture: `runs/bus_try_router_pairs.png`. Why it fails: the
+pairs are still laid one at a time, and whichever goes first takes the cheap way (DN4 runs along the bottom of the
+chip on B.Cu, right through where DN2 and DN3 need their via rows). Prices only nudge it. Opus's board solves it as
+one plan: a nesting order (the pair whose pins are nearest the corner runs outermost), one column per pair, and one
+row of eight vias.
+
+**Recommendation for the kit default on boards with several pairs into one chip edge: the agent draws the pairs
+(as the Opus bench did, 19 of 19 hard rules), the router leaves hand-drawn pairs alone (it does), and the rules grade
+them.** Keep the router's pair pass for pairs that do not crowd each other (a single upstream pair, USB Dev), with via
+pairs, links-first and crossovers opt-in per pack. Two cheaper things would help the agent more than more router
+work: (1) a pair-drawing helper (`L pair`): the agent gives a centre line, layers and via spots, and the tool writes
+both lines at the class width and gap, the staggered crossover vias and the ground stitch vias, and reports skew; (2)
+fixing the grader's track graph (the DN1 20.7 mm reading). A real bus router (global nesting order, column and via
+row assignment, then per-pair runs) is possible but is days of work with an uncertain result; it is Logan's call
+whether that is worth it.
+
 ## What the default kit changes for other boards
 
-Off unless a pack asks: via pairs (`EROUTE_PAIR_VIAS`), crossovers and starts on the other layer (need via pairs), links first (`EROUTE_PAIR_LINKS`), `IC_PASS_TERMINALS`. On for every board with pairs: skew
+Off unless a pack asks: via pairs (`EROUTE_PAIR_VIAS`), crossovers and starts on the other layer (need via pairs), links first (`EROUTE_PAIR_LINKS`), the bus corridors (`EROUTE_PAIR_BUS`, no gain found), `IC_PASS_TERMINALS`. On for every board with pairs: skew
 bumps, retry order, class-width uncoupled pieces, pair-net via price, port choice away from connectors, the In2
 reference price. Ferrite beads as series parts applies to every board (the sensor board has two). USB Dev and the
 sensor board were not re-routed after these changes.
