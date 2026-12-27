@@ -1273,6 +1273,10 @@ class World:
         or None. With ghost=True routed copper of other nets may be crossed at a price; the result lists the crossed
         route ids in 'blockers' and nothing is added."""
         layers = ROUTE_LAYERS if layers is None else layers
+        nw = getattr(self, "netw", None)
+        if nw and n in nw and w < nw[n] and not tap: w = nw[n]          # a net with a width of its own (pairs.py: the 45 ohm line of a pair net)
+        nv = getattr(self, "netvia", None)
+        if nv and n in nv and via_cost < nv[n]: via_cost = nv[n]         # a net whose vias cost more (pairs.py: a pair net's uncoupled pieces stay on their layer)
         lcost = LCOST if lcost is None else lcost
         pref = PREF if pref is None else pref
         need_d = w / 2 + (CLR + self.reach_x(n) if self.cclr else CLR) + TOL_D

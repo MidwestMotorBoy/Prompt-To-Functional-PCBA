@@ -21,3 +21,4 @@
 [ -n "${QUIET_AGG+x}" ] || QUIET_AGG='^$'
 [ -n "${QUIET_NETS+x}" ] || QUIET_NETS='^(XTALIN|XTALOUT|RBIAS|PLLFILT)$'
 export BOARD_BUDGETS
+: "${IC_PASS_TERMINALS=1}"; export IC_PASS_TERMINALS   # the port switch U301 and the LDO U102 carry current between power nets (tools/copper/roles.py)
