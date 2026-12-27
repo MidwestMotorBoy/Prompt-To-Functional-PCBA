@@ -142,6 +142,33 @@ it is now opt-in (`FB_SERIES=1`, no pack sets it). (2) Routed again from scratch
 In2 under DN2-4 (16/19): the usbhub pack now sets `ROUTE_LAYERS=0,3`, as the skill already advised for boards whose
 inner layers must stay unbroken. With both, both boards are back at the bench's 19/19.
 
+## Opus 5.6 from a clean start (2026-12-27)
+
+Logan asked for Opus 5.6 on everything; the runs above were Opus 5.5. Same brief and caps, clean checkout of commit
+b31ae97 (this branch merged with main) with the hub-specific hints taken out, leak scan 0 hits. Both boards regraded
+on that commit:
+
+| | Opus 5.6 (h2e) | Opus 5.5 (h1b) |
+|---|---|---|
+| hard / soft | 19/19, 40/45 | 19/19, 35/45 |
+| automatic points | 50.8 of 55 | 51.1 of 55 |
+| DRC / open | 0 / 0 | 0 / 0 |
+| skew up; DN1-4 (mm) | 1.256; 0.73, 0.04, 0.04, 0.73 | 0.83; 0.12, 0.04, 0.12, 0.12 |
+| vias per line, up / down | 0 / 2 | 2 / 2 |
+| track length | 877 mm | 1066 mm |
+| R/C pads with a via centred in them | 26 | 34 |
+| wall time | 39 min | 1 h 10 |
+
+One run each, and 5.6 had the newer kit, so this is not a clean model comparison. The loss figures (0.017 against
+0.001 W) do not compare: the 5.5 board's plan predates the loss model seeing the port switch. 5.6 turned the hub so the
+downstream pairs fan out symmetrically from the middle, kept the upstream pair on one layer and gave port power short wide
+copper. It used neither `L pair` nor the router's pair pass, so it is no evidence for them. Its picture review was a
+self-review. Soft misses: pair spacing at the pin fan-out (4), C212 distance.
+
+Kit gaps it reported (`runs/h2e_gaps.md`): planner ground vias ignore hand copper and short hand-drawn pairs; no way to
+say "I draw this net"; `hcheck` does not say its board is stale; nothing checks for vias in pads. Pictures:
+`runs/pairs_56_vs_55.png`, `runs/all_tracks_56_vs_55.png`.
+
 ## What the default kit changes for other boards
 
 Off unless a pack asks: via pairs (`EROUTE_PAIR_VIAS`), crossovers and starts on the other layer (need via pairs), links first (`EROUTE_PAIR_LINKS`), the bus corridors (`EROUTE_PAIR_BUS`, no gain found), `IC_PASS_TERMINALS`, ferrite beads as series parts (`FB_SERIES`), the `L pair` helper. On for every board with pairs: skew
