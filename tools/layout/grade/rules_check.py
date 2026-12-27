@@ -259,12 +259,18 @@ class Board:
                 for k in byL.get(L, ()):
                     d = math.hypot(k[0] - kv[0], k[1] - kv[1])
                     if 0 < d <= v["size"] / 2: link(kv, k, d, dict(layer=L, a=(kv[0], kv[1]), b=(k[0], k[1]), w=0.0, inpad=True))
+        # two track ends whose round caps overlap: one end lies within the half width of the wider track ending
+        # there (a breakout that stops inside the run's end, as KiCad's connectivity sees it)
+        endw = {}
+        for s in segs:
+            for q in (s["a"], s["b"]):
+                k = K(q[0], q[1], s["layer"]); endw[k] = max(endw.get(k, 0.0), s["w"])
         for L, ks in byL.items():
             wmin = min([s["w"] for s in segs if s["layer"] == L] or [0.1]) / 2
             for i, a in enumerate(ks):
                 for b in ks[i + 1:]:
                     d = math.hypot(a[0] - b[0], a[1] - b[1])
-                    if 0 < d <= wmin: link(a, b, d, dict(layer=L, a=(a[0], a[1]), b=(b[0], b[1]), w=0.0, inpad=True))
+                    if 0 < d <= max(wmin, max(endw.get(a, 0.0), endw.get(b, 0.0)) / 2 - 1e-6): link(a, b, d, dict(layer=L, a=(a[0], a[1]), b=(b[0], b[1]), w=0.0, inpad=True))
         nodes = list(G)
         for p in pads:
             pk = ("pad", p["ref"], p["num"]); G.setdefault(pk, []); inside = []
