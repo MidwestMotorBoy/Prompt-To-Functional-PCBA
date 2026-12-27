@@ -244,14 +244,14 @@
   "D101": {
    "block": "PD Input",
    "fields": {
-    "LCSC": "C353466",
-    "MPN": "SMAJ20A"
+    "LCSC": "C523793",
+    "MPN": "TVS2200DRVR"
    },
-   "footprint": "Diode_SMD:D_SMA",
-   "lib": "Device:D_TVS",
+   "footprint": "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+   "lib": "Power_Protection:TVS2200DRV",
    "order": 1,
    "section": "USB-C receptacle and clamp",
-   "value": "SMAJ20A"
+   "value": "TVS2200DRVR"
   },
   "D301": {
    "block": "Output",
@@ -376,11 +376,11 @@
   "R101": {
    "block": "PD Input",
    "fields": {
-    "LCSC": "C21190",
-    "MPN": "0603WAF1001T5E",
-    "Notes": "VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF"
+    "LCSC": "C844867",
+    "MPN": "CRCW12061K00FKEAHP",
+    "Notes": "VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF. At 20 V into the 3.3 V VDD clamp it takes (20 - 3.3)^2 / 1k = 0.28 W (0.31 W at 21 V): 1206 rated 0.75 W, not an 0603's 0.1 W"
    },
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
    "lib": "Device:R",
    "order": 4,
    "section": "CH224K PD sink controller",
@@ -1046,7 +1046,19 @@
    ],
    [
     "D101",
+    "1"
+   ],
+   [
+    "D101",
     "2"
+   ],
+   [
+    "D101",
+    "3"
+   ],
+   [
+    "D101",
+    "7"
    ],
    [
     "D301",
@@ -1466,7 +1478,15 @@
    ],
    [
     "D101",
-    "1"
+    "4"
+   ],
+   [
+    "D101",
+    "5"
+   ],
+   [
+    "D101",
+    "6"
    ],
    [
     "J101",

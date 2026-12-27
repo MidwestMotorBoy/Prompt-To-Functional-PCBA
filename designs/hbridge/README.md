@@ -16,8 +16,11 @@ holes are placed. **Nothing has been laid out, ordered or built.**
 Nobody was asked the questions a requirements stage would ask, so these answers are assumed. To change one, edit
 `top.py`:
 
-- Supply 12-24 V nominal, **25 V maximum in steady state** (no 24 V lead-acid charging at 28.8 V). Surges are
-  clamped by an SMBJ24CA at 38.9 V. That clamp level is the `max_v` of every supply-side net.
+- Supply 12-24 V nominal, **24 V maximum in steady state** (no 24 V lead-acid charging at 28.8 V). 24 V is the
+  SMBJ24CA's working voltage: above it the TVS starts to leak, so a supply that sits higher needs a different clamp.
+  A higher-voltage TVS is not a drop-in: the next size up (SMBJ26CA) clamps at about 42 V, over the 40 V FETs and
+  the 40 V rows of the P-FET and buck. Surges are clamped by the SMBJ24CA at 38.9 V. That clamp level is the `max_v`
+  of every supply-side net. (Until 2026-12-26 this said 25 V, above the TVS working voltage; the bring-up plan found it.)
 - Gate driver: **DRV8701E** (PH/EN interface: PWM on EN, direction on PH). It drives the high-side gates from a
   **charge pump** (VCP, CPH/CPL), not from bootstrap capacitors. The prompt named the DRV8701 and also said
   "bootstrap supplies". The two do not fit together, so the named part was kept. Its charge pump allows 100 % duty.
@@ -26,7 +29,8 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
 - Bridge FETs: CSD18540Q5B (60 V, 2.2 mohm, SON 5x6). Gate current set to 100 mA source / 300 mA sink (R201 = 1M).
   4.7 ohm gate resistors.
 - Reverse-polarity protection: an SQJ409EP P-FET (-40 V) with a 15 V gate-clamp zener.
-- 3.3 V rail: LMR16006Y buck (60 V, 2.1 MHz, needs an external Schottky), 10 uH.
+- 3.3 V rail: LMR16006X buck (60 V, 0.7 MHz, needs an external Schottky), 22 uH. Not the 2.1 MHz Y version: 3.3 V from
+  24-39 V needs a 45-73 ns on-time at 2.1 MHz, under its 80 ns typical minimum (changed 2026-12-26).
 - MCU: **STM32G0B1KBT6** (LQFP-32). It is the smallest STM32G0 with FDCAN. The CAN transceiver is an SN65HVD230
   (3.3 V). There are two JST-XH connectors for a daisy chain, a 120 ohm termination behind solder jumper JP401,
   and a PESD1CAN clamp.
@@ -42,7 +46,7 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
 |---|---|
 | Power input (1xx) | MKDS 3 terminal, SMBJ24CA, SQJ409EP reverse-polarity FET with a 15 V zener and 47k, 2 x 220 uF 50 V electrolytic (10 x 10.5), VM divider 100k / 7.5k to the ADC |
 | H-bridge (2xx) | DRV8701E (VQFN-24): VM, charge-pump, AVDD and DVDD capacitors; IDRIVE 1M; VREF 100k / 10 nF; pull-ups on nFAULT and SNSOUT. 4 x CSD18540Q5B with 4.7 ohm gate resistors. Per half bridge, 10 uF 1206 + 100 nF bus ceramics. 3 mohm 2512 shunt with 10 ohm / 1 nF Kelvin filter into SP/SN. SO output divided 1.5k / 3.3k to keep the ADC pin under 3.6 V. MKDS 3 motor terminal |
-| Buck 3V3 (3xx) | LMR16006YDDCR, SS16, 10 uH FNR4030S, 33k / 10k divider (3.29 V), 2.2 uF + 100 nF in, 22 uF + 100 nF out |
+| Buck 3V3 (3xx) | LMR16006XDDCR, SS16, 22 uH FNR4030S, 33k / 10k divider (3.29 V), 2.2 uF + 100 nF in, 22 uF + 100 nF out |
 | MCU (4xx) | STM32G0B1KBT6 with decoupling and NRST capacitor; SN65HVD230 + PESD1CAN + 120 ohm / JP401 + 2 x JST-XH 3-pin; encoder header with 3 x (10k pull-up, 1k, 1 nF); SWD header; green power LED, red fault LED (GPIO) |
 
 Layout facts declared in the code (and written to `out/constraints.json`):
