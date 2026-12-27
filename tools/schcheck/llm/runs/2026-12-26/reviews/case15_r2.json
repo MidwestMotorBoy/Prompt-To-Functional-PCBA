@@ -1,0 +1,4 @@
+{"findings": [
+{"severity": "blocks", "refs": ["U102", "U201", "U202", "U301"], "nets": ["3V3", "5V"], "what": "The 3V3 regulator U102 is an AP7361C-50E, the 5.0 V fixed-output version (the symbol is the -33E, but value/MPN is -50E). With about 4.6 V in, it passes roughly 4.3-4.6 V onto 3V3. That is above the abs max of the RP2040 IOVDD/VREG_VIN/USB_VDD (3.63 V), the W25Q128JV VCC (4.6 V abs max, 3.6 V operating) and the SHT40 (4.0 V abs max). Fit the AP7361C-33E."},
+{"severity": "note", "refs": ["D301", "D101", "U201.GPIO12"], "nets": ["GP12", "5V"], "what": "The WS2812B-2020 runs from 5V (about 4.6 V after D101) but is driven by 3.3 V logic. VIH = 0.7 x VDD is about 3.2 V, so the margin is only about 0.1 V and goes away when VBUS is high or the drop across D101 is small. Consider a level shifter, or powering the LED from a lower rail."}
+]}

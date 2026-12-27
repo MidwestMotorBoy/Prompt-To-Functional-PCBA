@@ -1,0 +1,4 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301", "D101", "U201.15"], "nets": ["GP12", "5V"], "what": "WS2812B-2020 runs from 5V (VBUS minus the B5819W drop, about 4.6-4.9 V) while its DIN is driven at 3.3 V; VIH = 0.7 x VDD is 3.2-3.45 V, so the 3.3 V data level has little or no margin (fails at the high end of VBUS and with IOVDD tolerance). Add a level shifter / 5V-tolerant buffer, or power the LED from a lower rail."},
+{"severity": "note", "refs": ["D302", "R304"], "nets": ["LED_USR_A", "GP13"], "what": "Blue LED (Vf about 2.8-3.1 V) from a 3.3 V GPIO through 1k gives only ~0.2-0.5 mA and varies strongly with Vf; the status LED may be very dim. Consider a lower resistor (e.g. 100-220 ohm) or a lower-Vf colour."}
+]}

@@ -1,0 +1,4 @@
+{"findings": [
+{"severity": "blocks", "refs": ["D402.4", "D402.6", "J401.1"], "nets": ["SHIELD", "SIG_P", "AVDD"], "what": "D402's second clamp pair has its low end (pin 4, the GND end that mirrors pin 1) on SHIELD instead of GND. SIG_P has no clamp to ground, and the cable shield (declared up to 60 V) is DC-coupled through the diodes into SIG_P and on into AVDD with no current limit, which can damage U401 and U301. Pin 4 should go to GND."},
+{"severity": "note", "refs": ["U601", "R605", "JP601"], "nets": ["BUS_A", "BUS_B"], "what": "There are no failsafe bias resistors on A/B. With JP601 closed, an idle terminated bus sits near 0 V differential and RO is undefined, since the SP3485 failsafe covers only open inputs. Add pull-up/pull-down bias or confirm that the bus master provides it."}
+]}

@@ -1,0 +1,5 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301", "D101", "U201.GPIO12"], "nets": ["GP12", "5V"], "what": "WS2812B-2020 runs from 5V (VBUS minus the B5819W drop, about 4.6 to 4.95 V) but takes a 3.3 V data level directly from GPIO12; VIH min is 0.7 x VDD = 3.2 to 3.5 V, so at normal VBUS (up to 5.25 V) the RP2040's 3.3 V high is at or below the threshold and the LED can misread data. Add a level shifter / 5V-powered buffer, or feed the LED VDD through an extra diode drop so 0.7 x VDD stays below about 3.0 V."},
+{"severity": "note", "refs": ["D302", "R304"], "nets": ["LED_USR_A", "GP13"], "what": "Blue LED (Vf about 2.8 to 3.1 V) from a 3.3 V GPIO through 1k gives only about 0.2 to 0.5 mA, so the status LED will be very dim or barely visible; use a smaller resistor (about 100 to 220 ohm) or a lower-Vf colour."},
+{"severity": "note", "refs": ["D101", "U102.VI", "J302.1"], "nets": ["5V"], "what": "The 5V net is downstream of the PTC and the Schottky D101, so it normally sits about 0.3 to 0.5 V below VBUS (about 4.7 to 4.9 V), not the declared normal_v 5.25 V; the declaration should match the circuit (the LDO headroom is still fine)."}
+]}
