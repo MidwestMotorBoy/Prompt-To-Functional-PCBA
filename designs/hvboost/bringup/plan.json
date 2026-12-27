@@ -1,12 +1,12 @@
 {
  "board": "hvboost",
- "generated": "2026-12-26T21:26:23Z",
+ "generated": "2026-12-27T15:37:45Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "3eadad83e5d7",
-  "constraints": "080a23b98c79",
+  "netlist": "ceab4614da18",
+  "constraints": "154b979b4c7d",
   "hints": "af2d66d298c5",
-  "limits": "f8601b83e620"
+  "limits": "3b6fa0b38dd1"
  },
  "grade": null,
  "sources": [
@@ -163,7 +163,8 @@
     }
    ],
    "resistor_draw_a": {
-    "HV": 6.934e-05
+    "HV": 6.934e-05,
+    "3V3": 0.0001031
    },
    "note": "",
    "assume": {
@@ -256,7 +257,8 @@
     }
    ],
    "resistor_draw_a": {
-    "HV": 6.934e-05
+    "HV": 6.934e-05,
+    "3V3": 0.0001031
    },
    "note": "",
    "assume": {
@@ -308,7 +310,8 @@
     }
    ],
    "resistor_draw_a": {
-    "HV": 6.934e-05
+    "HV": 6.934e-05,
+    "3V3": 0.0001031
    },
    "note": "",
    "assume": {
@@ -361,7 +364,8 @@
     }
    ],
    "resistor_draw_a": {
-    "HV": 0.0002817
+    "HV": 0.0002817,
+    "3V3": 0.0001031
    },
    "note": "",
    "assume": {
@@ -412,7 +416,8 @@
     }
    ],
    "resistor_draw_a": {
-    "HV": 0.001049
+    "HV": 0.001049,
+    "3V3": 0.0001031
    },
    "note": "",
    "assume": {
@@ -463,7 +468,8 @@
     }
    ],
    "resistor_draw_a": {
-    "HV": 0.001049
+    "HV": 0.001049,
+    "3V3": 0.0001031
    },
    "note": "",
    "assume": {
@@ -515,7 +521,8 @@
     }
    ],
    "resistor_draw_a": {
-    "HV": 0.0008591
+    "HV": 0.0008591,
+    "3V3": 0.0001031
    },
    "note": "",
    "assume": {
@@ -567,7 +574,8 @@
     }
    ],
    "resistor_draw_a": {
-    "HV": 0.001301
+    "HV": 0.001301,
+    "3V3": 0.0001031
    },
    "note": "",
    "assume": {
@@ -913,7 +921,7 @@
    "id": "S0.ic",
    "stage": "S0",
    "kind": "visual",
-   "what": "pin 1 mark of each IC: U201, U401, U402",
+   "what": "pin 1 mark of each IC: U201, U401, U402, U403",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -966,9 +974,11 @@
    "expect": {
     "min": 10.0,
     "warn_below": 100.0,
-    "unit": "ohm"
+    "unit": "ohm",
+    "max": 35200.0,
+    "model": 32000.0
    },
-   "basis": "no resistor path to GND: expect a high reading that climbs as 14.8 uF charges; 14.8 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 32 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 14.8 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "3V3",
@@ -1111,11 +1121,11 @@
    "what": "input current at 12 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 6.934e-05,
+    "min": 0.0001724,
     "max": 0.04,
     "unit": "A"
    },
-   "basis": "69.3 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "basis": "172 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
