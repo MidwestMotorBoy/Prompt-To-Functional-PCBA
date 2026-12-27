@@ -67,7 +67,7 @@ def erc(folder, design, project="m"):
     folder = os.path.abspath(folder); sheets = f"{folder}/sheets"
     r = subprocess.run([sys.executable, f"{design}/draw.py", folder, sheets, project], capture_output=True, text=True, cwd=design)
     if r.returncode: return None
-    subprocess.run(["docker", "run", "--rm", "-u", "0", "-v", f"{os.path.abspath(sheets)}:/w", "-w", "/w", "kicad/kicad:10.0", "kicad-cli", "sch",
+    subprocess.run(["docker", "run", "--rm", "-u", "0", "-v", f"{os.path.abspath(sheets)}:/w", "-w", "/w", os.environ.get("KICAD_IMAGE", "kicad/kicad:10.0"), "kicad-cli", "sch",
                     "erc", "--format", "json", "--severity-all", "-o", "/w/erc.json", f"{project}.kicad_sch"], capture_output=True)
     try: rep = json.load(open(f"{sheets}/erc.json"))
     except Exception: return None

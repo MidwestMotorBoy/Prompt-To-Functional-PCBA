@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")"; REPO=$(cd ../.. && pwd); PACK=$REPO/tools/layout/boards/sensor; T=$(mktemp -d)
 cp out/netlist.json mech.json $REPO/tools/import/netlist_to_board.py $REPO/tools/layout/place/{fpdump.py,apply.py,park.py,plib.py} "$T/"
 cp $REPO/tools/layout/boards/pdtap/template/board.kicad_pcb "$T/settings.kicad_pcb"
-K="docker run --rm -u 0 -v $T:/w -w /w kicad/kicad:10.0 sh -c"
+K="docker run --rm -u 0 -v $T:/w -w /w ${KICAD_PY_IMAGE:-${KICAD_IMAGE:-kicad/kicad:10.0}} sh -c"
 $K "python3 netlist_to_board.py netlist.json mech.json settings.kicad_pcb first.kicad_pcb 2>&1 | grep -v swig; python3 fpdump.py first.kicad_pcb first.json 2>&1 | grep -v swig"
 PLACE_RULES=$PACK/place_rules.json BOARD_CONSTRAINTS=$PWD/out/constraints.json BOARD_NETLIST=$PWD/out/netlist.json \
   python3 $REPO/tools/layout/place/park.py "$T/first.json" "$T/park.json"

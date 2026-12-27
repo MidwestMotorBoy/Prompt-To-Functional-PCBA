@@ -9,7 +9,8 @@ python3 top.py $OUT
 python3 $S/02-seeded-faults/intent_check.py check $OUT limits limitsmap.json $S/01-blocks-as-code/design
 # voltage spacing gate: every net over 30 V sits in a voltage domain of spacing.json that covers its max_v (or is waived)
 python3 ../../tools/spacing/spacing.py spacing.json --constraints $OUT/constraints.json --check
-rm -rf $OUT/sheets; HERE=$PWD; (cd $S/01-blocks-as-code/design && python3 draw.py $HERE/$OUT $HERE/$OUT/sheets hvboost)
+# DRAW_KEEP=1 keeps edits made to out/sheets in KiCad (spikes/09-drawer-reconcile)
+[ -n "$DRAW_KEEP" ] || rm -rf $OUT/sheets; HERE=$PWD; (cd $S/01-blocks-as-code/design && python3 draw.py $HERE/$OUT $HERE/$OUT/sheets hvboost)
 bash $S/01-blocks-as-code/tools/check.sh $OUT/sheets hvboost $OUT/netlist.json
 # ERC. The sheet drawer places no power flags, so KiCad reports "power pin not driven" for every net that is fed
 # through a passive part (here V12 through the fuse, and GND). That one rule is set to a warning in the sheets' project
@@ -17,7 +18,7 @@ bash $S/01-blocks-as-code/tools/check.sh $OUT/sheets hvboost $OUT/netlist.json
 cat > $OUT/sheets/hvboost.kicad_pro <<'PRO'
 {"erc": {"rule_severities": {"power_pin_not_driven": "warning"}}, "meta": {"filename": "hvboost.kicad_pro", "version": 3}}
 PRO
-docker run --rm -u 0 -v "$PWD/$OUT/sheets":/w -w /w kicad/kicad:10.0 sh -c "kicad-cli sch erc --severity-all --format json -o erc.json hvboost.kicad_sch | tail -1; kicad-cli sch export pdf -o hvboost.pdf hvboost.kicad_sch | tail -1; rm -f hvboost.kicad_prl; chmod a+rw *"
+docker run --rm -u 0 -v "$PWD/$OUT/sheets":/w -w /w ${KICAD_IMAGE:-kicad/kicad:10.0} sh -c "kicad-cli sch erc --severity-all --format json -o erc.json hvboost.kicad_sch | tail -1; kicad-cli sch export pdf -o hvboost.pdf hvboost.kicad_sch | tail -1; rm -f hvboost.kicad_prl; chmod a+rw *"
 python3 - $OUT/sheets/erc.json <<'PY'
 import json, sys
 v = [x for s in json.load(open(sys.argv[1])).get("sheets", []) for x in s.get("violations", [])]
