@@ -20,8 +20,12 @@ def pd_input(pd_ok_n):
         j["VBUS"] += vbus; j["GND"] += gnd; j["SHIELD"] += gnd
         j["CC1"] += cc1; j["CC2"] += cc2
         j["D+", "D-", "SBU1", "SBU2"] += NC          # PD only: data pins unused (CH224K section 5.5)
-        d = part("Device", "D_TVS", "D101", "SMAJ20A", "Diode_SMD:D_SMA", LCSC="C353466", MPN="SMAJ20A")
-        d[1] += vbus; d[2] += gnd
+        # TVS2200 flat clamp (2026-12-26): an SMAJ20A clamps at 32.4 V, over the TPS54302's 30 V VIN abs max, and its
+        # 20 V working voltage is under a 21 V PD bus. The TVS2200 works to 22 V and clamps at 27.7 V (datasheet p.3).
+        # In-stock clone if TI stock runs out: C55616459 (Maxinmicro TVS2200DRVR(MX), used on the Monolith board).
+        d = part("Power_Protection", "TVS2200DRV", "D101", "TVS2200DRVR", "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+                 LCSC="C523793", MPN="TVS2200DRVR")
+        d["IN"] += vbus; d["GND"] += gnd
         C("C101", "100n 50V", "0603", vbus, gnd, serves="J101.VBUS", LCSC="C14663", MPN="CC0603KRX7R9BB104")
 
         section("CH224K PD sink controller")
@@ -32,8 +36,9 @@ def pd_input(pd_ok_n):
         u["VBUS"] += det; u["CFG1"] += cfg1; u["CFG2", "CFG3"] += NC   # single-resistor mode: CFG2/3 must stay open
         u["DP"] += dpdm; u["DM"] += dpdm                                # PD only: DP shorted to DM
         u["PG"] += pd_ok_n
-        R("R101", "1k", "0603", vbus, vdd, serves="U101.VDD", LCSC="C21190", MPN="0603WAF1001T5E",
-          Notes="VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF")
+        R("R101", "1k", "1206", vbus, vdd, serves="U101.VDD", LCSC="C844867", MPN="CRCW12061K00FKEAHP",
+          Notes="VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF. "
+                "At 20 V into the 3.3 V VDD clamp it takes (20 - 3.3)^2 / 1k = 0.28 W (0.31 W at 21 V): 1206 rated 0.75 W, not an 0603's 0.1 W")
         C("C102", "1u 25V", "0603", vdd, gnd, serves="U101.VDD", LCSC="C15849", MPN="CL10A105KB8NNNC")
         R("R102", "10k", "0603", vbus, det, serves="U101.VBUS", LCSC="C25804", MPN="0603WAF1002T5E",
           Notes="series resistor the datasheet asks for on the VBUS detect pin; value not confirmed against the PDF")

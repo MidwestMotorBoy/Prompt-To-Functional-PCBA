@@ -5,7 +5,7 @@ set -e
 R=$(realpath -m "$1"); H=$(dirname "$(realpath "$0")"); mkdir -p "$R"
 if [ "$2" = old ]; then
   cp -r "$BB/hardware/Production" "$R/Production"; rm -f "$R"/Production/*.kicad_pcb "$R"/Production/*-bak "$R"/Production/*.zip
-  docker run --rm -u 0 -v "$R/Production":/w -w /w kicad/kicad:10.0 kicad-cli sch export netlist --format kicadsexpr -o /w/base.net Monolith.kicad_sch | tail -1
+  docker run --rm -u 0 -v "$R/Production":/w -w /w ${KICAD_IMAGE:-kicad/kicad:10.0} kicad-cli sch export netlist --format kicadsexpr -o /w/base.net Monolith.kicad_sch | tail -1
 else
   mkdir -p "$R/work"; cp -r "$SPIKE1" "$R/work/design"; rm -rf "$R"/work/design/out* "$R"/work/design/__pycache__ "$R"/work/design/top_test*
   sed -i '/cells_gauge/d' "$R/work/design/top.py"      # the benchmark design is the 3V3 rail, MCU and both ports

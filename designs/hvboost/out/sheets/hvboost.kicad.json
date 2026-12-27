@@ -400,7 +400,7 @@
    "fields": {
     "LCSC": "C81598",
     "MPN": "1N4148W",
-    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail",
+    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it",
     "Footprint": "Diode_SMD:D_SOD-123",
     "Datasheet": "",
     "Description": ""
@@ -408,7 +408,7 @@
    "props": {
     "LCSC": "C81598",
     "MPN": "1N4148W",
-    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail",
+    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "diode",
@@ -597,14 +597,14 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "C23140",
+    "LCSC": "C23164",
     "MPN": "0603WAF470KT5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C23140",
+    "LCSC": "C23164",
     "MPN": "0603WAF470KT5E",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
@@ -876,16 +876,16 @@
    "lib": "Regulator_Switching:LT3757EMSE",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "C671464",
-    "MPN": "LT3757AEMSE#PBF",
+    "LCSC": "C671465",
+    "MPN": "LT3757AEMSE#TRPBF",
     "Notes": "LCSC number is the LT3757A (same pins; faster load response)",
     "Footprint": "Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C671464",
-    "MPN": "LT3757AEMSE#PBF",
+    "LCSC": "C671465",
+    "MPN": "LT3757AEMSE#TRPBF",
     "Notes": "LCSC number is the LT3757A (same pins; faster load response)",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
@@ -1170,15 +1170,15 @@
    "lib": "Device:LED",
    "sheet": "/MCU/",
    "fields": {
-    "LCSC": "C72043",
-    "MPN": "0603 green LED",
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04",
     "Footprint": "LED_SMD:LED_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C72043",
-    "MPN": "0603 green LED",
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "LED diode",
@@ -1334,6 +1334,48 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R406": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R407": {
+   "value": "22k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "U401": {
    "value": "HT7533-1",
    "footprint": "Package_TO_SOT_SMD:SOT-89-3",
@@ -1374,6 +1416,29 @@
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "Arm Cortex-M0+ STM32G0 STM32G0x0 Value line",
     "ki_fp_filters": "TSSOP*4.4x6.5mm*P0.65mm*"
+   }
+  },
+  "U403": {
+   "value": "TL431BIDBZR",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Reference_Voltage:TL431DBZ",
+   "sheet": "/MCU/",
+   "fields": {
+    "LCSC": "C41283",
+    "MPN": "TL431BIDBZR",
+    "Notes": "3V3 shunt clamp for the D202-short fault (README); off in normal use",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C41283",
+    "MPN": "TL431BIDBZR",
+    "Notes": "3V3 shunt clamp for the D202-short fault (README); off in normal use",
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "diode device shunt regulator",
+    "ki_fp_filters": "SOT?23*"
    }
   }
  },
@@ -1661,6 +1726,23 @@
     "Pin_1_1"
    ]
   ],
+  "/MCU/CLAMP_REF": [
+   [
+    "R406",
+    "2",
+    ""
+   ],
+   [
+    "R407",
+    "1",
+    ""
+   ],
+   [
+    "U403",
+    "2",
+    "REF_2"
+   ]
+  ],
   "/MCU/HV_MON": [
    [
     "C406",
@@ -1816,6 +1898,11 @@
     "Pin_2_2"
    ],
    [
+    "R406",
+    "1",
+    ""
+   ],
+   [
     "U401",
     "3",
     "VOUT_3"
@@ -1824,6 +1911,11 @@
     "U402",
     "4",
     "VDD_4"
+   ],
+   [
+    "U403",
+    "1",
+    "K_1"
    ]
   ],
   "CH1": [
@@ -2049,6 +2141,11 @@
     ""
    ],
    [
+    "R407",
+    "2",
+    ""
+   ],
+   [
     "U201",
     "11",
     "GND_11"
@@ -2067,6 +2164,11 @@
     "U402",
     "5",
     "VSS_5"
+   ],
+   [
+    "U403",
+    "3",
+    "A_3"
    ]
   ],
   "HV": [

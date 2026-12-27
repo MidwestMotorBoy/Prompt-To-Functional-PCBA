@@ -8,9 +8,9 @@ from kernel import *
 
 gnd, vin, vm, v3v3 = Net("GND"), Net("VIN"), Net("VM"), Net("3V3")
 volts(0, gnd)
-# 12-24 V supply (25 V high line); transients clamped by D101 at 38.9 V (SMBJ24CA clamping voltage at full pulse, maker table)
-declare(vin, kind="power", current_a=10.0, max_v=39, normal_v=25)
-declare(vm, kind="power", current_a=10.0, max_v=39, normal_v=25)
+# 12-24 V supply (24 V high line = D101's working voltage; above it the TVS leaks); transients clamped by D101 at 38.9 V (SMBJ24CA clamping voltage at full pulse, maker table)
+declare(vin, kind="power", current_a=10.0, max_v=39, normal_v=24)
+declare(vm, kind="power", current_a=10.0, max_v=39, normal_v=24)
 declare(v3v3, kind="power", current_a=0.15, max_v=3.6)
 
 def power_input(vm_sns):
@@ -134,11 +134,13 @@ def hbridge(en_pwm, ph, nsleep, nfault, snsout, vref, isense):
         volts(3.6, en_pwm, ph, nsleep, nfault, snsout, vref)
 
 def buck():
-    """LMR16006Y 2.1 MHz non-synchronous buck, VM -> 3.3 V, 0.6 A, external Schottky."""
+    """LMR16006X 0.7 MHz non-synchronous buck, VM -> 3.3 V, 0.6 A, external Schottky.
+    X, not Y (2026-12-26): at 2.1 MHz, 3.3 V from 24-39 V needs a 45-73 ns on-time, under the part's 80 ns typical
+    minimum, so the Y version skips pulses there. At 0.7 MHz the on-time is 134 ns at 39 V and 220 ns at 24 V."""
     with block("Buck 3V3"):
         section("LMR16006 3.3 V buck")
-        u = part("Regulator_Switching", "LMR16006YQ", "U301", "LMR16006YDDCR", "Package_TO_SOT_SMD:SOT-23-6",
-                 LCSC="C290195", MPN="LMR16006YDDCR", Notes="symbol of the -Q1 part; same pins")
+        u = part("Regulator_Switching", "LMR16006YQ", "U301", "LMR16006XDDCR", "Package_TO_SOT_SMD:SOT-23-6",
+                 LCSC="C87080", MPN="LMR16006XDDCR", Notes="X = 0.7 MHz version (symbol of the Y-Q1 part, same pins); the Y version's minimum on-time is above what 3.3 V from 24-39 V needs")
         sw = declare(Net("SW_3V3"), kind="switching", current_a=0.6, swing_v=39, edge_ns=5, max_v=39)
         cb, fb = Net("CB_3V3"), Net("FB_3V3")
         u["VIN"] += vm; u["~{SHDN}"] += vm; u["GND"] += gnd; u["SW"] += sw; u["CB"] += cb; u["FB"] += fb
@@ -147,7 +149,8 @@ def buck():
         C("C303", "100n 50V", "0603", cb, sw, serves="U301.CB", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         d = part("Device", "D_Schottky", "D301", "SS16", "Diode_SMD:D_SMA", LCSC="C408259", MPN="SS16")
         d["K"] += sw; d["A"] += gnd
-        l = part("Device", "L", "L301", "10u", "Inductor_SMD:L_Changjiang_FNR4030S", LCSC="C167879", MPN="FNR4030S100MT")
+        l = part("Device", "L", "L301", "22u", "Inductor_SMD:L_Changjiang_FNR4030S", LCSC="C167883", MPN="FNR4030S220MT")
+        # 22 uH for 0.7 MHz: ripple about 0.22 A at 39 V in; 1.2 A saturation
         l[1] += sw; l[2] += v3v3
         R("R301", "33k", "0603", v3v3, fb, serves="U301.FB", LCSC="C4216", MPN="0603WAF3302T5E")
         R("R302", "10k", "0603", fb, gnd, serves="U301.FB", LCSC="C25804", MPN="0603WAF1002T5E")

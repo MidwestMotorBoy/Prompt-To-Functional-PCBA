@@ -1,0 +1,25 @@
+# CPL rotation FLAG rules: "JLC's placement preview often shows this footprint family turned; look at it first".
+# Written for this repo from general knowledge (not copied: Matthew Lai's JLCKicadTools table is GPL-3.0 and
+# KiBot's built-in table is AGPL-3.0). Never applied automatically: JLC re-orients library parts over time, so
+# a delta here is only a hint for the preview check. Confirmed fixes go in cpl_corrections.csv, keyed by LCSC #.
+# pattern: Python regex, matched (re.search) against the footprint name without the "Lib:" prefix; first match wins.
+# rotation_delta: degrees CCW added to KiCad's rotation (the usual fix); 0 means "check polarity/pin 1, no usual turn".
+# dx_mm, dy_mm: usual offset in the footprint's own frame (KiCad, rotation 0); blank = 0.
+pattern,rotation_delta,dx_mm,dy_mm,note
+^USB_C_Receptacle_HRO_TYPE-C-31-M-12,180,,,HRO TYPE-C-31-M-12 model usually shows turned 180
+^USB_C_Receptacle,0,,,USB-C: check the shell legs land on their slots and the opening faces the edge
+^SOT-23-[56],-90,,,SOT-23-5/6: pin 1 corner often differs from KiCad
+^SOT-23(_|$|-3),-90,,,SOT-23 3-pin: often shown turned
+^TSOT-23,180,,,
+^SOT-223,180,,,
+^SOT-89,180,,,
+^SOT-(353|363)|^SC-70,180,,,
+^(SOIC|SOP|SSOP|TSSOP|HTSSOP|MSOP|VSSOP)-,-90,,,gull-wing IC: JLC tape frame often 90 deg from KiCad
+^(VSON|SON|DFN|WSON|USON|UDFN|TDSON)-,-90,,,no-lead small-outline IC: often 90 deg from KiCad
+^(.*_)?QFN-,-90,,,QFN: often 90 deg from KiCad; check pin 1 dot
+^(LQFP|TQFP)-,-90,,,QFP: often 90 deg from KiCad; check pin 1 dot
+^SW_SPST_B3U,90,,,Omron B3U: often shown turned 90
+^CP_(Elec|EIA)_,180,,,polarised cap: check the + mark
+^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_,0,,,diode: check cathode band against silk
+^LED_,0,,,LED: check cathode mark against silk
+^JST_(PH|GH|SH|XH)_S,180,,,JST side-entry connector: often shown turned 180

@@ -11,5 +11,5 @@ if [ ! -x "$PNS_VENV/bin/python" ] || ! "$PNS_VENV/bin/python" -c "import kipy, 
   python3 -m venv "$PNS_VENV"; "$PNS_VENV/bin/pip" install -q -r "$(dirname "$0")/requirements.txt"; fi
 command -v Xvfb >/dev/null || { echo "no Xvfb on the host: install the xvfb package (apt-get install -y xvfb)"; exit 1; }
 docker info >/dev/null 2>&1 || { (sudo dockerd >/tmp/dockerd.log 2>&1 &); sleep 5; }
-docker image inspect ${KICAD_IMAGE:-kicad/kicad:10.0} >/dev/null 2>&1 || docker pull ${KICAD_IMAGE:-kicad/kicad:10.0}
+I=${PNS_IMAGE:-${KICAD_PY_IMAGE:-${KICAD_IMAGE:-kicad/kicad:10.0}}}; docker image inspect $I >/dev/null 2>&1 || docker pull $I
 echo "pns setup ok: $PNS_VENV"

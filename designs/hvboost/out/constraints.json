@@ -162,7 +162,7 @@
   },
   "FBX": {
    "kind": "sensitive",
-   "max_v": 4.3,
+   "max_v": 4.7,
    "normal_v": 1.6
   },
   "FB_A": {
@@ -352,6 +352,9 @@
   ],
   "U402.VDD": [
    "4"
+  ],
+  "U403.REF": [
+   "2"
   ]
  },
  "serves": {
@@ -378,7 +381,9 @@
   "R204": "U201.VC",
   "R205": "Q201.G",
   "R212": "U201.FBX",
-  "R404": "U402.PA0"
+  "R404": "U402.PA0",
+  "R406": "U403.REF",
+  "R407": "U403.REF"
  },
  "waive": {
   "exclusive: Boost/HV": "R218 (over-voltage path, no current below about 200 V) and D203 (clamp to 3V3, reverse biased at 1.6 V) sit on the FBX node on purpose; D202's leakage at 171 V through R212 is the error they add (README)",

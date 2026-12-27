@@ -9,7 +9,7 @@ OUT=/home/claude/grade/run_$TAG; mkdir -p $OUT; cd $OUT
 cp $IN cu.kicad_pcb; cp $S/template/board.kicad_pro cu.kicad_pro; cp $S/template/board.kicad_dru cu.kicad_dru
 cp cu.kicad_pcb rf.kicad_pcb; cp cu.kicad_pro rf.kicad_pro; cp cu.kicad_dru rf.kicad_dru
 cp $T/copper/cu_dump.py .
-K="docker run --rm -u 0 -v $OUT:/w -w /w kicad/kicad:10.0"
+K="docker run --rm -u 0 -v $OUT:/w -w /w ${KICAD_PY_IMAGE:-${KICAD_IMAGE:-kicad/kicad:10.0}}"
 log() { echo "[grade $TAG] $(date +%H:%M:%S) $*"; }
 log drc
 $K sh -c "kicad-cli pcb drc --severity-all --format json -o drc.json cu.kicad_pcb >/dev/null 2>&1; \

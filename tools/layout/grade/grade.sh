@@ -42,6 +42,7 @@ echo "[grade] ${PACK_NOTE:-board pack $(basename "${BOARD:-?}")}"
 PY=${PYTHON:-python3}
 KICAD_MODE=${KICAD_MODE:-docker}
 KICAD_IMAGE=${KICAD_IMAGE:-kicad/kicad:10.0}
+KICAD_PY_IMAGE=${KICAD_PY_IMAGE:-$KICAD_IMAGE}    # pcbnew steps (env.sh: kicad/kicad:10.0 when KICAD_IMAGE is KiCad 11)
 KICAD_PY=${KICAD_PY:-python3}
 RUNS=${RUNS:-${LAYOUT_RUNS:-$(cd "$REPO/.." && pwd)/runs}}
 
@@ -85,13 +86,16 @@ rm -f gate.json score.json score.md metrics.json timing.json drc.json drc_refill
 cp "$IN" cu.kicad_pcb; cp "$TPL/board.kicad_pro" cu.kicad_pro; cp "$TPL/board.kicad_dru" cu.kicad_dru
 cp cu.kicad_pcb rf.kicad_pcb; cp cu.kicad_pro rf.kicad_pro; cp cu.kicad_dru rf.kicad_dru
 cp "$T/copper/cu_dump.py" .
-KCMD="kicad-cli pcb drc --severity-all --format json -o drc.json cu.kicad_pcb >/dev/null 2>&1; \
- kicad-cli pcb drc --refill-zones --save-board --severity-all --format json -o drc_refill.json rf.kicad_pcb >/dev/null 2>&1; \
- python3 cu_dump.py cu.kicad_pcb cu.json 2>&1 | grep -v swig"
+KCLI="kicad-cli pcb drc --severity-all --format json -o drc.json cu.kicad_pcb >/dev/null 2>&1; \
+ kicad-cli pcb drc --refill-zones --save-board --severity-all --format json -o drc_refill.json rf.kicad_pcb >/dev/null 2>&1"
+KPY="python3 cu_dump.py cu.kicad_pcb cu.json 2>&1 | grep -v swig"   # rf.kicad_pcb is not read again: KiCad 11 may save it
+KCMD="$KCLI; $KPY"
 [ "$KICAD_MODE" = native ] && KCMD=${KCMD//python3 /$KICAD_PY }
 log "drc (saved fills, refilled) + copper dump [$KICAD_MODE]"
 if [ "$KICAD_MODE" = native ]; then sh -c "$KCMD"
-else docker run --rm -u 0 -v "$OUT":/w -w /w "$KICAD_IMAGE" sh -c "$KCMD; chown -R $(id -u):$(id -g) /w"; fi
+elif [ "$KICAD_PY_IMAGE" = "$KICAD_IMAGE" ]; then docker run --rm -u 0 -v "$OUT":/w -w /w "$KICAD_IMAGE" sh -c "$KCMD; chown -R $(id -u):$(id -g) /w"
+else docker run --rm -u 0 -v "$OUT":/w -w /w "$KICAD_IMAGE" sh -c "$KCLI; chown -R $(id -u):$(id -g) /w"
+  docker run --rm -u 0 -v "$OUT":/w -w /w "$KICAD_PY_IMAGE" sh -c "$KPY; chown -R $(id -u):$(id -g) /w"; fi
 [ -s drc.json ] && [ -s cu.json ] || { log "KiCad step failed (drc.json / cu.json missing)"; exit 1; }
 step drc
 

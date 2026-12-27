@@ -30,7 +30,8 @@ from kipy.geometry import Vector2
 A = {kv[0].replace('-', '_'): kv[1] for kv in (x[2:].split('=', 1) for x in sys.argv[1:] if x.startswith('--') and '=' in x)}
 W = os.path.abspath(A['dir']); CW = A.get('cdir', '/w'); BOARD = A['board']; MODE = A.get('mode', 'walk')
 TIMEOUT = float(A.get('timeout', os.environ.get('PNS_TIMEOUT', '8')))
-IMG = os.environ.get('KICAD_IMAGE', 'kicad/kicad:10.0')
+# kicad-cli DRC and the pcbnew-python refill/dump run in one container: the pcbnew image (KiCad 11 has no pcbnew module)
+IMG = os.environ.get('PNS_IMAGE') or os.environ.get('KICAD_PY_IMAGE') or os.environ.get('KICAD_IMAGE', 'kicad/kicad:10.0')
 REPO = os.environ.get('REPO', os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')))
 LTOL = float(A.get('loss_tol', '0.01'))
 XC = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'xclick.py')]
