@@ -8,6 +8,7 @@ commands. Start with `layout-flow`.
 
 | Skill | Covers |
 |---|---|
+| `requirements-dialogue` | the first stage, before any layout: prompt to a signed `requirements.yaml` by one multiple-choice question at a time, budgets checked in code (`tools/requirements`) |
 | `layout-flow` | reading a board you have not seen, the stages, the gate after each, budget by board size, hand-over |
 | `layout-placement` | placing every part from a clean start board (only the mechanically fixed parts on it) as a moves file; placement check, render, screen; adjusting an existing placement |
 | `layout-placement-team` | for the coordinating agent of a board worth more than an hour of placement: independent placers, blind pairwise judging, a merge by a lead engineer |

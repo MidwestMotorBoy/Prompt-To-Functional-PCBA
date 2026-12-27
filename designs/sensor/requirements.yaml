@@ -1,0 +1,402 @@
+# Requirements for Sensor, written back from the design (2026-12-26) to test the requirements stage.
+# Nobody asked the owner these questions: every answer the README lists as assumed is `source: assumed`,
+# `status: open` here, so the full gate fails on sign-off until the owner accepts or changes them.
+# `tools/requirements/req.py gate designs/sensor/requirements.yaml --draft` checks everything else.
+schema: requirements/1
+design: sensor
+tags: [power, analog, mcu]
+prompt: >
+  A load-cell transmitter for an industrial 12-24 V supply: input protection, a small buck to 5 V, a low-noise LDO
+  for a 3.3 V analog rail and a separate 3.3 V digital rail, a 24-bit delta-sigma ADC reading a 4-wire bridge
+  ratiometrically with Kelvin sense of the excitation, input filter and protection at the sensor connector, a small
+  STM32 on SPI, RS-485 with termination and TVS, SWD, a status LED. Screw terminals on the board edges. 4 layers,
+  about 50 x 35 mm, all parts on top, JLCPCB assembly.
+
+requirements:
+  - id: GEN-001
+    slot: purpose
+    text: The board shall read a 4-wire load-cell bridge with a 24-bit ADC and report the result over RS-485, powered from an industrial 12-24 V supply.
+    source: stated
+    status: agreed
+    rationale: The prompt.
+    verification: {method: inspection, check: owner sign-off}
+    consumers: [schematic]
+
+  - id: GEN-002
+    slot: out_of_scope
+    text: The board shall not provide galvanic isolation, RS-485 fail-safe bias, an enclosure or firmware.
+    source: assumed
+    status: open
+    rationale: README answers (RS-485 not isolated, no bias resistors) and open items 9 and 13.
+    verification: {method: inspection, check: owner sign-off}
+    consumers: [README]
+
+  - id: SRC-001
+    slot: source.input
+    text: The board shall run from 12 V to 26.4 V DC in steady state on the supply terminal (24 V nominal).
+    value: {min: 12, typ: 24, max: 26.4, unit: V}
+    source: assumed
+    status: open
+    rationale: Prompt says 12-24 V; the README assumes 26.4 V maximum in steady state (24 V + 10 %).
+    verification: {method: analysis, check: limits gate max_v on VIN}
+    consumers: [top.py, limits, budgets.json:operating_point]
+
+  - id: SRC-002
+    slot: source.input
+    text: The supply shall be able to deliver 0.1 A continuous.
+    value: {max: 0.1, unit: A}
+    source: assumed
+    status: open
+    rationale: Not in the README. The board draws 30 mA at most; 0.1 A is the input nets' declared current, under the 0.2 A polyfuse hold.
+    verification: {method: analysis, check: req.py power.input}
+    consumers: [budgets.power]
+
+  - id: SRC-003
+    slot: source.transients
+    text: If the input sees a surge, then a clamp behind the series diode shall hold it at 46 V or less.
+    value: {max: 46, unit: V}
+    source: assumed
+    status: open
+    rationale: >
+      SMBJ28A clamps at 45.4 V at full pulse; 46 V is the max_v of every supply-side net. README open item 8:
+      the 50 V capacitors on VIN have 10 % margin at that level, and the LMR16006's recommended maximum is 40 V.
+    verification: {method: gate, check: intent gate clamp rule on D102}
+    consumers: [top.py, limits]
+
+  - id: SRC-004
+    slot: source.transients
+    text: If the supply is connected reversed at up to 26.4 V, then the series Schottky shall block it with no damage to the board.
+    value: {max: 26.4, unit: V}
+    source: assumed
+    status: open
+    rationale: README answer (0.2 A polyfuse, then SS16 in series; at 30 mA the diode costs 15 mW).
+    verification: {method: bench, check: reversed supply at 26.4 V}
+    consumers: [top.py]
+
+  - id: LOAD-001
+    slot: load.bridge
+    text: The board shall excite a 350 ohm bridge from the 3.3 V analog rail through 10 ohm in each leg.
+    value: {typ: 3.12, unit: V}
+    source: assumed
+    status: open
+    rationale: budgets.json signal section; 3.3 V x 350 / 370 = 3.12 V of excitation, 9 mA.
+    verification: {method: bench, check: excitation voltage at the connector}
+    consumers: [top.py, budgets.json:signal]
+
+  - id: LOAD-002
+    slot: load.bus
+    text: The board shall drive a terminated RS-485 bus (54 ohm) at 3.3 V half duplex.
+    value: {eq: 54, unit: ohm}
+    source: assumed
+    status: open
+    rationale: SP3485 into a doubly terminated bus; the largest load on the 3V3 rail.
+    verification: {method: bench, check: bus levels into 54 ohm}
+    consumers: [top.py, budgets.power]
+
+  - id: RAIL-001
+    slot: rails
+    text: The board shall make a 5 V bus of at least 80 mA from the input with a buck converter.
+    value: {typ: 5.05, unit: V}
+    source: stated
+    status: agreed
+    rationale: Prompt asks for a buck to 5 V; LMR16006X, 56k / 10k divider gives 5.05 V; the load figure is budgets.json's.
+    verification: {method: analysis, check: limits gate}
+    consumers: [top.py, budgets.power]
+
+  - id: RAIL-002
+    slot: rails
+    text: The board shall make a 3.3 V analog rail (AVDD) with 6.5 uVrms noise or less, feeding only the ADC's analog side and the bridge.
+    value: {max: 6.5, unit: uVrms}
+    source: stated
+    status: agreed
+    rationale: The prompt asks for a separate analog LDO; LP5907 behind a ferrite and 10 uF.
+    verification: {method: bench, check: AVDD noise on the first board (README open item 3)}
+    consumers: [top.py, budgets.power, budgets.json:noise]
+
+  - id: RAIL-003
+    slot: rails
+    text: The board shall make a separate 3.3 V digital rail (3V3) of at least 70 mA for the MCU, the ADC's digital side and the transceiver.
+    value: {typ: 3.3, unit: V}
+    source: stated
+    status: agreed
+    rationale: The prompt; AP2112K. The two rails meet only at the 5 V bus.
+    verification: {method: analysis, check: limits gate}
+    consumers: [top.py, budgets.power]
+
+  - id: EFF-001
+    slot: efficiency
+    text: The board shall deliver its 3.3 V rail loads at 45 % efficiency or better from 24 V.
+    value: {min: 45, unit: "%"}
+    source: assumed
+    status: open
+    rationale: >
+      Two LDOs drop 1.75 V from 5.05 V, so the board-level figure is low by design: rail loads 0.27 W, losses
+      0.30 W (buck and its diode 0.11 W, input diode 0.05 W, LDOs 0.14 W) is 47 %. The README gives no
+      efficiency. D101's 0.05 W is taken at 0.1 A; at the 21 mA the board draws at 24 V it is about 10 mW.
+    verification: {method: bench, check: input power at 24 V with the bus driven}
+    consumers: [budgets.power]
+
+  - id: MEAS-001
+    slot: measurement
+    text: The board shall read the bridge with a 24-bit delta-sigma ADC, ratiometric to the excitation, with Kelvin sense of the excitation at the connector.
+    value: {eq: 24, unit: bit}
+    source: stated
+    status: agreed
+    rationale: The prompt. ADS1220, reference taken through R404 / R405 from J401 pins 3 and 2.
+    verification: {method: inspection, check: schematic, budgets.json kelvin rules}
+    consumers: [top.py, budgets.json:rules]
+
+  - id: MEAS-002
+    slot: measurement
+    text: The bridge input shall have an input-referred noise of 0.1 uVrms or less at 20 SPS and gain 128.
+    value: {max: 0.1, unit: uVrms}
+    source: assumed
+    status: open
+    rationale: >
+      ADS1220 at 20 SPS, gain 128: 0.09 uVrms from memory (UNVERIFIED, README open item 1); every pickup limit
+      in budgets.json scales with it. Open item 2: the buck at 595-805 kHz can sit on 3 x the 256 kHz modulator.
+    verification: {method: bench, check: noise with a shorted input and with a 350 ohm bridge}
+    consumers: [budgets.json:noise]
+
+  - id: MEAS-003
+    slot: measurement
+    text: The board shall take a full-scale bridge signal of 6.2 mV (2 mV/V at 3.12 V of excitation).
+    value: {max: 6.2, unit: mV}
+    source: assumed
+    status: open
+    rationale: budgets.json signal section; common-mode range at gain 128 not checked (open item 7).
+    verification: {method: analysis, check: ADS1220 PGA common-mode formula}
+    consumers: [budgets.json:signal]
+
+  - id: ENV-001
+    slot: thermal.environment
+    text: The board shall run in still air at an ambient of up to 25 C, without an enclosure.
+    value: {max: 25, unit: C}
+    source: assumed
+    status: open
+    rationale: >
+      budgets.json operating point. An industrial transmitter usually sits in a closed box at 50 C or more; the
+      owner should give the real ambient (the board's heat is low enough that parts allow it).
+    verification: {method: solver, check: layout thermal model}
+    consumers: [budgets.json:rise_k_max]
+
+  - id: ENV-002
+    slot: thermal.limit
+    text: The board copper shall stay at or below 45 C, 20 K over ambient.
+    value: {max: 45, unit: C}
+    source: assumed
+    status: open
+    rationale: >
+      budgets.json rise_k_max is 20 K: not a part rating (the STM32G030 ...6 grade allows 85 C) but a limit set
+      to keep the input pairs' thermal gradients small. Assumed, because nobody stated it and no part sets it.
+    verification: {method: solver, check: grade rise_k_max}
+    consumers: [budgets.json:rise_k_max]
+
+  - id: FLT-001
+    slot: faults.short
+    text: If the sensor cable is shorted, then the 10 ohm excitation resistors shall limit the current from AVDD.
+    value: {max: 0.33, unit: A}
+    source: assumed
+    status: open
+    rationale: R401 / R402, 3.3 V / 10 ohm; whether the LP5907's own limit acts first was not checked.
+    verification: {method: analysis, check: schematic review}
+    consumers: [top.py]
+
+  - id: FLT-002
+    slot: faults.esd
+    text: If an ESD strike reaches the sensor connector, then the clamps shall keep AVDD under the ADC's 7 V rating.
+    value: {max: 7, unit: V}
+    source: assumed
+    status: open
+    rationale: >
+      BAV199DW to AVDD and ground, a 5 V TVS on EXC+ only. README open item 5: the AVDD rise in a strike was not
+      checked, a clamp on AVDD may be needed.
+    verification: {method: analysis, check: AVDD rise in an IEC 61000-4-2 strike}
+    consumers: [top.py]
+
+  - id: FLT-003
+    slot: faults.firmware
+    text: If the MCU is unpowered or unprogrammed, then the RS-485 driver shall stay off the bus.
+    source: assumed
+    status: open
+    rationale: DE pull-down on the SP3485.
+    verification: {method: analysis, check: schematic review fail-safe defaults}
+    consumers: [top.py]
+
+  - id: MECH-001
+    slot: mech.envelope
+    text: The board shall be 54 x 36 mm or smaller, 4 layers, 1 oz outer and 0.5 oz inner copper, with all parts on the top side.
+    value: {max: 54, unit: mm}
+    source: assumed
+    status: open
+    rationale: The prompt said about 50 x 35 mm; the three screw terminals and four holes take a third of that, so the README raised it.
+    verification: {method: gate, check: req.py area}
+    consumers: [mech.json:outline]
+
+  - id: MECH-002
+    slot: mech.holes
+    text: The board shall have four M2.5 mounting holes, one in each corner, 3 mm from the edges.
+    source: assumed
+    status: open
+    rationale: README answers.
+    verification: {method: inspection, check: mech.json holes}
+    consumers: [mech.json:holes]
+
+  - id: MECH-003
+    slot: mech.connectors
+    text: The supply and RS-485 terminals shall sit on the left edge and the load-cell terminal on the right edge.
+    source: assumed
+    status: open
+    rationale: Floorplan by noise; one cable gland for supply and bus, the sensor at the far end.
+    verification: {method: inspection, check: req.py emit edge check}
+    consumers: [mech.json:fixed]
+
+  - id: IF-001
+    slot: interfaces
+    text: The board shall offer half-duplex RS-485 with 10 ohm series resistors, an SM712 clamp and a 120 ohm termination behind a solder jumper.
+    source: stated
+    status: agreed
+    rationale: The prompt asks for RS-485 with termination and TVS; the parts are the README's.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: IF-002
+    slot: interfaces
+    text: The load-cell connector shall be a 5-pin screw terminal ordered shield, EXC-, EXC+, SIG-, SIG+.
+    source: assumed
+    status: open
+    rationale: README answers; the order the ADC's pins leave its package, so no pair crosses.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: CTL-001
+    slot: controls
+    text: The MCU shall read the ADC over SPI with DRDY on an interrupt pin and drive the RS-485 transceiver with hardware driver-enable.
+    source: stated
+    status: agreed
+    rationale: The prompt says STM32 on SPI; the pins are the README's.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: CTL-002
+    slot: controls
+    text: The board shall have one status LED driven by the MCU.
+    source: stated
+    status: agreed
+    rationale: The prompt.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: PRG-001
+    slot: programming
+    text: The board shall have a 5-pin SWD header.
+    source: stated
+    status: agreed
+    rationale: The prompt says SWD; the pin count is the README's.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: TST-001
+    slot: test
+    text: The bring-up shall measure AVDD noise, the ADC noise with a shorted input and with a bridge, and the buck frequency.
+    source: assumed
+    status: open
+    rationale: README open items 1 to 3. Open item 13 says there is no bring-up plan yet.
+    verification: {method: bench, check: bring-up plan}
+    consumers: [bring-up]
+
+  - id: PRD-001
+    slot: production
+    text: The board shall be assembled by JLCPCB, 5 boards, at 35 USD or less per board.
+    value: {max: 35, unit: USD}
+    source: assumed
+    status: open
+    rationale: Prompt names JLCPCB assembly; the count and cost are assumed. Open item 11 says 19 BOM lines have no LCSC number.
+    verification: {method: analysis, check: req.py cost}
+    consumers: [budgets.cost]
+
+budgets:
+  power:
+    req: EFF-001
+    operating_point: "24 V in, 80 mA on the 5 V bus (RS-485 driving a terminated bus), bridge 350 ohm on 3.1 V, ADC at 20 SPS and gain 128, 25 C ambient"
+    inputs:
+      - {name: VIN, v_min: 12, v_nom: 24, v_max: 26.4, i_max: 0.1, req: [SRC-001, SRC-002]}
+    outputs:
+      - {name: AVDD, v: 3.3, i: 0.012, req: [RAIL-002, LOAD-001]}
+      - {name: 3V3, v: 3.3, i: 0.07, req: [RAIL-003, LOAD-002]}
+    efficiency_min: 0.45
+    losses:
+      - {what: U201 buck, w: 0.08}
+      - {what: D201 buck diode, w: 0.03}
+      - {what: D101 series input diode at 0.1 A, w: 0.05}
+      - {what: U301 LP5907, w: 0.02}
+      - {what: U302 AP2112K, w: 0.12}
+    copper_w_max: 0.004
+    copper_req: EFF-001
+    copper_why: "1 % of the 0.4 W the board delivers on its 5 V bus; there to catch a supply net left as a hairline through many vias."
+  thermal:
+    req_ambient: ENV-001
+    req_limit: ENV-002
+    ambient_c: 25
+    board_max_c: 45
+    airflow: still
+    why: "What matters is the temperature difference across the two input pairs, which the pair and near rules handle."
+    # theta_ja values are estimates for the package on a 4-layer board, not datasheet figures.
+    parts:
+      - {ref: U302, w: 0.12, theta_ja_k_per_w: 250, tj_max_c: 125, margin_k: 10}
+      - {ref: U201, w: 0.08, theta_ja_k_per_w: 120, tj_max_c: 125, margin_k: 10}
+      - {ref: D101, w: 0.05, theta_ja_k_per_w: 100, tj_max_c: 150, margin_k: 25}
+  area:
+    req: MECH-001
+    util_max: 0.60
+    parts:
+      - {what: 0603 passives and LED, class: chip_0603, n: 38}
+      - {what: 0805 ferrites and resistors, class: chip_0805, n: 5}
+      - {what: 1206 capacitors (C0G and 50 V), class: chip_1206, n: 7}
+      - {what: polyfuse 1812, class: chip_1812, n: 1}
+      - {what: 22 uH FNR4030S inductor, area_mm2: 20.7, n: 1}
+      - {what: ADS1220 TSSOP-16, area_mm2: 42.4, n: 1}
+      - {what: STM32G030 TSSOP-20, class: tssop, n: 1}
+      - {what: SP3485 SOIC-8, class: soic, n: 1}
+      - {what: LMR16006X SOT-23-6, LP5907 and AP2112K SOT-23-5, class: sot23_5_6, n: 3}
+      - {what: BAV199DW SOT-363, area_mm2: 6.4, n: 1}
+      - {what: SM712 SOT-23, class: sot23, n: 1}
+      - {what: SS16 SMA, class: sma, n: 2}
+      - {what: SMBJ28A SMB, class: smb, n: 1}
+      - {what: PESD5V0S1BA SOD-323, class: sod323, n: 1}
+      - {what: solder jumper, class: jumper, n: 1}
+      - {what: 5-pin SWD header, area_mm2: 48.5, n: 1}
+      - {what: PT 1,5 terminal 2-pin, area_mm2: 68.8, n: 1}
+      - {what: PT 1,5 terminal 3-pin, area_mm2: 98.9, n: 1}
+      - {what: PT 1,5 terminal 5-pin, area_mm2: 159.1, n: 1}
+  cost:
+    req: PRD-001
+    qty: 5
+    unit_max_usd: 35
+    # Rough estimates, not quotes: no stock or price was checked.
+    pcb_usd_total: 30
+    assembly_usd_total: 60
+    bom:
+      - {what: ADS1220IPWR, n: 1, usd_each: 3.5}
+      - {what: STM32G030F6P6, n: 1, usd_each: 0.9}
+      - {what: LMR16006XDDCR, n: 1, usd_each: 1.0}
+      - {what: SP3485EN, n: 1, usd_each: 0.4}
+      - {what: LP5907MFX-3.3, n: 1, usd_each: 0.3}
+      - {what: PT 1,5 terminals, n: 3, usd_each: 0.6}
+      - {what: C0G 100 nF 1206, n: 2, usd_each: 0.2}
+      - {what: TVS, clamps and diodes, n: 6, usd_each: 0.12}
+      - {what: other passives, LED, header and polyfuse, n: 53, usd_each: 0.03}
+
+mech:
+  req: MECH-001
+  origin_mm: [100, 100]
+  outline_mm: [54, 36]
+  layers: 4
+  copper_oz: {outer: 1, inner: 0.5}
+  sides: top
+  holes: {fp: "MountingHole:MountingHole_2.7mm_M2.5", at: corners, inset_mm: 3}
+  connectors:
+    - {ref: J101, what: supply screw terminal, edge: left, at: 0.25, req: MECH-003}
+    - {ref: J601, what: RS-485 screw terminal, edge: left, at: 0.56, req: MECH-003}
+    - {ref: J401, what: load-cell screw terminal, edge: right, at: 0.76, req: MECH-003}
+    - {ref: J501, what: SWD header, edge: bottom, at: 0.26, req: PRG-001}
