@@ -8,7 +8,7 @@ Datasheet facts are in limits/ with their source. Blocks: 1xx power, 2xx hub, 3x
 5xx HDMI, 6xx control.
 
 Pin-order choices that keep the pairs from crossing (README, "Pair order"):
-  HD3SS6126 port B = computer 1, port C = computer 2; channel 1 carries TX (hub to computer), channel 0 carries RX.
+  HD3SS6126 port B = computer 1, port C = computer 2; channel 0 carries TX (hub to computer), channel 1 carries RX.
   Both upstream SuperSpeed pairs are swapped P/N at the hub on purpose (TI SLLSEE4: SuperSpeed polarity may be
   swapped, the link detects it in training; the USB 2.0 pair may not).
   TS3DV642 port A = computer 1, port B = computer 2; channels 0-3 carry TMDS D2, D1, D0, CK."""
@@ -23,7 +23,7 @@ declare(v5, kind="power", current_a=4.0, max_v=5.5, normal_v=5.2)
 declare(v3v3, kind="power", current_a=0.15, max_v=3.6, normal_v=3.37)
 declare(v1v1, kind="power", current_a=0.8, max_v=1.26, normal_v=1.15)
 
-R04 = {"100k": ("C25741", "0402WGF1003TCE"), "10k": ("C25744", "0402WGF1002TCE"), "1k": ("C11702", "0402WGF1001TCE"),
+R04 = {"2.2k": ("C25879", "0402WGF2201TCE"), "100k": ("C25741", "0402WGF1003TCE"), "10k": ("C25744", "0402WGF1002TCE"), "1k": ("C11702", "0402WGF1001TCE"),
        "1M": ("C26083", "0402WGF1004TCE"), "120k": ("C25750", "0402WGF1203TCE"), "24.9k": ("C25874", "0402WGF2492TCE"),
        "9.53k": ("C96273", "0402WGF9531TCE"), "51k": ("C25794", "0402WGF5102TCE"), "47k": ("C25792", "0402WGF4702TCE"),
        "100R": ("C25076", "0402WGF1000TCE"), "73.2k": ("C26986", "0402WGF7322TCE"), "20k": ("C25765", "0402WGF2002TCE"),
@@ -31,7 +31,7 @@ R04 = {"100k": ("C25741", "0402WGF1003TCE"), "10k": ("C25744", "0402WGF1002TCE")
 CAP = {"100n": ("100n 16V", "0402", "C1525", "CL05B104KO5NNNC"), "1u": ("1u 25V", "0402", "C52923", "CL05A105KA5NQNC"),
        "100p": ("100p 50V", "0402", "C1546", "0402CG101J500NT"), "18p": ("18p 50V", "0402", "C1549", "0402CG180J500NT"), "10u": ("10u 10V", "0603", "C19702", "CL10A106KP8NNNC"),
        "220n50": ("220n 50V", "0603", "C64705", "CL10B224KB8NNNC"), "10u50": ("10u 50V", "1206", "C13585", "CL31A106KBHNNNE"),
-       "22u": ("22u 25V", "0805", "C45783", "CL21A226MAQNNNE")}
+       "4.7u": ("4.7u 10V", "0402", "C23733", "CL05A475MP5NRNC"), "22u": ("22u 25V", "0805", "C45783", "CL21A226MAQNNNE")}
 
 
 def r(ref, v, a, b, serves=None, **k): return R(ref, v, "0402", a, b, serves=serves, LCSC=R04[v][0], MPN=R04[v][1], **k)
@@ -148,7 +148,7 @@ def led(ref, col, a):
     d = part("Device", "LED", ref, col, "LED_SMD:LED_0603_1608Metric", LCSC=lc[0], MPN=lc[1]); d["A"] += a; d["K"] += gnd
 
 
-def hub(up_tx, up_rx, up_d, dn, en, flt, rst, vb):
+def hub(up_tx, up_rx, up_d, dn, en, flt, rst, vb, gr):
     """TUSB8041: upstream from the USB switch, four downstream ports, individual power switching, no EEPROM"""
     with block("Hub"):
         note("One computer connection in, four device ports out. This page has only the hub; the connectors are on USB Computers and USB Devices.")
@@ -157,7 +157,7 @@ def hub(up_tx, up_rx, up_d, dn, en, flt, rst, vb):
              "The + and - of both SuperSpeed pairs to the computer side are crossed on purpose so the tracks do not have to. USB 3.0 allows it and sorts it out at link-up. USB 2.0 (UM_D) does not, so that pair is straight.",
              "Every supply pin has its own 100 nF capacitor; C265 to C267 are the shared 10 uF ones.",
              "R201 sets the transmitter current; the hub needs exactly 9.53k 1 %.",
-             "R203 and C272 hold the hub in reset for about 10 ms after 3.3 V comes up. The controller can also pull HUB_RST low.",
+             "R203 and C272 hold the hub in reset for about 40 ms after 3.3 V comes up (TI wants at least 3 ms after both supplies are good). The controller can also pull HUB_RST low.",
              "HUB_ON tells the hub a computer is there. R205 pulls it high, so the hub runs with no firmware; low makes the hub let go of the computer before a switch.")
         u = part("Interface_USB", "TUSB8041", "U201", "TUSB8041I", "Package_DFN_QFN:QFN-64-1EP_9x9mm_P0.5mm_EP6x6mm_ThermalVias", LCSC="C544686", MPN="TUSB8041IRGCR")
         u["VSS"] += gnd; u["VDD"] += v1v1; u["VDD33"] += v3v3; u["NC"] += NC; u["TEST"] += NC
@@ -187,8 +187,8 @@ def hub(up_tx, up_rx, up_d, dn, en, flt, rst, vb):
         r("R202", "1M", xi, xo, serves="U201.XI"); c("C270", "18p", xi, serves="Y201.1"); c("C271", "18p", xo, serves="Y201.3")
         expect("crystal load", "Ca * Cb / (Ca + Cb) + 3", 12, 0.08, "pF", Ca="C270", Cb="C271")
         section("TUSB8041")
-        gr = Net("GRST_N"); u["GRSTz"] += gr; volts(3.6, gr, rst)
-        r("R203", "10k", v3v3, gr); c("C272", "1u", gr, serves="U201.GRSTz", within_mm=10); r("R204", "100R", rst, gr)
+        u["GRSTz"] += gr; volts(3.6, gr, rst)
+        r("R203", "10k", v3v3, gr); c("C272", "4.7u", gr, serves="U201.GRSTz", within_mm=10); r("R204", "1k", rst, gr)
         vd = Net("HUB_VBUS"); u["USB_VBUS"] += vd; volts(0.8, vd); volts(3.6, vb)
         r("R205", "10k", v3v3, vb, Notes="blank firmware: hub sees an upstream port")
         r("R206", "47k", vb, vd); r("R207", "10k", vd, gnd, serves="U201.USB_VBUS")
@@ -203,16 +203,18 @@ def usbc(port, k, tx, rx, d, vb, source):
     m = part("kvm", "HD3SS3220", f"U{b}4", "HD3SS3220", "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias", LCSC="C701817", MPN="HD3SS3220IRNHR")
     j["GND"] += gnd; j["SHIELD"] += gnd; j["VBUS"] += vb; j["SBU1"] += NC; j["SBU2"] += NC; j["D+"] += d[0]; j["D-"] += d[1]
     m["VDD5"] += v5; m["VCC33"] += v3v3; m["GND"] += gnd; m["ENn_CC"] += gnd; m["ENn_MUX"] += gnd
-    m["TX+"] += tx[0]; m["TX-"] += tx[1]; m["RX+"] += rx[0]; m["RX-"] += rx[1]
+    h = (1, 0) if source else (0, 1)                             # + and - as the tracks from the hub arrive, see the note on polarity
+    m["TX+"] += tx[h[0]]; m["TX-"] += tx[h[1]]; m["RX+"] += rx[h[0]]; m["RX-"] += rx[h[1]]
     m["ADDR", "CURRENT_MODE", "DIR", "INT_N/OUT3", "VCONN_FAULT_N", "SDA/OUT1", "SCL/OUT2"] += NC
     cc = Net(f"{n}_CC1"), Net(f"{n}_CC2"); volts(5.5, *cc); m["CC1"] += cc[0]; m["CC2"] += cc[1]; j["CC1"] += cc[0]; j["CC2"] += cc[1]
     side = []
     for q in (1, 2):                                             # q = 1: plug one way up, 2: the other
         t, x, y = pair(f"{n}_TX{q}", 1.4), pair(f"{n}_MT{q}", 1.4), pair(f"{n}_RX{q}", 1.4); side.append((t, y))
         j[f"TX{q}+"] += t[0]; j[f"TX{q}-"] += t[1]; j[f"RX{q}+"] += y[0]; j[f"RX{q}-"] += y[1]
-        m[f"TX{q}+"] += x[0]; m[f"TX{q}-"] += x[1]; m[f"RX{q}+"] += y[0]; m[f"RX{q}-"] += y[1]
+        g = (1, 0) if q == 1 else (0, 1)                         # the receptacle mirrors + and - between its two lanes, the switch does not
+        m[f"TX{q}+"] += x[g[0]]; m[f"TX{q}-"] += x[g[1]]; m[f"RX{q}+"] += y[g[0]]; m[f"RX{q}-"] += y[g[1]]
         c(f"C{b}{2 * q + 1}", "100n", x[0], t[0]); c(f"C{b}{2 * q + 2}", "100n", x[1], t[1])
-    ss_esd(f"U{b}1", side[0][1], side[0][0]); io_esd(f"U{b}2", cc[0], d[0], d[1], cc[1]); ss_esd(f"U{b}3", side[1][1], side[1][0])
+    ss_esd(f"U{b}1", side[0][1], side[0][0]); io_esd(f"U{b}2", cc[0], d[0], d[1], cc[1]); ss_esd(f"U{b}3", side[1][1][::-1], side[1][0][::-1])
     c(f"C{b}7", "100n", v5, serves=f"U{b}4.VDD5"); c(f"C{b}8", "100n", v3v3, serves=f"U{b}4.VCC33")
     vd, po = Net(f"{n}_VDET"), Net(f"{n}_PORT"); volts(4.0, vd); volts(5.5, po); m["VBUS_DET"] += vd; m["PORT"] += po
     r(f"R{b}3", "910k", vb, vd, serves=f"U{b}4.VBUS_DET")
@@ -228,6 +230,7 @@ def upstream(k, tx, rx, d, sense):
              f"The plug can go in either way up. U3{k}4 reads CC1 and CC2, finds which way, and connects that side's fast pairs.",
              f"R3{k}4 to ground tells U3{k}4 it is the device end. R3{k}3 lets it see the computer's 5 V (TI asks for 900k).",
              f"R3{k}1 and R3{k}2 halve the computer's 5 V for the controller: about 2.5 V means the cable is in and the computer is on.",
+             "+ and - of the pairs named 1 (and of the device ports' hub side) swap at the switch chip so that no tracks cross. USB 3.0 detects and corrects this on its own.",
              f"C3{k}3 to C3{k}6 block DC on the two pairs this board sends. The computer has its own on the other two.",
              f"U3{k}1, U3{k}2 and U3{k}3 take static discharge at the connector.")
         vb = Net(f"U{k}_VBUS"); volts(5.5, vb, normal=5.25)
@@ -245,7 +248,7 @@ def usb_switch(p1, p2, com, sel, oe):
              "USB_OE_N high disconnects USB 2.0, which makes the computer see an unplug. R302 keeps it connected by default.")
         u = part("Interface_USB", "HD3SS6126", "U301", "HD3SS6126", "Package_DFN_QFN:WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_ThermalVias", LCSC="C701818", MPN="HD3SS6126RUAR")
         for side, (tx, rx, d) in (("B", p1), ("C", p2), ("A", com)):
-            u[f"SS{side}1(p)"] += tx[0]; u[f"SS{side}1(n)"] += tx[1]; u[f"SS{side}0(n)"] += rx[1]; u[f"SS{side}0(p)"] += rx[0]
+            u[f"SS{side}0(p)"] += tx[0]; u[f"SS{side}0(n)"] += tx[1]; u[f"SS{side}1(n)"] += rx[1]; u[f"SS{side}1(p)"] += rx[0]
             u[f"HS{side}(p)"] += d[0]; u[f"HS{side}(n)"] += d[1]
         u["VDD"] += v3v3; u["GND"] += gnd; u["EPAD"] += gnd; u["SEL"] += sel; u["HS_~{OE}"] += oe
         for q in (1, 2, 3, 4, 5, 18, 35, 36, 37, 38, 39, 40, 41, 42): u[q] += NC
@@ -267,7 +270,8 @@ def devices(dn, en, flt):
                  f"R4{k}4 to 5 V tells it this is the host end. CURRENT_MODE left open offers the cable 900 mA.",
                  f"Q4{k}1 is the and-gate: with ID low it passes the hub's PWR_EN{k} on to the power switch. R4{k}1 keeps the port off otherwise.",
                  f"C4{k}3 to C4{k}6 block DC on the two pairs this board sends; the device has its own on the other two.",
-                 f"C4{k}1 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).")
+                 f"C4{k}1 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).",
+                 f"R4{k}7 empties it when the port is switched off: below 0.8 V in about 0.5 s, USB-C allows 0.65 s.")
             m = usbc("40", k, tx, rx, d, vb, source=True)
             idn = Net(f"P{k}_ID"); volts(3.6, idn, ons[k - 1], en[k - 1], flt[k - 1]); m["ID"] += idn; r(f"R4{k}5", "100k", v3v3, idn)
             c(f"C4{k}9", "10u", v5, serves=f"U4{k}4.VDD5", within_mm=6)
@@ -276,6 +280,7 @@ def devices(dn, en, flt):
             r(f"R4{k}1", "47k", ons[k - 1], gnd); r(f"R4{k}6", "47k", en[k - 1], gnd, Notes="battery-charging strap 0 while the hub is in reset")
             cb = part("Device", "C_Polarized", f"C4{k}1", "100u 16V", "Capacitor_SMD:CP_Elec_6.3x5.4", LCSC="C37308", MPN="RVT1C101M0605"); cb[1] += vb; cb[2] += gnd
             c(f"C4{k}2", "100n", vb, serves=f"J40{k}.A4", within_mm=12)
+            r(f"R4{k}7", "2.2k", vb, gnd, Notes="empties the port's 100 uF in about 0.5 s after the switch opens")
         for s in (1, 2):
             section(f"5 V switches for ports {2 * s - 1} and {2 * s}")
             note(f"One chip, two switches. R40{s} (51k) limits each port to 1.1 A nominal, at least 0.98 A, so a short on one port cannot pull the others down.",
@@ -324,11 +329,12 @@ def hdmi(sel, en, sense):
         v = declare(Net("HO_5V"), kind="power", current_a=0.3, max_v=5.5, normal_v=5.2)
         section("HDMI to the monitor")
         note("U505 feeds the monitor's 5 V pin. It limits the current and stops a powered monitor from feeding this board.",
+             "HDMI_EN turns it on together with the HDMI switch. The controller can pull it low for a moment so the monitor and the computers see a clean unplug.",
              "U531 and U532 protect the picture pairs, U533 the slow lines.")
         hdmi_conn("J503", t["HO"], ctl["HO"], v, "HDMI to the monitor")
         s = part("Power_Management", "TPS2051CDBV", "U505", "TPS2051C", "Package_TO_SOT_SMD:SOT-23-5", LCSC="C129581", MPN="TPS2051CDBVR",
                  Notes="monitor's 5 V: current limited, and blocks back-feed")
-        s["IN"] += v5; s["EN"] += v3v3; s["GND"] += gnd; s["OUT"] += v; s["~{FLT}"] += NC
+        s["IN"] += v5; s["EN"] += en; s["GND"] += gnd; s["OUT"] += v; s["~{FLT}"] += NC
         c("C501", "1u", v5, serves="U505.IN"); c("C502", "10u", v, serves="U505.OUT")
         section("HDMI 2:1 switch")
         note("Twelve contacts that join computer 1 (port A) or computer 2 (port B) to the monitor. Good to HDMI 2.0, 4K at 60 Hz.",
@@ -344,7 +350,7 @@ def hdmi(sel, en, sense):
         r("R501", "10k", sel, gnd, Notes="low = port A = computer 1"); r("R502", "10k", v3v3, en); volts(3.6, sel, en)
 
 
-def control(io):
+def control(io, rst):
     with block("Control"):
         note("A small microcontroller reads the button and tells both switches which computer to use. The board also works with a blank controller: it then stays on computer 1.")
         section("Controller")
@@ -360,16 +366,27 @@ def control(io):
         volts(3.6, nrst, dio, clk, btn, l1, l2)
         section("Button, remote button, LEDs, SWD")
         note("SW601 or a switch wired to J602 pulls BTN low. R601 and C604 filter the contact bounce (about 1 ms).",
+             "R605 protects the controller from what comes in on the remote button's wire.",
              "D601 is lit for computer 1, D602 for computer 2.",
              "J601 is for loading firmware with an ST-Link: 3V3, clock, ground, data, reset.")
         s = part("Switch", "SW_Push", "SW601", "SELECT", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", LCSC="C318884", MPN="TS-1187A-B-A-B")
         s[1] += btn; s[2] += gnd
         r("R601", "10k", v3v3, btn); c("C604", "100n", btn)
-        j = part("Connector_Generic", "Conn_01x02", "J602", "REMOTE", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", LCSC="", MPN="2.54 mm header 1x2"); j[1] += btn; j[2] += gnd
+        j = part("Connector_Generic", "Conn_01x02", "J602", "REMOTE", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", LCSC="", MPN="2.54 mm header 1x2"); rem = Net("REMOTE"); volts(3.6, rem); j[1] += rem; j[2] += gnd; r("R605", "1k", rem, btn)
         j = part("Connector_Generic", "Conn_01x05", "J601", "SWD", "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical", LCSC="", MPN="2.54 mm header 1x5")
         j[1] += v3v3; j[2] += clk; j[3] += gnd; j[4] += dio; j[5] += nrst
         a1, a2 = Net("LED1_A"), Net("LED2_A"); volts(3.6, a1, a2)
         r("R602", "1k", l1, a1); r("R603", "1k", l2, a2); led("D601", "blue", a1); led("D602", "blue", a2)
+        section("Computer 2 without firmware")
+        note("Solder JP601 closed to move both switches to computer 2 on a board with a blank controller. Leave it open otherwise.",
+             "R606 and R607 (1k) win against the 10k pull-downs, and the controller can still win against them.")
+        f2 = Net("FORCE_2"); volts(3.6, f2)
+        jp = part("Jumper", "SolderJumper_2_Open", "JP601", "PC 2", "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm", LCSC="", MPN="solder jumper", Notes="open: normal; closed: computer 2 with blank firmware")
+        jp[1] += v3v3; jp[2] += f2; r("R606", "1k", f2, io["HDMI_SEL"]); r("R607", "1k", f2, io["USB_SEL"])
+        section("Test pads")
+        note("Bare copper dots for a meter or scope probe. TP608 and TP609 are ground.")
+        for i, (net, name) in enumerate(((v12, "12V"), (v5, "5V"), (v3v3, "3V3"), (v1v1, "1V1"), (rst, "GRST"), (io["HDMI_SEL"], "HDMI_SEL"), (io["USB_SEL"], "USB_SEL"), (gnd, "GND"), (gnd, "GND"))):
+            part("Connector", "TestPoint", f"TP60{i + 1}", name, "TestPoint:TestPoint_Pad_D1.5mm", LCSC="", MPN="bare copper")[1] += net
 
 
 io = {n: Net(n) for n in ("U1_SNS", "U2_SNS", "H1_SNS", "H2_SNS", "USB_SEL", "USB_OE_N", "HUB_RST", "HUB_ON", "HDMI_SEL", "HDMI_EN")}
@@ -391,12 +408,13 @@ overview("KVM: two computers share one monitor and four USB 3.0 devices", {
      "Name endings: TX = leaves this board, RX = comes in, D = USB 2.0, SNS = cable is live, SEL = which computer, _N = active when low.",
      "Part numbers: 1xx Power, 2xx Hub, 3xx USB Computers, 4xx USB Devices, 5xx HDMI, 6xx Control. A capacitor drawn 'close to U201.5' must sit at that pin on the board."])
 power()
-hub(*ports["UM"], dn, en, flt, io["HUB_RST"], io["HUB_ON"])
+grst = Net("GRST_N")
+hub(*ports["UM"], dn, en, flt, io["HUB_RST"], io["HUB_ON"], grst)
 upstream(1, *ports["U1"], io["U1_SNS"]); upstream(2, *ports["U2"], io["U2_SNS"])
 usb_switch(ports["U1"], ports["U2"], ports["UM"], io["USB_SEL"], io["USB_OE_N"])
 devices(dn, en, flt)
 hdmi(io["HDMI_SEL"], io["HDMI_EN"], (io["H1_SNS"], io["H2_SNS"]))
-control(io)
+control(io, grst)
 
 if __name__ == "__main__":
     comps, nets = build(sys.argv[1] if len(sys.argv) > 1 else "out")

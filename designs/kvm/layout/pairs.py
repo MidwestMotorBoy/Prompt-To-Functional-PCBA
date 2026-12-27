@@ -13,6 +13,7 @@ from shapely.geometry import LineString, Point, box
 B = plib.Board(R + "/base.e.json"); B.set(json.load(open(R + "/placement.json")))
 CLR, VD = 0.13, 0.45
 CH = []
+EX = []          # single tracks and vias that belong to the pairs' neighbourhood: (net, layer, width, points) / (net, 'via', 0, points)
 
 
 def pad(ref, num, near=None):
@@ -134,6 +135,9 @@ for c in CH:
         if c.v[net]:
             print("via %s %s" % (net, " ".join("%.4f,%.4f" % x for x in c.v[net])))
             items += [(net, "*", Point(x).buffer(VD / 2), [x]) for x in c.v[net]]
+for net, L, w, q in EX:
+    if L == "via": print("via %s %s" % (net, " ".join("%.4f,%.4f" % x for x in q))); items += [(net, "*", Point(x).buffer(VD / 2), [x]) for x in q]
+    else: print("track %s %s %.3f %s" % (net, L, w, " ".join("%.4f,%.4f" % x for x in q))); items.append((net, L, LineString(q).buffer(w / 2), q))
 gnd = []
 for c in CH:
     for g in c.gv:
@@ -159,12 +163,19 @@ for l in open(hf):
     t = l.split("#")[0].split()
     if t and t[0] == "track": HAND.append((t[1], t[2], LineString([tuple(map(float, q.split(","))) for q in t[4:]]).buffer(float(t[3]) / 2)))
     if t and t[0] == "via": HAND += [(t[1], "*", Point(*map(float, q.split(","))).buffer(VD / 2)) for q in t[2:]]
+KEEPOUT = [box(x - 3.5, *sorted((y - s * 1.305, y + s * 4.4))[:1], x + 3.5, *sorted((y - s * 1.305, y + s * 4.4))[1:]) for x, y, s in
+           ((B.P[r][0], B.P[r][1], 1 if r[1] == "4" else -1) for r in B.fp if r[:3] in ("J30", "J40"))]      # no copper under a USB-C shell
+# the two CC lines leave the middle ESD array of every USB-C port on the chip's side: no ground via in their way
+LANE = [box(p["x"] - 0.2, *sorted((p["y"], p["y"] + (2.1 if r[1] == "3" else -2.1)))[:1], p["x"] + 0.2, *sorted((p["y"], p["y"] + (2.1 if r[1] == "3" else -2.1)))[1:])
+        for r in B.fp if r[:2] in ("U3", "U4") and len(r) == 4 and r[3] == "2" and r[2] != "0" for p in B.pads(r) if p["num"] in ("10", "6")]
 def ok(g):
     gg = Point(g).buffer(VD / 2)
+    if any(gg.distance(k) < 0.05 for k in KEEPOUT): return False
+    if any(gg.distance(k) < 0.02 for k in LANE): return False
     return all(gg.distance(h) >= 0.155 for n, L, h, _ in items) and all(gg.distance(h) >= 0.155 for n, L, h in HAND) and \
         all(gg.distance(h) >= (0.3 if L == "*" else 0.05 if n == "GND" else 0.155) for n, L, h, _ in P) and all(math.hypot(g[0] - k[0], g[1] - k[1]) > 0.66 for k in keep) and \
         B.box[0] + 0.6 < g[0] < B.box[2] - 0.6 and B.box[1] + 0.6 < g[1] < B.box[3] - 0.6
-keep = []
+keep = [x for net, L, w, q in EX if net == "GND" and L == "via" for x in q]; given = set(keep)
 for g, _ in gnd:
     if ok(g): keep.append(g)
 for r in B.fp:
@@ -190,5 +201,5 @@ for c in CH:
             keep.append(hit)
         k = sum(math.hypot(k[0] - m[0], k[1] - m[1]) < 1.5 for k in keep)
         if k < 1: print("NOGND via pair of %s at %.1f,%.1f" % (c.P, *m), file=sys.stderr)
-if keep: print("via GND " + " ".join("%.4f,%.4f" % g for g in keep))
+if keep: print("via GND " + " ".join("%.4f,%.4f" % g for g in keep if g not in given))
 print("%d chains, %d clearance faults, %d ground vias" % (len(CH), bad, len(keep)), file=sys.stderr)

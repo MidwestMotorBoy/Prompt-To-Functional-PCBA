@@ -69,11 +69,11 @@ requirements:
 
   - id: LOAD-001
     slot: load
-    text: Each of the four USB-A ports shall supply 5 V at up to 0.9 A.
+    text: Each of the four USB-C device ports shall supply 5 V at up to 0.9 A.
     value: {max: 0.9, unit: A}
     source: assumed
     status: open
-    rationale: The USB 3.0 figure for a high-power port; there is no charging port mode.
+    rationale: The USB 3.0 figure for a high-power port; the port offers USB-C default current (900 mA), no power delivery.
     verification: {method: bench, check: port voltage at 0.9 A on all four ports}
     consumers: [top.py, budgets.power]
 
@@ -150,7 +150,7 @@ requirements:
     value: {max: 116, unit: mm}
     source: assumed
     status: open
-    rationale: The width is what seven connectors in a row need. Parts on top only is Logan's standing rule.
+    rationale: The width is what six connectors in a row at the rear edge need. Parts on top only is Logan's standing rule.
     verification: {method: gate, check: req.py area}
     consumers: [mech.json:outline]
 
@@ -165,7 +165,7 @@ requirements:
 
   - id: MECH-003
     slot: mech.connectors
-    text: Computer, monitor and power cables shall enter at the rear edge; the USB-A ports and the select button shall sit at the front edge.
+    text: Computer, monitor and power cables shall enter at the rear edge; the four USB-C device ports and the select button shall sit at the front edge.
     source: assumed
     status: open
     rationale: The usual arrangement of a desktop KVM.
@@ -183,12 +183,22 @@ requirements:
 
   - id: IF-002
     slot: interfaces
-    text: The USB path shall run at 5 Gbit/s from each computer's Type-B port to four Type-A ports, with USB 2.0 beside it.
-    source: assumed
-    status: open
-    rationale: USB 3.0 was asked for; Type-B and four ports are assumed.
-    verification: {method: bench, check: link speed and a file copy on every port}
+    text: The USB path shall run at 5 Gbit/s from each computer's USB-C port to four USB-C device ports, with USB 2.0 beside it, whichever way round the plugs go in.
+    source: stated
+    status: agreed
+    rationale: Logan chose surface-mount USB-C on all six ports (2026-12-27). HD3SS3220 at each port picks the side the plug uses. The 5 Gbit/s rate and the number of ports are assumed.
+    verification: {method: bench, check: link speed and a file copy on every port, both plug orientations}
     consumers: [top.py, budgets.json:rules]
+
+  - id: IF-003
+    slot: interfaces
+    text: A device port shall be without 5 V until a device is plugged in, and below 0.8 V within 0.65 s after it is switched off.
+    value: {max: 0.65, unit: s}
+    source: derived
+    status: agreed
+    rationale: USB-C sources keep VBUS off until they see a device's resistor. 2.2k empties the 100 uF in about 0.5 s.
+    verification: {method: bench, check: scope Pn_VBUS while plugging and unplugging}
+    consumers: [top.py]
 
   - id: CTL-001
     slot: controls
@@ -232,7 +242,7 @@ requirements:
     value: {max: 100, unit: USD}
     source: assumed
     status: open
-    rationale: The sourcing gate estimates 378 to 387 USD for parts and assembly of 5 boards, without the bare 6-layer boards.
+    rationale: The sourcing gate estimates 383 to 390 USD for parts and assembly of 5 boards, without the bare 6-layer boards.
     verification: {method: analysis, check: req.py cost}
     consumers: [budgets.cost]
 
@@ -275,27 +285,27 @@ budgets:
     req: MECH-001
     util_max: 0.60
     parts:
-      - {what: 0402 passives, class: chip_0402, n: 95}
-      - {what: 0603 passives and LEDs, class: chip_0603, n: 14}
+      - {what: 0402 passives, class: chip_0402, n: 160}
+      - {what: 0603 passives and LEDs, class: chip_0603, n: 24}
       - {what: 0805 capacitors, class: chip_0805, n: 8}
       - {what: HDMI receptacles, area_mm2: 210, n: 3}
-      - {what: USB-B receptacles, area_mm2: 250, n: 2}
-      - {what: USB-A stacks, area_mm2: 290, n: 2}
+      - {what: USB-C receptacles, area_mm2: 100, n: 6}
+      - {what: HD3SS3220 USB-C switches, area_mm2: 23, n: 6}
       - {what: barrel jack, area_mm2: 140, n: 1}
       - {what: TUSB8041 QFN-64, area_mm2: 100, n: 1}
       - {what: TS3DV642 and HD3SS6126 QFN-42, area_mm2: 45, n: 2}
       - {what: electrolytic and tantalum bulk capacitors, area_mm2: 50, n: 5}
       - {what: inductors, area_mm2: 45, n: 2}
-      - {what: ESD arrays, area_mm2: 5, n: 17}
+      - {what: ESD arrays, area_mm2: 5, n: 27}
   cost:
     req: PRD-001
     qty: 5
     unit_max_usd: 100
-    # Rough estimates, not quotes; parts (273 USD for 5) and assembly (114 USD) come from the sourcing gate, the bare boards are a guess.
+    # Rough estimates, not quotes; parts (265 USD for 5) and assembly (117 USD) come from the sourcing gate, the bare boards are a guess.
     pcb_usd_total: 80
-    assembly_usd_total: 114
+    assembly_usd_total: 117
     bom:
-      - {what: all parts for one board (sourcing gate), n: 1, usd_each: 54.6}
+      - {what: all parts for one board (sourcing gate), n: 1, usd_each: 53.0}
 
 mech:
   req: MECH-001
@@ -307,11 +317,13 @@ mech:
   holes: {fp: "MountingHole:MountingHole_3.2mm_M3", at: corners, inset_mm: 3.5}
   connectors:
     - {ref: J503, what: HDMI to the monitor, edge: top, at: 0.14, req: MECH-003}
-    - {ref: J501, what: HDMI from computer 1, edge: top, at: 0.29, req: MECH-003}
-    - {ref: J502, what: HDMI from computer 2, edge: top, at: 0.45, req: MECH-003}
-    - {ref: J301, what: USB from computer 1, edge: top, at: 0.60, req: MECH-003}
-    - {ref: J302, what: USB from computer 2, edge: top, at: 0.75, req: MECH-003}
+    - {ref: J501, what: HDMI from computer 1, edge: top, at: 0.33, req: MECH-003}
+    - {ref: J502, what: HDMI from computer 2, edge: top, at: 0.53, req: MECH-003}
+    - {ref: J301, what: USB-C from computer 1, edge: top, at: 0.67, req: MECH-003}
+    - {ref: J302, what: USB-C from computer 2, edge: top, at: 0.79, req: MECH-003}
     - {ref: J101, what: 12 V jack, edge: top, at: 0.89, req: MECH-003}
-    - {ref: J401, what: USB-A ports 1 and 2, edge: bottom, at: 0.50, req: MECH-003}
-    - {ref: J402, what: USB-A ports 3 and 4, edge: bottom, at: 0.66, req: MECH-003}
+    - {ref: J401, what: USB-C device port 1, edge: bottom, at: 0.36, req: MECH-003}
+    - {ref: J402, what: USB-C device port 2, edge: bottom, at: 0.51, req: MECH-003}
+    - {ref: J403, what: USB-C device port 3, edge: bottom, at: 0.67, req: MECH-003}
+    - {ref: J404, what: USB-C device port 4, edge: bottom, at: 0.82, req: MECH-003}
     - {ref: SW601, what: select button, edge: bottom, at: 0.16, req: MECH-003}

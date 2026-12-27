@@ -1,14 +1,14 @@
 {
  "board": "kvm",
- "generated": "2026-12-27T19:27:07Z",
+ "generated": "2026-12-27T23:30:48Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "3ff1d22d4c93",
-  "constraints": "bef187e14f09",
-  "hints": "472d7ba93039",
-  "limits": "5a0f3ea2d491"
+  "netlist": "401448e8666d",
+  "constraints": "f7c98ecb4021",
+  "hints": "a51b1af8a119",
+  "limits": "1d46da758b4f"
  },
- "grade": null,
+ "grade": "/home/kvm/runs/k8/grade_fin",
  "sources": [
   {
    "id": "jack",
@@ -18,7 +18,7 @@
    "v": 12.0,
    "connector": "J101",
    "i_first_a": 0.2,
-   "why": "the board's only supply; the USB-A ports and the monitor's 5 V are outputs",
+   "why": "the board's only supply; the USB-C device ports and the monitor's 5 V are outputs",
    "ceiling_v": 15.0,
    "never_v": 25.0,
    "limited_by": "D101 (SMBJ15A working voltage) on 12V (standoff 15 V)",
@@ -26,7 +26,8 @@
    "nets_touched": [
     "12V",
     "12V_FUSED",
-    "12V_JACK"
+    "12V_JACK",
+    "EN5"
    ],
    "waived": [],
    "i_full_a": 2.4,
@@ -43,11 +44,11 @@
    "en": [
     [
      "EN",
-     "12V",
+     "EN5",
      false
     ]
    ],
-   "target": 5.02,
+   "target": 4.99,
    "basis": "expectation 'Power/5V' (VFB * (1 + Rtop / Rbot))",
    "tol": 0.04,
    "kind": "buck"
@@ -91,7 +92,7 @@
    "en": [
     [
      "EN",
-     "3V3",
+     "HDMI_EN",
      false
     ]
    ],
@@ -160,7 +161,11 @@
     "U505": "off: no input"
    },
    "fets": {
-    "Q101": "off (source 12V not live)"
+    "Q101": "off (source 12V not live)",
+    "Q411": "off (source PWR_EN1 not live)",
+    "Q421": "off (source PWR_EN2 not live)",
+    "Q431": "off (source PWR_EN3 not live)",
+    "Q441": "off (source PWR_EN4 not live)"
    },
    "leds": [
     {
@@ -215,11 +220,11 @@
      "how": "regulated by U103 (limits fact VOUT)"
     },
     "5V": {
-     "v": 5.02,
+     "v": 4.99,
      "how": "regulated by U101 (expectation 'Power/5V' (VFB * (1 + Rtop / Rbot)))"
     },
     "HO_5V": {
-     "v": 4.72,
+     "v": 4.69,
      "how": "regulated by U505 (constraints normal_v)"
     },
     "P1_VBUS": {
@@ -248,20 +253,24 @@
     }
    },
    "regulators": {
-    "U101": "on, regulating (EN at 12.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U101": "on, regulating (EN at 2.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U102": "on, regulating (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U103": "on, regulating",
-    "U505": "on, in dropout with 5.02 V in (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+    "U505": "on, in dropout with 4.99 V in (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
    "fets": {
-    "Q101": "on (VGS -12.00 V against -2 V)"
+    "Q101": "on (VGS -12.00 V against -2 V)",
+    "Q411": "off (source PWR_EN1 not live)",
+    "Q421": "off (source PWR_EN2 not live)",
+    "Q431": "off (source PWR_EN3 not live)",
+    "Q441": "off (source PWR_EN4 not live)"
    },
    "leds": [
     {
      "ref": "D102",
      "rail": "5V",
-     "a": 0.00292,
-     "why": "(5.02 V - 2.1 V Vf) / R107 1k"
+     "a": 0.00289,
+     "why": "(4.99 V - 2.1 V Vf) / R107 1k"
     },
     {
      "ref": "D601",
@@ -277,8 +286,9 @@
     }
    ],
    "resistor_draw_a": {
-    "5V": 4.019e-05,
-    "1V1": 5e-06,
+    "5V": 5.998e-05,
+    "1V1": 7.692e-05,
+    "12V": 0.0001,
     "3V3": 4.925e-05
    },
    "note": "",
@@ -348,15 +358,28 @@
     "S2JACK.V.1V1",
     "S2JACK.V.3V3",
     "S2JACK.V.HO_5V",
+    "S2JACK.V.U101.EN",
+    "S2JACK.V.U505.EN",
     "S2JACK.V.BTN",
+    "S2JACK.V.EN5",
     "S2JACK.V.FB1V1",
     "S2JACK.V.FB5",
+    "S2JACK.V.FF5",
     "S2JACK.V.GRST_N",
     "S2JACK.V.HDMI_EN",
     "S2JACK.V.HUB_ON",
     "S2JACK.V.HUB_RST",
     "S2JACK.V.HUB_VBUS",
+    "S2JACK.V.P1_ID",
+    "S2JACK.V.P1_PORT",
+    "S2JACK.V.P2_ID",
+    "S2JACK.V.P2_PORT",
+    "S2JACK.V.P3_ID",
+    "S2JACK.V.P3_PORT",
+    "S2JACK.V.P4_ID",
+    "S2JACK.V.P4_PORT",
     "S2JACK.V.PG5",
+    "S2JACK.V.REMOTE",
     "S2JACK.LED.D102",
     "S2JACK.LED.D601",
     "S2JACK.LED.D602"
@@ -387,9 +410,31 @@
     "S5.RING.HL_1V1",
     "S5.RING.HL_5V",
     "S5.VLOAD.1V1",
+    "S5.DROP.1V1.U201",
     "S5.VLOAD.3V3",
+    "S5.DROP.3V3.J601",
+    "S5.DROP.3V3.U102",
+    "S5.DROP.3V3.U103",
+    "S5.DROP.3V3.U314",
+    "S5.DROP.3V3.U324",
+    "S5.DROP.3V3.U414",
+    "S5.DROP.3V3.U424",
+    "S5.DROP.3V3.U434",
+    "S5.DROP.3V3.U444",
     "S5.VLOAD.5V",
+    "S5.DROP.5V.U401",
+    "S5.DROP.5V.U402",
+    "S5.DROP.5V.U102",
+    "S5.DROP.5V.U505",
+    "S5.DROP.5V.U103",
+    "S5.DROP.5V.U314",
+    "S5.DROP.5V.U324",
+    "S5.DROP.5V.U414",
+    "S5.DROP.5V.U424",
+    "S5.DROP.5V.U434",
+    "S5.DROP.5V.U444",
     "S5.VLOAD.HO_5V",
+    "S5.DROP.HO_5V.U505",
     "S5.TEMP.L101",
     "S5.TEMP.L102",
     "S5.TEMP.U101",
@@ -405,6 +450,10 @@
    "title": "Functional checks",
    "setup": "Programmed board.",
    "checks": [
+    "S6.C.off",
+    "S6.C.cc",
+    "S6.C.discharge",
+    "S6.C.flip",
     "S6.USB2.enum",
     "S6.USB3.enum",
     "S6.USB3.copy",
@@ -442,7 +491,7 @@
    "id": "S0.ic",
    "stage": "S0",
    "kind": "visual",
-   "what": "pin 1 mark of each IC: U101, U102, U103, U201, U301, U311, U312, U321, U322, U401, U402, U403, U404, U411, U421, U431, U441, U501, U505, U511, U512, U513, U521, U522, U523, U531, U532, U533, U601, Y201",
+   "what": "pin 1 mark of each IC: U101, U102, U103, U201, U301, U311, U312, U313, U314, U321, U322, U323, U324, U401, U402, U411, U412, U413, U414, U421, U422, U423, U424, U431, U432, U433, U434, U441, U442, U443, U444, U501, U505, U511, U512, U513, U521, U522, U523, U531, U532, U533, U601, Y201",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -466,7 +515,7 @@
    "id": "S0.fet",
    "stage": "S0",
    "kind": "visual",
-   "what": "transistor orientation: Q101",
+   "what": "transistor orientation: Q101, Q411, Q421, Q431, Q441",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -495,9 +544,11 @@
    "expect": {
     "min": 10.0,
     "warn_below": 100.0,
-    "unit": "ohm"
+    "unit": "ohm",
+    "max": 132000.0,
+    "model": 120000.0
    },
-   "basis": "no resistor path to GND: expect a high reading that climbs as 120 uF charges; 120 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 120 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 120 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "12V",
@@ -547,10 +598,10 @@
     "min": 10.0,
     "warn_below": 100.0,
     "unit": "ohm",
-    "max": 242000.0,
-    "model": 220000.0
+    "max": 15730.0,
+    "model": 14300.0
    },
-   "basis": "resistors alone give 220 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 42.8 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 14.3 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 42.8 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "1V1",
@@ -569,7 +620,7 @@
     "max": 73700.0,
     "model": 67000.0
    },
-   "basis": "resistors alone give 67 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 32.9 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 67 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 33.5 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "3V3",
@@ -585,10 +636,10 @@
     "min": 10.0,
     "warn_below": 100.0,
     "unit": "ohm",
-    "max": 137400.0,
-    "model": 124900.0
+    "max": 91520.0,
+    "model": 83200.0
    },
-   "basis": "resistors alone give 125 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 129 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 83.2 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 170 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "5V",
@@ -620,9 +671,11 @@
    "expect": {
     "min": 10.0,
     "warn_below": 100.0,
-    "unit": "ohm"
+    "unit": "ohm",
+    "max": 2420.0,
+    "model": 2200.0
    },
-   "basis": "no resistor path to GND: expect a high reading that climbs as 100 uF charges; 100 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 2.2 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 100 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "P1_VBUS",
@@ -637,9 +690,11 @@
    "expect": {
     "min": 10.0,
     "warn_below": 100.0,
-    "unit": "ohm"
+    "unit": "ohm",
+    "max": 2420.0,
+    "model": 2200.0
    },
-   "basis": "no resistor path to GND: expect a high reading that climbs as 100 uF charges; 100 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 2.2 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 100 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "P2_VBUS",
@@ -654,9 +709,11 @@
    "expect": {
     "min": 10.0,
     "warn_below": 100.0,
-    "unit": "ohm"
+    "unit": "ohm",
+    "max": 2420.0,
+    "model": 2200.0
    },
-   "basis": "no resistor path to GND: expect a high reading that climbs as 100 uF charges; 100 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 2.2 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 100 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "P3_VBUS",
@@ -671,9 +728,11 @@
    "expect": {
     "min": 10.0,
     "warn_below": 100.0,
-    "unit": "ohm"
+    "unit": "ohm",
+    "max": 2420.0,
+    "model": 2200.0
    },
-   "basis": "no resistor path to GND: expect a high reading that climbs as 100 uF charges; 100 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 2.2 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 100 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "P4_VBUS",
@@ -689,10 +748,10 @@
     "min": 10.0,
     "warn_below": 100.0,
     "unit": "ohm",
-    "max": 242000.0,
-    "model": 220000.0
+    "max": 15730.0,
+    "model": 14300.0
    },
-   "basis": "resistors alone give 220 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "basis": "resistors alone give 14.3 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "SW1V1",
@@ -708,10 +767,10 @@
     "min": 10.0,
     "warn_below": 100.0,
     "unit": "ohm",
-    "max": 137400.0,
-    "model": 124900.0
+    "max": 91520.0,
+    "model": 83200.0
    },
-   "basis": "resistors alone give 125 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "basis": "resistors alone give 83.2 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "SW5",
@@ -725,7 +784,8 @@
    "measure": "DMM ohms",
    "expect": {
     "min": 1000.0,
-    "unit": "ohm"
+    "unit": "ohm",
+    "model": 203200.0
    },
    "basis": "a regulator or switch that is shorted input to output reads low here",
    "feeds": "a low reading means a failed or misplaced regulator: fix before power",
@@ -740,7 +800,7 @@
    "expect": {
     "min": 1000.0,
     "unit": "ohm",
-    "model": 344900.0
+    "model": 97500.0
    },
    "basis": "a regulator or switch that is shorted input to output reads low here",
    "feeds": "a low reading means a failed or misplaced regulator: fix before power",
@@ -755,7 +815,7 @@
    "expect": {
     "min": 1000.0,
     "unit": "ohm",
-    "model": 191900.0
+    "model": 150200.0
    },
    "basis": "a regulator or switch that is shorted input to output reads low here",
    "feeds": "a low reading means a failed or misplaced regulator: fix before power",
@@ -826,11 +886,11 @@
    "what": "input current at 12 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 0.001259,
+    "min": 0.001354,
     "max": 0.16,
     "unit": "A"
    },
-   "basis": "1.26 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 200 mA",
+   "basis": "1.35 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 200 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -946,9 +1006,9 @@
    "what": "5V",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 5.02,
-    "min": 4.819,
-    "max": 5.221,
+    "value": 4.99,
+    "min": 4.79,
+    "max": 5.19,
     "unit": "V"
    },
    "basis": "regulated by U101 (expectation 'Power/5V' (VFB * (1 + Rtop / Rbot)))",
@@ -1000,16 +1060,50 @@
    "what": "HO_5V",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 4.72,
-    "min": 4.248,
-    "max": 5.192,
+    "value": 4.69,
+    "min": 4.221,
+    "max": 5.159,
     "unit": "V"
    },
-   "basis": "regulated by U505 (constraints normal_v); on, in dropout with 5.02 V in (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+   "basis": "regulated by U505 (constraints normal_v); on, in dropout with 4.99 V in (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
    "feeds": "regulator feedback resistors / part choice",
    "model": "netlist",
    "hazardous": false,
    "net": "HO_5V"
+  },
+  {
+   "id": "S2JACK.V.U101.EN",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "U101 EN (EN5)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 2.0,
+    "min": 1.88,
+    "max": 2.12,
+    "unit": "V"
+   },
+   "basis": "resistor network with blank firmware; on, regulating (EN at 2.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+   "feeds": "enable divider / default state",
+   "net": "EN5",
+   "hazardous": false
+  },
+  {
+   "id": "S2JACK.V.U505.EN",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "U505 EN (HDMI_EN)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.115,
+    "max": 3.485,
+    "unit": "V"
+   },
+   "basis": "resistor network with blank firmware; on, in dropout with 4.99 V in (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+   "feeds": "enable divider / default state",
+   "net": "HDMI_EN",
+   "hazardous": false
   },
   {
    "id": "S2JACK.V.BTN",
@@ -1030,18 +1124,36 @@
    "hazardous": false
   },
   {
+   "id": "S2JACK.V.EN5",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "EN5",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 2.0,
+    "min": 1.89,
+    "max": 2.11,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "EN5",
+   "hazardous": false
+  },
+  {
    "id": "S2JACK.V.FB1V1",
    "stage": "S2JACK",
    "kind": "v",
-   "what": "FB1V1 (U102 FB)",
+   "what": "FB1V1 (U102 VFB)",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 0.6,
-    "min": 0.56,
-    "max": 0.64,
+    "value": 0.7692,
+    "min": 0.7208,
+    "max": 0.8177,
     "unit": "V"
    },
-   "basis": "resistor network with the live rails fixed; should equal U102 VFB 0.6 V when the rail is right",
+   "basis": "resistor network with the live rails fixed; should equal U102 VFB 0.768 V when the rail is right",
    "feeds": "feedback divider: the regulator is regulating to the right point",
    "model": "netlist",
    "net": "FB1V1",
@@ -1054,15 +1166,33 @@
    "what": "FB5 (U101 FB)",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 1.001,
-    "min": 0.9407,
-    "max": 1.061,
+    "value": 0.5998,
+    "min": 0.5598,
+    "max": 0.6397,
     "unit": "V"
    },
-   "basis": "resistor network with the live rails fixed; should equal U101 VFB 1 V when the rail is right",
+   "basis": "resistor network with the live rails fixed; should equal U101 VFB 0.6 V when the rail is right",
    "feeds": "feedback divider: the regulator is regulating to the right point",
    "model": "netlist",
    "net": "FB5",
+   "hazardous": false
+  },
+  {
+   "id": "S2JACK.V.FF5",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "FF5",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.99,
+    "min": 4.731,
+    "max": 5.25,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "FF5",
    "hazardous": false
   },
   {
@@ -1156,6 +1286,150 @@
    "hazardous": false
   },
   {
+   "id": "S2JACK.V.P1_ID",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "P1_ID",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U414.ID must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "P1_ID",
+   "hazardous": false
+  },
+  {
+   "id": "S2JACK.V.P1_PORT",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "P1_PORT",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.99,
+    "min": 4.731,
+    "max": 5.25,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "P1_PORT",
+   "hazardous": false
+  },
+  {
+   "id": "S2JACK.V.P2_ID",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "P2_ID",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U424.ID must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "P2_ID",
+   "hazardous": false
+  },
+  {
+   "id": "S2JACK.V.P2_PORT",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "P2_PORT",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.99,
+    "min": 4.731,
+    "max": 5.25,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "P2_PORT",
+   "hazardous": false
+  },
+  {
+   "id": "S2JACK.V.P3_ID",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "P3_ID",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U434.ID must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "P3_ID",
+   "hazardous": false
+  },
+  {
+   "id": "S2JACK.V.P3_PORT",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "P3_PORT",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.99,
+    "min": 4.731,
+    "max": 5.25,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "P3_PORT",
+   "hazardous": false
+  },
+  {
+   "id": "S2JACK.V.P4_ID",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "P4_ID",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U444.ID must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "P4_ID",
+   "hazardous": false
+  },
+  {
+   "id": "S2JACK.V.P4_PORT",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "P4_PORT",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.99,
+    "min": 4.731,
+    "max": 5.25,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "P4_PORT",
+   "hazardous": false
+  },
+  {
    "id": "S2JACK.V.PG5",
    "stage": "S2JACK",
    "kind": "v",
@@ -1174,6 +1448,24 @@
    "hazardous": false
   },
   {
+   "id": "S2JACK.V.REMOTE",
+   "stage": "S2JACK",
+   "kind": "v",
+   "what": "REMOTE",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "REMOTE",
+   "hazardous": false
+  },
+  {
    "id": "S2JACK.LED.D102",
    "stage": "S2JACK",
    "kind": "visual",
@@ -1181,9 +1473,9 @@
    "measure": "look",
    "expect": {
     "ok": "lit",
-    "i_a": 0.00292
+    "i_a": 0.00289
    },
-   "basis": "(5.02 V - 2.1 V Vf) / R107 1k",
+   "basis": "(4.99 V - 2.1 V Vf) / R107 1k",
    "feeds": "status LED resistor value"
   },
   {
@@ -1270,9 +1562,10 @@
    "what": "hot loop HL_1V1: ringing frequency on SW1V1, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",
    "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance. C_add dissipates C x V^2 x f_sw: keep the run short",
    "expect": {
-    "unit": "nH"
+    "unit": "nH",
+    "model": 0.55
    },
-   "basis": "no layout grade given: the measured value is kept for when one is",
+   "basis": "PEEC solver 0.55 nH from the layout grade",
    "feeds": "gate resistors and snubbers; calibrates the hot-loop solver",
    "model": "peec_loop",
    "loop": "HL_1V1",
@@ -1286,9 +1579,10 @@
    "what": "hot loop HL_5V: ringing frequency on SW5, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",
    "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance. C_add dissipates C x V^2 x f_sw: keep the run short",
    "expect": {
-    "unit": "nH"
+    "unit": "nH",
+    "model": 0.336
    },
-   "basis": "no layout grade given: the measured value is kept for when one is",
+   "basis": "PEEC solver 0.336 nH from the layout grade",
    "feeds": "gate resistors and snubbers; calibrates the hot-loop solver",
    "model": "peec_loop",
    "loop": "HL_5V",
@@ -1313,6 +1607,22 @@
    "hazardous": false
   },
   {
+   "id": "S5.DROP.1V1.U201",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 1V1 from its source to U201 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 1.4,
+    "max": 2.1,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 1.4 mV (9.245 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
    "id": "S5.VLOAD.3V3",
    "stage": "S5",
    "kind": "v",
@@ -1330,21 +1640,341 @@
    "hazardous": false
   },
   {
+   "id": "S5.DROP.3V3.J601",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to J601 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.6,
+    "max": 0.9,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.6 mV (4.126 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.3V3.U102",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to U102 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.6,
+    "max": 0.9,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.6 mV (3.888 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.3V3.U103",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to U103 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.5,
+    "max": 0.75,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.5 mV (3.382 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.3V3.U314",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to U314 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.9,
+    "max": 1.35,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.9 mV (6.056 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.3V3.U324",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to U324 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.9,
+    "max": 1.35,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.9 mV (5.975 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.3V3.U414",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to U414 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 1.0,
+    "max": 1.5,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 1.0 mV (6.554 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.3V3.U424",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to U424 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.9,
+    "max": 1.35,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.9 mV (6.268 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.3V3.U434",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to U434 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.9,
+    "max": 1.35,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.9 mV (6.281 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.3V3.U444",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to U444 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 1.0,
+    "max": 1.5,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 1.0 mV (6.916 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
    "id": "S5.VLOAD.5V",
    "stage": "S5",
    "kind": "v",
    "what": "5V at its declared load 4 A",
    "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
    "expect": {
-    "value": 5.02,
-    "min": 4.819,
-    "max": 5.221,
+    "value": 4.99,
+    "min": 4.79,
+    "max": 5.19,
     "unit": "V"
    },
    "basis": "constraints current_a",
    "feeds": "output capacitance and copper width",
    "net": "5V",
    "hazardous": false
+  },
+  {
+   "id": "S5.DROP.5V.U401",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U401 at 0.9 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 3.9,
+    "max": 5.85,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 3.9 mV (4.367 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.9
+  },
+  {
+   "id": "S5.DROP.5V.U402",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U402 at 0.9 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 3.0,
+    "max": 4.5,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 3.0 mV (3.318 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.9
+  },
+  {
+   "id": "S5.DROP.5V.U102",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U102 at 0.8 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 1.5,
+    "max": 2.25,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 1.5 mV (1.827 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.8
+  },
+  {
+   "id": "S5.DROP.5V.U505",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U505 at 0.3 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 1.3,
+    "max": 1.95,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 1.3 mV (4.328 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.3
+  },
+  {
+   "id": "S5.DROP.5V.U103",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U103 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.2,
+    "max": 0.3,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.2 mV (1.403 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.5V.U314",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U314 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.7,
+    "max": 1.05,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.7 mV (4.605 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.5V.U324",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U324 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.6,
+    "max": 0.9,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.6 mV (4.069 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.5V.U414",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U414 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.7,
+    "max": 1.05,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.7 mV (4.392 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.5V.U424",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U424 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.6,
+    "max": 0.9,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.6 mV (3.907 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.5V.U434",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U434 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.5,
+    "max": 0.75,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.5 mV (3.52 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
+  },
+  {
+   "id": "S5.DROP.5V.U444",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to U444 at 0.15 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.4,
+    "max": 0.6,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.4 mV (2.996 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.15
   },
   {
    "id": "S5.VLOAD.HO_5V",
@@ -1364,17 +1994,36 @@
    "hazardous": false
   },
   {
+   "id": "S5.DROP.HO_5V.U505",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on HO_5V from its source to U505 at 0.3 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 2.6,
+    "max": 3.9,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 2.6 mV (8.531 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.3
+  },
+  {
    "id": "S5.TEMP.L101",
    "stage": "S5",
    "kind": "temp",
    "what": "L101 temperature rise at full load after 30 min",
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
-    "unit": "K"
+    "unit": "K",
+    "model": 36.6,
+    "max": 47.58
    },
-   "basis": "0.5 W (30 mohm at 4 A)",
+   "basis": "0.3 W (11.8 mohm at 4 A, plus 0.1 W for the core); board thermal model 36.6 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.5,
+   "model": "thermal",
+   "w": 0.3,
    "hazardous": false
   },
   {
@@ -1384,10 +2033,13 @@
    "what": "L102 temperature rise at full load after 30 min",
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
-    "unit": "K"
+    "unit": "K",
+    "model": 29.2,
+    "max": 37.96
    },
-   "basis": "0.04 W (58 mohm at 0.8 A)",
+   "basis": "0.04 W (58 mohm at 0.8 A); board thermal model 29.2 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "model": "thermal",
    "w": 0.04,
    "hazardous": false
   },
@@ -1399,13 +2051,13 @@
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
     "unit": "K",
-    "model": 64.35,
-    "max": 83.66
+    "model": 58.6,
+    "max": 76.18
    },
-   "basis": "1.5 W (20 W out at about 90 % at 1 MHz from 12 V, less the inductor's share); x 42.9 K/W theta-JA = 64.3 K",
+   "basis": "1.1 W (20 W out at 93.3 % (TI SLVSEG1A figure 18, 12 V in, 4 A) loses 1.4 W; the test board's inductor takes about 0.3 W of it); board thermal model 58.6 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "model": "theta_ja",
-   "w": 1.5,
+   "model": "thermal",
+   "w": 1.1,
    "hazardous": false
   },
   {
@@ -1416,12 +2068,12 @@
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
     "unit": "K",
-    "model": 28.23,
-    "max": 36.7
+    "model": 31.8,
+    "max": 41.34
    },
-   "basis": "0.15 W (0.86 W out at about 85 %); x 188.2 K/W theta-JA = 28.2 K",
+   "basis": "0.15 W (0.86 W out at about 85 %); board thermal model 31.8 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "model": "theta_ja",
+   "model": "thermal",
    "w": 0.15,
    "hazardous": false
   },
@@ -1433,12 +2085,12 @@
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
     "unit": "K",
-    "model": 16.2,
-    "max": 21.06
+    "model": 29.5,
+    "max": 38.35
    },
-   "basis": "0.27 W ((5.1 - 3.3) V x 0.15 A); x 60 K/W theta-JA = 16.2 K",
+   "basis": "0.27 W ((5.1 - 3.3) V x 0.15 A); board thermal model 29.5 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "model": "theta_ja",
+   "model": "thermal",
    "w": 0.27,
    "hazardous": false
   },
@@ -1449,10 +2101,13 @@
    "what": "U201 temperature rise at full load after 30 min",
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
-    "unit": "K"
+    "unit": "K",
+    "model": 31.5,
+    "max": 40.95
    },
-   "basis": "1.0 W (0.78 A at 1.1 V plus 49 mA at 3.3 V (TI SLLSEE4 supply table, four SuperSpeed devices))",
+   "basis": "1.0 W (0.78 A at 1.1 V plus 49 mA at 3.3 V (TI SLLSEE4 supply table, four SuperSpeed devices)); board thermal model 31.5 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "model": "thermal",
    "w": 1.0,
    "hazardous": false
   },
@@ -1463,10 +2118,13 @@
    "what": "U401 temperature rise at full load after 30 min",
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
-    "unit": "K"
+    "unit": "K",
+    "model": 10.9,
+    "max": 14.17
    },
-   "basis": "0.08 W (two channels, 44 mohm at 0.9 A)",
+   "basis": "0.08 W (two channels, 44 mohm at 0.9 A); board thermal model 10.9 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "model": "thermal",
    "w": 0.08,
    "hazardous": false
   },
@@ -1477,11 +2135,70 @@
    "what": "U402 temperature rise at full load after 30 min",
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
-    "unit": "K"
+    "unit": "K",
+    "model": 20.3,
+    "max": 26.39
    },
-   "basis": "0.08 W (two channels, 44 mohm at 0.9 A)",
+   "basis": "0.08 W (two channels, 44 mohm at 0.9 A); board thermal model 20.3 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "model": "thermal",
    "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S6.C.off",
+   "stage": "S6",
+   "kind": "text",
+   "what": "Every device port is without 5 V while nothing is plugged in",
+   "measure": "volts on C412, C422, C432, C442, no device",
+   "expect": {
+    "ok": "below 0.8 V on all four"
+   },
+   "basis": "USB-C source rule; Q4x1 holds the switch off while ID is high",
+   "feeds": "the and-gate at each port",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.C.cc",
+   "stage": "S6",
+   "kind": "text",
+   "what": "A USB-C device (5.1k on CC) turns its port on",
+   "measure": "ID and VBUS of the port, plug in both ways round",
+   "expect": {
+    "ok": "ID low, VBUS 4.75 to 5.25 V, both ways round"
+   },
+   "basis": "HD3SS3220 as a source (PORT to 5 V)",
+   "feeds": "CC wiring and straps",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.C.discharge",
+   "stage": "S6",
+   "kind": "text",
+   "what": "The port empties after the plug is pulled",
+   "measure": "scope on the port's VBUS, time from switch-off to 0.8 V",
+   "expect": {
+    "ok": "about 0.5 s, at most 0.65 s"
+   },
+   "basis": "2.2k (R4x7) and 100 uF; USB-C allows 0.65 s",
+   "feeds": "value of R4x7",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.C.flip",
+   "stage": "S6",
+   "kind": "text",
+   "what": "Every port links at 5 Gbit/s with the plug either way round",
+   "measure": "device list of the computer, all six ports, both orientations",
+   "expect": {
+    "ok": "5 Gbit/s in all 12 cases"
+   },
+   "basis": "HD3SS3220 picks the lane from CC",
+   "feeds": "the two lanes of every USB-C port",
+   "net": null,
    "hazardous": false
   },
   {
@@ -1507,7 +2224,7 @@
    "expect": {
     "ok": "TI hub 0451:8140 at 5 Gbit/s"
    },
-   "basis": "TUSB8041 datasheet; the upstream pairs are swapped P/N on purpose",
+   "basis": "TUSB8041 datasheet; several SuperSpeed pairs are swapped P/N on purpose, see the README",
    "feeds": "pair polarity and the SuperSpeed path",
    "net": null,
    "hazardous": false
@@ -1567,13 +2284,16 @@
  ],
  "findings": [],
  "decisions": [
+  "CC wiring and straps",
   "a low reading means a failed or misplaced regulator: fix before power",
   "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
   "assembly rework",
   "assembly rework before any power",
+  "copper width and vias; calibrates the DC solver",
   "crystal, reset, USB_R1 and the USB 2.0 path",
   "default state of the LED's driver",
   "diode or switch drop as designed",
+  "enable divider / default state",
   "feedback divider: the regulator is regulating to the right point",
   "firmware delays between hub reset and switch",
   "firmware power states",
@@ -1590,7 +2310,10 @@
   "replace the regulator",
   "status LED resistor value",
   "stop and find the short if it does",
+  "the and-gate at each port",
+  "the two lanes of every USB-C port",
   "thermal derating and copper area; calibrates the thermal model",
+  "value of R4x7",
   "whether a retimer is needed with the intended cables"
  ],
  "hints_why": {
@@ -1599,7 +2322,7 @@
   },
   "regulators": {
    "U201": "hub, not a regulator",
-   "U401": "the hub drives the enables high once it is out of reset (the 47k pull-downs hold the ports off until then)",
+   "U401": "a port's switch opens only when the hub's PWR_EN is high and the port's HD3SS3220 has seen a device (ID low, Q4x1); the 47k pull-down holds it off otherwise",
    "U402": "as U401"
   },
   "program": {
