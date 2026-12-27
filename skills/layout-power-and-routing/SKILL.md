@@ -123,8 +123,8 @@ to cross under a sheet.
    skew lines. If a section is never coupled, it is a placement fault (no room between the parts). `EROUTE_PAIRS=0`
    turns the pass off.
    A run may change layer: one via of each line side by side across the run, a ground via beside each such pair,
-   on the outer layers only (`EROUTE_PAIR_LAYERS`, default the outer routing layers; `EROUTE_PAIR_VIAS=0` keeps every
-   run on one layer). After a run is laid the shorter line gets square bumps until the skew is under 0.25 mm
+   on the outer layers only (`EROUTE_PAIR_LAYERS`, default the outer routing layers), only with `EROUTE_PAIR_VIAS=1` (off by default; a
+   board pack turns it on in `board.sh`, as usbhub does). After a run is laid the shorter line gets square bumps until the skew is under 0.25 mm
    (`EROUTE_PAIR_SKEW`; `EROUTE_PAIR_TUNE=0` off). The uncoupled pieces of a pair net (connector pins to the ESD
    array, the links under a flow-through array) are laid at the net class `track_width`: set it to the single line
    for half the pair's impedance (`tools/layout/si/zcalc.py <board> --se 45` for 90 ohm), not to the coupled width.

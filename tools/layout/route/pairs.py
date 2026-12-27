@@ -28,7 +28,7 @@ How a pair is laid
   (4 mm) or one that finds no way undoes the run.
 - The runs and their breakouts are pinned routes (meta pair=<P>/<N>): later passes, rip-up, improve, retree and quiet
   leave them where they are; the rest of the two nets (connector ties, flow-through joins) is routed as usual.
-Via pairs: with EROUTE_PAIR_VIAS=1 (default) and two or more pair layers (EROUTE_PAIR_LAYERS, default the outer
+Via pairs: with EROUTE_PAIR_VIAS=1 (off by default; the usbhub pack turns it on) and two or more pair layers (EROUTE_PAIR_LAYERS, default the outer
 routing layers) the run is searched over all of them at once (lay_run_ml): a layer change puts one via of each net side
 by side across the run, priced EROUTE_PAIR_VIA_COST cells, with a ground via beside each pair (EROUTE_PAIR_STITCH).
 Not done: length or skew tuning (left to KiCad's tuning patterns), crossovers.
@@ -729,7 +729,7 @@ def _items_ok(W, n, items):
 
 
 # ------------------------------------------------------------------ runs that change layer (via pairs)
-VIAS = os.environ.get("EROUTE_PAIR_VIAS", "1") != "0"             # runs may change layer through a via pair
+VIAS = os.environ.get("EROUTE_PAIR_VIAS", "0") != "0"             # runs may change layer through a via pair
 VIA_COST = float(os.environ.get("EROUTE_PAIR_VIA_COST", "200"))    # price of one via pair, in cells of track (200 = 10 mm)
 STITCH = os.environ.get("EROUTE_PAIR_STITCH", "1") != "0"         # a ground via beside each via pair
 

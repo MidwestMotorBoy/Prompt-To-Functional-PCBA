@@ -93,6 +93,15 @@ def test_swapped_order_left_alone():
 
 
 def test_layer_change_through_via_pairs():
+    os.environ["EROUTE_PAIR_VIAS"] = "1"
+    import importlib; importlib.reload(pairs)
+    try:
+        _layer_change()
+    finally:
+        del os.environ["EROUTE_PAIR_VIAS"]; importlib.reload(pairs)
+
+
+def _layer_change():
     with tempfile.TemporaryDirectory() as t:
         W = board(t, obstacle=False, wall=True)
         logs = []
