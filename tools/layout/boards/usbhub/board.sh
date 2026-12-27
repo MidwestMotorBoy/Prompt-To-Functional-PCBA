@@ -23,3 +23,4 @@
 export BOARD_BUDGETS
 : "${IC_PASS_TERMINALS=1}"; export IC_PASS_TERMINALS   # the port switch U301 and the LDO U102 carry current between power nets (tools/copper/roles.py)
 : "${EROUTE_PAIR_VIAS=1}"; export EROUTE_PAIR_VIAS   # pairs U-turn from the hub to the ports: runs change layer through via pairs (route/pairs.py)
+: "${EROUTE_PAIR_LINKS=1}"; export EROUTE_PAIR_LINKS   # the pair pass lays the connector-to-ESD links first (flow-through, no via)

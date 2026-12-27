@@ -413,7 +413,7 @@ def _outward(W, p):
     return (math.copysign(1.0, dx), 0.0) if abs(dx) >= abs(dy) else (0.0, math.copysign(1.0, dy))
 
 
-def _ports(W, c, other_xy, k=4):
+def _ports(W, c, other_xy, k=4, linked=False):
     """candidate ports of cluster c toward other_xy, best first: [(P pad, N pad, midpoint, front direction, cost)]. The
     best pair of pads is near the other end and close together."""
     d = lambda p: math.hypot(p["x"] - other_xy[0], p["y"] - other_xy[1])
@@ -423,9 +423,16 @@ def _ports(W, c, other_xy, k=4):
     other_refs = {p["ref"] for p in c["P"] + c["N"]} - {p["ref"] for p in jp}
     dj = (lambda p: 0.0 if p in jp else -3.0 * min(math.hypot(p["x"] - j["x"], p["y"] - j["y"]) for j in jp)) if jp and other_refs else (lambda p: 0.0)
     out = []
+    far = None
+    if jp and other_refs and linked:
+        # the links to the connector are laid (_lay_links): the run leaves from each net's pad farthest from it, the
+        # pads next to the connector hold its links
+        dist = lambda p: min(math.hypot(p["x"] - j["x"], p["y"] - j["y"]) for j in jp)
+        far = {id(max((p for p in c[s] if p not in jp), key=dist)) for s in ("P", "N") if any(p not in jp for p in c[s])}
     for p in c["P"]:
         for q in c["N"]:
             if jp and other_refs and (p in jp or q in jp): continue
+            if far is not None and (id(p) not in far or id(q) not in far): continue
             cost = d(p) + d(q) + 2 * math.hypot(p["x"] - q["x"], p["y"] - q["y"]) + dj(p) + dj(q)
             M = ((p["x"] + q["x"]) / 2, (p["y"] + q["y"]) / 2)
             tw = (other_xy[0] - M[0], other_xy[1] - M[1]); tl = math.hypot(*tw) or 1.0; f = (tw[0] / tl, tw[1] / tl)
@@ -602,7 +609,15 @@ def lay_run(W, pr, A, B, opt, log=print, margin=4.0, avoid=(), avoid_price=4.0):
     with the route ids and lengths, or None (nothing is left on the board) with the reason in res['why']."""
     if VIAS:
         pl = pair_layers(opt)
-        if len(pl) >= 2: return lay_run_ml(W, pr, A, B, opt, pl, log, margin=margin, avoid=avoid, avoid_price=avoid_price)
+        if len(pl) >= 2:
+            res = lay_run_ml(W, pr, A, B, opt, pl, log, margin=margin, avoid=avoid, avoid_price=avoid_price)
+            if res and "rids" not in res and "breakout from" in res.get("why", "") and SWAP:
+                # a pad's breakout is fenced off on its own layer (a pour or a track between the pads): start the run on
+                # the other layer, each line dropping through its own via next to its pad
+                r2 = lay_run_ml(W, pr, A, B, opt, pl, log, margin=margin, avoid=avoid, avoid_price=avoid_price, a_off=True)
+                if r2 and "rids" in r2: return r2
+                if os.environ.get("PAIR_DEBUG"): log("    start on the other layer: %s" % (r2 or {}).get("why"))
+            return res
     P, N, w, g = pr["p"], pr["n"], pr["w"], pr["gap"]
     s = (w + g) / 2; hb = w + g / 2 + MARGIN
     (pa, na, Ma, fa), (pb, nb, Mb, fb) = A[:4], B[:4]
@@ -694,7 +709,7 @@ def lay_run(W, pr, A, B, opt, log=print, margin=4.0, avoid=(), avoid_price=4.0):
             lp, lt = _label(W, n, win_n, lab, pad), _label_pt(W, win_n, lab, L, e)
             if not lp or not lt: fail = "no copper label at %s.%s" % (pad["ref"], pad["num"]); break
             if lp == lt: brk[(n, side_)] = 0.0; continue
-            res = W.connect(n, src_piece=lp, only_target=[lt], w=w, neck=opt["neck"], layers=(L,), win=win_n, via_cost=1e4)
+            res = W.connect(n, src_piece=lp, only_target=[lt], w=w, neck=opt["neck"], layers=(L,), win=win_n, via_cost=1e4, exact_w=True)
             if not res or not res.get("items"): fail = "no breakout from %s.%s" % (pad["ref"], pad["num"]); break
             items = _close_end(W, n, list(res["items"]), e, L)
             ln = _length(items)
@@ -729,6 +744,9 @@ def _items_ok(W, n, items):
 
 
 # ------------------------------------------------------------------ runs that change layer (via pairs)
+SWAP = os.environ.get("EROUTE_PAIR_SWAP", "1") != "0"              # with VIAS: a pair whose lines swap sides crosses over at one end
+XO_EXPLICIT = os.environ.get("EROUTE_PAIR_XO_EXPLICIT", "1") != "0"   # crossover vias placed by rule (splayed stub), not searched
+SWAP_VIA = float(os.environ.get("EROUTE_PAIR_SWAP_VIA", "30"))   # via price in a crossover breakout
 VIAS = os.environ.get("EROUTE_PAIR_VIAS", "0") != "0"             # runs may change layer through a via pair
 VIA_COST = float(os.environ.get("EROUTE_PAIR_VIA_COST", "200"))    # price of one via pair, in cells of track (200 = 10 mm)
 STITCH = os.environ.get("EROUTE_PAIR_STITCH", "1") != "0"         # a ground via beside each via pair
@@ -801,7 +819,33 @@ def _stitch(W, joints, s_out, log):
     return laid
 
 
-def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_price=4.0):
+def _xo_breakout(W, n, pad, e, L, d, out, w, neck, pl):
+    """a crossover breakout: from the line's end e on layer L a short splayed stub (along d, outward by out) to a via,
+    then on the pad's layer pl from the via to the pad. The other line's breakout crosses this one's stub or line on
+    the other layer. Returns items or None."""
+    for a, b in ((0.3, 0.2), (0.45, 0.25), (0.2, 0.3), (0.6, 0.35), (0.3, 0.45), (0.8, 0.2), (0.05, 0.35), (0.1, 0.55), (0.35, 0.7), (0.7, 0.6), (1.0, 0.3), (1.2, 0.6), (0.0, 0.8)):
+        v = (round(e[0] + d[0] * a + out[0] * b, 4), round(e[1] + d[1] * a + out[1] * b, 4))
+        stub = [("T", L, round(e[0], 4), round(e[1], 4), v[0], v[1], w), ("V", -1, v[0], v[1], er.VIA_D, er.VIA_DRILL)]
+        # checked from a little way along: its first point is the line's end, which sits at exactly the pair gap from
+        # the other line (and the stub only moves away from it)
+        q = (e[0] + (v[0] - e[0]) * 0.25, e[1] + (v[1] - e[1]) * 0.25)
+        chk_ = [("T", L, round(q[0], 4), round(q[1], 4), v[0], v[1], w), stub[1]]
+        if not _items_ok(W, n, chk_):
+            if os.environ.get("PAIR_DEBUG"): print("      xo %s a %.2f b %.2f via (%.2f, %.2f): stub not legal %s" % (W.netname[n], a, b, v[0], v[1], [it for it in chk_ if not _items_ok(W, n, [it])]))
+            continue
+        rid = W.add_route(n, stub, dict(pin=True, t=time.time()))
+        win_n, lab, k, cu, thr = W.pieces(n)
+        lp, lt = _label(W, n, win_n, lab, pad), _label_pt(W, win_n, lab, pl, v)
+        res = W.connect(n, src_piece=lp, only_target=[lt], w=w, neck=neck, layers=(pl,), win=win_n, via_cost=1e4, exact_w=True) if lp and lt and lp != lt else None
+        W.rip([rid])
+        if os.environ.get("PAIR_DEBUG"): print("      xo %s a %.2f b %.2f via (%.2f, %.2f): labels %s %s, path %s" % (W.netname[n], a, b, v[0], v[1], lp, lt, bool(res and res.get("items"))))
+        if res and res.get("items") and not any(it[0] == "V" for it in res["items"]):
+            items = _close_end(W, n, list(res["items"]), v, pl)
+            return stub + items
+    return None
+
+
+def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_price=4.0, a_off=False):
     """lay_run with via pairs: one search over the pair layers; a layer change puts one via of each net side by side
     across the run (pitch: the via size plus the clearance, or the track pitch if larger), with a short jog from the
     tracks to the vias, and a ground via beside each pair (STITCH)."""
@@ -810,11 +854,18 @@ def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_pr
     sv = max(s, (er.VIA_D + er.CLR) / 2 + 0.005, (er.VIA_DRILL + er.HOLE2HOLE) / 2 + 0.005)
     (pa, na, Ma, fa), (pb, nb, Mb, fb) = A[:4], B[:4]
     sa, sb = _side(A), _side(B, arriving=True)
-    if sa * sb <= 0:
+    la_, lb_ = _layers_of(pa) & _layers_of(na), _layers_of(pb) & _layers_of(nb)
+    swap = sa * sb <= 0
+    if swap and (not SWAP or sa == 0 or not [L for L in lays if L not in lb_]):
         return dict(why="P and N swap sides between %s.%s/%s.%s and %s.%s/%s.%s (needs a crossover)" % (pa["ref"], pa["num"], na["ref"], na["num"], pb["ref"], pb["num"], nb["ref"], nb["num"]))
     side = 1.0 if sa > 0 else -1.0
-    la_, lb_ = _layers_of(pa) & _layers_of(na), _layers_of(pb) & _layers_of(nb)
-    if not any(L in la_ for L in lays) or not any(L in lb_ for L in lays): return dict(why="no pair layer at one end")
+    # a swap (crossover) at end B: the run ends on a layer the end pads are not on, and each line's breakout drops
+    # through its own via to its pad; seen from above one breakout crosses the other line's end on the other layer
+    # (what a person does under a chip whose pins come in the mirror order)
+    lbr = [L for L in lays if L not in lb_] if swap else None
+    lar = [L for L in lays if L not in la_] if a_off else None
+    if a_off and not lar: return dict(why="no other layer to start on")
+    if not (a_off or any(L in la_ for L in lays)) or not (swap or any(L in lb_ for L in lays)): return dict(why="no pair layer at one end")
     xs = [Ma[0], Mb[0]] + [p["box"][0] for p in (pa, na, pb, nb)] + [p["box"][2] for p in (pa, na, pb, nb)]
     ys = [Ma[1], Mb[1]] + [p["box"][1] for p in (pa, na, pb, nb)] + [p["box"][3] for p in (pa, na, pb, nb)]
     m = margin + BREAK_MM
@@ -822,15 +873,20 @@ def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_pr
     win = (max(cx0, 0), max(cy0, 0), min(cx1 + 1, W.NX), min(cy1 + 1, W.NY)); x0, y0, x1, y1 = win
     h, wd = y1 - y0, x1 - x0; nl = len(lays)
     Xc = W.X0 + (np.arange(x0, x1) * er.G)[None, :]; Yc = W.Y0 + (np.arange(y0, y1) * er.G)[:, None]
-    def endcost(M, f):
+    def endcost(M, f, dmin=0.0, latmin=0.0):
         rx, ry = Xc - M[0], Yc - M[1]; dd = np.hypot(rx, ry); fr = rx * f[0] + ry * f[1]; lat = np.abs(rx * f[1] - ry * f[0])
-        c = (EC_D * dd + EC_L * lat) / er.G
-        return np.where((dd <= BREAK_MM) & (fr > 0), c, np.inf).astype(np.float32)
+        c = (EC_D * dd + EC_L * np.abs(lat - latmin)) / er.G
+        return np.where((dd <= BREAK_MM + dmin) & (fr > dmin) & (lat >= latmin), c, np.inf).astype(np.float32)
     def dirs(f, sign):
         return np.array([1 if (sign * (_DX[k] * f[0] + _DY[k] * f[1])) > 0.3 else 0 for k in range(8)], np.uint8)
     free = np.zeros((nl, h, wd), np.uint8); freed = np.zeros((nl, h, wd), np.uint8); pen = np.zeros((nl, h, wd), np.float32)
     sc = np.full((nl, h, wd), np.inf, np.float32); tc = np.full((nl, h, wd), np.inf, np.float32)
-    scA, tcB = endcost(Ma, fa), endcost(Mb, fb)
+    # a run that ends (or starts) on a layer its pads are not on leaves room in front of them for the two vias
+    xo_d = float(os.environ.get("EROUTE_PAIR_XO_D", str(round(2 * er.VIA_D + er.CLR + 0.4, 3))))
+    # a crossover end: the run ends beside the pads, not in front of them, so that one line's breakout can cross over
+    # the other line on the pads' layer (one via each, staggered)
+    xo_l = float(os.environ.get("EROUTE_PAIR_XO_LAT", str(round(s + er.VIA_D, 3))))
+    scA, tcB = endcost(Ma, fa, xo_d if a_off else 0.0), endcost(Mb, fb, xo_d if swap else 0.0, xo_l if swap else 0.0)
     near = (np.hypot(Xc - Ma[0], Yc - Ma[1]) <= BREAK_MM) | (np.hypot(Xc - Mb[0], Yc - Mb[1]) <= BREAK_MM)
     for i, L in enumerate(lays):
         band = _band_field(W, P, N, win, L)
@@ -856,9 +912,14 @@ def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_pr
             # no ground under it (the grade's plane check), so those cells cost
             zr = W.znet[nbl, y0:y1, x0:x1]; gid = [W.netid[s_] for s_ in er.SOFTNETS if s_ in W.netid]
             pen[i] += np.where((zr >= 0) & ~np.isin(zr, gid), float(os.environ.get("EROUTE_PAIR_REFPEN", "20")), 0.0).astype(np.float32)
-        if L in la_: sc[i] = scA
-        if L in lb_: tc[i] = tcB
+        if (L in lar) if a_off else (L in la_): sc[i] = scA
+        if (L in lbr) if swap else (L in lb_): tc[i] = tcB
     vp = _via_pair_masks(W, P, N, win, sv)
+    if swap or a_off:          # an end on the other layer needs room for its two vias there
+        vok = vp.max(axis=0) > 0
+        for i in range(nl):
+            if swap: tc[i] = np.where(vok, tc[i], np.inf)
+            if a_off: sc[i] = np.where(vok, sc[i], np.inf)
     lc = np.array([float(er.LCOST[L]) for L in lays], np.float64)
     why = "no legal run"
     if os.environ.get("PAIR_DEBUG"):
@@ -876,7 +937,7 @@ def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_pr
                 log("      B regions reached by vias from the start regions %s, from the end regions %s; B region sizes %s" % (sorted(b_from_s), sorted(b_from_e), np.bincount(lab1.ravel())[1:6]))
             log("      %s: %d regions; start in %s, end in %s; start regions with a via site %s, end %s" % (er.LAYERS[lays[i]], k_, sorted(s_)[:5], sorted(e_)[:5], sorted(s_ & vs_)[:5], sorted(e_ & vs_)[:5]))
     for tries in range(4):
-        path, cost = _band_search_ml(free, freed, pen, vp, sc, dirs(fa, 1), tc, dirs(fb, -1), lc, 3.0, 40.0, er.STAIR or 12.0, er.STAIR_RUN, VIA_COST, int(os.environ.get("EROUTE_PAIR_MAXN", "30000000")),
+        path, cost = _band_search_ml(free, freed, pen, vp, sc, (np.ones(8, np.uint8) if a_off else dirs(fa, 1)), tc, (dirs(fb, 1) if swap else dirs(fb, -1)), lc, 3.0, 40.0, er.STAIR or 12.0, er.STAIR_RUN, VIA_COST, int(os.environ.get("EROUTE_PAIR_MAXN", "30000000")),
                                       int(math.ceil(s / er.G)), int(math.ceil(2 * s / er.G)) + 1, int(math.ceil(0.5 / er.G)))
         if len(path) < 2: why = "no legal run on %s" % "+".join(er.LAYERS[L] for L in lays); break
         # split into one stretch per layer; the cell of a via pair ends one stretch and starts the next
@@ -893,6 +954,7 @@ def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_pr
             okp = lambda q, li=li: (lambda cx, cy: 0 <= cx - x0 < wd and 0 <= cy - y0 < h and free[li, cy - y0, cx - x0] > 0)(*W.cell(q[0], q[1]))
             cl = _chamfer(_simplify(pts), okp)
             tp, tn = _offset(cl, side * s), _offset(cl, -side * s)
+            if os.environ.get("PAIR_DEBUG") and tp and tn: log("      stretch %d %s: cl %s .. %s, P %s, N %s, side %+d sa %d sb %d" % (si, er.LAYERS[L], cl[:2], cl[-1:], tp[0], tn[0], side, sa, sb))
             if not tp or not tn or len(tp) < 2 or len(tn) < 2: bad = "offset failed"; break
             # jogs to the via pair at each end that is a layer change
             def jog(tr, at_end, sgn):
@@ -950,26 +1012,57 @@ def lay_run_ml(W, pr, A, B, opt, lays, log=print, margin=4.0, avoid=(), avoid_pr
     LA_, LB_ = Ls[0], Ls[-1]
     ends = [(P, pa, tps[0][0], "A", LA_), (N, na, tns[0][0], "A", LA_), (P, pb, tps[-1][-1], "B", LB_), (N, nb, tns[-1][-1], "B", LB_)]
     fail = None
+    xv, xa = [], []
     for order in (ends, [ends[1], ends[0], ends[3], ends[2]]):
-        laid = []; fail = None
+        laid = []; fail = None; xv[:] = []; xa[:] = []
         for n, pad, e, side_, L in order:
             win_n, lab, k, cu, thr = W.pieces(n)
             lp, lt = _label(W, n, win_n, lab, pad), _label_pt(W, win_n, lab, L, e)
             if not lp or not lt: fail = "no copper label at %s.%s" % (pad["ref"], pad["num"]); break
             if lp == lt: brk[(n, side_)] = 0.0; continue
-            res = W.connect(n, src_piece=lp, only_target=[lt], w=w, neck=opt["neck"], layers=(L,), win=win_n, via_cost=1e4)
-            if not res or not res.get("items"): fail = "no breakout from %s.%s" % (pad["ref"], pad["num"]); break
+            if swap and side_ == "B" and XO_EXPLICIT:
+                tr = tps[-1] if n == P else tns[-1]; ot = tns[-1] if n == P else tps[-1]
+                dx_, dy_ = tr[-1][0] - tr[-2][0], tr[-1][1] - tr[-2][1]; dl_ = math.hypot(dx_, dy_) or 1.0
+                ox_, oy_ = tr[-1][0] - ot[-1][0], tr[-1][1] - ot[-1][1]; ol_ = math.hypot(ox_, oy_) or 1.0
+                pl_ = sorted(set(lb_) & set(range(er.NL)))[0]
+                items = _xo_breakout(W, n, pad, e, L, (dx_ / dl_, dy_ / dl_), (ox_ / ol_, oy_ / ol_), w, opt["neck"], pl_)
+                if not items: fail = "no crossover breakout from %s.%s" % (pad["ref"], pad["num"]); break
+                ln = _length(items)
+                if ln > BREAK_MAX: fail = "breakout from %s.%s is %.1f mm with 1 via" % (pad["ref"], pad["num"], ln); break
+                xv.extend((it[2], it[3]) for it in items if it[0] == "V")
+                laid.append(W.add_route(n, items, dict(meta, breakout=True))); brk[(n, side_)] = ln
+                continue
+            xo = (swap and side_ == "B") or (a_off and side_ == "A")   # the crossover breakout, or a start on the other layer: one via down to the pad's layer
+            lys = tuple(sorted({L} | (set(lb_ if side_ == "B" else la_) & set(lays)))) if xo else (L,)
+            res = W.connect(n, src_piece=lp, only_target=[lt], w=w, neck=opt["neck"], layers=lys, win=win_n, via_cost=SWAP_VIA if xo else 1e4, exact_w=True)
+            if not res or not res.get("items"):
+                fail = "no breakout from %s.%s" % (pad["ref"], pad["num"])
+                if os.environ.get("PAIR_DEBUG"):
+                    rg = W.connect(n, src_piece=lp, only_target=[lt], w=w, neck=opt["neck"], layers=lys, win=win_n, via_cost=1e4, exact_w=True, ghost=True)
+                    bl = sorted({W.netname[W.dyn[b]["net"]] + ("(pin)" if W.dyn[b]["meta"].get("pin") else "") for b in (rg or {}).get("blockers", []) if b in W.dyn})
+                    log("    breakout %s.%s -> (%.2f, %.2f) on %s, layers %s, labels %s %s; ghost %s blockers %s" % (pad["ref"], pad["num"], e[0], e[1], er.LAYERS[L], lys, lp, lt, bool(rg and rg.get("items")), bl))
+                    r3 = W.connect(n, src_piece=lp, only_target=[lt], w=0.15, neck=0.15, layers=lys, win=win_n, via_cost=1e4, exact_w=True)
+                    r4 = W.connect(n, src_piece=lt, w=w, neck=opt["neck"], layers=lys, win=win_n, via_cost=1e4, exact_w=True)
+                    log("      at 0.15 mm: %s; from the run end to any piece: %s" % (bool(r3 and r3.get("items")), (r4 or {}).get("items", [])[:3]))
+                break
             items = _close_end(W, n, list(res["items"]), e, L)
-            ln = _length(items)
-            if ln > BREAK_MAX or any(it[0] == "V" for it in items): fail = "breakout from %s.%s is %.1f mm" % (pad["ref"], pad["num"], ln); break
+            ln = _length(items); nv = sum(1 for it in items if it[0] == "V")
+            if ln > BREAK_MAX or nv > (1 if xo else 0): fail = "breakout from %s.%s is %.1f mm%s" % (pad["ref"], pad["num"], ln, " with %d vias" % nv if nv else ""); break
+            if xo and side_ == "B": xv.extend((it[2], it[3]) for it in items if it[0] == "V")
+            if xo and side_ == "A": xa.extend((it[2], it[3]) for it in items if it[0] == "V")
             laid.append(W.add_route(n, items, dict(meta, breakout=True))); brk[(n, side_)] = ln
         if fail is None: rids += laid; break
         W.rip(laid); brk = {}
     if fail is not None:
         W.rip(rids); return dict(why=fail)
-    st = _stitch(W, joints, sv + er.VIA_D + er.CLR + 0.01, log) if STITCH and joints else 0
+    sw = sv
+    for xx in (xv, xa):
+        if len(xx) == 2:                 # the breakout vias change layer too: a ground via beside them
+            mx, my = (xx[0][0] + xx[1][0]) / 2, (xx[0][1] + xx[1][1]) / 2; dx, dy = xx[1][0] - xx[0][0], xx[1][1] - xx[0][1]; dl = math.hypot(dx, dy) or 1.0
+            joints.append(((mx, my), (dx / dl, dy / dl))); sw = max(sw, dl / 2)
+    st = _stitch(W, joints, sw + er.VIA_D + er.CLR + 0.01, log) if STITCH and joints else 0
     lp_ = _length(itP) + brk.get((P, "A"), 0) + brk.get((P, "B"), 0); ln_ = _length(itN) + brk.get((N, "A"), 0) + brk.get((N, "B"), 0)
-    return dict(rids=rids, layer=Ls[0], layers=Ls, vias=len(joints), stitch=st, run=run, lenP=lp_, lenN=ln_, brk=brk, trunkP=_length(itP), trunkN=_length(itN))
+    return dict(rids=rids, layer=Ls[0], layers=Ls, vias=len(joints), stitch=st, swap=len(xv) == 2, a_off=a_off, run=run, lenP=lp_, lenN=ln_, brk=brk, trunkP=_length(itP), trunkN=_length(itN))
 
 
 def lay_moving_power(W, pr, A, B, opt, log=print):
@@ -1124,6 +1217,34 @@ def pair_pass(W, opt, log=print, spec=None):
     return done, left
 
 
+def _lay_links(W, pr, c, opt, log):
+    """pad to pad: the short links inside a cluster that holds a connector and a part behind it (connector pin to the
+    flow-through ESD array, the link under the array), laid by the pair pass on the pads' own layer with no via, so
+    they do not wait for the signal pass (which adds vias and stubs there). Returns {net: mm laid}."""
+    jp = [p for p in c["P"] + c["N"] if re.match(r"(J|P|CN|X)\d", p["ref"])]
+    if not jp or not ({p["ref"] for p in c["P"] + c["N"]} - {p["ref"] for p in jp}): return {}
+    out = {}
+    for n, pads in ((pr["p"], c["P"]), (pr["n"], c["N"])):
+        xs = [v for p in pads for v in (p["box"][0], p["box"][2])]; ys = [v for p in pads for v in (p["box"][1], p["box"][3])]
+        cx0, cy0 = W.cell(min(xs) - 1.5, min(ys) - 1.5); cx1, cy1 = W.cell(max(xs) + 1.5, max(ys) + 1.5)
+        win = (max(cx0, 0), max(cy0, 0), min(cx1 + 1, W.NX), min(cy1 + 1, W.NY))
+        lays = sorted(set.intersection(*[set(_layers_of(p)) for p in pads]) & set(range(er.NL))) or [0]
+        for _ in range(len(pads)):
+            win_, lab, k, cu, thr = W.pieces(n, win)
+            labs = {_label(W, n, win_, lab, p) for p in pads}
+            if len(labs - {0}) <= 1: break
+            res = None
+            for sp in sorted(labs - {0}):
+                res = W.connect(n, src_piece=sp, w=opt["w"], neck=opt["neck"], layers=lays, win=win, via_cost=1e6)
+                if res and res.get("items"): break
+            if not res or not res.get("items"): break
+            if any(it[0] == "V" for it in res["items"]): break
+            W.add_route(n, res["items"], dict(pin=True, link=pr["name"], t=time.time()))
+            out[n] = out.get(n, 0.0) + _length(res["items"])
+    if out: log("  pair %s: links in the %s cluster laid first (%s)" % (pr["name"], jp[0]["ref"], ", ".join("%s %.1f mm" % (W.netname[n], v) for n, v in out.items())))
+    return out
+
+
 def _lay_pairs(W, prs, opt, log):
     """one try of the pair pass in this order: (laid, left, names left, total skew)"""
     done = left = 0; failed = []; skew = 0.0
@@ -1135,14 +1256,19 @@ def _lay_pairs(W, prs, opt, log):
         cl, allc = _clusters(W, P, N)
         if len(cl) < 2:
             log("  pair %s: its pads make %d cluster%s with both nets: nothing to couple" % (pr["name"], len(cl), "" if len(cl) == 1 else "s")); continue
+        links = {}
+        if os.environ.get("EROUTE_PAIR_LINKS", "0") != "0":   # off by default; the usbhub pack turns it on
+            for c in cl:
+                for n, v in _lay_links(W, pr, c, opt, log).items(): links[n] = links.get(n, 0.0) + v
         for i, j in _tree(cl):
             if _joined(W, P, cl[i]["P"][0], cl[j]["P"][0]) and _joined(W, N, cl[i]["N"][0], cl[j]["N"][0]):
                 log("  pair %s: %s.%s and %s.%s are joined already (hand copper or an earlier pass): no run laid" % (pr["name"], cl[i]["P"][0]["ref"], cl[i]["P"][0]["num"], cl[j]["P"][0]["ref"], cl[j]["P"][0]["num"])); continue
-            ca, cb = _ports(W, cl[i], cl[j]["xy"]), _ports(W, cl[j], cl[i]["xy"])
+            ca, cb = _ports(W, cl[i], cl[j]["xy"], linked=bool(links)), _ports(W, cl[j], cl[i]["xy"], linked=bool(links))
             # pairs of ports, cheapest first; the P pad must be on the same side of the run at both ends (a
             # receptacle's doubled pins give a choice: A6/A7 or B6/A7 ...)
             combos = sorted(((a, b) for a in ca for b in cb), key=lambda ab: ab[0][4] + ab[1][4])
             good = [(a, b) for a, b in combos if _side(a) * _side(b, arriving=True) > 0]
+            if not good and SWAP and VIAS and len(pair_layers(opt)) >= 2: good = combos[:3]     # each needs a crossover at end B
             res = None; tag = ""
             for A, B in (good[:3] or combos[:1]):
                 tag = "%s.%s/%s.%s -> %s.%s/%s.%s" % (A[0]["ref"], A[0]["num"], A[1]["ref"], A[1]["num"], B[0]["ref"], B[0]["num"], B[1]["ref"], B[1]["num"])
@@ -1152,10 +1278,12 @@ def _lay_pairs(W, prs, opt, log):
                     if res2 and "rids" in res2: res = res2
                 if (res is None or "rids" not in res) and good and os.environ.get("EROUTE_PAIR_MOVE", "1") == "1":
                     res2 = lay_moving_power(W, pr, A, B, opt, log)
+                    if os.environ.get("PAIR_DEBUG"): log("    moving power joins: %s" % ("laid" if res2 and "rids" in res2 else (res2 or {}).get("why")))
                     if res2 and "rids" in res2: res = res2
                 if res and "rids" in res: break
             if res and "rids" in res:
                 done += 1
+                res["lenP"] += links.get(P, 0.0); res["lenN"] += links.get(N, 0.0)     # skew counted pad to pad
                 if os.environ.get("EROUTE_PAIR_TUNE", "1") != "0": _tune_skew(W, pr, res, log)
                 b = res["brk"]
                 log("  pair %s %s: coupled %.1f mm on %s%s at %.3f / %.3f mm; breakouts P %.1f + %.1f, N %.1f + %.1f mm; P %.2f N %.2f mm (skew %.2f)" % (

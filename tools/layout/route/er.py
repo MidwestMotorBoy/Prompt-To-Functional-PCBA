@@ -1268,13 +1268,13 @@ class World:
     # ---------------------------------------------------------------- one connection
     def connect(self, n, src_piece=None, w=0.2, layers=None, ghost=False, margin=4.0, via_cost=60.0, bend=3.0,
                 lcost=None, pref=None, hist=None, win=None, maxn=6000000, neck=0.15,
-                only_target=None, allow_padvia=False, extra_pen=None, zcost=(0.5, 12.0), narrow_pen=0.6, tap=None, acc_pen=6.0, no_flow=False):
+                only_target=None, allow_padvia=False, extra_pen=None, zcost=(0.5, 12.0), narrow_pen=0.6, tap=None, acc_pen=6.0, no_flow=False, exact_w=False):
         """Join piece src_piece of net n (default: its smallest piece) to any other piece. Returns dict(items, cells, ...)
         or None. With ghost=True routed copper of other nets may be crossed at a price; the result lists the crossed
         route ids in 'blockers' and nothing is added."""
         layers = ROUTE_LAYERS if layers is None else layers
         nw = getattr(self, "netw", None)
-        if nw and n in nw and w < nw[n] and not tap: w = nw[n]          # a net with a width of its own (pairs.py: the 45 ohm line of a pair net)
+        if nw and n in nw and w < nw[n] and not tap and not exact_w: w = nw[n]          # a net with a width of its own (pairs.py: the 45 ohm line of a pair net)
         nv = getattr(self, "netvia", None)
         if nv and n in nv and via_cost < nv[n]: via_cost = nv[n]         # a net whose vias cost more (pairs.py: a pair net's uncoupled pieces stay on their layer)
         lcost = LCOST if lcost is None else lcost

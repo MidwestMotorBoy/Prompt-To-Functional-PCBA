@@ -150,3 +150,21 @@ if __name__ == "__main__":
     for f in (test_finds_pairs, test_coupled_at_class_gap, test_swapped_order_left_alone, test_layer_change_through_via_pairs,
               test_one_layer_when_no_vias_allowed, test_skew_tuned_with_bumps):
         f(); print("ok", f.__name__)
+
+
+def test_crossover_through_vias():
+    """P and N swap sides between the ends: with via pairs on, the run ends on B.Cu beside the far pads and each line
+    drops through its own via, one breakout crossing the other line on the other layer"""
+    os.environ["EROUTE_PAIR_VIAS"] = "1"
+    import importlib; importlib.reload(pairs)
+    try:
+        with tempfile.TemporaryDirectory() as t:
+            W = board(t, p_right=(5.6, 4.4), obstacle=False)
+            logs = []
+            assert pairs.pair_pass(W, OPT, logs.append) == (1, 0), logs
+            for net in ("USB_DP", "USB_DM"):
+                its = [it for r in W.dyn.values() if r["net"] == W.netid[net] for it in r["items"]]
+                assert 1 <= sum(1 for it in its if it[0] == "V") <= 2, (net, logs)
+                assert W.pieces(W.netid[net])[2] == 1
+    finally:
+        del os.environ["EROUTE_PAIR_VIAS"]; importlib.reload(pairs)

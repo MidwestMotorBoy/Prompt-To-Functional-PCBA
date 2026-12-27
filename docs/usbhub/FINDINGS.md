@@ -29,6 +29,8 @@ board. Read as USB 2.0 High Speed (480 Mbit/s, 90 ohm pairs). Nothing was ordere
 | p1 first route (h1b placement, router pairs) | router | 17 / 19 | 24 / 45 | 1.82 / 0.45 / 0.84 / 0.95 / 0.18 |
 | p1 second route (after fixes) | router | 16 / 19 | 19 / 45 | 0.71 / 2.52 / 0.71 / 8.68 / 1.76 |
 
+| p1 third route (pad-to-pad pass, crossover, see below) | router | 13 / 19 | 23 / 45 | 1.79 / (grader 20.7, see below) / 0.12 / 0.58 / 4.58 |
+
 Opus drawing the pairs by hand still beats the router on this board. The router experiments show where:
 
 1. **The hub's pin order is a real layout puzzle.** The USB2514B's pairs come out in the mirror order of the
@@ -56,9 +58,41 @@ Opus drawing the pairs by hand still beats the router on this board. The router 
    hand pairs are left alone), `ROUTE_LAYERS` undocumented (now in the skill), loss model blind to the port switch
    path (fixed), duplicate hand tracks not flagged, a traceback on `L pads U301` (open).
 
+## Follow-up: each pair laid pad to pad as one piece (same day)
+
+Asked next: route each pair from pad to pad as one piece and compare on the same hard rules. What was added to
+`route/pairs.py` (all off unless a pack turns it on; the usbhub pack does):
+
+- **Links first** (`EROUTE_PAIR_LINKS=1`): the connector-to-ESD links and the link under each flow-through array are
+  laid by the pair pass on F.Cu with no via, and their length counts in the skew the bumps remove. Result: the ESD
+  flow-through check (`esd_path`) now passes on all four downstream ports (it failed with 2.5 mm stubs and vias
+  before).
+- **Crossover** (`EROUTE_PAIR_SWAP`, with via pairs): with the links fixed, a run must leave the ESD array away from
+  the connector, and the hub's mirrored pin order then needs a crossover. Opus's hand board shows how: the pair runs
+  on B.Cu past the pin row, and each line comes up through its own via, one line's F.Cu breakout crossing the other
+  line on B.Cu. The router now does the same: the run may end on the other layer, beside the pins and heading away
+  from them, and each line gets a short splayed stub to a via and an F.Cu breakout to its pad.
+- **Start on the other layer**: when a pad's breakout is fenced off on its own layer (here a VBUS pour between the
+  ESD pins), the run starts on B.Cu with a via next to each pad.
+
+Each of the five pairs now lays this way **on its own** (skew 0.0-0.2 mm pad to pad, 2 vias per line). DN2 on the
+full board graded as the best router pair so far: skew 0.12 mm, 2 vias each, 71 % at 90 ohm. But **together only
+three of five fit**: DN1, DN2 and UP were laid, DN3 and DN4 fell to the signal pass and failed the hard rules
+(uncoupled, up to 6 vias), the B.Cu runs under the chip blocked other signals (6 nets left open against 3), and the
+board fell to 13 of 19 hard rules. DN1's skew of 20.7 mm is a grader reading of a pair that is laid whole (the
+grader's track graph breaks where a breakout ends inside the run's copper instead of at its end point; to fix).
+
+Why Opus wins here, from its board (`runs/h1b_opus_usb_pairs.png`): it planned the **four downstream pairs as one
+bus**. They leave the ESD arrays, turn down, run side by side under the hub on B.Cu, and end in one row of eight
+vias just below the pins, each pair crossing over in that row. The router plans one pair at a time: the first pairs
+take the room under the chip and the last ones find none, in any order tried. **Next step: a bus planner that lays
+the pairs sharing a chip edge as one nested group into a via row**, then each pair's links and skew. Until then, a
+board like this one is better served by the agent drawing the pairs and the router leaving them alone (which it
+does).
+
 ## What the default kit changes for other boards
 
-Off unless a pack asks: via pairs (`EROUTE_PAIR_VIAS`), `IC_PASS_TERMINALS`. On for every board with pairs: skew
+Off unless a pack asks: via pairs (`EROUTE_PAIR_VIAS`), crossovers and starts on the other layer (need via pairs), links first (`EROUTE_PAIR_LINKS`), `IC_PASS_TERMINALS`. On for every board with pairs: skew
 bumps, retry order, class-width uncoupled pieces, pair-net via price, port choice away from connectors, the In2
 reference price. Ferrite beads as series parts applies to every board (the sensor board has two). USB Dev and the
 sensor board were not re-routed after these changes.
