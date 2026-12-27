@@ -90,3 +90,7 @@ Higher is better for `pct` and `total`; lower is better for the margins (`loop`,
 
 The pooled sigma assumes both arms are about as noisy. When one arm is much steadier (Opus 5.6 on Monolith: sd
 0.55 against 2.99), the interval is a little too wide for that arm and a little too narrow for the other.
+
+## Studies run with this runner
+
+- [kitab1](kitab1/FINDINGS.md) (2026-12-26): kit 6cf407f vs 597d73d, Opus 5.5, 5 small boards x 3 repeats. No measurable difference (-0.14 points, 95 % interval -1.4 to +1.1); all 30 runs pass; run-to-run sigma 1.6 points.
