@@ -1,0 +1,137 @@
+{
+ "part": "TUSB8041",
+ "pdf": "TI SLLSEE4, read 2026-12-27 through the web viewer, page numbers not kept",
+ "abs_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 1.4,
+   "page": 0,
+   "quote": "VDD steady-state supply -0.3 1.4"
+  },
+  {
+   "pins": [
+    "VDD33"
+   ],
+   "max_v": 3.8,
+   "page": 0,
+   "quote": "VDD33 steady-state supply -0.3 3.8"
+  },
+  {
+   "pins": [
+    "USB_SSRXP_DN1",
+    "USB_SSRXM_DN1",
+    "USB_SSRXP_DN2",
+    "USB_SSRXM_DN2",
+    "USB_SSRXP_DN3",
+    "USB_SSRXM_DN3",
+    "USB_SSRXP_DN4",
+    "USB_SSRXM_DN4",
+    "USB_SSRXP_UP",
+    "USB_SSRXM_UP",
+    "USB_VBUS"
+   ],
+   "max_v": 1.4,
+   "page": 0,
+   "quote": "USB_SSRX and USB_VBUS terminals -0.3 1.4"
+  },
+  {
+   "pins": [
+    "XI"
+   ],
+   "max_v": 2.45,
+   "page": 0,
+   "quote": "XI terminal -0.3 2.45"
+  },
+  {
+   "pins": [
+    "USB_DP_DN1",
+    "USB_DM_DN1",
+    "USB_SSTXP_DN1",
+    "USB_SSTXM_DN1",
+    "USB_DP_DN2",
+    "USB_DM_DN2",
+    "USB_SSTXP_DN2",
+    "USB_SSTXM_DN2",
+    "USB_DP_DN3",
+    "USB_DM_DN3",
+    "USB_SSTXP_DN3",
+    "USB_SSTXM_DN3",
+    "USB_DP_DN4",
+    "USB_DM_DN4",
+    "USB_SSTXP_DN4",
+    "USB_SSTXM_DN4",
+    "USB_DP_UP",
+    "USB_DM_UP",
+    "USB_SSTXP_UP",
+    "USB_SSTXM_UP",
+    "XO",
+    "USB_R1",
+    "GRSTz",
+    "TEST",
+    "SDA/SMBDAT",
+    "SCL/SMBCLK",
+    "SMBUSz/SS_SUSPEND",
+    "PWRCTL_POL",
+    "OVERCUR1z",
+    "OVERCUR2z",
+    "OVERCUR3z",
+    "OVERCUR4z",
+    "PWRCTL1/BATEN1",
+    "PWRCTL2/BATEN2",
+    "PWRCTL3/BATEN3",
+    "PWRCTL4/BATEN4"
+   ],
+   "max_v": 3.8,
+   "page": 0,
+   "quote": "all other terminals -0.3 3.8"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 1.26,
+   "page": 0,
+   "quote": "VDD 0.99 1.1 1.26"
+  },
+  {
+   "pins": [
+    "VDD33"
+   ],
+   "max_v": 3.6,
+   "page": 0,
+   "quote": "VDD33 3.0 3.3 3.6"
+  },
+  {
+   "pins": [
+    "USB_VBUS"
+   ],
+   "max_v": 1.155,
+   "page": 0,
+   "quote": "USB_VBUS at terminal 0 1.155"
+  }
+ ],
+ "facts": {
+  "R1": {
+   "value": 9530,
+   "unit": "ohm",
+   "page": 0,
+   "quote": "USB_R1: 9.53 kohm +-1 % to GND"
+  },
+  "IDD": {
+   "value": 778,
+   "unit": "mA",
+   "page": 0,
+   "quote": "VDD supply current, four SuperSpeed devices active"
+  },
+  "IDD33": {
+   "value": 49,
+   "unit": "mA",
+   "page": 0,
+   "quote": "VDD33 supply current, same case"
+  }
+ }
+}

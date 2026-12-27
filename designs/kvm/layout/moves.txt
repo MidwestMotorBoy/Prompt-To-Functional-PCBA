@@ -1,0 +1,161 @@
+# KVM placement, run k1. Board x 100..216, y 100..174. Rear edge (top): HDMI out, HDMI in 1, in 2, USB-B 1, USB-B 2, 12 V jack.
+# Front edge (bottom): select button, two USB-A stacks. Video flows rear -> switch -> rear on the left, USB flows rear ->
+# switch -> hub -> front on the right, 12 V enters at the right corner and becomes 5 V in the right-hand strip.
+# --- HDMI: ESD arrays right under each connector, turned so the pads keep the connector's order
+U511 130.70 113.4 r270   # D2, D1
+U512 133.80 113.4 r270   # D0, CK
+U513 136.90 113.4 r270   # CEC, SCL, SDA, HPD
+U521 148.70 113.4 r270
+U522 151.80 113.4 r270
+U523 154.90 113.4 r270
+U531 112.70 113.4 r270
+U532 115.80 113.4 r270
+U533 118.90 113.4 r270
+U501 141.3 125.0 r270   # inputs face the two input connectors, output side faces down: input pairs reach it in order
+C503 134.8 127.4   # VCC pin 1, lower left end of the switch
+C504 134.8 126.05
+R501 147.9 127.8 r270   # SEL2 pull-down at pin 17
+R502 134.6 124.6           # EN pull-up at pin 2
+R513 141.6 113.6 r270   # HPD pull-downs beside their connectors
+R523 159.3 113.6 r270
+R511 142.6 113.6 r270   # computer 5 V sense dividers
+R512 142.6 115.7 r270
+C511 141.6 115.7 r270
+R521 160.3 113.6 r270
+R522 160.3 115.7 r270
+C521 159.3 115.7 r270
+U505 124.2 115.2           # monitor 5 V switch, right of the output connector's pin 18
+C501 127.4 116.4 r90
+C502 121.3 116.9 r270
+# --- USB upstream: arrays under the Type-B sockets, switch below and between them, hub straight below the switch
+U311 170.0 120.0 r270   # SuperSpeed of computer 1
+U312 165.8 120.0 r270   # VBUS and USB 2.0 of computer 1, on the side of the switch's USB 2.0 pins
+U321 187.0 120.0 r270
+U322 190.9 120.0 r270
+C311 162.6 119.6 r270
+R311 161.0 119.6 r270
+R312 161.0 121.9 r270
+C312 162.6 121.9 r270
+C321 194.2 119.6 r270
+R321 195.8 119.6 r270
+R322 195.8 121.9 r270
+C322 194.2 121.9 r270
+U301 176.2 127.2 r270       # both computers' pairs arrive from above in pin order, the common pairs leave downward
+C303 169.6 126.2 r180      # pin 30 (3V3 through the plane)
+C304 169.6 127.6 r180
+C301 178.45 130.55 r270   # pin 13
+C302 182.4 127.4   # pin 20, right end
+R301 185.2 127.0 r270   # SEL
+R302 169.6 129.0 r180      # OE
+C201 178.7 132.45 r270   # upstream transmit capacitors, side by side
+C202 179.7 132.45 r270
+U201 178.7 139.4   # hub: upstream side up, ports 1 and 2 left, ports 3 and 4 down
+Y201 172.3 132.4   # crystal at XI / XO, top left
+C270 169.1 131.0
+C271 169.1 133.0
+R202 172.6 130.1
+R201 171.9 134.75 r180
+R205 187.2 131.0
+R206 187.2 132.3
+R207 187.2 133.6
+C272 186.3 134.9
+R203 186.3 136.2
+R204 186.3 137.5
+C250 172.2 137.65 r180   # 1V1 pin 5, between the port 1 pairs
+C251 171.7 139.15 r180   # pin 8
+C252 172.2 141.65 r180   # pin 13, between the port 2 pairs
+C260 172.2 143.55 r180   # 3V3 pin 16
+C253 176.95 145.7 r90   # pin 21, between the port 3 pairs
+C254 180.45 145.7 r90   # pin 28
+C255 182.2 145.7 r90   # pin 31
+C261 185.2 142.2           # pin 34
+C256 183.3 132.2 r270   # pin 51
+C262 182.25 132.2 r270   # pin 52
+C257 176.75 132.8 r270   # pin 57
+C263 175.7 132.8 r270   # pin 63
+C265 185.6 144.0
+C266 184.8 132.2 r270
+C267 168.6 135.2 r270
+# --- USB-A stacks: two SuperSpeed arrays above each stack, the shared USB 2.0 array between them and the socket
+C231 174.35 147.9 r90   # port 3 transmit capacitors
+C232 175.35 147.9 r90
+C241 178.45 147.9 r90   # port 4
+C242 179.45 147.9 r90
+U431 175.6 150.1 r270   # port 3 (lower socket, reached on the bottom layer)
+U441 179.7 150.1 r270   # port 4 (upper socket, reached on the top layer)
+U404 179.7 155.9 r270
+C211 156.65 143.0 r90   # port 1
+C212 157.65 143.0 r90
+C221 160.75 146.5 r90   # port 2
+C222 161.75 146.5 r90
+U411 157.9 150.1 r270
+U421 162.0 150.1 r270
+U403 162.0 155.9 r270
+U401 149.6 158.6   # port switch for the left stack
+C401 146.4 157.6 r270
+C403 144.6 157.6 r270
+R401 150.8 161.6
+C411 148.3 166.8   # port 1 and 2 bulk
+C421 138.6 166.8
+C412 152.6 156.8 r270
+C422 152.6 161.8 r270
+R411 147.8 154.8
+R412 147.8 153.5
+R421 150.6 154.8
+R422 150.6 153.5
+U402 192.9 156.6 r180   # port switch for the right stack: outputs face the stack, 5 V comes from the right
+C402 196.0 156.0 r270
+C404 197.7 156.0 r270
+R402 192.2 159.6
+C431 193.6 167.2
+C441 203.3 167.2
+C432 189.3 158.2 r90
+C442 189.3 155.5 r270
+R431 192.2 152.9
+R432 192.2 151.6
+R441 195.0 152.9
+R442 195.0 151.6
+# --- power: jack -> fuse -> reverse FET -> clamp and bulk -> 5 V buck -> inductor -> output capacitors
+F101 203.0 118.2 r90
+Q101 203.0 125.0 r270       # drains up at the fuse, sources down
+R101 207.6 123.4 r270
+D101 210.6 126.4 r270
+C101 195.3 127.2
+U101 202.8 136.0   # VIN pins face the input capacitors, SW pin faces the inductor
+C102 198.2 134.8 r270
+C103 195.9 134.8 r270
+C104 193.3 134.8 r270
+C105 206.3 130.9 r180
+C106 206.6 139.9 r270
+L101 211.4 135.2
+C107 213.6 142.4 r90
+C108 211.2 142.4 r90
+C109 208.8 142.4 r90
+C110 206.4 143.6 r90
+R102 203.6 141.0
+R103 203.6 142.3
+R106 198.3 137.8 r270
+U102 190.8 140.6 r180   # 1.1 V core buck beside the hub
+C111 190.9 138.05
+L102 195.8 141.6
+C112 200.0 141.6 r90
+R104 190.8 143.5 r180
+R105 190.8 144.6
+U103 209.0 151.0           # 3.3 V regulator
+C113 203.8 153.3 r270
+C114 203.8 148.7 r270
+R107 123.6 168.6
+D102 123.6 170.8   # power LED at the front edge
+# --- control, front left
+U601 118.0 150.0
+C601 113.0 147.6 r270
+C602 111.4 147.6 r270
+C603 113.0 151.6 r270
+R601 113.0 155.0
+C604 113.0 156.4
+J601 102.8 140.0
+J602 102.8 157.0
+R602 124.4 154.0
+R603 124.4 155.4
+D601 127.0 170.8
+D602 131.0 170.8

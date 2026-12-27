@@ -1,0 +1,317 @@
+# Requirements for the KVM board. Logan asked for "a usb 3.0 and hdmi KVM" and nothing more: every other number here is
+# `source: assumed`, `status: open`, so the full gate fails on sign-off until Logan accepts or changes it.
+# `tools/requirements/req.py gate designs/kvm/requirements.yaml --draft` checks everything else.
+schema: requirements/1
+design: kvm
+tags: [usb, mcu, power]
+prompt: >
+  do a usb 3.0 and hdmi KVM
+
+requirements:
+  - id: GEN-001
+    slot: purpose
+    text: The board shall let two computers share one HDMI monitor and one set of USB 3.0 devices.
+    source: assumed
+    status: open
+    rationale: The prompt names USB 3.0, HDMI and KVM; two computers is the smallest KVM and is assumed.
+    verification: {method: inspection, check: owner sign-off}
+    consumers: [schematic]
+
+  - id: GEN-002
+    slot: out_of_scope
+    text: The board shall not store the monitor's EDID, retime HDMI, carry audio jacks or DisplayPort, charge laptops, or include finished firmware or an enclosure.
+    source: assumed
+    status: open
+    rationale: >
+      A passive HDMI switch is the simplest path. Without stored EDID a computer sees the monitor unplugged when
+      the other one is selected, so its windows may move.
+    verification: {method: inspection, check: owner sign-off}
+    consumers: [README]
+
+  - id: GEN-003
+    slot: parts.named
+    text: The board shall use TS3DV642 (HDMI switch), HD3SS6126 (USB switch) and TUSB8041 (hub), all from TI.
+    source: assumed
+    status: open
+    rationale: No part was named. These are stocked at LCSC and their pin orders let the pairs run without crossings.
+    verification: {method: gate, check: tools/sourcing}
+    consumers: [top.py]
+
+  - id: SRC-001
+    slot: source.input
+    text: The board shall run from a 12 V adapter, 11.4 V to 12.6 V, through a 5.5 x 2.1 mm centre-positive barrel jack.
+    value: {min: 11.4, typ: 12, max: 12.6, unit: V}
+    source: assumed
+    status: open
+    rationale: Four USB 3.0 ports need 3.6 A at 5 V, which neither computer can supply.
+    verification: {method: analysis, check: limits gate max_v on 12V}
+    consumers: [top.py, limits]
+
+  - id: SRC-002
+    slot: source.input
+    text: The adapter shall supply 2.5 A.
+    value: {max: 2.5, unit: A}
+    source: assumed
+    status: open
+    rationale: 1.9 A is drawn with all four ports at 0.9 A.
+    verification: {method: analysis, check: req.py power.input}
+    consumers: [budgets.power]
+
+  - id: SRC-003
+    slot: source.transients
+    text: If a surge or a reversed adapter reaches the input, then the board shall clamp it to 24.4 V or less and stay undamaged.
+    value: {max: 24.4, unit: V}
+    source: assumed
+    status: open
+    rationale: TVS D101 behind the reverse-polarity FET; the 5 V buck takes 36 V.
+    verification: {method: analysis, check: limits gate}
+    consumers: [top.py]
+
+  - id: LOAD-001
+    slot: load
+    text: Each of the four USB-A ports shall supply 5 V at up to 0.9 A.
+    value: {max: 0.9, unit: A}
+    source: assumed
+    status: open
+    rationale: The USB 3.0 figure for a high-power port; there is no charging port mode.
+    verification: {method: bench, check: port voltage at 0.9 A on all four ports}
+    consumers: [top.py, budgets.power]
+
+  - id: RAIL-001
+    slot: rails
+    text: The board shall make 5 V at 4.0 A from 12 V, 1.1 V at 0.8 A and 3.3 V at 0.15 A from 5 V.
+    value: {max: 4.0, unit: A}
+    source: derived
+    status: agreed
+    rationale: LMR33640 buck, TLV62569 buck, AP7361C linear regulator.
+    verification: {method: bench, check: rails at full load}
+    consumers: [top.py, budgets.power]
+
+  - id: EFF-001
+    slot: efficiency
+    text: The board shall pass 80 % or more of the adapter's power to the USB devices and the monitor at full load.
+    value: {min: 80, unit: "%"}
+    source: assumed
+    status: open
+    rationale: The hub, its core supply and the 5 V buck take about 4 W of 23 W.
+    verification: {method: bench, check: input and port power at full load}
+    consumers: [budgets.power]
+
+  - id: ENV-001
+    slot: thermal.environment
+    text: The board shall run in still air at up to 40 C ambient.
+    value: {max: 40, unit: C}
+    source: assumed
+    status: open
+    rationale: A desk accessory, open or in a vented box.
+    verification: {method: solver, check: layout thermal model}
+    consumers: [budgets.json:rise_k_max]
+
+  - id: ENV-002
+    slot: thermal.limit
+    text: The board copper shall stay at or below 85 C.
+    value: {max: 85, unit: C}
+    source: derived
+    status: agreed
+    rationale: Leaves room to the 105 C junction limit of the hub's commercial grade and to the 85 C rating of the small parts.
+    verification: {method: solver, check: grade rise_k_max}
+    consumers: [budgets.json:rise_k_max]
+
+  - id: FLT-001
+    slot: faults.overcurrent
+    text: If a USB device shorts its supply, then that port's switch shall limit the current and report it to the hub, and the other ports shall keep working.
+    source: assumed
+    status: open
+    rationale: Two dual port switches, one channel per port, fault lines to the hub.
+    verification: {method: bench, check: short each port in turn}
+    consumers: [top.py]
+
+  - id: FLT-002
+    slot: faults.backfeed
+    text: If the KVM is unpowered, then it shall not feed or draw power through either computer's 5 V.
+    source: assumed
+    status: open
+    rationale: The computers' VBUS and HDMI 5 V go only to resistor dividers the controller reads.
+    verification: {method: bench, check: 12 V off with both computers connected}
+    consumers: [top.py]
+
+  - id: FLT-003
+    slot: faults.firmware
+    text: If the controller is blank or hung at reset, then pull resistors shall select computer 1 with video and USB enabled.
+    source: assumed
+    status: open
+    rationale: Lets the board be tested before any firmware exists.
+    verification: {method: bench, check: first power-up with a blank controller}
+    consumers: [top.py]
+
+  - id: MECH-001
+    slot: mech.envelope
+    text: The board shall be 116 x 74 mm or smaller, 6 layers, 1.6 mm, with all parts on the top side.
+    value: {max: 116, unit: mm}
+    source: assumed
+    status: open
+    rationale: The width is what seven connectors in a row need. Parts on top only is Logan's standing rule.
+    verification: {method: gate, check: req.py area}
+    consumers: [mech.json:outline]
+
+  - id: MECH-002
+    slot: mech.holes
+    text: The board shall have four M3 mounting holes, one in each corner, 3.5 mm from the edges.
+    source: assumed
+    status: open
+    rationale: Nothing was asked for; M3 suits a board pulled on by stiff cables.
+    verification: {method: inspection, check: mech.json holes}
+    consumers: [mech.json:holes]
+
+  - id: MECH-003
+    slot: mech.connectors
+    text: Computer, monitor and power cables shall enter at the rear edge; the USB-A ports and the select button shall sit at the front edge.
+    source: assumed
+    status: open
+    rationale: The usual arrangement of a desktop KVM.
+    verification: {method: inspection, check: req.py emit edge check}
+    consumers: [mech.json:fixed]
+
+  - id: IF-001
+    slot: interfaces
+    text: The HDMI path shall pass 3840 x 2160 at 60 Hz (HDMI 2.0, 6 Gbit/s per lane).
+    source: assumed
+    status: open
+    rationale: TS3DV642 is specified for HDMI 2.0; there is no retimer, so cable length is limited and has to be tried.
+    verification: {method: bench, check: 4K60 picture from both computers with the intended cables}
+    consumers: [top.py, budgets.json:rules]
+
+  - id: IF-002
+    slot: interfaces
+    text: The USB path shall run at 5 Gbit/s from each computer's Type-B port to four Type-A ports, with USB 2.0 beside it.
+    source: assumed
+    status: open
+    rationale: USB 3.0 was asked for; Type-B and four ports are assumed.
+    verification: {method: bench, check: link speed and a file copy on every port}
+    consumers: [top.py, budgets.json:rules]
+
+  - id: CTL-001
+    slot: controls
+    text: One button shall move the monitor and the USB devices together to the other computer, and two LEDs shall show which one is selected.
+    source: assumed
+    status: open
+    rationale: The simplest control that works. The controller drops the hub off the bus before it switches.
+    verification: {method: bench, check: 100 switches with both computers awake}
+    consumers: [top.py]
+
+  - id: PRG-001
+    slot: programming
+    text: The controller shall be programmed through a pin header carrying SWD.
+    source: assumed
+    status: open
+    rationale: STM32G030.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: TST-001
+    slot: test
+    text: The bring-up shall check the rails, then USB 2.0, USB 3.0 and HDMI at rising resolutions, for each computer.
+    source: assumed
+    status: open
+    rationale: The fast links are the risk; each step tests one more part of the chain.
+    verification: {method: bench, check: bring-up plan}
+    consumers: [bring-up]
+
+  - id: STD-001
+    slot: standards
+    text: The board shall follow the USB 3.0 and HDMI 2.0 electrical rules as design targets, without certification.
+    source: assumed
+    status: open
+    rationale: 90 ohm USB pairs and 100 ohm HDMI pairs. The names and logos need certification; a private board does not.
+    verification: {method: analysis, check: budgets.json impedance and skew rules}
+    consumers: [budgets.json:rules]
+
+  - id: PRD-001
+    slot: production
+    text: The board shall be assembled by JLCPCB, 5 boards, at 100 USD or less per board.
+    value: {max: 100, unit: USD}
+    source: assumed
+    status: open
+    rationale: The sourcing gate estimates 378 to 387 USD for parts and assembly of 5 boards, without the bare 6-layer boards.
+    verification: {method: analysis, check: req.py cost}
+    consumers: [budgets.cost]
+
+budgets:
+  power:
+    req: EFF-001
+    operating_point: "12 V in; four USB devices at 0.9 A each, hub active on five SuperSpeed links, monitor 5 V at 55 mA: 4.0 A on 5 V, 0.78 A on 1V1, 0.15 A on 3V3, 1.9 A from 12 V; 25 C ambient, still air"
+    inputs:
+      - {name: 12V, v_min: 11.4, v_nom: 12, v_max: 12.6, i_max: 2.5, req: [SRC-001, SRC-002]}
+    outputs:
+      - {name: P1_VBUS, v: 5.1, i: 0.9, req: LOAD-001}
+      - {name: P2_VBUS, v: 5.1, i: 0.9, req: LOAD-001}
+      - {name: P3_VBUS, v: 5.1, i: 0.9, req: LOAD-001}
+      - {name: P4_VBUS, v: 5.1, i: 0.9, req: LOAD-001}
+      - {name: HO_5V, v: 5.1, i: 0.055, req: LOAD-001}
+    efficiency_min: 0.80
+    losses:
+      - {what: U101 LMR33640 and L101 at 4 A (about 92 %), w: 1.7}
+      - {what: U201 hub core and 3.3 V, w: 1.2}
+      - {what: U102 TLV62569 and L102, w: 0.15}
+      - {what: U103 AP7361C at 0.15 A, w: 0.28}
+      - {what: U401 and U402 port switches, w: 0.23}
+      - {what: Q101 and F101, w: 0.2}
+    copper_w_max: 0.35
+    copper_req: EFF-001
+    copper_why: "under 2 % of the 21 W delivered; 60 mV of copper drop at 4 A on 5 V keeps the ports above 4.75 V"
+  thermal:
+    req_ambient: ENV-001
+    req_limit: ENV-002
+    ambient_c: 40
+    board_max_c: 85
+    airflow: still
+    why: "the LMR33640 burns about 1.5 W and the hub 1 W into the ground planes; 40 C ambient plus 45 K keeps the board under 85 C"
+    # theta_ja values are estimates for a 6-layer board, not datasheet figures.
+    parts:
+      - {ref: U101, w: 1.4, theta_ja_k_per_w: 40, tj_max_c: 125, margin_k: 10}
+      - {ref: U201, w: 1.2, theta_ja_k_per_w: 25, tj_max_c: 105, margin_k: 10}
+      - {ref: U103, w: 0.28, theta_ja_k_per_w: 60, tj_max_c: 125, margin_k: 10}
+  area:
+    req: MECH-001
+    util_max: 0.60
+    parts:
+      - {what: 0402 passives, class: chip_0402, n: 95}
+      - {what: 0603 passives and LEDs, class: chip_0603, n: 14}
+      - {what: 0805 capacitors, class: chip_0805, n: 8}
+      - {what: HDMI receptacles, area_mm2: 210, n: 3}
+      - {what: USB-B receptacles, area_mm2: 250, n: 2}
+      - {what: USB-A stacks, area_mm2: 290, n: 2}
+      - {what: barrel jack, area_mm2: 140, n: 1}
+      - {what: TUSB8041 QFN-64, area_mm2: 100, n: 1}
+      - {what: TS3DV642 and HD3SS6126 QFN-42, area_mm2: 45, n: 2}
+      - {what: electrolytic and tantalum bulk capacitors, area_mm2: 50, n: 5}
+      - {what: inductors, area_mm2: 45, n: 2}
+      - {what: ESD arrays, area_mm2: 5, n: 17}
+  cost:
+    req: PRD-001
+    qty: 5
+    unit_max_usd: 100
+    # Rough estimates, not quotes; parts (273 USD for 5) and assembly (114 USD) come from the sourcing gate, the bare boards are a guess.
+    pcb_usd_total: 80
+    assembly_usd_total: 114
+    bom:
+      - {what: all parts for one board (sourcing gate), n: 1, usd_each: 54.6}
+
+mech:
+  req: MECH-001
+  origin_mm: [100, 100]
+  outline_mm: [116, 74]
+  layers: 6
+  copper_oz: {outer: 1, inner: 0.5}
+  sides: top
+  holes: {fp: "MountingHole:MountingHole_3.2mm_M3", at: corners, inset_mm: 3.5}
+  connectors:
+    - {ref: J503, what: HDMI to the monitor, edge: top, at: 0.14, req: MECH-003}
+    - {ref: J501, what: HDMI from computer 1, edge: top, at: 0.29, req: MECH-003}
+    - {ref: J502, what: HDMI from computer 2, edge: top, at: 0.45, req: MECH-003}
+    - {ref: J301, what: USB from computer 1, edge: top, at: 0.60, req: MECH-003}
+    - {ref: J302, what: USB from computer 2, edge: top, at: 0.75, req: MECH-003}
+    - {ref: J101, what: 12 V jack, edge: top, at: 0.89, req: MECH-003}
+    - {ref: J401, what: USB-A ports 1 and 2, edge: bottom, at: 0.50, req: MECH-003}
+    - {ref: J402, what: USB-A ports 3 and 4, edge: bottom, at: 0.66, req: MECH-003}
+    - {ref: SW601, what: select button, edge: bottom, at: 0.16, req: MECH-003}

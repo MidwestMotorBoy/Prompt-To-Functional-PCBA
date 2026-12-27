@@ -1,0 +1,65 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-27T19:32:10",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/342ed66e-36e1-5c27-8711-c81ea9788d97",
+            "violations": []
+        },
+        {
+            "path": "/Power/",
+            "uuid_path": "/342ed66e-36e1-5c27-8711-c81ea9788d97/869bd357-3b5a-519d-8942-160bc10607d7",
+            "violations": []
+        },
+        {
+            "path": "/Hub/",
+            "uuid_path": "/342ed66e-36e1-5c27-8711-c81ea9788d97/1c77e861-172a-5460-a0e0-73fc620ead9e",
+            "violations": []
+        },
+        {
+            "path": "/USB Computers/",
+            "uuid_path": "/342ed66e-36e1-5c27-8711-c81ea9788d97/5c4e958b-346b-5618-b72f-b99a64ebcfa3",
+            "violations": []
+        },
+        {
+            "path": "/USB Devices/",
+            "uuid_path": "/342ed66e-36e1-5c27-8711-c81ea9788d97/5733843d-1f49-52cf-b4b8-3d447e555b7c",
+            "violations": []
+        },
+        {
+            "path": "/HDMI/",
+            "uuid_path": "/342ed66e-36e1-5c27-8711-c81ea9788d97/f67a03ef-1e2f-5c28-b653-45872c84fcfa",
+            "violations": []
+        },
+        {
+            "path": "/Control/",
+            "uuid_path": "/342ed66e-36e1-5c27-8711-c81ea9788d97/314d5b06-c746-5969-b37f-88a8cf98ebe0",
+            "violations": []
+        }
+    ],
+    "source": "kvm.kicad_sch"
+}

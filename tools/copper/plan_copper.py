@@ -462,6 +462,8 @@ class Planner:
         the high-frequency one, matters most): supply pad to the switch's supply pad and return pad to the switch's
         return pad, each in one piece of pour. Then the fewest pieces, the supply counting ten times (a split return
         still closes through its vias and the plane under it; a split supply does not), then the earlier candidate."""
+        # an exposed pad's copper on another layer (thermal-via footprints: a B.Cu pad of the same number) has no shape here
+        pp, gp, sw = ([p for p in ps if L in p["shapes"]] for ps in (pp, gp, sw))
         pad = lambda p: self.d.pad_poly(p, L)
         def keep(g, pads):
             u = unary_union([pad(p) for p in pads]); return unary_union([q for q in getattr(g, "geoms", [g]) if q.intersects(u)] or [g])

@@ -1,0 +1,892 @@
+{
+ "across": {
+  "C105": 5.5
+ },
+ "draw": {
+  "U101": {
+   "boot": "C105",
+   "bst": "BOOT",
+   "cin": [
+    "C102",
+    "C103",
+    "C104"
+   ],
+   "cout": [
+    "C107",
+    "C108",
+    "C109",
+    "C110"
+   ],
+   "div": [
+    "R102",
+    "R103"
+   ],
+   "fb": "FB",
+   "inductor": "L101",
+   "kind": "buck",
+   "sw": "SW",
+   "vin": "VIN"
+  },
+  "U102": {
+   "cin": [
+    "C111"
+   ],
+   "cout": [
+    "C112"
+   ],
+   "div": [
+    "R104",
+    "R105"
+   ],
+   "fb": "FB",
+   "inductor": "L102",
+   "kind": "buck",
+   "sw": "SW",
+   "vin": "VIN"
+  }
+ },
+ "expect": {
+  "Hub/crystal load": {
+   "at": null,
+   "bind": {
+    "Ca": "C270",
+    "Cb": "C271"
+   },
+   "expr": "Ca * Cb / (Ca + Cb) + 3",
+   "target": 12,
+   "tol": 0.08,
+   "unit": "pF"
+  },
+  "Power/1V1": {
+   "at": "U102.FB",
+   "bind": {
+    "Rbot": "R105",
+    "Rtop": "R104",
+    "VFB": "TLV62569.VFB"
+   },
+   "expr": "VFB * (1 + Rtop / Rbot)",
+   "target": 1.1,
+   "tol": 0.02,
+   "unit": "V"
+  },
+  "Power/5V": {
+   "at": "U101.FB",
+   "bind": {
+    "Rbot": "R103",
+    "Rtop": "R102",
+    "VFB": "LMR33640.VFB"
+   },
+   "expr": "VFB * (1 + Rtop / Rbot)",
+   "target": 5.02,
+   "tol": 0.02,
+   "unit": "V"
+  }
+ },
+ "heat": {
+  "L101": {
+   "w": 0.5,
+   "why": "30 mohm at 4 A"
+  },
+  "L102": {
+   "w": 0.04,
+   "why": "58 mohm at 0.8 A"
+  },
+  "U101": {
+   "w": 1.5,
+   "why": "20 W out at about 90 % at 1 MHz from 12 V, less the inductor's share"
+  },
+  "U102": {
+   "w": 0.15,
+   "why": "0.86 W out at about 85 %"
+  },
+  "U103": {
+   "w": 0.27,
+   "why": "(5.1 - 3.3) V x 0.15 A"
+  },
+  "U201": {
+   "w": 1.0,
+   "why": "0.78 A at 1.1 V plus 49 mA at 3.3 V (TI SLLSEE4 supply table, four SuperSpeed devices)"
+  },
+  "U401": {
+   "w": 0.08,
+   "why": "two channels, 44 mohm at 0.9 A"
+  },
+  "U402": {
+   "w": 0.08,
+   "why": "two channels, 44 mohm at 0.9 A"
+  }
+ },
+ "hot_loops": {
+  "HL_1V1": {
+   "caps": [
+    "C111"
+   ],
+   "ret": "GND",
+   "supply": "5V",
+   "switch_pins": [
+    "U102.VIN",
+    "U102.GND"
+   ]
+  },
+  "HL_5V": {
+   "caps": [
+    "C102",
+    "C103",
+    "C104"
+   ],
+   "ret": "GND",
+   "supply": "12V",
+   "switch_pins": [
+    "U101.VIN",
+    "U101.GND"
+   ]
+  }
+ },
+ "kelvin": {},
+ "near_mm": {
+  "C265": 8,
+  "C266": 8,
+  "C267": 10,
+  "C272": 10,
+  "C304": 6,
+  "C311": 12,
+  "C321": 12,
+  "C403": 6,
+  "C404": 6,
+  "C412": 12,
+  "C422": 12,
+  "C432": 12,
+  "C442": 12,
+  "C504": 6,
+  "C602": 6
+ },
+ "nets": {
+  "12V": {
+   "current_a": 2.0,
+   "kind": "power",
+   "max_v": 24.4,
+   "normal_v": 12.6
+  },
+  "12V_FUSED": {
+   "current_a": 2.0,
+   "kind": "power",
+   "max_v": 24.4,
+   "normal_v": 12.6
+  },
+  "12V_JACK": {
+   "current_a": 2.0,
+   "kind": "power",
+   "max_v": 24.4,
+   "normal_v": 12.6
+  },
+  "1V1": {
+   "current_a": 0.8,
+   "kind": "power",
+   "max_v": 1.26,
+   "normal_v": 1.15
+  },
+  "3V3": {
+   "current_a": 0.15,
+   "kind": "power",
+   "max_v": 3.6,
+   "normal_v": 3.37
+  },
+  "5V": {
+   "current_a": 4.0,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "BOOT5": {
+   "max_v": 29.9
+  },
+  "BTN": {
+   "max_v": 3.6
+  },
+  "FB1V1": {
+   "kind": "sensitive",
+   "max_v": 0.7
+  },
+  "FB5": {
+   "kind": "sensitive",
+   "max_v": 1.1
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "GRST_N": {
+   "max_v": 3.6
+  },
+  "H1_5V": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_CEC": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_CKN": {
+   "max_v": 3.6
+  },
+  "H1_CKP": {
+   "max_v": 3.6
+  },
+  "H1_D0N": {
+   "max_v": 3.6
+  },
+  "H1_D0P": {
+   "max_v": 3.6
+  },
+  "H1_D1N": {
+   "max_v": 3.6
+  },
+  "H1_D1P": {
+   "max_v": 3.6
+  },
+  "H1_D2N": {
+   "max_v": 3.6
+  },
+  "H1_D2P": {
+   "max_v": 3.6
+  },
+  "H1_HPD": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_SCL": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_SDA": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_SNS": {
+   "max_v": 2.8
+  },
+  "H2_5V": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_CEC": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_CKN": {
+   "max_v": 3.6
+  },
+  "H2_CKP": {
+   "max_v": 3.6
+  },
+  "H2_D0N": {
+   "max_v": 3.6
+  },
+  "H2_D0P": {
+   "max_v": 3.6
+  },
+  "H2_D1N": {
+   "max_v": 3.6
+  },
+  "H2_D1P": {
+   "max_v": 3.6
+  },
+  "H2_D2N": {
+   "max_v": 3.6
+  },
+  "H2_D2P": {
+   "max_v": 3.6
+  },
+  "H2_HPD": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_SCL": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_SDA": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_SNS": {
+   "max_v": 2.8
+  },
+  "HD1_TXN": {
+   "max_v": 1.4
+  },
+  "HD1_TXP": {
+   "max_v": 1.4
+  },
+  "HD2_TXN": {
+   "max_v": 1.4
+  },
+  "HD2_TXP": {
+   "max_v": 1.4
+  },
+  "HD3_TXN": {
+   "max_v": 1.4
+  },
+  "HD3_TXP": {
+   "max_v": 1.4
+  },
+  "HD4_TXN": {
+   "max_v": 1.4
+  },
+  "HD4_TXP": {
+   "max_v": 1.4
+  },
+  "HDMI_EN": {
+   "max_v": 3.6
+  },
+  "HDMI_SEL": {
+   "max_v": 3.6
+  },
+  "HO_5V": {
+   "current_a": 0.3,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "HO_CEC": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "HO_CKN": {
+   "max_v": 3.6
+  },
+  "HO_CKP": {
+   "max_v": 3.6
+  },
+  "HO_D0N": {
+   "max_v": 3.6
+  },
+  "HO_D0P": {
+   "max_v": 3.6
+  },
+  "HO_D1N": {
+   "max_v": 3.6
+  },
+  "HO_D1P": {
+   "max_v": 3.6
+  },
+  "HO_D2N": {
+   "max_v": 3.6
+  },
+  "HO_D2P": {
+   "max_v": 3.6
+  },
+  "HO_HPD": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "HO_SCL": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "HO_SDA": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "HUB_ON": {
+   "max_v": 3.6
+  },
+  "HUB_RST": {
+   "max_v": 3.6
+  },
+  "HUB_VBUS": {
+   "max_v": 0.8
+  },
+  "ILIM1": {
+   "max_v": 5.5
+  },
+  "ILIM2": {
+   "max_v": 5.5
+  },
+  "LED1": {
+   "max_v": 3.6
+  },
+  "LED1_A": {
+   "max_v": 3.6
+  },
+  "LED2": {
+   "max_v": 3.6
+  },
+  "LED2_A": {
+   "max_v": 3.6
+  },
+  "LED_PWR_A": {
+   "max_v": 5.5
+  },
+  "NRST": {
+   "max_v": 3.6
+  },
+  "OC1_N": {
+   "max_v": 3.6
+  },
+  "OC2_N": {
+   "max_v": 3.6
+  },
+  "OC3_N": {
+   "max_v": 3.6
+  },
+  "OC4_N": {
+   "max_v": 3.6
+  },
+  "P1_DN": {
+   "max_v": 3.6
+  },
+  "P1_DP": {
+   "max_v": 3.6
+  },
+  "P1_RXN": {
+   "max_v": 1.4
+  },
+  "P1_RXP": {
+   "max_v": 1.4
+  },
+  "P1_TXN": {
+   "max_v": 1.4
+  },
+  "P1_TXP": {
+   "max_v": 1.4
+  },
+  "P1_VBUS": {
+   "current_a": 0.9,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "P2_DN": {
+   "max_v": 3.6
+  },
+  "P2_DP": {
+   "max_v": 3.6
+  },
+  "P2_RXN": {
+   "max_v": 1.4
+  },
+  "P2_RXP": {
+   "max_v": 1.4
+  },
+  "P2_TXN": {
+   "max_v": 1.4
+  },
+  "P2_TXP": {
+   "max_v": 1.4
+  },
+  "P2_VBUS": {
+   "current_a": 0.9,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "P3_DN": {
+   "max_v": 3.6
+  },
+  "P3_DP": {
+   "max_v": 3.6
+  },
+  "P3_RXN": {
+   "max_v": 1.4
+  },
+  "P3_RXP": {
+   "max_v": 1.4
+  },
+  "P3_TXN": {
+   "max_v": 1.4
+  },
+  "P3_TXP": {
+   "max_v": 1.4
+  },
+  "P3_VBUS": {
+   "current_a": 0.9,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "P4_DN": {
+   "max_v": 3.6
+  },
+  "P4_DP": {
+   "max_v": 3.6
+  },
+  "P4_RXN": {
+   "max_v": 1.4
+  },
+  "P4_RXP": {
+   "max_v": 1.4
+  },
+  "P4_TXN": {
+   "max_v": 1.4
+  },
+  "P4_TXP": {
+   "max_v": 1.4
+  },
+  "P4_VBUS": {
+   "current_a": 0.9,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "PFET_G": {
+   "max_v": 24.4
+  },
+  "PG5": {
+   "max_v": 5.5
+  },
+  "PWR_EN1": {
+   "max_v": 3.6
+  },
+  "PWR_EN2": {
+   "max_v": 3.6
+  },
+  "PWR_EN3": {
+   "max_v": 3.6
+  },
+  "PWR_EN4": {
+   "max_v": 3.6
+  },
+  "SW1V1": {
+   "current_a": 0.8,
+   "edge_ns": 3,
+   "kind": "switching",
+   "max_v": 5.5,
+   "swing_v": 5.5
+  },
+  "SW5": {
+   "current_a": 4.0,
+   "edge_ns": 3,
+   "kind": "switching",
+   "max_v": 24.4,
+   "swing_v": 12.6
+  },
+  "SWCLK": {
+   "max_v": 3.6
+  },
+  "SWDIO": {
+   "max_v": 3.6
+  },
+  "U1_DN": {
+   "max_v": 3.6
+  },
+  "U1_DP": {
+   "max_v": 3.6
+  },
+  "U1_RXN": {
+   "max_v": 1.4
+  },
+  "U1_RXP": {
+   "max_v": 1.4
+  },
+  "U1_SNS": {
+   "max_v": 2.8
+  },
+  "U1_TXN": {
+   "max_v": 1.4
+  },
+  "U1_TXP": {
+   "max_v": 1.4
+  },
+  "U1_VBUS": {
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "U2_DN": {
+   "max_v": 3.6
+  },
+  "U2_DP": {
+   "max_v": 3.6
+  },
+  "U2_RXN": {
+   "max_v": 1.4
+  },
+  "U2_RXP": {
+   "max_v": 1.4
+  },
+  "U2_SNS": {
+   "max_v": 2.8
+  },
+  "U2_TXN": {
+   "max_v": 1.4
+  },
+  "U2_TXP": {
+   "max_v": 1.4
+  },
+  "U2_VBUS": {
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "UH_TXN": {
+   "max_v": 1.4
+  },
+  "UH_TXP": {
+   "max_v": 1.4
+  },
+  "UM_DN": {
+   "max_v": 3.6
+  },
+  "UM_DP": {
+   "max_v": 3.6
+  },
+  "UM_RXN": {
+   "max_v": 1.4
+  },
+  "UM_RXP": {
+   "max_v": 1.4
+  },
+  "UM_TXN": {
+   "max_v": 1.4
+  },
+  "UM_TXP": {
+   "max_v": 1.4
+  },
+  "USB_OE_N": {
+   "max_v": 3.6
+  },
+  "USB_R1": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "USB_SEL": {
+   "max_v": 3.6
+  },
+  "VCC5": {
+   "max_v": 5.5
+  },
+  "XI": {
+   "kind": "sensitive",
+   "max_v": 2.0
+  },
+  "XO": {
+   "kind": "sensitive",
+   "max_v": 2.0
+  }
+ },
+ "pin_pads": {
+  "J301.1": [
+   "1"
+  ],
+  "J302.1": [
+   "1"
+  ],
+  "J401.1": [
+   "1"
+  ],
+  "J401.10": [
+   "10"
+  ],
+  "J402.1": [
+   "1"
+  ],
+  "J402.10": [
+   "10"
+  ],
+  "L101.2": [
+   "2"
+  ],
+  "L102.2": [
+   "2"
+  ],
+  "Q101.G": [
+   "4"
+  ],
+  "U101.BOOT": [
+   "7"
+  ],
+  "U101.FB": [
+   "5"
+  ],
+  "U101.GND": [
+   "1",
+   "9"
+  ],
+  "U101.VCC": [
+   "6"
+  ],
+  "U101.VIN": [
+   "2"
+  ],
+  "U102.FB": [
+   "5"
+  ],
+  "U102.GND": [
+   "2"
+  ],
+  "U102.VIN": [
+   "4"
+  ],
+  "U103.VI": [
+   "1"
+  ],
+  "U103.VO": [
+   "3"
+  ],
+  "U201.13": [
+   "13"
+  ],
+  "U201.16": [
+   "16"
+  ],
+  "U201.21": [
+   "21"
+  ],
+  "U201.28": [
+   "28"
+  ],
+  "U201.31": [
+   "31"
+  ],
+  "U201.34": [
+   "34"
+  ],
+  "U201.5": [
+   "5"
+  ],
+  "U201.51": [
+   "51"
+  ],
+  "U201.52": [
+   "52"
+  ],
+  "U201.57": [
+   "57"
+  ],
+  "U201.63": [
+   "63"
+  ],
+  "U201.8": [
+   "8"
+  ],
+  "U201.GRSTz": [
+   "50"
+  ],
+  "U201.USB_R1": [
+   "64"
+  ],
+  "U201.USB_VBUS": [
+   "48"
+  ],
+  "U201.XI": [
+   "62"
+  ],
+  "U301.13": [
+   "13"
+  ],
+  "U301.20": [
+   "20"
+  ],
+  "U301.30": [
+   "30"
+  ],
+  "U401.ILM": [
+   "7"
+  ],
+  "U401.IN": [
+   "2",
+   "3"
+  ],
+  "U402.ILM": [
+   "7"
+  ],
+  "U402.IN": [
+   "2",
+   "3"
+  ],
+  "U501.VCC": [
+   "1"
+  ],
+  "U505.IN": [
+   "5"
+  ],
+  "U505.OUT": [
+   "1"
+  ],
+  "U601.NRST": [
+   "6"
+  ],
+  "U601.VDD": [
+   "4"
+  ],
+  "Y201.1": [
+   "1"
+  ],
+  "Y201.3": [
+   "3"
+  ]
+ },
+ "serves": {
+  "C102": "U101.VIN",
+  "C103": "U101.VIN",
+  "C104": "U101.VIN",
+  "C105": "U101.BOOT",
+  "C106": "U101.VCC",
+  "C107": "L101.2",
+  "C108": "L101.2",
+  "C109": "L101.2",
+  "C110": "L101.2",
+  "C111": "U102.VIN",
+  "C112": "L102.2",
+  "C113": "U103.VI",
+  "C114": "U103.VO",
+  "C250": "U201.5",
+  "C251": "U201.8",
+  "C252": "U201.13",
+  "C253": "U201.21",
+  "C254": "U201.28",
+  "C255": "U201.31",
+  "C256": "U201.51",
+  "C257": "U201.57",
+  "C260": "U201.16",
+  "C261": "U201.34",
+  "C262": "U201.52",
+  "C263": "U201.63",
+  "C265": "U201.28",
+  "C266": "U201.57",
+  "C267": "U201.63",
+  "C270": "Y201.1",
+  "C271": "Y201.3",
+  "C272": "U201.GRSTz",
+  "C301": "U301.13",
+  "C302": "U301.20",
+  "C303": "U301.30",
+  "C304": "U301.30",
+  "C311": "J301.1",
+  "C321": "J302.1",
+  "C401": "U401.IN",
+  "C402": "U402.IN",
+  "C403": "U401.IN",
+  "C404": "U402.IN",
+  "C412": "J401.1",
+  "C422": "J401.10",
+  "C432": "J402.1",
+  "C442": "J402.10",
+  "C501": "U505.IN",
+  "C502": "U505.OUT",
+  "C503": "U501.VCC",
+  "C504": "U501.VCC",
+  "C601": "U601.VDD",
+  "C602": "U601.VDD",
+  "C603": "U601.NRST",
+  "R101": "Q101.G",
+  "R102": "U101.FB",
+  "R103": "U101.FB",
+  "R104": "U102.FB",
+  "R105": "U102.FB",
+  "R201": "U201.USB_R1",
+  "R202": "U201.XI",
+  "R207": "U201.USB_VBUS",
+  "R401": "U401.ILM",
+  "R402": "U402.ILM"
+ },
+ "waive": {
+  "bus: J501": "each computer's DDC runs from the connector to the switch only; the switch's pins are named SCL_A, SCL_B",
+  "bus: J502": "each computer's DDC runs from the connector to the switch only; the switch's pins are named SCL_A, SCL_B",
+  "bus: J503": "each computer's DDC runs from the connector to the switch only; the switch's pins are named SCL_A, SCL_B",
+  "ground: supply pin J401": "GND1 and GND2 are the ground contacts of the two receptacles",
+  "ground: supply pin J402": "GND1 and GND2 are the ground contacts of the two receptacles",
+  "ground: supply pin J501": "HDMI pair shields are grounds, the symbol types them as supplies",
+  "ground: supply pin J502": "HDMI pair shields are grounds, the symbol types them as supplies",
+  "ground: supply pin J503": "HDMI pair shields are grounds, the symbol types them as supplies",
+  "standoff: D101": "24.4 V is this part's own clamp level; the adapter stays under 12.6 V, below its 15 V working voltage"
+ }
+}

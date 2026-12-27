@@ -1,0 +1,20 @@
+{
+ "_doc": "KVM: what the netlist cannot tell the bring-up planner. Written 2026-12-27 from the design intent; no measurement exists.",
+ "sources": [
+  {"id": "jack", "name": "12 V bench supply on the barrel jack", "net": "12V_JACK", "kind": "bench", "v": 12.0, "connector": "J101", "i_first_a": 0.2, "why": "the board's only supply; the USB-A ports and the monitor's 5 V are outputs"}
+ ],
+ "fets": {"Q101": {"assume": true, "why": "reverse-polarity P-channel FET: the body diode conducts first, then the gate at 0 V turns it on (custom symbol, so the planner does not see the diode)"}},
+ "regulators": {
+  "U201": {"assume": true, "why": "hub, not a regulator"},
+  "U401": {"assume": true, "why": "the hub drives the enables high once it is out of reset (the 47k pull-downs hold the ports off until then)"},
+  "U402": {"assume": true, "why": "as U401"}
+ },
+ "program": {"U601": {"how": "SWD probe on J601 (3V3 sense, SWCLK, GND, SWDIO, NRST)", "ok": "the probe reads the STM32G030 device id", "idle_max_a": 0.3}},
+ "functional": [
+  {"id": "USB2.enum", "kind": "text", "what": "Computer 1 lists the hub's USB 2.0 half", "measure": "device list of the computer on J301, blank firmware", "expect": {"ok": "TI hub 0451:8142 at 480 Mbit/s"}, "basis": "TUSB8041 datasheet, defaults without an EEPROM", "feeds": "crystal, reset, USB_R1 and the USB 2.0 path"},
+  {"id": "USB3.enum", "kind": "text", "what": "Computer 1 lists the hub's SuperSpeed half", "measure": "device list of the computer on J301", "expect": {"ok": "TI hub 0451:8140 at 5 Gbit/s"}, "basis": "TUSB8041 datasheet; the upstream pairs are swapped P/N on purpose", "feeds": "pair polarity and the SuperSpeed path"},
+  {"id": "USB3.copy", "kind": "text", "what": "Copy 10 GB from a USB 3.0 drive on each port in turn", "measure": "copy tool with a checksum; error counter of the host", "expect": {"ok": "no link reset, same checksum, over 300 MB/s"}, "basis": "5 Gbit/s link", "feeds": "loss and skew of the drawn pairs"},
+  {"id": "HDMI.modes", "kind": "text", "what": "Picture at 1080p60, 4K30, then 4K60 from J501, then with HDMI_SEL high from J502", "measure": "monitor's input information", "expect": {"ok": "stable picture for 10 minutes at each mode"}, "basis": "TS3DV642 is rated for HDMI 2.0", "feeds": "whether a retimer is needed with the intended cables"},
+  {"id": "SWITCH", "kind": "text", "what": "Switch 100 times with both computers awake (needs firmware)", "measure": "count of failed enumerations or black screens", "expect": {"ok": "0 of 100"}, "basis": "requirement CTL-001", "feeds": "firmware delays between hub reset and switch"}
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "_doc": "KVM mechanics: outline (mm, KiCad page coordinates), mounting holes, the parts whose spot the mechanics fix [x, y, KiCad orientation in degrees]. Rear edge = top: cables to the monitor, the computers and the adapter. Front edge = bottom: the USB devices and the button",
+ "outline": [
+  100,
+  100,
+  216,
+  174
+ ],
+ "hole_fp": "MountingHole:MountingHole_3.2mm_M3",
+ "holes": {
+  "H1": [
+   103.5,
+   103.5
+  ],
+  "H2": [
+   212.5,
+   103.5
+  ],
+  "H3": [
+   103.5,
+   170.5
+  ],
+  "H4": [
+   212.5,
+   170.5
+  ]
+ },
+ "fixed": {
+  "J503": [
+   116,
+   107.025,
+   90
+  ],
+  "J501": [
+   134,
+   107.025,
+   90
+  ],
+  "J502": [
+   152,
+   107.025,
+   90
+  ],
+  "J301": [
+   170,
+   116,
+   180
+  ],
+  "J302": [
+   187,
+   116,
+   180
+  ],
+  "J101": [
+   203,
+   113,
+   180
+  ],
+  "J401": [
+   158.5,
+   164.1,
+   0
+  ],
+  "J402": [
+   176.2,
+   164.1,
+   0
+  ],
+  "SW601": [
+   118,
+   169.5,
+   0
+  ]
+ },
+ "park": [
+  226,
+  100
+ ],
+ "fixed_why": {
+  "J503": "HDMI to the monitor, rear edge, 18 mm pitch with the two inputs; the maker's PCB-edge line is on the outline",
+  "J501": "HDMI from computer 1",
+  "J502": "HDMI from computer 2",
+  "J301": "USB 3.0 Type-B from computer 1, mouth 1 mm past the rear edge",
+  "J302": "USB 3.0 Type-B from computer 2",
+  "J101": "12 V barrel jack, rear edge, right corner",
+  "J401": "USB-A stack, ports 1 (lower) and 2 (upper), front edge, shell flange 1 mm past it",
+  "J402": "USB-A stack, ports 3 and 4",
+  "SW601": "select button at the front edge, left"
+ }
+}
