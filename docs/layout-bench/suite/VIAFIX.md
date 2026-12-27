@@ -15,7 +15,7 @@ held: it needs a new placement for R101 and D101. The r4 files are untouched in 
 All four: 0 DRC errors, 0 open nets, every gate line passes. Both columns are graded with the same kit on the same day, so
 r4's own scores (older grader) differ. One run each, model only. The picture gate was not run on either side.
 
-- **hvboost**: the r4 board breaks the voltage-spacing rules that came after it (23 DRC errors: HV_SW pads 0.94 and
+- **hvboost**: the r4 board breaks the voltage-spacing rules that came after it (23 DRC errors, 3 of them left after a refill of the pours: HV_SW pads 0.94 and
   1.00 mm from the board edge where 1.25 is asked, dividers 0.60 mm from other copper where 0.64 is asked). Q201, D201, C208,
   R205 and R207 went 0.2 to 0.35 mm south for it. The clamp sits on the 3V3 trunk between regulator and MCU.
 - **Hand work**: the step moved every planner via except three on usbdev (C203, C210, C211: no room, served by a via beside
