@@ -65,8 +65,10 @@ def boost(en_mcu):
           Notes="gate-drive reservoir (datasheet: 4.7 uF minimum on INTVCC)")
         R("R203", "140k", "0603", rt, gnd, serves="U201.RT", LCSC="", MPN="0603 1 % 140k", Notes="100 kHz (datasheet table 1)")
         C("C205", "100n 50V", "0603", ss, gnd, serves="U201.SS", LCSC="C14663", MPN="CC0603KRX7R9BB104")
-        R("R204", "10k", "0603", vc, vc_rc, serves="U201.VC", LCSC="C25804", MPN="0603WAF1002T5E")
-        C("C206", "47n 50V", "0603", vc_rc, gnd, LCSC="", MPN="0603 X7R 47 nF 50 V", Notes="compensation: starting values, not simulated")
+        # compensation from the simulation gate (tools/sim, 2026-12-26): PM >= 51 deg and crossover <= 8.1 kHz at every
+        # corner, outputs off included; the earlier 10k + 47 nF had 13-25 deg with both outputs off. Both JLC basic parts.
+        R("R204", "68k", "0603", vc, vc_rc, serves="U201.VC", LCSC="C23231", MPN="0603WAF6802T5E")
+        C("C206", "22n 50V", "0603", vc_rc, gnd, LCSC="C21122", MPN="CL10B223KB8NNNC", Notes="compensation: simulated, see sim.json")
         volts(7.5, intvcc, gate, g_sw); volts(3, vc, vc_rc, ss); volts(1.5, rt)
 
         section("Enable")
