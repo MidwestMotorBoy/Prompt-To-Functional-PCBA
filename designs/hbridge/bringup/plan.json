@@ -1,12 +1,12 @@
 {
  "board": "hbridge",
- "generated": "2026-12-26T21:26:23Z",
+ "generated": "2026-12-27T15:36:28Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "a331fbfaf8c4",
-  "constraints": "b0f2bfea41d1",
+  "netlist": "777121dd4f69",
+  "constraints": "e429a3b66d61",
   "hints": "ce3503a6d3d2",
-  "limits": "609e421c0341"
+  "limits": "3e7b8cd490b2"
  },
  "grade": null,
  "sources": [
@@ -2974,9 +2974,9 @@
    "what": "SW_3V3 switching frequency (U301)",
    "measure": "scope on the switch node, spring-tip ground",
    "expect": {
-    "value": 2100000.0,
-    "min": 1785000.0,
-    "max": 2415000.0,
+    "value": 700000.0,
+    "min": 595000.0,
+    "max": 805000.0,
     "unit": "Hz"
    },
    "basis": "U301 FSW from its limits file; measure at a light, steady load",

@@ -17,10 +17,10 @@
    "net": "VBUS",
    "kind": "bench",
    "v": 20.0,
-   "connector": "J101 VBUS and GND through a USB-C breakout plug with CC1/CC2 left open, or two wires soldered to the D101 (SMA) pads; the board has no test pads",
+   "connector": "J101 VBUS and GND through a USB-C breakout plug with CC1/CC2 left open, or two wires soldered to C202's pads (1206; D101 is a 2 x 2 mm WSON since 2026-12-26); the board has no test pads",
    "i_first_a": 0.1,
    "ovp_v": 20.0,
-   "entry": "No test point parts are in the netlist. VBUS is reachable at J101 pins A4/A9/B4/B9 (a breakout plug), D101 (SMA), C202 (1206) and C101/C201 (0603); GND at J301 pin 2, J401 pin 3, J402 pin 1. D101, C202 and R101 are on the top side (fab/pdtap-cpl.csv); clearance for clips or soldered wires was not checked against the layout.",
+   "entry": "No test point parts are in the netlist. VBUS is reachable at J101 pins A4/A9/B4/B9 (a breakout plug), D101 (WSON-6, 2 x 2 mm: probe only with care), C202 (1206) and C101/C201 (0603); GND at J301 pin 2, J401 pin 3, J402 pin 1. D101, C202 and R101 are on the top side (fab/pdtap-cpl.csv); clearance for clips or soldered wires was not checked against the layout.",
    "why": "A PD charger at 20 V can deliver 3 to 5 A and the board has no fuse, so the first time the 20 V parts (U201 VIN, C101/C201/C202, R101, R102, R310, D101) see 20 V should be from a supply limited to 100 mA. With CC open the CH224K is powered through R101 but has no partner, which is harmless. OVP 20.0 V: D101 (SMAJ20A) has a 20 V working voltage and a breakdown of 22.2 V minimum (UNVERIFIED from memory), and the tool now takes the working voltage as the ceiling, so the supply is set to 20.0 V exactly with OVP at the same value. A real 20 V contract may sit up to 21 V, above D101's working voltage: a design item (TVS choice), not a bring-up one. Expected draw about 20 mA: (20 - 3.3) V / R101 1k = 16.7 mA into the CH224K's shunt regulator (CH224DS1 section 7, 'internal power regulator VDD parallel voltage 3.24/3.3/3.36 V, 0 to 30 mA', p.7 of the web copy), plus about 2 mA for the 5 V side referred to 20 V. OVP 20.0 V: D101 SMAJ20A works to 20 V (from its part number); a PD source may sit up to 21 V, so the TVS leaks there (design item)."
   }
  ],

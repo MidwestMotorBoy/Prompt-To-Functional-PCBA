@@ -119,7 +119,7 @@ S4H.M.vm,S4H,VM peak while the duty ramps down and when EN goes to 0 (brake),,,1
 S4H.M.coast,S4H,VM with the supply output off and the motor spun by hand or coasting with NSLEEP low,,,16.0,V,,,,
 S4H.M.chop,S4H,current chopping: stall or load the shaft briefly so the current reaches the VREF limit,,,,,,,,
 S4H.M.I,S4H,"input current, motor unloaded at 50 % duty",,,2.0,A,,,,
-S5.F.SW_3V3,S5,SW_3V3 switching frequency (U301),1785000.0,2100000.0,2415000.0,Hz,,,,
+S5.F.SW_3V3,S5,SW_3V3 switching frequency (U301),595000.0,700000.0,805000.0,Hz,,,,
 S5.RING.HL_BUCK,S5,"hot loop HL_BUCK: ringing frequency on SW_3V3, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",,,,nH,,,,
 S5.RING.HL_HB_A,S5,"hot loop HL_HB_A: ringing frequency on MOT_A, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",,,,nH,,,,
 S5.RING.HL_HB_B,S5,"hot loop HL_HB_B: ringing frequency on MOT_B, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",,,,nH,,,,

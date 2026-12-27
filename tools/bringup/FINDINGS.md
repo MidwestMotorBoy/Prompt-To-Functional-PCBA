@@ -15,6 +15,11 @@ powered: every number is on paper. The full review notes are in the project file
 | sensor | R401 / R402 (10 ohm 0603) take 0.27 W each with the excitation shorted, the fault they are there for. 10 ohm RS-485 series resistors can leave about 1.2 V at the terminal on a doubly terminated bus (1.5 V minimum). U201 is an LMR16006X (700 kHz) but its limits file has the Y version's frequency. README input current 30 mA vs about 4 mA on paper. 20 SPS without the 50/60 Hz filter rejects 60 Hz but not 50 Hz |
 | usbdev | The 5 V net can only take 5.0-5.2 V from a bench supply with the parts as rated (ESD array 5 V working voltage, WS2812B 5.5 V abs max): legal USB ports up to 5.5 V are above that. RP2040 GPIOs reset with pull-downs, so pull-up nodes read a little under 3.3 V. The green LED's Vf (InGaN?) is unknown |
 
+Fixed on 2026-12-27 (one commit each, reasons in the commit messages): hbridge VIN steady-state maximum is now 24 V
+(the TVS working voltage), and its buck is the LMR16006X (0.7 MHz) with 22 uH; pdtap R101 is a 0.75 W 1206 and D101 a
+TVS2200 (clamps under the buck's 30 V); sensor R401 / R402 are 0.75 W 1206; hvboost has a TL431 clamp on 3V3 for the
+D202-short fault. The schematic-review thread confirmed the last three against datasheets.
+
 ## Tool gaps still open
 
 - **DC only, typical drops.** Diode drop and fuse resistance do not depend on current; no inrush, ripple or
