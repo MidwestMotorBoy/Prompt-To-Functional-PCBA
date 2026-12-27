@@ -1,0 +1,5 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301", "D101", "U201.15"], "nets": ["GP12", "5V"], "what": "WS2812B-2020 runs from the 5V net, but its data input is driven straight from a 3.3 V GPIO. VIH is 0.7 x VDD. At light load the B5819W drops only about 0.25-0.35 V, so VDD is about 4.9-5.0 V and VIH is about 3.45 V, which is above IOVDD. The '4.6 V after D101' note is optimistic, so the LED may not latch data reliably. Add a level shifter, or power the LED from a lower rail or through an extra diode drop."},
+{"severity": "note", "refs": ["U201.42"], "nets": ["3V3"], "what": "U201 has six IOVDD pins (1, 10, 22, 33, 42, 49), but only five have their own 100 nF capacitor. No capacitor is assigned to pin 42, and the numbering gap at C205 suggests one was dropped. Add a 100 nF capacitor next to pin 42."},
+{"severity": "note", "refs": ["D302", "R304"], "nets": ["LED_USR_A", "GP13"], "what": "A blue LED (Vf about 2.8-3.0 V) behind 1k from a 3.3 V GPIO gets only about 0.3-0.5 mA, so it will be very dim and vary from part to part. Use a smaller resistor (about 220-330 ohm)."}
+]}

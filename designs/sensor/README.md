@@ -23,7 +23,7 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
   clamp level, 46 V, is the `max_v` of every supply-side net), a ferrite and 10 uF. A series diode and not a FET:
   the board draws 30 mA, so the diode costs 15 mW.
 - Buck: **LMR16006X** (60 V, 0.6 A, SOT-23-6, external Schottky), 22 uH, 5.05 V. The X version switches at 0.7 MHz:
-  at 26.4 V in its on-time is 270 ns, where the 2.1 MHz Y version (used on the H-bridge board) would sit at its
+  at 26.4 V in its on-time is 270 ns, where the 2.1 MHz Y version (on the H-bridge board until 2026-12-26) would sit at its
   minimum on-time. Load is about 80 mA, so the buck is far inside its rating; it is there because a linear
   regulator from 24 V would burn 1.7 W.
 - Rails: **AVDD** 3.3 V from an LP5907 (6.5 uVrms) behind a ferrite and 10 uF, feeding only the ADC's analog side
@@ -58,7 +58,7 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
 | Power input (1xx) | PT 1,5 2-pin terminal, 0.2 A polyfuse (1812), SS16 series diode, SMBJ28A, 100 nF, 0805 ferrite, 10 uF 50 V |
 | Buck 5V (2xx) | LMR16006XDDCR, SS16, 22 uH FNR4030S, 56k / 10k divider (5.05 V), 2.2 uF + 100 nF in, 22 uF + 100 nF out, 100 nF boot |
 | Rails (3xx) | 0805 ferrite + 10 uF, LP5907MFX-3.3 with 1 uF in and out (AVDD); AP2112K-3.3 with 1 uF in and out (3V3) |
-| Analog front end (4xx) | ADS1220IPWR with 100 nF + 1 uF on AVDD and 100 nF on DVDD; PT 1,5 5-pin terminal; R401 / R402 10 ohm with 100 nF each; PESD5V0S1BA on EXC+; BAV199DW on SIG+ / SIG-; shield 1 nF 1 kV + 1 M; reference and signal filters (4 x 1 k, 2 x 100 nF C0G 1206, 4 x 10 nF C0G); 3 x 47 ohm SPI series resistors; CS pull-up |
+| Analog front end (4xx) | ADS1220IPWR with 100 nF + 1 uF on AVDD and 100 nF on DVDD; PT 1,5 5-pin terminal; R401 / R402 10 ohm 1206 0.75 W (0.27 W each into a shorted cable) with 100 nF each; PESD5V0S1BA on EXC+; BAV199DW on SIG+ / SIG-; shield 1 nF 1 kV + 1 M; reference and signal filters (4 x 1 k, 2 x 100 nF C0G 1206, 4 x 10 nF C0G); 3 x 47 ohm SPI series resistors; CS pull-up |
 | MCU (5xx) | STM32G030F6P6 with 4.7 uF + 100 nF and NRST capacitor; SWD header; green LED |
 | RS-485 (6xx) | SP3485EN, 100 nF, DE pull-down, RX pull-up, 2 x 10 ohm 0805, SM712, 120 ohm + JP601, PT 1,5 3-pin terminal |
 

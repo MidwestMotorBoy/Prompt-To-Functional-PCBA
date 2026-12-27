@@ -1,0 +1,5 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301", "D301.3", "D101", "U201.15"], "nets": ["GP12", "5V"], "what": "The WS2812B-2020 runs from 5V, which is VBUS minus the B5819W drop: about 4.85-4.95 V at normal VBUS (5.25 V), not the 4.6 V in the note. Its VIH = 0.7 x VDD comes to about 3.4-3.5 V, so a 3.3 V GPIO12 data level is below VIH and the LED may not latch data reliably. Add a level shifter (e.g. a 74AHCT1G125 on 5V), or power the LED from a lower rail or through an extra diode drop."},
+{"severity": "note", "refs": ["D101", "J302.1", "U102.VI"], "nets": ["5V", "VBUS_F"], "what": "The declared normal_v of 5.25 V for 5V ignores the Schottky drop after F101/D101. The real value is about 4.8-4.9 V, so the declaration contradicts both the circuit and the D301 note. The LDO still has plenty of headroom."},
+{"severity": "note", "refs": ["R304", "D302", "U201.16"], "nets": ["GP13", "LED_USR_A"], "what": "A blue LED (Vf about 2.8-3.0 V) driven from 3.3 V GPIO13 through 1k gets only about 0.3-0.5 mA and will be dim, and the current varies a lot with Vf. Consider about 100-220 ohm, or a green/red LED like the power LED."}
+]}

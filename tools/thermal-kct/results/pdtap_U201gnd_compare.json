@@ -1,0 +1,761 @@
+{
+ "board": "pdtap",
+ "timings": {
+  "dc_score_s": 6.1,
+  "thermal_s": 0.4
+ },
+ "ours": {
+  "h10": {
+   "h_W_per_m2K": 10.0,
+   "heat_W": 1.3,
+   "copper_loss_W": 0.01,
+   "max_rise_K": 39.1,
+   "at": [
+    119.8,
+    118.8
+   ],
+   "mean_rise_K": 31.0,
+   "parts": {
+    "L201": 35.1,
+    "Q301": 30.9,
+    "R301": 31.5,
+    "U201": 39.1
+   }
+  },
+  "fit": {
+   "h_W_per_m2K": 13.7,
+   "heat_W": 1.3,
+   "copper_loss_W": 0.01,
+   "max_rise_K": 30.6,
+   "at": [
+    119.8,
+    118.8
+   ],
+   "mean_rise_K": 22.6,
+   "parts": {
+    "L201": 26.7,
+    "Q301": 22.6,
+    "R301": 23.1,
+    "U201": 30.6
+   }
+  }
+ },
+ "kct": {
+  "auto": {
+   "exit": 0,
+   "wall_s": 10.4,
+   "runtime_s": 8.805137133999779,
+   "timings": {
+    "load": 0.007300234000013006,
+    "network": 0.7280237389995818,
+    "solve": 8.03438316599977,
+    "output": 0.0353583000000981,
+    "iterations": 3.0
+   },
+   "warnings": [],
+   "checks": [],
+   "heat_flows": {
+    "joule_w": 0.009357544864701634,
+    "sources_w": 1.29,
+    "surface_w": 1.2993575448643955,
+    "fixed_w": 0.0,
+    "edge_w": 0.0
+   },
+   "nets": {
+    "3V3": {
+     "status": "PASS",
+     "dT_K": 28.939868355078858,
+     "self_dT_K": 0.00023156843461179176,
+     "loss_W": 7.601211787001248e-06,
+     "R_mohm": 3.0404847147487994,
+     "hotspot": {
+      "layer": "In2.Cu",
+      "x_mm": 121.25,
+      "y_mm": 119.25,
+      "t_c": 53.93986835507886,
+      "j_a_mm2": 1.3910515051742832e-15
+     },
+     "messages": [],
+     "warnings": [],
+     "segments": [],
+     "pad_currents": [
+      {
+       "pad": "J401.1",
+       "role": "source",
+       "current_a": 0.05000000000091876,
+       "set_a": null
+      },
+      {
+       "pad": "J402.2",
+       "role": "sink",
+       "current_a": 0.05000000000084888,
+       "set_a": null
+      }
+     ]
+    },
+    "5V": {
+     "status": "PASS",
+     "dT_K": 28.456420115456282,
+     "self_dT_K": 0.10044245730324554,
+     "loss_W": 0.0032229248610770086,
+     "R_mohm": 0.35810276235208743,
+     "hotspot": {
+      "layer": "In3.Cu",
+      "x_mm": 120.64354803225807,
+      "y_mm": 117.95,
+      "t_c": 53.45642011545628,
+      "j_a_mm2": 4.3185085026256065e-12
+     },
+     "messages": [],
+     "warnings": [],
+     "segments": [],
+     "pad_currents": [
+      {
+       "pad": "L201.2",
+       "role": "source",
+       "current_a": 2.99999999991947,
+       "set_a": null
+      },
+      {
+       "pad": "R301.1",
+       "role": "sink",
+       "current_a": 2.99999999991456,
+       "set_a": null
+      }
+     ]
+    },
+    "5V_OUT": {
+     "status": "PASS",
+     "dT_K": 20.003778524561007,
+     "self_dT_K": 0.12374695101666625,
+     "loss_W": 0.0032224901557540457,
+     "R_mohm": 0.3580544617500868,
+     "hotspot": {
+      "layer": "F.Cu",
+      "x_mm": 134.75,
+      "y_mm": 129.75,
+      "t_c": 45.00377852456101,
+      "j_a_mm2": 3.247196604462265e-14
+     },
+     "messages": [],
+     "warnings": [],
+     "segments": [],
+     "pad_currents": [
+      {
+       "pad": "Q301.1",
+       "role": "source",
+       "current_a": 1.0584080362326622,
+       "set_a": null
+      },
+      {
+       "pad": "Q301.2",
+       "role": "source",
+       "current_a": 0.7875905909343044,
+       "set_a": null
+      },
+      {
+       "pad": "Q301.3",
+       "role": "source",
+       "current_a": 1.1540013728349887,
+       "set_a": null
+      },
+      {
+       "pad": "J301.1",
+       "role": "sink",
+       "current_a": 3.0000000000030376,
+       "set_a": null
+      }
+     ]
+    },
+    "5V_SW": {
+     "status": "PASS",
+     "dT_K": 24.182577930131753,
+     "self_dT_K": 0.02900877974006243,
+     "loss_W": 0.0005714103627934184,
+     "R_mohm": 0.06349004031043928,
+     "hotspot": {
+      "layer": "F.Cu",
+      "x_mm": 144.75,
+      "y_mm": 120.75,
+      "t_c": 49.18257793013176,
+      "j_a_mm2": 0.09941721331856718
+     },
+     "messages": [],
+     "warnings": [],
+     "segments": [],
+     "pad_currents": [
+      {
+       "pad": "Q301.5",
+       "role": "source",
+       "current_a": 2.9999999999973777,
+       "set_a": null
+      },
+      {
+       "pad": "R301.2",
+       "role": "sink",
+       "current_a": 2.999999999997189,
+       "set_a": null
+      }
+     ]
+    },
+    "GND": {
+     "status": "WARN",
+     "dT_K": 47.4724482266287,
+     "self_dT_K": 0.051499501267480804,
+     "loss_W": 0.002331892557330576,
+     "R_mohm": 0.4222530660644577,
+     "hotspot": {
+      "layer": "F.Cu",
+      "x_mm": 119.25,
+      "y_mm": 118.75,
+      "t_c": 72.4724482266287,
+      "j_a_mm2": 0.10387433516765134
+     },
+     "messages": [],
+     "warnings": [
+      "sink 'J101.SH' matches 4 pads \u2013 all of them are used together (a fixed current is split over them by resistance)"
+     ],
+     "segments": [],
+     "pad_currents": [
+      {
+       "pad": "J301.2",
+       "role": "source",
+       "current_a": 2.349999999944405,
+       "set_a": null
+      },
+      {
+       "pad": "J101.A1",
+       "role": "sink",
+       "current_a": 0.0857172072953369,
+       "set_a": 0.0857172
+      },
+      {
+       "pad": "J101.A12",
+       "role": "sink",
+       "current_a": 0.08571720729387529,
+       "set_a": 0.0857172
+      },
+      {
+       "pad": "J101.B1",
+       "role": "sink",
+       "current_a": 0.08571720729387529,
+       "set_a": 0.0857172
+      },
+      {
+       "pad": "J101.B12",
+       "role": "sink",
+       "current_a": 0.08571720729387529,
+       "set_a": 0.0857172
+      },
+      {
+       "pad": "J101.SH",
+       "role": "sink",
+       "current_a": 0.6571310559118567,
+       "set_a": 0.657131
+      },
+      {
+       "pad": "U101.11",
+       "role": "sink",
+       "current_a": 1.000000085162581,
+       "set_a": 1.0
+      },
+      {
+       "pad": "D401.1",
+       "role": "sink",
+       "current_a": 0.05000000425828905,
+       "set_a": 0.05
+      },
+      {
+       "pad": "D402.1",
+       "role": "sink",
+       "current_a": 0.05000000425509692,
+       "set_a": 0.05
+      },
+      {
+       "pad": "J401.3",
+       "role": "sink",
+       "current_a": 0.050000004242747226,
+       "set_a": 0.05
+      },
+      {
+       "pad": "J402.1",
+       "role": "sink",
+       "current_a": 0.0500000042106053,
+       "set_a": 0.05
+      },
+      {
+       "pad": "Q302.2",
+       "role": "sink",
+       "current_a": 0.05000000425526239,
+       "set_a": 0.05
+      },
+      {
+       "pad": "SW401.2",
+       "role": "sink",
+       "current_a": 0.05000000425850278,
+       "set_a": 0.05
+      },
+      {
+       "pad": "U201.1",
+       "role": "sink",
+       "current_a": 0.050000004256186246,
+       "set_a": 0.05
+      }
+     ]
+    }
+   },
+   "parts": {
+    "L201": {
+     "rise_K": 32.2,
+     "per_layer_under_pads": {
+      "F.Cu": 32.2,
+      "In1.Cu": 30.0,
+      "In2.Cu": 27.9,
+      "In3.Cu": 27.3,
+      "In4.Cu": 26.2,
+      "B.Cu": 26.5
+     }
+    },
+    "Q301": {
+     "rise_K": 24.2,
+     "per_layer_under_pads": {
+      "F.Cu": 24.2,
+      "In1.Cu": 23.8,
+      "In2.Cu": 23.5,
+      "In3.Cu": 23.1,
+      "In4.Cu": 22.8,
+      "B.Cu": 22.6
+     }
+    },
+    "R301": {
+     "rise_K": 24.1,
+     "per_layer_under_pads": {
+      "F.Cu": 24.1,
+      "In1.Cu": 23.8,
+      "In2.Cu": 23.6,
+      "In3.Cu": 23.4,
+      "In4.Cu": 23.2,
+      "B.Cu": 23.2
+     }
+    },
+    "U201": {
+     "rise_K": 47.5,
+     "per_layer_under_pads": {
+      "F.Cu": 47.5,
+      "In1.Cu": 39.9,
+      "In2.Cu": 36.7,
+      "In3.Cu": 32.6,
+      "In4.Cu": 29.4,
+      "B.Cu": 27.9
+     }
+    }
+   },
+   "layers": {
+    "F.Cu": {
+     "max": 47.5,
+     "mean": 20.9
+    },
+    "In1.Cu": {
+     "max": 39.9,
+     "mean": 20.9
+    },
+    "In2.Cu": {
+     "max": 36.7,
+     "mean": 20.8
+    },
+    "In3.Cu": {
+     "max": 32.6,
+     "mean": 20.8
+    },
+    "In4.Cu": {
+     "max": 29.6,
+     "mean": 20.7
+    },
+    "B.Cu": {
+     "max": 28.8,
+     "mean": 20.7
+    }
+   },
+   "peak_K": 47.5,
+   "mean_bottom_K": 20.7
+  }
+ },
+ "dc": {
+  "3V3": {
+   "loss_W": 0.0,
+   "worst_drop_mV": 0.2,
+   "source": "J401",
+   "terminals": [
+    {
+     "ref": "J402",
+     "current_a": 0.05,
+     "R_mohm": 3.327,
+     "drop_mV": 0.2,
+     "loss_W": 0.0
+    }
+   ],
+   "peak_A_per_mm": {
+    "F.Cu": {
+     "A_per_mm": 0.02,
+     "at": [
+      126.5,
+      133.62,
+      "J402"
+     ]
+    },
+    "In1.Cu": {
+     "A_per_mm": 0.02,
+     "at": [
+      126.5,
+      133.62,
+      "J402"
+     ]
+    },
+    "In2.Cu": {
+     "A_per_mm": 0.11,
+     "at": [
+      126.5,
+      133.62,
+      "J402"
+     ]
+    },
+    "In3.Cu": {
+     "A_per_mm": 0.02,
+     "at": [
+      126.5,
+      133.62,
+      "J402"
+     ]
+    },
+    "In4.Cu": {
+     "A_per_mm": 0.02,
+     "at": [
+      126.5,
+      133.62,
+      "J402"
+     ]
+    },
+    "B.Cu": {
+     "A_per_mm": 0.02,
+     "at": [
+      126.5,
+      133.62,
+      "J402"
+     ]
+    }
+   }
+  },
+  "5V": {
+   "loss_W": 0.0033,
+   "worst_drop_mV": 1.1,
+   "source": "L201",
+   "terminals": [
+    {
+     "ref": "R301",
+     "current_a": 3.0,
+     "R_mohm": 0.364,
+     "drop_mV": 1.1,
+     "loss_W": 0.0033
+    }
+   ],
+   "peak_A_per_mm": {
+    "F.Cu": {
+     "A_per_mm": 1.58,
+     "at": [
+      137.47,
+      118.45,
+      "R301"
+     ]
+    },
+    "In1.Cu": {
+     "A_per_mm": 0.0,
+     "at": [
+      138.38,
+      119.75,
+      "R301"
+     ]
+    },
+    "In2.Cu": {
+     "A_per_mm": 0.0,
+     "at": [
+      138.38,
+      119.75,
+      "R301"
+     ]
+    },
+    "In3.Cu": {
+     "A_per_mm": 0.0,
+     "at": [
+      130.17,
+      117.95,
+      "R301"
+     ]
+    },
+    "In4.Cu": {
+     "A_per_mm": 0.0,
+     "at": [
+      138.38,
+      119.75,
+      "R301"
+     ]
+    },
+    "B.Cu": {
+     "A_per_mm": 0.92,
+     "at": [
+      134.57,
+      119.15,
+      "R301"
+     ]
+    }
+   }
+  },
+  "5V_OUT": {
+   "loss_W": 0.0049,
+   "worst_drop_mV": 1.6,
+   "source": "Q301",
+   "terminals": [
+    {
+     "ref": "J301",
+     "current_a": 3.0,
+     "R_mohm": 0.543,
+     "drop_mV": 1.6,
+     "loss_W": 0.0049
+    }
+   ],
+   "peak_A_per_mm": {
+    "F.Cu": {
+     "A_per_mm": 4.63,
+     "at": [
+      152.67,
+      120.5,
+      "J301"
+     ]
+    },
+    "In1.Cu": {
+     "A_per_mm": 1.25,
+     "at": [
+      152.77,
+      120.4,
+      "J301"
+     ]
+    },
+    "In2.Cu": {
+     "A_per_mm": 1.25,
+     "at": [
+      152.77,
+      120.4,
+      "J301"
+     ]
+    },
+    "In3.Cu": {
+     "A_per_mm": 1.25,
+     "at": [
+      152.77,
+      120.4,
+      "J301"
+     ]
+    },
+    "In4.Cu": {
+     "A_per_mm": 1.25,
+     "at": [
+      152.77,
+      120.4,
+      "J301"
+     ]
+    },
+    "B.Cu": {
+     "A_per_mm": 1.2,
+     "at": [
+      146.67,
+      119.5,
+      "J301"
+     ]
+    }
+   }
+  },
+  "5V_SW": {
+   "loss_W": 0.0009,
+   "worst_drop_mV": 0.3,
+   "source": "Q301",
+   "terminals": [
+    {
+     "ref": "R301",
+     "current_a": 3.0,
+     "R_mohm": 0.099,
+     "drop_mV": 0.3,
+     "loss_W": 0.0009
+    }
+   ],
+   "peak_A_per_mm": {
+    "F.Cu": {
+     "A_per_mm": 1.29,
+     "at": [
+      142.34,
+      118.47,
+      "R301"
+     ]
+    },
+    "In1.Cu": {
+     "A_per_mm": 0.0,
+     "at": [
+      141.44,
+      119.67,
+      "R301"
+     ]
+    },
+    "In2.Cu": {
+     "A_per_mm": 0.0,
+     "at": [
+      141.44,
+      119.67,
+      "R301"
+     ]
+    },
+    "In3.Cu": {
+     "A_per_mm": 0.0,
+     "at": [
+      141.44,
+      119.67,
+      "R301"
+     ]
+    },
+    "In4.Cu": {
+     "A_per_mm": 0.0,
+     "at": [
+      141.34,
+      119.77,
+      "R301"
+     ]
+    },
+    "B.Cu": {
+     "A_per_mm": 0.25,
+     "at": [
+      141.44,
+      119.67,
+      "R301"
+     ]
+    }
+   }
+  },
+  "GND": {
+   "loss_W": 0.0017,
+   "worst_drop_mV": 1.2,
+   "source": "J301",
+   "terminals": [
+    {
+     "ref": "J101",
+     "current_a": 1.0,
+     "R_mohm": 0.495,
+     "drop_mV": 0.5,
+     "loss_W": 0.0005
+    },
+    {
+     "ref": "U101",
+     "current_a": 1.0,
+     "R_mohm": 1.204,
+     "drop_mV": 1.2,
+     "loss_W": 0.0012
+    },
+    {
+     "ref": "D401",
+     "current_a": 0.05,
+     "R_mohm": 1.06,
+     "drop_mV": 0.1,
+     "loss_W": 0.0
+    },
+    {
+     "ref": "D402",
+     "current_a": 0.05,
+     "R_mohm": 1.06,
+     "drop_mV": 0.1,
+     "loss_W": 0.0
+    },
+    {
+     "ref": "J401",
+     "current_a": 0.05,
+     "R_mohm": 0.656,
+     "drop_mV": 0.0,
+     "loss_W": 0.0
+    },
+    {
+     "ref": "J402",
+     "current_a": 0.05,
+     "R_mohm": 0.501,
+     "drop_mV": 0.0,
+     "loss_W": 0.0
+    },
+    {
+     "ref": "Q302",
+     "current_a": 0.05,
+     "R_mohm": 0.933,
+     "drop_mV": 0.0,
+     "loss_W": 0.0
+    },
+    {
+     "ref": "SW401",
+     "current_a": 0.05,
+     "R_mohm": 1.1,
+     "drop_mV": 0.1,
+     "loss_W": 0.0
+    },
+    {
+     "ref": "U201",
+     "current_a": 0.05,
+     "R_mohm": 0.566,
+     "drop_mV": 0.0,
+     "loss_W": 0.0
+    }
+   ],
+   "peak_A_per_mm": {
+    "F.Cu": {
+     "A_per_mm": 2.52,
+     "at": [
+      112.0,
+      108.7,
+      "U101"
+     ]
+    },
+    "In1.Cu": {
+     "A_per_mm": 1.34,
+     "at": [
+      112.1,
+      108.7,
+      "U101"
+     ]
+    },
+    "In2.Cu": {
+     "A_per_mm": 0.35,
+     "at": [
+      103.1,
+      122.3,
+      "J101"
+     ]
+    },
+    "In3.Cu": {
+     "A_per_mm": 0.35,
+     "at": [
+      103.1,
+      122.3,
+      "J101"
+     ]
+    },
+    "In4.Cu": {
+     "A_per_mm": 0.37,
+     "at": [
+      112.1,
+      108.7,
+      "U101"
+     ]
+    },
+    "B.Cu": {
+     "A_per_mm": 0.81,
+     "at": [
+      112.1,
+      108.7,
+      "U101"
+     ]
+    }
+   }
+  }
+ }
+}

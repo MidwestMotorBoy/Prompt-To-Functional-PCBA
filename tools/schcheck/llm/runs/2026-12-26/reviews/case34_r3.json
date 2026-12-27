@@ -1,0 +1,5 @@
+{"findings": [
+{"severity": "blocks", "refs": ["U202.2", "U202.3", "U201.54", "U201.55"], "nets": ["QSPI_SD1", "QSPI_SD2"], "what": "Flash IO1 and IO2 are crossed: W25Q128 pin 2 (DO/IO1) sits on QSPI_SD2 (RP2040 pin 54) and pin 3 (/WP/IO2) on QSPI_SD1 (pin 55). The boot ROM reads the flash in single-SPI mode on SD1, so the flash never answers and the board won't boot from flash. Connect U202.2 to QSPI_SD1 and U202.3 to QSPI_SD2."},
+{"severity": "should fix", "refs": ["D301", "U201.15", "D101"], "nets": ["GP12", "5V"], "what": "The WS2812B-2020 runs from the 5V rail (VBUS minus the Schottky drop, up to about 5.0 V) and needs VIH = 0.7 x VDD, which comes to 3.2 to 3.5 V. The 3.3 V GPIO drive is at or below that limit, so the LED may not read data reliably. Add a level shifter, or run the LED from a lower supply such as 3V3 or a diode-dropped rail."},
+{"severity": "note", "refs": ["D302", "R304"], "nets": ["LED_USR_A", "GP13"], "what": "A blue LED (Vf about 2.8 to 3.0 V) driven from 3.3 V through 1k gets only about 0.3 to 0.5 mA, so it will be very dim and may vary from part to part. Use about 100 to 220 ohm, or pick an LED with a lower Vf."}
+]}

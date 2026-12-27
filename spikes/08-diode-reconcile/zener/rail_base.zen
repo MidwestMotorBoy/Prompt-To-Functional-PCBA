@@ -1,0 +1,56 @@
+"""3V3 always-on rail: TPS62177 28 V 0.5 A step-down, fed from the pack (spike-01 block rail_3v3, same parts and nets)."""
+
+Capacitor = Module("@stdlib/generics/Capacitor.zen")
+
+PACK_P = Power("PACK_P")
+V3V3 = Power("3V3")
+GND = Ground("GND")
+SLEEP_N = Net("3V3_SLEEP")
+SW = Net("SW_3V3")
+
+Component(
+    name = "U204",
+    symbol = Symbol(library = "./TPS62177DQC.kicad_sym"),
+    footprint = File("./WSON-10-1EP_2x3mm_P0.5mm_EP0.84x2.4mm.kicad_mod"),
+    part = Part(mpn = "TPS62177DQCR", manufacturer = "Texas Instruments"),
+    pins = {
+        "VIN": PACK_P,
+        "EN": PACK_P,
+        "SW": SW,
+        "VOS": V3V3,
+        "FB": GND,
+        "~{SLEEP}": SLEEP_N,
+        "PGND": GND,
+        "AGND": GND,
+        "PAD": GND,
+        "NC": GND,
+        "PG": NotConnected(),
+    },
+)
+
+Component(
+    name = "L201",
+    symbol = Symbol(library = "@stdlib/kicad-symbols/Device.kicad_symdir/L.kicad_sym"),
+    footprint = File("./L_Changjiang_FNR4030S.kicad_mod"),
+    prefix = "L",
+    part = Part(mpn = "FNR4030S100MT", manufacturer = "Changjiang"),
+    properties = {"value": "10u"},
+    pins = {"1": SW, "2": V3V3},
+)
+
+Capacitor(name = "C206", value = "2.2uF", voltage = "50V", package = "0805", P1 = PACK_P, P2 = GND)
+Capacitor(name = "C207", value = "22uF", voltage = "25V", package = "0805", P1 = V3V3, P2 = GND)
+#ADD_HERE
+Capacitor(name = "C208", value = "22uF", voltage = "35V", package = "1210", P1 = PACK_P, P2 = GND)
+Capacitor(name = "C209", value = "22uF", voltage = "35V", package = "1210", P1 = PACK_P, P2 = GND)
+Capacitor(name = "C210", value = "22uF", voltage = "35V", package = "1210", P1 = PACK_P, P2 = GND)
+Capacitor(name = "C211", value = "22uF", voltage = "35V", package = "1210", P1 = PACK_P, P2 = GND)
+Capacitor(name = "C212", value = "22uF", voltage = "35V", package = "1210", P1 = PACK_P, P2 = GND)
+Capacitor(name = "C213", value = "22uF", voltage = "35V", package = "1210", P1 = PACK_P, P2 = GND)
+
+Board(
+    name = "rail",
+    path = "eda",
+    layers = 4,
+    schematic = True,
+)

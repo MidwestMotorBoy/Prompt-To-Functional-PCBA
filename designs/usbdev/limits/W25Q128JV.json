@@ -1,10 +1,17 @@
 {
  "part": "W25Q128JV",
- "pdf": "w25q128jv.pdf (Winbond; not in the repo)",
+ "pdf": "w25q128jv.pdf (Winbond W25Q128JV; downloaded 2026-12-26)",
  "abs_max": [
   {
    "pins": [
-    "VCC",
+    "VCC"
+   ],
+   "max_v": 4.6,
+   "page": 61,
+   "quote": "Supply Voltage VCC –0.6 to 4.6 V"
+  },
+  {
+   "pins": [
     "CS",
     "CLK",
     "DI/IO_0",
@@ -12,9 +19,10 @@
     "WP/IO_2",
     "HOLD/RESET/IO_3"
    ],
-   "max_v": 4.6,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: supply voltage VCC -0.6 4.6; voltage applied to any pin -0.6 VCC + 0.4"
+   "follows": "VCC",
+   "max_v": 0.4,
+   "page": 61,
+   "quote": "Voltage Applied to Any Pin VIO Relative to Ground –0.6 to VCC+0.4 V"
   }
  ],
  "rec_max": [
@@ -23,8 +31,12 @@
     "VCC"
    ],
    "max_v": 3.6,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: operating range 2.7 V to 3.6 V"
+   "page": 61,
+   "quote": "FR = 133MHz, fR = 50MHz 3.0 3.6 V"
   }
+ ],
+ "notes": [
+  "The earlier file gave the I/O pins 4.6 V; the sheet gives VCC + 0.4 (3.7 V on a 3.3 V rail). Under-20 ns transients may reach VCC + 2.0 (p.61).",
+  "rec VCC is 3.6 V for 133 MHz reads and 3.0 V max for the 104 MHz range (p.61)."
  ]
 }

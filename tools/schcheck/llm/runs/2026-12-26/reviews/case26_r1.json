@@ -1,0 +1,6 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301", "D101", "U201.15"], "nets": ["GP12", "5V"], "what": "WS2812B-2020 is powered from 5V (about 4.6-4.8 V after D101, up to 5.25 V if fed from J302.1) but driven with 3.3 V data; VIH = 0.7 x VDD is 3.2-3.7 V, so the 3.3 V high level has no margin or fails outright. Add a level shifter (e.g. 74AHCT1G125 on 5V) or power the LED from a lower rail / through a diode so VIH falls below ~2.8 V."},
+{"severity": "note", "refs": ["D302", "R304"], "nets": ["LED_USR_A", "GP13"], "what": "Blue status LED (Vf about 2.8-3.1 V) from a 3.3 V GPIO through 1k gives only about 0.2-0.5 mA and will be dim and vary strongly between parts; use roughly 150-330 ohm or a green/red LED."},
+{"severity": "note", "refs": ["C102", "C302", "C101"], "nets": ["5V", "VBUS"], "what": "Capacitance seen from VBUS is about 10.2 uF nominal (C101 + C102 + C302), just over the USB 10 uF device limit; in practice the 10 uF 0805 derates at 5 V, but a 4.7 uF input cap on the LDO would keep it clearly compliant."},
+{"severity": "note", "refs": ["R202", "R203"], "nets": ["USB_DP", "USB_DM"], "what": "The declared expectation 'Rp + Rm = 54 ohm' adds the series resistors of two different lines, which is not a meaningful quantity; the real requirement is 27 ohm in each line (both are 27R, so the circuit is correct)."}
+]}

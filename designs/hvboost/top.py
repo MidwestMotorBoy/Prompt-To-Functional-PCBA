@@ -50,10 +50,10 @@ def boost(en_mcu):
     with block("Boost"):
         section("LT3757 controller")
         u = part("Regulator_Switching", "LT3757EMSE", "U201", "LT3757EMSE", "Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm",
-                 LCSC="C671464", MPN="LT3757AEMSE#PBF", Notes="LCSC number is the LT3757A (same pins; faster load response)")
+                 LCSC="C671465", MPN="LT3757AEMSE#TRPBF", Notes="LCSC number is the LT3757A (same pins; faster load response)")
         intvcc, gate, g_sw, vc, vc_rc, ss, rt = (Net(n) for n in ("INTVCC", "GATE", "G_SW", "VC", "VC_RC", "SS", "RT"))
         shdn, en_arm = Net("SHDN"), Net("EN_ARM")
-        fbx = declare(Net("FBX"), kind="sensitive", max_v=4.3, normal_v=1.6)      # clamped to 3V3 + a diode drop by D203
+        fbx = declare(Net("FBX"), kind="sensitive", max_v=4.7, normal_v=1.6)      # clamped by D203 to 3V3, which U403 holds under 3.71 V: 3.71 + 1.0 V
         cs_p = declare(Net("CS_P"), kind="sensitive", max_v=0.3)
         sw = declare(Net("HV_SW"), kind="switching", current_a=2.0, swing_v=172, edge_ns=20, max_v=250, normal_v=172)
         src = declare(Net("SW_SRC"), kind="power", current_a=2.0, max_v=0.3)
@@ -65,8 +65,10 @@ def boost(en_mcu):
           Notes="gate-drive reservoir (datasheet: 4.7 uF minimum on INTVCC)")
         R("R203", "140k", "0603", rt, gnd, serves="U201.RT", LCSC="", MPN="0603 1 % 140k", Notes="100 kHz (datasheet table 1)")
         C("C205", "100n 50V", "0603", ss, gnd, serves="U201.SS", LCSC="C14663", MPN="CC0603KRX7R9BB104")
-        R("R204", "10k", "0603", vc, vc_rc, serves="U201.VC", LCSC="C25804", MPN="0603WAF1002T5E")
-        C("C206", "47n 50V", "0603", vc_rc, gnd, LCSC="", MPN="0603 X7R 47 nF 50 V", Notes="compensation: starting values, not simulated")
+        # compensation from the simulation gate (tools/sim, 2026-12-26): PM >= 51 deg and crossover <= 8.1 kHz at every
+        # corner, outputs off included; the earlier 10k + 47 nF had 13-25 deg with both outputs off. Both JLC basic parts.
+        R("R204", "68k", "0603", vc, vc_rc, serves="U201.VC", LCSC="C23231", MPN="0603WAF6802T5E")
+        C("C206", "22n 50V", "0603", vc_rc, gnd, LCSC="C21122", MPN="CL10B223KB8NNNC", Notes="compensation: simulated, see sim.json")
         volts(7.5, intvcc, gate, g_sw); volts(3, vc, vc_rc, ss); volts(1.5, rt)
 
         section("Enable")
@@ -86,7 +88,7 @@ def boost(en_mcu):
         l[1] += v12; l[2] += sw
         q = part("Transistor_FET", "IPD50R380CE", "Q201", "IPD50R380CE", "Package_TO_SOT_SMD:TO-252-2", LCSC="C536786", MPN="IPD50R380CEAUMA1")
         q["D"] += sw; q["S"] += src; q["G"] += g_sw
-        R("R205", "4.7R", "0603", gate, g_sw, serves="Q201.G", LCSC="C23140", MPN="0603WAF470KT5E")
+        R("R205", "4.7R", "0603", gate, g_sw, serves="Q201.G", LCSC="C23164", MPN="0603WAF470KT5E")
         d = part("hvboost", "ES1G", "D201", "ES1G", "Diode_SMD:D_SMA", LCSC="", MPN="ES1G", Notes="400 V 1 A ultrafast (35 ns)")
         d["A"] += sw; d["K"] += hv
         C("C208", "100n 250V", "1206", hv, gnd, serves="D201.K", LCSC="", MPN="1206 X7R 100 nF 250 V")
@@ -124,7 +126,7 @@ def boost(en_mcu):
               "(222 V highest breakdown + 3 V across R218/R212); in normal use HV is 171 V, under D202's 180 V working voltage")
         R("R218", "10k", "1206", ovp, fbx, LCSC="", MPN="1206 1 % 10k", Notes="1206 for its pad gap: OVP_A is at HV if D202 fails short")
         dc = part("Device", "D", "D203", "1N4148W", "Diode_SMD:D_SOD-123", LCSC="C81598", MPN="1N4148W",
-                  Notes="keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail")
+                  Notes="keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it")
         dc["A"] += fbx; dc["K"] += v3v3
         waive("exclusive: Boost/HV", "R218 (over-voltage path, no current below about 200 V) and D203 (clamp to 3V3, reverse biased "
               "at 1.6 V) sit on the FBX node on purpose; D202's leakage at 171 V through R212 is the error they add (README)")
@@ -172,6 +174,18 @@ def mcu(en_mcu, ch1, ch2):
         C("C402", "10u 10V", "0805", v3v3, gnd, serves="U401.VOUT", LCSC="", MPN="0805 X5R 10 uF 10 V")
         heat("U401", 0.2, "15 mA at 16 V in: (16 - 3.3) x 0.015")
 
+        # 3V3 shunt clamp (2026-12-26). If D202 shorts, R218 and D203 push up to 171 V / 10k = 17 mA into 3V3. The LDO
+        # cannot sink it, and with the MCU drawing less the rail passes the STM32's 4.0 V abs max in about 1 ms.
+        # U403 starts to sink at 2.495 x (1 + 10k / 22k) = 3.63 V (3.59 to 3.71 V with 0.5 % Vref, 1 % resistors, 4 uA Iref),
+        # above the LDO's 3.4 V high end, so it is off in normal use; 17 mA x 3.7 V = 63 mW in a SOT-23.
+        # Chosen over a zener from FBX to ground, whose leakage (3 uA at 2 V, spec) would add up to 3 V to the output.
+        sref = Net("CLAMP_REF")
+        t = part("Reference_Voltage", "TL431DBZ", "U403", "TL431BIDBZR", "Package_TO_SOT_SMD:SOT-23", LCSC="C41283", MPN="TL431BIDBZR",
+                 Notes="3V3 shunt clamp for the D202-short fault (README); off in normal use")
+        t["K"] += v3v3; t["A"] += gnd; t["REF"] += sref
+        R("R406", "10k", "0603", v3v3, sref, serves="U403.REF", LCSC="C25804", MPN="0603WAF1002T5E")
+        R("R407", "22k", "0603", sref, gnd, serves="U403.REF", LCSC="C31850", MPN="0603WAF2202T5E")
+
         section("STM32G030F6P6")
         u = part("MCU_ST_STM32G0", "STM32G030F6Px", "U402", "STM32G030F6P6", "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm", LCSC="C724040", MPN="STM32G030F6P6")
         nrst, swdio, swclk, sda, scl, led = (Net(n) for n in ("NRST", "SWDIO", "SWCLK", "SDA", "SCL", "LED_ST"))
@@ -204,7 +218,7 @@ def mcu(en_mcu, ch1, ch2):
         k[1] += gnd; k[2] += v3v3; k[3] += sda; k[4] += scl
         a = Net("LED_ST_A")
         R("R405", "1k", "0603", led, a, LCSC="C21190", MPN="0603WAF1001T5E")
-        d = part("Device", "LED", "D401", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C72043", MPN="0603 green LED")
+        d = part("Device", "LED", "D401", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C965804", MPN="XL-1608UGC-04")
         d["A"] += a; d["K"] += gnd
         volts(3.6, nrst, swdio, swclk, sda, scl, led, a)
 

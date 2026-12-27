@@ -1,0 +1,2688 @@
+{
+ "board": "usbdev",
+ "generated": "2026-12-27T15:38:20Z",
+ "status": "paper plan: worked out from the design files, not yet tried on hardware",
+ "inputs": {
+  "netlist": "4c57e4c96025",
+  "constraints": "bc4a244a0bb7",
+  "hints": "d685570f67d1",
+  "limits": "1861ffce0561"
+ },
+ "grade": null,
+ "sources": [
+  {
+   "id": "bench",
+   "name": "Bench supply on VBUS (USB-C breakout)",
+   "net": "VBUS",
+   "kind": "bench",
+   "v": 5.0,
+   "connector": "J101",
+   "i_first_a": 0.05,
+   "i_full_a": 0.45,
+   "why": "First power from a current-limited supply, not from a computer port: a port only limits at 0.5 A or more and F101 holds 0.5 A. VBUS is the only designed input and feeding J101 puts F101 and D101 in the path under test. 5.0 V is the USB nominal (the constraints' normal_v 5.25 V is the top of the range, not the nominal). 50 mA covers a blank board: about 10 to 15 mA expected in the boot ROM's USB mode (Pico datasheet figure for BOOTSEL mode, UNVERIFIED from memory) plus about 1 mA of LED. The 32 uF behind the fuse makes the supply touch its limit for a few ms at switch-on; that is not a fault. i_full_a 0.45 A: the declared 0.35 A plus margin, still under the fuse's 0.5 A hold.",
+   "ceiling_v": 5.225,
+   "never_v": 5.5,
+   "limited_by": "D301.VDD on 5V (abs_max 5.5 V, x0.95)",
+   "unverified_limits": [
+    "D301.VDD"
+   ],
+   "nets_touched": [
+    "5V",
+    "VBUS",
+    "VBUS_F"
+   ],
+   "waived": [
+    "U101 (USBLC6-2 working voltage) (USBLC6-2 working voltage 5 V (UNVERIFIED from memory) against a USB bus that may sit at 5.5 V: the design waives it in top.py (waive 'standoff: U101'): breakdown is 6 V minimum, so the cost is leakage, not conduction. Without this the ceiling is 5.0 V and no real USB port (4.75 to 5.5 V) would be allowed)"
+   ],
+   "ovp_v": 5.2
+  }
+ ],
+ "regulators": {
+  "U102": {
+   "in": [
+    "5V"
+   ],
+   "out": "3V3",
+   "sw": null,
+   "en": [],
+   "target": 3.3,
+   "basis": "hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory)",
+   "tol": 0.03,
+   "kind": "linear"
+  },
+  "U201": {
+   "in": [
+    "3V3"
+   ],
+   "out": "DVDD",
+   "sw": null,
+   "en": [],
+   "target": 1.1,
+   "basis": "hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own",
+   "tol": 0.05,
+   "kind": "linear"
+  }
+ },
+ "states": [
+  {
+   "id": "off",
+   "name": "Unpowered",
+   "firmware": "blank",
+   "sources": {},
+   "rails": {
+    "3V3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V": {
+     "v": null,
+     "how": "not powered"
+    },
+    "DVDD": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VBUS": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VBUS_F": {
+     "v": null,
+     "how": "not powered"
+    }
+   },
+   "regulators": {
+    "U102": "off: no input",
+    "U201": "off: no input"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D102",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: 3V3 not driven (GPIO with blank firmware?)"
+    },
+    {
+     "ref": "D302",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: GP13 not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {},
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "bench_blank",
+   "name": "Bench supply on VBUS (USB-C breakout) at 5 V, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "VBUS": 5.0
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
+    },
+    "5V": {
+     "v": 4.6,
+     "how": "from VBUS_F through diode D101 (-0.4 V)"
+    },
+    "DVDD": {
+     "v": 1.1,
+     "how": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)"
+    },
+    "VBUS": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "VBUS_F": {
+     "v": 5.0,
+     "how": "from VBUS through F101"
+    }
+   },
+   "regulators": {
+    "U102": "on, regulating",
+    "U201": "on, regulating"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D102",
+     "rail": "3V3",
+     "a": 0.0012,
+     "why": "(3.30 V - 2.1 V Vf) / R103 1k"
+    },
+    {
+     "ref": "D302",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: GP13 not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "3V3": 5.369e-19
+   },
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "pre",
+   "name": "Unpowered, more resistance checks",
+   "firmware": "blank",
+   "sources": {},
+   "rails": {
+    "3V3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V": {
+     "v": null,
+     "how": "not powered"
+    },
+    "DVDD": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VBUS": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VBUS_F": {
+     "v": null,
+     "how": "not powered"
+    }
+   },
+   "regulators": {
+    "U102": "off: no input",
+    "U201": "off: no input"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D102",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: 3V3 not driven (GPIO with blank firmware?)"
+    },
+    {
+     "ref": "D302",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: GP13 not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {},
+   "note": "",
+   "assume": {},
+   "supplies": {}
+  },
+  {
+   "id": "bootrom",
+   "name": "Bench supply 5 V, blank flash: is the boot ROM running?",
+   "firmware": "blank",
+   "sources": {
+    "VBUS": 5.0
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
+    },
+    "5V": {
+     "v": 4.6,
+     "how": "from VBUS_F through diode D101 (-0.4 V)"
+    },
+    "DVDD": {
+     "v": 1.1,
+     "how": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)"
+    },
+    "VBUS": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "VBUS_F": {
+     "v": 5.0,
+     "how": "from VBUS through F101"
+    }
+   },
+   "regulators": {
+    "U102": "on, regulating",
+    "U201": "on, regulating"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D102",
+     "rail": "3V3",
+     "a": 0.0012,
+     "why": "(3.30 V - 2.1 V Vf) / R103 1k"
+    },
+    {
+     "ref": "D302",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: GP13 not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "3V3": 5.369e-19
+   },
+   "note": "With blank flash the RP2040 ends in the boot ROM's USB mode with the crystal oscillator and the USB PLL running.",
+   "assume": {},
+   "supplies": {
+    "VBUS": 5.0
+   }
+  },
+  {
+   "id": "usbhost",
+   "name": "USB host port, blank flash: enumerates as RPI-RP2",
+   "firmware": "blank",
+   "sources": {
+    "VBUS": 5.0,
+    "VBUS_F": 4.86,
+    "5V": 4.7
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
+    },
+    "5V": {
+     "v": 4.7,
+     "how": "applied source"
+    },
+    "DVDD": {
+     "v": 1.1,
+     "how": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)"
+    },
+    "VBUS": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "VBUS_F": {
+     "v": 4.86,
+     "how": "applied source"
+    }
+   },
+   "regulators": {
+    "U102": "on, regulating",
+    "U201": "on, regulating"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D102",
+     "rail": "3V3",
+     "a": 0.0012,
+     "why": "(3.30 V - 2.1 V Vf) / R103 1k"
+    },
+    {
+     "ref": "D302",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: GP13 not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "3V3": 5.369e-19
+   },
+   "note": "Same rails as the bench state; the port's own voltage (4.75 to 5.5 V at a Type-C source) moves 5V with it.",
+   "assume": {},
+   "supplies": {
+    "VBUS": 5.0
+   }
+  },
+  {
+   "id": "prog",
+   "name": "USB host, bring-up firmware running",
+   "firmware": "programmed",
+   "sources": {
+    "VBUS": 5.0,
+    "VBUS_F": 4.86,
+    "5V": 4.7
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
+    },
+    "5V": {
+     "v": 4.7,
+     "how": "applied source"
+    },
+    "DVDD": {
+     "v": 1.1,
+     "how": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)"
+    },
+    "VBUS": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "VBUS_F": {
+     "v": 4.86,
+     "how": "applied source"
+    }
+   },
+   "regulators": {
+    "U102": "on, regulating",
+    "U201": "on, regulating"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D102",
+     "rail": "3V3",
+     "a": 0.0012,
+     "why": "(3.30 V - 2.1 V Vf) / R103 1k"
+    },
+    {
+     "ref": "D302",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: GP13 not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "3V3": 5.369e-19
+   },
+   "note": "",
+   "assume": {},
+   "supplies": {
+    "VBUS": 5.0
+   }
+  },
+  {
+   "id": "load_nom",
+   "name": "Bench supply 5 V, declared load (keep this set-up for S5)",
+   "firmware": "programmed",
+   "sources": {
+    "VBUS": 5.0,
+    "VBUS_F": 4.85,
+    "5V": 4.4
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
+    },
+    "5V": {
+     "v": 4.4,
+     "how": "applied source"
+    },
+    "DVDD": {
+     "v": 1.1,
+     "how": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)"
+    },
+    "VBUS": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "VBUS_F": {
+     "v": 4.85,
+     "how": "applied source"
+    }
+   },
+   "regulators": {
+    "U102": "on, regulating",
+    "U201": "on, regulating"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D102",
+     "rail": "3V3",
+     "a": 0.0012,
+     "why": "(3.30 V - 2.1 V Vf) / R103 1k"
+    },
+    {
+     "ref": "D302",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: GP13 not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "3V3": 5.369e-19
+   },
+   "note": "5V and VBUS_F are set by hand for this state: the tool's propagation knows no load current.",
+   "assume": {},
+   "supplies": {
+    "VBUS": 5.0
+   }
+  },
+  {
+   "id": "load_low",
+   "name": "Bench supply 4.4 V, declared load: LDO headroom at the lowest bus voltage",
+   "firmware": "programmed",
+   "sources": {
+    "VBUS": 4.4,
+    "VBUS_F": 4.25,
+    "5V": 3.8
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
+    },
+    "5V": {
+     "v": 3.8,
+     "how": "applied source"
+    },
+    "DVDD": {
+     "v": 1.1,
+     "how": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)"
+    },
+    "VBUS": {
+     "v": 4.4,
+     "how": "applied source"
+    },
+    "VBUS_F": {
+     "v": 4.25,
+     "how": "applied source"
+    }
+   },
+   "regulators": {
+    "U102": "on, regulating",
+    "U201": "on, regulating"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D102",
+     "rail": "3V3",
+     "a": 0.0012,
+     "why": "(3.30 V - 2.1 V Vf) / R103 1k"
+    },
+    {
+     "ref": "D302",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: GP13 not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "3V3": 5.369e-19
+   },
+   "note": "4.4 V is the lowest voltage a USB 2.0 bus-powered device must work from (UNVERIFIED from memory); budgets.json uses the same figure.",
+   "assume": {},
+   "supplies": {
+    "VBUS": 4.4
+   }
+  },
+  {
+   "id": "hdr5v",
+   "name": "5.0 V fed into the header (J302 pin 1), USB unplugged",
+   "firmware": "programmed",
+   "sources": {
+    "5V": 5.0
+   },
+   "rails": {
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
+    },
+    "5V": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "DVDD": {
+     "v": 1.1,
+     "how": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)"
+    },
+    "VBUS": {
+     "v": null,
+     "how": "not powered"
+    },
+    "VBUS_F": {
+     "v": null,
+     "how": "not powered"
+    }
+   },
+   "regulators": {
+    "U102": "on, regulating",
+    "U201": "on, regulating"
+   },
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D102",
+     "rail": "3V3",
+     "a": 0.0012,
+     "why": "(3.30 V - 2.1 V Vf) / R103 1k"
+    },
+    {
+     "ref": "D302",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: GP13 not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {
+    "3V3": 5.369e-19
+   },
+   "note": "D101 blocks the header supply from the USB cable. The WS2812B now sits on a true 5.0 V, its worst case for 3.3 V data.",
+   "assume": {},
+   "supplies": {
+    "5V": 5.0
+   }
+  }
+ ],
+ "stages": [
+  {
+   "id": "S0",
+   "title": "Inspect, no power",
+   "setup": "Nothing connected.",
+   "checks": [
+    "S0.diode",
+    "S0.led",
+    "S0.ic",
+    "S0.tvs",
+    "S0.bridges"
+   ]
+  },
+  {
+   "id": "S1",
+   "title": "Unpowered resistance",
+   "setup": "Board unpowered, all caps discharged, nothing connected.",
+   "checks": [
+    "S1.R.3V3",
+    "S1.R.5V",
+    "S1.R.DVDD",
+    "S1.R.VBUS",
+    "S1.R.VBUS_F",
+    "S1.R.3V3-DVDD",
+    "S1.R.5V-3V3",
+    "S1.D.D101"
+   ]
+  },
+  {
+   "id": "S4A",
+   "title": "Unpowered, more resistance checks",
+   "setup": "Nothing connected, as S1. These are resistor and connector checks that S1 does not make. The 'stays off' rows of this stage are left out (skip_checks).",
+   "state": "pre",
+   "checks": [
+    "S4A.R.CC1",
+    "S4A.R.CC2",
+    "S4A.R.F101",
+    "S4A.R.DP",
+    "S4A.R.DPDM",
+    "S4A.R.R202",
+    "S4A.R.RUN",
+    "S4A.R.BOOTSEL",
+    "S4A.R.I2C",
+    "S4A.R.SDASCL",
+    "S4A.R.AVDD",
+    "S4A.R.XTAL",
+    "S4A.R.HDR"
+   ],
+   "stop_if": [],
+   "after": "S1",
+   "note": ""
+  },
+  {
+   "id": "S2BENCH",
+   "title": "First power: Bench supply on VBUS (USB-C breakout)",
+   "setup": "Bench supply on VBUS (J101): set 5 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 5.2 V by hand (ceiling 5.225 V: D301.VDD on 5V (abs_max 5.5 V, x0.95)).",
+   "source": "bench",
+   "state": "bench_blank",
+   "checks": [
+    "S2BENCH.I.low",
+    "S2BENCH.I.idle",
+    "S2BENCH.V.VBUS_F",
+    "S2BENCH.V.5V",
+    "S2BENCH.V.3V3",
+    "S2BENCH.V.DVDD",
+    "S2BENCH.V.BOOTSEL",
+    "S2BENCH.V.RUN",
+    "S2BENCH.V.SCL",
+    "S2BENCH.V.SDA",
+    "S2BENCH.LED.D102",
+    "S2BENCH.LED.D302"
+   ],
+   "stop_if": [
+    "the supply reaches its current limit",
+    "any part gets hot to the touch (or above 20 K rise on a thermal camera)",
+    "any rail is outside its window",
+    "smell or smoke"
+   ]
+  },
+  {
+   "id": "S4B",
+   "title": "Bench supply 5 V, blank flash: is the boot ROM running?",
+   "setup": "Straight after S2, same bench supply into J101 through a USB-C breakout or a cut USB cable (red to VBUS, black to GND; no data lines), 5.0 V, 50 mA limit. No computer yet.",
+   "state": "bootrom",
+   "checks": [
+    "S4B.V.3V3",
+    "S4B.V.5V",
+    "S4B.V.DVDD",
+    "S4B.V.VBUS_F",
+    "S4B.I.bootrom",
+    "S4B.F.XOSC",
+    "S4B.V.USB_DP",
+    "S4B.V.USB_DM",
+    "S4B.V.ADC_AVDD",
+    "S4B.V.LED_PWR_A",
+    "S4B.LED.D301",
+    "S4B.V.GPIO",
+    "S4B.RESET"
+   ],
+   "stop_if": [
+    "input current above 40 mA",
+    "U201 or U102 warm to the touch"
+   ],
+   "after": "S2",
+   "note": "With blank flash the RP2040 ends in the boot ROM's USB mode with the crystal oscillator and the USB PLL running."
+  },
+  {
+   "id": "S4C",
+   "title": "USB host port, blank flash: enumerates as RPI-RP2",
+   "setup": "Bench supply off and unplugged first: never the supply and a port together. J101 into a powered hub or a computer port through a USB power meter. This is the plug-in S3 uses: do these checks, then go on to S3 and copy the .uf2.",
+   "state": "usbhost",
+   "checks": [
+    "S4C.V.3V3",
+    "S4C.V.5V",
+    "S4C.V.DVDD",
+    "S4C.V.VBUS_F",
+    "S4C.V.VBUS",
+    "S4C.V.CC",
+    "S4C.USB.enum",
+    "S4C.USB.flip",
+    "S4C.I.usb"
+   ],
+   "stop_if": [
+    "the meter shows more than 100 mA",
+    "the meter reads above 5.22 V",
+    "the host reports an over-current or the port shuts down"
+   ],
+   "after": "S2",
+   "note": "Same rails as the bench state; the port's own voltage (4.75 to 5.5 V at a Type-C source) moves 5V with it."
+  },
+  {
+   "id": "S3",
+   "title": "Program",
+   "setup": "Powered as at the end of stage 2. Connect the debug probe only while the board is powered.",
+   "checks": [
+    "S3.FLASH.U201",
+    "S3.I.after.U201"
+   ]
+  },
+  {
+   "id": "S4D",
+   "title": "USB host, bring-up firmware running",
+   "setup": "After S3, still on the USB port. Firmware: USB serial console, drives GP13 high, cycles the WS2812B on GP12.",
+   "state": "prog",
+   "checks": [
+    "S4D.V.3V3",
+    "S4D.V.5V",
+    "S4D.V.DVDD",
+    "S4D.V.VBUS_F",
+    "S4D.LED.D302",
+    "S4D.V.LED_USR_A",
+    "S4D.LED.D301",
+    "S4D.I.D301"
+   ],
+   "stop_if": [],
+   "after": "S3",
+   "note": ""
+  },
+  {
+   "id": "S4E",
+   "title": "Bench supply 5 V, declared load (keep this set-up for S5)",
+   "setup": "Back on the bench supply into J101 through a USB-C breakout or a cut USB cable (red to VBUS, black to GND; no data lines). Loads: 13 ohm 2 W (two 27 ohm 1 W in parallel) from J301 pin 14 (3V3) to J301 pin 1 (GND) = 0.25 A, which with the MCU's own draw is the declared 0.30 A on 3V3; 91 ohm 0.5 W from J302 pin 1 (5V) to J302 pin 2 (GND) = 0.05 A. Supply current limit 0.45 A. Fit the loads with the supply off. Do not load DVDD (see the rules).",
+   "state": "load_nom",
+   "checks": [
+    "S4E.V.3V3",
+    "S4E.V.5V",
+    "S4E.V.DVDD",
+    "S4E.V.VBUS_F",
+    "S4E.V.F101",
+    "S4E.V.D101",
+    "S4E.V.3V3.load",
+    "S4E.T.SHT40"
+   ],
+   "stop_if": [
+    "the supply reaches 0.45 A",
+    "3V3 below 3.1 V",
+    "U102 above 60 K rise",
+    "the input current falls by itself (polyfuse tripping)"
+   ],
+   "after": "S3",
+   "note": "5V and VBUS_F are set by hand for this state: the tool's propagation knows no load current."
+  },
+  {
+   "id": "S4F",
+   "title": "Bench supply 4.4 V, declared load: LDO headroom at the lowest bus voltage",
+   "setup": "As the stage before, supply turned down to 4.4 V with the loads on.",
+   "state": "load_low",
+   "checks": [
+    "S4F.V.3V3",
+    "S4F.V.5V",
+    "S4F.V.DVDD",
+    "S4F.V.VBUS_F",
+    "S4F.V.3V3.low",
+    "S4F.V.headroom"
+   ],
+   "stop_if": [
+    "the firmware resets or the USB serial console drops (when on a hub)"
+   ],
+   "after": "S3",
+   "note": "4.4 V is the lowest voltage a USB 2.0 bus-powered device must work from (UNVERIFIED from memory); budgets.json uses the same figure."
+  },
+  {
+   "id": "S5",
+   "title": "Load, switching and heat (feeds the models)",
+   "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
+   "checks": [
+    "S5.VLOAD.3V3",
+    "S5.TEMP.D101",
+    "S5.TEMP.U102"
+   ]
+  },
+  {
+   "id": "S4G",
+   "title": "5.0 V fed into the header (J302 pin 1), USB unplugged",
+   "setup": "USB unplugged, loads removed. Bench supply 5.0 V, 100 mA limit, to J302 pin 1 (+) and pin 2 (GND): this input has no fuse and no reverse protection, so check polarity twice. Hang 10 kohm from VBUS (C101) to GND for the two 'stays off' rows: D101's reverse leakage (microamps, UNVERIFIED from memory) lifts an unloaded VBUS to volts on a 10 Mohm meter.",
+   "state": "hdr5v",
+   "checks": [
+    "S4G.V.3V3",
+    "S4G.V.DVDD",
+    "S4G.V.VBUS",
+    "S4G.V.VBUS_F",
+    "S4G.RUN",
+    "S4G.LED.D301.5V"
+   ],
+   "stop_if": [
+    "VBUS above 0.3 V with the 10 kohm fitted (D101 leaking or reversed)"
+   ],
+   "after": "S5",
+   "note": "D101 blocks the header supply from the USB cable. The WS2812B now sits on a true 5.0 V, its worst case for 3.3 V data."
+  },
+  {
+   "id": "S6",
+   "title": "Functional checks",
+   "setup": "Programmed board.",
+   "checks": [
+    "S6.USB.cdc",
+    "S6.BOOTSEL",
+    "S6.SWD.id",
+    "S6.FLASH.id",
+    "S6.XTAL.ppm",
+    "S6.I2C.scan",
+    "S6.I2C.rise",
+    "S6.SHT40.read",
+    "S6.ADC.gnd",
+    "S6.ADC.mid",
+    "S6.ADC.noise",
+    "S6.ADC.temp",
+    "S6.GPIO.walk",
+    "S6.V.3V3.ripple"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "S0.diode",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "diode cathode band: D101",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.led",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "LED cathode mark: D102, D302",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.ic",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "pin 1 mark of each IC: D301, U102, U201, U202, U301, Y201",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.tvs",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "TVS / ESD part orientation: U101",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.bridges",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "solder bridges on fine-pitch pins and no missing parts",
+   "measure": "microscope; compare the BOM count with the board",
+   "expect": {
+    "ok": "none"
+   },
+   "basis": "",
+   "feeds": "assembly rework"
+  },
+  {
+   "id": "S1.R.3V3",
+   "stage": "S1",
+   "kind": "r",
+   "what": "3V3 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading that climbs as 21.9 uF charges; 21.9 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.5V",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading that climbs as 10.1 uF charges; 10.1 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "5V",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.DVDD",
+   "stage": "S1",
+   "kind": "r",
+   "what": "DVDD to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading that climbs as 1.2 uF charges",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "DVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.VBUS",
+   "stage": "S1",
+   "kind": "r",
+   "what": "VBUS to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading that climbs as 100 nF charges",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "VBUS",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.VBUS_F",
+   "stage": "S1",
+   "kind": "r",
+   "what": "VBUS_F to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "VBUS_F",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.3V3-DVDD",
+   "stage": "S1",
+   "kind": "r",
+   "what": "3V3 to DVDD (input to output of the part between them)",
+   "measure": "DMM ohms",
+   "expect": {
+    "min": 1000.0,
+    "unit": "ohm"
+   },
+   "basis": "a regulator or switch that is shorted input to output reads low here",
+   "feeds": "a low reading means a failed or misplaced regulator: fix before power",
+   "model": "netlist"
+  },
+  {
+   "id": "S1.R.5V-3V3",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V to 3V3 (input to output of the part between them)",
+   "measure": "DMM ohms",
+   "expect": {
+    "min": 1000.0,
+    "unit": "ohm"
+   },
+   "basis": "a regulator or switch that is shorted input to output reads low here",
+   "feeds": "a low reading means a failed or misplaced regulator: fix before power",
+   "model": "netlist"
+  },
+  {
+   "id": "S1.D.D101",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D101 forward drop, VBUS_F to 5V",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.1,
+    "max": 0.45,
+    "unit": "V"
+   },
+   "basis": "Schottky junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S2BENCH.I.low",
+   "stage": "S2BENCH",
+   "kind": "i",
+   "what": "input current at 2.5 V, 50 mA limit",
+   "measure": "bench supply readout, ramp from 0 V",
+   "expect": {
+    "max": 0.04,
+    "unit": "A"
+   },
+   "basis": "the supply must not reach its current limit at half voltage (no short)",
+   "feeds": "stop and find the short if it does",
+   "supply": {
+    "net": "VBUS",
+    "v": 2.5,
+    "i_limit_a": 0.05
+   }
+  },
+  {
+   "id": "S2BENCH.I.idle",
+   "stage": "S2BENCH",
+   "kind": "i",
+   "what": "input current at 5 V, blank firmware",
+   "measure": "bench supply readout or USB meter",
+   "expect": {
+    "min": 0.0012,
+    "max": 0.04,
+    "unit": "A"
+   },
+   "basis": "1.2 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "feeds": "firmware power states; quiescent budget",
+   "model": "netlist",
+   "supply": {
+    "net": "VBUS",
+    "v": 5.0,
+    "i_limit_a": 0.05
+   }
+  },
+  {
+   "id": "S2BENCH.V.VBUS_F",
+   "stage": "S2BENCH",
+   "kind": "v",
+   "what": "VBUS_F",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 5.0,
+    "min": 4.75,
+    "max": 5.25,
+    "unit": "V"
+   },
+   "basis": "from VBUS through F101 (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "VBUS_F"
+  },
+  {
+   "id": "S2BENCH.V.5V",
+   "stage": "S2BENCH",
+   "kind": "v",
+   "what": "5V",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 4.6,
+    "min": 4.232,
+    "max": 4.968,
+    "unit": "V"
+   },
+   "basis": "from VBUS_F through diode D101 (-0.4 V) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "5V"
+  },
+  {
+   "id": "S2BENCH.V.3V3",
+   "stage": "S2BENCH",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))",
+   "feeds": "regulator feedback resistors / part choice",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "3V3"
+  },
+  {
+   "id": "S2BENCH.V.DVDD",
+   "stage": "S2BENCH",
+   "kind": "v",
+   "what": "DVDD",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 1.1,
+    "min": 1.045,
+    "max": 1.155,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)",
+   "feeds": "regulator feedback resistors / part choice",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "DVDD"
+  },
+  {
+   "id": "S2BENCH.V.BOOTSEL",
+   "stage": "S2BENCH",
+   "kind": "v",
+   "what": "BOOTSEL",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "BOOTSEL",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH.V.RUN",
+   "stage": "S2BENCH",
+   "kind": "v",
+   "what": "RUN",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "RUN",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH.V.SCL",
+   "stage": "S2BENCH",
+   "kind": "v",
+   "what": "SCL",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U201.GPIO25 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SCL",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH.V.SDA",
+   "stage": "S2BENCH",
+   "kind": "v",
+   "what": "SDA",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U201.GPIO24, U301.SDA must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SDA",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH.LED.D102",
+   "stage": "S2BENCH",
+   "kind": "visual",
+   "what": "D102 lit",
+   "measure": "look",
+   "expect": {
+    "ok": "lit",
+    "i_a": 0.0012
+   },
+   "basis": "(3.30 V - 2.1 V Vf) / R103 1k",
+   "feeds": "status LED resistor value"
+  },
+  {
+   "id": "S2BENCH.LED.D302",
+   "stage": "S2BENCH",
+   "kind": "visual",
+   "what": "D302 dark",
+   "measure": "look",
+   "expect": {
+    "ok": "dark"
+   },
+   "basis": "off: GP13 not driven (GPIO with blank firmware?)",
+   "feeds": "default state of the LED's driver"
+  },
+  {
+   "id": "S3.FLASH.U201",
+   "stage": "S3",
+   "kind": "action",
+   "what": "program U201 (RP2040) with the bring-up firmware",
+   "measure": "Still plugged into the host from the USB-host stage before this one. If not: supply off and unplugged, then J101 into a computer or a powered hub through a USB power meter. With blank flash the boot ROM enters USB mass storage by itself (drive RPI-RP2); copy the bring-up .uf2 onto it (or `picotool load -v -x file.uf2`); the drive vanishes and the firmware starts. Once the flash holds firmware: hold BOOTSEL (SW301), tap RESET (SW302), release BOOTSEL. Other way, SWD on J303 (pin 1 SWCLK, 2 GND, 3 SWDIO; there is no VTref pin): a 3.3 V probe that does not supply power, such as the Raspberry Pi Debug Probe, with openocd target/rp2040.cfg, connected only while the board is powered",
+   "expect": {
+    "ok": "the .uf2 copies, the RPI-RP2 drive disappears and the firmware's USB serial port (2e8a:000a) appears; over SWD openocd finds both cores (multidrop target id 0x01002927) and `program ... verify` passes"
+   },
+   "basis": "",
+   "feeds": "firmware toolchain and pin map"
+  },
+  {
+   "id": "S3.I.after.U201",
+   "stage": "S3",
+   "kind": "i",
+   "what": "input current after programming, firmware idle",
+   "measure": "supply readout",
+   "expect": {
+    "unit": "A",
+    "max": 0.05
+   },
+   "basis": "record: the first measured idle current",
+   "feeds": "firmware power states"
+  },
+  {
+   "id": "S4A.R.CC1",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "CC1 (J101 A5) to GND: Rd R101",
+   "measure": "DMM ohms",
+   "expect": {
+    "value": 5100,
+    "min": 4950,
+    "max": 5250,
+    "unit": "ohm"
+   },
+   "basis": "5.1k 1 % Rd; without it a USB-C source never turns VBUS on (USB Type-C spec Rd 5.1k, UNVERIFIED from memory)",
+   "feeds": "R101 fitted and the right value; C-to-C cables work",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.CC2",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "CC2 (J101 B5) to GND: Rd R102",
+   "measure": "DMM ohms",
+   "expect": {
+    "value": 5100,
+    "min": 4950,
+    "max": 5250,
+    "unit": "ohm"
+   },
+   "basis": "as CC1, the other plug orientation",
+   "feeds": "R102 fitted and the right value",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.F101",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "VBUS to VBUS_F across the polyfuse F101",
+   "measure": "DMM ohms, leads zeroed",
+   "expect": {
+    "min": 0.05,
+    "max": 2.0,
+    "unit": "ohm"
+   },
+   "basis": "0805 0.5 A-hold PTC: 0.15 to 0.85 ohm as delivered, up to about twice that after reflow (UNVERIFIED from memory; the part is not chosen yet)",
+   "feeds": "fuse part choice: its resistance comes straight off the LDO's headroom",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.DP",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "USB_DP to GND and USB_DM to GND",
+   "measure": "DMM ohms, both nets",
+   "expect": {
+    "min": 10000,
+    "unit": "ohm"
+   },
+   "basis": "only ESD diodes and IC pins on these nets: no resistor path",
+   "feeds": "solder bridge at J101, U101 or the QFN",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.DPDM",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "USB_DP to USB_DM",
+   "measure": "DMM ohms",
+   "expect": {
+    "min": 10000,
+    "unit": "ohm"
+   },
+   "basis": "adjacent pads at J101 (A6/A7, B6/B7), U101 and U201 pads 46/47",
+   "feeds": "solder bridge on the pair",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.R202",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "J101 D+ pad to R202's MCU side (USB_DP to USB_DP_MCU); the same for D- across R203",
+   "measure": "DMM ohms",
+   "expect": {
+    "value": 27,
+    "min": 24,
+    "max": 30,
+    "unit": "ohm"
+   },
+   "basis": "27 ohm 5 % series resistors (RP2040 hardware design guide 2.4.1, paraphrased in the README)",
+   "feeds": "USB series resistors fitted; both connector D+ pads joined",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.RUN",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "RUN to 3V3 (R303), then RUN to GND with RESET (SW302) held",
+   "measure": "DMM ohms",
+   "expect": {
+    "ok": "9.7k to 10.3k; under 2 ohm with the button held"
+   },
+   "basis": "10k pull-up; the button shorts RUN to GND",
+   "feeds": "reset circuit and button orientation",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.BOOTSEL",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "QSPI_SS to GND with BOOTSEL (SW301) held",
+   "measure": "DMM ohms",
+   "expect": {
+    "value": 1000,
+    "min": 900,
+    "max": 1050,
+    "unit": "ohm"
+   },
+   "basis": "R206 1k to GND through the button (R205 10k to 3V3 sits beside it)",
+   "feeds": "BOOTSEL path: the only way back into the boot ROM without a debug probe",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.I2C",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "SDA to 3V3 and SCL to 3V3 (R301, R302)",
+   "measure": "DMM ohms, both",
+   "expect": {
+    "value": 2200,
+    "min": 2100,
+    "max": 2300,
+    "unit": "ohm"
+   },
+   "basis": "2.2k pull-ups",
+   "feeds": "pull-ups fitted",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.SDASCL",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "SDA to SCL",
+   "measure": "DMM ohms",
+   "expect": {
+    "value": 4400,
+    "min": 4200,
+    "max": 4600,
+    "unit": "ohm"
+   },
+   "basis": "the two pull-ups in series through 3V3; a bridge at U301 (0.8 mm pitch DFN) or J304 reads near 0",
+   "feeds": "solder bridge on the I2C pins",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.AVDD",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "3V3 to ADC_AVDD across R201",
+   "measure": "DMM ohms",
+   "expect": {
+    "value": 200,
+    "min": 190,
+    "max": 210,
+    "unit": "ohm"
+   },
+   "basis": "200 ohm ADC supply filter resistor",
+   "feeds": "ADC supply filter fitted",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.XTAL",
+   "stage": "S4A",
+   "kind": "r",
+   "what": "XIN to GND and XOUT_X to GND",
+   "measure": "DMM ohms, both",
+   "expect": {
+    "min": 100000,
+    "unit": "ohm"
+   },
+   "basis": "only 15 pF and the crystal on these nets; the crystal's two GND pads sit between them",
+   "feeds": "solder bridge under Y201",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4A.R.HDR",
+   "stage": "S4A",
+   "kind": "text",
+   "what": "adjacent pins of J301, J302, J303, J304 and adjacent GPIO pins: no continuity",
+   "measure": "DMM continuity along each header",
+   "expect": {
+    "ok": "no beep except GND to GND"
+   },
+   "basis": "a QFN-56 bridge at 0.4 mm pitch shows up as two header pins joined",
+   "feeds": "assembly rework before power",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.3V3",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.5V",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "5V",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.6,
+    "min": 4.37,
+    "max": 4.83,
+    "unit": "V"
+   },
+   "basis": "from VBUS_F through diode D101 (-0.4 V)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "5V",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.DVDD",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "DVDD",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.1,
+    "min": 1.045,
+    "max": 1.155,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "DVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.VBUS_F",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "VBUS_F",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 5.0,
+    "min": 4.75,
+    "max": 5.25,
+    "unit": "V"
+   },
+   "basis": "from VBUS through F101",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VBUS_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4B.I.bootrom",
+   "stage": "S4B",
+   "kind": "i",
+   "what": "input current, boot ROM waiting for a USB host",
+   "measure": "supply readout",
+   "expect": {
+    "min": 0.006,
+    "max": 0.03,
+    "unit": "A"
+   },
+   "basis": "RP2040 in USB boot about 10 to 12 mA at 3.3 V (Pico datasheet BOOTSEL-mode figure, UNVERIFIED from memory), LED about 0.5 to 1.2 mA, WS2812B idle under 1 mA, LDO and flash standby under 0.2 mA. Under 5 mA: the MCU is not running (RUN low, no DVDD)",
+   "feeds": "MCU alive before a computer is connected; idle power budget",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.F.XOSC",
+   "stage": "S4B",
+   "kind": "f",
+   "what": "12 MHz at XOUT (R204's MCU side); do not probe XIN",
+   "measure": "scope with a 10:1 probe, short ground",
+   "expect": {
+    "value": 12000000.0,
+    "min": 11900000.0,
+    "max": 12100000.0,
+    "unit": "Hz"
+   },
+   "basis": "the boot ROM starts the crystal oscillator only on its way into USB boot and waits for it to be stable (pico-bootrom-rp2040 bootrom/bootrom_main.c (read on GitHub 2026-12-26)); no 12 MHz here means no USB. A probe on XIN adds its 10 to 15 pF to a 15 pF load and can stop the oscillator; ppm accuracy is S6",
+   "feeds": "crystal, load capacitors and R204; explains a board that never enumerates",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.USB_DP",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "USB_DP with no host connected",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 2.7,
+    "max": 3.6,
+    "unit": "V"
+   },
+   "basis": "the RP2040's internal 1.5k D+ pull-up is on once the boot ROM has started its USB device; the boot ROM does not wait for VBUS (UNVERIFIED from memory)",
+   "feeds": "boot ROM reached USB mode; D+ path to the connector",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.USB_DM",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "USB_DM with no host connected",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "full-speed device: only D+ is pulled up",
+   "feeds": "D+ and D- not swapped or bridged",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.ADC_AVDD",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "ADC_AVDD",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.2,
+    "max": 3.4,
+    "unit": "V"
+   },
+   "basis": "3V3 through R201 200 ohm; the ADC draws well under 1 mA so it sits within 50 mV of 3V3 (UNVERIFIED from memory)",
+   "feeds": "ADC reference is the 3V3 rail: every ADC reading scales with it",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.LED_PWR_A",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "LED_PWR_A (D102 anode)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "min": 1.8,
+    "max": 3.1,
+    "unit": "V"
+   },
+   "basis": "S2 assumes a 2.1 V green LED (1.2 mA). The BOM's C72043 is, UNVERIFIED from memory, an InGaN green with about 2.5 to 2.9 V at this current: then the LED runs at 0.4 to 0.8 mA and is dimmer. LED current = (3V3 - this reading) / 1k",
+   "feeds": "R103 value / LED part: is the power LED bright enough",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.LED.D301",
+   "stage": "S4B",
+   "kind": "visual",
+   "what": "D301 (WS2812B) dark",
+   "measure": "look",
+   "expect": {
+    "ok": "dark"
+   },
+   "basis": "no data sent; GP12 is an input with its reset pull-down (UNVERIFIED from memory)",
+   "feeds": "WS2812B power-on state",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.V.GPIO",
+   "stage": "S4B",
+   "kind": "v",
+   "what": "any header GPIO (J301 pins 2 to 13)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.2,
+    "unit": "V"
+   },
+   "basis": "RP2040 GPIOs reset to input with the pad pull-down on, 50 to 80 kohm (UNVERIFIED from memory). The same pull-down puts SDA and SCL at about 3.17 to 3.21 V, not 3.30 V, in S2",
+   "feeds": "a pin sitting high means a bridge to 3V3 or a neighbouring pull-up",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4B.RESET",
+   "stage": "S4B",
+   "kind": "text",
+   "what": "hold RESET (SW302): RUN at 0 V and the input current drops; release: current returns within a second",
+   "measure": "DMM on J302 pin 4 (RUN), supply readout",
+   "expect": {
+    "ok": "current drops and returns"
+   },
+   "basis": "RUN low holds the RP2040 in reset",
+   "feeds": "reset button and RUN header pin",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.3V3",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.5V",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "5V",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.7,
+    "min": 4.324,
+    "max": 5.076,
+    "unit": "V"
+   },
+   "basis": "set for this state: port voltage minus D101 at about 15 mA (0.25 to 0.35 V, UNVERIFIED from memory); read it against S4C.V.VBUS, not against 5.0 V",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "5V",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.DVDD",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "DVDD",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.1,
+    "min": 1.045,
+    "max": 1.155,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "DVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.VBUS_F",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "VBUS_F",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.86,
+    "min": 4.5,
+    "max": 5.22,
+    "unit": "V"
+   },
+   "basis": "set for this state: follows the port (the window is the 4.5 to 5.22 V allowed at the board, 4.86 V is only its middle), no drop to speak of in F101 at 15 mA",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VBUS_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.VBUS",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "VBUS at the board (C101)",
+   "measure": "USB meter or DMM",
+   "expect": {
+    "value": 5.0,
+    "min": 4.5,
+    "max": 5.22,
+    "unit": "V"
+   },
+   "basis": "USB vSafe5V 4.75 to 5.5 V at the source less cable drop (UNVERIFIED from memory); the top is this board's ceiling from the plan's source table",
+   "feeds": "which ports and chargers the board may be used on",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4C.V.CC",
+   "stage": "S4C",
+   "kind": "v",
+   "what": "CC1 and CC2",
+   "measure": "DMM DC volts on R101 and R102",
+   "expect": {
+    "ok": "one pin 0.25 to 2.04 V (0.41 V default, 0.92 V at 1.5 A, 1.68 V at 3 A sources), the other under 0.2 V; they swap when the plug is flipped"
+   },
+   "basis": "source Rp (56k / 22k / 10k to 5 V) against Rd 5.1k (USB Type-C spec vRd ranges, UNVERIFIED from memory)",
+   "feeds": "Rd values; orientation wiring of J101",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4C.USB.enum",
+   "stage": "S4C",
+   "kind": "text",
+   "what": "the host lists a full-speed device 2e8a:0003 and mounts a drive named RPI-RP2 holding INFO_UF2.TXT and INDEX.HTM, with no button pressed",
+   "measure": "lsusb / Device Manager / System Information",
+   "expect": {
+    "ok": "RPI-RP2 appears"
+   },
+   "basis": "blank flash falls into USB boot (pico-bootrom-rp2040 bootrom/bootrom_main.c (read on GitHub 2026-12-26)); VID:PID and volume label UNVERIFIED from memory",
+   "feeds": "USB pair, 27 ohm resistors, ESD array, crystal: the whole USB path",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4C.USB.flip",
+   "stage": "S4C",
+   "kind": "text",
+   "what": "unplug, turn the USB-C plug over, plug in: RPI-RP2 appears again",
+   "measure": "host",
+   "expect": {
+    "ok": "RPI-RP2 appears in both orientations"
+   },
+   "basis": "A6/B6 and A7/B7 are joined on the board; one of each pair is used per orientation",
+   "feeds": "both D+ / D- pad pairs and both CC resistors soldered",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4C.I.usb",
+   "stage": "S4C",
+   "kind": "i",
+   "what": "input current on the USB meter, drive mounted and idle",
+   "measure": "USB meter",
+   "expect": {
+    "min": 0.006,
+    "max": 0.035,
+    "unit": "A"
+   },
+   "basis": "as the bench state plus an active bus (UNVERIFIED from memory)",
+   "feeds": "idle power budget",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.3V3",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.5V",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "5V",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.7,
+    "min": 4.324,
+    "max": 5.076,
+    "unit": "V"
+   },
+   "basis": "set for this state: port voltage minus D101 at about 15 mA (0.25 to 0.35 V, UNVERIFIED from memory); read it against S4C.V.VBUS, not against 5.0 V",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "5V",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.DVDD",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "DVDD",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.1,
+    "min": 1.045,
+    "max": 1.155,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "DVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.VBUS_F",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "VBUS_F",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.86,
+    "min": 4.5,
+    "max": 5.22,
+    "unit": "V"
+   },
+   "basis": "set for this state: follows the port (the window is the 4.5 to 5.22 V allowed at the board, 4.86 V is only its middle), no drop to speak of in F101 at 15 mA",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VBUS_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4D.LED.D302",
+   "stage": "S4D",
+   "kind": "visual",
+   "what": "D302 (blue, GP13) lit with GP13 high",
+   "measure": "look",
+   "expect": {
+    "ok": "lit"
+   },
+   "basis": "GP13 drives R304 1k into a blue LED: (3.3 - about 2.7 V) / 1k is only 0.3 to 0.7 mA (UNVERIFIED from memory LED Vf at low current)",
+   "feeds": "R304 value: is the user LED bright enough",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.V.LED_USR_A",
+   "stage": "S4D",
+   "kind": "v",
+   "what": "LED_USR_A (D302 anode) with GP13 high",
+   "measure": "DMM DC volts",
+   "expect": {
+    "min": 2.4,
+    "max": 3.1,
+    "unit": "V"
+   },
+   "basis": "blue InGaN LED at under 1 mA; LED current = (GP13 - this reading) / 1k",
+   "feeds": "R304 value",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.LED.D301",
+   "stage": "S4D",
+   "kind": "visual",
+   "what": "D301 shows red, green, blue, then white as the firmware cycles (GRB byte order)",
+   "measure": "look",
+   "expect": {
+    "ok": "the four colours in order, no flicker"
+   },
+   "basis": "WS2812B protocol at 800 kHz; VDD is the 5V rail (about 4.7 V here), so 3.3 V data is at or just above 0.7 x VDD (limits/WS2812B-2020.json VIH_RATIO, UNVERIFIED from memory)",
+   "feeds": "open item 4: level shifter or a 3.3 V-tolerant LED",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4D.I.D301",
+   "stage": "S4D",
+   "kind": "i",
+   "what": "rise of input current from D301 off to full white",
+   "measure": "USB meter, difference of two readings",
+   "expect": {
+    "min": 0.005,
+    "max": 0.045,
+    "unit": "A"
+   },
+   "basis": "WS2812B-2020 about 5 mA per colour at full scale, 12 mA for the larger packages (UNVERIFIED from memory)",
+   "feeds": "the 0.05 A budget on 5V",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4E.V.3V3",
+   "stage": "S4E",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4E.V.5V",
+   "stage": "S4E",
+   "kind": "v",
+   "what": "5V",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.4,
+    "min": 4.136,
+    "max": 4.664,
+    "unit": "V"
+   },
+   "basis": "set for this state: VBUS_F minus D101 at 0.35 A (0.40 to 0.45 V, UNVERIFIED from memory): 4.25 to 4.55 V",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "5V",
+   "hazardous": false
+  },
+  {
+   "id": "S4E.V.DVDD",
+   "stage": "S4E",
+   "kind": "v",
+   "what": "DVDD",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.1,
+    "min": 1.045,
+    "max": 1.155,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "DVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4E.V.VBUS_F",
+   "stage": "S4E",
+   "kind": "v",
+   "what": "VBUS_F",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.85,
+    "min": 4.656,
+    "max": 5.044,
+    "unit": "V"
+   },
+   "basis": "set for this state: VBUS 5.0 V minus the polyfuse at 0.35 A (0.05 to 0.30 V, UNVERIFIED from memory)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VBUS_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4E.V.F101",
+   "stage": "S4E",
+   "kind": "v",
+   "what": "polyfuse drop, VBUS minus VBUS_F, at 0.35 A: at switch-on and after 30 min",
+   "measure": "DMM across F101",
+   "expect": {
+    "min": 0.015,
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "0.15 to 0.85 ohm x 0.35 A (UNVERIFIED from memory). A drop that creeps up over minutes is the PTC warming toward its trip: 0.5 A hold is a 25 C figure and falls about 0.7 %/K, and F101 may sit near U102",
+   "feeds": "polyfuse part choice (not chosen in the BOM) and its distance from the LDO",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4E.V.D101",
+   "stage": "S4E",
+   "kind": "v",
+   "what": "D101 drop, VBUS_F minus 5V, at 0.35 A",
+   "measure": "DMM across D101",
+   "expect": {
+    "value": 0.42,
+    "min": 0.3,
+    "max": 0.52,
+    "unit": "V"
+   },
+   "basis": "B5819W at 0.35 A (UNVERIFIED from memory); the constraints' heat figure assumes 0.4 V",
+   "feeds": "D101 heat (0.14 W declared) and LDO headroom",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4E.V.3V3.load",
+   "stage": "S4E",
+   "kind": "v",
+   "what": "3V3 at J301 pin 14 with the loads on",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.2,
+    "max": 3.4,
+    "unit": "V"
+   },
+   "basis": "LDO in regulation with about 1.1 V of headroom",
+   "feeds": "LDO load regulation; copper drop to the header",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4E.T.SHT40",
+   "stage": "S4E",
+   "kind": "temp",
+   "what": "rise of the SHT40 temperature reading from loads off to loads on, after 30 min",
+   "measure": "firmware console, same ambient",
+   "expect": {
+    "max": 2.0,
+    "unit": "K"
+   },
+   "basis": "U102 dissipates about 0.33 W here (0.47 W at 5.25 V in); the sensor reads board heat (README open item 3). 2 K is a judgement limit, not a datasheet figure",
+   "feeds": "sensor placement away from U102 and U201; thermal relief slot",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4F.V.3V3",
+   "stage": "S4F",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4F.V.5V",
+   "stage": "S4F",
+   "kind": "v",
+   "what": "5V",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.8,
+    "min": 3.61,
+    "max": 3.99,
+    "unit": "V"
+   },
+   "basis": "set for this state: VBUS_F minus D101 at 0.35 A: 3.65 to 3.95 V (UNVERIFIED from memory)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "5V",
+   "hazardous": false
+  },
+  {
+   "id": "S4F.V.DVDD",
+   "stage": "S4F",
+   "kind": "v",
+   "what": "DVDD",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.1,
+    "min": 1.045,
+    "max": 1.155,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "DVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4F.V.VBUS_F",
+   "stage": "S4F",
+   "kind": "v",
+   "what": "VBUS_F",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.25,
+    "min": 4.08,
+    "max": 4.42,
+    "unit": "V"
+   },
+   "basis": "set for this state: VBUS 4.4 V minus the polyfuse at 0.35 A (UNVERIFIED from memory)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "VBUS_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4F.V.3V3.low",
+   "stage": "S4F",
+   "kind": "v",
+   "what": "3V3 at J301 pin 14, 0.30 A total, VBUS 4.4 V",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.2,
+    "max": 3.4,
+    "unit": "V"
+   },
+   "basis": "4.4 V - fuse 0.05 to 0.30 V - D101 0.42 V leaves 3.7 to 3.9 V at the LDO; AP7361C dropout 0.36 V at 1 A, about 0.12 V at 0.3 A (limits/AP7361C.json, UNVERIFIED from memory), so 3.3 V should hold with 0.25 V or more to spare",
+   "feeds": "D101 and F101 choice; whether the 0.2 A header allowance stands",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4F.V.headroom",
+   "stage": "S4F",
+   "kind": "v",
+   "what": "5V minus 3V3 (LDO headroom) in this state",
+   "measure": "DMM between J302 pin 1 and pin 3",
+   "expect": {
+    "min": 0.25,
+    "unit": "V"
+   },
+   "basis": "see the row above",
+   "feeds": "LDO dropout margin",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4G.V.3V3",
+   "stage": "S4G",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S4G.V.DVDD",
+   "stage": "S4G",
+   "kind": "v",
+   "what": "DVDD",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.1,
+    "min": 1.045,
+    "max": 1.155,
+    "unit": "V"
+   },
+   "basis": "regulated by U201 (hints: RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own)",
+   "feeds": "rail as designed",
+   "model": "netlist",
+   "net": "DVDD",
+   "hazardous": false
+  },
+  {
+   "id": "S4G.V.VBUS",
+   "stage": "S4G",
+   "kind": "v",
+   "what": "VBUS stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "VBUS",
+   "hazardous": false
+  },
+  {
+   "id": "S4G.V.VBUS_F",
+   "stage": "S4G",
+   "kind": "v",
+   "what": "VBUS_F stays off",
+   "measure": "DMM DC volts",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "no path from the applied source",
+   "feeds": "sequencing",
+   "net": "VBUS_F",
+   "hazardous": false
+  },
+  {
+   "id": "S4G.RUN",
+   "stage": "S4G",
+   "kind": "text",
+   "what": "the firmware runs as on USB power (LED cycle)",
+   "measure": "look",
+   "expect": {
+    "ok": "runs"
+   },
+   "basis": "5V feeds U102 directly",
+   "feeds": "header power input as a supported way to run the board",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4G.LED.D301.5V",
+   "stage": "S4G",
+   "kind": "visual",
+   "what": "D301 follows 1000 colour updates with no wrong colour or flicker, VDD = 5.0 V",
+   "measure": "look, or a firmware counter with a photodiode",
+   "expect": {
+    "ok": "no wrong colours"
+   },
+   "basis": "VIH = 0.7 x 5.0 = 3.5 V is above the 3.3 V data level: outside the limit on paper (limits/WS2812B-2020.json, UNVERIFIED from memory)",
+   "feeds": "open item 4: fit a level shifter, drop the LED's supply through a diode, or change to a 3.3 V-tolerant LED",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S5.VLOAD.3V3",
+   "stage": "S5",
+   "kind": "v",
+   "what": "3V3 at its declared load 0.3 A",
+   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
+   "expect": {
+    "value": 3.3,
+    "min": 3.201,
+    "max": 3.399,
+    "unit": "V"
+   },
+   "basis": "constraints current_a",
+   "feeds": "output capacitance and copper width",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D101",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D101 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.14 W (0.35 A at about 0.4 V)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.14,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.U102",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "U102 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K",
+    "model": 28.2,
+    "max": 36.66
+   },
+   "basis": "0.47 W ((5.25 V - 0.4 V Schottky - 3.3 V) x 0.30 A); x 60 K/W theta-JA = 28.2 K",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "model": "theta_ja",
+   "w": 0.47,
+   "hazardous": false
+  },
+  {
+   "id": "S6.USB.cdc",
+   "stage": "S6",
+   "kind": "text",
+   "what": "programmed board enumerates as the firmware's USB serial port (2e8a:000a) and echoes characters; survives 10 unplug / replug cycles and a 2 m cable through a hub",
+   "measure": "host terminal",
+   "expect": {
+    "ok": "port appears every time"
+   },
+   "basis": "pico-sdk stdio_usb_descriptors.c (USBD_VID 0x2E8A, USBD_PID 0x000a)",
+   "feeds": "USB pair layout and ESD array; crystal start-up time",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.BOOTSEL",
+   "stage": "S6",
+   "kind": "text",
+   "what": "hold BOOTSEL, tap RESET, release: RPI-RP2 drive appears; tap RESET alone: the firmware restarts",
+   "measure": "host",
+   "expect": {
+    "ok": "both"
+   },
+   "basis": "QSPI_SS strap read at reset (pico-bootrom-rp2040 bootrom/bootrom_main.c (read on GitHub 2026-12-26))",
+   "feeds": "R206 1k / R205 10k values and both buttons",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.SWD.id",
+   "stage": "S6",
+   "kind": "text",
+   "what": "debug probe on J303 reads the RP2040 (multidrop target id 0x01002927, two Cortex-M0+ cores) and halts / resumes core 0",
+   "measure": "openocd -f interface/cmsis-dap.cfg -f target/rp2040.cfg, board powered first",
+   "expect": {
+    "ok": "both cores found"
+   },
+   "basis": "raspberrypi/openocd tcl/target/rp2040.cfg (_CPUTAPID 0x01002927)",
+   "feeds": "SWD header pin order (SWCLK, GND, SWDIO)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.FLASH.id",
+   "stage": "S6",
+   "kind": "text",
+   "what": "flash JEDEC ID reads EF 40 18 (W25Q128JV-IQ, 16 MB); write and verify 1 MB of random data at the firmware's full QSPI clock",
+   "measure": "bring-up firmware or `picotool info -a`",
+   "expect": {
+    "ok": "ID EF 40 18 and verify passes"
+   },
+   "basis": "Winbond ID for the W25Q128JV-IQ (UNVERIFIED from memory)",
+   "feeds": "QSPI trace length and the second-stage boot loader choice (boot2_w25q080 works for this part, UNVERIFIED from memory)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.XTAL.ppm",
+   "stage": "S6",
+   "kind": "f",
+   "what": "crystal frequency error in ppm from 12 MHz ((f - 12e6) / 12, f in Hz), without touching the crystal: firmware routes XOSC to GP21 (clk_gpout0, divider 1)",
+   "measure": "frequency counter on J302 pin 9 (GP21)",
+   "expect": {
+    "value": 0,
+    "min": -30,
+    "max": 30,
+    "unit": "ppm"
+   },
+   "basis": "GP21 is a GPOUT pin (pico-sdk hardware/clocks.h clock_gpio_init: valid GPIOs 21, 23, 24, 25). +-30 ppm: ABM8-272-T3 tolerance (UNVERIFIED from memory); USB full speed needs +-2500 ppm",
+   "feeds": "C215 / C216 load capacitor value (the README's 10.5 pF load arithmetic)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.I2C.scan",
+   "stage": "S6",
+   "kind": "text",
+   "what": "I2C0 scan on GP24 (SDA) / GP25 (SCL) at 100 kHz and 400 kHz finds exactly one device, 0x44; its serial number reads (command 0x89) with a good CRC",
+   "measure": "bring-up firmware",
+   "expect": {
+    "ok": "only 0x44 answers"
+   },
+   "basis": "SHT40-AD1B address 0x44 (Sensirion embedded-i2c-sht4x sht4x_i2c.h: SHT40_I2C_ADDR_44, serial number command 0x89). GP24 / GP25 as I2C0 are UNVERIFIED from memory",
+   "feeds": "I2C pin choice, pull-ups, SHT40 soldering",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.I2C.rise",
+   "stage": "S6",
+   "kind": "t",
+   "what": "SCL rise time 0.3 to 0.7 x 3V3 at 400 kHz, nothing on the Qwiic connector",
+   "measure": "scope, 10:1 probe",
+   "expect": {
+    "max": 3e-07,
+    "unit": "s"
+   },
+   "basis": "I2C fast mode allows 300 ns (UNVERIFIED from memory); 2.2k with about 30 pF gives about 55 ns. A Qwiic module adds its own pull-ups in parallel (often 2.2k or 4.7k): the pin then sinks up to 3 mA",
+   "feeds": "pull-up value with Qwiic modules attached",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.SHT40.read",
+   "stage": "S6",
+   "kind": "text",
+   "what": "SHT40 temperature (command 0xFD) within 1.5 K of a reference thermometer beside the board after 10 min idle; humidity plausible",
+   "measure": "bring-up firmware and a reference thermometer",
+   "expect": {
+    "ok": "within 1.5 K"
+   },
+   "basis": "SHT40 typical accuracy +-0.2 K (UNVERIFIED from memory) plus board self-heating; command 0xFD from Sensirion's driver",
+   "feeds": "sensor placement (README open item 3)",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.ADC.gnd",
+   "stage": "S6",
+   "kind": "text",
+   "what": "ADC0 to ADC3 (J302 pins 8 to 5) read under 30 counts with the pin tied to GND and over 4050 counts tied to 3V3 (12-bit)",
+   "measure": "jumper wire on J302, bring-up firmware, 100-sample average",
+   "expect": {
+    "ok": "all four channels at both ends"
+   },
+   "basis": "ADC reference is ADC_AVDD = 3V3; RP2040 ADC offset and gain error figures UNVERIFIED from memory",
+   "feeds": "ADC pin mapping (GP26 to GP29); header pin order",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.ADC.mid",
+   "stage": "S6",
+   "kind": "v",
+   "what": "ADC0 with two equal 10k resistors from 3V3 to GND, converted with the measured 3V3",
+   "measure": "bring-up firmware, compare with a DMM on the same node",
+   "expect": {
+    "min": -0.03,
+    "max": 0.03,
+    "unit": "V"
+   },
+   "basis": "expect DMM and ADC to agree within 30 mV (about 1 % of full scale; RP2040 ADC error UNVERIFIED from memory)",
+   "feeds": "ADC supply filter; whether a calibration step is needed",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.ADC.noise",
+   "stage": "S6",
+   "kind": "text",
+   "what": "ADC0 at mid-scale: standard deviation over 1000 samples, with QSPI idle and during a flash read",
+   "measure": "bring-up firmware",
+   "expect": {
+    "ok": "under 6 counts in both cases (5 mV, budgets.json noise limit for ADC_AVDD)"
+   },
+   "basis": "budgets.json noise section",
+   "feeds": "ADC routing against QSPI_SCLK; ADC_AVDD filter",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.ADC.temp",
+   "stage": "S6",
+   "kind": "text",
+   "what": "on-chip temperature sensor (ADC4) reads ambient + 0 to 15 K with T = 27 - (V - 0.706) / 0.001721",
+   "measure": "bring-up firmware",
+   "expect": {
+    "ok": "plausible"
+   },
+   "basis": "pico-examples adc/onboard_temperature/onboard_temperature.c",
+   "feeds": "ADC and reference sanity without external parts",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.GPIO.walk",
+   "stage": "S6",
+   "kind": "text",
+   "what": "walking-one test over the 22 header GPIOs (GP0 to GP11, GP16 to GP21, GP26 to GP29): drive one high with the rest as pulled-down inputs; only that pin reads high and its header pin measures 3.3 V",
+   "measure": "bring-up firmware; spot-check header pins with a DMM",
+   "expect": {
+    "ok": "no pin follows another"
+   },
+   "basis": "netlist header mapping in top.py",
+   "feeds": "QFN solder bridges; header pin order silk",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.V.3V3.ripple",
+   "stage": "S6",
+   "kind": "v",
+   "what": "3V3 noise at C212, firmware running with flash access",
+   "measure": "scope, AC coupled, 20 MHz limit, spring-tip ground",
+   "expect": {
+    "max": 0.05,
+    "unit": "V"
+   },
+   "basis": "50 mV peak to peak is a judgement limit for a linear-regulated digital rail, not a datasheet figure",
+   "feeds": "decoupling placement round the QFN",
+   "net": null,
+   "hazardous": false
+  }
+ ],
+ "hazards": [
+  {
+   "rule": "VBUS: never above 5.5 V; keep the supply at or under 5.225 V (OVP 5.2 V, set by hand)",
+   "why": "D301.VDD on 5V (abs_max 5.5 V, x0.95)"
+  },
+  {
+   "rule": "connect the debug probe only while the board is powered, with the probe set to sense (not supply) the target voltage",
+   "why": "a probe's pull-ups back-power an unpowered MCU through its pins"
+  },
+  {
+   "rule": "one supply at a time: unplug USB before feeding 5 V into J302 pin 1, and never set a header supply below the USB voltage minus 0.4 V while a cable is in",
+   "why": "D101 blocks header to cable only. With a cable in and a lower header supply, VBUS feeds the header supply through F101 and D101 with nothing but the 0.5 A polyfuse to limit it"
+  },
+  {
+   "rule": "header 5V input (J302 pin 1): 4.5 to 5.0 V only, current-limited supply, polarity checked before switch-on",
+   "why": "no fuse, no reverse protection and no clamp on this pin; the WS2812B (5.3 V recommended maximum, UNVERIFIED from memory) and the LDO (6 V) sit directly on it"
+  },
+  {
+   "rule": "never feed the 3V3 header pins (J301 pin 14, J302 pin 3, Qwiic pin 2) from a supply; they are outputs",
+   "why": "driving an LDO's output with its input unpowered conducts backwards through the pass device into the 5V rail (AP7361C reverse-current behaviour UNVERIFIED from memory), and two sources fight when it is powered"
+  },
+  {
+   "rule": "no signal on any GPIO, ADC, SWD or I2C pin while the board is unpowered, and never above 3.3 V: the pins are not 5 V tolerant when IOVDD is off, and the ADC pins (GP26 to GP29) never are",
+   "why": "pin ESD diodes to IOVDD back-power the 3V3 rail; RP2040 absolute maximum IOVDD + 0.5 V (limits/RP2040.json, UNVERIFIED from memory)"
+  },
+  {
+   "rule": "never hang an external load on DVDD",
+   "why": "it is the RP2040's own 1.1 V core rail (on-chip regulator, 100 mA total, UNVERIFIED from memory); a slip of the probe puts 3.3 V on a 1.21 V pin"
+  },
+  {
+   "rule": "S5 is run with the loads of the 'declared load' stage on the header pins",
+   "why": "3V3's 0.30 A is 0.25 A of external load plus the board's own draw"
+  },
+  {
+   "rule": "do not probe XIN or XOUT_X with a scope probe to judge the oscillator; use XOUT or the GP21 clock output",
+   "why": "probe capacitance is as large as the 15 pF load capacitors and can stop or pull the oscillator"
+  },
+  {
+   "rule": "after a polyfuse trip, power off and wait a minute before going on; re-measure the polyfuse (S4A.R.F101)",
+   "why": "a PTC stays at a higher resistance for a while after tripping (UNVERIFIED from memory), which eats LDO headroom"
+  },
+  {
+   "rule": "SWD on J303: 3.3 V logic, ground first, no VTref and no power pin; use a probe that does not supply the target",
+   "why": "the header is SWCLK, GND, SWDIO only; a probe set to power the target would feed 3V3 through its signal pins"
+  },
+  {
+   "rule": "first host connection through a powered hub or a USB meter, not straight into a laptop port",
+   "why": "a fault on VBUS behind 100 nF is limited only by the port and F101"
+  },
+  {
+   "rule": "USB-C PD chargers are fine only because the board never asks for more than 5 V; do not use a PD trigger cable or a fixed-voltage adaptor above 5 V",
+   "why": "Rd on CC with no PD controller keeps a compliant source at 5 V; everything on VBUS is rated 5.5 to 6.5 V"
+  }
+ ],
+ "findings": [
+  {
+   "level": "warn",
+   "text": "source bench: 5 V leaves under 5 % to the ceiling 5.225 V (D301.VDD on 5V (abs_max 5.5 V, x0.95)); set OVP by hand at the front panel"
+  },
+  {
+   "level": "info",
+   "text": "source bench: ceiling row waived in hints: U101 (USBLC6-2 working voltage) (USBLC6-2 working voltage 5 V (UNVERIFIED from memory) against a USB bus that may sit at 5.5 V: the design waives it in top.py (waive 'standoff: U101'): breakdown is 6 V minimum, so the cost is leakage, not conduction. Without this the ceiling is 5.0 V and no real USB port (4.75 to 5.5 V) would be allowed)"
+  },
+  {
+   "level": "warn",
+   "text": "source bench: the ceiling rests on limits marked UNVERIFIED: D301.VDD"
+  },
+  {
+   "level": "info",
+   "text": "5 generated checks left out by hints.json skip_checks (reasons in the hints file): S4A.V.3V3, S4A.V.5V, S4A.V.DVDD, S4A.V.VBUS, S4A.V.VBUS_F"
+  }
+ ],
+ "decisions": [
+  "ADC and reference sanity without external parts",
+  "ADC pin mapping (GP26 to GP29); header pin order",
+  "ADC reference is the 3V3 rail: every ADC reading scales with it",
+  "ADC routing against QSPI_SCLK; ADC_AVDD filter",
+  "ADC supply filter fitted",
+  "ADC supply filter; whether a calibration step is needed",
+  "BOOTSEL path: the only way back into the boot ROM without a debug probe",
+  "C215 / C216 load capacitor value (the README's 10.5 pF load arithmetic)",
+  "D+ and D- not swapped or bridged",
+  "D101 and F101 choice; whether the 0.2 A header allowance stands",
+  "D101 heat (0.14 W declared) and LDO headroom",
+  "I2C pin choice, pull-ups, SHT40 soldering",
+  "LDO dropout margin",
+  "LDO load regulation; copper drop to the header",
+  "MCU alive before a computer is connected; idle power budget",
+  "QFN solder bridges; header pin order silk",
+  "QSPI trace length and the second-stage boot loader choice (boot2_w25q080 works for this part, UNVERIFIED from memory)",
+  "R101 fitted and the right value; C-to-C cables work",
+  "R102 fitted and the right value",
+  "R103 value / LED part: is the power LED bright enough",
+  "R206 1k / R205 10k values and both buttons",
+  "R304 value",
+  "R304 value: is the user LED bright enough",
+  "Rd values; orientation wiring of J101",
+  "SWD header pin order (SWCLK, GND, SWDIO)",
+  "USB pair layout and ESD array; crystal start-up time",
+  "USB pair, 27 ohm resistors, ESD array, crystal: the whole USB path",
+  "USB series resistors fitted; both connector D+ pads joined",
+  "WS2812B power-on state",
+  "a low reading means a failed or misplaced regulator: fix before power",
+  "a pin sitting high means a bridge to 3V3 or a neighbouring pull-up",
+  "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+  "assembly rework",
+  "assembly rework before any power",
+  "assembly rework before power",
+  "boot ROM reached USB mode; D+ path to the connector",
+  "both D+ / D- pad pairs and both CC resistors soldered",
+  "crystal, load capacitors and R204; explains a board that never enumerates",
+  "decoupling placement round the QFN",
+  "default state of the LED's driver",
+  "diode or switch drop as designed",
+  "firmware power states",
+  "firmware power states; quiescent budget",
+  "firmware toolchain and pin map",
+  "fuse part choice: its resistance comes straight off the LDO's headroom",
+  "header power input as a supported way to run the board",
+  "idle power budget",
+  "open item 4: fit a level shifter, drop the LED's supply through a diode, or change to a 3.3 V-tolerant LED",
+  "open item 4: level shifter or a 3.3 V-tolerant LED",
+  "orientation and part check",
+  "output capacitance and copper width",
+  "polyfuse part choice (not chosen in the BOM) and its distance from the LDO",
+  "pull-up / divider values",
+  "pull-up value with Qwiic modules attached",
+  "pull-ups fitted",
+  "rail as designed",
+  "regulator feedback resistors / part choice",
+  "reset button and RUN header pin",
+  "reset circuit and button orientation",
+  "sensor placement (README open item 3)",
+  "sensor placement away from U102 and U201; thermal relief slot",
+  "sequencing",
+  "solder bridge at J101, U101 or the QFN",
+  "solder bridge on the I2C pins",
+  "solder bridge on the pair",
+  "solder bridge under Y201",
+  "status LED resistor value",
+  "stop and find the short if it does",
+  "the 0.05 A budget on 5V",
+  "thermal derating and copper area; calibrates the thermal model",
+  "which ports and chargers the board may be used on"
+ ],
+ "hints_why": {
+  "rails": {
+   "3V3": "AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory)",
+   "DVDD": "RP2040 on-chip regulator: 1.1 V at reset, always on when VREG_VIN is powered (no enable pin). Datasheet limits about 1.05 to 1.16 V (UNVERIFIED from memory); the tool's 3 % window is tighter than the part's own"
+  },
+  "program": {
+   "U201": "Blank flash: the boot ROM tries 128 times to read a second-stage with a valid checksum, then falls into USB boot; BOOTSEL is QSPI_SS read low at reset by majority vote (pico-bootrom-rp2040 bootrom/bootrom_main.c (read on GitHub 2026-12-26)). USB CDC PID 0x000a: pico-sdk pico_stdio_usb/stdio_usb_descriptors.c. Target id 0x01002927: raspberrypi/openocd tcl/target/rp2040.cfg. Idle limit 50 mA: about 25 mA for an RP2040 running at 125 MHz plus flash and LEDs (UNVERIFIED from memory)"
+  }
+ }
+}

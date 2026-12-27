@@ -90,3 +90,10 @@ limits files it is checked against are in `../02-seeded-faults/limits/` with
 
     SYMBOL_DIRS=<kicad symbols>:<Battery-Bank hardware/Production> \
     LIMITS_DIR=../../02-seeded-faults/limits LIMITS_MAP=../../02-seeded-faults/limitsmap.json ./build.sh out
+
+## Keeping edits made in KiCad (DRAW_KEEP, spike 09)
+
+`DRAW_KEEP=1 ./build.sh` reads the sheets already in `out/sheets` before drawing and keeps every part where the
+person put it, with its wiring; only new parts are placed, removed parts are deleted with their stubs, and nets
+the change touched are repaired. Without `DRAW_KEEP` the output is byte-identical to before. How it works, tests
+and limits: `spikes/09-drawer-reconcile/README.md`; code: `design/reconcile.py`.

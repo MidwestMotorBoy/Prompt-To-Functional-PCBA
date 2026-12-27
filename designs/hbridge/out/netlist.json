@@ -209,7 +209,7 @@
   "C301": {
    "block": "Buck 3V3",
    "fields": {
-    "LCSC": "C13832",
+    "LCSC": "C50254",
     "MPN": "CL31B225KBHNNNE"
    },
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
@@ -401,7 +401,7 @@
   "D402": {
    "block": "MCU",
    "fields": {
-    "LCSC": "C72043",
+    "LCSC": "C965804",
     "MPN": "0603 green LED"
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
@@ -515,14 +515,14 @@
   "L301": {
    "block": "Buck 3V3",
    "fields": {
-    "LCSC": "C167879",
-    "MPN": "FNR4030S100MT"
+    "LCSC": "C167883",
+    "MPN": "FNR4030S220MT"
    },
    "footprint": "Inductor_SMD:L_Changjiang_FNR4030S",
    "lib": "Device:L",
    "order": 48,
    "section": "LMR16006 3.3 V buck",
-   "value": "10u"
+   "value": "22u"
   },
   "Q101": {
    "block": "Power Input",
@@ -734,7 +734,7 @@
   "R210": {
    "block": "H-Bridge",
    "fields": {
-    "LCSC": "C23140",
+    "LCSC": "C23164",
     "MPN": "0603WAF470KT5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -746,7 +746,7 @@
   "R211": {
    "block": "H-Bridge",
    "fields": {
-    "LCSC": "C23140",
+    "LCSC": "C23164",
     "MPN": "0603WAF470KT5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -758,7 +758,7 @@
   "R212": {
    "block": "H-Bridge",
    "fields": {
-    "LCSC": "C23140",
+    "LCSC": "C23164",
     "MPN": "0603WAF470KT5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -770,7 +770,7 @@
   "R213": {
    "block": "H-Bridge",
    "fields": {
-    "LCSC": "C23140",
+    "LCSC": "C23164",
     "MPN": "0603WAF470KT5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -939,15 +939,15 @@
   "U301": {
    "block": "Buck 3V3",
    "fields": {
-    "LCSC": "C290195",
-    "MPN": "LMR16006YDDCR",
-    "Notes": "symbol of the -Q1 part; same pins"
+    "LCSC": "C87080",
+    "MPN": "LMR16006XDDCR",
+    "Notes": "X = 0.7 MHz version (symbol of the Y-Q1 part, same pins); the Y version's minimum on-time is above what 3.3 V from 24-39 V needs"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "lib": "Regulator_Switching:LMR16006YQ",
    "order": 43,
    "section": "LMR16006 3.3 V buck",
-   "value": "LMR16006YDDCR"
+   "value": "LMR16006XDDCR"
   },
   "U401": {
    "block": "MCU",

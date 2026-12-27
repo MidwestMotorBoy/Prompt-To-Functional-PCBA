@@ -1,0 +1,50 @@
+{
+ "about": "Simulation checks for the sensor board (tools/sim): tolerance spread only; the regulators here have internal compensation, so there is no external loop to check. Run by tools/sim/checks/spread.py; syntax in tools/sim/checks/README_spread.md.",
+ "checks": [
+  {
+   "kind": "spread",
+   "name": "spread",
+   "policy": {
+    "R": "1%",
+    "C": "10%",
+    "L": "20%"
+   },
+   "mc": {
+    "n": 4000,
+    "seed": 1,
+    "k": 3
+   },
+   "gate": "wc",
+   "windows": [
+    {
+     "id": "v5",
+     "name": "5V0 rail against the ratings on it",
+     "unit": "V",
+     "expr": "V5",
+     "bind": {
+      "V5": "expect:Buck 5V/5V0"
+     },
+     "require": [
+      {
+       "lt": "net_max:5V0",
+       "label": "5V0 declared max_v"
+      },
+      {
+       "lt": "absmax:AP2112/VIN",
+       "label": "AP2112 VIN abs max"
+      },
+      {
+       "lt": "absmax:LP5907/IN",
+       "label": "LP5907 IN abs max"
+      },
+      {
+       "lt": "limit:LP5907/rec_max/0/max_v",
+       "label": "LP5907 IN recommended max",
+       "why": "limits/LP5907.json rec_max (UNVERIFIED)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

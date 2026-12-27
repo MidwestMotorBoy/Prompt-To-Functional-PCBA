@@ -1,0 +1,628 @@
+{
+ "ours": {
+  "base": {
+   "conn_diffs": 0,
+   "erc_total": 37,
+   "erc_errors": 3,
+   "erc_detail": "{('warning', 'footprint_link_issues'): 10, ('warning', 'lib_symbol_issues'): 23, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}",
+   "sheet_to_code_refs": "",
+   "log": "connectivity: 10 parts / 4 nets in code, 10 parts / 4 nets in sheet, 0 differences\nERC: 37 violations {('warning', 'footprint_link_issues'): 10, ('warning', 'lib_symbol_issues'): 23, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}"
+  },
+  "tidy": {
+   "conn_diffs": 0,
+   "erc_total": 37,
+   "erc_errors": 3,
+   "erc_detail": "{('warning', 'footprint_link_issues'): 10, ('warning', 'lib_symbol_issues'): 23, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}",
+   "sheet_to_code_refs": "",
+   "log": "connectivity: 10 parts / 4 nets in code, 10 parts / 4 nets in sheet, 0 differences\nERC: 37 violations {('warning', 'footprint_link_issues'): 10, ('warning', 'lib_symbol_issues'): 23, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}"
+  },
+  "add": {
+   "from_generated": {
+    "parts_before": 10,
+    "parts_after": 11,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [],
+    "parts_added": [
+     "C214"
+    ],
+    "refdes_changed": [],
+    "other_before": 41,
+    "other_after": 44,
+    "other_moved_or_deleted": 2,
+    "other_moved_or_deleted_by_kind": {
+     "label": 1,
+     "wire": 1
+    },
+    "other_new_or_moved": 5,
+    "other_new_or_moved_by_kind": {
+     "power": 1,
+     "label": 1,
+     "wire": 2,
+     "junction": 1
+    }
+   },
+   "from_tidy": {
+    "parts_before": 10,
+    "parts_after": 11,
+    "parts_moved": 2,
+    "moved": [
+     "C206 (116.84, 58.42, 0)->(116.84, 50.8, 0)",
+     "C207 (209.55, 55.88, 0)->(209.55, 50.8, 0)"
+    ],
+    "parts_removed": [],
+    "parts_added": [
+     "C214"
+    ],
+    "refdes_changed": [],
+    "other_before": 44,
+    "other_after": 44,
+    "other_moved_or_deleted": 12,
+    "other_moved_or_deleted_by_kind": {
+     "power": 2,
+     "label": 4,
+     "wire": 6
+    },
+    "other_new_or_moved": 12,
+    "other_new_or_moved_by_kind": {
+     "power": 3,
+     "label": 4,
+     "wire": 4,
+     "junction": 1
+    }
+   },
+   "tidy_kept": "tidy parts kept: 0/2 []\ntidy other items kept: 0/10",
+   "kicad": {
+    "conn_diffs": 0,
+    "erc_total": 40,
+    "erc_errors": 3,
+    "erc_detail": "{('warning', 'footprint_link_issues'): 11, ('warning', 'lib_symbol_issues'): 25, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}",
+    "sheet_to_code_refs": "",
+    "log": "connectivity: 11 parts / 4 nets in code, 11 parts / 4 nets in sheet, 0 differences\nERC: 40 violations {('warning', 'footprint_link_issues'): 11, ('warning', 'lib_symbol_issues'): 25, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}"
+   }
+  },
+  "pullup": {
+   "from_generated": {
+    "parts_before": 10,
+    "parts_after": 11,
+    "parts_moved": 3,
+    "moved": [
+     "U204 (157.48, 52.07, 0)->(176.53, 52.07, 0)",
+     "L201 (193.04, 44.45, 90)->(212.09, 44.45, 90)",
+     "C207 (209.55, 50.8, 0)->(228.6, 50.8, 0)"
+    ],
+    "parts_removed": [],
+    "parts_added": [
+     "R215"
+    ],
+    "refdes_changed": [],
+    "other_before": 41,
+    "other_after": 43,
+    "other_moved_or_deleted": 19,
+    "other_moved_or_deleted_by_kind": {
+     "power": 6,
+     "label": 4,
+     "wire": 6,
+     "junction": 2,
+     "no_connect": 1
+    },
+    "other_new_or_moved": 21,
+    "other_new_or_moved_by_kind": {
+     "power": 6,
+     "label": 4,
+     "wire": 8,
+     "junction": 2,
+     "no_connect": 1
+    }
+   },
+   "from_tidy": {
+    "parts_before": 10,
+    "parts_after": 11,
+    "parts_moved": 4,
+    "moved": [
+     "U204 (157.48, 52.07, 0)->(176.53, 52.07, 0)",
+     "C206 (116.84, 58.42, 0)->(116.84, 50.8, 0)",
+     "L201 (193.04, 44.45, 90)->(212.09, 44.45, 90)",
+     "C207 (209.55, 55.88, 0)->(228.6, 50.8, 0)"
+    ],
+    "parts_removed": [],
+    "parts_added": [
+     "R215"
+    ],
+    "refdes_changed": [],
+    "other_before": 44,
+    "other_after": 43,
+    "other_moved_or_deleted": 24,
+    "other_moved_or_deleted_by_kind": {
+     "power": 7,
+     "label": 4,
+     "wire": 10,
+     "junction": 2,
+     "no_connect": 1
+    },
+    "other_new_or_moved": 23,
+    "other_new_or_moved_by_kind": {
+     "power": 7,
+     "label": 4,
+     "wire": 9,
+     "junction": 2,
+     "no_connect": 1
+    }
+   },
+   "tidy_kept": "tidy parts kept: 0/2 []\ntidy other items kept: 0/10",
+   "kicad": {
+    "conn_diffs": 0,
+    "erc_total": 37,
+    "erc_errors": 2,
+    "erc_detail": "{('warning', 'footprint_link_issues'): 11, ('warning', 'lib_symbol_issues'): 24, ('error', 'power_pin_not_driven'): 2}",
+    "sheet_to_code_refs": "",
+    "log": "connectivity: 11 parts / 5 nets in code, 11 parts / 5 nets in sheet, 0 differences\nERC: 37 violations {('warning', 'footprint_link_issues'): 11, ('warning', 'lib_symbol_issues'): 24, ('error', 'power_pin_not_driven'): 2}"
+   }
+  },
+  "remove": {
+   "from_generated": {
+    "parts_before": 10,
+    "parts_after": 9,
+    "parts_moved": 9,
+    "moved": [
+     "U204 (157.48, 52.07, 0)->(144.78, 52.07, 0)",
+     "C206 (116.84, 50.8, 0)->(104.14, 50.8, 0)",
+     "C208 (102.87, 50.8, 0)->(90.17, 50.8, 0)",
+     "C209 (88.9, 50.8, 0)->(76.2, 50.8, 0)",
+     "C210 (74.93, 50.8, 0)->(62.23, 50.8, 0)",
+     "C211 (60.96, 50.8, 0)->(48.26, 50.8, 0)",
+     "C212 (46.99, 50.8, 0)->(34.29, 50.8, 0)",
+     "L201 (193.04, 44.45, 90)->(180.34, 44.45, 90)",
+     "C207 (209.55, 50.8, 0)->(196.85, 50.8, 0)"
+    ],
+    "parts_removed": [
+     "C213"
+    ],
+    "parts_added": [],
+    "refdes_changed": [],
+    "other_before": 41,
+    "other_after": 38,
+    "other_moved_or_deleted": 41,
+    "other_moved_or_deleted_by_kind": {
+     "power": 13,
+     "label": 5,
+     "wire": 13,
+     "junction": 9,
+     "no_connect": 1
+    },
+    "other_new_or_moved": 38,
+    "other_new_or_moved_by_kind": {
+     "power": 12,
+     "label": 5,
+     "wire": 12,
+     "junction": 8,
+     "no_connect": 1
+    }
+   },
+   "from_tidy": {
+    "parts_before": 10,
+    "parts_after": 9,
+    "parts_moved": 9,
+    "moved": [
+     "U204 (157.48, 52.07, 0)->(144.78, 52.07, 0)",
+     "C206 (116.84, 58.42, 0)->(104.14, 50.8, 0)",
+     "C208 (102.87, 50.8, 0)->(90.17, 50.8, 0)",
+     "C209 (88.9, 50.8, 0)->(76.2, 50.8, 0)",
+     "C210 (74.93, 50.8, 0)->(62.23, 50.8, 0)",
+     "C211 (60.96, 50.8, 0)->(48.26, 50.8, 0)",
+     "C212 (46.99, 50.8, 0)->(34.29, 50.8, 0)",
+     "L201 (193.04, 44.45, 90)->(180.34, 44.45, 90)",
+     "C207 (209.55, 55.88, 0)->(196.85, 50.8, 0)"
+    ],
+    "parts_removed": [
+     "C213"
+    ],
+    "parts_added": [],
+    "refdes_changed": [],
+    "other_before": 44,
+    "other_after": 38,
+    "other_moved_or_deleted": 44,
+    "other_moved_or_deleted_by_kind": {
+     "power": 13,
+     "label": 5,
+     "wire": 16,
+     "junction": 9,
+     "no_connect": 1
+    },
+    "other_new_or_moved": 38,
+    "other_new_or_moved_by_kind": {
+     "power": 12,
+     "label": 5,
+     "wire": 12,
+     "junction": 8,
+     "no_connect": 1
+    }
+   },
+   "tidy_kept": "tidy parts kept: 0/2 []\ntidy other items kept: 0/10",
+   "kicad": {
+    "conn_diffs": 0,
+    "erc_total": 34,
+    "erc_errors": 3,
+    "erc_detail": "{('warning', 'footprint_link_issues'): 9, ('warning', 'lib_symbol_issues'): 21, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}",
+    "sheet_to_code_refs": "",
+    "log": "connectivity: 9 parts / 4 nets in code, 9 parts / 4 nets in sheet, 0 differences\nERC: 34 violations {('warning', 'footprint_link_issues'): 9, ('warning', 'lib_symbol_issues'): 21, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}"
+   }
+  },
+  "rename": {
+   "from_generated": {
+    "parts_before": 10,
+    "parts_after": 10,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [],
+    "parts_added": [],
+    "refdes_changed": [],
+    "other_before": 41,
+    "other_after": 41,
+    "other_moved_or_deleted": 1,
+    "other_moved_or_deleted_by_kind": {
+     "label": 1
+    },
+    "other_new_or_moved": 1,
+    "other_new_or_moved_by_kind": {
+     "label": 1
+    }
+   },
+   "from_tidy": {
+    "parts_before": 10,
+    "parts_after": 10,
+    "parts_moved": 2,
+    "moved": [
+     "C206 (116.84, 58.42, 0)->(116.84, 50.8, 0)",
+     "C207 (209.55, 55.88, 0)->(209.55, 50.8, 0)"
+    ],
+    "parts_removed": [],
+    "parts_added": [],
+    "refdes_changed": [],
+    "other_before": 44,
+    "other_after": 41,
+    "other_moved_or_deleted": 10,
+    "other_moved_or_deleted_by_kind": {
+     "power": 2,
+     "label": 3,
+     "wire": 5
+    },
+    "other_new_or_moved": 7,
+    "other_new_or_moved_by_kind": {
+     "power": 2,
+     "label": 3,
+     "wire": 2
+    }
+   },
+   "tidy_kept": "tidy parts kept: 0/2 []\ntidy other items kept: 0/10",
+   "kicad": {
+    "conn_diffs": 0,
+    "erc_total": 37,
+    "erc_errors": 3,
+    "erc_detail": "{('warning', 'footprint_link_issues'): 10, ('warning', 'lib_symbol_issues'): 23, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}",
+    "sheet_to_code_refs": "",
+    "log": "connectivity: 10 parts / 4 nets in code, 10 parts / 4 nets in sheet, 0 differences\nERC: 37 violations {('warning', 'footprint_link_issues'): 10, ('warning', 'lib_symbol_issues'): 23, ('warning', 'isolated_pin_label'): 1, ('error', 'power_pin_not_driven'): 2, ('error', 'pin_not_driven'): 1}"
+   }
+  }
+ },
+ "diode": {
+  "base": {
+   "conn_diffs": 0,
+   "erc_total": 34,
+   "erc_errors": 4,
+   "erc_detail": "{('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 19, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 10}",
+   "sheet_to_code_refs": "L1->L201, U1->U204",
+   "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 10 parts / 4 nets in code, 10 parts / 4 nets in sheet, 0 differences\nERC: 34 violations {('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 19, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 10}"
+  },
+  "tidy": {
+   "conn_diffs": 0,
+   "erc_total": 34,
+   "erc_errors": 4,
+   "erc_detail": "{('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 19, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 10}",
+   "sheet_to_code_refs": "L1->L201, U1->U204",
+   "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 10 parts / 4 nets in code, 10 parts / 4 nets in sheet, 0 differences\nERC: 34 violations {('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 19, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 10}"
+  },
+  "add": {
+   "from_generated": {
+    "parts_before": 10,
+    "parts_after": 11,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [],
+    "parts_added": [
+     "C214"
+    ],
+    "refdes_changed": [],
+    "other_before": 60,
+    "other_after": 64,
+    "other_moved_or_deleted": 0,
+    "other_moved_or_deleted_by_kind": {},
+    "other_new_or_moved": 4,
+    "other_new_or_moved_by_kind": {
+     "power": 2,
+     "wire": 2
+    },
+    "build_log": [
+     "Warning: [missing_symbol] Linked KiCad schematic: component 'C214.C' unit 1 is not placed",
+     "Warning: [disconnected_net] Linked KiCad schematic: net '3V3' is missing 1 connection(s)",
+     "Warning: [disconnected_net] Linked KiCad schematic: net 'GND' is missing 1 connection(s)",
+     "\u2713 rail.zen (11 components)"
+    ],
+    "apply_log": [
+     "\u2713 rail.zen schematic updated (/tmp/diode/run4/zw/add_generated/eda/rail.kicad_sch)"
+    ],
+    "apply_rc": 0
+   },
+   "kicad_generated": {
+    "conn_diffs": 0,
+    "erc_total": 38,
+    "erc_errors": 4,
+    "erc_detail": "{('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 22, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 11}",
+    "sheet_to_code_refs": "L1->L201, U1->U204",
+    "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 11 parts / 4 nets in code, 11 parts / 4 nets in sheet, 0 differences\nERC: 38 violations {('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 22, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 11}"
+   },
+   "from_tidy": {
+    "parts_before": 10,
+    "parts_after": 11,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [],
+    "parts_added": [
+     "C214"
+    ],
+    "refdes_changed": [],
+    "other_before": 62,
+    "other_after": 66,
+    "other_moved_or_deleted": 0,
+    "other_moved_or_deleted_by_kind": {},
+    "other_new_or_moved": 4,
+    "other_new_or_moved_by_kind": {
+     "power": 2,
+     "wire": 2
+    },
+    "build_log": [
+     "Warning: [missing_symbol] Linked KiCad schematic: component 'C214.C' unit 1 is not placed",
+     "Warning: [disconnected_net] Linked KiCad schematic: net '3V3' is missing 1 connection(s)",
+     "Warning: [disconnected_net] Linked KiCad schematic: net 'GND' is missing 1 connection(s)",
+     "\u2713 rail.zen (11 components)"
+    ],
+    "apply_log": [
+     "\u2713 rail.zen schematic updated (/tmp/diode/run4/zw/add_tidy/eda/rail.kicad_sch)"
+    ],
+    "apply_rc": 0
+   },
+   "kicad_tidy": {
+    "conn_diffs": 0,
+    "erc_total": 38,
+    "erc_errors": 4,
+    "erc_detail": "{('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 22, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 11}",
+    "sheet_to_code_refs": "L1->L201, U1->U204",
+    "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 11 parts / 4 nets in code, 11 parts / 4 nets in sheet, 0 differences\nERC: 38 violations {('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 22, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 11}"
+   },
+   "tidy_kept": "tidy parts kept: 2/2 ['C207', 'L1']\ntidy other items kept: 11/11"
+  },
+  "pullup": {
+   "from_generated": {
+    "parts_before": 10,
+    "parts_after": 11,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [],
+    "parts_added": [
+     "R215"
+    ],
+    "refdes_changed": [],
+    "other_before": 60,
+    "other_after": 63,
+    "other_moved_or_deleted": 0,
+    "other_moved_or_deleted_by_kind": {},
+    "other_new_or_moved": 3,
+    "other_new_or_moved_by_kind": {
+     "power": 1,
+     "label": 1,
+     "wire": 1
+    },
+    "build_log": [
+     "Warning: [missing_symbol] Linked KiCad schematic: component 'R215.R' unit 1 is not placed",
+     "Warning: [disconnected_net] Linked KiCad schematic: net '3V3' is missing 1 connection(s)",
+     "Warning: [disconnected_net] Linked KiCad schematic: net '3V3_SLEEP' is missing 1 connection(s)",
+     "\u2713 rail.zen (11 components)"
+    ],
+    "apply_log": [
+     "\u2713 rail.zen schematic updated (/tmp/diode/run4/zw/pullup_generated/eda/rail.kicad_sch)"
+    ],
+    "apply_rc": 0
+   },
+   "kicad_generated": {
+    "conn_diffs": 0,
+    "erc_total": 35,
+    "erc_errors": 3,
+    "erc_detail": "{('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 21, ('warning', 'footprint_link_issues'): 11}",
+    "sheet_to_code_refs": "L1->L201, U1->U204",
+    "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 11 parts / 5 nets in code, 11 parts / 5 nets in sheet, 0 differences\nERC: 35 violations {('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 21, ('warning', 'footprint_link_issues'): 11}"
+   },
+   "from_tidy": {
+    "parts_before": 10,
+    "parts_after": 11,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [],
+    "parts_added": [
+     "R215"
+    ],
+    "refdes_changed": [],
+    "other_before": 62,
+    "other_after": 65,
+    "other_moved_or_deleted": 0,
+    "other_moved_or_deleted_by_kind": {},
+    "other_new_or_moved": 3,
+    "other_new_or_moved_by_kind": {
+     "power": 1,
+     "label": 1,
+     "wire": 1
+    },
+    "build_log": [
+     "Warning: [missing_symbol] Linked KiCad schematic: component 'R215.R' unit 1 is not placed",
+     "Warning: [disconnected_net] Linked KiCad schematic: net '3V3' is missing 1 connection(s)",
+     "Warning: [disconnected_net] Linked KiCad schematic: net '3V3_SLEEP' is missing 1 connection(s)",
+     "\u2713 rail.zen (11 components)"
+    ],
+    "apply_log": [
+     "\u2713 rail.zen schematic updated (/tmp/diode/run4/zw/pullup_tidy/eda/rail.kicad_sch)"
+    ],
+    "apply_rc": 0
+   },
+   "kicad_tidy": {
+    "conn_diffs": 0,
+    "erc_total": 35,
+    "erc_errors": 3,
+    "erc_detail": "{('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 21, ('warning', 'footprint_link_issues'): 11}",
+    "sheet_to_code_refs": "L1->L201, U1->U204",
+    "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 11 parts / 5 nets in code, 11 parts / 5 nets in sheet, 0 differences\nERC: 35 violations {('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 21, ('warning', 'footprint_link_issues'): 11}"
+   },
+   "tidy_kept": "tidy parts kept: 2/2 ['C207', 'L1']\ntidy other items kept: 11/11"
+  },
+  "remove": {
+   "from_generated": {
+    "parts_before": 10,
+    "parts_after": 9,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [
+     "C213"
+    ],
+    "parts_added": [],
+    "refdes_changed": [],
+    "other_before": 60,
+    "other_after": 60,
+    "other_moved_or_deleted": 0,
+    "other_moved_or_deleted_by_kind": {},
+    "other_new_or_moved": 0,
+    "other_new_or_moved_by_kind": {},
+    "build_log": [
+     "Warning: [unexpected_symbol] Linked KiCad schematic: component 'C213.C' unit 1 is not in the netlist",
+     "\u2713 rail.zen (9 components)"
+    ],
+    "apply_log": [
+     "\u2713 rail.zen schematic updated (/tmp/diode/run4/zw/remove_generated/eda/rail.kicad_sch)"
+    ],
+    "apply_rc": 0
+   },
+   "kicad_generated": {
+    "conn_diffs": 0,
+    "erc_total": 34,
+    "erc_errors": 4,
+    "erc_detail": "{('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 18, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 9, ('warning', 'unconnected_wire_endpoint'): 2}",
+    "sheet_to_code_refs": "L1->L201, U1->U204",
+    "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 9 parts / 4 nets in code, 9 parts / 4 nets in sheet, 0 differences\nERC: 34 violations {('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 18, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 9, ('warning', 'unconnected_wire_endpoint'): 2}"
+   },
+   "from_tidy": {
+    "parts_before": 10,
+    "parts_after": 9,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [
+     "C213"
+    ],
+    "parts_added": [],
+    "refdes_changed": [],
+    "other_before": 62,
+    "other_after": 62,
+    "other_moved_or_deleted": 0,
+    "other_moved_or_deleted_by_kind": {},
+    "other_new_or_moved": 0,
+    "other_new_or_moved_by_kind": {},
+    "build_log": [
+     "Warning: [unexpected_symbol] Linked KiCad schematic: component 'C213.C' unit 1 is not in the netlist",
+     "\u2713 rail.zen (9 components)"
+    ],
+    "apply_log": [
+     "\u2713 rail.zen schematic updated (/tmp/diode/run4/zw/remove_tidy/eda/rail.kicad_sch)"
+    ],
+    "apply_rc": 0
+   },
+   "kicad_tidy": {
+    "conn_diffs": 0,
+    "erc_total": 34,
+    "erc_errors": 4,
+    "erc_detail": "{('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 18, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 9, ('warning', 'unconnected_wire_endpoint'): 2}",
+    "sheet_to_code_refs": "L1->L201, U1->U204",
+    "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 9 parts / 4 nets in code, 9 parts / 4 nets in sheet, 0 differences\nERC: 34 violations {('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 18, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 9, ('warning', 'unconnected_wire_endpoint'): 2}"
+   },
+   "tidy_kept": "tidy parts kept: 2/2 ['C207', 'L1']\ntidy other items kept: 11/11"
+  },
+  "rename": {
+   "from_generated": {
+    "parts_before": 10,
+    "parts_after": 10,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [],
+    "parts_added": [],
+    "refdes_changed": [],
+    "other_before": 60,
+    "other_after": 60,
+    "other_moved_or_deleted": 2,
+    "other_moved_or_deleted_by_kind": {
+     "label": 2
+    },
+    "other_new_or_moved": 2,
+    "other_new_or_moved_by_kind": {
+     "label": 2
+    },
+    "build_log": [
+     "Warning: [unexpected_net] Linked KiCad schematic: net 'SW_3V3' is not in the netlist",
+     "\u2713 rail.zen (10 components)"
+    ],
+    "apply_log": [
+     "\u2713 rail.zen schematic updated (/tmp/diode/run4/zw/rename_generated/eda/rail.kicad_sch)"
+    ],
+    "apply_rc": 0
+   },
+   "kicad_generated": {
+    "conn_diffs": 0,
+    "erc_total": 34,
+    "erc_errors": 4,
+    "erc_detail": "{('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 19, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 10}",
+    "sheet_to_code_refs": "L1->L201, U1->U204",
+    "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 10 parts / 4 nets in code, 10 parts / 4 nets in sheet, 0 differences\nERC: 34 violations {('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 19, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 10}"
+   },
+   "from_tidy": {
+    "parts_before": 10,
+    "parts_after": 10,
+    "parts_moved": 0,
+    "moved": [],
+    "parts_removed": [],
+    "parts_added": [],
+    "refdes_changed": [],
+    "other_before": 62,
+    "other_after": 62,
+    "other_moved_or_deleted": 2,
+    "other_moved_or_deleted_by_kind": {
+     "label": 2
+    },
+    "other_new_or_moved": 2,
+    "other_new_or_moved_by_kind": {
+     "label": 2
+    },
+    "build_log": [
+     "Warning: [unexpected_net] Linked KiCad schematic: net 'SW_3V3' is not in the netlist",
+     "\u2713 rail.zen (10 components)"
+    ],
+    "apply_log": [
+     "\u2713 rail.zen schematic updated (/tmp/diode/run4/zw/rename_tidy/eda/rail.kicad_sch)"
+    ],
+    "apply_rc": 0
+   },
+   "kicad_tidy": {
+    "conn_diffs": 0,
+    "erc_total": 35,
+    "erc_errors": 4,
+    "erc_detail": "{('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 19, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 10, ('warning', 'unconnected_wire_endpoint'): 1}",
+    "sheet_to_code_refs": "L1->L201, U1->U204",
+    "log": "refdes (sheet -> code name): L1->L201, U1->U204\nconnectivity: 10 parts / 4 nets in code, 10 parts / 4 nets in sheet, 0 differences\nERC: 35 violations {('error', 'pin_not_driven'): 1, ('error', 'power_pin_not_driven'): 3, ('warning', 'lib_symbol_issues'): 19, ('warning', 'isolated_pin_label'): 1, ('warning', 'footprint_link_issues'): 10, ('warning', 'unconnected_wire_endpoint'): 1}"
+   },
+   "tidy_kept": "tidy parts kept: 2/2 ['C207', 'L1']\ntidy other items kept: 9/11"
+  }
+ }
+}

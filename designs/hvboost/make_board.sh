@@ -9,7 +9,7 @@ cd "$(dirname "$0")"; D=$PWD; REPO=$(cd ../.. && pwd); PACK=$REPO/tools/layout/b
 W=${1:-$(mktemp -d)}; mkdir -p "$W"
 cp $REPO/tools/import/netlist_to_board.py $REPO/tools/layout/place/fpdump.py $REPO/tools/layout/place/apply.py $D/keepouts.py $D/out/netlist.json $D/mech.json "$W/"
 cp $REPO/tools/layout/boards/pdtap/template/board.kicad_pcb "$W/settings.kicad_pcb"
-K="docker run --rm -u 0 -v $W:/w -w /w kicad/kicad:10.0 sh -c"
+K="docker run --rm -u 0 -v $W:/w -w /w ${KICAD_PY_IMAGE:-${KICAD_IMAGE:-kicad/kicad:10.0}} sh -c"
 $K "python3 netlist_to_board.py netlist.json mech.json settings.kicad_pcb raw.kicad_pcb 2>&1 | grep -v swig; python3 fpdump.py raw.kicad_pcb dump.json 2>&1 | tail -1; chmod a+rw *"
 PLACE_RULES=$PACK/place_rules.json python3 $REPO/tools/layout/place/park.py "$W/dump.json" "$W/park.json"
 $K "python3 apply.py raw.kicad_pcb parked.kicad_pcb park.json 2>&1 | grep -v swig | tail -2; python3 keepouts.py parked.kicad_pcb mech.json board.kicad_pcb 2>&1 | grep -v swig; chmod a+rw *"

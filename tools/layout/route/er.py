@@ -71,6 +71,12 @@ EDGE_NET = -2
 _NOFLOW = np.zeros((2, 1, 1, 1), np.float32)
 
 
+def _lv(v):
+    """a per-layer margin as the stores broadcast it: a plain float when it is the same on every layer, else (NL, 1, 1)"""
+    v = np.asarray(v, np.float32)
+    return float(v[0]) if np.allclose(v, v[0]) else v.reshape(-1, 1, 1)
+
+
 def layer_index(tok):
     """a layer given as an index into the stack (0 = F.Cu) or by name: F, B, In2, In2.Cu"""
     t = str(tok).strip()
@@ -709,13 +715,22 @@ class World:
         self.cclr = True; self.C = C; self.hc = set(); self.small = set()       # the pair clearances hold the HighCurrent rule too
         DMAX = max(DMAX, math.ceil((C.max + 0.6 + TOL_D) * 10 - 1e-6) / 10)
         sg = C.sigs; cols = {}; self._gof = {}; self._sig = {}
+        # per layer: a rule with a (layer outer / inner / name) clause holds only there (a high-voltage board keeps the
+        # wide outer spacing and the smaller inner one). A column holds, for each signature q, its clearance on each layer.
+        lay = [C.layer_name(LAYERS[L]) for L in range(NL)]
         for t in sg:
             for pad in (False, True):
-                col = tuple(max(C.sclr(q, t, False, pad), CLR) for q in sg)
-                self._gof[(t, pad)] = None if max(col) <= CLR + 1e-6 else cols.setdefault(col, len(cols))
-        low = {q: min([c[i] for c in cols] + ([CLR] if None in self._gof.values() else [])) for i, q in enumerate(sg)}
-        # what a net of each signature needs over CLR: from everything (its smallest), and from each group beyond that
-        self._need = {q: (low[q] - CLR, [(g, c[i] - CLR) for c, g in cols.items() if c[i] > low[q] + 1e-6]) for i, q in enumerate(sg)}
+                col = tuple(tuple(max(C.sclr(q, t, False, pad, ln), CLR) for ln in lay) for q in sg)
+                self._gof[(t, pad)] = None if max(max(c) for c in col) <= CLR + 1e-6 else cols.setdefault(col, len(cols))
+        free = None in self._gof.values()
+        low = {q: np.array([min([c[i][L] for c in cols] + ([CLR] if free else [])) for L in range(NL)], np.float32) for i, q in enumerate(sg)}
+        # what a net of each signature needs over CLR, per layer: from everything (its smallest), and from each group beyond that
+        self._need = {}
+        for i, q in enumerate(sg):
+            more = [(g, np.array(c[i], np.float32) - CLR) for c, g in cols.items() if (np.array(c[i]) > low[q] + 1e-6).any()]
+            self._need[q] = (_lv(low[q] - CLR), [(g, _lv(e)) for g, e in more])
+        # the edge: a net's own edge_clearance rule (a high-voltage class) over the board's, per layer
+        self._edge_x = {q: _lv(np.array([max(0.0, (C.sedge(q, False, ln) or 0.0) - EDGE_CLR) for ln in lay], np.float32)) for q in sg}
         self.Gs = [DS(self.NY, self.NX) for _ in cols]; self.Gd = [DS(self.NY, self.NX) for _ in cols]
         if verbose: print(C.text() + "; distances to %.1f mm" % DMAX, flush=True)
 
@@ -734,14 +749,16 @@ class World:
         d = base.other(n, y0, y1, x0, x1)
         if not self.cclr: return d
         lo, more = self._need[self._sg(n)]
-        if lo > 0: d = d - lo
+        if np.any(lo > 0): d = d - lo
         for g, e in more: d = np.minimum(d, groups[g].other(n, y0, y1, x0, x1) - e)
         return d.astype(np.float32)
 
     def sd(self, n, y0, y1, x0, x1):
         """distance to the nearest static copper of another net, as net n sees it: legal is >= CLR + half width"""
         d = self._eff(self.As, self.Gs, n, y0, y1, x0, x1)
-        return np.minimum(d, self.edge[None, y0:y1, x0:x1]) if self.cclr else d
+        if not self.cclr: return d
+        ex = self._edge_x[self._sg(n)]
+        return np.minimum(d, self.edge[None, y0:y1, x0:x1] - ex) if np.any(ex > 0) else np.minimum(d, self.edge[None, y0:y1, x0:x1])
 
     def dd(self, n, y0, y1, x0, x1): return self._eff(self.Ad, self.Gd, n, y0, y1, x0, x1)       # the same for routed copper
     def rd(self, n, y0, y1, x0, x1): return self._eff(self.Rs, self.Gr, n, y0, y1, x0, x1)       # and for escape reservations
@@ -749,11 +766,11 @@ class World:
     def reach_x(self, n):
         """the most net n keeps over CLR from anything"""
         lo, more = self._need[self._sg(n)]
-        return max([lo] + [e for _, e in more])
+        return float(max([np.max(lo)] + [np.max(e) for _, e in more] + [np.max(self._edge_x[self._sg(n)])]))
 
-    def xtra(self, n, m, pad=False):
-        """mm over CLR that net n's tracks and vias keep from copper of net m"""
-        if self.cclr: return max(0.0, self.C.sclr(self._sg(n), self._sg(m), False, pad) - CLR)
+    def xtra(self, n, m, pad=False, L=None):
+        """mm over CLR that net n's tracks and vias keep from copper of net m (on layer index L; None: the most on any layer)"""
+        if self.cclr: return max(0.0, self.C.sclr(self._sg(n), self._sg(m), False, pad, None if L is None else self.C.layer_name(LAYERS[L])) - CLR)
         return (HC_CLR - CLR) if ((n in self.small and m in self.hc) or (n in self.hc and m in self.small)) else 0.0
 
     # ---------------------------------------------------------------- helpers

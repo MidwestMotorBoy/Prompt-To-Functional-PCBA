@@ -62,7 +62,7 @@ def buck():
         sw = declare(Net("SW"), kind="switching", current_a=0.6, swing_v=26.4, edge_ns=5, max_v=46, normal_v=26.4)
         cb, fb = Net("BOOT"), Net("FB")
         u["VIN"] += vin; u["~{SHDN}"] += vin; u["GND"] += gnd; u["SW"] += sw; u["CB"] += cb; u["FB"] += fb
-        C("C201", "2.2u 50V", "1206", vin, gnd, serves="U201.VIN", LCSC="C13832", MPN="CL31B225KBHNNNE")
+        C("C201", "2.2u 50V", "1206", vin, gnd, serves="U201.VIN", LCSC="C50254", MPN="CL31B225KBHNNNE")
         C("C202", "100n 50V", "0603", vin, gnd, serves="U201.VIN", **P100N)
         C("C203", "100n 50V", "0603", cb, sw, serves="U201.CB", **P100N)
         d = part("Device", "D_Schottky", "D201", "SS16", "Diode_SMD:D_SMA", LCSC="C408259", MPN="SS16")
@@ -114,8 +114,10 @@ def afe(sclk, din, dout, cs, drdy):
         j = part("Connector", "Screw_Terminal_01x05", "J401", "LOAD CELL", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",
                  LCSC="", MPN="PT 1,5/ 5-3,5-H (1984646)", Notes="1 SHIELD, 2 EXC-, 3 EXC+, 4 SIG-, 5 SIG+; through-hole: hand-solder or consign")
         j[1] += shield; j[2] += exc_n; j[3] += exc_p; j[4] += sig_n; j[5] += sig_p     # the order the ADC pins leave its package: no pair crosses another
-        R("R401", "10R", "0603", avdd, exc_p, **P10R, Notes="limits the current into a shorted cable; its drop is outside the measurement (reference sensed behind it)")
-        R("R402", "10R", "0603", exc_n, gnd, **P10R)
+        # 1206 0.75 W (Vishay CRCW-HP): a shorted excitation puts 3.3 V / 20 ohm = 165 mA through both, 0.27 W each (an 0603 is 0.1 W)
+        P10R_HP = dict(LCSC="C511457", MPN="CRCW120610R0FKEAHP")
+        R("R401", "10R", "1206", avdd, exc_p, **P10R_HP, Notes="limits the current into a shorted cable; its drop is outside the measurement (reference sensed behind it); 0.27 W into a short, rated 0.75 W")
+        R("R402", "10R", "1206", exc_n, gnd, **P10R_HP)
         C("C401", "100n 50V", "0603", exc_p, gnd, **P100N)
         C("C402", "100n 50V", "0603", exc_n, gnd, **P100N)
         t = part("Device", "D_TVS", "D401", "PESD5V0S1BA", "Diode_SMD:D_SOD-323", LCSC="", MPN="PESD5V0S1BA",
@@ -194,7 +196,7 @@ def mcu(sclk, din, dout, cs, drdy, tx, rx, de):
         s[1] += v3v3; s[2] += swclk; s[3] += gnd; s[4] += swdio; s[5] += nrst
         la = Net("LED_A")
         R("R501", "1k", "0603", led, la, **P1K)
-        d = part("Device", "LED", "D501", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C72043", MPN="0603 green LED")
+        d = part("Device", "LED", "D501", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C965804", MPN="XL-1608UGC-04")
         d["A"] += la; d["K"] += gnd
         volts(3.6, nrst, swdio, swclk, led, la)
 

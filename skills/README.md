@@ -8,11 +8,13 @@ commands. Start with `layout-flow`.
 
 | Skill | Covers |
 |---|---|
+| `requirements-dialogue` | the first stage, before any layout: prompt to a signed `requirements.yaml` by one multiple-choice question at a time, budgets checked in code (`tools/requirements`) |
 | `layout-flow` | reading a board you have not seen, the stages, the gate after each, budget by board size, hand-over |
 | `layout-placement` | placing every part from a clean start board (only the mechanically fixed parts on it) as a moves file; placement check, render, screen; adjusting an existing placement |
 | `layout-placement-team` | for the coordinating agent of a board worth more than an hour of placement: independent placers, blind pairwise judging, a merge by a lead engineer |
 | `layout-power-and-routing` | power copper plan and hand overrides, Kelvin taps, routing, closing, cleanup |
 | `layout-verify-and-grade` | the gate, the 100-point rubric, the picture review by a reviewer that did not lay the board out, solver caveats |
+| `bringup-stage` | after the schematic gate: the bring-up plan from `tools/bringup` (safe supply limits, power states, staged checks, hazards), board hints, and recording bench readings against the predictions |
 
 To use them as Claude skills, copy or link the five folders into `.claude/skills/`. The older Battery-Bank skills in
 `.claude/skills/pcb-*` stay as background reading; where they differ, these win for the layout stage.

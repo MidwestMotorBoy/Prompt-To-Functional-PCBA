@@ -1,0 +1,4 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301.3", "D301.4", "U201.15", "D101"], "nets": ["GP12", "5V"], "what": "WS2812B-2020 runs from 5V (VBUS minus one Schottky drop, about 4.7-4.95 V at the LED's light load), so its DIN VIH = 0.7 x VDD is 3.3-3.47 V, at or above the RP2040's 3.3 V output high. The data input is out of spec and will be unreliable; the note's 4.6 V figure is the optimistic case. Add a level shifter (e.g. 74AHCT1G125 on 5V), or power the LED from a lower rail or through an extra diode drop."},
+{"severity": "note", "refs": ["D302", "R304"], "nets": ["LED_USR_A", "GP13"], "what": "Blue status LED (Vf about 2.7-3.0 V) from a 3.3 V GPIO through 1k leaves only about 0.3-0.6 V across the resistor, so it carries roughly 0.3-0.6 mA. It will be dim and its brightness will vary a lot between parts. Use a lower resistor value (about 100-220 ohm) or a lower-Vf colour."}
+]}

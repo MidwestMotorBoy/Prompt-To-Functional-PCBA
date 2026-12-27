@@ -16,6 +16,8 @@ FAIL lines (hard; fix before routing):
   SPACING    two pads of different nets closer than the clearance their net classes ask for (the template's .kicad_pro
              / .kicad_dru, read as KiCad reads them by tools/copper/clearance.py), copper to copper, at least one part
              moved. KiCad's DRC reports the same pair as a clearance error after layout.sh place
+  EDGE       a moved part's pad on a net with its own edge_clearance rule (high-voltage classes, tools/spacing) closer
+             to the board edge than that rule asks
   HOTCAP     first capacitor of a hot loop: its supply pad or its return pad more than hot_cap_mm (1.5) from the
              switch's supply / return pads (pad edge to pad edge), or on the other side of the board. A switch of
              several parts (switch_pins a path, e.g. high-side FET, low-side FET, shunt): supply pad to the first
@@ -164,13 +166,30 @@ def main():
                     for q, qg in pads_of(y):
                         if p["net"] == q["net"]: continue
                         ls = set(p["layers"]) & set(q["layers"])
-                        need = C.clr(p["raw"], q["raw"], True, True)
-                        if not ls or box_gap(p["box"], q["box"]) >= need - 1e-3: continue
-                        g = min(pg[l].distance(qg[l]) if l in pg and l in qg else box_gap(p["box"], q["box"]) for l in ls)
-                        if g < need - 1e-3 and (worst is None or g - need < worst[0] - worst[1]): worst = (g, need, p, q)
+                        if not ls or box_gap(p["box"], q["box"]) >= C.clr(p["raw"], q["raw"], True, True) - 1e-3: continue
+                        for l in ls:            # per layer: a high-voltage board asks less on the inner layers
+                            need = C.clr(p["raw"], q["raw"], True, True, l)
+                            g = pg[l].distance(qg[l]) if l in pg and l in qg else box_gap(p["box"], q["box"])
+                            if g < need - 1e-3 and (worst is None or g - need < worst[0] - worst[1]): worst = (g, need, p, q)
                 if worst:
                     g, need, p, q = worst; nm = lambda t: "%s.%s (%s)" % (t["ref"], t["num"], t["net"].split("/")[-1] or "no net")
                     F("SPACING", "%s to %s: %.2f mm between pads, their net classes ask for %.2f" % (nm(p), nm(q), g, need), (x, y))
+        # pads of a net with its own edge_clearance rule (a high-voltage class) to the board edge
+        P = B.outline_poly()
+        if P:
+            Pb = P.boundary
+            for r in rs:
+                if r not in B.moved: continue
+                worst = None
+                for p, pg in pads_of(r):
+                    for l, g0 in pg.items():
+                        need = C.edge(p["raw"], True, l)
+                        if need is None: continue
+                        g = g0.distance(Pb) if P.contains(g0.centroid) else 0.0
+                        if g < need - 1e-3 and (worst is None or g - need < worst[0] - worst[1]): worst = (g, need, p)
+                if worst:
+                    g, need, p = worst
+                    F("EDGE", "%s.%s (%s): %.2f mm from the board edge, its net's edge rule asks for %.2f" % (p["ref"], p["num"], p["net"].split("/")[-1], g, need), (r,))
     # ---- hot loops: first capacitor pad to pad
     lim = R.get("hot_cap_mm", 1.5); lim_ret = R.get("hot_cap_ret_mm", 6.0)
     planes_hc = set(R.get("plane_nets", [n for n in os.environ.get("LAYOUT_SOFTNETS", "GND").split(",") if n]))

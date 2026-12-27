@@ -1,0 +1,811 @@
+{
+ "case01": {
+  "design": "hvboost",
+  "mutant": "pin_swap-04",
+  "note": "J401 pins 1 (3V3) and 4 (SWDIO) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "J401",
+    "1",
+    "4"
+   ]
+  ]
+ },
+ "case02": {
+  "design": "monolith",
+  "mutant": "remove-02",
+  "note": "C524 (22u 35V) deleted",
+  "class": "remove",
+  "ops": [
+   [
+    "remove",
+    "C524"
+   ]
+  ]
+ },
+ "case03": {
+  "design": "hvboost",
+  "mutant": "clean",
+  "note": null,
+  "class": null,
+  "ops": null
+ },
+ "case04": {
+  "design": "usbdev",
+  "mutant": "remove-02",
+  "note": "C205 (100n 16V) deleted",
+  "class": "remove",
+  "ops": [
+   [
+    "remove",
+    "C205"
+   ]
+  ]
+ },
+ "case05": {
+  "design": "usbdev",
+  "mutant": "pin_swap-04",
+  "note": "J304 pins 4 (SCL) and MP (GND) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "J304",
+    "4",
+    "MP"
+   ]
+  ]
+ },
+ "case06": {
+  "design": "usbdev",
+  "mutant": "miswire-02",
+  "note": "J304 pin MP moved from GND to 3V3",
+  "class": "miswire",
+  "ops": [
+   [
+    "move",
+    "J304",
+    "MP",
+    "3V3"
+   ]
+  ]
+ },
+ "case07": {
+  "design": "pdtap",
+  "mutant": "support-01",
+  "note": "every capacitor serving Q301 deleted (C308)",
+  "class": "support",
+  "ops": [
+   [
+    "remove",
+    "C308"
+   ]
+  ]
+ },
+ "case08": {
+  "design": "hvboost",
+  "mutant": "value-03",
+  "note": "R301 1k becomes 10k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R301",
+    "value",
+    "10k"
+   ]
+  ]
+ },
+ "case09": {
+  "design": "hbridge",
+  "mutant": "clean",
+  "note": null,
+  "class": null,
+  "ops": null
+ },
+ "case10": {
+  "design": "hvboost",
+  "mutant": "remove-05",
+  "note": "C201 (100n 50V) deleted",
+  "class": "remove",
+  "ops": [
+   [
+    "remove",
+    "C201"
+   ]
+  ]
+ },
+ "case11": {
+  "design": "pdtap",
+  "mutant": "value-02",
+  "note": "R305 100k becomes 1M",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R305",
+    "value",
+    "1M"
+   ]
+  ]
+ },
+ "case12": {
+  "design": "hvboost",
+  "mutant": "pin_swap-01",
+  "note": "J401 pins 5 (NRST) and 1 (3V3) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "J401",
+    "5",
+    "1"
+   ]
+  ]
+ },
+ "case13": {
+  "design": "hbridge",
+  "mutant": "decl_expect-02",
+  "note": "H-Bridge/ISENSE ceiling: target 3.575 becomes 2.5015 V and R205 1.5k becomes 3.56k",
+  "class": "decl_expect",
+  "ops": [
+   [
+    "target",
+    "H-Bridge/ISENSE ceiling",
+    2.5015
+   ],
+   [
+    "set",
+    "R205",
+    "value",
+    "3.56k"
+   ]
+  ]
+ },
+ "case14": {
+  "design": "pdtap",
+  "mutant": "decl_expect-02",
+  "note": "Output/VIN full scale: target 2.74 becomes 1.8 V and R310 100k becomes 160k",
+  "class": "decl_expect",
+  "ops": [
+   [
+    "target",
+    "Output/VIN full scale",
+    1.8
+   ],
+   [
+    "set",
+    "R310",
+    "value",
+    "160k"
+   ]
+  ]
+ },
+ "case15": {
+  "design": "usbdev",
+  "mutant": "part_choice-01",
+  "note": "U102 AP7361C-33E becomes AP7361C-50E (other fixed-voltage variant)",
+  "class": "part_choice",
+  "ops": [
+   [
+    "set",
+    "U102",
+    "value",
+    "AP7361C-50E"
+   ],
+   [
+    "field",
+    "U102",
+    "MPN",
+    "AP7361C-50E-13"
+   ]
+  ]
+ },
+ "case16": {
+  "design": "usbdev",
+  "mutant": "miswire-05",
+  "note": "U101 pin 1 moved from USB_DP to LED_PWR_A",
+  "class": "miswire",
+  "ops": [
+   [
+    "move",
+    "U101",
+    "1",
+    "LED_PWR_A"
+   ]
+  ]
+ },
+ "case17": {
+  "design": "pdtap",
+  "mutant": "clean",
+  "note": null,
+  "class": null,
+  "ops": null
+ },
+ "case18": {
+  "design": "sensor",
+  "mutant": "value-04",
+  "note": "R601 10k becomes 100k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R601",
+    "value",
+    "100k"
+   ]
+  ]
+ },
+ "case19": {
+  "design": "pdtap",
+  "mutant": "pin_swap-01",
+  "note": "J402 pins 5 (UART_TX) and 1 (GND) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "J402",
+    "5",
+    "1"
+   ]
+  ]
+ },
+ "case20": {
+  "design": "usbdev",
+  "mutant": "clean",
+  "note": null,
+  "class": null,
+  "ops": null
+ },
+ "case21": {
+  "design": "hvboost",
+  "mutant": "value-05",
+  "note": "R204 10k becomes 1k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R204",
+    "value",
+    "1k"
+   ]
+  ]
+ },
+ "case22": {
+  "design": "pdtap",
+  "mutant": "strap-01",
+  "note": "R103 pulls PD_CFG1 to PD_VDD instead of GND",
+  "class": "strap",
+  "ops": [
+   [
+    "move",
+    "R103",
+    "2",
+    "PD_VDD"
+   ]
+  ]
+ },
+ "case23": {
+  "design": "pdtap",
+  "mutant": "decl_vmax-04",
+  "note": "PD_VDD declared 3.6 V becomes 2.8 V",
+  "class": "decl_vmax",
+  "ops": [
+   [
+    "vmax",
+    "PD_VDD",
+    2.8
+   ]
+  ]
+ },
+ "case24": {
+  "design": "sensor",
+  "mutant": "remove-05",
+  "note": "C407 (100n 50V C0G) deleted",
+  "class": "remove",
+  "ops": [
+   [
+    "remove",
+    "C407"
+   ]
+  ]
+ },
+ "case25": {
+  "design": "monolith",
+  "mutant": "decl_vmax-05",
+  "note": "RFIO declared 3.6 V becomes 2.5 V",
+  "class": "decl_vmax",
+  "ops": [
+   [
+    "vmax",
+    "RFIO",
+    2.5
+   ]
+  ]
+ },
+ "case26": {
+  "design": "usbdev",
+  "mutant": "remove-04",
+  "note": "R303 (10k) deleted",
+  "class": "remove",
+  "ops": [
+   [
+    "remove",
+    "R303"
+   ]
+  ]
+ },
+ "case27": {
+  "design": "sensor",
+  "mutant": "remove-01",
+  "note": "C205 (100n 50V) deleted",
+  "class": "remove",
+  "ops": [
+   [
+    "remove",
+    "C205"
+   ]
+  ]
+ },
+ "case28": {
+  "design": "sensor",
+  "mutant": "value-02",
+  "note": "R603 10R becomes 1R",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R603",
+    "value",
+    "1R"
+   ]
+  ]
+ },
+ "case29": {
+  "design": "hvboost",
+  "mutant": "value-04",
+  "note": "R304 10k becomes 1k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R304",
+    "value",
+    "1k"
+   ]
+  ]
+ },
+ "case30": {
+  "design": "hbridge",
+  "mutant": "miswire-04",
+  "note": "J403 pin 5 moved from ENC_I_IN to 3V3",
+  "class": "miswire",
+  "ops": [
+   [
+    "move",
+    "J403",
+    "5",
+    "3V3"
+   ]
+  ]
+ },
+ "case31": {
+  "design": "sensor",
+  "mutant": "value-03",
+  "note": "R406 1k becomes 10k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R406",
+    "value",
+    "10k"
+   ]
+  ]
+ },
+ "case32": {
+  "design": "sensor",
+  "mutant": "pin_swap-01",
+  "note": "J401 pins 5 (SIG_P) and 1 (SHIELD) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "J401",
+    "5",
+    "1"
+   ]
+  ]
+ },
+ "case33": {
+  "design": "usbdev",
+  "mutant": "remove-03",
+  "note": "C302 (100n 16V) deleted",
+  "class": "remove",
+  "ops": [
+   [
+    "remove",
+    "C302"
+   ]
+  ]
+ },
+ "case34": {
+  "design": "usbdev",
+  "mutant": "pin_swap-02",
+  "note": "U202 pins 2 (QSPI_SD1) and 3 (QSPI_SD2) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "U202",
+    "2",
+    "3"
+   ]
+  ]
+ },
+ "case35": {
+  "design": "hvboost",
+  "mutant": "miswire-03",
+  "note": "J401 pin 3 moved from GND to 3V3",
+  "class": "miswire",
+  "ops": [
+   [
+    "move",
+    "J401",
+    "3",
+    "3V3"
+   ]
+  ]
+ },
+ "case36": {
+  "design": "hbridge",
+  "mutant": "remove-04",
+  "note": "C304 (22u 25V) deleted",
+  "class": "remove",
+  "ops": [
+   [
+    "remove",
+    "C304"
+   ]
+  ]
+ },
+ "case37": {
+  "design": "sensor",
+  "mutant": "miswire-01",
+  "note": "D402 pin 4 moved from GND to SHIELD",
+  "class": "miswire",
+  "ops": [
+   [
+    "move",
+    "D402",
+    "4",
+    "SHIELD"
+   ]
+  ]
+ },
+ "case38": {
+  "design": "usbdev",
+  "mutant": "pin_swap-01",
+  "note": "J301 pins 5 (GP3) and 8 (GP6) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "J301",
+    "5",
+    "8"
+   ]
+  ]
+ },
+ "case39": {
+  "design": "monolith",
+  "mutant": "clean",
+  "note": null,
+  "class": null,
+  "ops": null
+ },
+ "case40": {
+  "design": "sensor",
+  "mutant": "pin_swap-05",
+  "note": "J401 pins 1 (SHIELD) and 4 (SIG_N) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "J401",
+    "1",
+    "4"
+   ]
+  ]
+ },
+ "case41": {
+  "design": "monolith",
+  "mutant": "value-03",
+  "note": "R126 5.1k becomes 51k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R126",
+    "value",
+    "51k"
+   ]
+  ]
+ },
+ "case42": {
+  "design": "hvboost",
+  "mutant": "miswire-04",
+  "note": "J401 pin 1 moved from 3V3 to CH1",
+  "class": "miswire",
+  "ops": [
+   [
+    "move",
+    "J401",
+    "1",
+    "CH1"
+   ]
+  ]
+ },
+ "case43": {
+  "design": "usbdev",
+  "mutant": "value-03",
+  "note": "R206 1k becomes 10k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R206",
+    "value",
+    "10k"
+   ]
+  ]
+ },
+ "case44": {
+  "design": "pdtap",
+  "mutant": "decl_vmax-02",
+  "note": "CC1 declared 8 V becomes 5.5 V",
+  "class": "decl_vmax",
+  "ops": [
+   [
+    "vmax",
+    "CC1",
+    5.5
+   ]
+  ]
+ },
+ "case45": {
+  "design": "pdtap",
+  "mutant": "decl_vmax-03",
+  "note": "PD_VBUS_DET declared 21 V becomes 8 V",
+  "class": "decl_vmax",
+  "ops": [
+   [
+    "vmax",
+    "PD_VBUS_DET",
+    8
+   ]
+  ]
+ },
+ "case46": {
+  "design": "hbridge",
+  "mutant": "value-05",
+  "note": "R211 4.7R becomes 0.47",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R211",
+    "value",
+    "0.47"
+   ]
+  ]
+ },
+ "case47": {
+  "design": "hbridge",
+  "mutant": "value-01",
+  "note": "R407 1k becomes 10k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R407",
+    "value",
+    "10k"
+   ]
+  ]
+ },
+ "case48": {
+  "design": "hvboost",
+  "mutant": "pin_swap-05",
+  "note": "J401 pins 4 (SWDIO) and 5 (NRST) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "J401",
+    "4",
+    "5"
+   ]
+  ]
+ },
+ "case49": {
+  "design": "sensor",
+  "mutant": "clean",
+  "note": null,
+  "class": null,
+  "ops": null
+ },
+ "case50": {
+  "design": "usbdev",
+  "mutant": "value-05",
+  "note": "R303 10k becomes 1k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R303",
+    "value",
+    "1k"
+   ]
+  ]
+ },
+ "case51": {
+  "design": "sensor",
+  "mutant": "miswire-05",
+  "note": "U401 pin 10 moved from AIN_N to GND",
+  "class": "miswire",
+  "ops": [
+   [
+    "move",
+    "U401",
+    "10",
+    "GND"
+   ]
+  ]
+ },
+ "case52": {
+  "design": "pdtap",
+  "mutant": "value-01",
+  "note": "R404 1k becomes 100",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R404",
+    "value",
+    "100"
+   ]
+  ]
+ },
+ "case53": {
+  "design": "hbridge",
+  "mutant": "remove-03",
+  "note": "C305 (100n 50V) deleted",
+  "class": "remove",
+  "ops": [
+   [
+    "remove",
+    "C305"
+   ]
+  ]
+ },
+ "case54": {
+  "design": "sensor",
+  "mutant": "pin_swap-02",
+  "note": "J501 pins 1 (3V3) and 4 (SWDIO) exchanged",
+  "class": "pin_swap",
+  "ops": [
+   [
+    "swap",
+    "J501",
+    "1",
+    "4"
+   ]
+  ]
+ },
+ "case55": {
+  "design": "usbdev",
+  "mutant": "miswire-01",
+  "note": "J304 pin 1 moved from GND to GP7",
+  "class": "miswire",
+  "ops": [
+   [
+    "move",
+    "J304",
+    "1",
+    "GP7"
+   ]
+  ]
+ },
+ "case56": {
+  "design": "hbridge",
+  "mutant": "value-04",
+  "note": "R101 47k becomes 470k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R101",
+    "value",
+    "470k"
+   ]
+  ]
+ },
+ "case57": {
+  "design": "hbridge",
+  "mutant": "value-03",
+  "note": "R207 3m 1% becomes 0.3m 1%",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R207",
+    "value",
+    "0.3m 1%"
+   ]
+  ]
+ },
+ "case58": {
+  "design": "sensor",
+  "mutant": "value-05",
+  "note": "R604 10R becomes 1R",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R604",
+    "value",
+    "1R"
+   ]
+  ]
+ },
+ "case59": {
+  "design": "pdtap",
+  "mutant": "value-04",
+  "note": "R306 10k becomes 1k",
+  "class": "value",
+  "ops": [
+   [
+    "set",
+    "R306",
+    "value",
+    "1k"
+   ]
+  ]
+ },
+ "case60": {
+  "design": "hbridge",
+  "mutant": "strap-02",
+  "note": "R401 pulls CAN_RS to 3V3 instead of GND",
+  "class": "strap",
+  "ops": [
+   [
+    "move",
+    "R401",
+    "2",
+    "3V3"
+   ]
+  ]
+ },
+ "case61": {
+  "design": "hvboost",
+  "mutant": "decl_expect-01",
+  "note": "Boost/SHDN when enabled: target 3 becomes 1.8003 V and R201 10k becomes 83.3k",
+  "class": "decl_expect",
+  "ops": [
+   [
+    "target",
+    "Boost/SHDN when enabled",
+    1.8003
+   ],
+   [
+    "set",
+    "R201",
+    "value",
+    "83.3k"
+   ]
+  ]
+ }
+}
