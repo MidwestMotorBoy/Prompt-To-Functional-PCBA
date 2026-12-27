@@ -62,7 +62,7 @@ def buck():
         sw = declare(Net("SW"), kind="switching", current_a=0.6, swing_v=26.4, edge_ns=5, max_v=46, normal_v=26.4)
         cb, fb = Net("BOOT"), Net("FB")
         u["VIN"] += vin; u["~{SHDN}"] += vin; u["GND"] += gnd; u["SW"] += sw; u["CB"] += cb; u["FB"] += fb
-        C("C201", "2.2u 50V", "1206", vin, gnd, serves="U201.VIN", LCSC="C13832", MPN="CL31B225KBHNNNE")
+        C("C201", "2.2u 50V", "1206", vin, gnd, serves="U201.VIN", LCSC="C50254", MPN="CL31B225KBHNNNE")
         C("C202", "100n 50V", "0603", vin, gnd, serves="U201.VIN", **P100N)
         C("C203", "100n 50V", "0603", cb, sw, serves="U201.CB", **P100N)
         d = part("Device", "D_Schottky", "D201", "SS16", "Diode_SMD:D_SMA", LCSC="C408259", MPN="SS16")
@@ -194,7 +194,7 @@ def mcu(sclk, din, dout, cs, drdy, tx, rx, de):
         s[1] += v3v3; s[2] += swclk; s[3] += gnd; s[4] += swdio; s[5] += nrst
         la = Net("LED_A")
         R("R501", "1k", "0603", led, la, **P1K)
-        d = part("Device", "LED", "D501", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C72043", MPN="0603 green LED")
+        d = part("Device", "LED", "D501", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C965804", MPN="XL-1608UGC-04")
         d["A"] += la; d["K"] += gnd
         volts(3.6, nrst, swdio, swclk, led, la)
 

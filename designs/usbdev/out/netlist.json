@@ -280,8 +280,8 @@
   "D102": {
    "block": "USB Power",
    "fields": {
-    "LCSC": "C72043",
-    "MPN": "0603 green LED"
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04"
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
@@ -292,9 +292,9 @@
   "D301": {
    "block": "IO",
    "fields": {
-    "LCSC": "C965555",
-    "MPN": "WS2812B-2020",
-    "Notes": "on 5V (about 4.6 V after D101): a 3.3 V data level is above 0.7 x VDD = 3.2 V"
+    "LCSC": "C52917434",
+    "MPN": "WS2812B-2020-V6",
+    "Notes": "on 5V (about 4.6 V after D101). WS2812B-2020-V6: DIN high threshold 0.55 x VDD (2.5 V), so 3.3 V data is fine; its reset low time is longer than the old WS2812B-2020 (check the firmware's latch delay against the V6 datasheet)"
    },
    "footprint": "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm",
    "lib": "LED:WS2812B-2020",
@@ -305,8 +305,8 @@
   "D302": {
    "block": "IO",
    "fields": {
-    "LCSC": "C72041",
-    "MPN": "0603 blue LED"
+    "LCSC": "C965807",
+    "MPN": "XL-1608UBC-04"
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
@@ -623,7 +623,7 @@
   "U301": {
    "block": "IO",
    "fields": {
-    "LCSC": "C1550099",
+    "LCSC": "C2909890",
     "MPN": "SHT40-AD1B-R2",
     "Notes": "keep away from the LDO and the MCU: it measures the board's own heat otherwise"
    },

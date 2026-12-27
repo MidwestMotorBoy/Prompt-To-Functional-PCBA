@@ -24,3 +24,8 @@ import zipfile, os, sys
 z = zipfile.ZipFile('$NAME-gerbers.zip', 'w', zipfile.ZIP_DEFLATED)
 for f in sorted(os.listdir('gerbers')): z.write(os.path.join('gerbers', f), f.replace(' ', '_'))
 print('$NAME-gerbers.zip:', len(z.namelist()), 'files')")
+# Sourcing gate (tools/sourcing): stock, part class, sold-out history, wrong codes and an assembly-fee estimate, offline.
+# Skipped with a note when the catalogue snapshot has not been fetched (tools/sourcing/fetch_data.sh).
+if [ -f "${SOURCING_DATA:-$HOME/.cache/pcb-sourcing}/parts.db" ]; then
+  python3 "$HERE/../sourcing/gate.py" "$NL" --out "$OUT" --name "$NAME" --boards "${BOARDS:-5}" || echo "sourcing gate FAIL: read $OUT/sourcing.md before ordering"
+else echo "sourcing gate skipped: run tools/sourcing/fetch_data.sh first"; fi

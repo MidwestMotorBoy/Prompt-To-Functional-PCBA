@@ -50,7 +50,7 @@ def boost(en_mcu):
     with block("Boost"):
         section("LT3757 controller")
         u = part("Regulator_Switching", "LT3757EMSE", "U201", "LT3757EMSE", "Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm",
-                 LCSC="C671464", MPN="LT3757AEMSE#PBF", Notes="LCSC number is the LT3757A (same pins; faster load response)")
+                 LCSC="C671465", MPN="LT3757AEMSE#TRPBF", Notes="LCSC number is the LT3757A (same pins; faster load response)")
         intvcc, gate, g_sw, vc, vc_rc, ss, rt = (Net(n) for n in ("INTVCC", "GATE", "G_SW", "VC", "VC_RC", "SS", "RT"))
         shdn, en_arm = Net("SHDN"), Net("EN_ARM")
         fbx = declare(Net("FBX"), kind="sensitive", max_v=4.3, normal_v=1.6)      # clamped to 3V3 + a diode drop by D203
@@ -86,7 +86,7 @@ def boost(en_mcu):
         l[1] += v12; l[2] += sw
         q = part("Transistor_FET", "IPD50R380CE", "Q201", "IPD50R380CE", "Package_TO_SOT_SMD:TO-252-2", LCSC="C536786", MPN="IPD50R380CEAUMA1")
         q["D"] += sw; q["S"] += src; q["G"] += g_sw
-        R("R205", "4.7R", "0603", gate, g_sw, serves="Q201.G", LCSC="C23140", MPN="0603WAF470KT5E")
+        R("R205", "4.7R", "0603", gate, g_sw, serves="Q201.G", LCSC="C23164", MPN="0603WAF470KT5E")
         d = part("hvboost", "ES1G", "D201", "ES1G", "Diode_SMD:D_SMA", LCSC="", MPN="ES1G", Notes="400 V 1 A ultrafast (35 ns)")
         d["A"] += sw; d["K"] += hv
         C("C208", "100n 250V", "1206", hv, gnd, serves="D201.K", LCSC="", MPN="1206 X7R 100 nF 250 V")
@@ -204,7 +204,7 @@ def mcu(en_mcu, ch1, ch2):
         k[1] += gnd; k[2] += v3v3; k[3] += sda; k[4] += scl
         a = Net("LED_ST_A")
         R("R405", "1k", "0603", led, a, LCSC="C21190", MPN="0603WAF1001T5E")
-        d = part("Device", "LED", "D401", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C72043", MPN="0603 green LED")
+        d = part("Device", "LED", "D401", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C965804", MPN="XL-1608UGC-04")
         d["A"] += a; d["K"] += gnd
         volts(3.6, nrst, swdio, swclk, sda, scl, led, a)
 

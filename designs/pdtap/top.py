@@ -20,7 +20,7 @@ def pd_input(pd_ok_n):
         j["VBUS"] += vbus; j["GND"] += gnd; j["SHIELD"] += gnd
         j["CC1"] += cc1; j["CC2"] += cc2
         j["D+", "D-", "SBU1", "SBU2"] += NC          # PD only: data pins unused (CH224K section 5.5)
-        d = part("Device", "D_TVS", "D101", "SMAJ20A", "Diode_SMD:D_SMA", LCSC="C114005", MPN="SMAJ20A")
+        d = part("Device", "D_TVS", "D101", "SMAJ20A", "Diode_SMD:D_SMA", LCSC="C353466", MPN="SMAJ20A")
         d[1] += vbus; d[2] += gnd
         C("C101", "100n 50V", "0603", vbus, gnd, serves="J101.VBUS", LCSC="C14663", MPN="CC0603KRX7R9BB104")
 
@@ -78,7 +78,7 @@ def output(isense, vout_sns, vin_sns, ntc, out_en):
         section("Current sense")
         v5s = declare(Net("5V_SW"), kind="power", current_a=3.0, max_v=5.5)       # after the shunt, into the switch
         vout = declare(Net("5V_OUT"), kind="power", current_a=3.0, max_v=5.5)
-        rs = R("R301", "10m 1%", "1206", v5, v5s, LCSC="C346479", MPN="CSRF1206FT10L0")
+        rs = R("R301", "10m 1%", "1206", v5, v5s, LCSC="C7467248", MPN="FRM121WFR010TM")
         sp, sn, amp = Net("SNS_P"), Net("SNS_N"), Net("INA_OUT")
         R("R302", "10R", "0603", v5, sp, LCSC="C22859", MPN="0603WAF100JT5E")
         R("R303", "10R", "0603", v5s, sn, LCSC="C22859", MPN="0603WAF100JT5E")
@@ -113,7 +113,7 @@ def output(isense, vout_sns, vin_sns, ntc, out_en):
                  LCSC="", MPN="MKDS 1,5/2-5,08")
         j[1] += vout; j[2] += gnd
         C("C304", "22u 25V", "1206", vout, gnd, serves="J301.1", LCSC="C12891", MPN="CL31A226KAHNNNE")
-        dz = part("Device", "D_TVS", "D301", "SMAJ5.0A", "Diode_SMD:D_SMA", LCSC="C35521", MPN="SMAJ5.0A")
+        dz = part("Device", "D_TVS", "D301", "SMAJ5.0A", "Diode_SMD:D_SMA", LCSC="C2925443", MPN="SMAJ5.0A")
         dz[1] += vout; dz[2] += gnd
 
         section("Measurements to the MCU")
@@ -168,7 +168,7 @@ def mcu(isense, vout_sns, vin_sns, ntc, out_en, pd_ok_n):
         ag, ar = Net("LED_G_A"), Net("LED_R_A")
         R("R403", "1k", "0603", led_g, ag, LCSC="C21190", MPN="0603WAF1001T5E")
         R("R404", "1k", "0603", led_r, ar, LCSC="C21190", MPN="0603WAF1001T5E")
-        for ref, a, col, lcsc in (("D401", ag, "green", "C72043"), ("D402", ar, "red", "C2286")):
+        for ref, a, col, lcsc in (("D401", ag, "green", "C965804"), ("D402", ar, "red", "C2286")):
             d = part("Device", "LED", ref, col, "LED_SMD:LED_0603_1608Metric", LCSC=lcsc, MPN=f"0603 {col} LED")
             d["A"] += a; d["K"] += gnd
         s = part("Switch", "SW_Push", "SW401", "BTN", "Button_Switch_SMD:SW_SPST_B3U-1000P-B", LCSC="", MPN="B3U-1000P-B")

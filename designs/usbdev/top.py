@@ -56,7 +56,7 @@ def usb_power(dp, dm):
         section("Power LED")
         la = Net("LED_PWR_A")
         R("R103", "1k", "0402", v3v3, la, LCSC="C11702", MPN="0402WGF1001TCE")
-        led = part("Device", "LED", "D102", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C72043", MPN="0603 green LED")
+        led = part("Device", "LED", "D102", "green", "LED_SMD:LED_0603_1608Metric", LCSC="C965804", MPN="XL-1608UGC-04")
         led["A"] += la; led["K"] += gnd
         volts(3.6, la)
 
@@ -163,20 +163,20 @@ def io(gp, run, swclk, swdio, bootsel):
         R("R301", "2.2k", "0402", v3v3, sda, LCSC="C25879", MPN="0402WGF2201TCE")
         R("R302", "2.2k", "0402", v3v3, scl, LCSC="C25879", MPN="0402WGF2201TCE")
         t = part("Sensor_Humidity", "SHT4x", "U301", "SHT40-AD1B", "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
-                 LCSC="C1550099", MPN="SHT40-AD1B-R2", Notes="keep away from the LDO and the MCU: it measures the board's own heat otherwise")
+                 LCSC="C2909890", MPN="SHT40-AD1B-R2", Notes="keep away from the LDO and the MCU: it measures the board's own heat otherwise")
         t["SDA"] += sda; t["SCL"] += scl; t["VDD"] += v3v3; t["VSS"] += gnd
         C("C301", "100n 16V", "0402", v3v3, gnd, serves="U301.VDD", LCSC="C1525", MPN="CL05B104KO5NNNC")
         waive("bus: U301.", "the RP2040 symbol names its pins GPIO24 / GPIO25, so the bus rule sees only the sensor's SDA and SCL pins; "
               "GP24 is I2C0 SDA and GP25 is I2C0 SCL (RP2040 datasheet function table, from memory)")
 
         section("LEDs")
-        px = part("LED", "WS2812B-2020", "D301", "WS2812B-2020", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm", LCSC="C965555", MPN="WS2812B-2020",
-                  Notes="on 5V (about 4.6 V after D101): a 3.3 V data level is above 0.7 x VDD = 3.2 V")
+        px = part("LED", "WS2812B-2020", "D301", "WS2812B-2020", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm", LCSC="C52917434", MPN="WS2812B-2020-V6",
+                  Notes="on 5V (about 4.6 V after D101). WS2812B-2020-V6: DIN high threshold 0.55 x VDD (2.5 V), so 3.3 V data is fine; its reset low time is longer than the old WS2812B-2020 (check the firmware's latch delay against the V6 datasheet)")
         px["VDD"] += v5; px["VSS"] += gnd; px["DIN"] += gp[12]; px["DOUT"] += NC
         C("C302", "100n 16V", "0402", v5, gnd, serves="D301.VDD", LCSC="C1525", MPN="CL05B104KO5NNNC")
         ua = Net("LED_USR_A")
         R("R304", "1k", "0402", gp[13], ua, LCSC="C11702", MPN="0402WGF1001TCE")
-        led = part("Device", "LED", "D302", "blue", "LED_SMD:LED_0603_1608Metric", LCSC="C72041", MPN="0603 blue LED")
+        led = part("Device", "LED", "D302", "blue", "LED_SMD:LED_0603_1608Metric", LCSC="C965807", MPN="XL-1608UBC-04")
         led["A"] += ua; led["K"] += gnd
         volts(3.6, ua)
 
