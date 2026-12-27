@@ -112,6 +112,8 @@ the board out, against a rubric, and the findings come back to you as a to-do li
 what to do with each kind of finding: `references/picture-review.md`.
 
 ```
+tools/layout/layout.sh review <run> [board]          # preferred: pictures, a jail with only the packet, one TASK line for
+#   a new reviewer agent; run the same command again when it ended: findings copied back, stamped, checked
 tools/layout/layout.sh look <run> [board]            # pictures + packet.md -> <run>/look_<board>/ (seconds)
 #   a fresh reviewer (no scores, no notes, only that folder) writes <run>/look_<board>/findings.json
 tools/layout/layout.sh look <run> [board] --check    # tests the findings -> look.json (verdict), todo.md, crops
