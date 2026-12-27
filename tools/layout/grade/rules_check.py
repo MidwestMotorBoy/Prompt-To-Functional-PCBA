@@ -212,6 +212,8 @@ class Board:
         if spec in (None, "*", ["*"]): ls = list(self.layers)
         else:
             ls = [spec] if isinstance(spec, str) else list(spec)
+            # "outer" / "inner": the board's outer or inner copper layers, as in a KiCad rule's (layer ...) clause
+            ls = [x for l in ls for x in ([self.layers[0], self.layers[-1]] if l == "outer" else self.layers[1:-1] if l == "inner" else [l])]
             ls = [l if l.endswith(".Cu") else l + ".Cu" for l in ls]
             for l in ls:
                 if l not in self.layers: raise RuleError("layer %s is not a copper layer of this board (%s)" % (l, ", ".join(self.layers)))

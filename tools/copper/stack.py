@@ -104,7 +104,9 @@ def rules(pro=None, dru=None):
             for c in re.finditer(r"\(constraint\s+(\w+)\s+\(min\s+([0-9.]+\s*(?:mm|mil)?)\)", body):
                 kind, v = c.group(1), _num(c.group(2))
                 if v is None: continue
-                if kind == "edge_clearance": r["edge"] = max(r["edge"], v); src["edge"] = "dru"
+                # an edge rule that picks nets (a high-voltage class) is that net's own: tools/copper/clearance.py holds it
+                if kind == "edge_clearance" and not re.search(r"\b(?:hasNetclass|hasExactNetclass|NetClass|Net_Class|NetName|Net)\b", cond):
+                    r["edge"] = max(r["edge"], v); src["edge"] = "dru"
                 if kind == "clearance" and "HighCurrent" in cond: r["hc_clr"] = max(v, r["clr"]); src["hc_clr"] = "dru"
     if "hc_clr" not in src: r["hc_clr"] = r["clr"]     # no wider rule for high-current copper: the board clearance
     env = os.environ.get("ROUTE_RULES", "")

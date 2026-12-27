@@ -208,8 +208,9 @@ L-shaped part covers more than the part; nothing beside the parts is seen, only 
 The smallest copper-to-copper distance, on the same layer, between any copper of the named nets (pads, tracks,
 vias, filled zones) and any copper of every other net, including copper with no net; `to` may list nets instead
 of `*`. The named nets are one group: distances among them are not checked. Every copper layer (`layers`: a
-list). The line gives the worst pair, its place (midway between the two edges, with the layer) and how many pairs
-are under the limit; `rules.json` lists the five worst. `"ignore": ["U1", "D3.2"]` leaves pads of those parts or
+list, or `"outer"` / `"inner"` for the board's outer or inner copper layers). The line gives the worst pair, its place (midway between the two edges, with the layer) and how many pairs
+are under the limit; `rules.json` lists the five worst. On a board with voltage domains these rules are written by
+`tools/spacing/spacing.py --budgets` (ids `spacing:<domain>:outer` / `:inner`); edit `spacing.json`, not the rules. `"ignore": ["U1", "D3.2"]` leaves pads of those parts or
 pins out of the other side (a package whose own pin pitch is under the limit).
 
 Blind spots: same layer only: nothing through the board from layer to layer (a via counts with its full pad on
