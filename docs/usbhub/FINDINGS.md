@@ -169,6 +169,19 @@ Kit gaps it reported (`runs/h2e_gaps.md`): planner ground vias ignore hand coppe
 say "I draw this net"; `hcheck` does not say its board is stale; nothing checks for vias in pads. Pictures:
 `runs/pairs_56_vs_55.png`, `runs/all_tracks_56_vs_55.png`.
 
+## Vias in small pads (2026-12-27)
+
+The kit's planner put most ground vias inside the pads they serve. An open hole in a small pad drains the solder paste.
+`layout.sh viapad <run>` (helpers/viapad.py) now lists every via whose hole is in, or within 0.05 mm of, an SMD pad
+under 4 mm2; the grade prints the count as a report line, not a gate. The planner step `copper/viaout.py` moves those
+vias beside the pad with a short track. It is opt-in per pack (`SPEC_STEPS`); only the usbhub pack turns it on.
+
+On the 5.6 hub board (run h2g, from h2e): 42 vias in 44 small pads -> 0. The step moved 40 without hand work; C101 and
+R201 were done in copper.txt, and R201 and C212 went 0.25 mm south to make room at C211. R201's ground pad now shares
+C204's via. Grade unchanged: 19/19 hard, 40/45 soft, 0 DRC, 0 open, 50.9 of 55. C212 is 4.36 mm from its pin (was 4.12,
+limit 3). Picture `runs/vias_before_after.png`. The same check on the latest boards of the other packs (Opus 5.6, round
+r4), not fixed: usbdev 51 vias, sensor 46, pdtap 46, hbridge 54, hvboost 41; the 5.5 hub board 53.
+
 ## What the default kit changes for other boards
 
 Off unless a pack asks: via pairs (`EROUTE_PAIR_VIAS`), crossovers and starts on the other layer (need via pairs), links first (`EROUTE_PAIR_LINKS`), the bus corridors (`EROUTE_PAIR_BUS`, no gain found), `IC_PASS_TERMINALS`, ferrite beads as series parts (`FB_SERIES`), the `L pair` helper. On for every board with pairs: skew

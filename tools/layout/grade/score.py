@@ -234,6 +234,9 @@ if BG is not None:
     if margins.get('victims'): md.append('- Noise victims: ' + '; '.join(f"{k.lstrip('/')} {g(m['measured'])} / {g(m['budget'])} mV = {q(m)}" for k, m in margins['victims'].items()))
     for k, m in margins.get('rules', {}).items():
         md.append(f"- Rule {k} ({'hard' if m['hard'] else 'soft'}): {'ok' if m['ok'] else 'FAIL' if m['ok'] is False else 'not checked'}, {g(m['measured'])} / {g(m['budget'])} {m.get('unit') or ''} = {q(m)}" + (f" at ({m['where'].get('x')}, {m['where'].get('y')}) {m['where'].get('layer') or ''}" if m.get('where') else ''))
+vp = os.path.join(D, 'viapad.json')      # helpers/viapad.py: a report line, not a gate
+if os.path.exists(vp):
+    v_ = json.load(open(vp)); md.append(f"- Vias in small pads: {v_['vias']} in {v_['small_pads']} pads" + (' (they drain the solder: move them, or order filled and capped vias; layout.sh viapad)' if v_['small_pads'] else ''))
 if not look and not a.need_look: md += ['', 'Picture review: not run (layout.sh look). The scores do not see scattered power parts, odd pours or untidy tracks.']
 open(os.path.join(D, 'score.md'), 'w').write('\n'.join(md) + '\n')
 print('\n'.join(md))
