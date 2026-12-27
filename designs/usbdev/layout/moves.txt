@@ -1,0 +1,66 @@
+# USB Dev floorplan, 66 x 20.4 mm, header rows 17.78 mm apart (2026-12-27, after the review)
+# Stack: F.Cu 1oz parts+signals, In1 GND plane (keep whole), In2 3V3 pour + few signals, B.Cu signals + soft GND. No hot loops.
+# Fixed: J101 left, J302 top row, J301 bottom row, J304 right edge, J303 and SW301/SW302 right.
+# Power (0.35 A): J101 VBUS -> U103 -> D101 -> C102/U102 -> C103 -> 3V3 (In2 pour), left to right along the top.
+# Quiet: XIN/XOUT/XOUT_X (east of MCU), ADC_AVDD + GP26-29 (north), SDA/SCL (north, then east), ILIM. Aggressor QSPI_SCLK (west, south half).
+# MCU r270: QSPI/USB side faces west (connector, flash), GPIO rows face their own headers, SWD/crystal side faces east.
+# The MCU with its capacitors, crystal and flash is the block of the 55 x 30 mm board, moved by (+4.0, -0.8); the flash 0.3 mm less.
+# Strips y 107-108 and 122-123 stay free of parts: pin names are printed there.
+U201 141.30 114.70 r270   # QSPI+USB side west, GPIO sides to their headers
+C211 136.10 112.75 r180   # VREG_VOUT pin 45
+C210 136.10 111.72 r180   # VREG_VIN pin 44
+C214 136.10 110.69 r180   # ADC_AVDD pin 43
+C207 135.25 114.28 r180   # USB_VDD pin 48; 1.4 mm channel to the chip for QSPI
+C206 135.25 115.31 r180   # IOVDD pin 49
+C209 135.37 116.34 r180   # DVDD pin 50
+C205 138.30 109.40 r270   # IOVDD pin 42
+C204 141.90 109.40 r270   # IOVDD pin 33
+C201 136.17 119.25 r180   # IOVDD pin 1: beside the corner, so the GPIO lanes pass below it
+C202 142.30 119.95 r90   # IOVDD pin 10
+C203 146.70 114.34   # IOVDD pin 22
+C208 146.70 113.30   # DVDD pin 23
+R204 146.65 115.40   # XOUT series
+Y201 149.80 115.90   # crystal at XIN/XOUT
+C215 148.20 118.30 r180   # XIN load cap
+C216 150.98 113.55   # XOUT_X load cap
+R202 134.06 113.23   # USB_DP series
+R203 134.06 112.18   # USB_DM series
+U202 129.5 117.8   # flash, SCLK side to the MCU
+C217 132.07 113.95 r180   # flash VCC
+R206 130.13 114.35   # BOOTSEL series, over the chip-select track
+R205 128.18 114.35   # QSPI_SS pull-up, over the chip-select track
+R201 134.00 110.69   # ADC filter
+C213 135.00 109.35 r180   # ADC filter bulk
+C212 129.30 109.70   # 3V3 bulk on the way from the LDO
+U101 110.95 115.0 r180   # ESD, flow-through at connector
+R101 109.65 112.72   # CC1
+R102 109.65 117.28   # CC2
+C101 109.95 118.5   # VBUS cap at the lower VBUS pads
+U103 108.10 107.9   # current-limited switch, IN towards the VBUS pads
+C104 105.49 107.5 r90   # its input capacitor
+R104 110.66 108.6 r270   # its limit resistor at ILIM
+D101 112.38 110.2 r270   # Schottky, cathode towards the LDO
+C102 115.3 108.95 r180   # LDO in
+C103 115.3 113.1 r180   # LDO out
+U102 121.5 111.2   # LDO, tab to the east
+D301 118.5 118.6   # RGB LED near the 5V rail
+C302 121.3 118.1   # its cap
+D102 113.2 118.4   # power LED
+R103 113.3 120.2 r180   # its resistor
+R304 146.9 108.7   # user LED resistor at the GP25 side
+D302 149.7 108.7 r180   # user LED
+U301 158.9 107.3   # SHT40 far from LDO and MCU
+C301 158.9 109.2   # its cap
+R301 158.0 118.5   # SDA pull-up
+R302 158.0 117.4   # SCL pull-up
+R303 151.3 119.5   # RUN pull-up
+TP1 106.4 122.2   # VBUS
+TP2 110.0 110.9   # VBUS_F
+TP3 115.3 110.98   # 5V
+TP4 129.2 111.6   # 3V3
+TP5 108.6 122.3   # GND
+TP6 149.3 111.2   # GND beside 1V1
+TP7 146.9 111.2   # 1V1
+TP8 132.2 109.0   # AVDD
+TP9 157.6 113.2   # SDA
+TP10 157.6 115.4   # SCL

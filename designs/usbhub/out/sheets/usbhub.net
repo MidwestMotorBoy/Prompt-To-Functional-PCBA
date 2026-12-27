@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/usbhub.kicad_sch")
-		(date "2026-12-27T03:47:15")
+		(date "2026-12-27T23:13:25")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -196,6 +196,54 @@
 				)
 			)
 		)
+		(sheet
+			(number "5")
+			(name "/Test points/")
+			(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			(title_block
+				(title "Test points")
+				(company)
+				(rev)
+				(date)
+				(source "test_points.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
 	)
 	(components
 		(comp
@@ -342,9 +390,9 @@
 			(footprint "LED_SMD:LED_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C72043")
+					(name "LCSC") "C965804")
 				(field
-					(name "MPN") "0603 green LED")
+					(name "MPN") "XL-1608UGC-04")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
 				(field
@@ -361,11 +409,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C72043")
+				(value "C965804")
 			)
 			(property
 				(name "MPN")
-				(value "0603 green LED")
+				(value "XL-1608UGC-04")
 			)
 			(property
 				(name "Sheetname")
@@ -404,14 +452,13 @@
 		)
 		(comp
 			(ref "FB101")
-			(value "2A bead")
+			(value "120R@100MHz 3A")
 			(footprint "Inductor_SMD:L_0805_2012Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C79382")
 				(field
-					(name "MPN") "0805 ferrite bead, 2 A, about 120 ohm at 100 MHz (not chosen)")
+					(name "MPN") "BLM21PG121SN1D")
 				(field
 					(name "Notes") "checklist: upstream VBUS through a 2000 mA ferrite bead in a bus-powered hub; no bulk capacitor on the cable side")
 				(field
@@ -430,11 +477,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C79382")
 			)
 			(property
 				(name "MPN")
-				(value "0805 ferrite bead, 2 A, about 120 ohm at 100 MHz (not chosen)")
+				(value "BLM21PG121SN1D")
 			)
 			(property
 				(name "Notes")
@@ -1965,14 +2012,13 @@
 		)
 		(comp
 			(ref "FB201")
-			(value "600R")
+			(value "600R@100MHz 0.5A")
 			(footprint "Inductor_SMD:L_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C76886")
 				(field
-					(name "MPN") "0402 ferrite bead, about 600 ohm at 100 MHz, 0.2 A or more (not chosen)")
+					(name "MPN") "BLM15AX601SN1D")
 				(field
 					(name "Notes") "checklist: VDDA33 through a ferrite bead")
 				(field
@@ -1991,11 +2037,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C76886")
 			)
 			(property
 				(name "MPN")
-				(value "0402 ferrite bead, about 600 ohm at 100 MHz, 0.2 A or more (not chosen)")
+				(value "BLM15AX601SN1D")
 			)
 			(property
 				(name "Notes")
@@ -2474,8 +2520,7 @@
 			(footprint "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C220679")
 				(field
 					(name "MPN") "USB2514B-I/M2")
 				(field
@@ -2496,7 +2541,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C220679")
 			)
 			(property
 				(name "MPN")
@@ -2648,16 +2693,15 @@
 		)
 		(comp
 			(ref "U202")
-			(value "TPS3839L30")
+			(value "TPS3839G33")
 			(footprint "Package_TO_SOT_SMD:SOT-23")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C485802")
 				(field
-					(name "MPN") "TPS3839L30DBZR")
+					(name "MPN") "TPS3839G33DBZR")
 				(field
-					(name "Notes") "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, about 200 ms delay, threshold about 2.6 V: UNVERIFIED, from memory)")
+					(name "Notes") "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, 200 ms typical delay). G33: threshold 3.003 / 3.08 / 3.126 V, so the hub never runs below its 3.0 V minimum un-reset; margin to the LDO's low limit is 0.06 to 0.09 V, thin but positive")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
@@ -2674,15 +2718,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C485802")
 			)
 			(property
 				(name "MPN")
-				(value "TPS3839L30DBZR")
+				(value "TPS3839G33DBZR")
 			)
 			(property
 				(name "Notes")
-				(value "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, about 200 ms delay, threshold about 2.6 V: UNVERIFIED, from memory)")
+				(value "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, 200 ms typical delay). G33: threshold 3.003 / 3.08 / 3.126 V, so the hub never runs below its 3.0 V minimum un-reset; margin to the LDO's low limit is 0.06 to 0.09 V, thin but positive")
 			)
 			(property
 				(name "Sheetname")
@@ -2728,11 +2772,11 @@
 			(footprint "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm")
 			(fields
 				(field
-					(name "LCSC") "C9006")
+					(name "LCSC") "C70590")
 				(field
 					(name "MPN") "X322524MOB4SI")
 				(field
-					(name "Notes") "24.000 MHz, 12 pF load (UNVERIFIED: code and load from memory); no feedback resistor, it is inside the hub")
+					(name "Notes") "24.000 MHz, 12 pF load, +-10 ppm, ESR 50 ohm (catalogue data of C70590); C9006 is the 25 MHz sister part, never use it; no feedback resistor, it is inside the hub")
 				(field
 					(name "Footprint") "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm")
 				(field
@@ -2749,7 +2793,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C9006")
+				(value "C70590")
 			)
 			(property
 				(name "MPN")
@@ -2757,7 +2801,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "24.000 MHz, 12 pF load (UNVERIFIED: code and load from memory); no feedback resistor, it is inside the hub")
+				(value "24.000 MHz, 12 pF load, +-10 ppm, ESR 50 ohm (catalogue data of C70590); C9006 is the 25 MHz sister part, never use it; no feedback resistor, it is inside the hub")
 			)
 			(property
 				(name "Sheetname")
@@ -2938,10 +2982,9 @@
 			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C96123")
 				(field
-					(name "MPN") "1206 47 uF 10 V X5R")
+					(name "MPN") "CL31A476MPHNNNE")
 				(field
 					(name "Notes") "checklist asks 150 uF per port; 47 uF ceramic here (README open item)")
 				(field
@@ -2960,11 +3003,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C96123")
 			)
 			(property
 				(name "MPN")
-				(value "1206 47 uF 10 V X5R")
+				(value "CL31A476MPHNNNE")
 			)
 			(property
 				(name "Notes")
@@ -3077,10 +3120,9 @@
 			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C96123")
 				(field
-					(name "MPN") "1206 47 uF 10 V X5R")
+					(name "MPN") "CL31A476MPHNNNE")
 				(field
 					(name "Notes") "checklist asks 150 uF per port; 47 uF ceramic here (README open item)")
 				(field
@@ -3099,11 +3141,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C96123")
 			)
 			(property
 				(name "MPN")
-				(value "1206 47 uF 10 V X5R")
+				(value "CL31A476MPHNNNE")
 			)
 			(property
 				(name "Notes")
@@ -3216,10 +3258,9 @@
 			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C96123")
 				(field
-					(name "MPN") "1206 47 uF 10 V X5R")
+					(name "MPN") "CL31A476MPHNNNE")
 				(field
 					(name "Notes") "checklist asks 150 uF per port; 47 uF ceramic here (README open item)")
 				(field
@@ -3238,11 +3279,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C96123")
 			)
 			(property
 				(name "MPN")
-				(value "1206 47 uF 10 V X5R")
+				(value "CL31A476MPHNNNE")
 			)
 			(property
 				(name "Notes")
@@ -3355,10 +3396,9 @@
 			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C96123")
 				(field
-					(name "MPN") "1206 47 uF 10 V X5R")
+					(name "MPN") "CL31A476MPHNNNE")
 				(field
 					(name "Notes") "checklist asks 150 uF per port; 47 uF ceramic here (README open item)")
 				(field
@@ -3377,11 +3417,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C96123")
 			)
 			(property
 				(name "MPN")
-				(value "1206 47 uF 10 V X5R")
+				(value "CL31A476MPHNNNE")
 			)
 			(property
 				(name "Notes")
@@ -3491,15 +3531,16 @@
 		(comp
 			(ref "J311")
 			(value "USB-A")
-			(footprint "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal")
+			(footprint "Connector_USB:USB_A_Receptacle_GCT_USB1046")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C6307429")
 				(field
-					(name "MPN") "CNCTech 1001-011-01101")
+					(name "MPN") "USB1046-GF-0190-L-B-A")
 				(field
-					(name "Footprint") "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal")
+					(name "Notes") "female, USB 2.0, SMD signal pins, through-hole shell legs")
+				(field
+					(name "Footprint") "Connector_USB:USB_A_Receptacle_GCT_USB1046")
 				(field
 					(name "Datasheet")
 				)
@@ -3514,11 +3555,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C6307429")
 			)
 			(property
 				(name "MPN")
-				(value "CNCTech 1001-011-01101")
+				(value "USB1046-GF-0190-L-B-A")
+			)
+			(property
+				(name "Notes")
+				(value "female, USB 2.0, SMD signal pins, through-hole shell legs")
 			)
 			(property
 				(name "Sheetname")
@@ -3567,15 +3612,16 @@
 		(comp
 			(ref "J321")
 			(value "USB-A")
-			(footprint "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal")
+			(footprint "Connector_USB:USB_A_Receptacle_GCT_USB1046")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C6307429")
 				(field
-					(name "MPN") "CNCTech 1001-011-01101")
+					(name "MPN") "USB1046-GF-0190-L-B-A")
 				(field
-					(name "Footprint") "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal")
+					(name "Notes") "female, USB 2.0, SMD signal pins, through-hole shell legs")
+				(field
+					(name "Footprint") "Connector_USB:USB_A_Receptacle_GCT_USB1046")
 				(field
 					(name "Datasheet")
 				)
@@ -3590,11 +3636,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C6307429")
 			)
 			(property
 				(name "MPN")
-				(value "CNCTech 1001-011-01101")
+				(value "USB1046-GF-0190-L-B-A")
+			)
+			(property
+				(name "Notes")
+				(value "female, USB 2.0, SMD signal pins, through-hole shell legs")
 			)
 			(property
 				(name "Sheetname")
@@ -3643,15 +3693,16 @@
 		(comp
 			(ref "J331")
 			(value "USB-A")
-			(footprint "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal")
+			(footprint "Connector_USB:USB_A_Receptacle_GCT_USB1046")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C6307429")
 				(field
-					(name "MPN") "CNCTech 1001-011-01101")
+					(name "MPN") "USB1046-GF-0190-L-B-A")
 				(field
-					(name "Footprint") "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal")
+					(name "Notes") "female, USB 2.0, SMD signal pins, through-hole shell legs")
+				(field
+					(name "Footprint") "Connector_USB:USB_A_Receptacle_GCT_USB1046")
 				(field
 					(name "Datasheet")
 				)
@@ -3666,11 +3717,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C6307429")
 			)
 			(property
 				(name "MPN")
-				(value "CNCTech 1001-011-01101")
+				(value "USB1046-GF-0190-L-B-A")
+			)
+			(property
+				(name "Notes")
+				(value "female, USB 2.0, SMD signal pins, through-hole shell legs")
 			)
 			(property
 				(name "Sheetname")
@@ -3719,15 +3774,16 @@
 		(comp
 			(ref "J341")
 			(value "USB-A")
-			(footprint "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal")
+			(footprint "Connector_USB:USB_A_Receptacle_GCT_USB1046")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C6307429")
 				(field
-					(name "MPN") "CNCTech 1001-011-01101")
+					(name "MPN") "USB1046-GF-0190-L-B-A")
 				(field
-					(name "Footprint") "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal")
+					(name "Notes") "female, USB 2.0, SMD signal pins, through-hole shell legs")
+				(field
+					(name "Footprint") "Connector_USB:USB_A_Receptacle_GCT_USB1046")
 				(field
 					(name "Datasheet")
 				)
@@ -3742,11 +3798,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C6307429")
 			)
 			(property
 				(name "MPN")
-				(value "CNCTech 1001-011-01101")
+				(value "USB1046-GF-0190-L-B-A")
+			)
+			(property
+				(name "Notes")
+				(value "female, USB 2.0, SMD signal pins, through-hole shell legs")
 			)
 			(property
 				(name "Sheetname")
@@ -4062,12 +4122,11 @@
 			(footprint "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C485546")
 				(field
 					(name "MPN") "TPS2054BDR")
 				(field
-					(name "Notes") "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel (UNVERIFIED)")
+					(name "Notes") "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel, short-circuit limit 0.7 / 1.0 / 1.3 A (SLVS514Q p.8)")
 				(field
 					(name "Footprint") "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm")
 				(field
@@ -4084,7 +4143,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C485546")
 			)
 			(property
 				(name "MPN")
@@ -4092,7 +4151,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel (UNVERIFIED)")
+				(value "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel, short-circuit limit 0.7 / 1.0 / 1.3 A (SLVS514Q p.8)")
 			)
 			(property
 				(name "Sheetname")
@@ -4186,7 +4245,7 @@
 				(field
 					(name "MPN") "USBLC6-2SC6")
 				(field
-					(name "Notes") "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4")
+					(name "Notes") "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
@@ -4211,7 +4270,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4")
+				(value "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)")
 			)
 			(property
 				(name "Sheetname")
@@ -4270,7 +4329,7 @@
 				(field
 					(name "MPN") "USBLC6-2SC6")
 				(field
-					(name "Notes") "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4")
+					(name "Notes") "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
@@ -4295,7 +4354,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4")
+				(value "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)")
 			)
 			(property
 				(name "Sheetname")
@@ -4354,7 +4413,7 @@
 				(field
 					(name "MPN") "USBLC6-2SC6")
 				(field
-					(name "Notes") "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4")
+					(name "Notes") "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
@@ -4379,7 +4438,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4")
+				(value "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)")
 			)
 			(property
 				(name "Sheetname")
@@ -4438,7 +4497,7 @@
 				(field
 					(name "MPN") "USBLC6-2SC6")
 				(field
-					(name "Notes") "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4")
+					(name "Notes") "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
@@ -4463,7 +4522,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4")
+				(value "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)")
 			)
 			(property
 				(name "Sheetname")
@@ -4512,10 +4571,1247 @@
 				)
 			)
 		)
+		(comp
+			(ref "TP1")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "55c9558e-1cec-5a15-931f-e4f6b319d7a1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP2")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "844932bc-8deb-5b5a-bc86-860a18cbf7e3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP3")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "f460b065-a101-5a6b-8c27-3fcd30f569a6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP4")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "858c6618-9f44-5913-9006-567a4b9a9477")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP5")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "35ace13b-e50c-5f1d-af83-c993fd7c9885")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP6")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "07ff10ef-1da2-5184-8419-12fa6bbb3b1d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP7")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "ad32d045-e369-5cac-9e49-c0f2814a4d7c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP8")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "7448623a-78d7-5b33-980f-bf3a2c142b2e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP9")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "96cd3ded-278e-5db3-bf34-c3e8527699e5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP10")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "407c6592-3c66-51a0-afda-9729ddff4f52")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP11")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "8d9ed29d-a71d-59dc-8900-778478a7c2f7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP12")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "38a9a61d-0a36-5864-8f30-25208b55787a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP13")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "3cd582b0-e258-5b07-a556-d5ca0f3e936c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP14")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "e7149569-93c7-553d-91af-c6a46f743887")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP15")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "ba7c768e-2d97-55f9-abb0-8680659d2af0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP16")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "5c0ea1e2-2bac-59f3-bdc9-501bd670388b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP17")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare copper pad, nothing to fit")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare copper pad, nothing to fit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "9f8b5221-c978-596a-881c-5c899e1b0f47")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
 	)
 	(groups)
 	(variants)
 	(libparts
+		(libpart
+			(lib "Connector")
+			(part "TestPoint")
+			(description "test point")
+			(footprints
+				(fp "Pin*")
+				(fp "Test*")
+			)
+			(fields
+				(field
+					(name "Reference") "TP")
+				(field
+					(name "Value") "TestPoint")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "test point")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+			)
+		)
 		(libpart
 			(lib "Connector")
 			(part "USB_A")
@@ -5309,138 +6605,6 @@
 	(nets
 		(net
 			(code "1")
-			(name "/Downstream/VBUS_DN1")
-			(class "Default")
-			(node
-				(ref "C313")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C314")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J311")
-				(pin "1")
-				(pinfunction "VBUS_1")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U301")
-				(pin "15")
-				(pinfunction "OUT1_15")
-				(pintype "power_out")
-			)
-			(node
-				(ref "U312")
-				(pin "5")
-				(pinfunction "VBUS_5")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "2")
-			(name "/Downstream/VBUS_DN2")
-			(class "Default")
-			(node
-				(ref "C323")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C324")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J321")
-				(pin "1")
-				(pinfunction "VBUS_1")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U301")
-				(pin "14")
-				(pinfunction "OUT2_14")
-				(pintype "power_out")
-			)
-			(node
-				(ref "U322")
-				(pin "5")
-				(pinfunction "VBUS_5")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "3")
-			(name "/Downstream/VBUS_DN3")
-			(class "Default")
-			(node
-				(ref "C333")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C334")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J331")
-				(pin "1")
-				(pinfunction "VBUS_1")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U301")
-				(pin "11")
-				(pinfunction "OUT3_11")
-				(pintype "power_out")
-			)
-			(node
-				(ref "U332")
-				(pin "5")
-				(pinfunction "VBUS_5")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "4")
-			(name "/Downstream/VBUS_DN4")
-			(class "Default")
-			(node
-				(ref "C343")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C344")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J341")
-				(pin "1")
-				(pinfunction "VBUS_1")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U301")
-				(pin "10")
-				(pinfunction "OUT4_10")
-				(pintype "power_out")
-			)
-			(node
-				(ref "U342")
-				(pin "5")
-				(pinfunction "VBUS_5")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "5")
 			(name "/Hub/CRFILT")
 			(class "Default")
 			(node
@@ -5461,7 +6625,23 @@
 			)
 		)
 		(net
-			(code "6")
+			(code "2")
+			(name "/Hub/NON_REM0")
+			(class "Default")
+			(node
+				(ref "R205")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "28")
+				(pinfunction "SUSP_IND/LOCAL_PWR/NON_REM0_28")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "3")
 			(name "/Hub/PLLFILT")
 			(class "Default")
 			(node
@@ -5482,83 +6662,7 @@
 			)
 		)
 		(net
-			(code "7")
-			(name "/Hub/RESET_N")
-			(class "Default")
-			(node
-				(ref "U201")
-				(pin "26")
-				(pinfunction "RESET_N_26")
-				(pintype "input")
-			)
-			(node
-				(ref "U202")
-				(pin "2")
-				(pinfunction "~{RESET}_2")
-				(pintype "output")
-			)
-		)
-		(net
-			(code "8")
-			(name "/Hub/VDDA33")
-			(class "Default")
-			(node
-				(ref "C201")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C202")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C203")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C204")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C205")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "FB201")
-				(pin "2")
-				(pintype "power_out")
-			)
-			(node
-				(ref "U201")
-				(pin "10")
-				(pinfunction "VDDA33_10")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U201")
-				(pin "29")
-				(pinfunction "VDDA33_29")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U201")
-				(pin "36")
-				(pinfunction "VDDA33_36")
-				(pintype "power_in")
-			)
-			(node
-				(ref "U201")
-				(pin "5")
-				(pinfunction "VDDA33_5")
-				(pintype "power_in")
-			)
-		)
-		(net
-			(code "9")
+			(code "4")
 			(name "/Hub/XTALIN")
 			(class "Default")
 			(node
@@ -5580,7 +6684,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "5")
 			(name "/Hub/XTALOUT")
 			(class "Default")
 			(node
@@ -5602,7 +6706,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "6")
 			(name "/Upstream/LED_PWR_A")
 			(class "Default")
 			(node
@@ -5618,47 +6722,7 @@
 			)
 		)
 		(net
-			(code "12")
-			(name "/Upstream/VBUS")
-			(class "Default")
-			(node
-				(ref "FB101")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J101")
-				(pin "A4")
-				(pinfunction "VBUS_A4")
-				(pintype "power_out")
-			)
-			(node
-				(ref "J101")
-				(pin "A9")
-				(pinfunction "VBUS_A9")
-				(pintype "passive")
-			)
-			(node
-				(ref "J101")
-				(pin "B4")
-				(pinfunction "VBUS_B4")
-				(pintype "passive")
-			)
-			(node
-				(ref "J101")
-				(pin "B9")
-				(pinfunction "VBUS_B9")
-				(pintype "passive")
-			)
-			(node
-				(ref "U101")
-				(pin "5")
-				(pinfunction "VBUS_5")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "13")
+			(code "7")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -5727,6 +6791,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "TP4")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U102")
 				(pin "3")
 				(pinfunction "VO_3")
@@ -5752,7 +6822,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "8")
 			(name "5V")
 			(class "Default")
 			(node
@@ -5776,6 +6846,12 @@
 				(pintype "power_out")
 			)
 			(node
+				(ref "TP3")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U102")
 				(pin "1")
 				(pinfunction "VI_1")
@@ -5795,7 +6871,29 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "9")
+			(name "CFG_SEL0")
+			(class "Default")
+			(node
+				(ref "R203")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP11")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "24")
+				(pinfunction "SCL/SMBCLK/CFG_SEL0_24")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "10")
 			(name "GND")
 			(class "Default")
 			(node
@@ -6048,6 +7146,18 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "TP1")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP2")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U101")
 				(pin "2")
 				(pinfunction "GND_2")
@@ -6127,7 +7237,29 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "11")
+			(name "NON_REM1")
+			(class "Default")
+			(node
+				(ref "R206")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP12")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "22")
+				(pinfunction "SDA/SMBDATA/NON_REM1_22")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "12")
 			(name "Net-(J101-CC1)")
 			(class "Default")
 			(node
@@ -6143,7 +7275,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "13")
 			(name "Net-(J101-CC2)")
 			(class "Default")
 			(node
@@ -6159,7 +7291,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "14")
 			(name "Net-(U201-HS_IND{slash}CFG_SEL1)")
 			(class "Default")
 			(node
@@ -6175,7 +7307,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "15")
 			(name "Net-(U201-RBIAS)")
 			(class "Default")
 			(node
@@ -6191,55 +7323,7 @@
 			)
 		)
 		(net
-			(code "20")
-			(name "Net-(U201-SCL{slash}SMBCLK{slash}CFG_SEL0)")
-			(class "Default")
-			(node
-				(ref "R203")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U201")
-				(pin "24")
-				(pinfunction "SCL/SMBCLK/CFG_SEL0_24")
-				(pintype "bidirectional")
-			)
-		)
-		(net
-			(code "21")
-			(name "Net-(U201-SDA{slash}SMBDATA{slash}NON_REM1)")
-			(class "Default")
-			(node
-				(ref "R206")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U201")
-				(pin "22")
-				(pinfunction "SDA/SMBDATA/NON_REM1_22")
-				(pintype "bidirectional")
-			)
-		)
-		(net
-			(code "22")
-			(name "Net-(U201-SUSP_IND{slash}LOCAL_PWR{slash}NON_REM0)")
-			(class "Default")
-			(node
-				(ref "R205")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U201")
-				(pin "28")
-				(pinfunction "SUSP_IND/LOCAL_PWR/NON_REM0_28")
-				(pintype "bidirectional")
-			)
-		)
-		(net
-			(code "23")
+			(code "16")
 			(name "Net-(U201-VBUS_DET)")
 			(class "Default")
 			(node
@@ -6255,7 +7339,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "17")
 			(name "OCS_N1")
 			(class "Default")
 			(node
@@ -6277,7 +7361,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "18")
 			(name "OCS_N2")
 			(class "Default")
 			(node
@@ -6299,7 +7383,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "19")
 			(name "OCS_N3")
 			(class "Default")
 			(node
@@ -6321,7 +7405,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "20")
 			(name "OCS_N4")
 			(class "Default")
 			(node
@@ -6343,9 +7427,15 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "21")
 			(name "PRTPWR1")
 			(class "Default")
+			(node
+				(ref "TP7")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
 			(node
 				(ref "U201")
 				(pin "12")
@@ -6360,9 +7450,15 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "22")
 			(name "PRTPWR2")
 			(class "Default")
+			(node
+				(ref "TP8")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
 			(node
 				(ref "U201")
 				(pin "16")
@@ -6377,9 +7473,15 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "23")
 			(name "PRTPWR3")
 			(class "Default")
+			(node
+				(ref "TP9")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
 			(node
 				(ref "U201")
 				(pin "18")
@@ -6394,9 +7496,15 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "24")
 			(name "PRTPWR4")
 			(class "Default")
+			(node
+				(ref "TP10")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
 			(node
 				(ref "U201")
 				(pin "20")
@@ -6411,7 +7519,30 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "25")
+			(name "RESET_N")
+			(class "Default")
+			(node
+				(ref "TP6")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "26")
+				(pinfunction "RESET_N_26")
+				(pintype "input")
+			)
+			(node
+				(ref "U202")
+				(pin "2")
+				(pinfunction "~{RESET}_2")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "26")
 			(name "USB_DN1_DM")
 			(class "Default")
 			(node
@@ -6428,19 +7559,19 @@
 			)
 			(node
 				(ref "U312")
-				(pin "3")
-				(pinfunction "I/O2_3")
+				(pin "1")
+				(pinfunction "I/O1_1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U312")
-				(pin "4")
-				(pinfunction "I/O2_4")
+				(pin "6")
+				(pinfunction "I/O1_6")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "33")
+			(code "27")
 			(name "USB_DN1_DP")
 			(class "Default")
 			(node
@@ -6457,19 +7588,19 @@
 			)
 			(node
 				(ref "U312")
-				(pin "1")
-				(pinfunction "I/O1_1")
+				(pin "3")
+				(pinfunction "I/O2_3")
 				(pintype "passive")
 			)
 			(node
 				(ref "U312")
-				(pin "6")
-				(pinfunction "I/O1_6")
+				(pin "4")
+				(pinfunction "I/O2_4")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "34")
+			(code "28")
 			(name "USB_DN2_DM")
 			(class "Default")
 			(node
@@ -6486,19 +7617,19 @@
 			)
 			(node
 				(ref "U322")
-				(pin "3")
-				(pinfunction "I/O2_3")
+				(pin "1")
+				(pinfunction "I/O1_1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U322")
-				(pin "4")
-				(pinfunction "I/O2_4")
+				(pin "6")
+				(pinfunction "I/O1_6")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "35")
+			(code "29")
 			(name "USB_DN2_DP")
 			(class "Default")
 			(node
@@ -6515,19 +7646,19 @@
 			)
 			(node
 				(ref "U322")
-				(pin "1")
-				(pinfunction "I/O1_1")
+				(pin "3")
+				(pinfunction "I/O2_3")
 				(pintype "passive")
 			)
 			(node
 				(ref "U322")
-				(pin "6")
-				(pinfunction "I/O1_6")
+				(pin "4")
+				(pinfunction "I/O2_4")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "36")
+			(code "30")
 			(name "USB_DN3_DM")
 			(class "Default")
 			(node
@@ -6544,19 +7675,19 @@
 			)
 			(node
 				(ref "U332")
-				(pin "3")
-				(pinfunction "I/O2_3")
+				(pin "1")
+				(pinfunction "I/O1_1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U332")
-				(pin "4")
-				(pinfunction "I/O2_4")
+				(pin "6")
+				(pinfunction "I/O1_6")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "37")
+			(code "31")
 			(name "USB_DN3_DP")
 			(class "Default")
 			(node
@@ -6573,19 +7704,19 @@
 			)
 			(node
 				(ref "U332")
-				(pin "1")
-				(pinfunction "I/O1_1")
+				(pin "3")
+				(pinfunction "I/O2_3")
 				(pintype "passive")
 			)
 			(node
 				(ref "U332")
-				(pin "6")
-				(pinfunction "I/O1_6")
+				(pin "4")
+				(pinfunction "I/O2_4")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "38")
+			(code "32")
 			(name "USB_DN4_DM")
 			(class "Default")
 			(node
@@ -6602,19 +7733,19 @@
 			)
 			(node
 				(ref "U342")
-				(pin "3")
-				(pinfunction "I/O2_3")
+				(pin "1")
+				(pinfunction "I/O1_1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U342")
-				(pin "4")
-				(pinfunction "I/O2_4")
+				(pin "6")
+				(pinfunction "I/O1_6")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "39")
+			(code "33")
 			(name "USB_DN4_DP")
 			(class "Default")
 			(node
@@ -6631,19 +7762,19 @@
 			)
 			(node
 				(ref "U342")
-				(pin "1")
-				(pinfunction "I/O1_1")
+				(pin "3")
+				(pinfunction "I/O2_3")
 				(pintype "passive")
 			)
 			(node
 				(ref "U342")
-				(pin "6")
-				(pinfunction "I/O1_6")
+				(pin "4")
+				(pinfunction "I/O2_4")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "40")
+			(code "34")
 			(name "USB_UP_DM")
 			(class "Default")
 			(node
@@ -6678,7 +7809,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "35")
 			(name "USB_UP_DP")
 			(class "Default")
 			(node
@@ -6710,6 +7841,273 @@
 				(pin "31")
 				(pinfunction "USBDP_UP_31")
 				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "36")
+			(name "VBUS")
+			(class "Default")
+			(node
+				(ref "FB101")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J101")
+				(pin "A4")
+				(pinfunction "VBUS_A4")
+				(pintype "power_out")
+			)
+			(node
+				(ref "J101")
+				(pin "A9")
+				(pinfunction "VBUS_A9")
+				(pintype "passive")
+			)
+			(node
+				(ref "J101")
+				(pin "B4")
+				(pinfunction "VBUS_B4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J101")
+				(pin "B9")
+				(pinfunction "VBUS_B9")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP13")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "5")
+				(pinfunction "VBUS_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "37")
+			(name "VBUS_DN1")
+			(class "Default")
+			(node
+				(ref "C313")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C314")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J311")
+				(pin "1")
+				(pinfunction "VBUS_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "TP14")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U301")
+				(pin "15")
+				(pinfunction "OUT1_15")
+				(pintype "power_out")
+			)
+			(node
+				(ref "U312")
+				(pin "5")
+				(pinfunction "VBUS_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "38")
+			(name "VBUS_DN2")
+			(class "Default")
+			(node
+				(ref "C323")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C324")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J321")
+				(pin "1")
+				(pinfunction "VBUS_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "TP15")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U301")
+				(pin "14")
+				(pinfunction "OUT2_14")
+				(pintype "power_out")
+			)
+			(node
+				(ref "U322")
+				(pin "5")
+				(pinfunction "VBUS_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "39")
+			(name "VBUS_DN3")
+			(class "Default")
+			(node
+				(ref "C333")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C334")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J331")
+				(pin "1")
+				(pinfunction "VBUS_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "TP16")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U301")
+				(pin "11")
+				(pinfunction "OUT3_11")
+				(pintype "power_out")
+			)
+			(node
+				(ref "U332")
+				(pin "5")
+				(pinfunction "VBUS_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "40")
+			(name "VBUS_DN4")
+			(class "Default")
+			(node
+				(ref "C343")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C344")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J341")
+				(pin "1")
+				(pinfunction "VBUS_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "TP17")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U301")
+				(pin "10")
+				(pinfunction "OUT4_10")
+				(pintype "power_out")
+			)
+			(node
+				(ref "U342")
+				(pin "5")
+				(pinfunction "VBUS_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "41")
+			(name "VDDA33")
+			(class "Default")
+			(node
+				(ref "C201")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C202")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C203")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C204")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C205")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "FB201")
+				(pin "2")
+				(pintype "power_out")
+			)
+			(node
+				(ref "TP5")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "10")
+				(pinfunction "VDDA33_10")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U201")
+				(pin "29")
+				(pinfunction "VDDA33_29")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U201")
+				(pin "36")
+				(pinfunction "VDDA33_36")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U201")
+				(pin "5")
+				(pinfunction "VDDA33_5")
+				(pintype "power_in")
 			)
 		)
 		(net

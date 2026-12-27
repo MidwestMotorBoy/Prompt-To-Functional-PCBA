@@ -50,15 +50,15 @@
    "lib": "Device:LED",
    "sheet": "/Upstream/",
    "fields": {
-    "LCSC": "C72043",
-    "MPN": "0603 green LED",
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04",
     "Footprint": "LED_SMD:LED_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C72043",
-    "MPN": "0603 green LED",
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04",
     "Sheetname": "Upstream",
     "Sheetfile": "upstream.kicad_sch",
     "ki_keywords": "LED diode",
@@ -66,21 +66,21 @@
    }
   },
   "FB101": {
-   "value": "2A bead",
+   "value": "120R@100MHz 3A",
    "footprint": "Inductor_SMD:L_0805_2012Metric",
    "lib": "usbhub:FerriteBead_Feed",
    "sheet": "/Upstream/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0805 ferrite bead, 2 A, about 120 ohm at 100 MHz (not chosen)",
+    "LCSC": "C79382",
+    "MPN": "BLM21PG121SN1D",
     "Notes": "checklist: upstream VBUS through a 2000 mA ferrite bead in a bus-powered hub; no bulk capacitor on the cable side",
     "Footprint": "Inductor_SMD:L_0805_2012Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0805 ferrite bead, 2 A, about 120 ohm at 100 MHz (not chosen)",
+    "LCSC": "C79382",
+    "MPN": "BLM21PG121SN1D",
     "Notes": "checklist: upstream VBUS through a 2000 mA ferrite bead in a bus-powered hub; no bulk capacitor on the cable side",
     "Sheetname": "Upstream",
     "Sheetfile": "upstream.kicad_sch",
@@ -544,21 +544,21 @@
    }
   },
   "FB201": {
-   "value": "600R",
+   "value": "600R@100MHz 0.5A",
    "footprint": "Inductor_SMD:L_0402_1005Metric",
    "lib": "usbhub:FerriteBead_Feed",
    "sheet": "/Hub/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0402 ferrite bead, about 600 ohm at 100 MHz, 0.2 A or more (not chosen)",
+    "LCSC": "C76886",
+    "MPN": "BLM15AX601SN1D",
     "Notes": "checklist: VDDA33 through a ferrite bead",
     "Footprint": "Inductor_SMD:L_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0402 ferrite bead, about 600 ohm at 100 MHz, 0.2 A or more (not chosen)",
+    "LCSC": "C76886",
+    "MPN": "BLM15AX601SN1D",
     "Notes": "checklist: VDDA33 through a ferrite bead",
     "Sheetname": "Hub",
     "Sheetfile": "hub.kicad_sch",
@@ -710,7 +710,7 @@
    "lib": "Interface_USB:USB2514B_Bi",
    "sheet": "/Hub/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C220679",
     "MPN": "USB2514B-I/M2",
     "Notes": "exposed pad is VSS: one solid ground plane (checklist)",
     "Footprint": "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm",
@@ -718,7 +718,7 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C220679",
     "MPN": "USB2514B-I/M2",
     "Notes": "exposed pad is VSS: one solid ground plane (checklist)",
     "Sheetname": "Hub",
@@ -728,22 +728,22 @@
    }
   },
   "U202": {
-   "value": "TPS3839L30",
+   "value": "TPS3839G33",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
    "lib": "Power_Supervisor:TPS3839DBZ",
    "sheet": "/Hub/",
    "fields": {
-    "LCSC": "",
-    "MPN": "TPS3839L30DBZR",
-    "Notes": "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, about 200 ms delay, threshold about 2.6 V: UNVERIFIED, from memory)",
+    "LCSC": "C485802",
+    "MPN": "TPS3839G33DBZR",
+    "Notes": "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, 200 ms typical delay). G33: threshold 3.003 / 3.08 / 3.126 V, so the hub never runs below its 3.0 V minimum un-reset; margin to the LDO's low limit is 0.06 to 0.09 V, thin but positive",
     "Footprint": "Package_TO_SOT_SMD:SOT-23",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "TPS3839L30DBZR",
-    "Notes": "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, about 200 ms delay, threshold about 2.6 V: UNVERIFIED, from memory)",
+    "LCSC": "C485802",
+    "MPN": "TPS3839G33DBZR",
+    "Notes": "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, 200 ms typical delay). G33: threshold 3.003 / 3.08 / 3.126 V, so the hub never runs below its 3.0 V minimum un-reset; margin to the LDO's low limit is 0.06 to 0.09 V, thin but positive",
     "Sheetname": "Hub",
     "Sheetfile": "hub.kicad_sch",
     "ki_keywords": "supply voltage supervisor",
@@ -756,17 +756,17 @@
    "lib": "Device:Crystal_GND24",
    "sheet": "/Hub/",
    "fields": {
-    "LCSC": "C9006",
+    "LCSC": "C70590",
     "MPN": "X322524MOB4SI",
-    "Notes": "24.000 MHz, 12 pF load (UNVERIFIED: code and load from memory); no feedback resistor, it is inside the hub",
+    "Notes": "24.000 MHz, 12 pF load, +-10 ppm, ESR 50 ohm (catalogue data of C70590); C9006 is the 25 MHz sister part, never use it; no feedback resistor, it is inside the hub",
     "Footprint": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C9006",
+    "LCSC": "C70590",
     "MPN": "X322524MOB4SI",
-    "Notes": "24.000 MHz, 12 pF load (UNVERIFIED: code and load from memory); no feedback resistor, it is inside the hub",
+    "Notes": "24.000 MHz, 12 pF load, +-10 ppm, ESR 50 ohm (catalogue data of C70590); C9006 is the 25 MHz sister part, never use it; no feedback resistor, it is inside the hub",
     "Sheetname": "Hub",
     "Sheetfile": "hub.kicad_sch",
     "ki_keywords": "quartz ceramic resonator oscillator",
@@ -821,16 +821,16 @@
    "lib": "Device:C",
    "sheet": "/Downstream/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)",
     "Footprint": "Capacitor_SMD:C_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
@@ -865,16 +865,16 @@
    "lib": "Device:C",
    "sheet": "/Downstream/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)",
     "Footprint": "Capacitor_SMD:C_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
@@ -909,16 +909,16 @@
    "lib": "Device:C",
    "sheet": "/Downstream/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)",
     "Footprint": "Capacitor_SMD:C_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
@@ -953,16 +953,16 @@
    "lib": "Device:C",
    "sheet": "/Downstream/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)",
     "Footprint": "Capacitor_SMD:C_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
@@ -993,19 +993,21 @@
   },
   "J311": {
    "value": "USB-A",
-   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
    "lib": "Connector:USB_A",
    "sheet": "/Downstream/",
    "fields": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101",
-    "Footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs",
+    "Footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101",
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
     "ki_keywords": "connector USB",
@@ -1014,19 +1016,21 @@
   },
   "J321": {
    "value": "USB-A",
-   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
    "lib": "Connector:USB_A",
    "sheet": "/Downstream/",
    "fields": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101",
-    "Footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs",
+    "Footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101",
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
     "ki_keywords": "connector USB",
@@ -1035,19 +1039,21 @@
   },
   "J331": {
    "value": "USB-A",
-   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
    "lib": "Connector:USB_A",
    "sheet": "/Downstream/",
    "fields": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101",
-    "Footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs",
+    "Footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101",
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
     "ki_keywords": "connector USB",
@@ -1056,19 +1062,21 @@
   },
   "J341": {
    "value": "USB-A",
-   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
    "lib": "Connector:USB_A",
    "sheet": "/Downstream/",
    "fields": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101",
-    "Footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs",
+    "Footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101",
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
     "ki_keywords": "connector USB",
@@ -1165,17 +1173,17 @@
    "lib": "usbhub:TPS2054D_Feed",
    "sheet": "/Downstream/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C485546",
     "MPN": "TPS2054BDR",
-    "Notes": "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel (UNVERIFIED)",
+    "Notes": "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel, short-circuit limit 0.7 / 1.0 / 1.3 A (SLVS514Q p.8)",
     "Footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C485546",
     "MPN": "TPS2054BDR",
-    "Notes": "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel (UNVERIFIED)",
+    "Notes": "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel, short-circuit limit 0.7 / 1.0 / 1.3 A (SLVS514Q p.8)",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
     "ki_keywords": "4-chanel power-distribution USB",
@@ -1190,7 +1198,7 @@
    "fields": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4",
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)",
     "Footprint": "Package_TO_SOT_SMD:SOT-23-6",
     "Datasheet": "",
     "Description": ""
@@ -1198,7 +1206,7 @@
    "props": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4",
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
     "ki_keywords": "usb ethernet video",
@@ -1213,7 +1221,7 @@
    "fields": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4",
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)",
     "Footprint": "Package_TO_SOT_SMD:SOT-23-6",
     "Datasheet": "",
     "Description": ""
@@ -1221,7 +1229,7 @@
    "props": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4",
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
     "ki_keywords": "usb ethernet video",
@@ -1236,7 +1244,7 @@
    "fields": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4",
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)",
     "Footprint": "Package_TO_SOT_SMD:SOT-23-6",
     "Datasheet": "",
     "Description": ""
@@ -1244,7 +1252,7 @@
    "props": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4",
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
     "ki_keywords": "usb ethernet video",
@@ -1259,7 +1267,7 @@
    "fields": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4",
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)",
     "Footprint": "Package_TO_SOT_SMD:SOT-23-6",
     "Datasheet": "",
     "Description": ""
@@ -1267,123 +1275,406 @@
    "props": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4",
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)",
     "Sheetname": "Downstream",
     "Sheetfile": "downstream.kicad_sch",
     "ki_keywords": "usb ethernet video",
     "ki_fp_filters": "SOT?23*"
    }
+  },
+  "TP1": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP2": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP3": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP4": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP5": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP6": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP7": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP8": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP9": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP10": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP11": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP12": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP13": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP14": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP15": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP16": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP17": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
   }
  },
  "nets": {
-  "/Downstream/VBUS_DN1": [
-   [
-    "C313",
-    "1",
-    ""
-   ],
-   [
-    "C314",
-    "1",
-    ""
-   ],
-   [
-    "J311",
-    "1",
-    "VBUS_1"
-   ],
-   [
-    "U301",
-    "15",
-    "OUT1_15"
-   ],
-   [
-    "U312",
-    "5",
-    "VBUS_5"
-   ]
-  ],
-  "/Downstream/VBUS_DN2": [
-   [
-    "C323",
-    "1",
-    ""
-   ],
-   [
-    "C324",
-    "1",
-    ""
-   ],
-   [
-    "J321",
-    "1",
-    "VBUS_1"
-   ],
-   [
-    "U301",
-    "14",
-    "OUT2_14"
-   ],
-   [
-    "U322",
-    "5",
-    "VBUS_5"
-   ]
-  ],
-  "/Downstream/VBUS_DN3": [
-   [
-    "C333",
-    "1",
-    ""
-   ],
-   [
-    "C334",
-    "1",
-    ""
-   ],
-   [
-    "J331",
-    "1",
-    "VBUS_1"
-   ],
-   [
-    "U301",
-    "11",
-    "OUT3_11"
-   ],
-   [
-    "U332",
-    "5",
-    "VBUS_5"
-   ]
-  ],
-  "/Downstream/VBUS_DN4": [
-   [
-    "C343",
-    "1",
-    ""
-   ],
-   [
-    "C344",
-    "1",
-    ""
-   ],
-   [
-    "J341",
-    "1",
-    "VBUS_1"
-   ],
-   [
-    "U301",
-    "10",
-    "OUT4_10"
-   ],
-   [
-    "U342",
-    "5",
-    "VBUS_5"
-   ]
-  ],
   "/Hub/CRFILT": [
    [
     "C209",
@@ -1401,6 +1692,18 @@
     "CRFILT_14"
    ]
   ],
+  "/Hub/NON_REM0": [
+   [
+    "R205",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "28",
+    "SUSP_IND/LOCAL_PWR/NON_REM0_28"
+   ]
+  ],
   "/Hub/PLLFILT": [
    [
     "C211",
@@ -1416,70 +1719,6 @@
     "U201",
     "34",
     "PLLFILT_34"
-   ]
-  ],
-  "/Hub/RESET_N": [
-   [
-    "U201",
-    "26",
-    "RESET_N_26"
-   ],
-   [
-    "U202",
-    "2",
-    "~{RESET}_2"
-   ]
-  ],
-  "/Hub/VDDA33": [
-   [
-    "C201",
-    "1",
-    ""
-   ],
-   [
-    "C202",
-    "1",
-    ""
-   ],
-   [
-    "C203",
-    "1",
-    ""
-   ],
-   [
-    "C204",
-    "1",
-    ""
-   ],
-   [
-    "C205",
-    "1",
-    ""
-   ],
-   [
-    "FB201",
-    "2",
-    ""
-   ],
-   [
-    "U201",
-    "10",
-    "VDDA33_10"
-   ],
-   [
-    "U201",
-    "29",
-    "VDDA33_29"
-   ],
-   [
-    "U201",
-    "36",
-    "VDDA33_36"
-   ],
-   [
-    "U201",
-    "5",
-    "VDDA33_5"
    ]
   ],
   "/Hub/XTALIN": [
@@ -1526,38 +1765,6 @@
     "R103",
     "2",
     ""
-   ]
-  ],
-  "/Upstream/VBUS": [
-   [
-    "FB101",
-    "1",
-    ""
-   ],
-   [
-    "J101",
-    "A4",
-    "VBUS_A4"
-   ],
-   [
-    "J101",
-    "A9",
-    "VBUS_A9"
-   ],
-   [
-    "J101",
-    "B4",
-    "VBUS_B4"
-   ],
-   [
-    "J101",
-    "B9",
-    "VBUS_B9"
-   ],
-   [
-    "U101",
-    "5",
-    "VBUS_5"
    ]
   ],
   "3V3": [
@@ -1627,6 +1834,11 @@
     ""
    ],
    [
+    "TP4",
+    "1",
+    "1_1"
+   ],
+   [
     "U102",
     "3",
     "VO_3"
@@ -1669,6 +1881,11 @@
     ""
    ],
    [
+    "TP3",
+    "1",
+    "1_1"
+   ],
+   [
     "U102",
     "1",
     "VI_1"
@@ -1682,6 +1899,23 @@
     "U301",
     "6",
     "IN2_6"
+   ]
+  ],
+  "CFG_SEL0": [
+   [
+    "R203",
+    "1",
+    ""
+   ],
+   [
+    "TP11",
+    "1",
+    "1_1"
+   ],
+   [
+    "U201",
+    "24",
+    "SCL/SMBCLK/CFG_SEL0_24"
    ]
   ],
   "GND": [
@@ -1921,6 +2155,16 @@
     ""
    ],
    [
+    "TP1",
+    "1",
+    "1_1"
+   ],
+   [
+    "TP2",
+    "1",
+    "1_1"
+   ],
+   [
     "U101",
     "2",
     "GND_2"
@@ -1986,6 +2230,23 @@
     "G_4"
    ]
   ],
+  "NON_REM1": [
+   [
+    "R206",
+    "1",
+    ""
+   ],
+   [
+    "TP12",
+    "1",
+    "1_1"
+   ],
+   [
+    "U201",
+    "22",
+    "SDA/SMBDATA/NON_REM1_22"
+   ]
+  ],
   "Net-(J101-CC1)": [
    [
     "J101",
@@ -2032,42 +2293,6 @@
     "U201",
     "35",
     "RBIAS_35"
-   ]
-  ],
-  "Net-(U201-SCL{slash}SMBCLK{slash}CFG_SEL0)": [
-   [
-    "R203",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "24",
-    "SCL/SMBCLK/CFG_SEL0_24"
-   ]
-  ],
-  "Net-(U201-SDA{slash}SMBDATA{slash}NON_REM1)": [
-   [
-    "R206",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "22",
-    "SDA/SMBDATA/NON_REM1_22"
-   ]
-  ],
-  "Net-(U201-SUSP_IND{slash}LOCAL_PWR{slash}NON_REM0)": [
-   [
-    "R205",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "28",
-    "SUSP_IND/LOCAL_PWR/NON_REM0_28"
    ]
   ],
   "Net-(U201-VBUS_DET)": [
@@ -2152,6 +2377,11 @@
   ],
   "PRTPWR1": [
    [
+    "TP7",
+    "1",
+    "1_1"
+   ],
+   [
     "U201",
     "12",
     "PRTPWR1/BC_EN1_12"
@@ -2163,6 +2393,11 @@
    ]
   ],
   "PRTPWR2": [
+   [
+    "TP8",
+    "1",
+    "1_1"
+   ],
    [
     "U201",
     "16",
@@ -2176,6 +2411,11 @@
   ],
   "PRTPWR3": [
    [
+    "TP9",
+    "1",
+    "1_1"
+   ],
+   [
     "U201",
     "18",
     "PRTPWR3/BC_EN3_18"
@@ -2188,6 +2428,11 @@
   ],
   "PRTPWR4": [
    [
+    "TP10",
+    "1",
+    "1_1"
+   ],
+   [
     "U201",
     "20",
     "PRTPWR4/BC_EN4_20"
@@ -2196,6 +2441,23 @@
     "U301",
     "8",
     "EN4_8"
+   ]
+  ],
+  "RESET_N": [
+   [
+    "TP6",
+    "1",
+    "1_1"
+   ],
+   [
+    "U201",
+    "26",
+    "RESET_N_26"
+   ],
+   [
+    "U202",
+    "2",
+    "~{RESET}_2"
    ]
   ],
   "USB_DN1_DM": [
@@ -2211,13 +2473,13 @@
    ],
    [
     "U312",
-    "3",
-    "I/O2_3"
+    "1",
+    "I/O1_1"
    ],
    [
     "U312",
-    "4",
-    "I/O2_4"
+    "6",
+    "I/O1_6"
    ]
   ],
   "USB_DN1_DP": [
@@ -2233,13 +2495,13 @@
    ],
    [
     "U312",
-    "1",
-    "I/O1_1"
+    "3",
+    "I/O2_3"
    ],
    [
     "U312",
-    "6",
-    "I/O1_6"
+    "4",
+    "I/O2_4"
    ]
   ],
   "USB_DN2_DM": [
@@ -2255,13 +2517,13 @@
    ],
    [
     "U322",
-    "3",
-    "I/O2_3"
+    "1",
+    "I/O1_1"
    ],
    [
     "U322",
-    "4",
-    "I/O2_4"
+    "6",
+    "I/O1_6"
    ]
   ],
   "USB_DN2_DP": [
@@ -2277,13 +2539,13 @@
    ],
    [
     "U322",
-    "1",
-    "I/O1_1"
+    "3",
+    "I/O2_3"
    ],
    [
     "U322",
-    "6",
-    "I/O1_6"
+    "4",
+    "I/O2_4"
    ]
   ],
   "USB_DN3_DM": [
@@ -2299,13 +2561,13 @@
    ],
    [
     "U332",
-    "3",
-    "I/O2_3"
+    "1",
+    "I/O1_1"
    ],
    [
     "U332",
-    "4",
-    "I/O2_4"
+    "6",
+    "I/O1_6"
    ]
   ],
   "USB_DN3_DP": [
@@ -2321,13 +2583,13 @@
    ],
    [
     "U332",
-    "1",
-    "I/O1_1"
+    "3",
+    "I/O2_3"
    ],
    [
     "U332",
-    "6",
-    "I/O1_6"
+    "4",
+    "I/O2_4"
    ]
   ],
   "USB_DN4_DM": [
@@ -2343,13 +2605,13 @@
    ],
    [
     "U342",
-    "3",
-    "I/O2_3"
+    "1",
+    "I/O1_1"
    ],
    [
     "U342",
-    "4",
-    "I/O2_4"
+    "6",
+    "I/O1_6"
    ]
   ],
   "USB_DN4_DP": [
@@ -2365,13 +2627,13 @@
    ],
    [
     "U342",
-    "1",
-    "I/O1_1"
+    "3",
+    "I/O2_3"
    ],
    [
     "U342",
-    "6",
-    "I/O1_6"
+    "4",
+    "I/O2_4"
    ]
   ],
   "USB_UP_DM": [
@@ -2426,6 +2688,228 @@
     "U201",
     "31",
     "USBDP_UP_31"
+   ]
+  ],
+  "VBUS": [
+   [
+    "FB101",
+    "1",
+    ""
+   ],
+   [
+    "J101",
+    "A4",
+    "VBUS_A4"
+   ],
+   [
+    "J101",
+    "A9",
+    "VBUS_A9"
+   ],
+   [
+    "J101",
+    "B4",
+    "VBUS_B4"
+   ],
+   [
+    "J101",
+    "B9",
+    "VBUS_B9"
+   ],
+   [
+    "TP13",
+    "1",
+    "1_1"
+   ],
+   [
+    "U101",
+    "5",
+    "VBUS_5"
+   ]
+  ],
+  "VBUS_DN1": [
+   [
+    "C313",
+    "1",
+    ""
+   ],
+   [
+    "C314",
+    "1",
+    ""
+   ],
+   [
+    "J311",
+    "1",
+    "VBUS_1"
+   ],
+   [
+    "TP14",
+    "1",
+    "1_1"
+   ],
+   [
+    "U301",
+    "15",
+    "OUT1_15"
+   ],
+   [
+    "U312",
+    "5",
+    "VBUS_5"
+   ]
+  ],
+  "VBUS_DN2": [
+   [
+    "C323",
+    "1",
+    ""
+   ],
+   [
+    "C324",
+    "1",
+    ""
+   ],
+   [
+    "J321",
+    "1",
+    "VBUS_1"
+   ],
+   [
+    "TP15",
+    "1",
+    "1_1"
+   ],
+   [
+    "U301",
+    "14",
+    "OUT2_14"
+   ],
+   [
+    "U322",
+    "5",
+    "VBUS_5"
+   ]
+  ],
+  "VBUS_DN3": [
+   [
+    "C333",
+    "1",
+    ""
+   ],
+   [
+    "C334",
+    "1",
+    ""
+   ],
+   [
+    "J331",
+    "1",
+    "VBUS_1"
+   ],
+   [
+    "TP16",
+    "1",
+    "1_1"
+   ],
+   [
+    "U301",
+    "11",
+    "OUT3_11"
+   ],
+   [
+    "U332",
+    "5",
+    "VBUS_5"
+   ]
+  ],
+  "VBUS_DN4": [
+   [
+    "C343",
+    "1",
+    ""
+   ],
+   [
+    "C344",
+    "1",
+    ""
+   ],
+   [
+    "J341",
+    "1",
+    "VBUS_1"
+   ],
+   [
+    "TP17",
+    "1",
+    "1_1"
+   ],
+   [
+    "U301",
+    "10",
+    "OUT4_10"
+   ],
+   [
+    "U342",
+    "5",
+    "VBUS_5"
+   ]
+  ],
+  "VDDA33": [
+   [
+    "C201",
+    "1",
+    ""
+   ],
+   [
+    "C202",
+    "1",
+    ""
+   ],
+   [
+    "C203",
+    "1",
+    ""
+   ],
+   [
+    "C204",
+    "1",
+    ""
+   ],
+   [
+    "C205",
+    "1",
+    ""
+   ],
+   [
+    "FB201",
+    "2",
+    ""
+   ],
+   [
+    "TP5",
+    "1",
+    "1_1"
+   ],
+   [
+    "U201",
+    "10",
+    "VDDA33_10"
+   ],
+   [
+    "U201",
+    "29",
+    "VDDA33_29"
+   ],
+   [
+    "U201",
+    "36",
+    "VDDA33_36"
+   ],
+   [
+    "U201",
+    "5",
+    "VDDA33_5"
    ]
   ],
   "unconnected-(J101-SBU1-PadA8)": [

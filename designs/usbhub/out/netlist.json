@@ -237,8 +237,8 @@
   "C313": {
    "block": "Downstream",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)"
    },
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
@@ -262,8 +262,8 @@
   "C323": {
    "block": "Downstream",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)"
    },
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
@@ -287,8 +287,8 @@
   "C333": {
    "block": "Downstream",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)"
    },
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
@@ -312,8 +312,8 @@
   "C343": {
    "block": "Downstream",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 47 uF 10 V X5R",
+    "LCSC": "C96123",
+    "MPN": "CL31A476MPHNNNE",
     "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)"
    },
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
@@ -337,8 +337,8 @@
   "D101": {
    "block": "Upstream",
    "fields": {
-    "LCSC": "C72043",
-    "MPN": "0603 green LED"
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04"
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
@@ -349,28 +349,28 @@
   "FB101": {
    "block": "Upstream",
    "fields": {
-    "LCSC": "",
-    "MPN": "0805 ferrite bead, 2 A, about 120 ohm at 100 MHz (not chosen)",
+    "LCSC": "C79382",
+    "MPN": "BLM21PG121SN1D",
     "Notes": "checklist: upstream VBUS through a 2000 mA ferrite bead in a bus-powered hub; no bulk capacitor on the cable side"
    },
    "footprint": "Inductor_SMD:L_0805_2012Metric",
    "lib": "usbhub:FerriteBead_Feed",
    "order": 4,
    "section": "VBUS bead and 3.3 V LDO",
-   "value": "2A bead"
+   "value": "120R@100MHz 3A"
   },
   "FB201": {
    "block": "Hub",
    "fields": {
-    "LCSC": "",
-    "MPN": "0402 ferrite bead, about 600 ohm at 100 MHz, 0.2 A or more (not chosen)",
+    "LCSC": "C76886",
+    "MPN": "BLM15AX601SN1D",
     "Notes": "checklist: VDDA33 through a ferrite bead"
    },
    "footprint": "Inductor_SMD:L_0402_1005Metric",
    "lib": "usbhub:FerriteBead_Feed",
    "order": 11,
    "section": "USB2514B",
-   "value": "600R"
+   "value": "600R@100MHz 0.5A"
   },
   "J101": {
    "block": "Upstream",
@@ -387,10 +387,11 @@
   "J311": {
    "block": "Downstream",
    "fields": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101"
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs"
    },
-   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
    "lib": "Connector:USB_A",
    "order": 42,
    "section": "Port 1",
@@ -399,10 +400,11 @@
   "J321": {
    "block": "Downstream",
    "fields": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101"
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs"
    },
-   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
    "lib": "Connector:USB_A",
    "order": 46,
    "section": "Port 2",
@@ -411,10 +413,11 @@
   "J331": {
    "block": "Downstream",
    "fields": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101"
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs"
    },
-   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
    "lib": "Connector:USB_A",
    "order": 50,
    "section": "Port 3",
@@ -423,10 +426,11 @@
   "J341": {
    "block": "Downstream",
    "fields": {
-    "LCSC": "",
-    "MPN": "CNCTech 1001-011-01101"
+    "LCSC": "C6307429",
+    "MPN": "USB1046-GF-0190-L-B-A",
+    "Notes": "female, USB 2.0, SMD signal pins, through-hole shell legs"
    },
-   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "footprint": "Connector_USB:USB_A_Receptacle_GCT_USB1046",
    "lib": "Connector:USB_A",
    "order": 54,
    "section": "Port 4",
@@ -594,6 +598,227 @@
    "section": "Port power switch",
    "value": "10k"
   },
+  "TP1": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 58,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP10": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 67,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP11": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 68,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP12": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 69,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP13": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 70,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP14": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 71,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP15": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 72,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP16": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 73,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP17": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 74,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP2": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 59,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP3": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 60,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP4": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 61,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP5": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 62,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP6": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 63,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP7": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 64,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP8": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 65,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP9": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 66,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
   "U101": {
    "block": "Upstream",
    "fields": {
@@ -623,7 +848,7 @@
   "U201": {
    "block": "Hub",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C220679",
     "MPN": "USB2514B-I/M2",
     "Notes": "exposed pad is VSS: one solid ground plane (checklist)"
    },
@@ -636,22 +861,22 @@
   "U202": {
    "block": "Hub",
    "fields": {
-    "LCSC": "",
-    "MPN": "TPS3839L30DBZR",
-    "Notes": "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, about 200 ms delay, threshold about 2.6 V: UNVERIFIED, from memory)"
+    "LCSC": "C485802",
+    "MPN": "TPS3839G33DBZR",
+    "Notes": "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, 200 ms typical delay). G33: threshold 3.003 / 3.08 / 3.126 V, so the hub never runs below its 3.0 V minimum un-reset; margin to the LDO's low limit is 0.06 to 0.09 V, thin but positive"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23",
    "lib": "Power_Supervisor:TPS3839DBZ",
    "order": 28,
    "section": "Reset",
-   "value": "TPS3839L30"
+   "value": "TPS3839G33"
   },
   "U301": {
    "block": "Downstream",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C485546",
     "MPN": "TPS2054BDR",
-    "Notes": "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel (UNVERIFIED)"
+    "Notes": "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel, short-circuit limit 0.7 / 1.0 / 1.3 A (SLVS514Q p.8)"
    },
    "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
    "lib": "usbhub:TPS2054D_Feed",
@@ -664,7 +889,7 @@
    "fields": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4"
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "lib": "Power_Protection:USBLC6-2SC6",
@@ -677,7 +902,7 @@
    "fields": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4"
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "lib": "Power_Protection:USBLC6-2SC6",
@@ -690,7 +915,7 @@
    "fields": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4"
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "lib": "Power_Protection:USBLC6-2SC6",
@@ -703,7 +928,7 @@
    "fields": {
     "LCSC": "C7519",
     "MPN": "USBLC6-2SC6",
-    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4"
+    "Notes": "flow-through: D- enters on pin 1 and leaves on pin 6, D+ on pins 3 and 4 (the two channels are equal; this way round matches the receptacle's pin order GND D+ D- VBUS)"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "lib": "Power_Protection:USBLC6-2SC6",
@@ -714,9 +939,9 @@
   "Y201": {
    "block": "Hub",
    "fields": {
-    "LCSC": "C9006",
+    "LCSC": "C70590",
     "MPN": "X322524MOB4SI",
-    "Notes": "24.000 MHz, 12 pF load (UNVERIFIED: code and load from memory); no feedback resistor, it is inside the hub"
+    "Notes": "24.000 MHz, 12 pF load, +-10 ppm, ESR 50 ohm (catalogue data of C70590); C9006 is the 25 MHz sister part, never use it; no feedback resistor, it is inside the hub"
    },
    "footprint": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
    "lib": "Device:Crystal_GND24",
@@ -790,6 +1015,10 @@
     "1"
    ],
    [
+    "TP4",
+    "1"
+   ],
+   [
     "U102",
     "3"
    ],
@@ -822,6 +1051,10 @@
    [
     "FB101",
     "2"
+   ],
+   [
+    "TP3",
+    "1"
    ],
    [
     "U102",
@@ -859,6 +1092,10 @@
   "CFG_SEL0": [
    [
     "R203",
+    "1"
+   ],
+   [
+    "TP11",
     "1"
    ],
    [
@@ -1080,6 +1317,14 @@
     "2"
    ],
    [
+    "TP1",
+    "1"
+   ],
+   [
+    "TP2",
+    "1"
+   ],
+   [
     "U101",
     "2"
    ],
@@ -1155,6 +1400,10 @@
   "NON_REM1": [
    [
     "R206",
+    "1"
+   ],
+   [
+    "TP12",
     "1"
    ],
    [
@@ -1234,6 +1483,10 @@
   ],
   "PRTPWR1": [
    [
+    "TP7",
+    "1"
+   ],
+   [
     "U201",
     "12"
    ],
@@ -1243,6 +1496,10 @@
    ]
   ],
   "PRTPWR2": [
+   [
+    "TP8",
+    "1"
+   ],
    [
     "U201",
     "16"
@@ -1254,6 +1511,10 @@
   ],
   "PRTPWR3": [
    [
+    "TP9",
+    "1"
+   ],
+   [
     "U201",
     "18"
    ],
@@ -1263,6 +1524,10 @@
    ]
   ],
   "PRTPWR4": [
+   [
+    "TP10",
+    "1"
+   ],
    [
     "U201",
     "20"
@@ -1284,6 +1549,10 @@
   ],
   "RESET_N": [
    [
+    "TP6",
+    "1"
+   ],
+   [
     "U201",
     "26"
    ],
@@ -1303,11 +1572,11 @@
    ],
    [
     "U312",
-    "3"
+    "1"
    ],
    [
     "U312",
-    "4"
+    "6"
    ]
   ],
   "USB_DN1_DP": [
@@ -1321,11 +1590,11 @@
    ],
    [
     "U312",
-    "1"
+    "3"
    ],
    [
     "U312",
-    "6"
+    "4"
    ]
   ],
   "USB_DN2_DM": [
@@ -1339,11 +1608,11 @@
    ],
    [
     "U322",
-    "3"
+    "1"
    ],
    [
     "U322",
-    "4"
+    "6"
    ]
   ],
   "USB_DN2_DP": [
@@ -1357,11 +1626,11 @@
    ],
    [
     "U322",
-    "1"
+    "3"
    ],
    [
     "U322",
-    "6"
+    "4"
    ]
   ],
   "USB_DN3_DM": [
@@ -1375,11 +1644,11 @@
    ],
    [
     "U332",
-    "3"
+    "1"
    ],
    [
     "U332",
-    "4"
+    "6"
    ]
   ],
   "USB_DN3_DP": [
@@ -1393,11 +1662,11 @@
    ],
    [
     "U332",
-    "1"
+    "3"
    ],
    [
     "U332",
-    "6"
+    "4"
    ]
   ],
   "USB_DN4_DM": [
@@ -1411,11 +1680,11 @@
    ],
    [
     "U342",
-    "3"
+    "1"
    ],
    [
     "U342",
-    "4"
+    "6"
    ]
   ],
   "USB_DN4_DP": [
@@ -1429,11 +1698,11 @@
    ],
    [
     "U342",
-    "1"
+    "3"
    ],
    [
     "U342",
-    "6"
+    "4"
    ]
   ],
   "USB_UP_DM": [
@@ -1502,6 +1771,10 @@
     "B9"
    ],
    [
+    "TP13",
+    "1"
+   ],
+   [
     "U101",
     "5"
    ]
@@ -1530,6 +1803,10 @@
     "1"
    ],
    [
+    "TP14",
+    "1"
+   ],
+   [
     "U301",
     "15"
    ],
@@ -1549,6 +1826,10 @@
    ],
    [
     "J321",
+    "1"
+   ],
+   [
+    "TP15",
     "1"
    ],
    [
@@ -1574,6 +1855,10 @@
     "1"
    ],
    [
+    "TP16",
+    "1"
+   ],
+   [
     "U301",
     "11"
    ],
@@ -1593,6 +1878,10 @@
    ],
    [
     "J341",
+    "1"
+   ],
+   [
+    "TP17",
     "1"
    ],
    [
@@ -1628,6 +1917,10 @@
    [
     "FB201",
     "2"
+   ],
+   [
+    "TP5",
+    "1"
    ],
    [
     "U201",

@@ -87,7 +87,7 @@ requirements:
     value: {max: 10, unit: A}
     source: stated
     status: agreed
-    rationale: The prompt says 10 A continuous; the DRV8701E charge pump allows 100 % duty.
+    rationale: The prompt says 10 A continuous; the DRV8701P charge pump allows 100 % duty.
     verification: {method: bench, check: 10 A into a load at 24 V, both directions, temperature after 10 min}
     consumers: [top.py, budgets.power, budgets.json:modes]
 
@@ -184,21 +184,22 @@ requirements:
     value: {max: 39, unit: V}
     source: assumed
     status: open
-    rationale: SMBJ24CA plus 2 x 220 uF; regenerated energy was not checked, nor the ripple current (open item 8).
+    rationale: >
+      SMBJ24CA plus 4 x 220 uF, which take 0.41 J from 24 V to the clamp (ripple.py). A spinning load can hold more: firmware
+      ramps the duty down no faster than the motor slows, and coasts above 28 V on VM.
     verification: {method: bench, check: scope VM during braking}
     consumers: [top.py]
 
   - id: MECH-001
     slot: mech.envelope
-    text: The board shall be 62 x 46 mm or smaller, 4 layers, 2 oz outer and 1 oz inner copper, with all parts on the top side.
-    value: {max: 62, unit: mm}
+    text: The board shall be 76 x 46 mm or smaller, 4 layers, 2 oz outer and 1 oz inner copper, with all parts on the top side.
+    value: {max: 76, unit: mm}
     source: assumed
     status: open
     rationale: >
-      The prompt said about 60 x 45 mm. At 62 x 46 mm the courtyards (1627 mm2, start board) are 60.1 % of
-      the usable area: 0.1 % over the usual 60 % (62 x 46.1 mm would meet it). util_max is set to 0.62 for
-      that reason; the owner should accept the tight board or a few mm more. JLC 2 oz outer spacing against
-      the pack's 0.15 mm rules is open item 7.
+      The prompt said about 60 x 45 mm. 62 x 46 mm was assumed until 2026-12-27; the 10 A ripple current then needed four
+      bulk capacitors in place of two, which adds a 14 mm strip between the input and the bridge. The owner should accept
+      76 mm, or give up current. JLC 2 oz outer spacing against the pack's 0.15 mm rules is open item 7.
     verification: {method: gate, check: req.py area}
     consumers: [mech.json:outline]
 
@@ -234,7 +235,7 @@ requirements:
     text: The board shall offer CAN on two JST-XH connectors for a daisy chain, with a 120 ohm termination behind a solder jumper and a PESD1CAN clamp.
     source: stated
     status: agreed
-    rationale: The prompt asks for CAN with a termination option; connector type and clamp are the README's (SN65HVD230, 3.3 V).
+    rationale: The prompt asks for CAN with a termination option; connector type and clamp are the README's (SN65HVD233, 3.3 V).
     verification: {method: inspection, check: schematic}
     consumers: [top.py]
 
@@ -252,7 +253,7 @@ requirements:
     text: The MCU shall set direction and PWM of the bridge, set its current limit, and measure the motor current and the supply voltage.
     source: stated
     status: agreed
-    rationale: Prompt (gate driver with current-sense amplifier, MCU); PH/EN interface, DAC on VREF, SO and VM divider to the ADC.
+    rationale: Prompt (gate driver with current-sense amplifier, MCU); IN1/IN2 PWM interface, DAC on VREF through 4.7k, SO and VM divider to the ADC.
     verification: {method: inspection, check: schematic}
     consumers: [top.py]
 
@@ -262,6 +263,37 @@ requirements:
     source: stated
     status: agreed
     rationale: The prompt.
+    verification: {method: inspection, check: schematic}
+    consumers: [top.py]
+
+  - id: CTL-003
+    slot: controls
+    text: The firmware shall be able to drive, brake and coast the bridge, and shall limit how fast it lowers the duty.
+    source: derived
+    status: open
+    rationale: >
+      Braking shorts the motor through the low-side FETs and the current misses the shunt, with any DRV8701 (review C1).
+      The DRV8701P adds coast (IN1 = IN2 = 0). No part on the board limits the brake current: the duty slew limit does.
+    verification: {method: bench, check: coast and brake from a low speed with the current on a clamp probe}
+    consumers: [top.py, firmware]
+
+  - id: SRC-005
+    slot: source.input
+    text: The supply lead shall carry a 15 A fast fuse rated 32 V DC or more; the board has none.
+    value: {max: 15, unit: A}
+    source: derived
+    status: open
+    rationale: A shorted FET pair or a failed TVS sits straight across the supply (review C6). Printed beside J101.
+    verification: {method: inspection, check: silkscreen and README}
+    consumers: [README, labels.json]
+
+  - id: IF-003
+    slot: interfaces
+    text: The CAN controller shall run from a clock within 50 ppm, not from the MCU's RC oscillator.
+    value: {max: 50, unit: ppm}
+    source: derived
+    status: agreed
+    rationale: HSI16 is -1.75 / +1.5 % over 0 to 85 C; classic CAN needs about 1 % (review C2). 8 MHz oscillator Y401.
     verification: {method: inspection, check: schematic}
     consumers: [top.py]
 
@@ -330,18 +362,19 @@ budgets:
       - {ref: U301, w: 0.15, theta_ja_k_per_w: 120, tj_max_c: 125, margin_k: 10}
   area:
     req: MECH-001
-    util_max: 0.62
+    util_max: 0.60
     parts:
-      - {what: 0603 passives and LEDs, class: chip_0603, n: 50}
+      - {what: 0603 passives and LEDs, class: chip_0603, n: 52}
       - {what: 0805 passive, class: chip_0805, n: 1}
       - {what: 1206 bus ceramics, class: chip_1206, n: 5}
       - {what: 2512 shunt, class: chip_2512, n: 1}
-      - {what: electrolytic 220 uF 10 x 10.5, area_mm2: 146.3, n: 2}
+      - {what: polymer hybrid 220 uF 10 x 16.5, area_mm2: 146.3, n: 4}
+      - {what: 8 MHz oscillator 3.2 x 2.5, area_mm2: 12, n: 1}
       - {what: SQJ409EP PowerPAK SO-8L, area_mm2: 52.5, n: 1}
       - {what: CSD18540Q5B SON 5x6, class: qfn_dfn, n: 4}
-      - {what: DRV8701E VQFN-24, area_mm2: 27.7, n: 1}
+      - {what: DRV8701P VQFN-24, area_mm2: 27.7, n: 1}
       - {what: STM32G0B1 LQFP-32, class: qfp, n: 1}
-      - {what: SN65HVD230 SOIC-8, class: soic, n: 1}
+      - {what: SN65HVD233 SOIC-8, class: soic, n: 1}
       - {what: LMR16006Y SOT-23-6, class: sot23_5_6, n: 1}
       - {what: PESD1CAN SOT-23, class: sot23, n: 1}
       - {what: 10 uH FNR4030S inductor, area_mm2: 20.7, n: 1}
@@ -360,13 +393,14 @@ budgets:
     pcb_usd_total: 40
     assembly_usd_total: 70
     bom:
-      - {what: DRV8701ERGER, n: 1, usd_each: 2.5}
+      - {what: DRV8701PRGER, n: 1, usd_each: 2.5}
       - {what: CSD18540Q5B, n: 4, usd_each: 1.2}
       - {what: SQJ409EP, n: 1, usd_each: 0.8}
       - {what: STM32G0B1KBT6, n: 1, usd_each: 2.0}
-      - {what: SN65HVD230, n: 1, usd_each: 0.6}
+      - {what: SN65HVD233, n: 1, usd_each: 1.3}
       - {what: LMR16006YDDCR, n: 1, usd_each: 1.0}
-      - {what: electrolytic 220 uF 50 V, n: 2, usd_each: 0.4}
+      - {what: polymer hybrid 220 uF 50 V EEHZS1H221P, n: 4, usd_each: 1.75}
+      - {what: 8 MHz oscillator, n: 1, usd_each: 0.55}
       - {what: MKDS 3 terminals, n: 2, usd_each: 1.0}
       - {what: JST-XH and pin headers, n: 4, usd_each: 0.2}
       - {what: other passives, diodes and LEDs, n: 62, usd_each: 0.03}
@@ -374,7 +408,7 @@ budgets:
 mech:
   req: MECH-001
   origin_mm: [100, 100]
-  outline_mm: [62, 46]
+  outline_mm: [76, 46]
   layers: 4
   copper_oz: {outer: 2, inner: 1}
   sides: top
@@ -382,7 +416,7 @@ mech:
   connectors:
     - {ref: J101, what: 12-24 V supply screw terminal, edge: left, at: 0.24, req: MECH-003}
     - {ref: J201, what: motor screw terminal, edge: right, at: 0.34, req: MECH-003}
-    - {ref: J401, what: CAN connector, edge: bottom, at: 0.40, req: MECH-004}
-    - {ref: J402, what: second CAN connector (daisy chain), edge: bottom, at: 0.59, req: MECH-004}
+    - {ref: J401, what: CAN connector, edge: bottom, at: 0.51, req: MECH-004}
+    - {ref: J402, what: second CAN connector (daisy chain), edge: bottom, at: 0.66, req: MECH-004}
     - {ref: J403, what: encoder header, edge: right, at: 0.48, req: MECH-004}
-    - {ref: J404, what: SWD header, edge: bottom, at: 0.15, req: PRG-001}
+    - {ref: J404, what: SWD header, edge: bottom, at: 0.13, req: PRG-001}

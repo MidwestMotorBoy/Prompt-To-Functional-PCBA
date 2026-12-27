@@ -37,7 +37,7 @@ requirements:
     value: {min: 45, max: 70, unit: count}
     source: stated
     status: agreed
-    rationale: The prompt; the circuit has 53.
+    rationale: The prompt; the circuit has 55 fitted or hand-soldered parts and 10 bare test pads.
     verification: {method: inspection, check: netlist part count}
     consumers: [top.py]
 
@@ -60,7 +60,7 @@ requirements:
     source: assumed
     status: open
     rationale: >
-      0.35 A is drawn at the operating point, behind a 0.5 A polyfuse. With Rd only and no CC sensing the
+      0.35 A is drawn at the operating point, behind a 0.52 A current-limited switch. With Rd only and no CC sensing the
       board cannot tell what the port offers, and 0.35 A is over USB 2.0's 100 mA before configuration: the
       firmware must enumerate for 500 mA or the host must be a Type-C source of 1.5 A or more.
     verification: {method: analysis, check: req.py power.input}
@@ -68,13 +68,13 @@ requirements:
 
   - id: SRC-003
     slot: source.transients
-    text: If ESD reaches the USB-C receptacle, then an array with a working voltage of 5.5 V or more shall clamp VBUS and the data pair at the connector.
+    text: If ESD reaches the USB-C receptacle, then an array with a breakdown voltage above 5.5 V shall clamp VBUS and the data pair at the connector.
     value: {min: 5.5, unit: V}
     source: assumed
     status: open
     rationale: >
-      README answer (USBLC6-2SC6). Open item 5: the array's 5 V working voltage (from memory) is under the
-      5.5 V VBUS maximum, so the part fitted does not meet this; waived in the code. Open item 6 says inrush at plug-in was not calculated.
+      README answer (USBLC6-2SC6): ST gives 6 V minimum breakdown and the leakage at 5.25 V (p.2); between 5.25 and
+      5.5 V the leakage has no maker's figure. The TPS2553's soft start limits the inrush at plug-in.
     verification: {method: analysis, check: intent gate waiver on U101}
     consumers: [top.py]
 
@@ -90,11 +90,12 @@ requirements:
 
   - id: LOAD-002
     slot: load.header
-    text: The 5V rail shall supply 0.05 A to the WS2812B and the header pins.
+    text: The 5V rail shall supply 0.05 A to the WS2812B and the header pins. As an input the 5V header pin takes 4.5 to 5.25 V.
     value: {max: 0.05, unit: A}
     source: assumed
     status: open
-    rationale: README operating point; the rail is about 4.6 V after the Schottky (open item 4 says the LED's data level is marginal there).
+    rationale: README operating point; the rail is about 4.6 V after the Schottky. The input limit comes from the
+      WS2812B-2020-V6's 5.3 V absolute maximum (review of 2026-12-27, web).
     verification: {method: bench, check: 5V rail voltage at 0.05 A}
     consumers: [top.py, budgets.power]
 
@@ -159,27 +160,32 @@ requirements:
 
   - id: FLT-002
     slot: faults.overcurrent
-    text: If the board draws more than 0.5 A, then the polyfuse shall limit the current from the cable.
-    value: {max: 0.5, unit: A}
+    text: If the board draws more than 0.48 A, then a current-limited switch shall hold the current from the cable to 0.57 A or less at any temperature.
+    value: {max: 0.57, unit: A}
     source: assumed
     status: open
-    rationale: README answer; the 0805 polyfuse part is not chosen beyond 0.5 A hold, 6 V (open item 8). At the LDO's full 1 A it would dissipate 1.5 W.
+    rationale: >
+      TPS2553 with 49.9k: 475 to 565 mA from -40 to 125 C junction (TI SLVS841G 6.5). It replaces a 0.5 A polyfuse, which holds
+      only about 0.33 A at 60 C (review finding usbdev-L2). A dead short on 3V3 draws about 0.4 A (AP7361C fold-back, p.5), so
+      there the LDO's own thermal shutdown acts, not this limit.
     verification: {method: bench, check: short on the 3V3 header pin}
     consumers: [top.py]
 
   - id: MECH-001
     slot: mech.envelope
-    text: The board shall be 55 x 30 mm or smaller, 4 layers, 1.6 mm, 1 oz outer and 0.5 oz inner copper, with all parts on the top side.
-    value: {max: 55, unit: mm}
-    source: stated
-    status: agreed
-    rationale: The prompt gives 45 x 25 to 55 x 30 mm, 4 layers and the layer use; the README picked the top of the range (JLC04161H-7628).
+    text: The board shall be 66 x 20.4 mm or smaller, 4 layers, 1.6 mm, 1 oz outer and 0.5 oz inner copper, with all parts on the top side (pin headers from below).
+    value: {max: 66, unit: mm}
+    source: derived
+    status: open
+    rationale: >
+      The prompt gives about 45 x 25 to 55 x 30 mm, 4 layers and the layer use. 17.78 mm between the header rows (MECH-004) makes the
+      board 20.4 mm wide; it became 11 mm longer for that. Area 1346 mm2 against 1650 mm2 before. JLC04161H-7628.
     verification: {method: gate, check: req.py area}
     consumers: [mech.json:outline]
 
   - id: MECH-002
     slot: mech.holes
-    text: The board shall have four M2 mounting holes, one in each corner, 2.5 mm from the edges.
+    text: The board shall have four M2 mounting holes, one in each corner, 2.3 mm from the edges.
     source: assumed
     status: open
     rationale: README answers.
@@ -188,7 +194,7 @@ requirements:
 
   - id: MECH-003
     slot: mech.connectors
-    text: The USB-C receptacle shall sit on the left edge and the SWD header and Qwiic connector on the right edge.
+    text: The USB-C receptacle shall sit on the left edge the Qwiic connector on the right edge and the SWD header at the right end, inboard.
     source: assumed
     status: open
     rationale: README answers.
@@ -197,8 +203,8 @@ requirements:
 
   - id: MECH-004
     slot: mech.connectors
-    text: The two header rows shall run along the top and bottom edges, 25.4 mm apart, so the board plugs into a breadboard.
-    value: {eq: 25.4, unit: mm}
+    text: The two header rows shall run along the top and bottom edges, 17.78 mm apart, so the board plugs into a breadboard with two free holes beside each pin.
+    value: {eq: 17.78, unit: mm}
     source: assumed
     status: open
     rationale: README answers.
@@ -234,7 +240,7 @@ requirements:
 
   - id: IF-003
     slot: interfaces
-    text: The header rows shall carry GP0-GP13 and GP16-GP21, ADC0-ADC3, RUN, 5V, 3V3 and GND in the order the README gives.
+    text: The header rows shall carry GP0-GP11 and GP16-GP21, ADC0-ADC3, RUN, 5V, 3V3 and GND in the order the README gives.
     source: assumed
     status: open
     rationale: README answers and open item 9 (the board's own pinout, not a Pico pinout).
@@ -264,7 +270,7 @@ requirements:
     text: The bring-up shall check USB enumeration, the crystal start-up, the LDO temperature at 0.30 A and the SHT40 offset from board heat.
     source: assumed
     status: open
-    rationale: README open items 2 and 3. Open item 11 says there is no bring-up plan yet.
+    rationale: README open items 2 and 3. The plan is in bringup/.
     verification: {method: bench, check: bring-up plan}
     consumers: [bring-up]
 
@@ -275,8 +281,7 @@ requirements:
     status: open
     rationale: >
       README answers. The USB pair impedance (91.8 ohm) is a formula result, not a fab figure (open item 1).
-      Open item 6: 100 nF directly on VBUS and 10 uF behind the fuse, inrush not calculated against USB's
-      10 uF limit.
+      Open item 6: 200 nF directly on VBUS, 10 uF behind the current-limited switch.
     verification: {method: bench, check: enumeration on two hosts}
     consumers: [budgets.json:rules]
 
@@ -286,7 +291,7 @@ requirements:
     value: {max: 30, unit: USD}
     source: assumed
     status: open
-    rationale: Prompt asks for JLCPCB-buildable footprints; count and cost are assumed. Open item 8 says the crystal has no LCSC number (consigned or global-sourced).
+    rationale: Prompt asks for JLCPCB-buildable footprints; count and cost are assumed. 
     verification: {method: analysis, check: req.py cost}
     consumers: [budgets.cost]
 
@@ -313,28 +318,30 @@ budgets:
     board_max_c: 100
     airflow: still
     why: "U102's heat goes through its GND tab into the ground plane through vias: that is the board's one thermal job."
-    # theta_ja values are estimates (U102: limits/AP7361C.json, from memory), not datasheet figures.
+    # U102: Diodes' minimum-pad figure (AP7361C p.6), worse than this board's poured tab. D101: an estimate, not a datasheet figure.
     parts:
-      - {ref: U102, w: 0.47, theta_ja_k_per_w: 60, tj_max_c: 125, margin_k: 10}
+      - {ref: U102, w: 0.47, theta_ja_k_per_w: 110, tj_max_c: 125, margin_k: 10}
       - {ref: D101, w: 0.14, theta_ja_k_per_w: 200, tj_max_c: 125, margin_k: 10}
   area:
     req: MECH-001
     util_max: 0.60
     parts:
-      - {what: 0402 passives, class: chip_0402, n: 31}
+      - {what: 0402 passives, class: chip_0402, n: 34}
       - {what: 0603 passives and LEDs, class: chip_0603, n: 4}
-      - {what: 0805 capacitors and polyfuse, class: chip_0805, n: 3}
+      - {what: 0805 capacitors, class: chip_0805, n: 2}
       - {what: RP2040 QFN-56, area_mm2: 68.2, n: 1}
       - {what: W25Q128 SOIC-8 208 mil, area_mm2: 53.9, n: 1}
       - {what: AP7361C SOT-223, class: sot223, n: 1}
       - {what: USBLC6-2SC6 SOT-23-6, class: sot23_5_6, n: 1}
+      - {what: TPS2553 SOT-23-6, class: sot23_5_6, n: 1}
+      - {what: test pads 1 mm, area_mm2: 1.8, n: 10}
       - {what: 12 MHz crystal 3225, class: crystal, n: 1}
       - {what: SHT40 DFN-4, area_mm2: 4.8, n: 1}
       - {what: WS2812B-2020, area_mm2: 7.6, n: 1}
       - {what: B5819W SOD-123, class: sod123, n: 1}
       - {what: PTS810 buttons, class: button, n: 2}
       - {what: USB-C receptacle, area_mm2: 100.2, n: 1}
-      - {what: 14-pin header rows, area_mm2: 129.5, n: 2}
+      - {what: "15-pin header rows: pad strip only, the plastic is under the board", area_mm2: 84.0, n: 2}
       - {what: 3-pin SWD header, area_mm2: 30.5, n: 1}
       - {what: Qwiic JST SH 4-pin, area_mm2: 51.2, n: 1}
   cost:
@@ -346,8 +353,9 @@ budgets:
     assembly_usd_total: 60
     bom:
       - {what: RP2040, n: 1, usd_each: 0.8}
+      - {what: TPS2553DBVR, n: 1, usd_each: 0.54}
       - {what: W25Q128JVSIQ, n: 1, usd_each: 1.2}
-      - {what: ABM8-272-T3 crystal (consigned), n: 1, usd_each: 0.6}
+      - {what: ABM8-272-T3 crystal, n: 1, usd_each: 0.6}
       - {what: SHT40, n: 1, usd_each: 1.5}
       - {what: AP7361C-33E, n: 1, usd_each: 0.3}
       - {what: USB-C receptacle, n: 1, usd_each: 0.3}
@@ -359,17 +367,16 @@ budgets:
 
 mech:
   req: MECH-001
-  origin_mm: [100, 100]
-  outline_mm: [55, 30]
+  origin_mm: [100, 104.8]
+  outline_mm: [66, 20.4]
   layers: 4
   copper_oz: {outer: 1, inner: 0.5}
   sides: top
-  holes: {fp: "MountingHole:MountingHole_2.2mm_M2", at: corners, inset_mm: 2.5}
+  holes: {fp: "MountingHole:MountingHole_2.2mm_M2", at: corners, inset_mm: 2.3}
   connectors:
     - {ref: J101, what: USB-C receptacle, edge: left, at: 0.50, req: MECH-003}
-    - {ref: J301, what: header row A, edge: bottom, at: 0.13, req: MECH-004}
-    - {ref: J302, what: header row B, edge: top, at: 0.13, req: MECH-004}
-    - {ref: J303, what: SWD header, edge: right, at: 0.23, req: PRG-001}
-    - {ref: J304, what: Qwiic connector, edge: right, at: 0.63, req: MECH-003}
-    - {ref: SW301, what: BOOTSEL button, edge: top, at: 0.85, req: MECH-005}
-    - {ref: SW302, what: RESET button, edge: bottom, at: 0.85, req: MECH-005}
+    - {ref: J301, what: header row A, edge: bottom, at: 0.17, req: MECH-004}
+    - {ref: J302, what: header row B, edge: top, at: 0.17, req: MECH-004}
+    - {ref: J304, what: Qwiic connector, edge: right, at: 0.50, req: MECH-003}
+    - {ref: SW301, what: BOOTSEL button, edge: top, at: 0.83, req: MECH-005}
+    - {ref: SW302, what: RESET button, edge: bottom, at: 0.83, req: MECH-005}

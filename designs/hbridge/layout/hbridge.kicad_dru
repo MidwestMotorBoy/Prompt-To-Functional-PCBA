@@ -1,0 +1,31 @@
+(version 1)
+
+# H-Bridge: 4 layers (F.Cu, In1.Cu GND, In2.Cu power and signals, B.Cu), 2 oz outer / 1 oz inner (template stack-up).
+# JLC multilayer: component-hole annular ring >= 0.254 mm on 2 oz outer copper. Holes under 0.5 mm are vias
+# (including thermal vias in exposed pads) and follow the via rules.
+(rule "PTH annular ring (2 oz)"
+	(constraint annular_width (min 0.25mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.Hole_Size_X >= 0.5mm"))
+
+# 0.25 mm copper-to-edge margin everywhere (no edge-mounted connector pads on this board).
+(rule "Edge margin"
+	(constraint edge_clearance (min 0.25mm))
+	(condition "A.Type != 'Pad' || A.Pad_Type != 'NPTH, mechanical'"))
+
+# JLC: non-plated holes >= 0.5 mm.
+(rule "NPTH minimum"
+	(constraint hole_size (min 0.5mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
+
+# High-current tracks and pours (VIN, VM, the motor nodes, LS_SRC: up to 39 V) a little further from small-signal
+# copper (pads keep their footprints' own spacing). "Small signals" = nets in no other class (Default): KiCad 10 flags
+# a rule that names 'Default' as an undefined netclass, so it is written as the complement.
+(rule "HighCurrent copper to small signals"
+	(constraint clearance (min 0.25mm))
+	(condition "A.hasNetclass('HighCurrent') && !B.hasNetclass('HighCurrent') && !B.hasNetclass('Power') && !B.hasNetclass('GND') && !B.hasNetclass('GateDrive') && !B.hasNetclass('Kelvin') && A.Type != 'Pad' && B.Type != 'Pad'"))
+
+# JLC hole-to-hole: 0.2 mm between via holes (board setup minimum) and 0.45 mm where either hole is a pad
+# hole of 0.5 mm or more (terminal, header and connector pins, mounting holes).
+(rule "Pad hole spacing"
+	(constraint hole_to_hole (min 0.45mm))
+	(condition "(A.Type == 'Pad' && A.Hole_Size_X >= 0.5mm) || (B.Type == 'Pad' && B.Hole_Size_X >= 0.5mm)"))

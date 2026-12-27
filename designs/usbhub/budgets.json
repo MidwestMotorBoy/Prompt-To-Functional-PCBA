@@ -1,13 +1,13 @@
 {
  "_doc": "USB Hub: what this design asks of its layout (spec: testset/BUDGETS-SPEC.md). Pins are written REF.PAD with the pad number of the footprint. Distances for near / decouple are pad edge to pad edge. High-speed numbers from TI SPRAAR7 (USB 2.0 board design and layout guidelines, Appendix A and section 3, read through a web fetch 2026-12-27) and Microchip's USB2514B QFN schematic checklist Rev A.",
- "operating_point": "USB bus powered, 5.0 V on VBUS, 0.12 A drawn from 3V3, at most 0.5 A from the cable in all, one port may draw its switch limit; 25 C ambient, still air",
+ "operating_point": "USB bus powered, 5.0 V on VBUS, 0.16 A drawn from 3V3 (maker's maximum, four high-speed ports), at most 0.5 A from the cable in ALL; copper of each port sized for 0.5 A; 25 C ambient, still air",
  "stack": "JLCPCB JLC04161H-7628, 1.6 mm: F.Cu 35 um, 7628 prepreg 0.2104 mm (er 4.4), In1.Cu 15.2 um GND plane, core 1.065 mm, In2.Cu 15.2 um, prepreg 0.2104 mm, B.Cu 35 um. The stack-up is in the pack's template board; thicknesses from JLCPCB's table as PD Tap used them (UNVERIFIED this session: jlcpcb.com gave no numbers through the fetch tool)",
  "loss": {
   "copper_w_max": 0.03,
   "why": "about 1 % of the 2.5 W the cable can deliver; 60 mV of copper drop at 0.5 A, small against the 4.4 V a bus-powered hub's port may fall to"
  },
  "rise_k_max": 40,
- "rise_why": "U102 burns (5.25 - 3.3) V x 0.12 A = 0.23 W into the ground plane; the switch U301 carries the port currents",
+ "rise_why": "U102 burns (5.25 - 3.3) V x 0.16 A = 0.31 W into the ground plane; the switch U301 carries the port currents",
  "loops": {},
  "loops_why": "no switching converter on this board: zero hot loops",
  "noise": {
@@ -528,7 +528,7 @@
    "gnd_vias_min": 1,
    "gnd_path_mm_max": 2.0,
    "hard": false,
-   "why": "downstream port 1: USBLC6-2SC6 is flow-through (D+ pin 1 to 6, D- pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
+   "why": "downstream port 1: USBLC6-2SC6 is flow-through (D- pin 1 to 6, D+ pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
   },
   {
    "kind": "near",
@@ -549,7 +549,7 @@
    "gnd_vias_min": 1,
    "gnd_path_mm_max": 2.0,
    "hard": false,
-   "why": "downstream port 2: USBLC6-2SC6 is flow-through (D+ pin 1 to 6, D- pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
+   "why": "downstream port 2: USBLC6-2SC6 is flow-through (D- pin 1 to 6, D+ pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
   },
   {
    "kind": "near",
@@ -570,7 +570,7 @@
    "gnd_vias_min": 1,
    "gnd_path_mm_max": 2.0,
    "hard": false,
-   "why": "downstream port 3: USBLC6-2SC6 is flow-through (D+ pin 1 to 6, D- pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
+   "why": "downstream port 3: USBLC6-2SC6 is flow-through (D- pin 1 to 6, D+ pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
   },
   {
    "kind": "near",
@@ -591,7 +591,7 @@
    "gnd_vias_min": 1,
    "gnd_path_mm_max": 2.0,
    "hard": false,
-   "why": "downstream port 4: USBLC6-2SC6 is flow-through (D+ pin 1 to 6, D- pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
+   "why": "downstream port 4: USBLC6-2SC6 is flow-through (D- pin 1 to 6, D+ pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
   },
   {
    "kind": "near",

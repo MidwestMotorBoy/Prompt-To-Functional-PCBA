@@ -1,0 +1,116 @@
+# H-Bridge floorplan (hbr4_a). Stack: F.Cu 2oz, In1 GND plane, In2 power+signal, B.Cu GND fill.
+# Fixed: J101 left, J201 right, J401/J402/J404 bottom, J403 right-bottom, 4 holes.
+# Hot loops: HL_HB_A (C211,Q201,Q202,R207), HL_HB_B (C213,Q203,Q204,R207), HL_BUCK (C302,U301,D301).
+# Power tree: J101 -VIN 10A-> Q101 -VM-> C102/C103 -> C105/C106 -> Q203 (top) and Q201 (bottom) -> MOT_B/MOT_A east -> J201;
+#   low sides Q204/Q202 in the middle share R207 (LS_SRC west, GND east); GND back on In1/B.
+# Quiet: SNS_P/N, SO, ISENSE, VREF, VM_SNS, FB_3V3, ENC_*, CAN.
+# 76 x 46 mm since 2026-12-27: a 14 mm strip at x 130-144 for two more bulk cans and the test points; all to its right moved by +14.
+# Blocks: input x100-120 y100-118; bulk x117-144 (top, bottom); test pads x124-141 y111-118; driver x141-153 y107-121;
+#   bridge x153-163.6 y100.5-128; MCU x158.6-169 y129-139; encoder x166-171 y118-128;
+#   CAN x136-158 y130-139; buck x100-116.5 y119.5-133.
+# --- input
+D101 110.95 102.6                 # TVS above the supply terminal
+C101 110.6 106.1                  # VIN ceramic at the terminal
+Q101 116.45 114.9 r180            # drain at the terminal, source to the bridge
+D102 123.0 112.7 r180             # gate clamp, gate end at Q101.4
+R101 114.5 109.9 r180             # gate pulldown
+C102 123.7 105.75 r180            # bulk top, VM pad towards the bridge
+C103 123.7 124.1 r180             # bulk bottom, VM pad towards the bridge
+# --- bridge: MOT pads east, low sides in the middle, shunt between them
+Q203 159.9 103.4 r180
+Q204 159.9 109.3
+R207 157.5 114.3
+Q202 159.9 119.3
+Q201 159.9 125.2 r180
+C213 155.33 103.9 r90  # 100n: VM at Q203's drain
+C212 153.2 104.1 r90  # 10u
+C211 155.33 125.1 r270
+C210 153.2 125.4 r270
+R212 165.3 101.6 r180             # gate resistor east, at Q203's gate
+R210 154.6 122.1
+R213 152.6 110.3
+R211 152.6 120.3
+# --- driver
+U201 147.5 114.3 r90
+C201 150.2 109.9 r270             # VM pin 1
+C203 148.6 109.9 r90              # VCP to VM
+C204 146.2 110.4 r180             # flying cap
+C202 147.6 105.4 r90
+C209 151.1 115.3 r90  # SP/SN filter
+R208 152.75 113.75 r90
+R209 152.75 116.75 r270
+C205 142.5 112.2 r180
+C206 142.5 113.8 r180
+R201 142.5 116.4 r180
+C207 145.9 108.6 r180
+R202 151.3 129.05
+# --- buck
+U301 108.5 127.5
+C302 111.45 127.4 r270
+C301 113.5 128.2 r90
+D301 111.5 123.9
+L301 105.5 123.5 r180
+C303 105.55 127.5 r270
+C304 101.8 123.5 r90
+C305 101.8 127.5 r90
+R302 107.4 130.2
+R301 104.2 130.2 r180
+# --- MCU
+U401 163.8 134.0 r180
+C402 170.1 134.5 r90
+C401 172.9 135.9 r180  
+C403 170.5 137.5 r90  
+C104 170.1 130.8 r90
+R103 172.9 137.5  
+R102 146.3 120.5                 # divider top on the VM side, so no VM pour goes to the MCU
+C208 163.8 144.6
+R206 160.5 144.7
+R205 160.5 143.1
+R203 131.0 136.3
+R204 134.2 136.3
+R410 134.2 134.2
+D403 131.0 134.2 r180
+# --- encoder
+R403 169.85 120.2 r90  
+R404 168.35 120.2 r90  
+R405 166.85 120.2 r90  
+R406 169.85 123.35 r90  
+R407 168.35 123.35 r90  
+R408 166.85 123.35 r90  
+C405 169.85 126.5 r90  
+C406 168.35 126.5 r90  
+C407 166.85 126.5 r90  
+# --- CAN
+U402 152.4 132.6 r180
+C404 157.2 132.6 r90
+R401 150 136.5 r180
+D401 144.9 134.6 r180          # pads face U402 in its pin order, pair does not cross on top
+R402 138 133.0
+JP401 138 136.0
+# --- power LED
+R409 134.2 132.2
+D402 131.0 132.2 r180
+# --- added 2026-12-27: bulk bank, oscillator, DAC resistor, test points
+Y401 166.85 141.1
+C408 163.9 141.35 r90
+R214 154.6 129.05
+C105 137.1 105.75 r180   # bulk, upper arm, second can
+C106 137.1 124.1 r180   # bulk, lower arm, second can
+TP1 125.5 133.0   # ground clip or wire loop
+TP6 125.5 137.5
+TP2 124.3 116.2  
+TP5 127.4 112.35  
+TP16 139.9 112.35  
+TP17 136.8 112.35  
+TP13 139.9 115.9  
+TP15 133.7 112.35  
+TP18 131.4 139.4  
+TP11 136.8 115.9  
+TP12 130.6 112.35  
+TP10 133.7 115.9  
+TP9 130.6 115.9  
+TP14 160.5 141.2
+TP7 165.0 119.75
+TP4 162.6 114.6
+TP8 164.9 103.8  
+TP3 167.9 103.8  

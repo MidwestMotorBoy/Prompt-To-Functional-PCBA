@@ -1,0 +1,123 @@
+# --- soft ground on the free top copper (shield and heat); first line, because a zone line takes out other nets' tracks laid above it
+box GND F.Cu 1  100.5,100.5,165.5,139.5
+# --- input path
+# terminal pin to fuse
+dropz VIN * 100,100,112,114
+dropz VIN_F * 105,100,118,114
+zone VIN F.Cu 40  104.4,108.0 106.0,106.4 106.0,103.7 108.3,103.7 108.3,108.6 107.2,109.7 107.2,111.0 104.4,111.0
+# fuse to the drains of the reverse-blocking FET
+box VIN_F F.Cu 40  109.6,101.2,114.0,106.0
+# gate of the reverse-blocking FET: zener and pull-down
+track RP_G F.Cu 0.2  117.78,101.69 118.6,101.69 118.99,101.3 122.6,101.3
+# V12 rail: FET sources, TVS, input capacitors, inductor; an arm down to the regulator and one to the controller
+dropz V12 F.Cu 107.5,100.0,129.5,114.0
+dropz V12 F.Cu 110.0,113.0,134.0,122.6
+zone V12 F.Cu 40  116.3,102.4 119.0,102.4 120.5,103.9 127.3,103.9 127.3,110.2 123.9,110.2 123.9,109.1 123.1,108.3 119.05,108.3 119.05,113.4 127.4,113.4 127.4,116.7 131.8,116.7 131.8,118.4 127.6,118.4 127.6,117.4 123.4,117.4 123.4,121.9 113.85,121.9 113.85,120.2 121.2,120.2 121.2,116.5 117.3,116.5 116.3,115.5
+# --- hot loop
+# shunt ground, first output capacitor ground and the bleeder's ground end on one pour, vias in reach, none in a pad
+drop GND F.Cu 143.6,110.6,149.6,114.4
+box GND F.Cu 39  143.7,111.2,149.5,114.3
+via GND 145.365,111.3 145.365,112.0 145.365,112.7 145.365,113.4 146.1,113.2 146.7,113.2 147.3,113.2
+# HV rail: diode cathode, three output capacitors, bleeder R213, terminal pin 4
+drop HV * 143.0,100.0,163.0,139.0
+zone HV F.Cu 40  145.6,104.8 147.8,104.8 149.5,106.5 157.2,106.5 158.3,107.6 159.0,107.6 161.7,110.3 161.7,113.8 158.9,113.8 158.9,111.5 153.1,111.5 153.1,109.3 152.3,108.5 149.6,108.5 148.9,109.2 148.9,109.9 145.6,109.9
+# --- three separate HV links to the parts at the bottom, on In2, two vias at every layer change
+# link A: feedback string only
+via HV 148.45,107.2 148.45,108.1 148.4,130.25 149.4,130.25
+track HV In2.Cu 0.5  148.45,107.2 148.45,130.2 149.4,130.25
+track HV F.Cu 0.5  149.4,130.25 146.61,130.25
+# link B: over-voltage sensor D202, then the voltage monitor
+via HV 155.3,109.8 156.2,109.8 152.1,133.0 152.1,133.8
+track HV In2.Cu 0.5  156.2,109.8 155.3,109.8 152.1,113.0 152.1,133.8
+track HV F.Cu 0.5  152.1,133.0 152.1,133.8
+track HV F.Cu 0.5  152.1,133.4 150.0,133.4
+track HV F.Cu 0.3  150.0,133.4 150.0,135.7 149.0,136.7 141.81,136.7
+# link C: warning light only, from the terminal pin itself
+via HV 157.4,129.7 156.5,129.4
+track HV In2.Cu 0.5  160.3,112.38 157.8,114.88 157.8,129.3 157.4,129.7 156.5,129.4
+track HV F.Cu 0.5  156.5,129.4 157.4,129.7 158.56,130.86 158.56,131.95
+# --- switch node: inductor pad, FET tab, diode anode, straight edges 1.25 mm off everything (also the FET's heat spreader)
+dropz HV_SW F.Cu 128.0,100.0,150.0,112.0
+zone HV_SW F.Cu 40  131.0,100.4 148.0,100.4 148.0,103.5 144.3,103.5 144.3,107.9 136.9,107.9 136.9,111.0 131.0,111.0
+# --- ground on the free top copper (shield and heat)
+dropz GND F.Cu 148.0,100.0,159.0,107.0
+# --- outputs, collector tab straight to its terminal pin
+box OUT2 F.Cu 40  149.0,116.3,161.4,118.7
+box OUT1 F.Cu 40  149.0,122.6,161.4,125.0
+# --- divider strings, over-voltage path, bleeder, warning light: straight on top
+track FB_A F.Cu 0.15 143.69,130.25 141.86,130.25
+track FB_B F.Cu 0.15 138.94,130.25 137.11,130.25
+track MON_A F.Cu 0.15 138.89,136.7 137.06,136.7
+track MON_B F.Cu 0.15 134.14,136.7 134.14,136.0 132.0,133.86 131.55,133.86
+track BLD_M F.Cu 0.15 150.74,110.6 150.74,111.58 151.66,112.5 151.66,113.25
+track LED_HV_M F.Cu 0.15 155.64,131.95 155.64,135.0
+track LED_HV_A F.Cu 0.15 158.56,135.0 158.56,136.46 158.02,137.0 158.02,137.98 157.6,138.4 154.89,138.4 154.19,137.7 154.19,137.0
+track OVP_A F.Cu 0.3 146.0,133.4 143.61,133.4
+track OVP_B F.Cu 0.15 140.69,134.05 135.81,134.35
+# --- Kelvin tap: R208 senses the shunt pad itself, not the source pour; TP7 sits on this sense track
+drop SW_SRC F.Cu 137.8,109.0,146.0,117.8
+zone SW_SRC F.Cu 40  142.6,109.2 144.05,109.2 144.05,111.4 143.4,112.05 143.4,112.9 142.0,114.3 140.8,114.3 140.8,112.3 142.6,110.5
+track SW_SRC F.Cu 0.15 138.2,117.6 138.2,116.15 138.95,115.4 140.05,114.3 141.2,114.3 141.44,114.06 141.44,113.3
+track CS_P F.Cu 0.15 134.5,119.35 136.45,119.35 136.6,119.2 138.2,119.2
+# --- controller supply pin, bypass capacitor straight to the pin
+track V12 F.Cu 0.3  131.2,117.475 131.6,117.475 132.5,118.375 132.5,119.35
+# --- exposed pad of the controller
+via GND 133.08,121.08 133.92,121.08 133.08,121.92 133.92,121.92
+# --- 3V3 trunk on top: regulator, output capacitor, MCU pin, bypass capacitors, both headers, FBX clamp, shunt clamp
+track 3V3 F.Cu 0.3  116.05,122.5 115.15,122.5 114.35,123.3
+track 3V3 F.Cu 0.3  114.35,123.3 116.3,125.25 117.6,125.25 120.2,127.85 120.2,130.155 121.02,130.975 124.245,130.975 124.47,131.2
+track 3V3 F.Cu 0.3  124.47,131.2 124.47,135.2 109.8,135.2 108.5,136.5 108.5,137.7
+track 3V3 F.Cu 0.3  124.47,135.2 126.04,136.77 126.04,137.7
+track 3V3 F.Cu 0.3  117.6,125.25 117.85,125.5 126.4,125.5 127.55,126.65
+track 3V3 F.Cu 0.3  116.3,125.25 115.3,125.25 113.92,126.63 108.6,126.63 108.17,126.2 108.17,123.56
+track CLAMP_REF F.Cu 0.15 109.95,123.44 109.95,125.26 111.28,125.26 111.62,125.6
+# --- output drive lines, clear of the divider strings
+track CH1 F.Cu 0.15 121.85,127.725 123.4,127.725
+via CH1 123.4,127.725 139.8,124.7
+track CH1 In2.Cu 0.15 123.4,127.725 126.225,124.9 139.6,124.9 139.8,124.7
+track CH1 F.Cu 0.15 139.8,124.7 140.78,124.7
+track CH2 F.Cu 0.15 121.85,127.075 123.4,127.075
+via CH2 123.4,127.075 139.8,117.7
+track CH2 In2.Cu 0.15 123.4,127.075 130.175,120.3 137.2,120.3 139.8,117.7
+track CH2 F.Cu 0.15 139.8,117.7 140.78,117.7
+# --- enable line: way out of the MCU pin beside CH1's via
+track EN_MCU F.Cu 0.15 121.8625,128.375 123.375,128.375 123.4,128.4
+via EN_MCU 123.4,128.4
+# --- I2C pair side by side to its header, clear of R403
+track SCL F.Cu 0.15 116.15,130.325 118.2,130.325
+via SCL 118.2,130.325
+track SCL In2.Cu 0.15 118.2,130.325 122.775,134.9 129.05,134.9 131.12,136.97 131.12,137.7
+track SDA F.Cu 0.15 116.15,130.975 118.2,130.975
+via SDA 118.2,130.975
+track SDA In2.Cu 0.15 118.2,130.975 122.775,135.55 126.43,135.55 128.58,137.7
+# --- ground at the input parts, and at C209 / C210
+box GND F.Cu 39  109.6,106.6,115.9,118.3
+zone GND F.Cu 39  149.3,100.5 158.9,100.5 158.9,105.0 150.9,105.0 149.3,103.4
+via GND 122.6,103.62 113.2,110.6 114.4,110.6 113.2,113.4 114.4,113.4
+# --- stitching of the top ground fill
+via GND 104.0,130.0 107.0,119.5 112.0,112.0 124.0,121.5 164.3,109.0 164.3,117.5 164.3,125.0 164.3,131.5 157.6,101.6 150.3,101.6 128.6,113.2 136.0,116.0 146.0,138.9 112.0,133.0 138.0,127.0
+# --- gate drive: straight up from the pin, a ground strip between it and the sense pin
+track GATE F.Cu 0.15 134.0,119.35 134.0,116.53 137.45,113.08 138.07,113.08
+# --- feedback node, all on top and short: string end down between R212 and C205 to R212, the pin, the clamp
+track FBX F.Cu 0.15 134.1875,130.25 133.85,129.9 133.85,126.55 133.275,125.975 133.0,125.975
+track FBX F.Cu 0.15 133.0,125.975 133.0,123.65
+track FBX F.Cu 0.15 130.85,126.65 131.4,126.1 132.875,126.1 133.0,125.975
+# --- compensation node past C212's ground pad
+track VC F.Cu 0.15 132.5,123.65 132.5,124.2 130.95,124.2 130.725,124.425
+track VC F.Cu 0.15 130.725,124.55 130.725,123.7 128.275,123.7 127.425,124.55
+# --- over-voltage shutdown: collector of Q202 to R201 / U201, clear of the divider strings
+via SHDN 133.0,132.75 131.5,122.85
+track SHDN F.Cu 0.15 133.9325,133.4 133.65,133.4 133.0,132.75
+track SHDN B.Cu 0.15 133.0,132.75 133.0,129.5 131.9,128.4 131.9,123.25 131.5,122.85
+track SHDN F.Cu 0.15 131.5,122.85 130.775,122.85
+# --- test pad on its base, round the end of the monitor string
+via OVP_B 134.7,134.6 133.3,138.95
+track OVP_B F.Cu 0.15 135.8,134.35 134.95,134.35 134.7,134.6
+track OVP_B In2.Cu 0.15 134.7,134.6 133.4,134.6 133.0,135.0 133.0,138.65 133.3,138.95
+track OVP_B F.Cu 0.15 133.3,138.95 135.0,138.95
+# --- no open via in the big ground pads either: planner vias out, vias beside the pads of C209 / C210 instead
+unvia GND 113.25,108.75 113.85,114.75 133.45,121.55 151.05,103.95 151.85,104.15 153.65,103.35 153.65,104.15
+via GND 150.0,102.3 152.0,102.3 154.2,102.3 156.2,102.3
+# --- soft start and frequency pins side by side, clear of R212
+track SS F.Cu 0.15 133.5,123.65 133.5,124.45 134.7,125.65 134.7,125.925
+track RT F.Cu 0.15 134.0,123.65 134.0,124.4 134.7,125.1 135.625,125.1 136.4,125.875

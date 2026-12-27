@@ -63,6 +63,27 @@
     "ki_fp_filters": "C_*"
    }
   },
+  "C104": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Power/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
   "D101": {
    "value": "B5819W",
    "footprint": "Diode_SMD:D_SOD-123",
@@ -90,40 +111,19 @@
    "lib": "Device:LED",
    "sheet": "/USB Power/",
    "fields": {
-    "LCSC": "C72043",
-    "MPN": "0603 green LED",
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04",
     "Footprint": "LED_SMD:LED_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C72043",
-    "MPN": "0603 green LED",
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04",
     "Sheetname": "USB Power",
     "Sheetfile": "usb_power.kicad_sch",
     "ki_keywords": "LED diode",
     "ki_fp_filters": "LED* LED_SMD:* LED_THT:*"
-   }
-  },
-  "F101": {
-   "value": "PTC 0.5A",
-   "footprint": "Fuse:Fuse_0805_2012Metric",
-   "lib": "Device:Polyfuse",
-   "sheet": "/USB Power/",
-   "fields": {
-    "LCSC": "",
-    "MPN": "0805 PTC, 0.5 A hold, 6 V",
-    "Footprint": "Fuse:Fuse_0805_2012Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "",
-    "MPN": "0805 PTC, 0.5 A hold, 6 V",
-    "Sheetname": "USB Power",
-    "Sheetfile": "usb_power.kicad_sch",
-    "ki_keywords": "resettable fuse PTC PPTC polyfuse polyswitch",
-    "ki_fp_filters": "*polyfuse* *PTC*"
    }
   },
   "J101": {
@@ -210,6 +210,129 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R104": {
+   "value": "49.9k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Power/",
+   "fields": {
+    "LCSC": "C25897",
+    "MPN": "0402WGF4992TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25897",
+    "MPN": "0402WGF4992TCE",
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "TP1": {
+   "value": "VBUS",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/USB Power/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP2": {
+   "value": "VBUS_F",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/USB Power/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP3": {
+   "value": "5V",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/USB Power/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP4": {
+   "value": "3V3",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/USB Power/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP5": {
+   "value": "GND",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/USB Power/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP6": {
+   "value": "GND",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/USB Power/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
   "U101": {
    "value": "USBLC6-2SC6",
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
@@ -254,6 +377,27 @@
     "Sheetfile": "usb_power.kicad_sch",
     "ki_keywords": "linear regulator ldo fixed positive",
     "ki_fp_filters": "SOT?223*"
+   }
+  },
+  "U103": {
+   "value": "TPS2553DBV",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "lib": "usbdev:TPS2553DBV",
+   "sheet": "/USB Power/",
+   "fields": {
+    "LCSC": "C55266",
+    "MPN": "TPS2553DBVR",
+    "Notes": "in place of a 0.5 A polyfuse, which holds less than 0.35 A when warm: current limit 475 to 565 mA from -40 to 125 C junction with 49.9k (SLVS841G 6.5)",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23-6",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C55266",
+    "MPN": "TPS2553DBVR",
+    "Notes": "in place of a 0.5 A polyfuse, which holds less than 0.35 A when warm: current limit 475 to 565 mA from -40 to 125 C junction with 49.9k (SLVS841G 6.5)",
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch"
    }
   },
   "C201": {
@@ -749,6 +893,40 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "TP7": {
+   "value": "1V1",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/MCU/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP8": {
+   "value": "AVDD",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/MCU/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "MCU",
+    "Sheetfile": "mcu.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
   "U201": {
    "value": "RP2040",
    "footprint": "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm",
@@ -797,7 +975,7 @@
    "lib": "Device:Crystal_GND24",
    "sheet": "/MCU/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C20625731",
     "MPN": "ABM8-272-T3",
     "Notes": "the crystal the RP2040 design guide is tuned for: 12 MHz, 10 pF load, 50 ohm ESR maximum",
     "Footprint": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
@@ -805,7 +983,7 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C20625731",
     "MPN": "ABM8-272-T3",
     "Notes": "the crystal the RP2040 design guide is tuned for: 12 MHz, 10 pF load, 50 ohm ESR maximum",
     "Sheetname": "MCU",
@@ -862,17 +1040,17 @@
    "lib": "LED:WS2812B-2020",
    "sheet": "/IO/",
    "fields": {
-    "LCSC": "C965555",
-    "MPN": "WS2812B-2020",
-    "Notes": "on 5V (about 4.6 V after D101): a 3.3 V data level is above 0.7 x VDD = 3.2 V",
+    "LCSC": "C52917434",
+    "MPN": "WS2812B-2020-V6",
+    "Notes": "on 5V (about 4.6 V after D101). WS2812B-2020-V6: VDD 5.3 V absolute maximum, DIN high threshold 0.55 x VDD (2.5 V), so 3.3 V data is fine; its reset low time is longer than the old WS2812B-2020 (check the firmware's latch delay against the V6 datasheet)",
     "Footprint": "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C965555",
-    "MPN": "WS2812B-2020",
-    "Notes": "on 5V (about 4.6 V after D101): a 3.3 V data level is above 0.7 x VDD = 3.2 V",
+    "LCSC": "C52917434",
+    "MPN": "WS2812B-2020-V6",
+    "Notes": "on 5V (about 4.6 V after D101). WS2812B-2020-V6: VDD 5.3 V absolute maximum, DIN high threshold 0.55 x VDD (2.5 V), so 3.3 V data is fine; its reset low time is longer than the old WS2812B-2020 (check the firmware's latch delay against the V6 datasheet)",
     "Sheetname": "IO",
     "Sheetfile": "io.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel Nano addressable",
@@ -885,15 +1063,15 @@
    "lib": "Device:LED",
    "sheet": "/IO/",
    "fields": {
-    "LCSC": "C72041",
-    "MPN": "0603 blue LED",
+    "LCSC": "C965807",
+    "MPN": "XL-1608UBC-04",
     "Footprint": "LED_SMD:LED_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C72041",
-    "MPN": "0603 blue LED",
+    "LCSC": "C965807",
+    "MPN": "XL-1608UBC-04",
     "Sheetname": "IO",
     "Sheetfile": "io.kicad_sch",
     "ki_keywords": "LED diode",
@@ -901,20 +1079,22 @@
    }
   },
   "J301": {
-   "value": "GP0-GP11",
-   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical",
-   "lib": "Connector_Generic:Conn_01x14",
+   "value": "DNP GP0-GP11",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical",
+   "lib": "Connector_Generic:Conn_01x15",
    "sheet": "/IO/",
    "fields": {
-    "LCSC": "",
-    "MPN": "2.54 mm header 1x14",
-    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical",
+    "LCSC": "C7501269",
+    "MPN": "ZX-PZ2.54-1-15PZZ",
+    "Notes": "fit by hand, plastic body UNDER the board for a breadboard",
+    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "2.54 mm header 1x14",
+    "LCSC": "C7501269",
+    "MPN": "ZX-PZ2.54-1-15PZZ",
+    "Notes": "fit by hand, plastic body UNDER the board for a breadboard",
     "Sheetname": "IO",
     "Sheetfile": "io.kicad_sch",
     "ki_keywords": "connector",
@@ -922,20 +1102,22 @@
    }
   },
   "J302": {
-   "value": "PWR ADC GP16-21",
-   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical",
-   "lib": "Connector_Generic:Conn_01x14",
+   "value": "DNP PWR ADC GP16-21",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical",
+   "lib": "Connector_Generic:Conn_01x15",
    "sheet": "/IO/",
    "fields": {
-    "LCSC": "",
-    "MPN": "2.54 mm header 1x14",
-    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical",
+    "LCSC": "C7501269",
+    "MPN": "ZX-PZ2.54-1-15PZZ",
+    "Notes": "fit by hand, plastic body UNDER the board for a breadboard",
+    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "2.54 mm header 1x14",
+    "LCSC": "C7501269",
+    "MPN": "ZX-PZ2.54-1-15PZZ",
+    "Notes": "fit by hand, plastic body UNDER the board for a breadboard",
     "Sheetname": "IO",
     "Sheetfile": "io.kicad_sch",
     "ki_keywords": "connector",
@@ -943,20 +1125,22 @@
    }
   },
   "J303": {
-   "value": "SWD",
+   "value": "DNP SWD",
    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
    "lib": "Connector_Generic:Conn_01x03",
    "sheet": "/IO/",
    "fields": {
-    "LCSC": "",
-    "MPN": "2.54 mm header 1x3",
+    "LCSC": "C49257",
+    "MPN": "2.54-1*3PPin",
+    "Notes": "fit by hand, pins UP",
     "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "2.54 mm header 1x3",
+    "LCSC": "C49257",
+    "MPN": "2.54-1*3PPin",
+    "Notes": "fit by hand, pins UP",
     "Sheetname": "IO",
     "Sheetfile": "io.kicad_sch",
     "ki_keywords": "connector",
@@ -1074,15 +1258,15 @@
    "lib": "Switch:SW_Push",
    "sheet": "/IO/",
    "fields": {
-    "LCSC": "",
-    "MPN": "PTS810 SJM 250 SMTR LFS",
+    "LCSC": "C116501",
+    "MPN": "PTS810SJM250SMTRLFS",
     "Footprint": "Button_Switch_SMD:SW_SPST_PTS810",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "PTS810 SJM 250 SMTR LFS",
+    "LCSC": "C116501",
+    "MPN": "PTS810SJM250SMTRLFS",
     "Sheetname": "IO",
     "Sheetfile": "io.kicad_sch",
     "ki_keywords": "switch normally-open pushbutton push-button"
@@ -1094,18 +1278,52 @@
    "lib": "Switch:SW_Push",
    "sheet": "/IO/",
    "fields": {
-    "LCSC": "",
-    "MPN": "PTS810 SJM 250 SMTR LFS",
+    "LCSC": "C116501",
+    "MPN": "PTS810SJM250SMTRLFS",
     "Footprint": "Button_Switch_SMD:SW_SPST_PTS810",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "PTS810 SJM 250 SMTR LFS",
+    "LCSC": "C116501",
+    "MPN": "PTS810SJM250SMTRLFS",
     "Sheetname": "IO",
     "Sheetfile": "io.kicad_sch",
     "ki_keywords": "switch normally-open pushbutton push-button"
+   }
+  },
+  "TP9": {
+   "value": "SDA",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/IO/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "IO",
+    "Sheetfile": "io.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP10": {
+   "value": "SCL",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/IO/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "IO",
+    "Sheetfile": "io.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
    }
   },
   "U301": {
@@ -1114,7 +1332,7 @@
    "lib": "Sensor_Humidity:SHT4x",
    "sheet": "/IO/",
    "fields": {
-    "LCSC": "C1550099",
+    "LCSC": "C2909890",
     "MPN": "SHT40-AD1B-R2",
     "Notes": "keep away from the LDO and the MCU: it measures the board's own heat otherwise",
     "Footprint": "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
@@ -1122,7 +1340,7 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "C1550099",
+    "LCSC": "C2909890",
     "MPN": "SHT40-AD1B-R2",
     "Notes": "keep away from the LDO and the MCU: it measures the board's own heat otherwise",
     "Sheetname": "IO",
@@ -1162,6 +1380,11 @@
     ""
    ],
    [
+    "TP8",
+    "1",
+    "1_1"
+   ],
+   [
     "U201",
     "43",
     "ADC_AVDD_43"
@@ -1182,6 +1405,11 @@
     "C211",
     "1",
     ""
+   ],
+   [
+    "TP7",
+    "1",
+    "1_1"
    ],
    [
     "U201",
@@ -1334,7 +1562,7 @@
     ""
    ],
    [
-    "F101",
+    "C104",
     "1",
     ""
    ],
@@ -1359,9 +1587,24 @@
     "VBUS_B9"
    ],
    [
+    "TP1",
+    "1",
+    "1_1"
+   ],
+   [
     "U101",
     "5",
     "VBUS_5"
+   ],
+   [
+    "U103",
+    "1",
+    "IN_1"
+   ],
+   [
+    "U103",
+    "3",
+    "EN_3"
    ]
   ],
   "/USB Power/VBUS_F": [
@@ -1371,9 +1614,14 @@
     "A_2"
    ],
    [
-    "F101",
-    "2",
-    ""
+    "TP2",
+    "1",
+    "1_1"
+   ],
+   [
+    "U103",
+    "6",
+    "OUT_6"
    ]
   ],
   "3V3": [
@@ -1483,6 +1731,11 @@
     ""
    ],
    [
+    "TP4",
+    "1",
+    "1_1"
+   ],
+   [
     "U102",
     "3",
     "VO_3"
@@ -1565,6 +1818,11 @@
     "Pin_1_1"
    ],
    [
+    "TP3",
+    "1",
+    "1_1"
+   ],
+   [
     "U102",
     "1",
     "VI_1"
@@ -1595,6 +1853,11 @@
    ],
    [
     "C103",
+    "2",
+    ""
+   ],
+   [
+    "C104",
     "2",
     ""
    ],
@@ -1739,6 +2002,16 @@
     "Pin_1_1"
    ],
    [
+    "J301",
+    "15",
+    "Pin_15_15"
+   ],
+   [
+    "J302",
+    "15",
+    "Pin_15_15"
+   ],
+   [
     "J302",
     "2",
     "Pin_2_2"
@@ -1769,6 +2042,11 @@
     ""
    ],
    [
+    "R104",
+    "2",
+    ""
+   ],
+   [
     "SW301",
     "2",
     "2_2"
@@ -1779,12 +2057,27 @@
     "2_2"
    ],
    [
+    "TP5",
+    "1",
+    "1_1"
+   ],
+   [
+    "TP6",
+    "1",
+    "1_1"
+   ],
+   [
     "U101",
     "2",
     "GND_2"
    ],
    [
     "U102",
+    "2",
+    "GND_2"
+   ],
+   [
+    "U103",
     "2",
     "GND_2"
    ],
@@ -1975,18 +2268,6 @@
     "GPIO12_15"
    ]
   ],
-  "GP13": [
-   [
-    "R304",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "16",
-    "GPIO13_16"
-   ]
-  ],
   "GP16": [
    [
     "J302",
@@ -2057,6 +2338,18 @@
     "U201",
     "32",
     "GPIO21_32"
+   ]
+  ],
+  "GP25": [
+   [
+    "R304",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "37",
+    "GPIO25_37"
    ]
   ],
   "GP26": [
@@ -2131,6 +2424,18 @@
     ""
    ]
   ],
+  "Net-(U103-ILIM)": [
+   [
+    "R104",
+    "1",
+    ""
+   ],
+   [
+    "U103",
+    "5",
+    "ILIM_5"
+   ]
+  ],
   "Net-(U201-USB_DM)": [
    [
     "R203",
@@ -2201,9 +2506,14 @@
     ""
    ],
    [
+    "TP10",
+    "1",
+    "1_1"
+   ],
+   [
     "U201",
-    "37",
-    "GPIO25_37"
+    "35",
+    "GPIO23_35"
    ],
    [
     "U301",
@@ -2223,9 +2533,14 @@
     ""
    ],
    [
+    "TP9",
+    "1",
+    "1_1"
+   ],
+   [
     "U201",
-    "36",
-    "GPIO24_36"
+    "34",
+    "GPIO22_34"
    ],
    [
     "U301",
@@ -2332,6 +2647,20 @@
     "SBU2_B8"
    ]
   ],
+  "unconnected-(U103-~{FAULT}-Pad4)": [
+   [
+    "U103",
+    "4",
+    "~{FAULT}_4"
+   ]
+  ],
+  "unconnected-(U201-GPIO13-Pad16)": [
+   [
+    "U201",
+    "16",
+    "GPIO13_16"
+   ]
+  ],
   "unconnected-(U201-GPIO14-Pad17)": [
    [
     "U201",
@@ -2346,18 +2675,11 @@
     "GPIO15_18"
    ]
   ],
-  "unconnected-(U201-GPIO22-Pad34)": [
+  "unconnected-(U201-GPIO24-Pad36)": [
    [
     "U201",
-    "34",
-    "GPIO22_34"
-   ]
-  ],
-  "unconnected-(U201-GPIO23-Pad35)": [
-   [
-    "U201",
-    "35",
-    "GPIO23_35"
+    "36",
+    "GPIO24_36"
    ]
   ]
  }
