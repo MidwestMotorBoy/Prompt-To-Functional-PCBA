@@ -2,7 +2,7 @@
 (cu_dump.py lists the pads but no vias: --pcb gives them)
 Vias whose hole sits in (or within 0.05 mm of) a surface-mount pad. An open hole in a small pad drains the solder
 paste into the board: weak or open joints, and small parts that stand up or shift. Pads of BIG_MM2 (4 mm2) and more,
-exposed pads and tabs, are listed apart: thermal vias belong there (tools/fab/gerber_dfm.py checks their paste). Fine
+and the exposed pad of a chip at any size, are listed apart: thermal vias belong there (tools/fab/gerber_dfm.py checks their paste). Fine
 on boards ordered with filled and capped vias. A report, not a gate: exit 0 (1 with --strict when small pads are hit).
 The planner step copper/viaout.py moves such vias beside their pad."""
 import json, os, re, sys
@@ -30,9 +30,19 @@ def is_smd(p):
     return not p.get("npth") and not any(d if isinstance(d, (list, tuple)) else [d])
 
 
+def exposed(pads):
+    """ids of the pads that are the exposed (thermal) pad of a chip: 1.5 mm2 and more, and 3 times the chip's middle pad;
+    a small one (MSOP, DFN) is under 4 mm2 and still needs its thermal vias"""
+    area = {id(p): max([g.area for g in pad_shapes(p).values()] or [0]) for p in pads if is_smd(p)}; by = {}
+    for p in pads:
+        if id(p) in area: by.setdefault(p["ref"], []).append(area[id(p)])
+    return {id(p) for p in pads if id(p) in area and len(by[p["ref"]]) >= 7
+            and area[id(p)] >= max(1.5, 3 * sorted(by[p["ref"]])[len(by[p["ref"]]) // 2])}
+
+
 def scan(pads, vias, big=None):
     """[(pad, layer, shape, via, hole-to-pad gap)] for every via with its hole in an SMD pad under big mm2; the same list for bigger pads"""
-    big = BIG_MM2 if big is None else big; small, large = [], []
+    big = BIG_MM2 if big is None else big; small, large = [], []; ep = exposed(pads)
     for p in pads:
         if not is_smd(p): continue
         for L, g in pad_shapes(p).items():
@@ -42,7 +52,7 @@ def scan(pads, vias, big=None):
                 r = (v.get("drill") or 0.3) / 2
                 if not (x0 - 1 < v["x"] < x1 + 1 and y0 - 1 < v["y"] < y1 + 1): continue
                 gap = g.distance(Point(v["x"], v["y"])) - r
-                if gap < NEAR - 1e-6: (large if g.area >= big else small).append((p, L, g, v, max(gap, 0.0)))
+                if gap < NEAR - 1e-6: (large if g.area >= big or id(p) in ep else small).append((p, L, g, v, max(gap, 0.0)))
     return small, large
 
 

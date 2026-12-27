@@ -27,6 +27,21 @@ def test_scan_small_large_and_through_hole():
     assert [p["ref"] for p, *_ in large] == ["U1"]
 
 
+def test_small_exposed_pad_keeps_its_thermal_vias():
+    chip = [pad("U2", str(i), "S%d" % i, 1 + 0.5 * i, 5, 0.3, 1.5) for i in range(10)] + [pad("U2", "11", "GND", 3.2, 7, 1.9, 1.7)]
+    small, large = scan(chip, [via(3.2, 7)])
+    assert not small and [p["num"] for p, *_ in large] == ["11"]
+
+
+def test_each_net_pair_keeps_its_own_clearance():
+    class Rules:
+        max = 0.64
+        def clr(self, a, b, pad_a, pad_b, layer=None): return 0.64 if "HV" in (a, b) else 0.15
+    S = dict(vias=[via(5, 5)], tracks=[dict(net="HV", layer="B.Cu", a=[5.6, 3], b=[5.6, 7], w=0.2)])
+    fix(S, board(C), rules=Rules())
+    v = S["vias"][0]; assert abs(v["x"] - 5.6) >= 0.225 + 0.1 + 0.64 - 1e-6
+
+
 def test_via_moves_beside_its_pad_and_stays_joined():
     S = dict(vias=[via(5, 5)], tracks=[dict(net="SIG", layer="B.Cu", a=[5.6, 3], b=[5.6, 7], w=0.2)])
     moved, stuck, hand = fix(S, board(C))

@@ -63,6 +63,11 @@ def test_clearance():
     assert near(C(gnd2, "clearance")["measured"], 2.7) and gnd2["ok"] is True                # the zone, from the via's edge
     assert near(C(alone, "clearance")["measured"], 0.35)                                     # HV2 counts as another net here
 
+def test_clearance_on_a_layer_the_nets_keep_off():
+    (off, both), _ = run("hv", [dict(kind="clearance", nets=["HV2"], mm_min=1.5, layers=["In1.Cu"], hard=True), dict(kind="clearance", nets=["NOPE"], mm_min=1.5, layers=["In1.Cu"])])
+    assert off["ok"] is True and "no copper" in C(off, "clearance")["show"]
+    assert both["ok"] is not True and both.get("error")        # a net that is not on the board is still an error
+
 def test_near_decouple():
     r = [dict(kind="decouple", pin="U1.VDD", cap="C5", mm_max=3), dict(kind="decouple", pin="U1.1", cap="C5", mm_max=1.5, id="tight"),
          dict(kind="decouple", pin="U1.VDD", cap="C6", mm_max=3), dict(kind="decouple", pin="U1.VDD", cap="C7", mm_max=8),

@@ -174,13 +174,14 @@ say "I draw this net"; `hcheck` does not say its board is stale; nothing checks 
 The kit's planner put most ground vias inside the pads they serve. An open hole in a small pad drains the solder paste.
 `layout.sh viapad <run>` (helpers/viapad.py) now lists every via whose hole is in, or within 0.05 mm of, an SMD pad
 under 4 mm2; the grade prints the count as a report line, not a gate. The planner step `copper/viaout.py` moves those
-vias beside the pad with a short track. It is opt-in per pack (`SPEC_STEPS`); only the usbhub pack turns it on.
+vias beside the pad with a short track. It was opt-in at first; since the evening of 2026-12-27 it is on for every
+board (`SPEC_STEPS` in env.sh; `SPEC_STEPS=` in a pack or a plan.env turns it off).
 
 On the 5.6 hub board (run h2g, from h2e): 42 vias in 44 small pads -> 0. The step moved 40 without hand work; C101 and
 R201 were done in copper.txt, and R201 and C212 went 0.25 mm south to make room at C211. R201's ground pad now shares
 C204's via. Grade unchanged: 19/19 hard, 40/45 soft, 0 DRC, 0 open, 50.9 of 55. C212 is 4.36 mm from its pin (was 4.12,
 limit 3). Picture `runs/vias_before_after.png`. The same check on the latest boards of the other packs (Opus 5.6, round
-r4), not fixed: usbdev 51 vias, sensor 46, pdtap 46, hbridge 54, hvboost 41; the 5.5 hub board 53.
+r4): usbdev 51 vias, sensor 46, pdtap 46, hbridge 54, hvboost 41; the 5.5 hub board 53.
 
 ## What the default kit changes for other boards
 

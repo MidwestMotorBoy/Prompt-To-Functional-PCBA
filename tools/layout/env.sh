@@ -72,6 +72,7 @@ _pf() { [ -f "$BOARD/$1" ] && echo "$BOARD/$1"; }
 # copper recipe: the planner's rule switches that hold on any board (team E's set without the Monolith part list);
 # no bus copy; a soft fill of the return net on B.Cu under everything else
 : "${PLAN_OPTS=--sealed=1 --taps=1 --joinfix=1 --epstrip=1 --directjoin=1 --nogrow_dead=1 --gndesc=1 --connesc=1 --gndpair=1}"
+: "${SPEC_STEPS=$LAYOUT/copper/viaout.py}"        # after the hand copper: planner vias out of small SMD pads (empty: leave them in)
 : "${BUS4=}"
 : "${BUS4B=--net=${RETURN_NET:-GND} --layer=B.Cu --mode=fill --prio=0 --soft=1}"
 : "${EROUTE_OPTS_DEFAULT=--w=0.15 --neck=0.15}"

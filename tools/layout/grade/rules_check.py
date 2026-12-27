@@ -537,6 +537,10 @@ def k_clearance(B, r, ctx):
                 if d < lim - 1e-9: nbad += 1; pairs.append((d, a, O[j], L))
             j = int(tree.nearest(a[0])); d = a[0].distance(O[j][0])
             if worst is None or d < worst[0]: worst = (d, a, O[j], L)
+    if worst is None and r.get("layers"):        # nets that keep off these layers altogether, with copper elsewhere, cannot be too close there
+        on = {L: {o[1] for o in B.copper(L)} for L in B.layer_list(None)}; asked = set(B.layer_list(r["layers"]))
+        if not any(grp & on[L] for L in asked) and all(any(n in on[L] for L in on) for n in grp):
+            return [chk("clearance", None, lim, True, lower=False, text="none of these nets has copper on " + ", ".join(sorted(asked)), show="no copper on the layers checked (min %g mm)" % lim)]
     if worst is None: raise RuleError("nothing to measure: no copper of %s beside other copper on the layers checked" % ", ".join(r["nets"]))
     d, a, o, L = worst; pa, pb = nearest_points(a[0], o[0])
     pairs.sort(key=lambda q: q[0]); seen = []; top = []
