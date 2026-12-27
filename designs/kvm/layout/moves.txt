@@ -12,7 +12,7 @@ U531 112.70 113.4 r270
 U532 115.80 113.4 r270
 U533 118.90 113.4 r270
 U501 141.3 125.0 r270   # inputs face the two input connectors, output side faces down: input pairs reach it in order
-C503 134.8 127.4   # VCC pin 1, lower left end of the switch
+C503 134.95 127.4   # VCC pin 1, lower left end of the switch
 C504 134.8 126.05
 R501 147.9 127.8 r270   # SEL2 pull-down at pin 17
 R502 134.6 124.6           # EN pull-up at pin 2
@@ -43,18 +43,18 @@ C322 194.2 121.9 r270
 U301 176.2 127.2 r270       # both computers' pairs arrive from above in pin order, the common pairs leave downward
 C303 169.6 126.2 r180      # pin 30 (3V3 through the plane)
 C304 169.6 127.6 r180
-C301 178.45 130.55 r270   # pin 13
+C301 178.45 130.55 r90    # pin 13
 C302 182.4 127.4   # pin 20, right end
 R301 185.2 127.0 r270   # SEL
 R302 169.6 129.0 r180      # OE
 C201 178.7 132.45 r270   # upstream transmit capacitors, side by side
 C202 179.7 132.45 r270
 U201 178.7 139.4   # hub: upstream side up, ports 1 and 2 left, ports 3 and 4 down
-Y201 172.3 132.4   # crystal at XI / XO, top left
-C270 169.1 131.0
-C271 169.1 133.0
+Y201 172.38 132.4   # crystal at XI / XO, top left
+C270 169.1 133.0
+C271 169.1 131.0
 R202 172.6 130.1
-R201 171.9 134.75 r180
+R201 172.05 134.75 r180
 R205 187.2 131.0
 R206 187.2 132.3
 R207 187.2 133.6
@@ -125,8 +125,8 @@ U101 202.8 136.0   # VIN pins face the input capacitors, SW pin faces the induct
 C102 198.2 134.8 r270
 C103 195.9 134.8 r270
 C104 193.3 134.8 r270
-C105 206.3 130.9 r180
-C106 206.6 139.9 r270
+C105 205.7 132.65 r180   # boot capacitor above pin 8, its SW pad in the SW pour
+C106 205.9 139.9 r90
 L101 211.4 135.2
 C107 213.6 142.4 r90
 C108 211.2 142.4 r90
@@ -142,8 +142,8 @@ C112 200.0 141.6 r90
 R104 190.8 143.5 r180
 R105 190.8 144.6
 U103 209.0 151.0           # 3.3 V regulator
-C113 203.8 153.3 r270
-C114 203.8 148.7 r270
+C113 203.8 148.7 r270
+C114 203.8 153.3 r270
 R107 123.6 168.6
 D102 123.6 170.8   # power LED at the front edge
 # --- control, front left

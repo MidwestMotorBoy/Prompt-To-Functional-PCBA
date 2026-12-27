@@ -1,0 +1,380 @@
+{
+ "result": "pass",
+ "stackup": "jlc_6l_2oz",
+ "checks": {
+  "layers": "pass",
+  "outline": "pass",
+  "extents": "warn",
+  "edge": "pass",
+  "clearance": "warn",
+  "drill": "warn",
+  "ring": "pass",
+  "paste": "warn",
+  "silk": "pass"
+ },
+ "summary": {
+  "board_mm": [
+   116.0,
+   74.0
+  ],
+  "copper_layers": 6,
+  "holes": 660,
+  "min_drill": 0.2,
+  "large_pads": [
+   {
+    "pad": "L101.1, net SW5",
+    "mm2": 10.32,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "L101.2, net 5V",
+    "mm2": 10.32,
+    "paste": 1.0,
+    "vias": 6
+   },
+   {
+    "pad": "C441.1, net P4_VBUS",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C441.2, net GND",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "U101.9, net GND",
+    "mm2": 14.45,
+    "paste": 0.56,
+    "vias": 12
+   },
+   {
+    "pad": "C101.1, net 12V",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C101.2, net GND",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "C411.1, net P1_VBUS",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C411.2, net GND",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "U103.2, net GND",
+    "mm2": 7.38,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "D101.1, net 12V",
+    "mm2": 5.7,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "D101.2, net GND",
+    "mm2": 5.7,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "C431.1, net P3_VBUS",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C431.2, net GND",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "C421.1, net P2_VBUS",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C421.2, net GND",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "U101.9, net GND",
+    "mm2": 14.45,
+    "paste": 0.0,
+    "vias": 12
+   }
+  ]
+ },
+ "findings": [
+  {
+   "check": "extents",
+   "severity": "warn",
+   "layer": "top silk",
+   "what": "top silk: 1.27 mm2 outside the board, 0.76 mm past the edge (J101)",
+   "at": [
+    203.0,
+    99.346
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.134 mm between net HO_CKN and net HO_CKP",
+   "at": [
+    116.85,
+    132.17
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.134 mm between net HO_D2N and net HO_D2P",
+   "at": [
+    112.25,
+    128.87
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.134 mm between net HO_D1N and net HO_D1P",
+   "at": [
+    113.75,
+    129.97
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.134 mm between net HO_D0N and net HO_D0P",
+   "at": [
+    115.35,
+    131.07
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.144 mm between J502.14, net unconnected-(J502-Pad14) and net H2_SCL",
+   "at": [
+    154.0,
+    110.31
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.144 mm between J502.1, net H2_D2P and net H2_SCL",
+   "at": [
+    147.5,
+    110.31
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.144 mm between J501.15, net H1_SCL and net H1_SDA",
+   "at": [
+    136.5,
+    110.31
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.145 mm between R523.1, net H2_HPD and net H2_5V",
+   "at": [
+    159.3,
+    114.11
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.145 mm between R513.1, net H1_HPD and net H1_5V",
+   "at": [
+    141.6,
+    114.11
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.144 mm between J301.2, net U1_DN and net U1_DP",
+   "at": [
+    171.25,
+    114.0
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.144 mm between J302.2, net U2_DN and net U2_DP",
+   "at": [
+    188.25,
+    114.0
+   ]
+  },
+  {
+   "check": "drill",
+   "severity": "warn",
+   "layer": "",
+   "what": "smallest plated hole 0.200 mm",
+   "at": [
+    137.775,
+    124.225
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "L101.2, net 5V: 100 % paste over a 10.3 mm2 pad with 6 open via(s), solder wicks down them: windowpane the paste between the vias",
+   "at": [
+    214.125,
+    135.2
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "C441.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    206.1,
+    167.2
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "C101.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    198.0,
+    127.2
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "C411.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    151.1,
+    166.8
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "U103.2, net GND: 100 % paste over a 7.4 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    212.15,
+    151.0
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "D101.2, net GND: 100 % paste over a 5.7 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    210.6,
+    124.25
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "C431.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    196.4,
+    167.2
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "C421.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    141.4,
+    166.8
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "bottom paste",
+   "what": "SMD pad with no paste (U401.11, net GND, 3.96 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    149.6,
+    158.6
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "bottom paste",
+   "what": "SMD pad with no paste (U101.9, net GND, 14.45 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    202.8,
+    136.0
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "bottom paste",
+   "what": "U101.9, net GND: only 0 % paste on a 14.5 mm2 pad with vias: the part may float",
+   "at": [
+    202.8,
+    136.0
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "bottom paste",
+   "what": "SMD pad with no paste (U402.11, net GND, 3.96 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    192.9,
+    156.6
+   ]
+  }
+ ]
+}

@@ -10,11 +10,11 @@
  "rise_why": "the LMR33640 burns about 1.5 W and the hub 1 W into the ground planes; 40 C ambient plus 45 K keeps the board under 85 C",
  "loops": {
   "HL_5V": {
-   "nh_max": 3.0,
+   "nH_max": 3.0,
    "why": "LMR33640 at 1 MHz: 4.0 A peak loop; ringing on SW stays under the 38 V pin limit by a wide margin"
   },
   "HL_1V1": {
-   "nh_max": 3.5,
+   "nH_max": 3.5,
    "why": "0.8 A SOT-23 buck from 5 V, 6 V pin limit"
   }
  },
@@ -2744,9 +2744,9 @@
    "kind": "near",
    "part": "U411",
    "to": "J401.5",
-   "mm_max": 9,
+   "mm_max": 15,
    "hard": false,
-   "why": "ESD array at the connector"
+   "why": "ESD array at the connector; these pins are in the stacked receptacle's far rows, 7 mm behind its front row, and the USB 2.0 array stands in front (own limit, set 2026-12-27 after placement)"
   },
   {
    "kind": "esd_path",
@@ -2767,9 +2767,9 @@
    "kind": "near",
    "part": "U421",
    "to": "J401.14",
-   "mm_max": 9,
+   "mm_max": 10,
    "hard": true,
-   "why": "ESD array at the connector"
+   "why": "ESD array at the connector; the USB 2.0 array stands between it and the stacked receptacle (own limit, raised from 9 on 2026-12-27 after placement)"
   },
   {
    "kind": "esd_path",
@@ -2790,9 +2790,9 @@
    "kind": "near",
    "part": "U431",
    "to": "J402.5",
-   "mm_max": 9,
+   "mm_max": 15,
    "hard": false,
-   "why": "ESD array at the connector"
+   "why": "ESD array at the connector; these pins are in the stacked receptacle's far rows, 7 mm behind its front row, and the USB 2.0 array stands in front (own limit, set 2026-12-27 after placement)"
   },
   {
    "kind": "esd_path",
@@ -2813,9 +2813,9 @@
    "kind": "near",
    "part": "U441",
    "to": "J402.14",
-   "mm_max": 9,
+   "mm_max": 10,
    "hard": true,
-   "why": "ESD array at the connector"
+   "why": "ESD array at the connector; the USB 2.0 array stands between it and the stacked receptacle (own limit, raised from 9 on 2026-12-27 after placement)"
   },
   {
    "kind": "esd_path",

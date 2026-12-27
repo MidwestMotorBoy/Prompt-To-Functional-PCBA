@@ -11,7 +11,7 @@
    ],
    "max_v": 6,
    "page": 0,
-   "quote": "VIN, EN, SW, FB -0.3 6"
+   "quote": "VIN, EN, PG -0.3 6; SW (DC) -0.3 VIN+0.3"
   }
  ],
  "rec_max": [
@@ -37,5 +37,8 @@
    "page": 0,
    "quote": "SOT23-5 RthJA 188.2 C/W"
   }
- }
+ },
+ "notes": [
+  "SW (AC, less than 10 ns, while switching): -3 to 9 V (SLVSDG1C section 6.1). The hot-loop gate compares its spike with the 6 V DC figure."
+ ]
 }
