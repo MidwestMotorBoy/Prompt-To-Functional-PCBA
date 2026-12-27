@@ -76,7 +76,10 @@ routed boards. The sceptic round confirmed most findings but also stopped severa
 
 ## What was not checked
 
-- Makers' drawings of the HRO USB-C, GCT, Würth and Molex connectors, and TI and Microchip pages other than through a text summary (marked `web`): those sites are blocked here.
+- Makers' drawings of the HRO USB-C, GCT, Würth and Molex connectors: not readable from here.
+- Numbers marked `web` were first read through a text summary. The original PDFs were read later the same day for these, and all
+  agree: LMR33640 limits (4.8 A, 3.9 A min), TPS2561 limit equations and no output discharge, TPS3839L30 2.63 V and G33 3.003 V min,
+  USB251xB 24 MHz ±350 ppm and 3.0 V min, TPS2054B 0.7 to 1.3 A, TUSB8041 3 ms reset, TS3DV642 pin 16 = SEL1. The others stay `web`.
 - Live stock and prices. JLC's real 2 oz limits: the rule set for hbridge is marked unverified.
 - hvboost: the frequency foldback at a shorted feedback pin, which decides how far above 250 V the output would go.
 - kvm first version was tested against a stand-in fab rule set.
