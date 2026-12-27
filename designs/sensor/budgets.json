@@ -340,6 +340,88 @@
    "mm_min": 2.0,
    "hard": false,
    "why": "MCU-side digital nets stay 2 mm from the input and reference pairs (the ADC-side stubs behind the 47 ohm resistors are exempt: they end at the chip)"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J401.3"
+   ],
+   "tvs": "D401",
+   "allow_before": [
+    "C401",
+    "R404"
+   ],
+   "stub_mm_max": 2.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "PESD5V0S1BA on EXC+ at the load-cell terminal: first along the line (the Kelvin tap R404 is meant to take the pin itself, C401 is the bypass), short stub. Overshoot is reported, not limited: it is an estimate (partial inductance x 37.5 A/ns) and no limit has a source yet."
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J401.4",
+    "J401.5"
+   ],
+   "tvs": "D402",
+   "stub_mm_max": 2.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "BAV199DW clamps of SIG- and SIG+ at the entry, before the filter resistors R406 and R407 (the near rule above measures the same from part to pin only)"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J601.1",
+    "J601.2"
+   ],
+   "tvs": "D601",
+   "allow_before": [
+    "R605",
+    "JP601"
+   ],
+   "stub_mm_max": 2.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "SM712 across the RS-485 bus at its terminal, before the series resistors to the transceiver; the bias and termination parts may branch off anywhere"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "ADC_SCLK",
+    "ADC_DIN",
+    "ADC_DOUT",
+    "SPI_SCLK",
+    "SPI_MOSI",
+    "SPI_MISO",
+    "AIN_P",
+    "AIN_N",
+    "SIG_P",
+    "SIG_N",
+    "REFP",
+    "REFN"
+   ],
+   "hard": false,
+   "why": "SPI edges of 5 ns (constraints kind switching) and the analog inputs: plane copper under every track, a return via beside every via that changes reference plane"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "ADC_SCLK",
+    "ADC_DIN",
+    "ADC_DOUT",
+    "SPI_SCLK",
+    "AIN_P",
+    "AIN_N",
+    "SIG_P",
+    "SIG_N",
+    "REFP",
+    "REFN"
+   ],
+   "hard": false,
+   "why": "no cut in the In1 GND plane under the SPI clock and data or under the analog inputs"
   }
  ]
 }

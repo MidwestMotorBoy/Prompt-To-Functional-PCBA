@@ -117,6 +117,11 @@ to cross under a sheet.
    `rt.routes.json` (`--keep=that file --no-improve --no-quiet`: same loss to 0.005 W with nothing open on the
    bench boards); the text files alone give a different route. A kept route is checked for clearance to other nets
    only: if a kept route has a DRC error of its own, take that net out of the file.
+   Differential pairs (a non-standard net class with `_P`/`_N`, `DP`/`DM` or `+`/`-` names) are laid as coupled
+   runs in pass 1, after power and before signals (`pair ... coupled` / `not coupled (why)` lines). A section left
+   uncoupled is routed as plain signals. Check with `route/pairdrc.py rt.kicad_pcb`: read the uncoupled length and
+   skew lines. If a section is never coupled, it is a placement fault (no room between the parts). `EROUTE_PAIRS=0`
+   turns the pass off.
 5. **Close what stays open** (section below), then route again. Most fixes are a part or a hand track 0.1 to 1 mm
    from where it should be, not a router setting.
 6. **Score with the board's own copper**, never the plan's: `SCORE rt` already does that (`L score <run> rt` to

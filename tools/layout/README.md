@@ -127,6 +127,57 @@ CC protector U505 sits in front of the PD chip's pin row.
 When a net stays open, read the last `escapes:` line: a pin "without a site" is a placement fault at that chip.
 Move the part in front of the row, then route again; a hand track should be the last resort.
 
+## Differential pairs (2026-12-26)
+
+The router lays coupled pairs in its own pass (`route/pairs.py`). It runs in pass 1 after taps and power, before
+kept routes and signals. Its routes are pinned, so the rip-up loop, improve, retree and quiet leave them alone, and
+`eapply` locks the tracks so `clean` leaves them as drawn.
+
+- Which nets. A pair is two nets of one non-standard net class in the `.kicad_pro` (not Default, GND, Power,
+  HighCurrent, GateDrive or Kelvin) whose names differ only by `_P`/`_N`, `+`/`-`, `DP`/`DM` or `P`/`N`. Width and
+  gap come from the class (usbdev USB class: 0.25 / 0.15 mm). A gap below the board clearance is raised to it.
+  `EROUTE_PAIRS=0` turns the pass off; `EROUTE_PAIRS=P:N,P:N` names the pairs; `EROUTE_PAIR_W`, `EROUTE_PAIR_GAP`
+  override width and gap.
+- Sections. Pads of a pair are grouped into ports: one P pad and one N pad of one part, near each other. A series
+  part (R202/R203) or a flow-through ESD chip (U101) ends a section, and each section is laid on its own. A
+  connector with doubled pins (USB-C A6/B6, A7/B7) gives several port choices; the pass keeps only choices where P
+  and N stay on the same sides all along, so the pair never has to cross.
+- How. A centre line of width 2w+g is found on one layer by a search that prices bends, stair steps and
+  pours. It is offset into exact P and N tracks, checked against every other net's copper with the router's own
+  clearances, and joined to the pads by short breakouts (up to 3 mm from the port, at most 4 mm long). If the run
+  has no room, power joins nearby that may move are laid again round it (`power joins laid again round the run`).
+  If it still fails, the section is left to the signal pass as before.
+- The log. `pair NAME A -> B: coupled X mm on L ...; P .. N .. mm (skew ..)` or `not coupled (why)`, and one
+  `pairs:` line. `route.sh` shows them in its pass-1 summary.
+- Checking. `route/pairdrc.py <board>` copies the board, renames each pair to `<P>_P` / `<P>_N` (KiCad finds pairs
+  by name only, and `USB_DP` / `USB_DM` do not count), adds diff_pair_gap, diff_pair_uncoupled (3 mm) and skew
+  (1 mm) rules, and runs KiCad DRC. It prints the pair errors and exits 1 if there are any.
+
+Measured on four usbdev placements, each routed with the pass off (`EROUTE_PAIRS=0`) and on. The DRC and
+unconnected counts are from the routed board. The gap and impedance shares are from `rules_check.py` with the
+constraints file. Uncoupled is KiCad's figure for `USB_DP`/`USB_DM` from `pairdrc.py`.
+
+| Placement | DRC errors / open | Route time | Gap share in range | Impedance share in range | Uncoupled (KiCad) | Hard rules |
+|---|---|---|---|---|---|---|
+| D2 off / on | 0 / 0 both | 248 / 240 s | 0 / 56 % | 0 / 55 % | 11.6 / 5.2 mm | 7 of 7 both |
+| E3 off / on | 0 / 0 both | 178 / 177 s | 0 / 53 % | 0 / 52 % | 16.4 / 8.3 mm | 7 of 7 both |
+| E2 off / on | 0 / 0 both | 155 / 95 s | 0 / 39 % | 0 / 40 % | 15.0 / 11.4 mm | 7 of 7 both |
+| D3 off / on | 0 / 0 both | 90 / 84 s | 0 / 46 % | 0 / 47 % | 12.1 / 8.0 mm | 7 of 7 both |
+
+The soft rule count did not change on any of the four. The hand-drawn suite boards score 36 to 68 % on the same
+impedance check. The pass itself takes under 5 s. A board with no pair class routes exactly as before (checked on
+PD Tap: same routes with the pass on and off).
+
+Not done yet:
+
+- The MCU section (`USB_DP_MCU` / `USB_DM_MCU`, U201 to R202/R203) is never coupled on these placements. There is no
+  room between the decoupling caps. That is a placement matter.
+- No pair vias: a run stays on one layer. No crossing of P and N.
+- No length tuning. Skew is left to KiCad 11's tuning pattern. The coupled runs themselves have skew under 0.2 mm;
+  most of what is left comes from the uncoupled parts.
+- `pairdrc.py` still flags gap errors on short fan-outs near pads and on the uncoupled parts, so its error count is
+  not a score. Read the uncoupled length and skew lines.
+
 ## Open-net closer: KiCad's push-and-shove router (`layout.sh pns`, 2026-12-14)
 
 Opt-in, after `route` and before `clean`, for a board that still has open signal connections. It runs KiCad 10

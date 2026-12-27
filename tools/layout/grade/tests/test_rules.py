@@ -1,7 +1,7 @@
 """test_rules.py: checks rules_check.py against the hand-made boards in boards/ (make_boards.py states every distance)
 and score.py's budget points against numbers worked by hand. Run: python3 tools/layout/grade/tests/test_rules.py
 (or pytest). No KiCad."""
-import json, os, subprocess, sys, tempfile
+import json, math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 import rules_check as RC
@@ -111,6 +111,93 @@ def test_cli_and_exit_code():
         assert p.returncode == 1 and p.stdout.splitlines()[0].startswith("RULE FAIL  hard clearance:HV:") and "RULES 0 of 1 hard met, 1 of 1 soft met" in p.stdout
         J = json.load(open(oj)); assert [x["ok"] for x in J["rules"]] == [False, True] and J["planes"] == ["In1.Cu"]
 
+# ---------------------------------------------------------------- EMC kinds (rules_emc.py): seeded faults, each fixed
+ESD = dict(kind="esd_path", connector_pins=["J1.1"], tvs="D1", protected="U1.1", stub_mm_max=1.0, gnd_vias_min=1, gnd_path_mm_max=2.0, overshoot_v_max=40)
+
+def test_esd_path():
+    import rules_emc as EM
+    # the estimate's two formulas, worked by hand: 1 mm of 0.2 mm track, and a 0.5217 mm barrel (F.Cu to In1.Cu on the
+    # test stack, guessed by stack.py: 4 x 35 um copper, 1.6 mm board) of 0.3 mm drill
+    lt = 0.2 * 1.0 * (math.log(2 / 0.235) + 0.5 + 0.2235 * 0.235); lv = 0.2 * 0.52167 * (math.log(4 * 0.52167 / 0.3) + 1)
+    assert near(EM.l_strip_nH(1.0, 0.2), lt, 1e-4) and near(EM.l_via_nH(0.52167, 0.3), lv, 1e-4) and near(lt + lv, 0.8454, 1e-3)
+    (a,), _ = run("esd_ok", [ESD])                       # flow-through TVS 4 mm from the connector, 1 mm to its GND via
+    assert a["ok"] is True and C(a, "order")["measured"] == 0 and C(a, "stub")["measured"] == 0
+    ln = C(a, "order")["lines"][0]; assert ln["flow"] is True and near(ln["to_tvs"], 4.0) and ln["order_ok"] is True     # TP1 branches off after the TVS
+    assert C(a, "gnd_vias")["measured"] == 1 and near(C(a, "gnd_path")["measured"], 1.0)
+    assert near(C(a, "overshoot")["measured"], 37.5 * (lt + lv), 0.05)                          # 31.7 V
+    (a,), _ = run("esd_late", [ESD])                     # TVS behind the protected pin
+    o = C(a, "order"); assert a["ok"] is False and o["ok"] is False and "protected U1.1" in o["text"]
+    assert near(C(a, "stub")["measured"], 3.7) and C(a, "stub")["ok"] is False                 # 4 mm from U1.1 on to D1.1, less half the pad
+    (a,), _ = run("esd_stub", [ESD])                     # TVS first, but on a 3 mm stub; its ground via 3 mm away
+    assert C(a, "order")["ok"] is True and near(C(a, "stub")["measured"], 2.7) and C(a, "stub")["ok"] is False
+    assert C(a, "gnd_vias")["measured"] == 0 and C(a, "gnd_vias")["ok"] is False and near(C(a, "gnd_path")["measured"], 3.0) and C(a, "gnd_path")["ok"] is False
+    assert C(a, "overshoot")["ok"] is False and C(a, "overshoot")["measured"] > C(run("esd_ok", [ESD])[0][0], "overshoot")["measured"] * 4
+    for b in ("esd_thru", "esd_pour"):                   # a track straight through the TVS pad; a line made of a pour
+        (a,), _ = run(b, [ESD]); ln = C(a, "order")["lines"][0]
+        assert a["ok"] is True and near(ln["to_tvs"], 4.0) and ln["stub"] < 0.01, b
+    (a,), _ = run("esd_ok", [dict(kind="esd_path", connector="J1", tvs="D1")])                 # all signal pins of J1 (GND left out)
+    assert a["ok"] is True and len(C(a, "order")["lines"]) == 1
+    (a,), _ = run("esd_ok", [dict(kind="esd_path", connector_pins=["J1.1"], tvs="TP1")])       # a "TVS" with no ground pad
+    assert C(a, "order")["ok"] is False
+
+def test_return_path():
+    r = [dict(kind="return_path", nets=["CLKA"]), dict(kind="return_path", nets=["CLKB"]), dict(kind="return_path", nets=["CLKB"], allow_cap_return=True, id="cap"),
+         dict(kind="return_path", nets=["CLKB"], via_return_mm_max=3.0, id="loose")]
+    (a, b, cap, loose), _ = run("rp", r)                 # In1 GND / In2 GND: a GND via that joins both
+    assert a["ok"] is True and near(C(a, "vias")["measured"], 1.0) and "same net" in C(a, "vias")["text"]
+    assert b["ok"] is False and near(C(b, "vias")["measured"], 3.0) and C(b, "plane")["ok"] is True
+    assert cap["ok"] is False and loose["ok"] is True
+    (a, b, cap, loose), _ = run("rp_diff", r)            # In1 GND / In2 3V3: a via of either net, or a capacitor when allowed
+    assert a["ok"] is True and "different nets" in C(a, "vias")["text"]
+    assert b["ok"] is False and cap["ok"] is True and near(C(cap, "vias")["measured"], 0.85) and "C1" in C(cap, "vias")["text"]
+    (a, b), _ = run("cut", [dict(kind="return_path", nets=["CLK"]), dict(kind="return_path", nets=["CLK2"])])
+    assert a["ok"] is False and near(C(a, "plane")["measured"], 0.8, 0.02) and near(C(a, "plane")["where"]["x"], 25, 0.05) and b["ok"] is True
+    with tempfile.TemporaryDirectory() as d:             # nets by their constraints kind
+        cj = os.path.join(d, "c.json"); json.dump(dict(nets=dict(CLKA=dict(kind="switching"), CLKB=dict(kind="sensitive"), GND={})), open(cj, "w"))
+        old = os.environ.get("BOARD_CONSTRAINTS"); os.environ["BOARD_CONSTRAINTS"] = cj
+        try: (a, b), _ = run("rp", [dict(kind="return_path", kinds=["switching"]), dict(kind="return_path", kinds=["switching", "sensitive"])])
+        finally:
+            if old is None: os.environ.pop("BOARD_CONSTRAINTS")
+            else: os.environ["BOARD_CONSTRAINTS"] = old
+    assert a["ok"] is True and b["ok"] is False and a["id"] == "return_path:kinds=switching"
+
+def test_plane_cut():
+    (a, b, rep), _ = run("cut", [dict(kind="plane_cut", nets=["CLK"]), dict(kind="plane_cut", nets=["CLK2"]), dict(kind="plane_cut")])
+    cuts = C(rep, "cuts")["cuts"]
+    assert len(cuts) == 2 and near(cuts[0]["length"], 8.0, 0.02) and near(cuts[0]["width"], 0.8, 0.02) and "PWR" in cuts[0]["what"]
+    assert near(cuts[1]["length"], 6.0, 0.02) and near(cuts[1]["width"], 0.4, 0.02) and near(cuts[1]["x"], 20, 0.05)
+    assert rep["ok"] is None                             # a report: no named net, nothing judged
+    assert a["ok"] is False and near(C(a, "under_nets")["measured"], 1.2, 0.02) and b["ok"] is True
+
+def test_crystal():
+    x = dict(kind="crystal", crystal="Y1", pins=["U1.XIN", "U1.XOUT"], caps=["C1", "C2"], mm_max=7, cap_mm_max=2.5, len_mm_max=15, aggressors=["SW"], aggressor_mm_min=3)
+    (a, t), _ = run("xtal_ok", [x, dict(x, len_mm_max=10, mm_max=5, id="tight")])
+    assert a["ok"] is True and near(C(a, "near U1.XIN")["measured"], 4.0) and near(C(a, "near U1.XOUT")["measured"], 6.083) and near(C(a, "near C1")["measured"], 2.0)
+    assert near(C(a, "len XIN")["measured"], 6.0) and near(C(a, "len XOUT")["measured"], 13.0) and C(a, "ground")["measured"] == 0 and near(C(a, "aggressors")["measured"], 5.9)
+    assert t["ok"] is False and C(t, "len XOUT")["ok"] is False and C(t, "near U1.XOUT")["ok"] is False
+    (a,), _ = run("xtal_bad", [x])                       # a track through the hull, a hole in the ground under it, SW close
+    assert a["ok"] is False and near(C(a, "no_cross")["measured"], 4.6) and "SIG" in C(a, "no_cross")["text"]
+    assert near(C(a, "ground")["measured"], 1.6, 0.01) and C(a, "ground")["ok"] is False
+    assert near(C(a, "aggressors")["measured"], 1.4) and C(a, "aggressors")["ok"] is False
+    (a,), _ = run("xtal_bad", [x], stage="placed")
+    assert a["ok"] is True and C(a, "routing")["ok"] is None
+
+def test_antenna_and_poly_keepout():
+    mech = os.path.join(HERE, "boards", "ant_mech.json")
+    r = [dict(kind="antenna", part="M1", edge_mm_max=1, metal_mm_min=0.5, mech=mech), dict(kind="antenna", part="M1", metal_mm_min=2, mech=mech, id="can"),
+         dict(kind="keepout", poly_mm=[[61, 11], [67, 11], [61, 15]], layers="*", what=["copper"]), dict(kind="antenna", poly_mm=[[60, 10], [70, 10], [70, 16], [60, 16]], allow_parts=["M1"], id="poly")]
+    (a, can, ko, poly), _ = run("ant_ok", r)
+    assert a["ok"] is True and C(a, "copper")["measured"] == 0 and C(a, "parts")["measured"] == 0 and C(a, "edge")["measured"] == 0
+    assert can["ok"] is False and near(C(can, "metal")["measured"], 1.0) and "shield can" in C(can, "metal")["text"]
+    assert ko["ok"] is True and ko["id"] == "keepout:poly@61,11" and poly["ok"] is True
+    (a, can, ko, poly), _ = run("ant_bad", r)            # a pour, a track, a part in the area
+    assert a["ok"] is False and C(a, "copper")["measured"] == 4 and C(a, "parts")["measured"] == 1 and "R2" in C(a, "parts")["text"]
+    assert ko["ok"] is False and C(ko, "copper")["measured"] == 2 and poly["ok"] is False and C(poly, "copper")["measured"] == 4
+    out, _ = run("ant_ok", [dict(kind="antenna", part="R1"), dict(kind="keepout", box_mm=[0, 0, 1, 1], poly_mm=[[0, 0], [1, 0], [0, 1]]), dict(kind="keepout", layers="*")])
+    assert all(x["ok"] is False and x["error"] for x in out) and "rule area" in out[0]["error"]
+    (k,), _ = run("misc", [dict(kind="keepout", box_mm=[46, 49, 49, 51])])                    # the box form is unchanged
+    assert C(k, "copper")["measured"] == 7
+
 def score(metrics, budgets, constraints, extra=None, env=None):
     """run score.py on a made-up outdir; -> (score.json, gate.json)"""
     with tempfile.TemporaryDirectory() as d:
@@ -169,6 +256,59 @@ def test_no_hot_loops():
         c = next(c for c in g["checks"] if c["check"] == "hot_loops_tier1")
         assert c["ok"] is True and c["detail"] == "no loops declared" and g["gate"] == "pass"
         assert "ringing" not in s and "ringing" not in s["missing"] and "Ringing" not in md and s["max_total"] == 80
+
+# ---- impedance (rules_si.py). Expected numbers from the field solver called directly on the cross-section the
+# board should give (the default JLC04161H-7628 stack: 0.2104 mm er 4.4 to In1, 35 um copper, 15 um mask er 3.8),
+# so these tests check the board side (widths, layers, gaps, lengths, stack reading); tools/layout/si/tests checks
+# the solver against closed forms.
+def _xsec():
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "si")); import xsec; return xsec
+
+def test_impedance_pair_coupled():
+    X = _xsec(); z = X.microstrip(0.25, 0.2104, 0.035, 4.4, s=0.15, mask_t=0.015, mask_er=3.8)["Zdiff"]     # 89.94 ohm
+    (a, b), _ = run("imp_pair", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, tol_pct=15),
+                                 dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=100, tol_pct=5, id="tight")])
+    assert a["ok"] is True and C(a, "share")["measured"] == 1.0 and "40.0 mm" in C(a, "share")["show"]
+    assert abs(C(a, "mean")["measured"] - z) < 0.02 and abs(C(a, "worst")["measured"] - z) < 0.02
+    assert "gap 0.150" in C(a, "worst")["text"] and "JLC04161H-7628" in C(a, "share")["text"]
+    assert b["ok"] is False and C(b, "share")["measured"] == 0.0 and b["id"] == "tight"
+
+def test_impedance_pair_split_layers():
+    X = _xsec()
+    # D_N on B.Cu: In2 is a signal layer on these boards, so its plane is In1 through prepreg, In2's copper (er of
+    # its neighbours, 4.5) and the core; no partner on B.Cu: Zdiff = 2 Z0
+    zb = 2 * X.solve(X.build(0.25, 0.035, ([(0.2104, 4.4), (0.0152, 4.5), (1.065, 4.6)], True), ([], False), mask=(0.015, 3.8)))["Z0"]
+    (a,), _ = run("imp_split", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, tol_pct=15)])
+    sh, wo = C(a, "share"), C(a, "worst")
+    assert a["ok"] is False and abs(wo["measured"] - zb) < 0.05 and wo["where"]["layer"] == "B.Cu" and "uncoupled" in wo["text"]
+    assert "17.6 mm uncoupled" in sh["text"]          # 10 mm of D_N on B.Cu + D_P's 10 mm less 1.2 mm near each end of D_N
+    assert 0.5 <= sh["measured"] <= 0.56               # 20 mm coupled at 0.15 + part of the 2.4 mm near the ends, of 40
+    (a,), _ = run("imp_split", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, layers=["F.Cu"])])
+    assert "B.Cu" not in C(a, "share")["text"]
+
+def test_impedance_single_ended():
+    X = _xsec()
+    z36 = X.microstrip(0.36, 0.2104, 0.035, 4.4, mask_t=0.015, mask_er=3.8)["Z0"]; z20 = X.microstrip(0.2, 0.2104, 0.035, 4.4, mask_t=0.015, mask_er=3.8)["Z0"]
+    (a, b), _ = run("imp_se", [dict(kind="impedance", nets=["CLK"], z0_ohm=50, tol_pct=10),
+                               dict(kind="impedance", nets=["CLK"], z0_ohm=50, tol_pct=10, share_min=0.5, id="half")])
+    assert a["ok"] is False and C(a, "share")["measured"] == 0.5 and b["ok"] is True
+    assert abs(C(a, "worst")["measured"] - z20) < 0.02 and near(C(a, "worst")["where"]["x"], 25.0)        # 65.5 ohm on the 0.2 mm half
+    assert abs(C(a, "mean")["measured"] - (z36 + z20) / 2) < 0.02
+
+def test_impedance_reads_board_stack():
+    X = _xsec(); z = X.microstrip(0.25, 0.15, 0.018, 4.0, s=0.15, mask_t=0.02, mask_er=3.5)["Zdiff"]          # 87.16 ohm
+    (a,), _ = run("imp_stack", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, tol_pct=15)])
+    assert abs(C(a, "mean")["measured"] - z) < 0.02 and "board stack" in C(a, "share")["text"]
+
+def test_impedance_errors():
+    out, _ = run("imp_pair", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, z0_ohm=50),
+                              dict(kind="impedance", nets=["D_P"], zdiff_ohm=90),
+                              dict(kind="impedance", nets=["D_P", "NOPE"], zdiff_ohm=90),
+                              dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90, tol=5)])
+    assert all(x["error"] and x["ok"] is False for x in out)
+    assert "not both" in out[0]["error"] and "[P, N]" in out[1]["error"] and "NOPE" in out[2]["error"] and "unknown key" in out[3]["error"]
+    (p,), _ = run("imp_pair", [dict(kind="impedance", nets=["D_P", "D_N"], zdiff_ohm=90)], stage="placed")
+    assert p.get("skipped") and p["id"] == "impedance:D_P/D_N"
 
 if __name__ == "__main__":
     n = 0
