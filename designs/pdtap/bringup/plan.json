@@ -1,12 +1,12 @@
 {
  "board": "pdtap",
- "generated": "2026-12-26T21:26:23Z",
+ "generated": "2026-12-27T15:37:45Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "902f2de31ca6",
+  "netlist": "93c4b0ffe352",
   "constraints": "b4f2a9bf6473",
-  "hints": "1602add64700",
-  "limits": "b4bb79c48b01"
+  "hints": "18485b89dd8c",
+  "limits": "100ce5ce6cfa"
  },
  "grade": null,
  "sources": [
@@ -19,12 +19,10 @@
    "connector": "J101",
    "i_first_a": 0.05,
    "why": "A computer port, a plain 5 V charger or any USB-A to C cable. A source that speaks no PD only ever gives vSafe5V (4.75 to 5.5 V at the source, USB Type-C spec; UNVERIFIED from memory), so this is the most current-limited and lowest-voltage first power. The CH224K gets no Source_Capabilities, VBUS stays 5 V and PG stays released. The TPS54302 UVLO rises at 3.8/4.1/4.4 V (SLVSDG6B section 5.5, web viewer), so the buck starts and runs at maximum duty with 5 V a little under VBUS, enough for the 3.3 V LDO and the MCU: the board can be programmed in this state. Expected draw about 5 to 12 mA (CH224K shunt 1.7 mA through R101, blank STM32 running its bootloader a few mA, dividers 0.3 mA; IC currents UNVERIFIED from memory), so the idle window is capped at 40 mA.",
-   "ceiling_v": 20.0,
+   "ceiling_v": 21.0,
    "never_v": 25.0,
-   "limited_by": "D101 (SMAJ20A working voltage) on VBUS (standoff 20 V)",
-   "unverified_limits": [
-    "D101 (SMAJ20A working voltage)"
-   ],
+   "limited_by": "constraints max_v of VBUS on VBUS (declared 21 V)",
+   "unverified_limits": [],
    "nets_touched": [
     "PD_VBUS_DET",
     "PD_VDD",
@@ -44,17 +42,15 @@
    "net": "VBUS",
    "kind": "bench",
    "v": 20.0,
-   "connector": "J101 VBUS and GND through a USB-C breakout plug with CC1/CC2 left open, or two wires soldered to the D101 (SMA) pads; the board has no test pads",
+   "connector": "J101 VBUS and GND through a USB-C breakout plug with CC1/CC2 left open, or two wires soldered to the C202 (1206) pads; the board has no test pads",
    "i_first_a": 0.1,
    "ovp_v": 20.0,
-   "entry": "No test point parts are in the netlist. VBUS is reachable at J101 pins A4/A9/B4/B9 (a breakout plug), D101 (SMA), C202 (1206) and C101/C201 (0603); GND at J301 pin 2, J401 pin 3, J402 pin 1. D101, C202 and R101 are on the top side (fab/pdtap-cpl.csv); clearance for clips or soldered wires was not checked against the layout.",
-   "why": "A PD charger at 20 V can deliver 3 to 5 A and the board has no fuse, so the first time the 20 V parts (U201 VIN, C101/C201/C202, R101, R102, R310, D101) see 20 V should be from a supply limited to 100 mA. With CC open the CH224K is powered through R101 but has no partner, which is harmless. OVP 20.0 V: D101 (SMAJ20A) has a 20 V working voltage and a breakdown of 22.2 V minimum (UNVERIFIED from memory), and the tool now takes the working voltage as the ceiling, so the supply is set to 20.0 V exactly with OVP at the same value. A real 20 V contract may sit up to 21 V, above D101's working voltage: a design item (TVS choice), not a bring-up one. Expected draw about 20 mA: (20 - 3.3) V / R101 1k = 16.7 mA into the CH224K's shunt regulator (CH224DS1 section 7, 'internal power regulator VDD parallel voltage 3.24/3.3/3.36 V, 0 to 30 mA', p.7 of the web copy), plus about 2 mA for the 5 V side referred to 20 V. OVP 20.0 V: D101 SMAJ20A works to 20 V (from its part number); a PD source may sit up to 21 V, so the TVS leaks there (design item).",
-   "ceiling_v": 20.0,
+   "entry": "No test point parts are in the netlist. VBUS is reachable at J101 pins A4/A9/B4/B9 (a breakout plug), C202 (1206), D101 (TVS2200, WSON-6: too small for a clip) and C101/C201 (0603); GND at J301 pin 2, J401 pin 3, J402 pin 1. D101, C202 and R101 are on the top side (fab/pdtap-cpl.csv); clearance for clips or soldered wires was not checked against the layout.",
+   "why": "A PD charger at 20 V can deliver 3 to 5 A and the board has no fuse, so the first time the 20 V parts (U201 VIN, C101/C201/C202, R101, R102, R310, D101) see 20 V should be from a supply limited to 100 mA. With CC open the CH224K is powered through R101 but has no partner, which is harmless. OVP 20.0 V: D101 is a TVS2200 (22 V working voltage, 27.7 V clamp, limits/TVS2200.json p.3), so the ceiling is VBUS's declared 21 V maximum; a real 20 V contract may sit up to 21 V and stays under the clamp's working voltage. Expected draw about 20 mA: (20 - 3.3) V / R101 1k = 16.7 mA into the CH224K's shunt regulator (CH224DS1 section 7, 'internal power regulator VDD parallel voltage 3.24/3.3/3.36 V, 0 to 30 mA', p.7 of the web copy), plus about 2 mA for the 5 V side referred to 20 V.",
+   "ceiling_v": 21.0,
    "never_v": 25.0,
-   "limited_by": "D101 (SMAJ20A working voltage) on VBUS (standoff 20 V)",
-   "unverified_limits": [
-    "D101 (SMAJ20A working voltage)"
-   ],
+   "limited_by": "constraints max_v of VBUS on VBUS (declared 21 V)",
+   "unverified_limits": [],
    "nets_touched": [
     "PD_VBUS_DET",
     "PD_VDD",
@@ -667,7 +663,7 @@
   {
    "id": "S2USB5",
    "title": "First power: 5 V-only USB port",
-   "setup": "5 V-only USB port into J101 through a USB power meter. Start with a 5 V-only port (a computer port or a plain 5 V charger) before any PD charger. A USB port has no OVP to set: the meter must read at most 20 V (D101 (SMAJ20A working voltage) on VBUS (standoff 20 V)).",
+   "setup": "5 V-only USB port into J101 through a USB power meter. Start with a 5 V-only port (a computer port or a plain 5 V charger) before any PD charger. A USB port has no OVP to set: the meter must read at most 21 V (constraints max_v of VBUS on VBUS (declared 21 V)).",
    "source": "usb5",
    "state": "usb5_blank",
    "checks": [
@@ -697,7 +693,7 @@
   {
    "id": "S2BENCH20",
    "title": "First power: bench supply on VBUS",
-   "setup": "Bench supply on VBUS (J101 VBUS and GND through a USB-C breakout plug with CC1/CC2 left open, or two wires soldered to the D101 (SMA) pads; the board has no test pads): set 20 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 20 V by hand (ceiling 20 V: D101 (SMAJ20A working voltage) on VBUS (standoff 20 V)).",
+   "setup": "Bench supply on VBUS (J101 VBUS and GND through a USB-C breakout plug with CC1/CC2 left open, or two wires soldered to the C202 (1206) pads; the board has no test pads): set 20 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 20 V by hand (ceiling 21 V: constraints max_v of VBUS on VBUS (declared 21 V)).",
    "source": "bench20",
    "state": "bench20_blank",
    "checks": [
@@ -2704,8 +2700,8 @@
  ],
  "hazards": [
   {
-   "rule": "VBUS: never above 25.0 V; keep the supply at or under 20.0 V (OVP 20.0 V, set by hand)",
-   "why": "D101 (SMAJ20A working voltage) on VBUS (standoff 20 V)"
+   "rule": "VBUS: never above 25.0 V; keep the supply at or under 21.0 V (OVP 20.0 V, set by hand)",
+   "why": "constraints max_v of VBUS on VBUS (declared 21 V)"
   },
   {
    "rule": "connect the debug probe only while the board is powered, with the probe set to sense (not supply) the target voltage",
@@ -2759,11 +2755,7 @@
   },
   {
    "level": "warn",
-   "text": "source usb5: the ceiling rests on limits marked UNVERIFIED: D101 (SMAJ20A working voltage)"
-  },
-  {
-   "level": "warn",
-   "text": "source bench20: 20 V leaves under 5 % to the ceiling 20 V (D101 (SMAJ20A working voltage) on VBUS (standoff 20 V)); set OVP by hand at the front panel"
+   "text": "source bench20: 20 V leaves under 5 % to the ceiling 21 V (constraints max_v of VBUS on VBUS (declared 21 V)); set OVP by hand at the front panel"
   },
   {
    "level": "info",
@@ -2772,10 +2764,6 @@
   {
    "level": "info",
    "text": "source bench20: ceiling row waived in hints: U101.VDD (CH224K VDD is fed from VBUS through R101 1k by design: the part's internal shunt holds VDD near 3.3 V and R101 limits the current (CH224K datasheet application circuit, read through a web copy by the pdtap hints agent; the 0.28 W in R101 at 20 V is an open design item))"
-  },
-  {
-   "level": "warn",
-   "text": "source bench20: the ceiling rests on limits marked UNVERIFIED: D101 (SMAJ20A working voltage)"
   },
   {
    "level": "info",
