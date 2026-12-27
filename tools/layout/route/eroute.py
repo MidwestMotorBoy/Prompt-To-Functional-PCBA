@@ -33,7 +33,7 @@
 import sys, os, re, json, time, subprocess, math
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import er
+import er, padexit
 
 def _esc_on():
     """Escapes (EROUTE_ESC, default 1) act only with the rip-up loop on (EROUTE_RRR=1)."""
@@ -309,9 +309,17 @@ def retree(W, opt, log=print, gain=0.92, max_s=900):
     def shape(recs):
         mm = sum(math.hypot(it[4] - it[2], it[5] - it[3]) for r in recs for it in r["items"] if it[0] == "T")
         return mm + 1.5 * sum(1 for r in recs for it in r["items"] if it[0] == "V") + 0.3 * sum(1 for r in recs for it in r["items"] if it[0] == "T") + 1.0 * steps(recs)
+    pads_of = {}
+    for q in W.D["pads"]:
+        if q.get("_n") is not None: pads_of.setdefault(q["_n"], []).append(q)
+    def badx(recs):                   # bad pad exits (padexit.py) of these routes
+        if not recs or er.EXIT <= 0: return 0
+        return sum(1 for q in recs and pads_of.get(recs[0]["net"], ()) if q.get("size") and max(q["drill"]) == 0 for r in recs for it in r["items"]
+                   if it[0] == "T" and er.LAYERS[it[1]] in q["shapes"] for j in (padexit.judge(dict(x=q["x"], y=q["y"], w=q["size"][0], h=q["size"][1], rot=q["rot"], shape=q["shape"]), (it[2], it[3]), (it[4], it[5]), it[6]),) if j and j[0])
     hotpay = lambda recs: sum(route_price(W, r, hot_only=True) for r in recs) if W.allpen is not None else 0.0
-    cand = sorted(((shape([W.dyn[r] for r in rids]), n) for n, rids in by.items() if len(rids) >= 3 or steps([W.dyn[r] for r in rids]) >= 2 or hotpay([W.dyn[r] for r in rids]) > 20), reverse=True)
+    cand = sorted(((shape([W.dyn[r] for r in rids]), n) for n, rids in by.items() if len(rids) >= 3 or steps([W.dyn[r] for r in rids]) >= 2 or badx([W.dyn[r] for r in rids]) or hotpay([W.dyn[r] for r in rids]) > 20), reverse=True)
     h0 = sum(hotpay([W.dyn[r] for r in rids]) for rids in by.values())
+    bx0 = sum(badx([W.dyn[r] for r in rids]) for rids in by.values())
     st0 = sum(steps([W.dyn[r] for r in rids]) for rids in by.values())
     pk = {m: W.pieces(m)[2] for m in sorted(set(int(v) for v in np.unique(W.znet) if v >= 0) | set(W.soft_ids)) if W.net_window(m) is not None}
     done = kept = 0; s0 = s1 = 0.0
@@ -325,13 +333,15 @@ def retree(W, opt, log=print, gain=0.92, max_s=900):
         mm = lambda recs: sum(math.hypot(it[4] - it[2], it[5] - it[3]) for r in recs for it in r["items"] if it[0] == "T")
         vias = lambda recs: sum(1 for r in recs for it in r["items"] if it[0] == "V")
         better = ok and (shape(new) < gain * sh0 or (steps(new) < steps(old) and mm(new) <= 1.08 * mm(old) + 0.3 and vias(new) <= vias(old))   # fewer steps for a little length counts too
+                         or (badx(new) < badx(old) and steps(new) <= steps(old) + 1 and mm(new) <= 1.1 * mm(old) + 0.6 and vias(new) <= vias(old))      # a straighter way out of a pad
                          or (hotpay(old) > 20 and hotpay(new) < 0.7 * hotpay(old) and mm(new) <= 1.5 * mm(old) + 2.0))   # out of a hot loop's area
+        better = better and badx(new) <= badx(old)
         take = better and W.pieces(n)[2] <= k0 and sum(route_price(W, r2) for r2 in new) <= p0 + 5.0
         if os.environ.get("EROUTE_DEBUG"): log("  retree %-28s shape %6.1f -> %s%s" % (W.netname[n], sh0, "%6.1f" % shape(new) if ok else "no path", "" if take else " (old routes back)"))
         if take: kept += 1; s0 += sh0; s1 += shape(new)
         else: W.restore(snap)
     st1 = sum(steps([rec]) for rec in W.dyn.values() if not rec["meta"].get("pin") and W.netname[rec["net"]] not in er.SOFTNETS)
-    log("retree: %d nets with stair steps or 3 or more routes drawn again, %d kept (shape %.0f -> %.0f), stair steps %d -> %d, paid in hot-loop areas %.0f -> %.0f, %.0f s" % (done, kept, s0, s1, st0, st1, h0, sum(hotpay([rec]) for rec in W.dyn.values() if not rec["meta"].get("pin") and W.netname[rec["net"]] not in er.SOFTNETS), time.time() - t0))
+    log("retree: %d nets with stair steps, bad pad exits or 3 or more routes drawn again, %d kept (shape %.0f -> %.0f), stair steps %d -> %d, bad pad exits %d -> %d, paid in hot-loop areas %.0f -> %.0f, %.0f s" % (done, kept, s0, s1, st0, st1, bx0, sum(badx([rec]) for rec in W.dyn.values() if not rec["meta"].get("pin") and W.netname[rec["net"]] not in er.SOFTNETS), h0, sum(hotpay([rec]) for rec in W.dyn.values() if not rec["meta"].get("pin") and W.netname[rec["net"]] not in er.SOFTNETS), time.time() - t0))
     return kept
 
 def improve(W, opt, log=print, floor=40.0, gain=0.8, max_s=900):
@@ -1682,6 +1692,7 @@ if __name__ == "__main__":
         if "noapply" not in O: subprocess.run(["bash", HERE + "/eapply.sh", d, base, "%s/%s.routes.json" % (d, out), out])
         sys.exit(0)
     W.stair_on = any(k in O for k in ("retree", "improve", "quiet")) or os.environ.get("EROUTE_STAIR_PASSES") == "1"
+    W.exit_on = any(k in O for k in ("retree", "improve")) or os.environ.get("EROUTE_EXIT_PASSES") == "1"
     if "retree" in O:              # --retree: no routing; nets with several routes drawn again as one tree
         open0 = {n: W.pieces(n)[2] for n in nets}
         retree(W, opt, lambda s: print(s, flush=True))
