@@ -1,0 +1,84 @@
+{
+ "part": "USB2514B",
+ "pdf": "USB2514B datasheet DS00001692 (Microchip; not read). Schematic checklist Rev A read 2026-12-27",
+ "abs_max": [
+  {
+   "pins": [
+    "VDD33",
+    "VDDA33"
+   ],
+   "max_v": 4.6,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: 3.3 V supply pins, absolute maximum about 4.6 V"
+  },
+  {
+   "pins": [
+    "USBDP_UP",
+    "USBDM_UP",
+    "USBDP_DN1/PRT_DIS_P1",
+    "USBDM_DN1/PRT_DIS_M1",
+    "USBDP_DN2/PRT_DIS_P2",
+    "USBDM_DN2/PRT_DIS_M2",
+    "USBDP_DN3/PRT_DIS_P3",
+    "USBDM_DN3/PRT_DIS_M3",
+    "USBDP_DN4/PRT_DIS_P4",
+    "USBDM_DN4/PRT_DIS_M4"
+   ],
+   "max_v": 5.5,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: USB data pins 5 V tolerant for short-circuit to VBUS, as USB 2.0 asks"
+  },
+  {
+   "pins": [
+    "RESET_N",
+    "VBUS_DET",
+    "OCS_N1",
+    "OCS_N2",
+    "OCS_N3",
+    "OCS_N4",
+    "PRTPWR1/BC_EN1",
+    "PRTPWR2/BC_EN2",
+    "PRTPWR3/BC_EN3",
+    "PRTPWR4/BC_EN4",
+    "SCL/SMBCLK/CFG_SEL0",
+    "HS_IND/CFG_SEL1",
+    "SUSP_IND/LOCAL_PWR/NON_REM0",
+    "SDA/SMBDATA/NON_REM1",
+    "XTALIN/CLKIN",
+    "XTALOUT",
+    "RBIAS",
+    "CRFILT",
+    "PLLFILT",
+    "TEST"
+   ],
+   "max_v": 3.6,
+   "page": 0,
+   "quote": "UNVERIFIED: 3.3 V I/O, held to the 3.3 V rail"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VDD33",
+    "VDDA33"
+   ],
+   "max_v": 3.6,
+   "page": 0,
+   "quote": "UNVERIFIED from memory: 3.0 to 3.6 V supply"
+  }
+ ],
+ "facts": {
+  "RBIAS": {
+   "value": 12000,
+   "unit": "ohm",
+   "page": 0,
+   "quote": "checklist: RBIAS 12.0 kohm 1 % to digital ground"
+  },
+  "XTAL": {
+   "value": 24,
+   "unit": "MHz",
+   "page": 0,
+   "quote": "checklist: 24.000 MHz crystal, 15-33 pF load capacitors, 1 Mohm feedback inside"
+  }
+ }
+}

@@ -1,0 +1,762 @@
+{
+ "_doc": "USB Hub: what this design asks of its layout (spec: testset/BUDGETS-SPEC.md). Pins are written REF.PAD with the pad number of the footprint. Distances for near / decouple are pad edge to pad edge. High-speed numbers from TI SPRAAR7 (USB 2.0 board design and layout guidelines, Appendix A and section 3, read through a web fetch 2026-12-27) and Microchip's USB2514B QFN schematic checklist Rev A.",
+ "operating_point": "USB bus powered, 5.0 V on VBUS, 0.12 A drawn from 3V3, at most 0.5 A from the cable in all, one port may draw its switch limit; 25 C ambient, still air",
+ "stack": "JLCPCB JLC04161H-7628, 1.6 mm: F.Cu 35 um, 7628 prepreg 0.2104 mm (er 4.4), In1.Cu 15.2 um GND plane, core 1.065 mm, In2.Cu 15.2 um, prepreg 0.2104 mm, B.Cu 35 um. The stack-up is in the pack's template board; thicknesses from JLCPCB's table as PD Tap used them (UNVERIFIED this session: jlcpcb.com gave no numbers through the fetch tool)",
+ "loss": {
+  "copper_w_max": 0.03,
+  "why": "about 1 % of the 2.5 W the cable can deliver; 60 mV of copper drop at 0.5 A, small against the 4.4 V a bus-powered hub's port may fall to"
+ },
+ "rise_k_max": 40,
+ "rise_why": "U102 burns (5.25 - 3.3) V x 0.12 A = 0.23 W into the ground plane; the switch U301 carries the port currents",
+ "loops": {},
+ "loops_why": "no switching converter on this board: zero hot loops",
+ "noise": {
+  "default_mV": 20,
+  "victims": {
+   "XTALIN": 50,
+   "XTALOUT": 50,
+   "RBIAS": 10,
+   "PLLFILT": 10
+  },
+  "why": "no declared aggressor on this board (the USB pairs are differential and are judged by the pair rules); the crystal nodes swing about 1 V; RBIAS sets the high-speed driver current"
+ },
+ "rules": [
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_UP_DP",
+    "USB_UP_DM"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 100,
+   "vias_max": 4,
+   "hard": true,
+   "why": "upstream at 480 Mbit/s: what is needed for the link to work. 3.8 mm of skew is about 25 ps, a twentieth of the 500 ps minimum high-speed edge; TI SPRAAR7 allows 4 vias per trace; 100 mm is far beyond this board",
+   "same_layers": false
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_UP_DP",
+    "USB_UP_DM"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 50,
+   "vias_max": 2,
+   "gap_mm": 0.15,
+   "coupled_share_min": 0.6,
+   "hard": false,
+   "why": "upstream, good practice (TI SPRAAR7 Appendix A): intra-pair skew 50 mil (1.27 mm) at most, equal via counts on both lines, side by side at the net class gap over the unbroken In1 ground plane"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_UP_DP",
+    "USB_UP_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.6,
+   "hard": true,
+   "why": "upstream: USB 2.0 asks 90 ohm +-15 % differential; at 480 Mbit/s with 500 ps edges a run longer than about 15 mm acts as a line. At least 60 % of the routed length in band for the link to work (the connector, ESD-array and QFN breakouts are where the rest is spent)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_UP_DP",
+    "USB_UP_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.8,
+   "hard": false,
+   "why": "upstream: 80 % of the routed length in the 90 ohm +-15 % band"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "USB_UP_DP",
+    "USB_UP_DM"
+   ],
+   "hard": false,
+   "why": "upstream: plane copper under every track, a ground via within 1.5 mm of any layer change (SPRAAR7 2.4 and 3.6)"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "USB_UP_DP",
+    "USB_UP_DM"
+   ],
+   "hard": false,
+   "why": "upstream: no track of another net or slot in the In1 GND plane under the pair (SPRAAR7 2.4: no splits or voids under the pair)"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DN1_DP",
+    "USB_DN1_DM"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 100,
+   "vias_max": 4,
+   "hard": true,
+   "why": "downstream port 1 at 480 Mbit/s: what is needed for the link to work. 3.8 mm of skew is about 25 ps, a twentieth of the 500 ps minimum high-speed edge; TI SPRAAR7 allows 4 vias per trace; 100 mm is far beyond this board",
+   "same_layers": false
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DN1_DP",
+    "USB_DN1_DM"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 50,
+   "vias_max": 2,
+   "gap_mm": 0.15,
+   "coupled_share_min": 0.6,
+   "hard": false,
+   "why": "downstream port 1, good practice (TI SPRAAR7 Appendix A): intra-pair skew 50 mil (1.27 mm) at most, equal via counts on both lines, side by side at the net class gap over the unbroken In1 ground plane"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_DN1_DP",
+    "USB_DN1_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.6,
+   "hard": true,
+   "why": "downstream port 1: USB 2.0 asks 90 ohm +-15 % differential; at 480 Mbit/s with 500 ps edges a run longer than about 15 mm acts as a line. At least 60 % of the routed length in band for the link to work (the connector, ESD-array and QFN breakouts are where the rest is spent)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_DN1_DP",
+    "USB_DN1_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.8,
+   "hard": false,
+   "why": "downstream port 1: 80 % of the routed length in the 90 ohm +-15 % band"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "USB_DN1_DP",
+    "USB_DN1_DM"
+   ],
+   "hard": false,
+   "why": "downstream port 1: plane copper under every track, a ground via within 1.5 mm of any layer change (SPRAAR7 2.4 and 3.6)"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "USB_DN1_DP",
+    "USB_DN1_DM"
+   ],
+   "hard": false,
+   "why": "downstream port 1: no track of another net or slot in the In1 GND plane under the pair (SPRAAR7 2.4: no splits or voids under the pair)"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DN2_DP",
+    "USB_DN2_DM"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 100,
+   "vias_max": 4,
+   "hard": true,
+   "why": "downstream port 2 at 480 Mbit/s: what is needed for the link to work. 3.8 mm of skew is about 25 ps, a twentieth of the 500 ps minimum high-speed edge; TI SPRAAR7 allows 4 vias per trace; 100 mm is far beyond this board",
+   "same_layers": false
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DN2_DP",
+    "USB_DN2_DM"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 50,
+   "vias_max": 2,
+   "gap_mm": 0.15,
+   "coupled_share_min": 0.6,
+   "hard": false,
+   "why": "downstream port 2, good practice (TI SPRAAR7 Appendix A): intra-pair skew 50 mil (1.27 mm) at most, equal via counts on both lines, side by side at the net class gap over the unbroken In1 ground plane"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_DN2_DP",
+    "USB_DN2_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.6,
+   "hard": true,
+   "why": "downstream port 2: USB 2.0 asks 90 ohm +-15 % differential; at 480 Mbit/s with 500 ps edges a run longer than about 15 mm acts as a line. At least 60 % of the routed length in band for the link to work (the connector, ESD-array and QFN breakouts are where the rest is spent)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_DN2_DP",
+    "USB_DN2_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.8,
+   "hard": false,
+   "why": "downstream port 2: 80 % of the routed length in the 90 ohm +-15 % band"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "USB_DN2_DP",
+    "USB_DN2_DM"
+   ],
+   "hard": false,
+   "why": "downstream port 2: plane copper under every track, a ground via within 1.5 mm of any layer change (SPRAAR7 2.4 and 3.6)"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "USB_DN2_DP",
+    "USB_DN2_DM"
+   ],
+   "hard": false,
+   "why": "downstream port 2: no track of another net or slot in the In1 GND plane under the pair (SPRAAR7 2.4: no splits or voids under the pair)"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DN3_DP",
+    "USB_DN3_DM"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 100,
+   "vias_max": 4,
+   "hard": true,
+   "why": "downstream port 3 at 480 Mbit/s: what is needed for the link to work. 3.8 mm of skew is about 25 ps, a twentieth of the 500 ps minimum high-speed edge; TI SPRAAR7 allows 4 vias per trace; 100 mm is far beyond this board",
+   "same_layers": false
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DN3_DP",
+    "USB_DN3_DM"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 50,
+   "vias_max": 2,
+   "gap_mm": 0.15,
+   "coupled_share_min": 0.6,
+   "hard": false,
+   "why": "downstream port 3, good practice (TI SPRAAR7 Appendix A): intra-pair skew 50 mil (1.27 mm) at most, equal via counts on both lines, side by side at the net class gap over the unbroken In1 ground plane"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_DN3_DP",
+    "USB_DN3_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.6,
+   "hard": true,
+   "why": "downstream port 3: USB 2.0 asks 90 ohm +-15 % differential; at 480 Mbit/s with 500 ps edges a run longer than about 15 mm acts as a line. At least 60 % of the routed length in band for the link to work (the connector, ESD-array and QFN breakouts are where the rest is spent)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_DN3_DP",
+    "USB_DN3_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.8,
+   "hard": false,
+   "why": "downstream port 3: 80 % of the routed length in the 90 ohm +-15 % band"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "USB_DN3_DP",
+    "USB_DN3_DM"
+   ],
+   "hard": false,
+   "why": "downstream port 3: plane copper under every track, a ground via within 1.5 mm of any layer change (SPRAAR7 2.4 and 3.6)"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "USB_DN3_DP",
+    "USB_DN3_DM"
+   ],
+   "hard": false,
+   "why": "downstream port 3: no track of another net or slot in the In1 GND plane under the pair (SPRAAR7 2.4: no splits or voids under the pair)"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 100,
+   "vias_max": 4,
+   "hard": true,
+   "why": "downstream port 4 at 480 Mbit/s: what is needed for the link to work. 3.8 mm of skew is about 25 ps, a twentieth of the 500 ps minimum high-speed edge; TI SPRAAR7 allows 4 vias per trace; 100 mm is far beyond this board",
+   "same_layers": false
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 50,
+   "vias_max": 2,
+   "gap_mm": 0.15,
+   "coupled_share_min": 0.6,
+   "hard": false,
+   "why": "downstream port 4, good practice (TI SPRAAR7 Appendix A): intra-pair skew 50 mil (1.27 mm) at most, equal via counts on both lines, side by side at the net class gap over the unbroken In1 ground plane"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.6,
+   "hard": true,
+   "why": "downstream port 4: USB 2.0 asks 90 ohm +-15 % differential; at 480 Mbit/s with 500 ps edges a run longer than about 15 mm acts as a line. At least 60 % of the routed length in band for the link to work (the connector, ESD-array and QFN breakouts are where the rest is spent)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.8,
+   "hard": false,
+   "why": "downstream port 4: 80 % of the routed length in the 90 ohm +-15 % band"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "hard": false,
+   "why": "downstream port 4: plane copper under every track, a ground via within 1.5 mm of any layer change (SPRAAR7 2.4 and 3.6)"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "hard": false,
+   "why": "downstream port 4: no track of another net or slot in the In1 GND plane under the pair (SPRAAR7 2.4: no splits or voids under the pair)"
+  },
+  {
+   "kind": "clearance",
+   "id": "pair_spacing:USB_UP_DP",
+   "nets": [
+    "USB_UP_DP",
+    "USB_UP_DM"
+   ],
+   "to": [
+    "USB_DN1_DP",
+    "USB_DN1_DM",
+    "USB_DN2_DP",
+    "USB_DN2_DM",
+    "USB_DN3_DP",
+    "USB_DN3_DM",
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "mm_min": 0.76,
+   "ignore": [
+    "U201"
+   ],
+   "hard": false,
+   "why": "upstream: no other USB pair within 30 mil (0.76 mm) once out of the hub's 0.5 mm pitch pins (SPRAAR7 3.4); the hub's own pads are left out"
+  },
+  {
+   "kind": "clearance",
+   "id": "pair_spacing:USB_DN1_DP",
+   "nets": [
+    "USB_DN1_DP",
+    "USB_DN1_DM"
+   ],
+   "to": [
+    "USB_UP_DP",
+    "USB_UP_DM",
+    "USB_DN2_DP",
+    "USB_DN2_DM",
+    "USB_DN3_DP",
+    "USB_DN3_DM",
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "mm_min": 0.76,
+   "ignore": [
+    "U201"
+   ],
+   "hard": false,
+   "why": "downstream port 1: no other USB pair within 30 mil (0.76 mm) once out of the hub's 0.5 mm pitch pins (SPRAAR7 3.4); the hub's own pads are left out"
+  },
+  {
+   "kind": "clearance",
+   "id": "pair_spacing:USB_DN2_DP",
+   "nets": [
+    "USB_DN2_DP",
+    "USB_DN2_DM"
+   ],
+   "to": [
+    "USB_UP_DP",
+    "USB_UP_DM",
+    "USB_DN1_DP",
+    "USB_DN1_DM",
+    "USB_DN3_DP",
+    "USB_DN3_DM",
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "mm_min": 0.76,
+   "ignore": [
+    "U201"
+   ],
+   "hard": false,
+   "why": "downstream port 2: no other USB pair within 30 mil (0.76 mm) once out of the hub's 0.5 mm pitch pins (SPRAAR7 3.4); the hub's own pads are left out"
+  },
+  {
+   "kind": "clearance",
+   "id": "pair_spacing:USB_DN3_DP",
+   "nets": [
+    "USB_DN3_DP",
+    "USB_DN3_DM"
+   ],
+   "to": [
+    "USB_UP_DP",
+    "USB_UP_DM",
+    "USB_DN1_DP",
+    "USB_DN1_DM",
+    "USB_DN2_DP",
+    "USB_DN2_DM",
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "mm_min": 0.76,
+   "ignore": [
+    "U201"
+   ],
+   "hard": false,
+   "why": "downstream port 3: no other USB pair within 30 mil (0.76 mm) once out of the hub's 0.5 mm pitch pins (SPRAAR7 3.4); the hub's own pads are left out"
+  },
+  {
+   "kind": "clearance",
+   "id": "pair_spacing:USB_DN4_DP",
+   "nets": [
+    "USB_DN4_DP",
+    "USB_DN4_DM"
+   ],
+   "to": [
+    "USB_UP_DP",
+    "USB_UP_DM",
+    "USB_DN1_DP",
+    "USB_DN1_DM",
+    "USB_DN2_DP",
+    "USB_DN2_DM",
+    "USB_DN3_DP",
+    "USB_DN3_DM"
+   ],
+   "mm_min": 0.76,
+   "ignore": [
+    "U201"
+   ],
+   "hard": false,
+   "why": "downstream port 4: no other USB pair within 30 mil (0.76 mm) once out of the hub's 0.5 mm pitch pins (SPRAAR7 3.4); the hub's own pads are left out"
+  },
+  {
+   "kind": "near",
+   "part": "U101",
+   "to": "J101.A6",
+   "mm_max": 6,
+   "hard": true,
+   "why": "upstream: the ESD array clamps a discharge only if it sits at the connector (SPRAAR7 3.13)"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J101.A6",
+    "J101.B6",
+    "J101.A7",
+    "J101.B7"
+   ],
+   "tvs": "U101",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "upstream: USBLC6-2SC6 is flow-through (D+ pin 1 to 6, D- pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
+  },
+  {
+   "kind": "near",
+   "part": "U312",
+   "to": "J311.3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "downstream port 1: the ESD array clamps a discharge only if it sits at the connector (SPRAAR7 3.13)"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J311.2",
+    "J311.3"
+   ],
+   "tvs": "U312",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "downstream port 1: USBLC6-2SC6 is flow-through (D+ pin 1 to 6, D- pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
+  },
+  {
+   "kind": "near",
+   "part": "U322",
+   "to": "J321.3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "downstream port 2: the ESD array clamps a discharge only if it sits at the connector (SPRAAR7 3.13)"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J321.2",
+    "J321.3"
+   ],
+   "tvs": "U322",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "downstream port 2: USBLC6-2SC6 is flow-through (D+ pin 1 to 6, D- pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
+  },
+  {
+   "kind": "near",
+   "part": "U332",
+   "to": "J331.3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "downstream port 3: the ESD array clamps a discharge only if it sits at the connector (SPRAAR7 3.13)"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J331.2",
+    "J331.3"
+   ],
+   "tvs": "U332",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "downstream port 3: USBLC6-2SC6 is flow-through (D+ pin 1 to 6, D- pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
+  },
+  {
+   "kind": "near",
+   "part": "U342",
+   "to": "J341.3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "downstream port 4: the ESD array clamps a discharge only if it sits at the connector (SPRAAR7 3.13)"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J341.2",
+    "J341.3"
+   ],
+   "tvs": "U342",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "downstream port 4: USBLC6-2SC6 is flow-through (D+ pin 1 to 6, D- pin 3 to 4): the first pad on the track from the connector, no stub, its GND pin 2 with a via to In1 within 2 mm"
+  },
+  {
+   "kind": "near",
+   "part": "Y201",
+   "to": "U201.33",
+   "mm_max": 5,
+   "hard": true,
+   "why": "24 MHz crystal at XTALIN (pad 33) and XTALOUT (pad 32)"
+  },
+  {
+   "kind": "crystal",
+   "crystal": "Y201",
+   "pins": [
+    "U201.33",
+    "U201.32"
+   ],
+   "caps": [
+    "C213",
+    "C214"
+   ],
+   "mm_max": 5,
+   "cap_mm_max": 2.5,
+   "len_mm_max": 10,
+   "aggressor_mm_min": 3,
+   "hard": false,
+   "why": "the crystal recipe: short XTALIN / XTALOUT, load capacitors at the crystal, nothing fast under or near it (SPRAAR7 3.2: no USB pair under or near the crystal)"
+  },
+  {
+   "kind": "near",
+   "part": "R201",
+   "to": "U201.35",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "RBIAS 12k at pad 35: sets the high-speed driver current; short so it picks up nothing"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.14",
+   "cap": "C209",
+   "mm_max": 1.5,
+   "hard": true,
+   "why": "CRFILT pad 14: 10 nF as close as possible, no vias (checklist): the core regulator's output"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.14",
+   "cap": "C210",
+   "mm_max": 3,
+   "hard": false,
+   "why": "CRFILT pad 14: the 1 uF bulk close to the pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.34",
+   "cap": "C211",
+   "mm_max": 1.5,
+   "hard": true,
+   "why": "PLLFILT pad 34: 10 nF as close as possible, no vias (checklist): the PLL regulator's output"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.34",
+   "cap": "C212",
+   "mm_max": 3,
+   "hard": false,
+   "why": "PLLFILT pad 34: the 1 uF bulk close to the pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.5",
+   "cap": "C201",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "VDDA33 pad 5: 10 nF per supply pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.10",
+   "cap": "C202",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "VDDA33 pad 10"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.29",
+   "cap": "C203",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "VDDA33 pad 29"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.36",
+   "cap": "C204",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "VDDA33 pad 36"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.15",
+   "cap": "C206",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "VDD33 pad 15"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.23",
+   "cap": "C207",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "VDD33 pad 23"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U102.3",
+   "cap": "C102",
+   "mm_max": 4,
+   "hard": true,
+   "why": "LDO output capacitor: the regulator is only stable with it at the pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U102.1",
+   "cap": "C101",
+   "mm_max": 4,
+   "hard": false,
+   "why": "LDO input capacitor"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U301.2",
+   "cap": "C301",
+   "mm_max": 3,
+   "hard": false,
+   "why": "power switch IN1"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U301.6",
+   "cap": "C302",
+   "mm_max": 3,
+   "hard": false,
+   "why": "power switch IN2"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "XTALIN",
+    "XTALOUT"
+   ],
+   "mm_max": 10,
+   "hard": false,
+   "why": "each crystal node short: stray capacitance is part of the 12 pF load"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "XTALIN",
+    "XTALOUT"
+   ],
+   "hard": false,
+   "why": "no track of another net or slot in the In1 plane under the crystal nets"
+  }
+ ]
+}

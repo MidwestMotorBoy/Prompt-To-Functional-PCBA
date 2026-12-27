@@ -1,0 +1,50 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-27T03:47:16",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/e83edf0b-91cd-5f3f-af00-7adafe0c1ce3",
+            "violations": []
+        },
+        {
+            "path": "/Upstream/",
+            "uuid_path": "/e83edf0b-91cd-5f3f-af00-7adafe0c1ce3/285f3e0c-ef4c-5e91-b8d3-0f1a49a380e5",
+            "violations": []
+        },
+        {
+            "path": "/Hub/",
+            "uuid_path": "/e83edf0b-91cd-5f3f-af00-7adafe0c1ce3/1c77e861-172a-5460-a0e0-73fc620ead9e",
+            "violations": []
+        },
+        {
+            "path": "/Downstream/",
+            "uuid_path": "/e83edf0b-91cd-5f3f-af00-7adafe0c1ce3/fcd1b188-a349-51f1-99e3-815dd8c20fe1",
+            "violations": []
+        }
+    ],
+    "source": "usbhub.kicad_sch"
+}

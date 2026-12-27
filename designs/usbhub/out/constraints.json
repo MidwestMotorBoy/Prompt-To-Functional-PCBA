@@ -1,0 +1,320 @@
+{
+ "draw": {},
+ "expect": {
+  "Hub/crystal load": {
+   "at": null,
+   "bind": {
+    "Ca": "C213",
+    "Cb": "C214"
+   },
+   "expr": "Ca * Cb / (Ca + Cb) + 3",
+   "target": 12,
+   "tol": 0.08,
+   "unit": "pF"
+  }
+ },
+ "heat": {
+  "U102": {
+   "w": 0.23,
+   "why": "(5.25 V - 3.3 V) x 0.12 A"
+  }
+ },
+ "hot_loops": {},
+ "kelvin": {},
+ "near_mm": {
+  "C205": 6,
+  "C208": 8,
+  "C210": 3,
+  "C212": 3,
+  "C313": 8,
+  "C314": 6,
+  "C323": 8,
+  "C324": 6,
+  "C333": 8,
+  "C334": 6,
+  "C343": 8,
+  "C344": 6
+ },
+ "nets": {
+  "3V3": {
+   "current_a": 0.12,
+   "kind": "power",
+   "max_v": 3.6,
+   "normal_v": 3.37
+  },
+  "5V": {
+   "current_a": 0.5,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "CC1": {
+   "max_v": 5.5
+  },
+  "CC2": {
+   "max_v": 5.5
+  },
+  "CFG_SEL0": {
+   "max_v": 3.6
+  },
+  "CFG_SEL1": {
+   "max_v": 3.6
+  },
+  "CRFILT": {
+   "current_a": 0.05,
+   "kind": "power",
+   "max_v": 2.0
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "LED_PWR_A": {
+   "max_v": 3.6
+  },
+  "NON_REM0": {
+   "max_v": 3.6
+  },
+  "NON_REM1": {
+   "max_v": 3.6
+  },
+  "OCS_N1": {
+   "max_v": 3.6
+  },
+  "OCS_N2": {
+   "max_v": 3.6
+  },
+  "OCS_N3": {
+   "max_v": 3.6
+  },
+  "OCS_N4": {
+   "max_v": 3.6
+  },
+  "PLLFILT": {
+   "kind": "sensitive",
+   "max_v": 2.0
+  },
+  "PRTPWR1": {
+   "max_v": 3.6
+  },
+  "PRTPWR2": {
+   "max_v": 3.6
+  },
+  "PRTPWR3": {
+   "max_v": 3.6
+  },
+  "PRTPWR4": {
+   "max_v": 3.6
+  },
+  "RBIAS": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "RESET_N": {
+   "max_v": 3.6
+  },
+  "USB_DN1_DM": {
+   "max_v": 3.6
+  },
+  "USB_DN1_DP": {
+   "max_v": 3.6
+  },
+  "USB_DN2_DM": {
+   "max_v": 3.6
+  },
+  "USB_DN2_DP": {
+   "max_v": 3.6
+  },
+  "USB_DN3_DM": {
+   "max_v": 3.6
+  },
+  "USB_DN3_DP": {
+   "max_v": 3.6
+  },
+  "USB_DN4_DM": {
+   "max_v": 3.6
+  },
+  "USB_DN4_DP": {
+   "max_v": 3.6
+  },
+  "USB_UP_DM": {
+   "max_v": 3.6
+  },
+  "USB_UP_DP": {
+   "max_v": 3.6
+  },
+  "VBUS": {
+   "current_a": 0.5,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "VBUS_DET": {
+   "max_v": 3.6
+  },
+  "VBUS_DN1": {
+   "current_a": 0.5,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "VBUS_DN2": {
+   "current_a": 0.5,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "VBUS_DN3": {
+   "current_a": 0.5,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "VBUS_DN4": {
+   "current_a": 0.5,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "VDDA33": {
+   "current_a": 0.06,
+   "kind": "power",
+   "max_v": 3.6,
+   "normal_v": 3.37
+  },
+  "XTALIN": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "XTALOUT": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  }
+ },
+ "pin_pads": {
+  "J101.CC1": [
+   "A5"
+  ],
+  "J101.CC2": [
+   "B5"
+  ],
+  "J311.1": [
+   "1"
+  ],
+  "J321.1": [
+   "1"
+  ],
+  "J331.1": [
+   "1"
+  ],
+  "J341.1": [
+   "1"
+  ],
+  "U102.VI": [
+   "1"
+  ],
+  "U102.VO": [
+   "3"
+  ],
+  "U201.10": [
+   "10"
+  ],
+  "U201.15": [
+   "15"
+  ],
+  "U201.23": [
+   "23"
+  ],
+  "U201.29": [
+   "29"
+  ],
+  "U201.36": [
+   "36"
+  ],
+  "U201.5": [
+   "5"
+  ],
+  "U201.CRFILT": [
+   "14"
+  ],
+  "U201.OCS_N1": [
+   "13"
+  ],
+  "U201.OCS_N2": [
+   "17"
+  ],
+  "U201.OCS_N3": [
+   "19"
+  ],
+  "U201.OCS_N4": [
+   "21"
+  ],
+  "U201.PLLFILT": [
+   "34"
+  ],
+  "U201.RBIAS": [
+   "35"
+  ],
+  "U201.VBUS_DET": [
+   "27"
+  ],
+  "U202.VDD": [
+   "3"
+  ],
+  "U301.IN1": [
+   "2"
+  ],
+  "U301.IN2": [
+   "6"
+  ],
+  "Y201.1": [
+   "1"
+  ],
+  "Y201.3": [
+   "3"
+  ]
+ },
+ "serves": {
+  "C101": "U102.VI",
+  "C102": "U102.VO",
+  "C201": "U201.5",
+  "C202": "U201.10",
+  "C203": "U201.29",
+  "C204": "U201.36",
+  "C205": "U201.29",
+  "C206": "U201.15",
+  "C207": "U201.23",
+  "C208": "U201.15",
+  "C209": "U201.CRFILT",
+  "C210": "U201.CRFILT",
+  "C211": "U201.PLLFILT",
+  "C212": "U201.PLLFILT",
+  "C213": "Y201.1",
+  "C214": "Y201.3",
+  "C215": "U202.VDD",
+  "C301": "U301.IN1",
+  "C302": "U301.IN2",
+  "C313": "J311.1",
+  "C314": "J311.1",
+  "C323": "J321.1",
+  "C324": "J321.1",
+  "C333": "J331.1",
+  "C334": "J331.1",
+  "C343": "J341.1",
+  "C344": "J341.1",
+  "R101": "J101.CC1",
+  "R102": "J101.CC2",
+  "R201": "U201.RBIAS",
+  "R202": "U201.VBUS_DET",
+  "R301": "U201.OCS_N1",
+  "R302": "U201.OCS_N2",
+  "R303": "U201.OCS_N3",
+  "R304": "U201.OCS_N4"
+ },
+ "waive": {
+  "standoff: U101": "VBUS may sit at 5.5 V (Type-C limit) against a 5 V working voltage: the array's breakdown is 6 V minimum, so the cost is leakage, not conduction. OPEN: the 5 V figure is from memory; confirm against the ST datasheet",
+  "standoff: U312": "VBUS may sit at 5.5 V against a 5 V working voltage (see U101)",
+  "standoff: U322": "VBUS may sit at 5.5 V against a 5 V working voltage (see U101)",
+  "standoff: U332": "VBUS may sit at 5.5 V against a 5 V working voltage (see U101)",
+  "standoff: U342": "VBUS may sit at 5.5 V against a 5 V working voltage (see U101)"
+ }
+}

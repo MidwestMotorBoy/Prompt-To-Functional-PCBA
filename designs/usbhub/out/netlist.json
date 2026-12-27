@@ -1,0 +1,1678 @@
+{
+ "comps": {
+  "C101": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "C19666",
+    "MPN": "CL10A475KO8NNNC",
+    "Notes": "checklist (bus-powered): at most 4.7 uF on the regulator side of the bead, 10 uF in all seen by the cable at plug-in"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 5,
+   "section": "VBUS bead and 3.3 V LDO",
+   "value": "4.7u 10V"
+  },
+  "C102": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "C19666",
+    "MPN": "CL10A475KO8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 7,
+   "section": "VBUS bead and 3.3 V LDO",
+   "value": "4.7u 10V"
+  },
+  "C201": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C15195",
+    "MPN": "CL05B103KB5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 12,
+   "section": "USB2514B",
+   "value": "10n 16V"
+  },
+  "C202": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C15195",
+    "MPN": "CL05B103KB5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 13,
+   "section": "USB2514B",
+   "value": "10n 16V"
+  },
+  "C203": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C15195",
+    "MPN": "CL05B103KB5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 14,
+   "section": "USB2514B",
+   "value": "10n 16V"
+  },
+  "C204": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C15195",
+    "MPN": "CL05B103KB5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 15,
+   "section": "USB2514B",
+   "value": "10n 16V"
+  },
+  "C205": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C19666",
+    "MPN": "CL10A475KO8NNNC",
+    "Notes": "bulk on the VDDA33 side of the bead"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 16,
+   "section": "USB2514B",
+   "value": "4.7u 10V"
+  },
+  "C206": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C15195",
+    "MPN": "CL05B103KB5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 17,
+   "section": "USB2514B",
+   "value": "10n 16V"
+  },
+  "C207": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C15195",
+    "MPN": "CL05B103KB5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 18,
+   "section": "USB2514B",
+   "value": "10n 16V"
+  },
+  "C208": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C19666",
+    "MPN": "CL10A475KO8NNNC",
+    "Notes": "bulk on the 3V3 side of the bead"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 19,
+   "section": "USB2514B",
+   "value": "4.7u 10V"
+  },
+  "C209": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C15195",
+    "MPN": "CL05B103KB5NNNC",
+    "Notes": "checklist: as close to the pin as possible, no vias"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 20,
+   "section": "Internal regulator filters",
+   "value": "10n 16V"
+  },
+  "C210": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C52923",
+    "MPN": "CL05A105KA5NQNC",
+    "Notes": "checklist: bulk of 0.1 uF or more, ESR 2 ohm or less, close to the pin"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 21,
+   "section": "Internal regulator filters",
+   "value": "1u 16V"
+  },
+  "C211": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C15195",
+    "MPN": "CL05B103KB5NNNC",
+    "Notes": "checklist: as close to the pin as possible, no vias"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 22,
+   "section": "Internal regulator filters",
+   "value": "10n 16V"
+  },
+  "C212": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C52923",
+    "MPN": "CL05A105KA5NQNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 23,
+   "section": "Internal regulator filters",
+   "value": "1u 16V"
+  },
+  "C213": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C1549",
+    "MPN": "0402CG180J500NT"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 26,
+   "section": "Bias and 24 MHz crystal",
+   "value": "18p 50V"
+  },
+  "C214": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C1549",
+    "MPN": "0402CG180J500NT"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 27,
+   "section": "Bias and 24 MHz crystal",
+   "value": "18p 50V"
+  },
+  "C215": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 29,
+   "section": "Reset",
+   "value": "100n 16V"
+  },
+  "C301": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 36,
+   "section": "Port power switch",
+   "value": "100n 16V"
+  },
+  "C302": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 37,
+   "section": "Port power switch",
+   "value": "100n 16V"
+  },
+  "C313": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 47 uF 10 V X5R",
+    "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 44,
+   "section": "Port 1",
+   "value": "47u 10V"
+  },
+  "C314": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 45,
+   "section": "Port 1",
+   "value": "100n 16V"
+  },
+  "C323": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 47 uF 10 V X5R",
+    "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 48,
+   "section": "Port 2",
+   "value": "47u 10V"
+  },
+  "C324": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 49,
+   "section": "Port 2",
+   "value": "100n 16V"
+  },
+  "C333": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 47 uF 10 V X5R",
+    "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 52,
+   "section": "Port 3",
+   "value": "47u 10V"
+  },
+  "C334": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 53,
+   "section": "Port 3",
+   "value": "100n 16V"
+  },
+  "C343": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "1206 47 uF 10 V X5R",
+    "Notes": "checklist asks 150 uF per port; 47 uF ceramic here (README open item)"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 56,
+   "section": "Port 4",
+   "value": "47u 10V"
+  },
+  "C344": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 57,
+   "section": "Port 4",
+   "value": "100n 16V"
+  },
+  "D101": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "C72043",
+    "MPN": "0603 green LED"
+   },
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "order": 9,
+   "section": "Power LED",
+   "value": "green"
+  },
+  "FB101": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0805 ferrite bead, 2 A, about 120 ohm at 100 MHz (not chosen)",
+    "Notes": "checklist: upstream VBUS through a 2000 mA ferrite bead in a bus-powered hub; no bulk capacitor on the cable side"
+   },
+   "footprint": "Inductor_SMD:L_0805_2012Metric",
+   "lib": "usbhub:FerriteBead_Feed",
+   "order": 4,
+   "section": "VBUS bead and 3.3 V LDO",
+   "value": "2A bead"
+  },
+  "FB201": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "",
+    "MPN": "0402 ferrite bead, about 600 ohm at 100 MHz, 0.2 A or more (not chosen)",
+    "Notes": "checklist: VDDA33 through a ferrite bead"
+   },
+   "footprint": "Inductor_SMD:L_0402_1005Metric",
+   "lib": "usbhub:FerriteBead_Feed",
+   "order": 11,
+   "section": "USB2514B",
+   "value": "600R"
+  },
+  "J101": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "C165948",
+    "MPN": "TYPE-C-31-M-12"
+   },
+   "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "lib": "usbhub:USB_C_Receptacle_USB2.0_16P_Source",
+   "order": 0,
+   "section": "USB-C receptacle and ESD",
+   "value": "USB-C 16P"
+  },
+  "J311": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "CNCTech 1001-011-01101"
+   },
+   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "lib": "Connector:USB_A",
+   "order": 42,
+   "section": "Port 1",
+   "value": "USB-A"
+  },
+  "J321": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "CNCTech 1001-011-01101"
+   },
+   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "lib": "Connector:USB_A",
+   "order": 46,
+   "section": "Port 2",
+   "value": "USB-A"
+  },
+  "J331": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "CNCTech 1001-011-01101"
+   },
+   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "lib": "Connector:USB_A",
+   "order": 50,
+   "section": "Port 3",
+   "value": "USB-A"
+  },
+  "J341": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "CNCTech 1001-011-01101"
+   },
+   "footprint": "Connector_USB:USB_A_CNCTech_1001-011-01101_Horizontal",
+   "lib": "Connector:USB_A",
+   "order": 54,
+   "section": "Port 4",
+   "value": "USB-A"
+  },
+  "R101": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "C25905",
+    "MPN": "0402WGF5101TCE"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 1,
+   "section": "USB-C receptacle and ESD",
+   "value": "5.1k"
+  },
+  "R102": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "C25905",
+    "MPN": "0402WGF5101TCE"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 2,
+   "section": "USB-C receptacle and ESD",
+   "value": "5.1k"
+  },
+  "R103": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "C11702",
+    "MPN": "0402WGF1001TCE"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 8,
+   "section": "Power LED",
+   "value": "1k"
+  },
+  "R201": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C25752",
+    "MPN": "0402WGF1202TCE",
+    "Notes": "checklist: 12.0 kohm 1 % to digital ground; sets the high-speed driver current"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 24,
+   "section": "Bias and 24 MHz crystal",
+   "value": "12k 1%"
+  },
+  "R202": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Notes": "checklist, bus-powered: VBUS_DET tied to VDD33 through an optional 820 ohm to 10k resistor"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 30,
+   "section": "Configuration straps (latched at reset)",
+   "value": "10k"
+  },
+  "R203": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Notes": "CFG_SEL0 = 0"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 31,
+   "section": "Configuration straps (latched at reset)",
+   "value": "100k"
+  },
+  "R204": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Notes": "CFG_SEL1 = 1: with CFG_SEL0 = 0, default configuration, bus-powered, individual port power switching and sensing"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 32,
+   "section": "Configuration straps (latched at reset)",
+   "value": "10k"
+  },
+  "R205": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Notes": "NON_REM0 = 0"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 33,
+   "section": "Configuration straps (latched at reset)",
+   "value": "100k"
+  },
+  "R206": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Notes": "NON_REM1 = 0: every port removable"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 34,
+   "section": "Configuration straps (latched at reset)",
+   "value": "100k"
+  },
+  "R301": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 38,
+   "section": "Port power switch",
+   "value": "10k"
+  },
+  "R302": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 39,
+   "section": "Port power switch",
+   "value": "10k"
+  },
+  "R303": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 40,
+   "section": "Port power switch",
+   "value": "10k"
+  },
+  "R304": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 41,
+   "section": "Port power switch",
+   "value": "10k"
+  },
+  "U101": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "C7519",
+    "MPN": "USBLC6-2SC6",
+    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "lib": "Power_Protection:USBLC6-2SC6",
+   "order": 3,
+   "section": "USB-C receptacle and ESD",
+   "value": "USBLC6-2SC6"
+  },
+  "U102": {
+   "block": "Upstream",
+   "fields": {
+    "LCSC": "C500795",
+    "MPN": "AP7361C-33E-13",
+    "Notes": "SOT-223, the tab is GND"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+   "lib": "Regulator_Linear:AP7361C-33E",
+   "order": 6,
+   "section": "VBUS bead and 3.3 V LDO",
+   "value": "AP7361C-33E"
+  },
+  "U201": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "",
+    "MPN": "USB2514B-I/M2",
+    "Notes": "exposed pad is VSS: one solid ground plane (checklist)"
+   },
+   "footprint": "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm",
+   "lib": "Interface_USB:USB2514B_Bi",
+   "order": 10,
+   "section": "USB2514B",
+   "value": "USB2514B"
+  },
+  "U202": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "",
+    "MPN": "TPS3839L30DBZR",
+    "Notes": "checklist: no RC on RESET_N; a supervisor holds the hub in reset until 3V3 is good (push-pull output, about 200 ms delay, threshold about 2.6 V: UNVERIFIED, from memory)"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Power_Supervisor:TPS3839DBZ",
+   "order": 28,
+   "section": "Reset",
+   "value": "TPS3839L30"
+  },
+  "U301": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "",
+    "MPN": "TPS2054BDR",
+    "Notes": "checklist: the switch needs an active-high enable and an active-low fault flag; 0.5 A per channel (UNVERIFIED)"
+   },
+   "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+   "lib": "usbhub:TPS2054D_Feed",
+   "order": 35,
+   "section": "Port power switch",
+   "value": "TPS2054"
+  },
+  "U312": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C7519",
+    "MPN": "USBLC6-2SC6",
+    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "lib": "Power_Protection:USBLC6-2SC6",
+   "order": 43,
+   "section": "Port 1",
+   "value": "USBLC6-2SC6"
+  },
+  "U322": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C7519",
+    "MPN": "USBLC6-2SC6",
+    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "lib": "Power_Protection:USBLC6-2SC6",
+   "order": 47,
+   "section": "Port 2",
+   "value": "USBLC6-2SC6"
+  },
+  "U332": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C7519",
+    "MPN": "USBLC6-2SC6",
+    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "lib": "Power_Protection:USBLC6-2SC6",
+   "order": 51,
+   "section": "Port 3",
+   "value": "USBLC6-2SC6"
+  },
+  "U342": {
+   "block": "Downstream",
+   "fields": {
+    "LCSC": "C7519",
+    "MPN": "USBLC6-2SC6",
+    "Notes": "flow-through: D+ enters on pin 1 and leaves on pin 6, D- on pins 3 and 4"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "lib": "Power_Protection:USBLC6-2SC6",
+   "order": 55,
+   "section": "Port 4",
+   "value": "USBLC6-2SC6"
+  },
+  "Y201": {
+   "block": "Hub",
+   "fields": {
+    "LCSC": "C9006",
+    "MPN": "X322524MOB4SI",
+    "Notes": "24.000 MHz, 12 pF load (UNVERIFIED: code and load from memory); no feedback resistor, it is inside the hub"
+   },
+   "footprint": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+   "lib": "Device:Crystal_GND24",
+   "order": 25,
+   "section": "Bias and 24 MHz crystal",
+   "value": "24MHz 12pF"
+  }
+ },
+ "nc": [
+  [
+   "J101",
+   "A8"
+  ],
+  [
+   "J101",
+   "B8"
+  ]
+ ],
+ "nets": {
+  "3V3": [
+   [
+    "C102",
+    "1"
+   ],
+   [
+    "C206",
+    "1"
+   ],
+   [
+    "C207",
+    "1"
+   ],
+   [
+    "C208",
+    "1"
+   ],
+   [
+    "C215",
+    "1"
+   ],
+   [
+    "FB201",
+    "1"
+   ],
+   [
+    "R103",
+    "1"
+   ],
+   [
+    "R202",
+    "1"
+   ],
+   [
+    "R204",
+    "1"
+   ],
+   [
+    "R301",
+    "1"
+   ],
+   [
+    "R302",
+    "1"
+   ],
+   [
+    "R303",
+    "1"
+   ],
+   [
+    "R304",
+    "1"
+   ],
+   [
+    "U102",
+    "3"
+   ],
+   [
+    "U201",
+    "15"
+   ],
+   [
+    "U201",
+    "23"
+   ],
+   [
+    "U202",
+    "3"
+   ]
+  ],
+  "5V": [
+   [
+    "C101",
+    "1"
+   ],
+   [
+    "C301",
+    "1"
+   ],
+   [
+    "C302",
+    "1"
+   ],
+   [
+    "FB101",
+    "2"
+   ],
+   [
+    "U102",
+    "1"
+   ],
+   [
+    "U301",
+    "2"
+   ],
+   [
+    "U301",
+    "6"
+   ]
+  ],
+  "CC1": [
+   [
+    "J101",
+    "A5"
+   ],
+   [
+    "R101",
+    "1"
+   ]
+  ],
+  "CC2": [
+   [
+    "J101",
+    "B5"
+   ],
+   [
+    "R102",
+    "1"
+   ]
+  ],
+  "CFG_SEL0": [
+   [
+    "R203",
+    "1"
+   ],
+   [
+    "U201",
+    "24"
+   ]
+  ],
+  "CFG_SEL1": [
+   [
+    "R204",
+    "2"
+   ],
+   [
+    "U201",
+    "25"
+   ]
+  ],
+  "CRFILT": [
+   [
+    "C209",
+    "1"
+   ],
+   [
+    "C210",
+    "1"
+   ],
+   [
+    "U201",
+    "14"
+   ]
+  ],
+  "GND": [
+   [
+    "C101",
+    "2"
+   ],
+   [
+    "C102",
+    "2"
+   ],
+   [
+    "C201",
+    "2"
+   ],
+   [
+    "C202",
+    "2"
+   ],
+   [
+    "C203",
+    "2"
+   ],
+   [
+    "C204",
+    "2"
+   ],
+   [
+    "C205",
+    "2"
+   ],
+   [
+    "C206",
+    "2"
+   ],
+   [
+    "C207",
+    "2"
+   ],
+   [
+    "C208",
+    "2"
+   ],
+   [
+    "C209",
+    "2"
+   ],
+   [
+    "C210",
+    "2"
+   ],
+   [
+    "C211",
+    "2"
+   ],
+   [
+    "C212",
+    "2"
+   ],
+   [
+    "C213",
+    "2"
+   ],
+   [
+    "C214",
+    "2"
+   ],
+   [
+    "C215",
+    "2"
+   ],
+   [
+    "C301",
+    "2"
+   ],
+   [
+    "C302",
+    "2"
+   ],
+   [
+    "C313",
+    "2"
+   ],
+   [
+    "C314",
+    "2"
+   ],
+   [
+    "C323",
+    "2"
+   ],
+   [
+    "C324",
+    "2"
+   ],
+   [
+    "C333",
+    "2"
+   ],
+   [
+    "C334",
+    "2"
+   ],
+   [
+    "C343",
+    "2"
+   ],
+   [
+    "C344",
+    "2"
+   ],
+   [
+    "D101",
+    "1"
+   ],
+   [
+    "J101",
+    "A1"
+   ],
+   [
+    "J101",
+    "A12"
+   ],
+   [
+    "J101",
+    "B1"
+   ],
+   [
+    "J101",
+    "B12"
+   ],
+   [
+    "J101",
+    "SH"
+   ],
+   [
+    "J311",
+    "4"
+   ],
+   [
+    "J311",
+    "SH"
+   ],
+   [
+    "J321",
+    "4"
+   ],
+   [
+    "J321",
+    "SH"
+   ],
+   [
+    "J331",
+    "4"
+   ],
+   [
+    "J331",
+    "SH"
+   ],
+   [
+    "J341",
+    "4"
+   ],
+   [
+    "J341",
+    "SH"
+   ],
+   [
+    "R101",
+    "2"
+   ],
+   [
+    "R102",
+    "2"
+   ],
+   [
+    "R201",
+    "2"
+   ],
+   [
+    "R203",
+    "2"
+   ],
+   [
+    "R205",
+    "2"
+   ],
+   [
+    "R206",
+    "2"
+   ],
+   [
+    "U101",
+    "2"
+   ],
+   [
+    "U102",
+    "2"
+   ],
+   [
+    "U201",
+    "11"
+   ],
+   [
+    "U201",
+    "37"
+   ],
+   [
+    "U202",
+    "1"
+   ],
+   [
+    "U301",
+    "1"
+   ],
+   [
+    "U301",
+    "5"
+   ],
+   [
+    "U312",
+    "2"
+   ],
+   [
+    "U322",
+    "2"
+   ],
+   [
+    "U332",
+    "2"
+   ],
+   [
+    "U342",
+    "2"
+   ],
+   [
+    "Y201",
+    "2"
+   ],
+   [
+    "Y201",
+    "4"
+   ]
+  ],
+  "LED_PWR_A": [
+   [
+    "D101",
+    "2"
+   ],
+   [
+    "R103",
+    "2"
+   ]
+  ],
+  "NON_REM0": [
+   [
+    "R205",
+    "1"
+   ],
+   [
+    "U201",
+    "28"
+   ]
+  ],
+  "NON_REM1": [
+   [
+    "R206",
+    "1"
+   ],
+   [
+    "U201",
+    "22"
+   ]
+  ],
+  "OCS_N1": [
+   [
+    "R301",
+    "2"
+   ],
+   [
+    "U201",
+    "13"
+   ],
+   [
+    "U301",
+    "16"
+   ]
+  ],
+  "OCS_N2": [
+   [
+    "R302",
+    "2"
+   ],
+   [
+    "U201",
+    "17"
+   ],
+   [
+    "U301",
+    "13"
+   ]
+  ],
+  "OCS_N3": [
+   [
+    "R303",
+    "2"
+   ],
+   [
+    "U201",
+    "19"
+   ],
+   [
+    "U301",
+    "12"
+   ]
+  ],
+  "OCS_N4": [
+   [
+    "R304",
+    "2"
+   ],
+   [
+    "U201",
+    "21"
+   ],
+   [
+    "U301",
+    "9"
+   ]
+  ],
+  "PLLFILT": [
+   [
+    "C211",
+    "1"
+   ],
+   [
+    "C212",
+    "1"
+   ],
+   [
+    "U201",
+    "34"
+   ]
+  ],
+  "PRTPWR1": [
+   [
+    "U201",
+    "12"
+   ],
+   [
+    "U301",
+    "3"
+   ]
+  ],
+  "PRTPWR2": [
+   [
+    "U201",
+    "16"
+   ],
+   [
+    "U301",
+    "4"
+   ]
+  ],
+  "PRTPWR3": [
+   [
+    "U201",
+    "18"
+   ],
+   [
+    "U301",
+    "7"
+   ]
+  ],
+  "PRTPWR4": [
+   [
+    "U201",
+    "20"
+   ],
+   [
+    "U301",
+    "8"
+   ]
+  ],
+  "RBIAS": [
+   [
+    "R201",
+    "1"
+   ],
+   [
+    "U201",
+    "35"
+   ]
+  ],
+  "RESET_N": [
+   [
+    "U201",
+    "26"
+   ],
+   [
+    "U202",
+    "2"
+   ]
+  ],
+  "USB_DN1_DM": [
+   [
+    "J311",
+    "2"
+   ],
+   [
+    "U201",
+    "1"
+   ],
+   [
+    "U312",
+    "3"
+   ],
+   [
+    "U312",
+    "4"
+   ]
+  ],
+  "USB_DN1_DP": [
+   [
+    "J311",
+    "3"
+   ],
+   [
+    "U201",
+    "2"
+   ],
+   [
+    "U312",
+    "1"
+   ],
+   [
+    "U312",
+    "6"
+   ]
+  ],
+  "USB_DN2_DM": [
+   [
+    "J321",
+    "2"
+   ],
+   [
+    "U201",
+    "3"
+   ],
+   [
+    "U322",
+    "3"
+   ],
+   [
+    "U322",
+    "4"
+   ]
+  ],
+  "USB_DN2_DP": [
+   [
+    "J321",
+    "3"
+   ],
+   [
+    "U201",
+    "4"
+   ],
+   [
+    "U322",
+    "1"
+   ],
+   [
+    "U322",
+    "6"
+   ]
+  ],
+  "USB_DN3_DM": [
+   [
+    "J331",
+    "2"
+   ],
+   [
+    "U201",
+    "6"
+   ],
+   [
+    "U332",
+    "3"
+   ],
+   [
+    "U332",
+    "4"
+   ]
+  ],
+  "USB_DN3_DP": [
+   [
+    "J331",
+    "3"
+   ],
+   [
+    "U201",
+    "7"
+   ],
+   [
+    "U332",
+    "1"
+   ],
+   [
+    "U332",
+    "6"
+   ]
+  ],
+  "USB_DN4_DM": [
+   [
+    "J341",
+    "2"
+   ],
+   [
+    "U201",
+    "8"
+   ],
+   [
+    "U342",
+    "3"
+   ],
+   [
+    "U342",
+    "4"
+   ]
+  ],
+  "USB_DN4_DP": [
+   [
+    "J341",
+    "3"
+   ],
+   [
+    "U201",
+    "9"
+   ],
+   [
+    "U342",
+    "1"
+   ],
+   [
+    "U342",
+    "6"
+   ]
+  ],
+  "USB_UP_DM": [
+   [
+    "J101",
+    "A7"
+   ],
+   [
+    "J101",
+    "B7"
+   ],
+   [
+    "U101",
+    "3"
+   ],
+   [
+    "U101",
+    "4"
+   ],
+   [
+    "U201",
+    "30"
+   ]
+  ],
+  "USB_UP_DP": [
+   [
+    "J101",
+    "A6"
+   ],
+   [
+    "J101",
+    "B6"
+   ],
+   [
+    "U101",
+    "1"
+   ],
+   [
+    "U101",
+    "6"
+   ],
+   [
+    "U201",
+    "31"
+   ]
+  ],
+  "VBUS": [
+   [
+    "FB101",
+    "1"
+   ],
+   [
+    "J101",
+    "A4"
+   ],
+   [
+    "J101",
+    "A9"
+   ],
+   [
+    "J101",
+    "B4"
+   ],
+   [
+    "J101",
+    "B9"
+   ],
+   [
+    "U101",
+    "5"
+   ]
+  ],
+  "VBUS_DET": [
+   [
+    "R202",
+    "2"
+   ],
+   [
+    "U201",
+    "27"
+   ]
+  ],
+  "VBUS_DN1": [
+   [
+    "C313",
+    "1"
+   ],
+   [
+    "C314",
+    "1"
+   ],
+   [
+    "J311",
+    "1"
+   ],
+   [
+    "U301",
+    "15"
+   ],
+   [
+    "U312",
+    "5"
+   ]
+  ],
+  "VBUS_DN2": [
+   [
+    "C323",
+    "1"
+   ],
+   [
+    "C324",
+    "1"
+   ],
+   [
+    "J321",
+    "1"
+   ],
+   [
+    "U301",
+    "14"
+   ],
+   [
+    "U322",
+    "5"
+   ]
+  ],
+  "VBUS_DN3": [
+   [
+    "C333",
+    "1"
+   ],
+   [
+    "C334",
+    "1"
+   ],
+   [
+    "J331",
+    "1"
+   ],
+   [
+    "U301",
+    "11"
+   ],
+   [
+    "U332",
+    "5"
+   ]
+  ],
+  "VBUS_DN4": [
+   [
+    "C343",
+    "1"
+   ],
+   [
+    "C344",
+    "1"
+   ],
+   [
+    "J341",
+    "1"
+   ],
+   [
+    "U301",
+    "10"
+   ],
+   [
+    "U342",
+    "5"
+   ]
+  ],
+  "VDDA33": [
+   [
+    "C201",
+    "1"
+   ],
+   [
+    "C202",
+    "1"
+   ],
+   [
+    "C203",
+    "1"
+   ],
+   [
+    "C204",
+    "1"
+   ],
+   [
+    "C205",
+    "1"
+   ],
+   [
+    "FB201",
+    "2"
+   ],
+   [
+    "U201",
+    "10"
+   ],
+   [
+    "U201",
+    "29"
+   ],
+   [
+    "U201",
+    "36"
+   ],
+   [
+    "U201",
+    "5"
+   ]
+  ],
+  "XTALIN": [
+   [
+    "C213",
+    "1"
+   ],
+   [
+    "U201",
+    "33"
+   ],
+   [
+    "Y201",
+    "1"
+   ]
+  ],
+  "XTALOUT": [
+   [
+    "C214",
+    "1"
+   ],
+   [
+    "U201",
+    "32"
+   ],
+   [
+    "Y201",
+    "3"
+   ]
+  ]
+ }
+}
