@@ -259,6 +259,9 @@
   "FF5": {
    "max_v": 5.5
   },
+  "FORCE_2": {
+   "max_v": 3.6
+  },
   "GND": {
    "max_v": 0
   },
@@ -786,6 +789,9 @@
   "PWR_EN4": {
    "max_v": 3.6
   },
+  "REMOTE": {
+   "max_v": 3.6
+  },
   "SW1V1": {
    "current_a": 0.8,
    "edge_ns": 3,
@@ -995,12 +1001,20 @@
   ],
   "Control|Button, remote button, LEDs, SWD": [
    "SW601 or a switch wired to J602 pulls BTN low. R601 and C604 filter the contact bounce (about 1 ms).",
+   "R605 protects the controller from what comes in on the remote button's wire.",
    "D601 is lit for computer 1, D602 for computer 2.",
    "J601 is for loading firmware with an ST-Link: 3V3, clock, ground, data, reset."
+  ],
+  "Control|Computer 2 without firmware": [
+   "Solder JP601 closed to move both switches to computer 2 on a board with a blank controller. Leave it open otherwise.",
+   "R606 and R607 (1k) win against the 10k pull-downs, and the controller can still win against them."
   ],
   "Control|Controller": [
    "Inputs: button, and one line per cable that says it is plugged in and live (U1_SNS, U2_SNS, H1_SNS, H2_SNS).",
    "Outputs: USB_SEL and HDMI_SEL pick the computer; HUB_ON, HUB_RST and USB_OE_N make the change look like a clean unplug and replug to Windows or macOS."
+  ],
+  "Control|Test pads": [
+   "Bare copper dots for a meter or scope probe. TP608 and TP609 are ground."
   ],
   "HDMI|": [
    "Two computers in, one monitor out. H1 and H2 are the computers, HO is the monitor. D2, D1, D0 are the picture pairs and CK is the clock pair.",
@@ -1023,6 +1037,7 @@
   ],
   "HDMI|HDMI to the monitor": [
    "U505 feeds the monitor's 5 V pin. It limits the current and stops a powered monitor from feeding this board.",
+   "HDMI_EN turns it on together with the HDMI switch. The controller can pull it low for a moment so the monitor and the computers see a clean unplug.",
    "U531 and U532 protect the picture pairs, U533 the slow lines."
   ],
   "Hub|": [
@@ -1037,7 +1052,7 @@
    "The + and - of both SuperSpeed pairs to the computer side are crossed on purpose so the tracks do not have to. USB 3.0 allows it and sorts it out at link-up. USB 2.0 (UM_D) does not, so that pair is straight.",
    "Every supply pin has its own 100 nF capacitor; C265 to C267 are the shared 10 uF ones.",
    "R201 sets the transmitter current; the hub needs exactly 9.53k 1 %.",
-   "R203 and C272 hold the hub in reset for about 10 ms after 3.3 V comes up. The controller can also pull HUB_RST low.",
+   "R203 and C272 hold the hub in reset for about 40 ms after 3.3 V comes up (TI wants at least 3 ms after both supplies are good). The controller can also pull HUB_RST low.",
    "HUB_ON tells the hub a computer is there. R205 pulls it high, so the hub runs with no firmware; low makes the hub let go of the computer before a switch."
   ],
   "Power|": [
@@ -1072,6 +1087,7 @@
    "The plug can go in either way up. U314 reads CC1 and CC2, finds which way, and connects that side's fast pairs.",
    "R314 to ground tells U314 it is the device end. R313 lets it see the computer's 5 V (TI asks for 900k).",
    "R311 and R312 halve the computer's 5 V for the controller: about 2.5 V means the cable is in and the computer is on.",
+   "+ and - of the pairs named 1 (and of the device ports' hub side) swap at the switch chip so that no tracks cross. USB 3.0 detects and corrects this on its own.",
    "C313 to C316 block DC on the two pairs this board sends. The computer has its own on the other two.",
    "U311, U312 and U313 take static discharge at the connector."
   ],
@@ -1080,6 +1096,7 @@
    "The plug can go in either way up. U324 reads CC1 and CC2, finds which way, and connects that side's fast pairs.",
    "R324 to ground tells U324 it is the device end. R323 lets it see the computer's 5 V (TI asks for 900k).",
    "R321 and R322 halve the computer's 5 V for the controller: about 2.5 V means the cable is in and the computer is on.",
+   "+ and - of the pairs named 1 (and of the device ports' hub side) swap at the switch chip so that no tracks cross. USB 3.0 detects and corrects this on its own.",
    "C323 to C326 block DC on the two pairs this board sends. The computer has its own on the other two.",
    "U321, U322 and U323 take static discharge at the connector."
   ],
@@ -1105,28 +1122,32 @@
    "R414 to 5 V tells it this is the host end. CURRENT_MODE left open offers the cable 900 mA.",
    "Q411 is the and-gate: with ID low it passes the hub's PWR_EN1 on to the power switch. R411 keeps the port off otherwise.",
    "C413 to C416 block DC on the two pairs this board sends; the device has its own on the other two.",
-   "C411 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub)."
+   "C411 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).",
+   "R417 empties it when the port is switched off: below 0.8 V in about 0.5 s, USB-C allows 0.65 s."
   ],
   "USB Devices|Device port 2": [
    "U424 finds which way up the plug is from CC1 and CC2 and connects that side's fast pairs to the hub.",
    "R424 to 5 V tells it this is the host end. CURRENT_MODE left open offers the cable 900 mA.",
    "Q421 is the and-gate: with ID low it passes the hub's PWR_EN2 on to the power switch. R421 keeps the port off otherwise.",
    "C423 to C426 block DC on the two pairs this board sends; the device has its own on the other two.",
-   "C421 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub)."
+   "C421 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).",
+   "R427 empties it when the port is switched off: below 0.8 V in about 0.5 s, USB-C allows 0.65 s."
   ],
   "USB Devices|Device port 3": [
    "U434 finds which way up the plug is from CC1 and CC2 and connects that side's fast pairs to the hub.",
    "R434 to 5 V tells it this is the host end. CURRENT_MODE left open offers the cable 900 mA.",
    "Q431 is the and-gate: with ID low it passes the hub's PWR_EN3 on to the power switch. R431 keeps the port off otherwise.",
    "C433 to C436 block DC on the two pairs this board sends; the device has its own on the other two.",
-   "C431 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub)."
+   "C431 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).",
+   "R437 empties it when the port is switched off: below 0.8 V in about 0.5 s, USB-C allows 0.65 s."
   ],
   "USB Devices|Device port 4": [
    "U444 finds which way up the plug is from CC1 and CC2 and connects that side's fast pairs to the hub.",
    "R444 to 5 V tells it this is the host end. CURRENT_MODE left open offers the cable 900 mA.",
    "Q441 is the and-gate: with ID low it passes the hub's PWR_EN4 on to the power switch. R441 keeps the port off otherwise.",
    "C443 to C446 block DC on the two pairs this board sends; the device has its own on the other two.",
-   "C441 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub)."
+   "C441 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).",
+   "R447 empties it when the port is switched off: below 0.8 V in about 0.5 s, USB-C allows 0.65 s."
   ]
  },
  "overview": {

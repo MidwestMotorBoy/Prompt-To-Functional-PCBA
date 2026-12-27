@@ -18,47 +18,17 @@
    74.0
   ],
   "copper_layers": 6,
-  "holes": 660,
+  "holes": 955,
   "min_drill": 0.2,
   "large_pads": [
    {
-    "pad": "L101.1, net SW5",
-    "mm2": 10.32,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "L101.2, net 5V",
-    "mm2": 10.32,
-    "paste": 1.0,
-    "vias": 6
-   },
-   {
-    "pad": "C441.1, net P4_VBUS",
+    "pad": "C431.1, net P3_VBUS",
     "mm2": 5.55,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "C441.2, net GND",
-    "mm2": 5.55,
-    "paste": 1.0,
-    "vias": 1
-   },
-   {
-    "pad": "U101.9, net GND",
-    "mm2": 14.45,
-    "paste": 0.56,
-    "vias": 12
-   },
-   {
-    "pad": "C101.1, net 12V",
-    "mm2": 5.55,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "C101.2, net GND",
+    "pad": "C431.2, net GND",
     "mm2": 5.55,
     "paste": 1.0,
     "vias": 1
@@ -76,8 +46,56 @@
     "vias": 1
    },
    {
+    "pad": "C421.1, net P2_VBUS",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C421.2, net GND",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "L101.1, net SW5",
+    "mm2": 16.76,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "L101.2, net 5V",
+    "mm2": 16.76,
+    "paste": 1.0,
+    "vias": 6
+   },
+   {
     "pad": "U103.2, net GND",
     "mm2": 7.38,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "C441.1, net P4_VBUS",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C441.2, net GND",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 1
+   },
+   {
+    "pad": "C101.1, net 12V",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C101.2, net GND",
+    "mm2": 5.55,
     "paste": 1.0,
     "vias": 1
    },
@@ -92,36 +110,6 @@
     "mm2": 5.7,
     "paste": 1.0,
     "vias": 1
-   },
-   {
-    "pad": "C431.1, net P3_VBUS",
-    "mm2": 5.55,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "C431.2, net GND",
-    "mm2": 5.55,
-    "paste": 1.0,
-    "vias": 1
-   },
-   {
-    "pad": "C421.1, net P2_VBUS",
-    "mm2": 5.55,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "C421.2, net GND",
-    "mm2": 5.55,
-    "paste": 1.0,
-    "vias": 1
-   },
-   {
-    "pad": "U101.9, net GND",
-    "mm2": 14.45,
-    "paste": 0.0,
-    "vias": 12
    }
   ]
  },
@@ -140,110 +128,720 @@
    "check": "clearance",
    "severity": "warn",
    "layer": "top copper",
-   "what": "0.134 mm between net HO_CKN and net HO_CKP",
+   "what": "0.130 mm between net U2_RX1P and net U2_RX1N",
    "at": [
-    116.85,
-    132.17
+    193.63,
+    106.825
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "top copper",
-   "what": "0.134 mm between net HO_D2N and net HO_D2P",
+   "what": "0.130 mm between net U1_TX2N and net U1_TX2P",
    "at": [
-    112.25,
-    128.87
+    175.45,
+    106.825
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "top copper",
-   "what": "0.134 mm between net HO_D1N and net HO_D1P",
+   "what": "0.130 mm between net U1_DP and net U1_CC2",
    "at": [
-    113.75,
-    129.97
+    176.95,
+    106.825
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "top copper",
-   "what": "0.134 mm between net HO_D0N and net HO_D0P",
+   "what": "0.130 mm between net U2_DP and net U2_DN",
    "at": [
-    115.35,
-    131.07
+    191.05,
+    106.825
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "top copper",
-   "what": "0.144 mm between J502.14, net unconnected-(J502-Pad14) and net H2_SCL",
+   "what": "0.130 mm between net P4_DP and net P4_CC2",
    "at": [
-    154.0,
-    110.31
+    195.75,
+    167.175
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "top copper",
-   "what": "0.144 mm between J502.1, net H2_D2P and net H2_SCL",
+   "what": "0.130 mm between net P4_DP and net P4_DN",
    "at": [
-    147.5,
-    110.31
+    195.75,
+    167.175
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "top copper",
-   "what": "0.144 mm between J501.15, net H1_SCL and net H1_SDA",
+   "what": "0.130 mm between net P1_RX1P and net P1_RX1N",
    "at": [
-    136.5,
-    110.31
+    139.17,
+    167.175
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "top copper",
-   "what": "0.145 mm between R523.1, net H2_HPD and net H2_5V",
+   "what": "0.130 mm between net P4_TX2P and net P4_TX2N",
    "at": [
-    159.3,
-    114.11
+    197.83,
+    167.175
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "top copper",
-   "what": "0.145 mm between R513.1, net H1_HPD and net H1_5V",
+   "what": "0.130 mm between net U2_CC2 and net U2_DP",
    "at": [
-    141.6,
-    114.11
+    190.47,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.130 mm between net P1_DP and net P1_CC2",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.130 mm between net P1_DP and net P1_DN",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "top copper",
+   "what": "0.130 mm between net P1_TX2P and net P1_TX2N",
+   "at": [
+    143.83,
+    167.175
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "bottom copper",
-   "what": "0.144 mm between J301.2, net U1_DN and net U1_DP",
+   "what": "0.130 mm between net U2_RX1P and net U2_RX1N",
    "at": [
-    171.25,
-    114.0
+    193.63,
+    106.825
    ]
   },
   {
    "check": "clearance",
    "severity": "warn",
    "layer": "bottom copper",
-   "what": "0.144 mm between J302.2, net U2_DN and net U2_DP",
+   "what": "0.130 mm between net U1_TX2N and net U1_TX2P",
    "at": [
-    188.25,
-    114.0
+    175.45,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net U1_DP and net U1_CC2",
+   "at": [
+    176.95,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net U2_DP and net U2_DN",
+   "at": [
+    191.05,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net P4_DP and net P4_DN",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net P4_DP and net P4_CC2",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net P1_RX1P and net P1_RX1N",
+   "at": [
+    139.17,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net P4_TX2P and net P4_TX2N",
+   "at": [
+    197.83,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net U2_CC2 and net U2_DP",
+   "at": [
+    190.47,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net P1_DP and net P1_DN",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net P1_DP and net P1_CC2",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "bottom copper",
+   "what": "0.130 mm between net P1_TX2P and net P1_TX2N",
+   "at": [
+    143.83,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net U2_RX1P and net U2_RX1N",
+   "at": [
+    193.63,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net U1_TX2N and net U1_TX2P",
+   "at": [
+    175.45,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net U1_DP and net U1_CC2",
+   "at": [
+    176.95,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net U2_DP and net U2_DN",
+   "at": [
+    191.05,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net P4_DP and net P4_DN",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net P4_DP and net P4_CC2",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net P1_RX1P and net P1_RX1N",
+   "at": [
+    139.17,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net P4_TX2P and net P4_TX2N",
+   "at": [
+    197.83,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net U2_CC2 and net U2_DP",
+   "at": [
+    190.47,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net P1_DP and net P1_DN",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net P1_DP and net P1_CC2",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_2 copper",
+   "what": "0.130 mm between net P1_TX2P and net P1_TX2N",
+   "at": [
+    143.83,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net U2_RX1P and net U2_RX1N",
+   "at": [
+    193.63,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net U1_TX2N and net U1_TX2P",
+   "at": [
+    175.45,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net U1_DP and net U1_CC2",
+   "at": [
+    176.95,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net U2_DP and net U2_DN",
+   "at": [
+    191.05,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net P4_DP and net P4_CC2",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net P4_DP and net P4_DN",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net P1_RX1P and net P1_RX1N",
+   "at": [
+    139.17,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net P4_TX2P and net P4_TX2N",
+   "at": [
+    197.83,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net U2_CC2 and net U2_DP",
+   "at": [
+    190.47,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net P1_DP and net P1_DN",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net P1_DP and net P1_CC2",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_3 copper",
+   "what": "0.130 mm between net P1_TX2P and net P1_TX2N",
+   "at": [
+    143.83,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net U2_RX1P and net U2_RX1N",
+   "at": [
+    193.63,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net U1_TX2N and net U1_TX2P",
+   "at": [
+    175.45,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net U1_DP and net U1_CC2",
+   "at": [
+    176.95,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net U2_DP and net U2_DN",
+   "at": [
+    191.05,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net P4_DP and net P4_DN",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net P4_DP and net P4_CC2",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net P1_RX1P and net P1_RX1N",
+   "at": [
+    139.17,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net P4_TX2P and net P4_TX2N",
+   "at": [
+    197.83,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net U2_CC2 and net U2_DP",
+   "at": [
+    190.47,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net P1_DP and net P1_CC2",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net P1_DP and net P1_DN",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_1 copper",
+   "what": "0.130 mm between net P1_TX2P and net P1_TX2N",
+   "at": [
+    143.83,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net U2_RX1P and net U2_RX1N",
+   "at": [
+    193.63,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net U1_TX2N and net U1_TX2P",
+   "at": [
+    175.45,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net U1_DP and net U1_CC2",
+   "at": [
+    176.95,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net U2_DP and net U2_DN",
+   "at": [
+    191.05,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net P4_DP and net P4_DN",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net P4_DP and net P4_CC2",
+   "at": [
+    195.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net P1_RX1P and net P1_RX1N",
+   "at": [
+    139.17,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net P4_TX2P and net P4_TX2N",
+   "at": [
+    197.83,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net U2_CC2 and net U2_DP",
+   "at": [
+    190.47,
+    106.825
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net P1_DP and net P1_CC2",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net P1_DP and net P1_DN",
+   "at": [
+    141.75,
+    167.175
+   ]
+  },
+  {
+   "check": "clearance",
+   "severity": "warn",
+   "layer": "inner_4 copper",
+   "what": "0.130 mm between net P1_TX2P and net P1_TX2N",
+   "at": [
+    143.83,
+    167.175
    ]
   },
   {
@@ -252,38 +850,118 @@
    "layer": "",
    "what": "smallest plated hole 0.200 mm",
    "at": [
-    137.775,
-    124.225
+    141.65,
+    154.825
    ]
   },
   {
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
-   "what": "L101.2, net 5V: 100 % paste over a 10.3 mm2 pad with 6 open via(s), solder wicks down them: windowpane the paste between the vias",
+   "what": "30 paste opening(s) down to 0.200 mm across (U324)",
    "at": [
-    214.125,
-    135.2
+    191.595,
+    120.108
    ]
   },
   {
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
-   "what": "C441.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "what": "30 paste opening(s) down to 0.200 mm across (U414)",
    "at": [
-    206.1,
-    167.2
+    141.205,
+    156.458
    ]
   },
   {
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
-   "what": "C101.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "what": "30 paste opening(s) down to 0.200 mm across (U424)",
    "at": [
-    198.0,
-    127.2
+    159.205,
+    156.458
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "30 paste opening(s) down to 0.200 mm across (U314)",
+   "at": [
+    173.905,
+    120.108
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "30 paste opening(s) down to 0.200 mm across (U434)",
+   "at": [
+    177.205,
+    156.458
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "30 paste opening(s) down to 0.200 mm across (U444)",
+   "at": [
+    195.205,
+    156.458
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP605.1, net GRST_N, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    189.3,
+    135.7
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "C431.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    186.5,
+    171.8
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP602.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    203.9,
+    143.6
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (JP601.1, net 3V3, 1.39 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    128.381,
+    158.2
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (JP601.2, net FORCE_2, 1.39 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    129.619,
+    158.2
    ]
   },
   {
@@ -292,8 +970,68 @@
    "layer": "top paste",
    "what": "C411.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
    "at": [
-    151.1,
-    166.8
+    150.5,
+    171.8
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP601.1, net 12V, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    207.05,
+    128.6
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "C421.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    168.5,
+    171.8
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP606.1, net HDMI_SEL, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    157.6,
+    130.2
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP607.1, net USB_SEL, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    188.0,
+    126.4
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "L101.2, net 5V: 100 % paste over a 16.8 mm2 pad with 6 open via(s), solder wicks down them: windowpane the paste between the vias",
+   "at": [
+    213.55,
+    136.0
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP608.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    206.0,
+    159.4
    ]
   },
   {
@@ -310,6 +1048,36 @@
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
+   "what": "C441.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    204.5,
+    171.8
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP603.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    206.0,
+    156.6
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "C101.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "at": [
+    198.0,
+    127.2
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
    "what": "D101.2, net GND: 100 % paste over a 5.7 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
    "at": [
     210.6,
@@ -320,50 +1088,20 @@
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
-   "what": "C431.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "what": "SMD pad with no paste (TP609.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare",
    "at": [
-    196.4,
-    167.2
+    157.6,
+    133.0
    ]
   },
   {
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
-   "what": "C421.2, net GND: 100 % paste over a 5.5 mm2 pad with 1 open via(s), solder wicks down them: move the via(s) off the pad, or order filled and capped vias",
+   "what": "SMD pad with no paste (TP604.1, net 1V1, 1.76 mm2): check it is a test pad or meant to be bare",
    "at": [
-    141.4,
-    166.8
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "bottom paste",
-   "what": "SMD pad with no paste (U401.11, net GND, 3.96 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    149.6,
-    158.6
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "bottom paste",
-   "what": "SMD pad with no paste (U101.9, net GND, 14.45 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    202.8,
-    136.0
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "bottom paste",
-   "what": "U101.9, net GND: only 0 % paste on a 14.5 mm2 pad with vias: the part may float",
-   "at": [
-    202.8,
-    136.0
+    200.6,
+    146.3
    ]
   },
   {
@@ -372,8 +1110,18 @@
    "layer": "bottom paste",
    "what": "SMD pad with no paste (U402.11, net GND, 3.96 mm2): check it is a test pad or meant to be bare",
    "at": [
-    192.9,
-    156.6
+    186.5,
+    159.7
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "bottom paste",
+   "what": "SMD pad with no paste (U401.11, net GND, 3.96 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    150.5,
+    159.7
    ]
   }
  ]

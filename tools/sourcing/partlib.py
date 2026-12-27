@@ -8,7 +8,7 @@ TYPE_NAME = {"b": "basic", "p": "preferred", "e": "extended"}
 RANK = {"b": 0, "p": 1, "e": 2}
 SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9}
 DIELECTRIC = {"C0G": 4, "NP0": 4, "X7R": 3, "X7S": 2.5, "X6S": 2.2, "X5R": 2, "X7T": 1.5, "Y5V": 0, "Z5U": 0}
-PAD_ONLY = re.compile(r"SolderJumper|SolderWire|Tag-Connect|MountingHole|Fiducial|NetTie", re.I)  # copper only, nothing to fit
+PAD_ONLY = re.compile(r"SolderJumper|TestPoint|SolderWire|Tag-Connect|MountingHole|Fiducial|NetTie", re.I)  # copper only, nothing to fit
 PAD_UNLESS_MPN = re.compile(r"TestPoint_Pad", re.I)  # a bare pad unless the design names a part for it
 THT = re.compile(r"THT|PinHeader|PinSocket|TerminalBlock|_DIP-|TO-220|TO-247|_Vertical|_Horizontal|Radial|Axial", re.I)
 

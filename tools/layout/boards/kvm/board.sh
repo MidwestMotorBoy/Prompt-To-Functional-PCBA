@@ -1,7 +1,7 @@
 # Board pack: KVM (designs/kvm): two computers share an HDMI 2.0 monitor and a four-port USB 3.0 hub. TS3DV642 HDMI
-# switch, HD3SS6126 USB switch, TUSB8041 hub, TPS56637 5 V 4 A buck, TPS562201 1.1 V buck, STM32G030. 162 parts,
-# 116 x 74 mm, 6 layers (JLC06161H-3313: F.Cu 1 oz, In1.Cu GND, In2.Cu 3V3 + 1V1 + signal, In3.Cu 5V + 12V + signal,
-# In4.Cu GND, B.Cu 1 oz; 1.6 mm). The hard part (2026-12-27): 19 SuperSpeed and 12 TMDS pairs plus 7 USB 2.0 pairs.
+# switch, HD3SS6126 USB switch, TUSB8041 hub, TPS56637 5 V 4 A buck, TPS562201 1.1 V buck, STM32G030, six USB-C ports (HD3SS3220 at each), 253 parts,
+# 116 x 74 mm, 6 layers (JLC06161H-3313: F.Cu 1 oz, In1.Cu GND, In2.Cu 5V + port supplies + signal, In3.Cu 3V3 + 1V1 + port supplies + signal,
+# In4.Cu GND, B.Cu 1 oz; 1.6 mm). The hard part (2026-12-27): 69 stretches of USB and HDMI pairs.
 # Clean start: the template holds the connectors, the button and the holes; the rest is parked east of the outline.
 #   stack, plane layers, rules: template/board.kicad_pcb (In1 and In4 "power" = the planes), .kicad_pro (net classes USB
 #     0.15 mm tracks, 0.16 mm gap = 90 ohm; HDMI 0.13 / 0.22 = 100 ohm; from tools/layout/si/zcalc.py), .kicad_dru
