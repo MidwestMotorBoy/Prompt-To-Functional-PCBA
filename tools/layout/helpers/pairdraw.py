@@ -6,7 +6,8 @@ Spec file, one pair per line ('#' comments):
 P and N are the two nets (short names as in copper.txt), from/to the P and N pads at each end. The points are the
 pair's centre line; a layer name switches layer at the last point before it (a via pair there: one via of each line
 side by side across the run, a ground via beside them). The width and gap default to the pair's net class
-(diff_pair_width / diff_pair_gap of the board's .kicad_pro). stitch=0 leaves out the ground vias (a row of pairs
+(diff_pair_width / diff_pair_gap of the board's .kicad_pro). Corners of 60 degrees or more in the centre line are cut by a 45 degree piece
+chamfer=0.6 mm along each side (chamfer=0 keeps them). stitch=0 leaves out the ground vias (a row of pairs
 packed side by side has no room for them).
 
 What it writes (copper.txt `track` / `via` lines, printed, or with --write put into <run>/copper.txt between
@@ -53,6 +54,19 @@ def offset(pts, dist):
     return cs
 
 
+def chamfer(pts, c):
+    """each corner of 60 degrees or more cut by a 45 degree piece c mm along both sides (as a person draws it)"""
+    if c <= 0 or len(pts) < 3: return pts
+    out = [pts[0]]
+    for a, b, d in zip(pts, pts[1:], pts[2:]):
+        u, v = unit((b[0] - a[0], b[1] - a[1])), unit((d[0] - b[0], d[1] - b[1]))
+        if u[0] * v[0] + u[1] * v[1] > 0.5: out.append(b); continue
+        k = min(c, math.hypot(b[0] - a[0], b[1] - a[1]) / 3, math.hypot(d[0] - b[0], d[1] - b[1]) / 3)
+        out += [(round(b[0] - u[0] * k, 4), round(b[1] - u[1] * k, 4)), (round(b[0] + v[0] * k, 4), round(b[1] + v[1] * k, 4))]
+    out.append(pts[-1])
+    return out
+
+
 def side(pp, pn, a, b):
     """+1 if pad pp lies left of pad pn seen along a->b (shapely's positive offset side), -1 right"""
     v = (b[0] - a[0]) * (pp["y"] - pn["y"]) - (b[1] - a[1]) * (pp["x"] - pn["x"])
@@ -71,12 +85,12 @@ def unit(v):
 def parse(line):
     t = line.split("#")[0].split()
     if not t or t[0] != "pair": return None
-    r = dict(P=t[1], N=t[2], w=None, gap=None, stitch=True, stretches=[])
+    r = dict(P=t[1], N=t[2], w=None, gap=None, stitch=True, chamfer=0.6, stretches=[])
     L = None
     for tok in t[3:]:
         if "=" in tok:
             k, v = tok.split("=", 1)
-            if k in ("w", "gap"): r[k] = float(v)
+            if k in ("w", "gap", "chamfer"): r[k] = float(v)
             elif k in ("from", "to"): r[k] = v.split("/")
             elif k == "stitch": r[k] = v not in ("0", "no", "off")
             continue
@@ -146,7 +160,7 @@ def draw(r, pads, d, run, tune, gnd):
     fp, fn = (pads[x] for x in r["from"]); tp, tn = (pads[x] for x in r["to"])
     w0, g0 = classes(run, d, fp["net"]); w = r["w"] or w0; g = r["gap"] if r["gap"] is not None else g0
     s = (w + g) / 2; sv = max(s, (VIA_D + CLR) / 2 + 0.005, (VIA_DRILL + 0.2) / 2 + 0.005)
-    st = [(L, pts) for L, pts in r["stretches"] if len(pts) >= 2]
+    st = [(L, chamfer(pts, r["chamfer"])) for L, pts in r["stretches"] if len(pts) >= 2]
     a0, a1 = st[0][1][0], st[0][1][1]
     sg = side(fp, fn, a0, a1)              # P on the side its start pad is of N's
     lines = {P: [], N: []}; vias = {P: [], N: []}; gvias = []; report = []

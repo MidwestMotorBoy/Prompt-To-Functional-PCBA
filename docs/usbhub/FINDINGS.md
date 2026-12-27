@@ -113,11 +113,40 @@ fixing the grader's track graph (the DN1 20.7 mm reading). A real bus router (gl
 row assignment, then per-pair runs) is possible but is days of work with an uncertain result; it is Logan's call
 whether that is worth it.
 
+## Pair-drawing helper and grader fix (adopted default, 2026-12-27)
+
+Chosen as the kit default for crowded pairs: the agent draws them, with a helper. Two changes, both opt-in or
+behaviour-neutral:
+
+- **`L pair <run> <spec> [--write] [--tune]`** (`tools/layout/helpers/pairdraw.py`). The agent writes one line per pair:
+  the two nets, the P/N pads at each end, and the pair's centre line with its layers. The tool writes both lines at
+  the net class width and gap (45 degree corners), a via pair at each layer change, vias lined up under the pads when
+  an end is off the pads' layer, the staggered crossover vias when the pads come in the mirror order of the lines,
+  optional ground stitch vias and skew bumps, into `copper.txt` between `# pairdraw` markers, and prints each line's
+  length, the skew and the vias. Then `L hcheck`, `L place`, route as usual.
+- **Grader length fix** (`grade/rules_check.py`): two track ends on one layer whose round end caps overlap now join.
+  The router board's DN1 skew now reads 0.88 mm (was a false 20.7 mm); UP reads its true 4.6 mm.
+
+Test on the hub: Opus's four downstream pairs rewritten as four centre lines (`runs/pairdraw_spec.txt`, 4 lines in place
+of 40 copper lines), everything else on the board unchanged, both boards built and routed on today's kit with the
+same kept routes:
+
+| board | hard | soft | DRC / open | DN skews (mm) | vias per line |
+|---|---|---|---|---|---|
+| Opus's hand-drawn pairs (`runs/pf0_opus_today_kit_rules.txt`) | 19/19 | 35/45 | 0 / 0 | 0.12, 0.04, 0.12, 0.12 | 2 |
+| helper-drawn pairs (`runs/pf3_pairdraw_rules.txt`, `runs/pairdraw_board_B.png`) | 19/19 | 36/45 | 0 / 0 | 0.12, 0.04, 0.12, 0.12 | 2 |
+
+Two kit regressions turned up on the way and are fixed: (1) my earlier change that made ferrite beads supply
+terminals gave 3V3 a sixth terminal, so the planner poured it on In2 under the B.Cu pairs (both boards fell to 15/19);
+it is now opt-in (`FB_SERIES=1`, no pack sets it). (2) Routed again from scratch, the router put 3V3 and OCS_N3/N4 on
+In2 under DN2-4 (16/19): the usbhub pack now sets `ROUTE_LAYERS=0,3`, as the skill already advised for boards whose
+inner layers must stay unbroken. With both, both boards are back at the bench's 19/19.
+
 ## What the default kit changes for other boards
 
-Off unless a pack asks: via pairs (`EROUTE_PAIR_VIAS`), crossovers and starts on the other layer (need via pairs), links first (`EROUTE_PAIR_LINKS`), the bus corridors (`EROUTE_PAIR_BUS`, no gain found), `IC_PASS_TERMINALS`. On for every board with pairs: skew
+Off unless a pack asks: via pairs (`EROUTE_PAIR_VIAS`), crossovers and starts on the other layer (need via pairs), links first (`EROUTE_PAIR_LINKS`), the bus corridors (`EROUTE_PAIR_BUS`, no gain found), `IC_PASS_TERMINALS`, ferrite beads as series parts (`FB_SERIES`), the `L pair` helper. On for every board with pairs: skew
 bumps, retry order, class-width uncoupled pieces, pair-net via price, port choice away from connectors, the In2
-reference price. Ferrite beads as series parts applies to every board (the sensor board has two). USB Dev and the
+reference price. USB Dev and the
 sensor board were not re-routed after these changes.
 
 ## Where things are

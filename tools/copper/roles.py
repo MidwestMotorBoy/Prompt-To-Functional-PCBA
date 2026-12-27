@@ -113,7 +113,11 @@ class Design:
         if p["key"] in self.ic_sw_pins and p["net"] in self.power: return "series"
         if pre in ("C", "D", "TVS") and others and others <= (self.ret | set(self.power)): return "shunt"
         if pre in ("C",): return None
-        if pre in ("J", "L", "F", "Q", "D", "SW", "K", "FB"): return "series"      # FB: a ferrite bead in a supply line
+        if pre in ("J", "L", "F", "Q", "D", "SW", "K"): return "series"
+        # FB_SERIES=1 (board pack): a ferrite bead in a supply line is a terminal, so the loss model sees it. Opt-in:
+        # it adds terminals to the supply nets, and the planner then pours them (on the USB hub, 3V3 on In2 under
+        # the B.Cu pairs, which broke their reference plane)
+        if pre == "FB" and os.environ.get("FB_SERIES") == "1": return "series"
         if pre in ("R", "RS"):
             v = value_ohms(self.fp[ref]["value"])
             return "series" if ref in self.kelvin_res or (v is not None and v <= 0.1) else None

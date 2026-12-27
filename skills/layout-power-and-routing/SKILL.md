@@ -127,7 +127,11 @@ to cross under a sheet.
    board pack turns it on in `board.sh`, as usbhub does). With via pairs on, a pair whose lines swap sides between its ends
    crosses over at the far end (the run ends on the other layer beside the pins, each line comes up through its own via),
    and `EROUTE_PAIR_LINKS=1` lays connector-to-ESD links first so a flow-through array has no stub. Several pairs into one
-   chip edge still crowd each other (the pass plans one pair at a time): there, draw them as one bus by hand. After a run is laid the shorter line gets square bumps until the skew is under 0.25 mm
+   chip edge still crowd each other (the pass plans one pair at a time): there, draw them as one bus by hand with
+   `L pair <run> <spec> --write`: give each pair's centre line and layers (nest them: the pair whose chip pins are
+   nearest the corner runs outermost; one row of via pairs just past the pins, `stitch=0` when the row is packed),
+   and the tool writes both lines, the vias, the crossover where the pads mirror the line order, and the skew; then
+   `L hcheck`. On the hub, four centre lines gave the same grade as Opus's hand-drawn tracks (skew 0.04-0.12 mm). After a run is laid the shorter line gets square bumps until the skew is under 0.25 mm
    (`EROUTE_PAIR_SKEW`; `EROUTE_PAIR_TUNE=0` off). The uncoupled pieces of a pair net (connector pins to the ESD
    array, the links under a flow-through array) are laid at the net class `track_width`: set it to the single line
    for half the pair's impedance (`tools/layout/si/zcalc.py <board> --se 45` for 90 ohm), not to the coupled width.
