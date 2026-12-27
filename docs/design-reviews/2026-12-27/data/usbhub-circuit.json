@@ -1,0 +1,146 @@
+{
+ "board": "usbhub",
+ "role": "circuit",
+ "findings": [
+  {
+   "id": "usbhub-C1",
+   "severity": "blocks",
+   "title": "The four downstream USB-A connectors are male plugs, not receptacles, and they sit 14 mm inside the board edge",
+   "where": "J311, J321, J331, J341 (CNC Tech 1001-011-01101) at x 115/130/145/160, y 110.4, rotation 90, top edge y = 100",
+   "evidence": "The footprint in clean.kicad_pcb (line ~2621) carries the description 'USB type A Plug, Horizontal, http://cnctech.us/pdfs/1001-011-01101.pdf'. DigiKey product 3064739 lists it as 'USB-A (USB TYPE-A) USB 1.1 Plug Connector 4 Position' and JLCPCB C2943127 lists 'Gender: Male' (two distributor pages, web). README and top.py call it a receptacle. Placement is wrong for a plug too: the footprint draws a 'PCB Edge' line on Dwgs.User at local x = -3.8; at rotation 90 that is y = 110.4 + 3.8 = 114.2, but the board edge is y = 100. The body front (local x = 10.9) lands at y = 99.5, so 14.2 mm of the metal tongue lies over solid PCB. README open item 7 only questions the edge position, not the gender.",
+   "evidence_source": "web",
+   "consequence": "The board arrives with four male plugs lying flat on the PCB. No flash drive, mouse or cable can be plugged into any downstream port, and a female extension cannot slide over the shell because the PCB is underneath. The hub has zero usable ports.",
+   "fix": "Choose a horizontal USB-A 2.0 RECEPTACLE that JLC stocks, take its footprint from its drawing, put the footprint's PCB-edge line on y = 100, then re-place U3k2/C3k3 and re-route the four pairs (pad order may be mirrored against a plug, so check 1-VBUS 2-D- 3-D+ 4-GND from the drawing). At the same time review the 15 mm port pitch: many A plugs and sticks are about 16 mm wide or more (memory).",
+   "confidence": 0.98,
+   "missed_because": "ERC, netlist and DRC see a 4-pin 'USB_A' symbol with four matching pads. No check reads the footprint description or the distributor's gender field, and no check compares a footprint's 'PCB Edge' line with Edge.Cuts.",
+   "general_rule": "For every connector, state the gender and the mating cable in the requirements and compare them with the footprint description and the part page. If a footprint draws a PCB-edge line, it must coincide with the board outline.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbhub-C2",
+   "severity": "blocks",
+   "title": "The crystal's order code C9006 is a 25 MHz part; the hub needs 24 MHz",
+   "where": "Y201, nets XTALIN / XTALOUT (U201.33 / U201.32); fab/usbhub-bom.csv last line",
+   "evidence": "The BOM pairs 'LCSC C9006' with 'MPN X322524MOB4SI, 24MHz 12pF'. LCSC's page for C9006 is X322525MOB4SI, 25 MHz, 12 pF, 3225 (several LCSC and JLCPCB pages agree). X322524MOB4SI, 24 MHz, 12 pF is LCSC C70590 (LCSC page). JLCPCB assembles by LCSC number. USB2514B needs 24.000 MHz (Microchip QFN checklist p.15). Error: 25/24 = +4.17 % = 41,667 ppm, against the +/-500 ppm that USB 2.0 allows on the high-speed bit rate. README item 6 says the code is from memory but not that it is wrong.",
+   "evidence_source": "web",
+   "consequence": "All voltages are right, the crystal oscillates cleanly, and the host never enumerates the hub ('device descriptor read' errors). The fault only shows by measuring 25 MHz or reading the can marking.",
+   "fix": "Change Y201 LCSC to C70590 (same series, 12 pF, 3225); keep C213/C214 = 18 pF. Confirm MPN and frequency on the part page before ordering.",
+   "confidence": 0.96,
+   "missed_because": "The code was typed from memory and marked UNVERIFIED. The fab step lists parts with a missing LCSC number, but does not check that a present number resolves to the same MPN.",
+   "general_rule": "The assembler places the order code, not the MPN. Every order code must be looked up and its MPN and key value compared with the BOM line; a code from memory counts as no code.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbhub-C3",
+   "severity": "should_fix",
+   "title": "The reset supervisor trips at 2.63 V, below the hub's 3.0 V minimum supply",
+   "where": "U202 TPS3839L30 (VDD = 3V3, RESET -> U201.26)",
+   "evidence": "TPS3839 datasheet, electrical characteristics: L30 VIT- = 2.564 / 2.63 / 2.669 V. USB2514B (SMSC USB251xB Rev 2.3, operating conditions): VDD33 and VDDA33 3.0 to 3.6 V. A window of 3.0 - 2.564 = 0.44 V exists where the hub runs out of spec and is not reset. With the AP7361C's low dropout (0.36 V at 1 A) that needs 5V at roughly 2.7 to 3.1 V, which a host port in current limit or a plug being pulled out slowly can give. The K33 variant is 2.857 / 2.93 / 2.974 V, the G33 variant 3.003 / 3.08 / 3.126 V.",
+   "evidence_source": "web",
+   "consequence": "After a short brown-out (shorted downstream device, weak cable) the hub can hang with 3V3 back at 3.3 V and no reset; the user must unplug it.",
+   "fix": "Fit TPS3839G33DBZR (3.08 V; the LDO's +/-1 % low limit is 3.27 V, so margin is about 0.14 V after the 3.126 V maximum threshold) or, with more ripple margin, TPS3839K33DBZR (2.93 V). Same SOT-23 pinout.",
+   "confidence": 0.7,
+   "missed_because": "No rule compares a supervisor's threshold with the minimum supply of the part it resets; the limits file holds only absolute maxima.",
+   "general_rule": "A supervisor's minimum trip voltage should be at or above the minimum operating voltage of every chip it resets, and its maximum trip below the regulator's lowest output.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbhub-C4",
+   "severity": "improve",
+   "title": "The power budget does not close: the hub draws more than assumed and each port switch limits at 0.7 to 1.3 A, not near 0.5 A",
+   "where": "U301 TPS2054BDR, U201, nets 5V / VBUS; README open item 5 and the 0.12 A operating point",
+   "evidence": "USB251xB data sheet Rev 2.3, supply current: high-speed host 70 typ / 80 max mA for one port, +25 mA for each further port = 80 + 3 x 25 = 155 mA (typ 145 mA), not 100 to 120 mA. Add four 100 mA devices: 0.555 A, over the 0.5 A of a USB 2.0 port. TPS2054B data sheet: short-circuit limit 0.7 / 1.0 / 1.3 A over temperature, OC deglitch 4 to 15 ms; README says 'Each switch limits near 0.5 A'. A shorted port therefore pulls up to 1.3 A plus the hub from the upstream port for up to 15 ms before the hub can act.",
+   "evidence_source": "web",
+   "consequence": "With four active 100 mA devices the hub is over its cable budget. A shorted device on one port can trip the host's own limit and drop all four ports, although the board has per-port switches.",
+   "fix": "Correct 3V3 to 0.16 A in top.py, budgets.json and the README, and state the true switch limit. If fault isolation matters, use adjustable-limit switches set just above the port rating. If four real devices must run at once, add the self-powered input already named in README item 5.",
+   "confidence": 0.7,
+   "missed_because": "Currents were written from memory and the gate compares only declared numbers with each other. The switch limits file has voltages only, no current limit.",
+   "general_rule": "Close the source budget with datasheet maxima: load chip + every port at its allowed current <= source. A protection device's MAXIMUM limit, not its rated current, is what the upstream source sees.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "usbhub-C5",
+   "severity": "improve",
+   "title": "There is no test point on the board, so the first bring-up steps need probing on 0402 pads and QFN pins",
+   "where": "Whole board: 0 test-point footprints. Nets 3V3, VDDA33, 5V, RESET_N, CRFILT, PLLFILT, PRTPWR1-4, OCS_N1-4, SCL/CFG_SEL0, SDA/NON_REM1",
+   "evidence": "grep of clean.kicad_pcb finds no TestPoint footprint and the BOM has no header. There is no bringup folder. The only indicator is D101 on 3V3, which says nothing about enumeration or port state. The hub needs no firmware, so its only health signals are the rails, RESET_N, the clock and PRTPWRx.",
+   "evidence_source": "computed",
+   "consequence": "When the hub does not enumerate, the person has to hold a probe on a 0.5 mm pitch QFN or 0402 pads to tell reset, clock, strap and supply faults apart.",
+   "fix": "Add 1 mm test pads for GND, 5V, 3V3, RESET_N and at least PRTPWR1; the unused area at y 100 to 114 shrinks when C1 is fixed, so reserve room along the lower right. Optional: pads on SCL/SDA for SMBus configuration.",
+   "confidence": 0.85,
+   "missed_because": "Checks look at connectivity and rules, never at whether a net can be reached with a probe.",
+   "general_rule": "Each rail, each reset and one ground needs a probe-able pad, declared in the circuit like a decoupling capacitor.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: pair impedance on an unverified stack",
+   "status": "STILL THERE",
+   "note": "Not re-checked here; layout role."
+  },
+  {
+   "item": "README 2: USB2514B / TPS2054B / TPS3839 figures from memory",
+   "status": "STILL THERE",
+   "note": "Checked by web this time: VDD33 abs max 4.6 V and 3.0-3.6 V range are right; the supervisor's 200 ms push-pull output is right, its threshold is not suitable (C3); hub current and switch limit are wrong (C4)."
+  },
+  {
+   "item": "README 3: 47 uF instead of 150 uF per port",
+   "status": "STILL THERE",
+   "note": "Worse than it looks: a 1206 47 uF 10 V X5R typically keeps only about 25 to 30 uF at 5 V bias (memory). Fit the 150 uF part when the connectors are changed (C1)."
+  },
+  {
+   "item": "README 4: shields straight to GND",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 5: bus-powered limits",
+   "status": "STILL THERE",
+   "note": "User consequence missing from the README: a host may refuse any device declaring more than 100 mA behind a bus-powered hub (Linux: 'insufficient available bus power'), which includes many flash drives. The 'near 0.5 A' switch limit in this item is wrong, see C4."
+  },
+  {
+   "item": "README 6: missing LCSC codes, C9006 from memory",
+   "status": "STILL THERE",
+   "note": "C9006 is now shown to be wrong (C2). FB101, FB201 and the 47 uF capacitors have no real MPN, so 7 lines cannot be ordered yet."
+  },
+  {
+   "item": "README 7: USB-A position and QFN pad not checked",
+   "status": "STILL THERE",
+   "note": "The position is wrong and the part is a plug (C1). QFN pad size not checked against the package drawing."
+  },
+  {
+   "item": "README 8: no bring-up plan",
+   "status": "STILL THERE",
+   "note": "No bringup folder."
+  }
+ ],
+ "checked_ok": [
+  "CFG_SEL[1:0] = 10 (R204 10k up, R203 100k down) selects default configuration, bus-powered; resistor values match the checklist (10k up / 100k down).",
+  "NON_REM[1:0] = 00: all ports removable. VBUS_DET to 3V3 through 10k is the checklist's bus-powered connection. TEST tied to GND, RBIAS 12.0k 1 %.",
+  "CRFILT and PLLFILT each have 10 nF + 1 uF and are not joined, as the QFN checklist asks (bulk of 0.1 uF or more). The older SMSC data sheet Rev 2.3 says 'up to 0.1 uF'; the checklist was followed.",
+  "TPS2054B SOIC-16 pin map matches the data sheet's pin table on all 16 pins; enables are active high, which suits PRTPWRx; OC outputs are open drain with 10k to 3V3.",
+  "PRTPWRx has an internal pull-down, so BC_EN straps read 0 and the port switches are off with the hub in reset.",
+  "TPS3839 DBZ pins 1 GND, 2 RESET, 3 VDD match; push-pull output, 120 to 350 ms delay.",
+  "AP7361C-33E (SOT223, not the ER variant): pins 1 IN, 2 GND + tab, 3 OUT match the data sheet table; 4.7 uF in and out exceeds the 1 uF / 2.2 uF minimum.",
+  "LDO heat with the real maximum hub current: (5.25 - 3.3) x 0.155 = 0.30 W x 110 K/W (data sheet, minimum pad) = 33 K rise, acceptable.",
+  "USB-C: separate 5.1k Rd on CC1 and CC2, D+/D- of both rows joined, 4.7 uF + 0.2 uF after the bead stays under the 10 uF plug-in limit.",
+  "Crystal load for a 12 pF part: 18 p in series with 18 p = 9 pF + 3 pF stray = 12 pF.",
+  "Suspend budget: hub 1.2 mA max + LED at most about 1.2 mA + LDO 0.06 mA, about 2.5 mA, borderline but acceptable for a prototype."
+ ],
+ "good_practice": [
+  "Follows the vendor's schematic checklist and quotes it next to each part in top.py, so a reviewer can trace every value.",
+  "Uses a supervisor instead of an RC on RESET_N, as Microchip asks.",
+  "Limits bulk capacitance on the cable side for inrush and says why.",
+  "Per-port switch and per-port fault flag, and an ESD array at every connector.",
+  "Unverified numbers are marked UNVERIFIED, which pointed straight at the wrong crystal code."
+ ],
+ "not_checked": [
+  "All data sheets except AP7361C and USBLC6 were read through WebFetch paraphrases; direct PDF download was blocked, so page numbers are missing.",
+  "The USB2514B pin numbers were not confirmed against a numbered pin drawing (the web answer gave no clean list); the map is KiCad's stock symbol.",
+  "QFN-36 exposed-pad size against Microchip's package drawing.",
+  "The CNC Tech drawing itself (site blocked); gender rests on KiCad's description and two distributor pages.",
+  "J101: its body front is at x = 100.55, 0.55 mm inside the board edge; whether a thick plug overmold still seats fully was not checked.",
+  "Stock, prices, signal integrity and layout."
+ ]
+}

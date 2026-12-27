@@ -1,0 +1,123 @@
+{
+ "board": "usbdev",
+ "verdicts": [
+  {
+   "id": "usbdev-C1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Board file: J301 row y=127.70, J302 row y=102.30, 25.40 mm = 10 pitches; Edge.Cuts y=100..130, so row to edge 2.30 mm. A..J is 4+3+4 = 11 pitches (breadboard geometry: common knowledge, not re-fetched), so the rows fit only A+I or B+J: one free column on one side, none on the other, and its hole centre is 0.24 mm outside the board edge. README, mech.json and MECH-004 all claim breadboard use. CPL: J301/J302/J303 on 'top'.",
+   "correction": "'Cannot connect a wire to any of the 28 pins' is overstated: the row with a free column can take bare solid wire (hole centre 0.24 mm clear of the edge) but not a 2.54 mm jumper housing; the other row has no hole. MECH-004 is an assumed, open requirement, so dropping the claim is a valid fix.",
+   "fix_ok": "Yes. 20.32 mm gives 3 free holes in total, 17.78 mm gives 4. The board must also become narrower (row to edge about 1.3 mm), which is a full re-layout; the cheap fix is to drop the claim and fit pins-up headers or sockets."
+  },
+  {
+   "id": "usbdev-C2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Parsed clean.kicad_pcb: 0 gr_text, no footprint fp_text on a silk layer, only Reference fields; fab/usbdev-top.png shows no pin or button names. Nets: J302.1 = 5V, J302.2 = GND, J302.3 = 3V3, J301.1 = GND; pin 1 of both rows at x=107.0. RP2040 datasheet absolute maximum table: IO pin -0.5 V to IOVDD+0.5 V, so 5 V on a GPIO is outside the rating.",
+   "correction": "'Kills a pin' should read 'exceeds the absolute maximum, can kill'.",
+   "fix_ok": "Yes. Merge with L3 and put the header names on B.SilkS too if the headers are pins-up."
+  },
+  {
+   "id": "usbdev-C3",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "usbdev-L2",
+   "what_i_checked": "MF-PSMF050X table read from two copies of the Bourns sheet (Farnell 4825149, dtsheet 1638937): hold 0.50 A at 23 C, 0.40/0.37/0.33/0.29/0.23 at 40/50/60/70/85 C; trip 1.00 A; R1max 0.90 ohm. Load 0.35 A and 60 C (ENV-001) are the project's own figures. AP7361C p.5: ISHORT 400 mA typ (VOUT under 15 %), current limit 1.1 A min, 1.5 A typ; p.12 shutdown at 150 C, restart at 130 C. Dead short on 3V3: (5.0-0.4) x 0.4 = 1.8 W in the LDO and the PTC does not trip at room temperature.",
+   "correction": "Add: a soft overload (3V3 pulled down but above 15 %) can draw up to the 1.1 to 1.5 A limit, which does trip the PTC; only the dead short hides from it.",
+   "fix_ok": "The fold-back point and the FLT-002 rewrite are right. The '0.75 A class' part is not enough where F101 sits now: MF-PSMF075X holds 0.42 A at 70 C but 0.35 A at 85 C, zero margin at the 83 C local temperature. Use MF-PSMF110X (0805, 6 V, 0.52 A at 85 C, R1max 0.21 ohm, trip 2.2 A), or 075X only if F101 is moved off the heat. A higher trip leaves a short on the 5V pin to the USB source's own limit (B5819W is a 1 A diode): a 0.5 A USB load switch is the clean answer."
+  },
+  {
+   "id": "usbdev-C4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "top.py and board: GP24 = SDA, GP25 = SCL, GP13 = blue LED, GP12 = WS2812B; GP14, 15, 22, 23 unconnected. RP2040 GPIO function table: GP14/15 and GP22/23 are I2C1 SDA/SCL. That the Pico's LED is GPIO25 is from memory and the reviewer's web source.",
+   "correction": "",
+   "fix_ok": "Yes. The board definition file is the cheap option; re-pinning touches the routed fan-out."
+  },
+  {
+   "id": "usbdev-C5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "usbdev-L7",
+   "what_i_checked": "Board pads: GND only on J301.1 (107.00, 127.7) and J302.2 (109.54, 102.3) in the two rows; J301.13 is 30.48 mm and J302.14 30.48 mm from the row's GND. RP2040 hardware design guide: 'good practice to include many grounds on I/O connectors'.",
+   "correction": "",
+   "fix_ok": "15 pins per row fits only with a nudge: header courtyard would end at x=144.33, SW301/SW302 courtyard starts at 144.15 (0.18 mm overlap; copper and body clear). Move the buttons 0.3 mm to the right."
+  },
+  {
+   "id": "usbdev-C6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "AP7361C p.6: thetaJA SOT223 110 C/W typ, minimum pad; limits file 60 'from memory'. 0.47 x 110 = 52 K, junction 112 C at 60 C ambient against the project's 115 C. WS2812B-2020-V6 V1.2 (TME copy, read again): absolute maximum VDD 5.3 V, VIH 0.55 VDD; limits file 5.5 V and 0.7. top.py declares 5V max_v=5.5, so with 5.3 V in the file the gate would fire. bringup/plan.md ceiling 5.225 V = 0.95 x 5.5; becomes 5.035 V.",
+   "correction": "The 112 C is a minimum-pad figure; this board has a pour and 10+ vias at the tab, and the thermal model gives the tab only +22 K, so the junction is expected well under it. The limits files are marked UNVERIFIED and README items 3 and 4 name both; the new part is the maker's numbers. After the change the bench plan's 5.0 V set point leaves only 35 mV under the ceiling: use 4.9 V or derive the ceiling with D101's drop.",
+   "fix_ok": "Yes, with that bench set point adjusted."
+  },
+  {
+   "id": "usbdev-L1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "SETTLED against a maker-derived line. (1) Position: J101 (104.2, 115.0) rot -90, edge x=100; KiCad F.Fab front y=+3.65 gives the mouth at 100.55, 0.55 mm behind the edge. The KiCad 10 HRO footprint has no PCB edge line or text. (2) Four separately drawn footprints of this part on GitHub carry a 'PCB EDGE' line, all 5.79 mm in front of the two locating pegs: plinkysynth/plinky_public (peg -3.68, edge 2.11), amachronic/echoplayer (0, 5.79), azerimaker/Penguino (-1.45, 4.34), FujiNetWIFI/fujinet-hardware (-2.60, 3.19). FujiNet's description says so in words: 'PCB edge at y 3.19 (HRO recommended layout: 5.79 mm in front of the pegs), the shell face overhangs it by 0.46 mm'. In KiCad's footprint the pegs are at y=-2.60, so the HRO edge is y=+3.19 and the mouth stands 0.46 mm PROUD. (3) KiCad's GCT USB4105 footprint (same shell slots and pegs within 0.03 mm) has its PCB Edge line at y=3.675, flush. (4) 51 placements measured in public KiCad boards (first GitHub search results; 60 repos): origin to edge median 2.93 mm, mouth median 0.72 mm proud; 33 of 51 flush or proud (0.03 mm tolerance: 36), 8 of 51 are recessed 0.5 mm or more. RoyalBlue54L-Feather in the KiCad demos: 1.39 mm proud. HRO's own PDF could not be opened (host blocked), so the 5.79 mm is second-hand, four times over.",
+   "correction": "The board is 1.01 mm behind HRO's edge line, not just 0.55 mm behind flush. Replace the comparison with other makers' parts and the remembered plug-overmold sum by the 5.79 mm figure. Not 'blocks': some published boards sit this deep or deeper, and slim plugs mate; whether a given cable latches is not proven. The same (104.2, ..., 270) with the edge at x=100 is on usbhub (128.0) and pdtap (118.0; designs/pdtap/mech.json and the pdtap boards): same fault, same fix.",
+   "fix_ok": "Yes; exact value: J101 x = 103.19 on all three boards (edge + 3.19 mm), i.e. move 1.01 mm toward the edge. Front shell-pad copper then starts at x=101.34, 1.34 mm inside the edge, and H1/H3/D102 stay clear. Only the short tracks at the connector need extending; U101 may stay (the limit is 6 mm from J101.A6; today about 2.8 mm). Put 'edge at +3.19' in the kit's footprint notes and gate it."
+  },
+  {
+   "id": "usbdev-L2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "usbdev-C3",
+   "what_i_checked": "Re-ran the reviewer's script on the repo's thermal.py: F101 pads +19.2/+23.3 K with declared heat, +25.6/+31.5 K with MCU 0.17 W and fuse 0.05 W assumed. The Bourns 0805 0.5 A part has the same rerating figures as the Littelfuse one quoted (0.40/0.37/0.33/0.29/0.23 A at 40/50/60/70/85 C). At 25 C ambient (48 to 57 C local): 0.37 to 0.34 A against a 0.35 A load; at 60 C ambient: about 0.24 A. F101 at (110.9, 110.3) sits between D101 (109.6, 107.35) and U102 pin 3 (113.45, 110.25).",
+   "correction": "0.35 A needs the full 0.2 A header allowance, and 60 C ambient is an assumed requirement; a bare board draws about 0.15 A and is safe. The room-temperature case with full load already has no margin, so should_fix stands. A PTC above its hold rating may trip, it does not have to.",
+   "fix_ok": "The larger part is right: 0805L110 or MF-PSMF110X (0.52 A at 85 C). Moving F101 to y=117.5 is not free: C101 (110.95, 118.5), R102 (110.65, 117.28) and D301 (113.9, 119.9) are there. With the 1.1 A part no move is needed. See C3 for what the higher trip current gives up."
+  },
+  {
+   "id": "usbdev-L3",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "usbdev-C2",
+   "what_i_checked": "As C2. DRC: 85 silk_overlap warnings and 1 silk_edge_clearance (SW301 reference at y=99.8 over the edge at y=100). My rough text boxes give 32 of 57 references overlapping another by more than 0.2 x 0.2 mm (the finding says 36); the render shows R201 to R203, C205 to C211 and U201 unreadable.",
+   "correction": "The SW301 text past the edge is covered by the owner's decision (warning only); leave it out. Overlap count is 32 to 36 depending on the glyph width used.",
+   "fix_ok": "Yes; duplicate of C2, keep one."
+  },
+  {
+   "id": "usbdev-L4",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "usbdev-C1",
+   "what_i_checked": "Same geometry as C1, same result.",
+   "correction": "",
+   "fix_ok": "Partly. 22.86 mm gives one free hole each side only if the board edge is also pulled in; with the present 2.3 mm margin the hole is still at the edge. 17.78 or 20.32 mm is better."
+  },
+  {
+   "id": "usbdev-L5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "All 9 zones have (connect_pads yes) = solid; no zone_connect override on J301, J302 or J303 pads. GND zones on F.Cu, In1.Cu and B.Cu, 3V3 on In2.Cu. J301.1, J302.2, J303.2 are GND; J301.14 and J302.3 are 3V3.",
+   "correction": "",
+   "fix_ok": "Yes: KiCad's zone setting 'thermal relief for PTH only' (thru_hole_only) on GND and 3V3; vias and SMD pads stay solid. It also relieves J101's shell slots, which is harmless."
+  },
+  {
+   "id": "usbdev-L6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "57 footprints, no test point. C210.1 (3V3) at (132.58, 112.52), C211.1 (DVDD) at (132.58, 113.55): 1.03 mm centres, 0.62 mm pads, 0.41 mm gap. C208.1 (142.22, 114.10) and C209.1 (131.85, 117.14) are DVDD. plan.md measures DVDD in S1, S2BENCH, S4B to S4G and names the probe slip.",
+   "correction": "The hazard is already named in the bring-up plan; the missing probe pad is the new part.",
+   "fix_ok": "Yes. (126, 107) looks clear on F.Cu in the render; the DVDD tap has to be routed there."
+  },
+  {
+   "id": "usbdev-L7",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "usbdev-C5",
+   "what_i_checked": "As C5: 30.48 mm from pin 1 to pin 13, two GND pins in the rows; the design guide sentence is in the text on disk.",
+   "correction": "The 16-pin claim is wrong: pin 16 would be at x = 107 + 38.1 = 145.1, past the SW301/SW302 pads (left edge x=144.4) and inside the button body, not 'clear of SW301'.",
+   "fix_ok": "No as written. At most 15 pins fit (buttons moved 0.3 mm right), or swap GP11 / GP21 for GND, or move the buttons."
+  }
+ ],
+ "missed": []
+}

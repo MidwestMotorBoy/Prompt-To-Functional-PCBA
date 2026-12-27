@@ -4,7 +4,7 @@ Checks a board's parts list against JLC's catalogue before anyone reviews or ord
 daily snapshot, so it costs no JLCPCB API calls. It never orders, quotes, or talks to a cart.
 
 ```
-tools/sourcing/fetch_data.sh                    # once a day: sparse-clone the snapshot and build ~/.cache/pcb-sourcing/parts.db (about 1 min, 1 GB)
+bash tools/sourcing/fetch_data.sh               # once a day: sparse-clone the snapshot and build ~/.cache/pcb-sourcing/parts.db (about 1 min, 1 GB)
 python3 tools/sourcing/gate.py designs/pdtap/out/netlist.json --boards 5 --out /tmp/pdtap
 python3 tools/sourcing/gate.py some-bom.csv     # a JLC-style BOM (Comment, Designator, Footprint, LCSC Part #) works too
 ```
@@ -16,8 +16,8 @@ python3 tools/sourcing/gate.py some-bom.csv     # a JLC-style BOM (Comment, Desi
 
 | Result | When |
 |---|---|
-| FAIL | No LCSC code on a part that must be fitted. The code isn't in JLC's list (sold out, or not a JLC part). Stock is under the order's need (qty × boards + attrition). The code is a different part from what the design asks for: resistance, capacitance, voltage, dielectric, tolerance, package, LED colour, or an MPN that doesn't match. |
-| warn | Stock under 10× the need. Sold out at JLC in the last 120 days (from daily stock history). Extended part (it pays the Economic loading fee). The part left JLC's basic/preferred list. A through-hole part with no code (hand-fit or consign). |
+| FAIL | No LCSC code on a part that must be fitted. The code isn't in JLC's list (sold out, or not a JLC part). Stock is under the order's need (qty × boards + attrition). The code is a different part from what the design asks for: resistance, capacitance, voltage, dielectric, tolerance, package, LED colour, crystal frequency, or an MPN that doesn't match. |
+| warn | Stock under 10× the need. Sold out at JLC in the last 120 days (from daily stock history). Extended part (it pays the Economic loading fee). The part left JLC's basic/preferred list. A through-hole part with no code (hand-fit or consign). The code's MPN isn't the design's MPN although the value fits: the assembler fits the code, so find out which one is right. A crystal code whose frequency isn't in the catalogue. |
 | replacements | For failed lines, and for extended resistors, capacitors and LEDs, it lists in-stock parts that meet the same spec: basic first, then preferred, then extended, with more stock and a lower price ranked higher. For an extended line it only offers basic or preferred parts. |
 
 Copper-only footprints (solder jumpers, wire pads, Tag-Connect, mounting holes, fiducials) and bare test pads with no

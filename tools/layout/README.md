@@ -181,9 +181,7 @@ Not done yet:
 
 - The MCU section (`USB_DP_MCU` / `USB_DM_MCU`, U201 to R202/R203) is never coupled on these placements. There is no
   room between the decoupling caps. That is a placement matter.
-- No pair vias: a run stays on one layer. No crossing of P and N.
-- No length tuning. Skew is left to KiCad 11's tuning pattern. The coupled runs themselves have skew under 0.2 mm;
-  most of what is left comes from the uncoupled parts.
+- (Done since, 2026-12-27: layer changes with `EROUTE_PAIR_VIAS=1`, skew bumps, see `skills/high-speed-pairs`.)
 - `pairdrc.py` still flags gap errors on short fan-outs near pads and on the uncoupled parts, so its error count is
   not a score. Read the uncoupled length and skew lines.
 

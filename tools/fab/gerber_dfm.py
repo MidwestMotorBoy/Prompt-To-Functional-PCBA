@@ -11,15 +11,20 @@ It never contacts a fab. Checks, each with fail/warn limits from tools/fab/jlc_r
   paste      apertures under the stencil limit, SMD pads with no paste, exposed pads with vias and full paste
   silk       silk line width, silk over mask openings (JLC clips it)
 Positions are printed in KiCad board coordinates (y down), so they can be typed into KiCad's cursor.
-Exit 1 if any check fails. Needs: pip install gerbonara shapely."""
+Without --stackup the default set is used and the report says so; make_fab.sh passes the set that fits the board.
+Exit 1 if any check fails, 3 if it could not run because a python module is missing. Needs:
+pip install --ignore-installed blinker gerbonara shapely."""
 import sys, os, re, json, math, argparse, collections, warnings, tempfile, zipfile
 warnings.filterwarnings("ignore")
-from gerbonara import LayerStack
-from gerbonara.utils import MM
-from gerbonara import graphic_primitives as gp
-from shapely.geometry import Point, LineString, Polygon, box
-from shapely.ops import unary_union, polygonize
-from shapely import affinity, STRtree
+try:
+    from gerbonara import LayerStack
+    from gerbonara.utils import MM
+    from gerbonara import graphic_primitives as gp
+    from shapely.geometry import Point, LineString, Polygon, box
+    from shapely.ops import unary_union, polygonize
+    from shapely import affinity, STRtree
+except ImportError as ex:
+    print("gerber DFM NOT RUN: %s. Install: pip install --ignore-installed blinker gerbonara shapely" % ex); sys.exit(3)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SAFE = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -129,6 +134,7 @@ def main():
     R = json.load(open(a.rules)); st = a.stackup or R["default"]; L = R["stackups"][st]
     rep = Report()
     # --- layers and names
+    if not a.stackup: rep.add("layers", "warn", "no --stackup given: checked with the default set %s, which may not fit this board" % st)
     names = zipfile.ZipFile(a.src).namelist() if a.src.endswith(".zip") else os.listdir(a.src)
     rep.touch("layers")
     for n in names:
@@ -320,10 +326,11 @@ def main():
     return finish(a, rep, st, summary)
 
 def finish(a, rep, st, summary):
+    status = json.load(open(a.rules))["stackups"][st].get("_status")
     ok = not any(x["severity"] == "fail" for x in rep.f)
     out = {"result": "pass" if ok else "FAIL", "stackup": st, "checks": {c: rep.status(c) for c in rep.seen}, "summary": summary, "findings": rep.f}
     lines = ["## Gerber DFM gate (offline, on the uploaded zip): %s" % out["result"], "",
-             "Rules: `tools/fab/jlc_rules.json` stack-up `%s`. Positions are KiCad board coordinates in mm. This is not JLC's own DFM check; their upload page stays the final word." % st, "",
+             "Rules: `tools/fab/jlc_rules.json` stack-up `%s`. Positions are KiCad board coordinates in mm. This is not JLC's own DFM check; their upload page stays the final word." % st, ""] + ([status + ".", ""] if status else []) + [
              "| Check | Result |", "|---|---|"] + ["| %s | %s |" % (c, s) for c, s in out["checks"].items()] + [""]
     if summary:
         lines += ["Board %.2f x %.2f mm, %d copper layers, %d holes, smallest drill %.2f mm." % (summary["board_mm"][0], summary["board_mm"][1], summary["copper_layers"], summary["holes"], summary["min_drill"])]

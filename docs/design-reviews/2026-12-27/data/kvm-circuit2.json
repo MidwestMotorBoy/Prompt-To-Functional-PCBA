@@ -1,0 +1,151 @@
+{
+ "board": "kvm",
+ "role": "circuit",
+ "findings": [
+  {
+   "id": "kvm-V1",
+   "severity": "blocks",
+   "title": "The three HDMI sockets are 18 mm apart, but ordinary HDMI plugs are about 20 to 20.6 mm wide, so the three cables the KVM needs do not fit together",
+   "where": "J503 (116, 107.025), J501 (134, 107.025), J502 (152, 107.025), rear edge; also set in mech.json 'fixed' and its fixed_why ('18 mm pitch')",
+   "evidence": "Pitch = 134-116 = 152-134 = 18.0 mm. Moulded plug width, web: StarTech gives 20.19 mm (HDMIMM80AC) and 20.45 mm (HDMM30MA) (community.startech.com thread 635); the Molex cable drawing 2012390172 (farnell cad/3048135) carries '2X 20.6 +-0.2' and '2X 11.2 +-0.3', which read as plug width and height although the text extract does not label them. Two neighbouring plugs need (20.19+20.45)/2 = 20.3 mm; 18.0 mm leaves an overlap of about 2.3 mm at each of the two gaps. The sockets are in one row at one height, so the plugs cannot pass over each other. The footprint courtyard is only 17.0 mm wide (+-8.5), so DRC sees 1 mm to spare. J502 to J301 is also 18.0 mm (170-152) and tight for the same reason.",
+   "evidence_source": "web",
+   "consequence": "With usual cables the second plug will not seat beside the first: the monitor plus both computers cannot be connected at once. Only slim-hood cables, or one short extension lead, get round it.",
+   "fix": "Put J503, J501 and J502 at 22 mm pitch or more (23 mm is comfortable) and give J502 to J301 at least 21 mm. That needs about 11 mm more width: J503 is already near hole H1 and the USB and jack positions fill the rest, so widen the 116 mm outline or move the 12 V jack to a side edge.",
+   "confidence": 0.85,
+   "missed_because": "The courtyard and overlap checks use the socket body. mech.json records the pitch as a chosen number, and nothing holds the size of the mating plug.",
+   "general_rule": "Space edge connectors by the mating plug's overmould, not the socket's courtyard: pitch at least the widest common plug plus 1 to 2 mm (HDMI about 22 mm). Store a plug envelope for each connector and check overlaps outside the board edge.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-V2",
+   "severity": "should_fix",
+   "title": "The monitor never sees a disconnect when the KVM switches, so HDMI 2.0 settings left by one computer can stay in force for the other",
+   "where": "U505.4 (EN) tied to 3V3, U505.1 -> HO_5V -> J503.18; HO_HPD J503.19 -> U501.14; no MCU pin on either net",
+   "evidence": "U505 EN is wired to 3V3 and HO_5V has only C502, J503.18 and U505.1 on it, so the monitor's +5 V is steady while U501 changes ports. HPD is the monitor's own output, so U501 only hides it from the computers (R513/R523 pull the unselected one low). For 4K60 a source writes scrambling and the 1/40 clock ratio into the monitor's SCDC registers over DDC. Linux drm kernel-doc (lkml 2605.2/09450, web) says the sink's SCDC status is reset on disconnect; here there is no disconnect at the monitor. That the sink's trigger is loss of +5 V (HDMI 2.0 section 10.4) is from memory: I could not open the specification. A related commit (lkml 2605.1/03009, web) reports a blank screen or 'no signal' when source scrambling and sink ability disagree, in the opposite direction. A source that supports SCDC normally rewrites both bits; one that only knows HDMI 1.4 never does.",
+   "evidence_source": "web",
+   "consequence": "Computer 1 at 4K60, press the button, and computer 2 with an HDMI 1.4 output (older laptop, 1080p) may give a black screen until the monitor is power-cycled or unplugged. Depends on the monitor. Firmware cannot cure it because no pin controls the monitor's 5 V.",
+   "fix": "Drive U505.EN from a spare MCU pin (U601 pin 2 PB9/PC14 or pin 3 PC15) with a 10k pull-up to 3V3 so a blank board still works. Firmware: HDMI_EN low, monitor 5 V off for 200 ms or more, change HDMI_SEL, 5 V on, HDMI_EN high. U505 discharges its output through about 470 ohm (TI, web): 470 x 10 uF = 4.7 ms, so the drop is quick.",
+   "confidence": 0.55,
+   "missed_because": "Every net is legal. The checks have no model of what the monitor remembers from the previous source.",
+   "general_rule": "When a switch changes who is talking to a device that keeps state, the board must be able to make that device see a real disconnect. Ask for each switched port: which signal tells the far end that its partner changed, and can the controller drive it?",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "kvm-V3",
+   "severity": "improve",
+   "title": "The two select LEDs are not marked, so nothing on the board says which light means which computer",
+   "where": "D601 (127, 170.8), D602 (131, 170.8), D102 (123.6, 170.8), F.Silkscreen",
+   "evidence": "The board's text items are SWD, REMOTE, HDMI OUT, SELECT, HDMI 1, HDMI 2, USB-A 1/2, USB 1, USB-A 3/4, USB 2, 12V 2.5A and KVM: none by D601 or D602. Both are the same blue part 4 mm apart, next to the green power LED; only reference numbers are printed. Pin 17 (LED1) drives D601 and pin 20 (LED2) drives D602.",
+   "evidence_source": "computed",
+   "consequence": "The user sees one of two identical blue lights and has to learn by trial which computer it stands for.",
+   "fix": "Print '1' by D601, '2' by D602 and 'PWR' by D102 on F.Silkscreen.",
+   "confidence": 0.9,
+   "missed_because": "Silkscreen rules test overlap and size, not whether an indicator has a meaning printed beside it.",
+   "general_rule": "Every LED, button, header and connector a person uses needs a printed function, not just a reference number. Check for board text within a few mm of each.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-V4",
+   "severity": "improve",
+   "title": "The computer 2 path cannot be selected without firmware, and there is no pad or jumper to force it",
+   "where": "HDMI_SEL: R501.1, U501.17, U601.15; USB_SEL: R301.1, U301.9, U601.11; no test points on the board",
+   "evidence": "Both select nets are pulled low by 10k (R501, R301), which picks computer 1. Each has exactly three pads, all 0402 or fine-pitch IC pins, and the board has no TP reference. bringup/hints.json asks for a picture 'then with HDMI_SEL high from J502', but gives no way to make it high. The README says the firmware is not written.",
+   "evidence_source": "computed",
+   "consequence": "At first bring-up half of the fast paths (J502, J302) can only be tested by soldering a wire from 3V3 to an 0402 resistor, or after writing code.",
+   "fix": "Add a 2-pin header or solder jumper from 3V3 through 1k to HDMI_SEL and to USB_SEL (1k against the 10k pull-down gives 3.0 V, above both switches' VIH of 1.4 V and 2.0 V), plus 1 mm test pads on HDMI_EN, HUB_RST, USB_OE_N and HUB_ON.",
+   "confidence": 0.8,
+   "missed_because": "The bring-up planner checks that expected voltages exist, not that a step's stimulus can be applied by hand.",
+   "general_rule": "If a board must be testable with a blank controller, every strap state the plan uses needs a jumper or pad. For each bring-up step ask: where does the person touch the board?",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-V5",
+   "severity": "improve",
+   "title": "The remote-button wire goes straight from the header to a controller pin with no series resistor or ESD part",
+   "where": "J602.1 -> BTN -> U601.1 (PB7/PB8); J602 at (102.8, 157)",
+   "evidence": "BTN carries only SW601, R601 (10k pull-up), C604 (100 nF to ground), J602.1 and U601.1. Every other net that leaves the board on a signal connector passes an ESD array (U5x3, U3x2, U403/U404). C604 absorbs part of a strike, but the pin and C604 connect to the wire directly. J602 is meant for a cable to a desk button people touch.",
+   "evidence_source": "computed",
+   "consequence": "A static discharge at the remote button may reset or damage the controller. The board then falls back to computer 1 and the button is dead.",
+   "fix": "Put 1k between J602.1 and the BTN node and a 5 V ESD diode from J602.1 to ground at the header. The 1k is safe for the logic: 3.3 x 1/11 = 0.3 V when pressed.",
+   "confidence": 0.6,
+   "missed_because": "J602 is a generic pin header, so no rule treats it as a port that leaves the box.",
+   "general_rule": "Any header meant for a cable outside the enclosure is an external port and gets the same ESD part and series resistance as a named connector. Mark headers 'internal' or 'external' in the source.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-V6",
+   "severity": "improve",
+   "title": "The select button is pressed from above, 4.5 mm in from the front edge, so in any case it cannot be reached from the front where the USB ports are",
+   "where": "SW601 TS-1187A-B-A-B at (118, 169.5), front edge y = 174; LEDs D601/D602 at y 170.8 also face up",
+   "evidence": "The footprint is the 4-pad surface-mount TS-1187A tactile, whose plunger points away from the board (memory; the maker's sheet was not opened). SW601's centre is 174 - 169.5 = 4.5 mm from the edge. J401/J402 open through the front edge. Requirement MECH-003 only asks that the button 'sit at the front edge'.",
+   "evidence_source": "computed",
+   "consequence": "On the bare board it works by pressing down. In a case the only control needs a hole or plunger in the lid, and the LEDs need light pipes.",
+   "fix": "Use a right-angle tactile switch with its plunger past the front edge and side-view LEDs beside it, or decide now that the lid carries the button and J602 feeds it.",
+   "confidence": 0.6,
+   "missed_because": "The mechanical gate checks position near an edge, not the direction a control is operated from.",
+   "general_rule": "For every control and indicator record the direction a person approaches it from, and check it against the panel that side of the enclosure.",
+   "checkable": "reviewer"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "Assumptions not accepted by the owner (two computers, four ports, 4K60, 12 V jack, no EDID memory)",
+   "status": "STILL THERE",
+   "note": "requirements.yaml still lists them as open; no EDID memory in the netlist"
+  },
+  {
+   "item": "Limits typed from memory for TPS2051C, TPD4E02B04, TPD4E05U06, STM32G030 (my blocks)",
+   "status": "STILL THERE",
+   "note": "Files still say UNVERIFIED. TPS2051C pin order, active-high enable and current limit now agree with TI's sheet (web)"
+  },
+  {
+   "item": "Part rotations to check in JLCPCB's preview",
+   "status": "STILL THERE",
+   "note": "ORDER-NOTES.md lists U505, U511-U533, U601, D601 and D602"
+  },
+  {
+   "item": "Firmware and enclosure do not exist",
+   "status": "STILL THERE",
+   "note": "The button and LEDs do nothing on a blank board"
+  },
+  {
+   "item": "27 references hidden",
+   "status": "UNCLEAR",
+   "note": "not counted"
+  },
+  {
+   "item": "Stack-up, USB-B stock, vias in pads, 1.1 V loop, 5 V converter heat, Type-B footprint, certification",
+   "status": "UNCLEAR",
+   "note": "outside blocks 5xx and 6xx; left to the other reviewers"
+  }
+ ],
+ "checked_ok": [
+  "TS3DV642 (U501): all 42 pins and the pad match TI's pin table (web, SCDS343). EN high, SEL1 high, SEL2 low joins every port A channel including DDC, HPD and CEC; SEL2 high joins port B. So R501 low selects computer 1, as intended",
+  "HDMI lane order is the same on all three connectors: D2, D1, D0, CK on switch channels 0 to 3, no P/N swap; connector pins 1 to 19 follow the standard Type A order",
+  "HDMI signals at 3.3 V and DDC, HPD, 5 V at 5 V are inside the switch's 0 to 5.5 V I/O range with VCC at 3.3 V (2.6 to 4.5 V). TI states power-off leakage protection, so an unpowered KVM does not load the computers through U501",
+  "TPS2051C (U505): pins 1 OUT, 2 GND, 3 FLT, 4 EN, 5 IN; enable is active high for the TPS2051C; 0.5 A rating against 55 mA; limit 0.65 to 1.05 A (web)",
+  "Each computer's HDMI 5 V only feeds a 100k/100k divider: 25 uA, 2.5 V typical and 2.75 V at 5.5 V, below 3V3",
+  "R513/R523 100k against the usual 1k HPD source in the monitor drops only about 1 %, so the selected computer sees a valid high",
+  "STM32G030F6 supply, reset, SWD and used pins match the TSSOP-20 drawing in DS12991. A blank part runs ST's loader, which uses PA2/PA3 and PA9/PA10 (section 3.5); none of the select or reset lines are on those pins, and HDMI_EN on PA9/PA11 is already pulled high",
+  "J601 order 3V3, SWCLK, GND, SWDIO, NRST matches the first five pins of ST's Nucleo SWD header (memory)",
+  "Blue LEDs with 1k from 3.3 V: forward voltage 2.7 to 3.4 V is quoted at 20 mA (LCSC); at under 1 mA it is lower, so they are dim but should light",
+  "Button: 10k and 100 nF give 1 ms, enough with firmware debounce"
+ ],
+ "good_practice": [
+  "Passive defaults choose a working state (computer 1, video and USB on) with a blank controller",
+  "The monitor's 5 V comes from the KVM through a current-limited switch, and each computer's 5 V is only measured, so the two computers are never tied together",
+  "Pull-downs on each HPD input side make the unselected computer see a clean unplug",
+  "Switch channels are assigned to connector order so four HDMI pairs per port run without crossings, with the choice written in the source",
+  "ESD arrays on every HDMI contact that carries a signal, with separate low-capacitance parts for the fast pairs",
+  "Connectors are labelled by function (HDMI OUT, HDMI 1, HDMI 2, USB 1, USB 2) in matching numbers"
+ ],
+ "not_checked": [
+  "HDMI 2.0 specification text on when a monitor clears its SCDC registers: not public, so V2 rests partly on memory",
+  "TI, Molex and switch-maker PDFs could not be downloaded (network refused ti.com); TI facts come from WebFetch paraphrases",
+  "4K60 eye opening through the switch, ESD parts and two cables: needs a bench test or channel simulation",
+  "Exact width of a slim HDMI plug that would fit at 18 mm pitch",
+  "USB 3 Type-B plug width against the 17 and 18 mm spacing: no source found",
+  "AN2606 pin list for the blank STM32G030 loader was not opened; I used the datasheet summary",
+  "Power (1xx), hub and USB (2xx to 4xx): the other reviewer's blocks"
+ ]
+}

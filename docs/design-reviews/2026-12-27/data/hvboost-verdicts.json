@@ -1,0 +1,140 @@
+{
+ "board": "hvboost",
+ "verdicts": [
+  {
+   "id": "hvboost-C1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Netlist/top.py: D202 K=HV, A=OVP_A; R218 OVP_A to FBX; R212 FBX to GND; D203 FBX to 3V3. Nothing else reaches SHDN, VC, SS or GATE. Fault step by step, R212 (or FBX) shorted to GND: (1) FBX = 0 V, so the loop asks for full current and neither regulation nor the +8 % lockout can act; (2) HV passes 171 V; (3) above VBR (201-222 V) D202 conducts, but (HV-VBR)/10k flows through R218 into the short, so FBX stays 0 V and D202 is only a 10k load; (4) D203/U403 see nothing; (5) HV rises to power balance. Recomputed: 163k total on-board load, P = 7.23 W x k (k = frequency foldback factor), HV for VBR 201/222: k=0.1 220/238, 0.2 245/261, 0.3 266/282, 0.5 302/317, 1.0 372/386 V, same as the finding. Limits crossed: 225 V needs only k > 0.05-0.12, 250 V needs k > 0.15-0.22. The foldback exists (LT3757 data sheet text p.13, web) but its value at FBX = 0 is only a curve and I could not read it. D202 would also carry 0.9-2 W at k 0.2-0.5, so it heats and VBR rises. No mitigation elsewhere: no firmware exists, and the 300 mA supply limit of plan stage S4E still allows 3.6 W. README Safety, FLT-002 and plan rows S4A.R.FBX and S4D.RESTORE do claim 225 V for this fault. Open top resistor: FBX is free, HV holds at VBR + 3.2 V = 204-225 V: that claim is right.",
+   "correction": "The loss of the 225 V limit is certain. Passing 250 V is likely but depends on the unread foldback value: 'can', not 'will'. The same loss occurs if the FBX pin itself goes open (see missed).",
+   "fix_ok": "Yes, right in principle. Checked: trip at VBR + about 1.3 V (0.65 V across 10k base-emitter, 0.65 V across R218); SHDN needs only (3.3-1.22)/10k = 0.2 mA to fall under 1.22 V; if D202 shorts, base current is 17 mA (fine for a 3904) and SHDN stays low, so fail-safe; D202 leakage no longer shifts the output. The result is hiccup, not linear regulation, so plan stage S4H and its limits must be rewritten. Add about 1 nF base-emitter against switch-node pickup, keep D203/U403 for an open R212. It does NOT cover L1: D202 also needs its own HV connection. Both fixes are needed together. Also have firmware drop EN above about 185 V or if HV_MON is implausible, as a third layer only."
+  },
+  {
+   "id": "hvboost-L1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Rebuilt net HV from board.e.json with my own shapely script and removed every via, track and zone in turn. Removing via (149.6,109.45), via (149.6,130.05) or the B.Cu track between them (0.3 mm wide, 20.6 mm) gives exactly {D201.1,C208.1,C209.1,C210.1,J301.4} and {R209.1,D202.1,R401.1,R213.1,R215.1}. Fault step by step: (1) link opens, the far island is discharged through its resistors to 0 V; (2) FBX = 0 V, the controller goes to full current; (3) D202's cathode is on the dead island, so it cannot conduct; (4) HV_MON = 0 V and D204 dark; (5) the live output has no bleeder and no load, so there is no power balance at all: it rises until a part breaks down (250 V capacitors, 300 V MJD340 through a connected load, 400 V D201, 500 V Q201). 171 to 250 V needs 35 mJ = 387 cycles, to 400 V 137 mJ = 1520 cycles at 90 uJ: 4 and 15 ms at 100 kHz, longer by 1/k with foldback. Unlike C1 the end voltage does not depend on the foldback value.",
+   "correction": "None on the facts. Low probability (a via or track must open), severe result with every indicator reading safe.",
+   "fix_ok": "Yes, with detail: put R401 on D202's new link, not on R209's. Then loss of R209's link leaves D202 and the monitor alive, and loss of D202's link shows as HV_MON = 0 V. In2 is free there (its only pour, V12, ends at x = 133.1). Two vias per layer change on both links. Keep the bleeder and LED on the new link or directly on the output pour. With C1's fix as well, both single faults are covered; either fix alone leaves the other open."
+  },
+  {
+   "id": "hvboost-C2",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Asked the Sunlord SWRB-S table (platan.ru, web): SWRB1205S-330MT 33 uH +-20 %, 0.057 ohm, Ir 2.10 A; SWRB1207S-330MT 0.065 ohm, 3.00 A. One current column, no definition. Limit = 100/110/120 mV / 47 mohm = 2.13/2.34/2.55 A: all above 2.10 A. sim.json check ilim_max uses rating_a:L201 labelled 'L201 2.6 A', i.e. the value text. Peak with L -20 % and 5.8 W: 2.10 A, confirmed. The LCSC data sheet did not open.",
+   "correction": "This is README open item 3 (already known) with a number added. 'It fails' is proven against Ir, not against saturation, because the maker's page does not define Ir. In normal nominal use (1.76 A) the part is inside its rating.",
+   "fix_ok": "Yes: SWRB1207S-330MT at 3.00 A clears 2.55 A. I did not verify its land pattern, height or stock. Correct the value text and make the sim read a maker's rating."
+  },
+  {
+   "id": "hvboost-C3",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "requirements.yaml SRC-002: supply 1.0 A continuous; SRC-004: reversal shall blow the fuse; F101 is 2 A slow. 1 A is half the fuse rating, so it never opens; the 50 mA bring-up limit likewise. Path: GND, D101 forward, V12, F101, plus R207, Q201 body diode, L201. V12 sits near -0.7 to -1 V. LT3757 data sheet lists no negative VIN limit (web). Fuse time-current table could not be fetched, so behaviour at 3 A stays unproven.",
+   "correction": "'No protection' is too strong: D101 still clamps to about -1 V and a 1 A source may do no damage. A source able to give a large multiple of 2 A (the 4S pack in SRC-001) does blow the fuse. The bad range is about 2-4 A: 2-4 W in D101 for a long time. SRC-004 as written is not met.",
+   "fix_ok": "Yes. P-FET after F101 with D101 downstream on V12 works: 9 V gate drive is enough, and the 12 V zener limits VGS during a 26 V surge. The Schottky is simpler (about 0.24 W) but lowers the 9 V minimum input to about 8.6 V."
+  },
+  {
+   "id": "hvboost-C4",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "hvboost-L2",
+   "what_i_checked": "clean.kicad_pcb has 0 gr_text. The render fab/hvboost-top.png shows only reference names and pin-1 triangles. Pads: J301.1 GND (y 127.62), .2 OUT1, .3 OUT2, .4 HV (y 112.38). J401.1 = 3V3, J402.1 = GND.",
+   "correction": "Same as L2; count once.",
+   "fix_ok": "Yes. Print it on both sides at J301."
+  },
+  {
+   "id": "hvboost-L2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Same evidence as C4: 0 gr_text, render, pad nets and coordinates.",
+   "correction": "Same fault as C4; keep this one, it has the fuller fix.",
+   "fix_ok": "Yes."
+  },
+  {
+   "id": "hvboost-L3",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Own transform of each reference text: 15 texts are within 0.5 mm of another part's centre. R212 text (134.43,126.80) is 0.29 mm from C205 and 1.43 mm from R212; C205 text 0.27 mm from R203; R301/R302, R303/R304 and D204/R217 are swapped pairs. In total 36 references have another part as nearest centre. The render agrees.",
+   "correction": "Severity lowered. Assembly uses the CPL, not the silkscreen, and the one hand swap (R212) is guarded: after fitting 39k the plan requires HV/FBX = 28.7 before JP201 is fitted, and after restoring it repeats S4A.R.FBX and the 106.9 ratio. The likely cost is wasted rework, not a dangerous start. Centre distance over-counts for large parts; 15 is the meaningful number.",
+   "fix_ok": "Yes; fix it in the same silkscreen pass as L2, R212 first."
+  },
+  {
+   "id": "hvboost-C5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "tools/sim/cards/LT3757.json comp_guidance p.13: 5k-50k, 470 pF-22 nF, parallel 10-100 pF. Board: R204 68k + C206 22n, nothing else on VC. 230 uS x 68k = 15.6; 22 pF pole 106 kHz = 4.4 deg at 8.1 kHz; 100 pF pole 23 kHz = 19 deg.",
+   "correction": "The 1 A figure is a worst case for a pickup that lasts; it is not shown to occur.",
+   "fix_ok": "Yes: 51.7 - 4.4 = 47 deg, still above 45. Rerun the gate."
+  },
+  {
+   "id": "hvboost-C6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "hvboost-L7",
+   "what_i_checked": "71 footprints = 67 parts + 4 holes, none a test point. plan.md asks for fixed probes on HV_SW and SW_SRC.",
+   "correction": "Same as L7.",
+   "fix_ok": "Yes. Keep the HV_SW pad small and at 1.25 mm clearance."
+  },
+  {
+   "id": "hvboost-L7",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Same evidence as C6.",
+   "correction": "",
+   "fix_ok": "Yes; merge with C6's list. No copper added on FBX."
+  },
+  {
+   "id": "hvboost-L4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Pad outlines of J101.2, J301.1, J401.3 and J402.1 touch GND fill over 100 % of the perimeter on F.Cu, In1.Cu and B.Cu; 17 zones have connect_pads yes.",
+   "correction": "",
+   "fix_ok": "Yes."
+  },
+  {
+   "id": "hvboost-L5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "U201 pad 11 (132.56-134.44, 120.66-122.34) holds one via, (133.45,121.55), 0.3 mm drill. The pad also joins the F.Cu GND pour.",
+   "correction": "",
+   "fix_ok": "Yes."
+  },
+  {
+   "id": "hvboost-L6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "B.Cu HV track x 149.6, y 109.45-130.05, 0.3 mm. No In2 track east of x = 140; the In2 V12 pour ends at x = 133.1.",
+   "correction": "",
+   "fix_ok": "Yes, together with L1. J301's joints stay live on the underside."
+  },
+  {
+   "id": "hvboost-L8",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "JP201 pads (125.95,115.55) and (125.95,118.09), 5.63 and 7.88 mm from the HV_SW pour. No courtyard overlaps x 101-111, y 118.5-125.5.",
+   "correction": "",
+   "fix_ok": "Yes; EN_MCU and EN_ARM are slow low-voltage lines, and R201/R202/C204 stay at U201."
+  }
+ ],
+ "missed": [
+  {
+   "severity": "should_fix",
+   "title": "An open FBX pin joint also defeats both over-voltage paths",
+   "evidence": "U201.2 connects to R212, R211, R218 and D203 only through one 0.15 mm F.Cu track (132.95,124.25) to (132.95,125.55). If that track or the pin 2 solder joint opens, the divider and D202/R218 both drive a node the chip no longer sees. The LT3757 card gives 70 nA bias into FBX, so a floating pin most likely falls towards 0 V and the controller goes to full current (inference, not a data sheet statement). HV then rises as in C1. The ohm check at R212 (S4A.R.FBX) and the ratio check both pass, because they are made on the resistor side.",
+   "fix": "C1's NPN from D202 to SHDN covers it. Until then add an unpowered check at U201 pin 2 itself (10.1 kohm to GND, probe on the lead), and trip EN from HV_MON.",
+   "general_rule": "Test a backup protection against an open at the controller's sense pin as well as against faults in the divider; measure the divider at the chip pin, not at the resistor."
+  }
+ ]
+}

@@ -1,0 +1,189 @@
+{
+ "board": "kvm",
+ "role": "layout",
+ "findings": [
+  {
+   "id": "kvm-L1",
+   "severity": "blocks",
+   "title": "The three HDMI receptacles are 18 mm apart, but ordinary HDMI plug bodies are about 20 mm wide, so the cables do not fit side by side",
+   "where": "J503 (116.0), J501 (134.0), J502 (152.0), y 107.025, rear edge; also J502 to USB-B J301 (170.0), 18.0 mm",
+   "evidence": "Pitch from designs/kvm/mech.json 'fixed': 134-116 = 152-134 = 18.0 mm. Three published cable drawings carry a plug-body size of about 20 x 11 mm: StarTech HDMMxxMA diagram (20.0 +/-0.3 and 20.5 +/-0.3 with 11.0 and 11.2), Secomp/VALUE 11995731 (19.8 +/-0.3 with 11.2), L-com drawing farnell.com/cad/2629230.pdf (19.9 with 11.2). Two 19.8 mm bodies need at least 19.8 mm pitch: they collide by 1.8 mm; two 20.5 mm bodies by 2.5 mm. The PDFs were read as extracted text, so that the ~20 mm number is the width is my reading (the 11.2 mm partner number and three makers agreeing support it; it also matches my memory of real plugs).",
+   "evidence_source": "web",
+   "consequence": "With an ordinary cable in the middle socket J501 (computer 1), neither neighbour goes in. A KVM needs all three. Only slim-body cables (under about 17.5 mm) or short extension leads would work.",
+   "fix": "Set HDMI pitch to 23 mm or more (e.g. J503 113, J501 136, J502 159) and move J301, J302, J101 right; the board grows about 14 mm in width. HDMI to USB-B at 21 mm or more. Before that, measure the intended cables with a caliper.",
+   "confidence": 0.8,
+   "missed_because": "The placement gate compares receptacle courtyards (16-17 mm wide, they clear each other). Nothing in mech.json describes the plug that goes in, and MECH-001 says 'the width is what seven connectors in a row need' without a plug width.",
+   "general_rule": "For every edge connector declare the envelope of the mating plug with its overmold (width, height, max tolerance) and check neighbours by plug envelope plus 2 mm finger/tolerance gap, not by receptacle courtyard.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-L2",
+   "severity": "should_fix",
+   "title": "The second supply pin of the HDMI switch has no bypass capacitor: both capacitors sit at pin 1, 10 mm away",
+   "where": "U501 pin 16 (VCC) at (144.80,126.69), F.Cu; C503 (134.47,127.40), C504 (134.32,126.05); pin 1 at (137.30,126.69)",
+   "evidence": "Board dump: nearest 3V3 capacitor pad to U501.16 is C503.1: sqrt(10.33^2+0.71^2) = 10.4 mm (pin 1: 2.9 mm). Pin 16 reaches the 3V3 sheet through one via at (145.70,128.10), 1.7 mm away. top.py line 253 binds both parts to 'U501.VCC', a name shared by pins 1 and 16. Every hub supply pin has a capacitor within 2.9 mm, so this pin is the exception.",
+   "evidence_source": "computed",
+   "consequence": "The pass gates of a 6 Gbit/s switch take their gate supply from this pin; noise on the 3V3 sheet (hub, controller) reaches one end of the chip unfiltered. Seen, if at all, as reduced HDMI margin at 4K60 that is hard to trace; it may work without it.",
+   "fix": "Add a 100 nF 0402 with its 3V3 pad within 2 mm of pin 16, near (146.3,128.5), GND pad with its own via; or move C503 there and keep C504 at pin 1. R501 (147.9,128) moves a little.",
+   "confidence": 0.8,
+   "missed_because": "The bypass rule was declared by pin NAME; the check is satisfied by the nearest pin of that name.",
+   "general_rule": "Bypass capacitors are declared and measured per supply pin number, not per pin name: every supply pin needs its own capacitor within a stated distance.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-L3",
+   "severity": "improve",
+   "title": "The 5 V inductor and its output capacitors stand on two separate top pours 1.03 mm apart, so all output ripple goes down to the inner layer and back through one via per capacitor",
+   "where": "L101.2 pour (x 211.27-215.70, y 131.95-138.44), C107-C110 pour (x 204.05-215.70, y 139.47-144.55), F.Cu, net 5V",
+   "evidence": "Distance between the two filled 5V polygons = 1.03 mm, over 4.4 mm of facing width, with nothing between them. The only link is In2: 7 vias at L101.2 (213.35-214.95, 134.35-135.95), then one 0.3 mm via in each capacitor's 5V pad (C107 213.55,141.45; C108 211.15,141.45; C109 208.75,141.45; C110 206.35,142.65). DC is fine: 4 A / 7 = 0.57 A per via. Same pattern on the GND side: one via per capacitor.",
+   "evidence_source": "computed",
+   "consequence": "More switching ripple on the 5 V layer, which feeds the ports, than the 88 uF should give. Also ties the 4 A path to vias in L101's solder pad, which are the ones flagged for solder loss.",
+   "fix": "Extend the lower 5V pour up across y 138.4-139.5 at x 211.3-215.7 (one zone). Then L101's vias can move off its pad into that strip.",
+   "confidence": 0.85,
+   "missed_because": "The net is connected and the DC solver sees low resistance; no rule asks for a same-layer path from inductor to output capacitor.",
+   "general_rule": "A converter's inductor, output capacitors and power vias should meet on one outer pour in that order: inductor, capacitors, then vias to the plane.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-L4",
+   "severity": "improve",
+   "title": "Nothing tells the user which LED means computer 1, computer 2 or power, and the debug header has no pin names",
+   "where": "D102 (123.6,170.8), D601 (127.0,170.8), D602 (131.0,170.8), front edge; J601 (102.8,140.0-150.16); J401/J402",
+   "evidence": "All 12 silkscreen texts in clean.kicad_pcb: SWD, REMOTE, HDMI OUT, SELECT, HDMI 1, HDMI 2, USB-A 1/2, USB-A 3/4, USB 1, USB 2, 12V 2.5A, KVM. The LEDs carry only D102/D601/D602, and D601 and D602 are the same blue part 4 mm apart. J601 order is 3V3, SWCLK, GND, SWDIO, NRST and is not printed.",
+   "evidence_source": "computed",
+   "consequence": "The selected computer can not be read from the board; the person wiring the probe must open the schematic, with 3V3 next to SWCLK.",
+   "fix": "Silk 'PWR', '1', '2' above the LEDs near y 168.5 (move R107 or its text), and '3V3 CLK GND DIO RST' beside J601 at x 104.5.",
+   "confidence": 0.95,
+   "missed_because": "silk.py prints a hand-made label list; no check compares it with the user-facing parts.",
+   "general_rule": "Every LED, button, header pin and port a person uses needs its function on the silkscreen, not its reference; generate these labels from the net names.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-L5",
+   "severity": "improve",
+   "title": "No test points and no ground clip point, although the bring-up plan has meter checks on more than a dozen nets",
+   "where": "Whole board; plan.md S1/S2JACK: 12V_FUSED, 12V, 5V, 1V1, 3V3, HO_5V, FB5, FB1V1, SW5, SW1V1, HUB_VBUS, HUB_ON, PG5",
+   "evidence": "No footprint named TestPoint in clean.kicad_pcb (count 0). FB5, FB1V1 and HUB_VBUS exist only on 0402 resistor pads (about 0.55 x 0.62 mm) and IC pins; FB1V1 track is 2.3 mm long in all. The only header ground pins are J601.3 and J602.2, both at the far left edge, about 95 mm from U101.",
+   "evidence_source": "computed",
+   "consequence": "The first power-up is done by hand-held probe on 0402 parts beside live 12 V; a slip bridges FB to 5 V. No short scope ground at the 5 V or 1.1 V converter, where README item 6 asks for a switch-pin measurement.",
+   "fix": "1 mm round pads for 12V, 5V, 3V3, 1V1, HO_5V, and a GND loop or two plated 1 mm holes near (207,148); a small GND pad beside SW1V1 for a spring-tip probe. No stubs on the fast pairs.",
+   "confidence": 0.9,
+   "missed_because": "The bring-up planner lists nets to measure but does not ask whether each has a probe point.",
+   "general_rule": "Each net the bring-up plan measures needs a named probe point, and each switching converter a ground point within 10 mm.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-L6",
+   "severity": "improve",
+   "title": "The order files have no assembly rails or fiducials, and connectors overhang both long edges where rails would normally go",
+   "where": "Outline 100-216 x 100-174; J301/J302 mouth at y 98.99; J401/J402 flange about 1 mm past y 174; L101 pad to x 215.60",
+   "evidence": "0 fiducials in clean.kicad_pcb; no rail, panel or fiducial instruction in ORDER-NOTES.md. JLCPCB help 'how to add edge rails/fiducials for PCB assembly order' (web): both are required for standard assembly, rails at least 5 mm wide, 3 to 4 fiducials of 1 mm. USB-B overhang: shell holes y 109.29 - 10.30 = 98.99, 1.0 mm past the edge. On the right edge L101's pad ends 0.40 mm and its courtyard 0.1 mm from the edge.",
+   "evidence_source": "web",
+   "consequence": "JLC engineering stops the order with a question or adds plain rails that the overhanging connectors foul; if rails go on the short sides, breaking off stresses L101's joint.",
+   "fix": "Supply the panel: rails 5 mm wide at top and bottom with routed relief at J301/J302/J101/J401/J402 or a gap larger than the overhang, 3 fiducials on them plus one near U201; move L101 at least 2 mm in from the edge.",
+   "confidence": 0.7,
+   "missed_because": "The fab gate checks gerbers of the bare outline; it has no assembly-panel step.",
+   "general_rule": "Before ordering assembly, state which edges the conveyor holds, where fiducials are, and how overhanging parts clear the rails.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "kvm-L7",
+   "severity": "improve",
+   "title": "All pours and planes join pads solidly, including through-hole ground pins in three planes and one side of 17 small capacitors",
+   "where": "J401/J402/J301/J302 GND and shell pins, J503/J501/J502 shells, J101.2/.3, J601.3, J602.2; capacitors C260-C263, C301-C304, C401, C402, C412, C432, C442, C501, C503, C504, C601",
+   "evidence": "Every (connect_pads ...) line in the board file reads 'yes' (solid). Measured: a 0.2 mm ring round J401.4, J301.4, J601.3, J602.2, J101.2 is 100 % copper on In1, In4 and B.Cu; the same for the 2.3 mm shell pins. The 17 0402 capacitors listed have 78-100 % copper round the supply pad and 0 % top copper round the ground pad.",
+   "evidence_source": "computed",
+   "consequence": "Ground pins of the USB stacks, jack and headers take a long time to wet when soldered by hand or wave: cold joints, incomplete hole fill, and a connector that is very hard to replace. Uneven heating of the 0402 parts adds some tombstone risk (lower, since the ground pad also has a via to the planes).",
+   "fix": "Thermal relief on GND planes and pours for through-hole pads (spokes 0.4 mm or more, gap 0.25 mm), keep solid for exposed pads, vias and U101/L101/Q101; relief on 0402 pads in the 3V3/5V pours.",
+   "confidence": 0.75,
+   "missed_because": "DRC accepts solid joints; the electrical and heat solvers reward them.",
+   "general_rule": "Solid plane joins only for power and heat pads; through-hole pins that a person or a wave solders get thermal relief unless their current forbids it.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "Assumptions (computers, ports, 4K60, jack, no EDID)",
+   "status": "STILL THERE",
+   "note": "requirements.yaml still marks them open"
+  },
+  {
+   "item": "Stack-up unverified (3313 typed from memory)",
+   "status": "STILL THERE",
+   "note": "not checked by me either"
+  },
+  {
+   "item": "USB-B stock 36",
+   "status": "STILL THERE",
+   "note": "sourcing.md, unchanged"
+  },
+  {
+   "item": "Vias in pads / solder theft",
+   "status": "STILL THERE",
+   "note": "121 pad-via coincidences on 82 two-pad C/R/L parts; L101.2 has 7 vias with 100 % paste"
+  },
+  {
+   "item": "Limits typed from memory",
+   "status": "UNCLEAR",
+   "note": "AP7361C-33E SOT223 pin order checked against ds/ap7361c.txt pin table: IN 1, GND 2, OUT 3, correct; the other files not checked"
+  },
+  {
+   "item": "U102 input loop / switch-pin spike",
+   "status": "STILL THERE",
+   "note": "layout unchanged"
+  },
+  {
+   "item": "U101 60 K rise",
+   "status": "STILL THERE",
+   "note": "8 footprint vias + 4 more under the pad; top ground pour only 34.7 mm2 to the left of the chip"
+  },
+  {
+   "item": "USB-B footprint drawn from the maker's sheet",
+   "status": "STILL THERE",
+   "note": "maker's drawing not reachable; pin 5-9 order still needs a real part or the sheet"
+  },
+  {
+   "item": "Part rotations",
+   "status": "STILL THERE",
+   "note": "36 flagged in ORDER-NOTES.md"
+  },
+  {
+   "item": "27 references hidden, no firmware or enclosure",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "Soft rules: crystal tracks, C303 far from its pin",
+   "status": "STILL THERE",
+   "note": "XI 10.3 mm with 2 vias, XO 12.2 mm with 3 vias; U301.30 is 5.1 mm from its nearest 3V3 capacitor pad"
+  }
+ ],
+ "checked_ok": [
+  "Pair lengths summed from tracks: every USB and HDMI pair matches P to N within 0.08 mm; equal via count on both lines of every pair",
+  "HDMI length: output 48.2-53.7 mm plus input 15.6-16.3 mm, under 71 mm in all; lane-to-lane difference about 5.5 mm on the output",
+  "In1 and In4 are one unbroken GND polygon each, so all F.Cu and B.Cu pairs have whole ground beside them; ground vias stand at the HDMI layer changes (y 114-117 and 128-133)",
+  "12 V path: jack, fuse, Q101, C101/C104/C103/C102, U101 in one top pour, no via needed; 1.9 A",
+  "5 V path: 7 vias at L101 (0.57 A each); 3 vias into each of U401 and U402 (about 0.6-0.75 A each at 1.8-2.2 A); 3 vias out for each port rail at 0.9 A",
+  "1V1 island in In3: narrowest part about 3 mm, estimated under 10 mV drop at 0.8 A",
+  "5 V feedback: FB5 track 4.3 mm, divider at (203-204,141-142), on the far side from the switch node; taps the 5 V sheet at (201.6,140.8)",
+  "ESD arrays are in line (flow-through) on the HDMI and SuperSpeed pairs, no stub",
+  "Each hub supply pin has a capacitor pad within 2.9 mm and a 1V1 via within 0.9 mm",
+  "M3 screw heads: nearest top copper 4.5 mm from H1's centre (J503 shell, ground), 5.4 mm at H4: clear of a 7 mm washer",
+  "USB-B pins 1-4: pins 1 and 4 on the same side, 1 behind 4, as in the standard socket as I remember it"
+ ],
+ "good_practice": [
+  "Two whole ground planes directly under the outer layers, supplies only on In2/In3: no pair crosses a split",
+  "Channel and polarity assignment chosen first so that pairs run without crossings: all 8 HDMI input pairs and the SuperSpeed pairs between sockets, switch and hub (U1/U2/UM/UH) run on F.Cu with no via",
+  "Scripted pairs with small local length bumps and a ground via at each layer change",
+  "Two dual port switches each beside their own USB stack, with the lower ports on one supply layer and the upper on the other",
+  "Rear edge for cables that stay, front edge for devices, button and LEDs"
+ ],
+ "not_checked": [
+  "USB-B socket pin order 5-9 and hole pattern against the Wuerth drawing: maker site blocked, distributor copy without dimensions, web-fetch budget ran out",
+  "Whether the HDMI shells or the Molex body need a track keep-out: H1_SDA (via 135.1,108.6), H2_SCL and HO_CEC run on F.Cu 0.4 mm behind the pad ends under the connector bodies; the drawing text gives no note",
+  "TI layout sections for TUSB8041, HD3SS6126, TS3DV642, LMR33640: ti.com blocked and not in ds/",
+  "Impedance, crosstalk and thermal were not solved again; I used the design's numbers",
+  "USB-B plug body width against the 17 mm J301-J302 pitch: no drawing found",
+  "The width of the HDMI plug drawings as pictures: only their text could be read"
+ ]
+}
