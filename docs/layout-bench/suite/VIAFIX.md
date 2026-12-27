@@ -9,7 +9,7 @@ held: it needs a new placement for R101 and D101. The r4 files are untouched in 
 |---|---|---|---|---|---|
 | sensor | 46 -> 0 | 5/5 -> 5/5 | 22/25 -> 22/25 | 83.2 -> 83.2 of 85 | R401, R402 are 1206; C402, C403, R403 moved 0.6 mm for them |
 | usbdev | 51 -> 0 | 7/7 -> 7/7 | 28/30 -> 28/30 | 63.9 -> 63.7 of 65 | nothing |
-| hbridge | 54 -> 0 | none | 8/9 -> 8/9 | HB_OLD -> HB_NEW of 85 | values of L301 (22u) and U301 only |
+| hbridge | 54 -> 0 | none | 8/9 -> 8/9 | 83.7 -> 83.6 of 85 | values of L301 (22u) and U301 only |
 | hvboost | 38 -> 0 | 12/13 -> 13/13 | 9/9 -> 9/9 | 63.6 (gate fail) -> 80.1 of 85 | U403, R406, R407 added; values of C206 and R204 |
 
 All four: 0 DRC errors, 0 open nets, every gate line passes. Both columns are graded with the same kit on the same day, so
