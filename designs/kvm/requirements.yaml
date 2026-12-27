@@ -83,7 +83,7 @@ requirements:
     value: {max: 4.0, unit: A}
     source: derived
     status: agreed
-    rationale: LMR33640 buck, TLV62569 buck, AP7361C linear regulator.
+    rationale: TPS56637 buck, TPS562201 buck, AP7361C linear regulator.
     verification: {method: bench, check: rails at full load}
     consumers: [top.py, budgets.power]
 
@@ -250,9 +250,9 @@ budgets:
       - {name: HO_5V, v: 5.1, i: 0.055, req: LOAD-001}
     efficiency_min: 0.80
     losses:
-      - {what: U101 LMR33640 and L101 at 4 A (about 92 %), w: 1.7}
+      - {what: U101 TPS56637 and L101 at 4 A (about 93 %), w: 1.4}
       - {what: U201 hub core and 3.3 V, w: 1.2}
-      - {what: U102 TLV62569 and L102, w: 0.15}
+      - {what: U102 TPS562201 and L102, w: 0.15}
       - {what: U103 AP7361C at 0.15 A, w: 0.28}
       - {what: U401 and U402 port switches, w: 0.23}
       - {what: Q101 and F101, w: 0.2}
@@ -265,10 +265,10 @@ budgets:
     ambient_c: 40
     board_max_c: 85
     airflow: still
-    why: "the LMR33640 burns about 1.5 W and the hub 1 W into the ground planes; 40 C ambient plus 45 K keeps the board under 85 C"
+    why: "the TPS56637 burns about 1.1 W and the hub 1 W into the ground planes; 40 C ambient plus 45 K keeps the board under 85 C"
     # theta_ja values are estimates for a 6-layer board, not datasheet figures.
     parts:
-      - {ref: U101, w: 1.4, theta_ja_k_per_w: 40, tj_max_c: 125, margin_k: 10}
+      - {ref: U101, w: 1.1, theta_ja_k_per_w: 40, tj_max_c: 125, margin_k: 10}
       - {ref: U201, w: 1.2, theta_ja_k_per_w: 25, tj_max_c: 105, margin_k: 10}
       - {ref: U103, w: 0.28, theta_ja_k_per_w: 60, tj_max_c: 125, margin_k: 10}
   area:

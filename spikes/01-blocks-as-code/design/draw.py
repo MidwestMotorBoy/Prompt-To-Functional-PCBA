@@ -7,7 +7,7 @@ own netlist of the result and compares it with netlist.json.
 
 usage: draw.py <build dir> <out dir> <project name>
 """
-import zlib
+import textwrap, zlib
 import json, os, sys, uuid, math
 import symlib
 from sx import find, first, get, val
@@ -125,6 +125,18 @@ class Sheet:
         self.items.append(f'(text {q(s)} (exclude_from_sim no) (at {x} {y} 0) (effects (font (size {size} {size})) (justify left bottom)) '
                           f'(uuid {q(uid(self.name, "t", s, x, y))}))')
 
+    def para(self, s, x, y, size=1.5):
+        """several lines as one text object, top left at (x, y)"""
+        x, y = snap(x), snap(y)
+        self._ext(x + max(map(len, s.split("\n"))) * size * 0.8, y + (s.count("\n") + 1) * size * 1.62)
+        self.items.append(f'(text {qt(s)} (exclude_from_sim no) (at {x} {y} 0) (effects (font (size {size} {size})) (justify left top)) '
+                          f'(uuid {q(uid(self.name, "p", s, x, y))}))')
+
+    def frame(self, x1, y1, x2, y2):
+        x1, y1, x2, y2 = snap(x1), snap(y1), snap(x2), snap(y2); self._ext(x2, y2)
+        self.items.append(f'(rectangle (start {x1} {y1}) (end {x2} {y2}) (stroke (width 0.2) (type dash) (color 120 120 120 1)) (fill (type none)) '
+                          f'(uuid {q(uid(self.name, "frame", x1, y1))}))')
+
     def t_touches(self):
         """wire ends on the inside of another wire with no junction there: KiCad 11 joins them, KiCad 10 does not, so
         the same sheet would give two netlists. Every join the drawer means has a junction."""
@@ -151,6 +163,14 @@ class Sheet:
         open(path, "w").write("\n".join(out) + "\n")
 
 
+def qt(s):
+    """quoted text of several lines, as KiCad writes it"""
+    return q(s).replace("\n", "\\n")
+
+def bullets(lines, chars):
+    """notes as one wrapped text, one bullet per line given"""
+    return "\n".join("\n".join(textwrap.wrap(t, max(chars, 40), initial_indent="- ", subsequent_indent="  ")) for t in lines)
+
 def draw_block(sheet, block, comps, nets, nc, cons, order):
     refs = [r for r in order if comps[r]["block"] == block]
     refset = set(refs)
@@ -171,9 +191,13 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
     # only the kinds this drawer has a template for; any other kind (a boost controller with an external FET) is layout
     # data for the kit and the parts are drawn the general way
     tdraw = {a: t for a, t in cons.get("draw", {}).items() if a in refset and t.get("kind") in ("buck", "bridge4")}
+    feeds = {a: t for a, t in cons.get("draw", {}).items() if a in refset and t.get("kind") == "feed"}
     templ = set()
     for t in tdraw.values():
-        templ.update([t["inductor"]] + t.get("cin", []) + t.get("cout", []) + t.get("div", []) + [t[k] for k in ("boot", "rin", "rout") if t.get(k)])
+        templ.update(t.get("en_div", []) + t.get("ff", []) + [t["inductor"]] + t.get("cin", []) + t.get("cout", []) + t.get("div", []) + [t[k] for k in ("boot", "rin", "rout") if t.get(k)])
+    for a, t in feeds.items():
+        templ.add(a); templ.update(t.get("shunt", []))
+        for e_ in t["series"]: templ.update([e_] if isinstance(e_, str) else [e_[0], e_[4]])
     tskip = {t["q_out"] for t in tdraw.values() if t.get("q_out")}
     def opposed(r):
         """A two-pad part can be drawn upright as a small part only if some quarter turn puts both pins on one vertical
@@ -184,7 +208,7 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         a_, b_ = list(pp.values())[:2]
         return any(abs(rot(a_["x"], a_["y"], t)[0]) < 0.01 and abs(rot(b_["x"], b_["y"], t)[0]) < 0.01 for t in (0, 90, 180, 270))
     two = [r for r in refs if npads[r] <= 2 and r not in templ and opposed(r)]
-    anchors = [r for r in refs if (npads[r] > 2 and r not in tskip) or (npads[r] <= 2 and not opposed(r) and r not in templ)]
+    anchors = [r for r in refs if (npads[r] > 2 and r not in tskip and r not in templ) or (npads[r] <= 2 and not opposed(r) and r not in templ)]
 
     def ends(r):
         """nets on the one or two pads of a small part, in pad order"""
@@ -195,7 +219,12 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
     for r in two:
         for n in ends(r):
             if n: attach.setdefault(n, []).append(r)
-    isR = lambda r: comps[r]["lib"] in ("Device:R",)
+    isR = lambda r: comps[r]["lib"] in ("Device:R", "Device:LED")
+    def in_line(n):
+        """the parts a chain runs through at net n: two resistors, or a resistor and an LED; capacitors to ground may hang there"""
+        rs = [x for x in attach[n] if isR(x)]; cs = [x for x in attach[n] if not isR(x)]
+        if cs and not (n in glob and all(comps[x]["lib"] == "Device:C" and set(ends(x)) == {n, "GND"} for x in cs)): return []
+        return rs if len(rs) == 2 and any(comps[x]["lib"] == "Device:R" for x in rs) else []
     used, cells = set(), []
     def chain_from(r):
         seq = [r]
@@ -203,8 +232,8 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
             last = seq[-1]
             nxt = None
             for n in ends(last):
-                if n and n != "GND" and n not in power and len(attach[n]) == 2 and all(isR(x) for x in attach[n]):
-                    o = [x for x in attach[n] if x != last][0]
+                if n and n != "GND" and n not in power and in_line(n):
+                    o = [x for x in in_line(n) if x != last][0]
                     if o not in seq and o not in used:
                         nxt = o
             if not nxt: return seq
@@ -212,7 +241,7 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
     for r in two:
         if r in used or not isR(r) or len(ends(r)) < 2: continue
         # start a chain at an end: a resistor with at most one private node
-        priv = [n for n in ends(r) if n and n != "GND" and n not in power and len(attach[n]) == 2 and all(isR(x) for x in attach[n])]
+        priv = [n for n in ends(r) if n and n != "GND" and n not in power and in_line(n)]
         if len(priv) != 1: continue
         seq = chain_from(r)
         if len(seq) > 1:
@@ -220,13 +249,19 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
             top_free = [n for n in ends(seq[0]) if n not in ends(seq[1])][0]
             bot_free = [n for n in ends(seq[-1]) if n not in ends(seq[-2])][0]
             if rank(top_free) < rank(bot_free): seq.reverse()
-            cells.append(("chain", seq)); used.update(seq)
+            hung = {}
+            for u, v in zip(seq, seq[1:]):
+                n = [n for n in ends(u) if n in ends(v)][0]
+                cs = [x for x in attach[n] if not isR(x)]
+                if cs: hung[n] = cs; used.update(cs)
+            cells.append(("chain", seq, hung)); used.update(seq)
     banks = {}
     for r in two:
         if r in used: continue
         e = ends(r)
-        banks.setdefault((frozenset(x for x in e if x), comps[r]["lib"] == "Device:R"), []).append(r)
-    for (_, _), rs in banks.items():
+        own = (comps[r].get("section"), cons.get("serves", {}).get(r, "").split(".")[0]) if cons.get("notes") else None      # a page with notes keeps each part in its own section
+        banks.setdefault((frozenset(x for x in e if x), comps[r]["lib"] == "Device:R", own), []).append(r)
+    for rs in banks.values():
         cells.append(("bank", rs))
 
     # ---- which zone each cell goes in ----
@@ -288,7 +323,7 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         return yc + uy, yc + dy
 
     TW = 1.15                                                     # mm per character of field text, with margin
-    def width_of(r): return max(len(comps[r]["value"]), len(r)) * CH + 6.35
+    def width_of(r): return max(len(comps[r]["value"]), len(r)) * CH + 8.89
 
     def horiz(r, xc, y, left_net, ref_at=None, val_at=None):
         """Draw a two-pad part lying flat, centred at (xc, y), with left_net on its left pad. Returns (left x, right x)."""
@@ -354,7 +389,9 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         nvin, nsw = pinnet[(a, vin["num"])], pinnet[(a, sw["num"])]
         L = t["inductor"]; nout = [n for n in ends(L) if n != nsw][0]
         wl = lab_l + 2.54 + sum(width_of(r) for r in t.get("cin", [])) + 5.08 + len(short(nvin)) * CH + 5.08
+        if t.get("en_div"): wl += max(width_of(r) for r in t["en_div"]) + 5.08
         wired = {vin["num"], sw["num"]}
+        if t.get("en_div"): wired.add(P(t["en"])["num"])
         for k in ("sense", "fb", "bst"):
             if t.get(k): wired.add(P(t[k])["num"])
         if not draw: return wired, wl, 0, 0
@@ -363,6 +400,14 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         last, _ = hang(t.get("cin", []), vx - lab_l - 2.54, vy, nvin, -1)
         for r in t.get("cin", [])[:-1]: pass
         xe = snap(last - 5.08)
+        if t.get("en_div"):                                       # stands left of the input capacitors, its tap runs back below them
+            r1, r2 = t["en_div"]; (ex, ey) = pos(P(t["en"])); nen = pinnet[(a, P(t["en"])["num"])]
+            xd = snap(last - max(width_of(r1), width_of(r2)) - 2.54); ye = snap(vy + 19.05)
+            t1, b1 = small(r1, xd, snap(vy + 6.35), nvin); t2, b2 = small(r2, xd, snap(ye + 6.35), nen)
+            sheet.wire(xd, vy, xd, t1); sheet.junction(xd, vy); sheet.wire(xd, b1, xd, t2); sheet.junction(xd, ye); sheet.gnd(xd, b2)
+            xr_ = snap(ex - lab_l + 2.54)
+            sheet.wire(xd, ye, xr_, ye); sheet.wire(xr_, ye, xr_, ey); sheet.wire(xr_, ey, ex, ey); sheet.label(short(nen), ex, ey, 180, False)
+            xe = snap(xd - 5.08)
         sheet.wire(vx, vy, xe, vy); sheet.label(short(nvin), xe, vy, 180, nvin in glob)
         x = vx - lab_l - 2.54
         for r in t.get("cin", []):
@@ -374,10 +419,12 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         if t.get("boot"):
             (bx, by) = pos(P(t["bst"])); nb = pinnet[(a, P(t["bst"])["num"])]
             top, bot = (by, sy) if by < sy else (sy, by)
-            t_, b_ = small(t["boot"], xa, snap((by + sy) / 2), nb if by < sy else nsw)
-            sheet.wire(bx, by, xa, by); sheet.wire(xa, top, xa, t_); sheet.wire(xa, b_, xa, bot); sheet.junction(xa, sy)
-            bspan = (min(top, t_ if t_ is not None else top), max(bot, b_))
-            xi = xa + width_of(t["boot"]) + 5.08
+            yb = snap(top - 7.62)                                 # lies flat above both rows, clear of the wires' names
+            sheet.wire(bx, by, xa, by); sheet.wire(xa, by, xa, yb)
+            cl, cr = horiz(t["boot"], xa + 6.35, yb, nb); xb = snap(cr + 2.54)
+            sheet.wire(xa, yb, cl, yb); sheet.wire(cr, yb, xb, yb); sheet.wire(xb, yb, xb, sy); sheet.junction(xb, sy)
+            bspan = (yb, bot)
+            xi = xb + 5.08
         sheet.label(short(nsw), sx, sy, 0, False)
         xl, xr = horiz(L, snap(xi + 3.81), sy, nsw)
         sheet.wire(sx, sy, xl, sy)
@@ -392,6 +439,12 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
             top_r, bot_r = t["div"]
             t1, b1 = small(top_r, xo, snap(sy + 2.54 + 3.81), nout)
             ym = snap(b1 + 2.54)
+            ffw = 0
+            if t.get("ff"):                                       # a resistor and a capacitor in series beside the top resistor
+                rf, cf = t["ff"]; xq = snap(xo + width_of(top_r) + 2.54); ffw = width_of(rf) + 2.54; nff = [n for n in ends(rf) if n != nout][0]
+                t3, b3 = small(rf, xq, snap(sy + 6.35), nout); t4, b4 = small(cf, xq, snap(b3 + 5.08 + 3.81), nff)
+                ym = snap(b4 + 2.54); sheet.wire(xq, sy, xq, t3); sheet.junction(xq, sy); sheet.wire(xq, b3, xq, t4)
+                sheet.label(short(nff), xq, snap(b3 + 2.54), 0, False); sheet.wire(xq, b4, xq, ym); sheet.wire(xq, ym, xo, ym)
             t2, b2 = small(bot_r, xo, snap(ym + 2.54 + 3.81), nfb)
             sheet.wire(xo, sy, xo, t1); sheet.wire(xo, b1, xo, t2); sheet.junction(xo, ym); sheet.junction(xo, sy)
             nb2 = [n for n in ends(bot_r) if n != nfb]
@@ -403,7 +456,7 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
             if bspan and bspan[0] <= qy <= bspan[1]: xf = snap(xa - 2.54)
             sheet.wire(qx, qy, xf, qy); sheet.wire(xf, qy, xf, ym); sheet.wire(xf, ym, xo, ym)
             sheet.label(short(nfb), qx, qy, 0, False)
-            nxt = xo + max(width_of(top_r), width_of(bot_r)) + 2.54
+            nxt = xo + max(width_of(top_r), width_of(bot_r)) + 2.54 + ffw
             depth = b2 + 8 - sy
         last, x2 = hang(t.get("cout", []), nxt, sy, nout, 1)
         x = nxt
@@ -484,8 +537,9 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         left = (max(len(short(n)) for n in labs) * CH + 6.35) if labs else (5.08 if att else 3 * CH + 6.35)
         extra = 0 if not att else (len(short(att[0])) * CH + 7.62 if att[0] in glob else 2.54)
         if cell[0] == "chain":
-            return left, left + max(max(len(comps[r]["value"]), len(r)) for r in cell[1]) * CH + 7.62 + extra
-        return left, left + sum(max(len(comps[r]["value"]), len(r)) * CH + 6.35 for r in cell[1]) + 2.54 + extra
+            hung = max([sum(width_of(r) for r in v) for v in cell[2].values()] + [0]) if len(cell) > 2 else 0
+            return left, left + max(max(len(comps[r]["value"]), len(r)) for r in cell[1]) * CH + 7.62 + extra + hung
+        return left, left + sum(max(len(comps[r]["value"]), len(r)) * CH + 8.89 for r in cell[1]) + 2.54 + extra
 
     def end_label(x, y, n):
         """A net at a point of a cell, drawn as a stub to the left with a label, or a ground symbol."""
@@ -513,7 +567,7 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
                 sheet.wire(xr, y, xr + 2.54, y); entry[0] = (snap(xr + 2.54), snap(y))
                 if n in glob: sheet.wire(x, y, x - 2.54, y); sheet.label(short(n), x - 2.54, y, 180, True); sheet.junction(x, y) if xr != x else None
         cap = sorted({serves[r] for r in cell[1] if r in serves})
-        if cap: sheet.text("for " + ", ".join(cap), x0, y0 + 2.2, 1.0)
+        if cap: sheet.text(("close to " if cell[0] == "bank" else "for ") + ", ".join(cap), x0, y0 + 2.2, 1.27)
         x = snap(x0 + left)
         if cell[0] == "chain":
             seq = cell[1]
@@ -529,6 +583,12 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
                     sheet.wire(x, prev_bot, x, t)
                     mid = snap((prev_bot + t) / 2)
                     end_label(x, mid, up); sheet.junction(x, mid)
+                    cs = cell[2].get(up, []) if len(cell) > 2 else []
+                    if cs:
+                        xc = snap(x + max(width_of(seq[i - 1]), width_of(r)))
+                        last, _ = hang(cs, xc, mid, up)
+                        sheet.wire(x, mid, last, mid)
+                        for q_ in cs[:-1]: sheet.junction(xc, mid); xc = snap(xc + width_of(q_))
                 prev_bot = b
                 last_dn = [n for n in ends(r) if n != up][0]
                 y = snap(b + 5.08 + 3.81)
@@ -553,7 +613,7 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         for r in rs:
             tb = small(r, x, yc, up_net)
             xs.append(x)
-            x = snap(x + max(len(comps[r]["value"]), len(r)) * CH + 6.35)
+            x = snap(x + width_of(r))
         t, b = tb
         yt, yb = t - 2.54, b + 2.54
         for i, xi in enumerate(xs):
@@ -763,10 +823,15 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
                 if num in twired: rest.append(("bank", [inl[num][1]])); del inl[num]
         stag = {}                                                     # parts on neighbouring pin rows step outward so bodies do not touch
         for ang in (0, 180):
-            prev_y, k = None, 0
+            prev, out_ = None, 0
             for num, (p, r, n) in sorted(((nm, v) for nm, v in inl.items() if v[0]["angle"] == ang), key=lambda e: -e[1][0]["y"]):
-                k = (k + 1) % 3 if prev_y is not None and abs(prev_y - p["y"]) < 2.6 else 0
-                stag[num] = k * 12.7; prev_y = p["y"]
+                near = [q_ for q_ in pp if q_["angle"] == ang and q_["num"] != num and q_["num"] not in inl and abs(q_["y"] - p["y"]) < 2.6]
+                labs = [len(short(pinnet[(a, q_["num"])])) * CH + (5.08 if pinnet[(a, q_["num"])] in glob else 2.54) for q_ in near
+                        if pinnet.get((a, q_["num"])) not in (None, "GND")]      # start beyond the names on the rows above and below
+                base = max(labs + [0])
+                close = prev is not None and abs(prev[0] - p["y"]) < 2.6
+                stag[num] = max(base, prev[1] if close and prev[2] == 0 else 0)
+                prev = (p["y"], inline_extent(r, n, stag[num])[2], 1 if close and prev[2] == 0 else 0)
         inl_l = max([inline_extent(r, n, stag[nm])[2] for nm, (p, r, n) in inl.items() if p["angle"] == 0] + [0])
         inl_r = max([inline_extent(r, n, stag[nm])[2] for nm, (p, r, n) in inl.items() if p["angle"] == 180] + [0])
         units = sorted({p["unit"] for p in pp if p["unit"]}) or [1]
@@ -809,6 +874,11 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
                 if (px, py) in seen or p["num"] in wired: continue
                 seen.add((px, py))
                 n = None if (a, p["num"]) in ncset else pinnet.get((a, p["num"]))
+                if p["angle"] in (0, 180) and n and (n == "GND" or n in glob):
+                    near = [pinnet.get((a, q_["num"])) for q_ in ps if q_["angle"] == p["angle"] and 0 < abs(q_["y"] - p["y"]) < 2.6 and q_["num"] not in wired]
+                    loc = [len(short(m_)) for m_ in near if m_ and m_ != "GND" and m_ not in glob]
+                    if loc:
+                        xo_ = snap(px + (-1 if p["angle"] == 0 else 1) * (max(loc) * CH + 2.54)); sheet.wire(px, py, xo_, py); px = xo_
                 pin_label(px, py, {0: "L", 180: "R", 90: "D", 270: "U"}[p["angle"]], n, (a, p["num"]))
             bottom = oy - miny + (lab if has_bot else 3.81)
             for side, nums_, labx in (("L", Ln, labl), ("R", Rn, labr)):
@@ -821,28 +891,96 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
                 width = max(width, tw[1] + (maxx - minx) + tw[2])
         return width, uy - y0, rest
 
+    def draw_feed(a, t, x0, y0):
+        """A supply entry, left to right: connector, parts in line, a transistor in line, parts to ground. Returns (width, height)."""
+        lib, name = comps[a]["lib"].split(":"); ps = pins_of[a]
+        minx, maxy = min(p["x"] for p in ps), max(p["y"] for p in ps)
+        p0 = next(p for p in ps if p["num"] == str(t["out"]))
+        ox, oy = snap(x0 + 10.16 - min(minx, -5.08)), snap(y0 + 12.7 + maxy)
+        sheet.symbol(lib, name, a, comps[a]["value"], ox, oy, 0, footprint=comps[a]["footprint"], fields=comps[a]["fields"],
+                     ref_at=(ox - 5.08, oy - maxy - 6.0), val_at=(ox - 5.08, oy - maxy - 4.0))
+        seen = set()
+        for p in ps:
+            at = (snap(ox + p["x"]), snap(oy - p["y"]))
+            if p is p0 or at in seen: continue
+            seen.add(at); pin_label(*at, {0: "L", 180: "R", 90: "D", 270: "U"}[p["angle"]], pinnet.get((a, p["num"])), None)
+        x, y = snap(ox + p0["x"]), snap(oy - p0["y"]); n = pinnet[(a, p0["num"])]; depth = 16
+        def name_run(x, n):                                       # the net's name on the wire, and room for it
+            sheet.label(short(n), x + 2.54, y, 0, False); return snap(x + len(short(n)) * CH + 7.62)
+        for e_ in t["series"]:
+            xn = name_run(x, n)
+            if isinstance(e_, str):
+                xl, xr = horiz(e_, xn + 3.81, y, n); sheet.wire(x, y, xl, y); x = xr; n = [m_ for m_ in ends(e_) if m_ != n][0]
+                continue
+            r, pi, po, pc, rg = e_
+            pp = {}
+            for p in sorted(pins_of[r], key=lambda p: -p["y"]): pp.setdefault(p["name"], p)      # of several pins with one name, the top one
+            l2, n2 = comps[r]["lib"].split(":")
+            cx = snap(xn - pp[pi]["x"]); cy = snap(y + pp[pi]["y"])
+            sheet.symbol(l2, n2, r, comps[r]["value"], cx, cy, 0, footprint=comps[r]["footprint"], fields=comps[r]["fields"],
+                         ref_at=(cx - 5.08, cy - pp[pi]["y"] - 7.5), val_at=(cx - 5.08, cy - pp[pi]["y"] - 5.5))
+            sheet.wire(x, y, snap(cx + pp[pi]["x"]), y); gx, gy = snap(cx + pp[pc]["x"]), snap(cy - pp[pc]["y"])
+            for nm in (pi, po):                                   # the other pins of the same name are tied to the first
+                ys_ = sorted({snap(cy - p["y"]) for p in pins_of[r] if p["name"] == nm}); xt_ = snap(cx + pp[nm]["x"])
+                if len(ys_) > 1:
+                    sheet.wire(xt_, ys_[0], xt_, ys_[-1])
+                    for y_ in ys_[1:-1]: sheet.junction(xt_, y_)
+            ng = pinnet[(r, pp[pc]["num"])]; gs = {0: -5.08, 180: 5.08}.get(pp[pc]["angle"], 0)
+            if gs: sheet.wire(gx, gy, snap(gx + gs), gy); gx = snap(gx + gs)
+            t_, b_ = small(rg, gx, snap(gy + 5.08 + 3.81), ng)
+            sheet.wire(gx, gy, gx, t_); sheet.label(short(ng), gx, snap(gy + 2.54), 0, False) if gs <= 0 else sheet.label(short(ng), gx, gy, 0, False); sheet.gnd(gx, b_); depth = max(depth, b_ + 8 - y)
+            x = snap(cx + pp[po]["x"])
+            if gs > 0: sheet.wire(x, y, snap(gx + width_of(rg)), y); x = snap(gx + width_of(rg))
+            n = pinnet[(r, pp[po]["num"])]
+        xs_ = snap(x + 7.62); last, x2 = hang(t.get("shunt", []), xs_, y, n); xe = snap(x2 + 2.54)
+        for r in t.get("shunt", []): sheet.junction(xs_, y); xs_ = snap(xs_ + width_of(r))
+        sheet.wire(x, y, xe, y); sheet.label(short(n), xe, y, 0, n in glob)
+        return xe + len(short(n)) * CH + 6.35 - x0, y + depth + 5.08 - y0
+
     def draw_section(title, members, x0, y0, wcells):
-        """A titled group: its ICs down the left, each with its cells to the right. Returns (width, height)."""
+        """A titled group with its notes, in a frame. Returns (width, height)."""
+        w, h = measure(lambda: draw_body(members, 0, 0, wcells))
+        if not w: return 0, 0
+        text = bullets(notes[f"{block}|{title}"], int(max(w, 110) / 1.3)) if notes.get(f"{block}|{title}") else ""
+        lines = text.split("\n") if text else []
+        w = max([w, len(title) * 1.75] + [len(l_) * 1.3 for l_ in lines]); top = 6.35 + len(lines) * 2.45 + (2.54 if lines else 0)
+        sheet.text(title, x0, y0 + 3.5, 2.0)
+        if text: sheet.para(text, x0, y0 + 6.0)
+        draw_body(members, x0, snap(y0 + top), wcells)
+        if notes: sheet.frame(x0 - 3.81, y0 - 2.54, x0 + w + 3.81, y0 + top + h)
+        return w, top + h
+
+    def draw_body(members, x0, y0, wcells):
+        """A section's ICs down the left, each with its cells to the right. Returns (width, height)."""
         mem = set(members)
         sec_anchors = [a for a in anchors if a in mem]
         claimed = {id(c) for a in anchors for c in zones[a]}        # drawn with their IC, whatever section they were written in
-        if not sec_anchors and not [c for c in cells if c[1][0] in mem and id(c) not in claimed]: return 0, 0
-        sheet.text(title, x0, y0 + 3.5, 2.0)
-        y, wmax = y0 + 6.35, len(title) * 1.75
-        placed = set()
-        for a in sec_anchors:
-            cs = zones[a]
-            aw, ah, left_over = draw_anchor(a, x0, y, cs)
-            y += ah + 2.54
-            cw, ch = flow(left_over, x0, y, max(wcells, aw)) if left_over else (0, 0)
-            wmax = max(wmax, aw, cw)
-            y += ch + 5.08
+        sec_feeds = [a for a in feeds if a in mem]
+        if not sec_anchors and not sec_feeds and not [c for c in cells if c[1][0] in mem and id(c) not in claimed]: return 0, 0
+        y, wmax = y0, 0
+        for a in sec_feeds:
+            fw, fh = draw_feed(a, feeds[a], x0, y); wmax = max(wmax, fw); y += fh
+        def one(a, x, y):
+            aw, ah, left_over = draw_anchor(a, x, y, zones[a])
+            cw, ch = flow(left_over, x, y + ah + 2.54, max(wcells, aw)) if left_over else (0, 0)
+            return max(aw, cw), ah + 2.54 + ch + 5.08
+        if notes and len(sec_anchors) > 1:                            # side by side where they fit, as on a drawn page
+            x, rowh = x0, 0
+            for a in sec_anchors:
+                aw, ah = measure(lambda: one(a, 0, 0))
+                if x > x0 and x + aw > x0 + 310: x, y, rowh = x0, snap(y + rowh), 0
+                one(a, snap(x), y); wmax = max(wmax, x + aw - x0); x += aw + 7.62; rowh = max(rowh, ah)
+            y = snap(y + rowh)
+        else:
+            for a in sec_anchors:
+                aw, ah = one(a, x0, y); wmax = max(wmax, aw); y += ah
         rest = [c for c in cells if c[1][0] in mem and id(c) not in claimed]
         if rest:
             cw, ch = flow(rest, x0, y, max(wcells + 60, wmax))
             wmax, y = max(wmax, cw), y + ch + 2.54
         return wmax, y - y0
 
+    notes = cons.get("notes", {})
     sections = []
     for r in refs:
         t = comps[r].get("section") or block
@@ -858,6 +996,18 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         sizes.append(draw_section(t, mem, 0, 0, WC))
     sheet = real
     sheet.text(sheet.title, X0, 21, 3.0)
+    if notes: GAP = 10.16
+    about = bullets(notes.get(f"{block}|", []), 150) if notes.get(f"{block}|") else ""
+    if about: sheet.para(about, X0, 24.13, 1.8); Y0 += (about.count("\n") + 1) * 2.95 + 2.54
+    if notes:                                                     # the page width that comes nearest to a landscape page
+        def size(pw):
+            x, y, rowh, mx = X0, Y0, 0, 0
+            for w, h in sizes:
+                if not w: continue
+                if x + w > pw - 15 and x > X0: x, y, rowh = X0, y + rowh + GAP, 0
+                x += w + GAP * 2; rowh = max(rowh, h); mx = max(mx, x)
+            return max(mx, (y + rowh + 30) * 1.41)
+        PAGE_W = min((size(pw), pw) for pw in range(300, 1000, 20))[1]
     x, y, rowh = X0, Y0, 0
     for (t, mem), (w, h) in zip(sections, sizes):
         if not w: continue
@@ -868,6 +1018,46 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         rowh = max(rowh, h)
     sheet.maxy = max(sheet.maxy, y + rowh + 30)
 
+
+def overview_page(ov, sheet_uuid, files, root_uuid, project):
+    """The first page: the design as a block diagram. Boxes that name a sheet are KiCad sheet symbols (a double click opens
+    them); the others are things outside the board, dashed. Returns the items of the root sheet."""
+    W, H, GX, GY, X0, Y0 = 68.58, 33.02, 30.48, 20.32, 22.86, 38.1
+    out = []
+    def text(s, x, y, size, just="left top", bold=False):
+        out.append(f'(text {qt(s)} (exclude_from_sim no) (at {snap(x)} {snap(y)} 0) (effects (font (size {size} {size}){" (bold yes)" if bold else ""}) (justify {just})) (uuid {q(uid(project, "ov", s, x, y))}))')
+    def line(pts, w=0.4): out.append('(polyline (pts ' + " ".join(f"(xy {x:g} {y:g})" for x, y in pts) + f') (stroke (width {w}) (type solid)) (fill (type outline)) (uuid {q(uid(project, "ovl", pts))}))')
+    text(ov["title"], X0, 17.78, 3.5, bold=True)
+    pos = {}
+    for name, v in ov["sheets"].items():
+        col, row, what = v[:3]; span = v[3] if len(v) > 3 else 1
+        x, y = snap(X0 + col * (W + GX)), snap(Y0 + row * (H + GY)); h = snap(H * span + GY * (span - 1)); pos[name] = (x, y, W, h)
+        if name in files:
+            i, fn = files[name]
+            out.append(f'(sheet (at {x} {y}) (size {W} {h}) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (stroke (width 0.4) (type solid)) '
+                       f'(fill (color 235 243 255 1)) (uuid {q(sheet_uuid[name])}) '
+                       f'(property "Sheetname" {q(name)} (at {x} {y - 0.9} 0) (effects (font (size 2.2 2.2) (bold yes)) (justify left bottom))) '
+                       f'(property "Sheetfile" {q(fn)} (at {x} {y + h + 0.6} 0) (effects (font (size 1.27 1.27)) (justify left top) (hide yes))) '
+                       f'(instances (project {q(project)} (path {q("/" + root_uuid)} (page {q(i + 2)})))))')
+            text(f"page {i + 2}", x + W - 2, y + h - 1.6, 1.5, "right bottom")
+        else:
+            out.append(f'(rectangle (start {x} {y}) (end {snap(x + W)} {snap(y + h)}) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid {q(uid(project, "ovr", name))}))')
+            text(name, x, y - 3.4, 2.2, bold=True)
+        text("\n".join(textwrap.wrap(what, int(W / (1.8 * 0.86)))), x + 2.54, y + 3.81, 1.8)
+    for a, b, what in ov["links"]:
+        (ax, ay, aw, ah), (bx, by, bw, bh) = pos[a], pos[b]
+        y0, y1 = max(ay, by), min(ay + ah, by + bh); s = 2.2
+        if y1 > y0:                                               # side by side
+            y = snap((y0 + y1) / 2); r = bx > ax; xa, xb = (ax + aw, bx) if r else (ax, bx + bw); d = 1 if r else -1
+            line([(xa, y), (xb - d * s, y)]); line([(xb, y), (xb - d * s, y - s / 2), (xb - d * s, y + s / 2), (xb, y)])
+            text("\n".join(textwrap.wrap(what, 14)), (xa + xb) / 2, y - 1.4, 1.7, "bottom")
+        else:
+            x = snap((max(ax, bx) + min(ax + aw, bx + bw)) / 2); dn = by > ay; ya, yb = (ay + ah, by - 4.5) if dn else (ay, by + bh); d = 1 if dn else -1
+            line([(x, ya), (x, yb - d * s)]); line([(x, yb), (x - s / 2, yb - d * s), (x + s / 2, yb - d * s), (x, yb)])
+            text(what, x + 2, (ya + yb) / 2, 1.7, "left")
+    ytop = max(y + h for x, y, w, h in pos.values()) + 12
+    if ov.get("notes"): text(bullets(ov["notes"], 150), X0, ytop, 2.4)
+    return out
 
 def main(build, out, project):
     d = json.load(open(f"{build}/netlist.json"))
@@ -880,10 +1070,11 @@ def main(build, out, project):
     for r in order:
         b = comps[r]["block"]
         if b not in blocks: blocks.append(b)
-    root = [f'(kicad_sch (version {VERSION}) (generator "p2p_draw") (generator_version "10.0") (uuid {q(root_uuid)}) (paper "A4") '
+    root = [f'(kicad_sch (version {VERSION}) (generator "p2p_draw") (generator_version "10.0") (uuid {q(root_uuid)}) (paper {q("A3" if cons.get("overview") else "A4")}) '
             f'(title_block (title {q(project)}) (comment 1 "Generated from code. Do not edit: change the source and rebuild.")) (lib_symbols)']
     keep = os.environ.get("DRAW_KEEP")            # keep a person's edits: "1" = the sheets already in <out dir>, or a folder
     prev = (out if keep == "1" else keep) if keep else None
+    ov = cons.get("overview"); files, su = {}, {}
     for i, b in enumerate(blocks):
         fn = b.lower().replace(" ", "_") + ".kicad_sch"
         s = Sheet(b, project, root_uuid, b)
@@ -893,6 +1084,8 @@ def main(build, out, project):
             reconcile.write(f"{prev}/{fn}", f"{out}/{fn}", s, comps, nets, nc, sys.modules[__name__], i + 2)
         else:
             s.write(f"{out}/{fn}", i + 2)
+        files[b] = (i, fn); su[b] = s.uuid
+        if ov: continue
         x, y = 30 + (i % 3) * 80, 40 + (i // 3) * 50
         root.append(
             f'(sheet (at {x} {y}) (size 60 30) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (stroke (width 0.1524) (type solid)) '
@@ -900,6 +1093,10 @@ def main(build, out, project):
             f'(property "Sheetname" {q(b)} (at {x} {y - 0.7} 0) (effects (font (size 1.27 1.27)) (justify left bottom))) '
             f'(property "Sheetfile" {q(fn)} (at {x} {y + 30.6} 0) (effects (font (size 1.27 1.27)) (justify left top))) '
             f'(instances (project {q(project)} (path {q("/" + root_uuid)} (page {q(i + 2)})))))')
+    if ov:
+        missing = [b for b in blocks if b not in ov["sheets"]]
+        if missing: raise SystemExit(f"overview() leaves out the sheets {missing}")
+        root += overview_page(ov, su, files, root_uuid, project)
     root.append('(sheet_instances (path "/" (page "1"))) (embedded_fonts no))')
     if prev and os.path.exists(f"{prev}/{project}.kicad_sch"):
         import reconcile

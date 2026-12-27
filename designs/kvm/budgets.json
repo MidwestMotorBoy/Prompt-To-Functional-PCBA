@@ -7,15 +7,15 @@
   "why": "under 2 % of the 21 W delivered; 60 mV of copper drop at 4 A on 5 V keeps the ports above 4.75 V"
  },
  "rise_k_max": 45,
- "rise_why": "the LMR33640 burns about 1.5 W and the hub 1 W into the ground planes; 40 C ambient plus 45 K keeps the board under 85 C",
+ "rise_why": "the TPS56637 burns about 1.1 W and the hub 1 W into the ground planes; 40 C ambient plus 45 K keeps the board under 85 C",
  "loops": {
   "HL_5V": {
    "nH_max": 3.0,
-   "why": "LMR33640 at 1 MHz: 4.0 A peak loop; ringing on SW stays under the 38 V pin limit by a wide margin"
+   "why": "TPS56637 at 500 kHz: 4.0 A loop; the switch pin takes 32 V, the supply is 12 V and clamped at 24.4 V"
   },
   "HL_1V1": {
    "nH_max": 3.5,
-   "why": "0.8 A SOT-23 buck from 5 V, 6 V pin limit"
+   "why": "0.8 A buck from 5 V; the switch pin takes 19 V"
   }
  },
  "noise": {
@@ -3249,27 +3249,19 @@
   },
   {
    "kind": "decouple",
-   "pin": "U101.2",
+   "pin": "U101.8",
    "cap": "C102",
    "mm_max": 2,
    "hard": true,
-   "why": "220 nF at VIN: the hot loop's capacitor (TI SNVSB79)"
+   "why": "220 nF at VIN: the hot loop's capacitor (TI SLVSEG1A)"
   },
   {
    "kind": "decouple",
-   "pin": "U101.2",
+   "pin": "U101.8",
    "cap": "C103",
    "mm_max": 4,
    "hard": false,
    "why": "10 uF at VIN"
-  },
-  {
-   "kind": "decouple",
-   "pin": "U101.6",
-   "cap": "C106",
-   "mm_max": 3,
-   "hard": true,
-   "why": "1 uF at VCC, the internal regulator's output"
   },
   {
    "kind": "decouple",
@@ -3281,7 +3273,15 @@
   },
   {
    "kind": "decouple",
-   "pin": "U102.4",
+   "pin": "U102.6",
+   "cap": "C116",
+   "mm_max": 4,
+   "hard": true,
+   "why": "boot capacitor"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U102.3",
    "cap": "C111",
    "mm_max": 2.5,
    "hard": true,

@@ -20,7 +20,9 @@ import sys, json, math, re, fnmatch, argparse, collections, uuid as _uuid
 from shapely.geometry import LineString, Point, Polygon, MultiPolygon, box
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
-import shapely
+import shapely, os as _os0
+sys.path.insert(0, _os0.path.join(_os0.path.dirname(_os0.path.abspath(__file__)), '..', 'layout', 'route'))
+import padexit
 
 ap = argparse.ArgumentParser()
 ap.add_argument('pcb'); ap.add_argument('dump'); ap.add_argument('out')
@@ -203,6 +205,19 @@ pads_by_net = collections.defaultdict(list)
 for p in D['pads']:
     for l, shapes in p['shapes'].items():
         for s in shapes: pads_by_net[(p['net'], l)].append(poly(s))
+rawpads = collections.defaultdict(list)
+for p in D['pads']:
+    if 'w' in p:
+        for l in p['shapes']: rawpads[(p['net'], l)].append(p)
+def badx(pl, net, layer, w):
+    """bad pad exits (padexit.py) of a polyline: corners and long sides count 1, slants 0.5"""
+    k = 0.0
+    for a, b in zip(pl, pl[1:]):
+        for p in rawpads.get((net, layer), ()):
+            if abs(p['x'] - a[0]) > 6 and abs(p['x'] - b[0]) > 6: continue
+            j = padexit.judge(p, a, b, w)
+            if j and j[0]: k += 0.5 if j[0] == 'slant' else 1.0
+    return k
 vias_by_net = collections.defaultdict(list)
 for v in D['vias']:
     for l in v['layers']: vias_by_net[(v['net'], l)].append((v['x'], v['y'], v['size'] / 2))
@@ -411,6 +426,7 @@ def obstacles_near(bb, layer, net, ignore):
         out.append((g, None, ow / 2, ocls, 'track'))
     return out
 
+EXITK = 6.0            # mm of extra cost per mm run out of a pad the wrong way (corner, long side, slant), see layout/route/padexit.py
 DBG = __import__('os').environ.get('TCLEAN_DEBUG')
 def astar(ch, net, layer, pol, w):
     for g in (0.05, 0.025):
@@ -489,6 +505,9 @@ def astar_g(ch, net, layer, pol, w, g0):
     def h(x, y):
         dx, dy = abs(x - gx), abs(y - gy)
         return g * (max(dx, dy) + (math.sqrt(2) - 1) * min(dx, dy))
+    bxs = [(0, p['x'] - pw / 2, p['y'] - ph / 2, p['x'] + pw / 2, p['y'] + ph / 2) for p in rawpads.get((net, layer), ()) if p['shape'] == 'rect' and abs(p['rot'] % 90) < 0.1
+           and w <= min(p['w'], p['h']) + 0.02 for pw, ph in ((p['h'], p['w']) if round(p['rot'] / 90) % 2 else (p['w'], p['h']),)]
+    xp, xs_ = padexit.price(bxs, w / 2, g, xs[0], ys[0], (1, ny, nx), EXITK * g) if bxs else (None, None)      # bad ways out of a pad cost EXITK per mm
     best = {}; pq = []; cnt = 0
     for c0 in src:
         for d in range(8):
@@ -509,6 +528,7 @@ def astar_g(ch, net, layer, pol, w, g0):
             turn = min((nd - d) % 8, (d - nd) % 8)
             step = g * (1.4142135 if dx and dy else 1.0)
             c2 = c + step + (BEND[turn] if par is not None else 0.0)
+            if xp is not None: c2 += float(xp[0, Y2, X2]) + (float(xs_[0, 0, Y2, X2]) if dx else 0.0) + (float(xs_[1, 0, Y2, X2]) if dy else 0.0)
             k2 = (X2, Y2, nd)
             if k2 in prev: continue
             if best.get(k2, 1e9) <= c2: continue
@@ -608,9 +628,9 @@ for sweep in range(A.sweeps):
             tried.add(cid)
             if any(TR[u].get('locked') for u in ch['uuids']): skipped['locked'] += 1; continue      # hand copper stays as drawn; the net's other chains are cleaned
             if DBG: print(' consider', cid, len(ch['nodes']) - 1, 'pads', ch['pad0'] is not None, ch['padn'] is not None, 'keepw', ch['keepw'], file=sys.stderr)
-            old = stats(ch['nodes']); ws = set(ch['w'])
+            old = stats(ch['nodes']); ws = set(ch['w']); xo = badx(ch['nodes'], net, layer, min(ws))
             cw0 = TARGET.get(ncls(net), CLS.get(ncls(net), {}).get('track_width', 0.2))
-            if old['off'] == 0 and old['n'] <= 2 and len(ws) == 1 and (not pol['widths'] or min(ws) == cw0):
+            if old['off'] == 0 and old['n'] <= 2 and xo == 0 and len(ws) == 1 and (not pol['widths'] or min(ws) == cw0):
                 skipped['clean'] += 1; continue
             cw = TARGET.get(ncls(net), CLS.get(ncls(net), {}).get('track_width', 0.2))
             if pol['widths'] and not A.no_widths and not (ch['keepw'] and len(ws) == 1):
@@ -623,12 +643,12 @@ for sweep in range(A.sweeps):
                 cand = []
                 for fn in (astar, redraw):
                     p_ = fn(ch, net, layer, pol, w)
-                    if p_ is not None: cand.append(p_)
+                    if p_ is not None and badx(p_, net, layer, w) <= xo: cand.append(p_)      # never a worse way out of a pad
                 if DBG: print(' chain', net, layer, 'w', w, old, [stats(c) for c in cand], file=sys.stderr)
                 if not cand: continue
-                pl = min(cand, key=lambda c: (stats(c)['off'], stats(c)['short'] + stats(c)['n'] * 0.5, stats(c)['L']))
+                pl = min(cand, key=lambda c: (stats(c)['off'], badx(c, net, layer, w), stats(c)['short'] + stats(c)['n'] * 0.5, stats(c)['L']))
                 st = stats(pl)
-                better = (st['off'] < old['off'] or st['n'] < old['n'] or (len(ws) > 1 or w != min(ws)))
+                better = (badx(pl, net, layer, w) < xo or st['off'] < old['off'] or st['n'] < old['n'] or (len(ws) > 1 or w != min(ws)))
                 if st['L'] > 1.15 * old['L'] + 0.05: continue
                 if exposure(pl, layer) > exposure(ch['nodes'], layer) + 0.02: continue      # no closer to switch copper
                 if st['off'] > old['off'] or st['n'] > old['n'] + 1: continue

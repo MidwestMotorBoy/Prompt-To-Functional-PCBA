@@ -107,27 +107,6 @@
     "ki_fp_filters": "C_*"
    }
   },
-  "C106": {
-   "value": "1u 25V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Power/",
-   "fields": {
-    "LCSC": "C52923",
-    "MPN": "CL05A105KA5NQNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C52923",
-    "MPN": "CL05A105KA5NQNC",
-    "Sheetname": "Power",
-    "Sheetfile": "power.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
   "C107": {
    "value": "22u 25V",
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
@@ -296,6 +275,48 @@
     "ki_fp_filters": "C_*"
    }
   },
+  "C115": {
+   "value": "100p 50V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C1546",
+    "MPN": "0402CG101J500NT",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1546",
+    "MPN": "0402CG101J500NT",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C116": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
   "D101": {
    "value": "SMBJ15A",
    "footprint": "Diode_SMD:D_SMB",
@@ -385,20 +406,20 @@
    }
   },
   "L101": {
-   "value": "3.3u 6A",
-   "footprint": "Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm",
+   "value": "3.3u 11A",
+   "footprint": "Inductor_SMD:L_Changjiang_FXL1040",
    "lib": "kvm:L_Feed",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C913186",
-    "MPN": "SRP7028A-3R3M",
-    "Footprint": "Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm",
+    "LCSC": "C167229",
+    "MPN": "FXL1040-3R3-M",
+    "Footprint": "Inductor_SMD:L_Changjiang_FXL1040",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C913186",
-    "MPN": "SRP7028A-3R3M",
+    "LCSC": "C167229",
+    "MPN": "FXL1040-3R3-M",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "inductor choke coil reactor magnetic",
@@ -469,20 +490,20 @@
    }
   },
   "R102": {
-   "value": "100k",
+   "value": "73.2k",
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C25741",
-    "MPN": "0402WGF1003TCE",
+    "LCSC": "C26986",
+    "MPN": "0402WGF7322TCE",
     "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C25741",
-    "MPN": "0402WGF1003TCE",
+    "LCSC": "C26986",
+    "MPN": "0402WGF7322TCE",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -490,20 +511,20 @@
    }
   },
   "R103": {
-   "value": "24.9k",
+   "value": "10k",
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C25874",
-    "MPN": "0402WGF2492TCE",
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
     "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C25874",
-    "MPN": "0402WGF2492TCE",
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -511,20 +532,20 @@
    }
   },
   "R104": {
-   "value": "100k",
+   "value": "4.3k",
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C25741",
-    "MPN": "0402WGF1003TCE",
+    "LCSC": "C25899",
+    "MPN": "0402WGF4301TCE",
     "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C25741",
-    "MPN": "0402WGF1003TCE",
+    "LCSC": "C25899",
+    "MPN": "0402WGF4301TCE",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -532,20 +553,20 @@
    }
   },
   "R105": {
-   "value": "120k",
+   "value": "10k",
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C25750",
-    "MPN": "0402WGF1203TCE",
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
     "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C25750",
-    "MPN": "0402WGF1203TCE",
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -594,45 +615,110 @@
     "ki_fp_filters": "R_*"
    }
   },
-  "U101": {
-   "value": "LMR33640DDDA",
-   "footprint": "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias",
-   "lib": "Regulator_Switching:LMR33640DDDA",
+  "R108": {
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C1852154",
-    "MPN": "LMR33640DDDAR",
-    "Footprint": "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias",
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C1852154",
-    "MPN": "LMR33640DDDAR",
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
-    "ki_keywords": "simple-switcher synchronous buck step-down voltage-regulator",
-    "ki_fp_filters": "Texas*HSOP*1EP*"
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R109": {
+   "value": "20k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C25765",
+    "MPN": "0402WGF2002TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25765",
+    "MPN": "0402WGF2002TCE",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R110": {
+   "value": "20k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C25765",
+    "MPN": "0402WGF2002TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25765",
+    "MPN": "0402WGF2002TCE",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "U101": {
+   "value": "TPS56637",
+   "footprint": "kvm:Texas_RPA0010A_VQFN-HR-10_3x3mm_P0.5mm",
+   "lib": "kvm:TPS56637",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C841386",
+    "MPN": "TPS56637RPAR",
+    "Notes": "6 A part run at 4 A: 26 + 12 mohm switches keep it cool",
+    "Footprint": "kvm:Texas_RPA0010A_VQFN-HR-10_3x3mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C841386",
+    "MPN": "TPS56637RPAR",
+    "Notes": "6 A part run at 4 A: 26 + 12 mohm switches keep it cool",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch"
    }
   },
   "U102": {
-   "value": "TLV62569DBV",
-   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
-   "lib": "Regulator_Switching:TLV62569DBV",
+   "value": "TPS562201",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "lib": "Regulator_Switching:TPS562200",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C141836",
-    "MPN": "TLV62569DBVR",
-    "Footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "LCSC": "C90061",
+    "MPN": "TPS562201DDCR",
+    "Notes": "19 V switch pin on a 5 V supply: room for the switching spike. Same pins as the TPS562200 symbol",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23-6",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C141836",
-    "MPN": "TLV62569DBVR",
+    "LCSC": "C90061",
+    "MPN": "TPS562201DDCR",
+    "Notes": "19 V switch pin on a 5 V supply: room for the switching spike. Same pins as the TPS562200 symbol",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
-    "ki_keywords": "Step-Down Buck DC-DC Regulator Adjustable",
+    "ki_keywords": "step-down dcdc voltage regulator",
     "ki_fp_filters": "SOT?23*"
    }
   },
@@ -655,216 +741,6 @@
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "linear regulator ldo fixed positive",
     "ki_fp_filters": "SOT?223*"
-   }
-  },
-  "C201": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C202": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C211": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C212": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C221": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C222": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C231": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C232": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C241": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C242": {
-   "value": "100n 16V",
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "sheet": "/Hub/",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC",
-    "Sheetname": "Hub",
-    "Sheetfile": "hub.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
    }
   },
   "C250": {
@@ -1564,6 +1440,132 @@
     "ki_fp_filters": "C_*"
    }
   },
+  "C313": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C314": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C315": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C316": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C317": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C318": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
   "C321": {
    "value": "1u 25V",
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
@@ -1606,44 +1608,172 @@
     "ki_fp_filters": "C_*"
    }
   },
-  "J301": {
-   "value": "USB3-B",
-   "footprint": "kvm:USB3_B_Wuerth_692221030100_Horizontal",
-   "lib": "kvm:USB3_B_Sink",
+  "C323": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
    "sheet": "/USB Computers/",
    "fields": {
-    "LCSC": "C5334230",
-    "MPN": "692221030100",
-    "Footprint": "kvm:USB3_B_Wuerth_692221030100_Horizontal",
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C5334230",
-    "MPN": "692221030100",
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
     "Sheetname": "USB Computers",
     "Sheetfile": "usb_computers.kicad_sch",
-    "ki_keywords": "usb universal serial bus"
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C324": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C325": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C326": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C327": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C328": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "J301": {
+   "value": "USB-C",
+   "footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+   "lib": "Connector:USB_C_Receptacle",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "usb universal serial bus type-C full-featured",
+    "ki_fp_filters": "USB*C*Receptacle*"
    }
   },
   "J302": {
-   "value": "USB3-B",
-   "footprint": "kvm:USB3_B_Wuerth_692221030100_Horizontal",
-   "lib": "kvm:USB3_B_Sink",
+   "value": "USB-C",
+   "footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+   "lib": "Connector:USB_C_Receptacle",
    "sheet": "/USB Computers/",
    "fields": {
-    "LCSC": "C5334230",
-    "MPN": "692221030100",
-    "Footprint": "kvm:USB3_B_Wuerth_692221030100_Horizontal",
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C5334230",
-    "MPN": "692221030100",
+    "LCSC": "C134092",
+    "MPN": "1054500101",
     "Sheetname": "USB Computers",
     "Sheetfile": "usb_computers.kicad_sch",
-    "ki_keywords": "usb universal serial bus"
+    "ki_keywords": "usb universal serial bus type-C full-featured",
+    "ki_fp_filters": "USB*C*Receptacle*"
    }
   },
   "R301": {
@@ -1734,6 +1864,48 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R313": {
+   "value": "910k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R314": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "R321": {
    "value": "100k",
    "footprint": "Resistor_SMD:R_0402_1005Metric",
@@ -1770,6 +1942,48 @@
    "props": {
     "LCSC": "C25741",
     "MPN": "0402WGF1003TCE",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R323": {
+   "value": "910k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R324": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
     "Sheetname": "USB Computers",
     "Sheetfile": "usb_computers.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1839,6 +2053,46 @@
     "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
    }
   },
+  "U313": {
+   "value": "TPD4E02B04",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E02B04DQA",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "ESD protection USB HDMI",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U314": {
+   "value": "HD3SS3220",
+   "footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+   "lib": "kvm:HD3SS3220",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch"
+   }
+  },
   "U321": {
    "value": "TPD4E02B04",
    "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
@@ -1879,6 +2133,46 @@
     "Sheetfile": "usb_computers.kicad_sch",
     "ki_keywords": "ESD protection USB 3.0",
     "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U323": {
+   "value": "TPD4E02B04",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E02B04DQA",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch",
+    "ki_keywords": "ESD protection USB HDMI",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U324": {
+   "value": "HD3SS3220",
+   "footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+   "lib": "kvm:HD3SS3220",
+   "sheet": "/USB Computers/",
+   "fields": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Sheetname": "USB Computers",
+    "Sheetfile": "usb_computers.kicad_sch"
    }
   },
   "C401": {
@@ -2007,6 +2301,153 @@
     "ki_fp_filters": "C_*"
    }
   },
+  "C413": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C414": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C415": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C416": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C417": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C418": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C419": {
+   "value": "10u 10V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C19702",
+    "MPN": "CL10A106KP8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C19702",
+    "MPN": "CL10A106KP8NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
   "C421": {
    "value": "100u 16V",
    "footprint": "Capacitor_SMD:CP_Elec_6.3x5.4",
@@ -2043,6 +2484,153 @@
    "props": {
     "LCSC": "C1525",
     "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C423": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C424": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C425": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C426": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C427": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C428": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C429": {
+   "value": "10u 10V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C19702",
+    "MPN": "CL10A106KP8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C19702",
+    "MPN": "CL10A106KP8NNNC",
     "Sheetname": "USB Devices",
     "Sheetfile": "usb_devices.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -2091,6 +2679,153 @@
     "ki_fp_filters": "C_*"
    }
   },
+  "C433": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C434": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C435": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C436": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C437": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C438": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C439": {
+   "value": "10u 10V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C19702",
+    "MPN": "CL10A106KP8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C19702",
+    "MPN": "CL10A106KP8NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
   "C441": {
    "value": "100u 16V",
    "footprint": "Capacitor_SMD:CP_Elec_6.3x5.4",
@@ -2133,46 +2868,319 @@
     "ki_fp_filters": "C_*"
    }
   },
-  "J401": {
-   "value": "2x USB3-A",
-   "footprint": "Connector_USB:USB3_A_Molex_48406-0001_Horizontal_Stacked",
-   "lib": "kvm:USB3_A_Stacked_Sink",
+  "C443": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
    "sheet": "/USB Devices/",
    "fields": {
-    "LCSC": "C565298",
-    "MPN": "484060003",
-    "Footprint": "Connector_USB:USB3_A_Molex_48406-0001_Horizontal_Stacked",
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C565298",
-    "MPN": "484060003",
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
     "Sheetname": "USB Devices",
     "Sheetfile": "usb_devices.kicad_sch",
-    "ki_keywords": "usb universal serial bus",
-    "ki_fp_filters": "USB3?A*Stacked*"
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C444": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C445": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C446": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C447": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C448": {
+   "value": "100n 16V",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C449": {
+   "value": "10u 10V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C19702",
+    "MPN": "CL10A106KP8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C19702",
+    "MPN": "CL10A106KP8NNNC",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "J401": {
+   "value": "USB-C",
+   "footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+   "lib": "Connector:USB_C_Receptacle",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "usb universal serial bus type-C full-featured",
+    "ki_fp_filters": "USB*C*Receptacle*"
    }
   },
   "J402": {
-   "value": "2x USB3-A",
-   "footprint": "Connector_USB:USB3_A_Molex_48406-0001_Horizontal_Stacked",
-   "lib": "kvm:USB3_A_Stacked_Sink",
+   "value": "USB-C",
+   "footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+   "lib": "Connector:USB_C_Receptacle",
    "sheet": "/USB Devices/",
    "fields": {
-    "LCSC": "C565298",
-    "MPN": "484060003",
-    "Footprint": "Connector_USB:USB3_A_Molex_48406-0001_Horizontal_Stacked",
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C565298",
-    "MPN": "484060003",
+    "LCSC": "C134092",
+    "MPN": "1054500101",
     "Sheetname": "USB Devices",
     "Sheetfile": "usb_devices.kicad_sch",
-    "ki_keywords": "usb universal serial bus",
-    "ki_fp_filters": "USB3?A*Stacked*"
+    "ki_keywords": "usb universal serial bus type-C full-featured",
+    "ki_fp_filters": "USB*C*Receptacle*"
+   }
+  },
+  "J403": {
+   "value": "USB-C",
+   "footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+   "lib": "Connector:USB_C_Receptacle",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "usb universal serial bus type-C full-featured",
+    "ki_fp_filters": "USB*C*Receptacle*"
+   }
+  },
+  "J404": {
+   "value": "USB-C",
+   "footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+   "lib": "Connector:USB_C_Receptacle",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Footprint": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C134092",
+    "MPN": "1054500101",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "usb universal serial bus type-C full-featured",
+    "ki_fp_filters": "USB*C*Receptacle*"
+   }
+  },
+  "Q411": {
+   "value": "AO3401A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_FET:AO3401A",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C15127",
+    "MPN": "AO3401A",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15127",
+    "MPN": "AO3401A",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "P-Channel MOSFET",
+    "ki_fp_filters": "SOT?23*"
+   }
+  },
+  "Q421": {
+   "value": "AO3401A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_FET:AO3401A",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C15127",
+    "MPN": "AO3401A",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15127",
+    "MPN": "AO3401A",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "P-Channel MOSFET",
+    "ki_fp_filters": "SOT?23*"
+   }
+  },
+  "Q431": {
+   "value": "AO3401A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_FET:AO3401A",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C15127",
+    "MPN": "AO3401A",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15127",
+    "MPN": "AO3401A",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "P-Channel MOSFET",
+    "ki_fp_filters": "SOT?23*"
+   }
+  },
+  "Q441": {
+   "value": "AO3401A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_FET:AO3401A",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C15127",
+    "MPN": "AO3401A",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15127",
+    "MPN": "AO3401A",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "P-Channel MOSFET",
+    "ki_fp_filters": "SOT?23*"
    }
   },
   "R401": {
@@ -2229,7 +3237,6 @@
    "fields": {
     "LCSC": "C25792",
     "MPN": "0402WGF4702TCE",
-    "Notes": "port off and battery-charging strap 0 while the hub is in reset",
     "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
@@ -2237,7 +3244,6 @@
    "props": {
     "LCSC": "C25792",
     "MPN": "0402WGF4702TCE",
-    "Notes": "port off and battery-charging strap 0 while the hub is in reset",
     "Sheetname": "USB Devices",
     "Sheetfile": "usb_devices.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -2265,6 +3271,92 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R413": {
+   "value": "910k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R414": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R415": {
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R416": {
+   "value": "47k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25792",
+    "MPN": "0402WGF4702TCE",
+    "Notes": "battery-charging strap 0 while the hub is in reset",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25792",
+    "MPN": "0402WGF4702TCE",
+    "Notes": "battery-charging strap 0 while the hub is in reset",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "R421": {
    "value": "47k",
    "footprint": "Resistor_SMD:R_0402_1005Metric",
@@ -2273,7 +3365,6 @@
    "fields": {
     "LCSC": "C25792",
     "MPN": "0402WGF4702TCE",
-    "Notes": "port off and battery-charging strap 0 while the hub is in reset",
     "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
@@ -2281,7 +3372,6 @@
    "props": {
     "LCSC": "C25792",
     "MPN": "0402WGF4702TCE",
-    "Notes": "port off and battery-charging strap 0 while the hub is in reset",
     "Sheetname": "USB Devices",
     "Sheetfile": "usb_devices.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -2309,6 +3399,92 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R423": {
+   "value": "910k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R424": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R425": {
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R426": {
+   "value": "47k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25792",
+    "MPN": "0402WGF4702TCE",
+    "Notes": "battery-charging strap 0 while the hub is in reset",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25792",
+    "MPN": "0402WGF4702TCE",
+    "Notes": "battery-charging strap 0 while the hub is in reset",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "R431": {
    "value": "47k",
    "footprint": "Resistor_SMD:R_0402_1005Metric",
@@ -2317,7 +3493,6 @@
    "fields": {
     "LCSC": "C25792",
     "MPN": "0402WGF4702TCE",
-    "Notes": "port off and battery-charging strap 0 while the hub is in reset",
     "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
@@ -2325,7 +3500,6 @@
    "props": {
     "LCSC": "C25792",
     "MPN": "0402WGF4702TCE",
-    "Notes": "port off and battery-charging strap 0 while the hub is in reset",
     "Sheetname": "USB Devices",
     "Sheetfile": "usb_devices.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -2353,6 +3527,92 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R433": {
+   "value": "910k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R434": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R435": {
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R436": {
+   "value": "47k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25792",
+    "MPN": "0402WGF4702TCE",
+    "Notes": "battery-charging strap 0 while the hub is in reset",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25792",
+    "MPN": "0402WGF4702TCE",
+    "Notes": "battery-charging strap 0 while the hub is in reset",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "R441": {
    "value": "47k",
    "footprint": "Resistor_SMD:R_0402_1005Metric",
@@ -2361,7 +3621,6 @@
    "fields": {
     "LCSC": "C25792",
     "MPN": "0402WGF4702TCE",
-    "Notes": "port off and battery-charging strap 0 while the hub is in reset",
     "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
@@ -2369,7 +3628,6 @@
    "props": {
     "LCSC": "C25792",
     "MPN": "0402WGF4702TCE",
-    "Notes": "port off and battery-charging strap 0 while the hub is in reset",
     "Sheetname": "USB Devices",
     "Sheetfile": "usb_devices.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -2391,6 +3649,92 @@
    "props": {
     "LCSC": "C25744",
     "MPN": "0402WGF1002TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R443": {
+   "value": "910k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25800",
+    "MPN": "0402WGF9103TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R444": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R445": {
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25741",
+    "MPN": "0402WGF1003TCE",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R446": {
+   "value": "47k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C25792",
+    "MPN": "0402WGF4702TCE",
+    "Notes": "battery-charging strap 0 while the hub is in reset",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25792",
+    "MPN": "0402WGF4702TCE",
+    "Notes": "battery-charging strap 0 while the hub is in reset",
     "Sheetname": "USB Devices",
     "Sheetfile": "usb_devices.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -2439,48 +3783,6 @@
     "ki_fp_filters": "VSON*3x3mm*P0.5mm*"
    }
   },
-  "U403": {
-   "value": "TPD4E05U06",
-   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-   "lib": "Power_Protection:TPD4E05U06DQA",
-   "sheet": "/USB Devices/",
-   "fields": {
-    "LCSC": "C138714",
-    "MPN": "TPD4E05U06DQAR",
-    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C138714",
-    "MPN": "TPD4E05U06DQAR",
-    "Sheetname": "USB Devices",
-    "Sheetfile": "usb_devices.kicad_sch",
-    "ki_keywords": "ESD protection USB 3.0",
-    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
-   }
-  },
-  "U404": {
-   "value": "TPD4E05U06",
-   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-   "lib": "Power_Protection:TPD4E05U06DQA",
-   "sheet": "/USB Devices/",
-   "fields": {
-    "LCSC": "C138714",
-    "MPN": "TPD4E05U06DQAR",
-    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C138714",
-    "MPN": "TPD4E05U06DQAR",
-    "Sheetname": "USB Devices",
-    "Sheetfile": "usb_devices.kicad_sch",
-    "ki_keywords": "ESD protection USB 3.0",
-    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
-   }
-  },
   "U411": {
    "value": "TPD4E02B04",
    "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
@@ -2500,6 +3802,67 @@
     "Sheetfile": "usb_devices.kicad_sch",
     "ki_keywords": "ESD protection USB HDMI",
     "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U412": {
+   "value": "TPD4E05U06",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E05U06DQA",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C138714",
+    "MPN": "TPD4E05U06DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C138714",
+    "MPN": "TPD4E05U06DQAR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "ESD protection USB 3.0",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U413": {
+   "value": "TPD4E02B04",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E02B04DQA",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "ESD protection USB HDMI",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U414": {
+   "value": "HD3SS3220",
+   "footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+   "lib": "kvm:HD3SS3220",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch"
    }
   },
   "U421": {
@@ -2523,6 +3886,67 @@
     "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
    }
   },
+  "U422": {
+   "value": "TPD4E05U06",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E05U06DQA",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C138714",
+    "MPN": "TPD4E05U06DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C138714",
+    "MPN": "TPD4E05U06DQAR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "ESD protection USB 3.0",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U423": {
+   "value": "TPD4E02B04",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E02B04DQA",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "ESD protection USB HDMI",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U424": {
+   "value": "HD3SS3220",
+   "footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+   "lib": "kvm:HD3SS3220",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch"
+   }
+  },
   "U431": {
    "value": "TPD4E02B04",
    "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
@@ -2544,6 +3968,67 @@
     "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
    }
   },
+  "U432": {
+   "value": "TPD4E05U06",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E05U06DQA",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C138714",
+    "MPN": "TPD4E05U06DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C138714",
+    "MPN": "TPD4E05U06DQAR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "ESD protection USB 3.0",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U433": {
+   "value": "TPD4E02B04",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E02B04DQA",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "ESD protection USB HDMI",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U434": {
+   "value": "HD3SS3220",
+   "footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+   "lib": "kvm:HD3SS3220",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch"
+   }
+  },
   "U441": {
    "value": "TPD4E02B04",
    "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
@@ -2563,6 +4048,67 @@
     "Sheetfile": "usb_devices.kicad_sch",
     "ki_keywords": "ESD protection USB HDMI",
     "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U442": {
+   "value": "TPD4E05U06",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E05U06DQA",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C138714",
+    "MPN": "TPD4E05U06DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C138714",
+    "MPN": "TPD4E05U06DQAR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "ESD protection USB 3.0",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U443": {
+   "value": "TPD4E02B04",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+   "lib": "Power_Protection:TPD4E02B04DQA",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C106794",
+    "MPN": "TPD4E02B04DQAR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch",
+    "ki_keywords": "ESD protection USB HDMI",
+    "ki_fp_filters": "USON*2.5x1.0mm*P0.5mm*"
+   }
+  },
+  "U444": {
+   "value": "HD3SS3220",
+   "footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+   "lib": "kvm:HD3SS3220",
+   "sheet": "/USB Devices/",
+   "fields": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Footprint": "Package_DFN_QFN:Texas_RNH0030A_WQFN-30-1EP_2.5x4.5mm_P0.4mm_EP1.2x3.2mm_ThermalVias",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C701817",
+    "MPN": "HD3SS3220IRNHR",
+    "Sheetname": "USB Devices",
+    "Sheetfile": "usb_devices.kicad_sch"
    }
   },
   "C501": {
@@ -3460,6 +5006,18 @@
     "PB7/PB8_1"
    ]
   ],
+  "/Control/LED1": [
+   [
+    "R602",
+    "1",
+    ""
+   ],
+   [
+    "U601",
+    "17",
+    "PA10/PA12_17"
+   ]
+  ],
   "/Control/LED1_A": [
    [
     "D601",
@@ -3470,6 +5028,18 @@
     "R602",
     "2",
     ""
+   ]
+  ],
+  "/Control/LED2": [
+   [
+    "R603",
+    "1",
+    ""
+   ],
+   [
+    "U601",
+    "20",
+    "PB3/PB4/PB5/PB6_20"
    ]
   ],
   "/Control/LED2_A": [
@@ -4407,6 +5977,18 @@
     "USB_VBUS_48"
    ]
   ],
+  "/Hub/USB_R1": [
+   [
+    "R201",
+    "1",
+    ""
+   ],
+   [
+    "U201",
+    "64",
+    "USB_R1_64"
+   ]
+  ],
   "/Hub/XI": [
    [
     "C270",
@@ -4493,14 +6075,14 @@
     "S_3"
    ],
    [
-    "U101",
-    "2",
-    "VIN_2"
+    "R108",
+    "1",
+    ""
    ],
    [
     "U101",
-    "3",
-    "EN_3"
+    "8",
+    "VIN_8"
    ]
   ],
   "/Power/12V_FUSED": [
@@ -4542,6 +6124,23 @@
     ""
    ]
   ],
+  "/Power/EN5": [
+   [
+    "R108",
+    "2",
+    ""
+   ],
+   [
+    "R109",
+    "1",
+    ""
+   ],
+   [
+    "U101",
+    "1",
+    "EN_1"
+   ]
+  ],
   "/Power/FB1V1": [
    [
     "R104",
@@ -4555,11 +6154,16 @@
    ],
    [
     "U102",
-    "5",
-    "FB_5"
+    "4",
+    "VFB_4"
    ]
   ],
   "/Power/FB5": [
+   [
+    "C115",
+    "2",
+    ""
+   ],
    [
     "R102",
     "2",
@@ -4572,8 +6176,20 @@
    ],
    [
     "U101",
-    "5",
-    "FB_5"
+    "2",
+    "FB_2"
+   ]
+  ],
+  "/Power/FF5": [
+   [
+    "C115",
+    "1",
+    ""
+   ],
+   [
+    "R110",
+    "2",
+    ""
    ]
   ],
   "/Power/LED_PWR_A": [
@@ -4588,7 +6204,24 @@
     ""
    ]
   ],
+  "/Power/PFET_G": [
+   [
+    "Q101",
+    "4",
+    "G_4"
+   ],
+   [
+    "R101",
+    "1",
+    ""
+   ]
+  ],
   "/Power/SW1V1": [
+   [
+    "C116",
+    "2",
+    ""
+   ],
    [
     "L102",
     "1",
@@ -4596,8 +6229,8 @@
    ],
    [
     "U102",
-    "3",
-    "SW_3"
+    "2",
+    "SW_2"
    ]
   ],
   "/Power/SW5": [
@@ -4613,15 +6246,64 @@
    ],
    [
     "U101",
-    "8",
-    "SW_8"
+    "6",
+    "SW_6"
+   ]
+  ],
+  "/USB Computers/U1_CC1": [
+   [
+    "J301",
+    "A5",
+    "CC1_A5"
+   ],
+   [
+    "U312",
+    "1",
+    "D1+_1"
+   ],
+   [
+    "U312",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U314",
+    "2",
+    "CC1_2"
+   ]
+  ],
+  "/USB Computers/U1_CC2": [
+   [
+    "J301",
+    "B5",
+    "CC2_B5"
+   ],
+   [
+    "U312",
+    "5",
+    "D2-_5"
+   ],
+   [
+    "U312",
+    "6",
+    "NC_6"
+   ],
+   [
+    "U314",
+    "1",
+    "CC2_1"
    ]
   ],
   "/USB Computers/U1_DN": [
    [
     "J301",
-    "2",
-    "D-_2"
+    "A7",
+    "D-_A7"
+   ],
+   [
+    "J301",
+    "B7",
+    "D-_B7"
    ],
    [
     "U301",
@@ -4642,8 +6324,13 @@
   "/USB Computers/U1_DP": [
    [
     "J301",
-    "3",
-    "D+_3"
+    "A6",
+    "D+_A6"
+   ],
+   [
+    "J301",
+    "B6",
+    "D+_B6"
    ],
    [
     "U301",
@@ -4652,25 +6339,68 @@
    ],
    [
     "U312",
-    "5",
-    "D2-_5"
+    "2",
+    "D1-_2"
    ],
    [
     "U312",
-    "6",
-    "NC_6"
+    "9",
+    "NC_9"
    ]
   ],
-  "/USB Computers/U1_RXN": [
+  "/USB Computers/U1_MT1N": [
    [
-    "J301",
-    "8",
-    "SSRX-_8"
+    "C314",
+    "1",
+    ""
    ],
    [
-    "U301",
-    "28",
-    "SSB0(n)_28"
+    "U314",
+    "16",
+    "TX1-_16"
+   ]
+  ],
+  "/USB Computers/U1_MT1P": [
+   [
+    "C313",
+    "1",
+    ""
+   ],
+   [
+    "U314",
+    "17",
+    "TX1+_17"
+   ]
+  ],
+  "/USB Computers/U1_MT2N": [
+   [
+    "C316",
+    "1",
+    ""
+   ],
+   [
+    "U314",
+    "20",
+    "TX2-_20"
+   ]
+  ],
+  "/USB Computers/U1_MT2P": [
+   [
+    "C315",
+    "1",
+    ""
+   ],
+   [
+    "U314",
+    "21",
+    "TX2+_21"
+   ]
+  ],
+  "/USB Computers/U1_RX1N": [
+   [
+    "J301",
+    "B10",
+    "RX1-_B10"
    ],
    [
     "U311",
@@ -4681,18 +6411,18 @@
     "U311",
     "9",
     "NC_9"
-   ]
-  ],
-  "/USB Computers/U1_RXP": [
-   [
-    "J301",
-    "9",
-    "SSRX+_9"
    ],
    [
-    "U301",
-    "29",
-    "SSB0(p)_29"
+    "U314",
+    "14",
+    "RX1-_14"
+   ]
+  ],
+  "/USB Computers/U1_RX1P": [
+   [
+    "J301",
+    "B11",
+    "RX1+_B11"
    ],
    [
     "U311",
@@ -4703,18 +6433,91 @@
     "U311",
     "10",
     "NC_10"
-   ]
-  ],
-  "/USB Computers/U1_TXN": [
-   [
-    "J301",
-    "5",
-    "SSTX-_5"
    ],
    [
+    "U314",
+    "15",
+    "RX1+_15"
+   ]
+  ],
+  "/USB Computers/U1_RX2N": [
+   [
+    "J301",
+    "A10",
+    "RX2-_A10"
+   ],
+   [
+    "U313",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U313",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U314",
+    "18",
+    "RX2-_18"
+   ]
+  ],
+  "/USB Computers/U1_RX2P": [
+   [
+    "J301",
+    "A11",
+    "RX2+_A11"
+   ],
+   [
+    "U313",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U313",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U314",
+    "19",
+    "RX2+_19"
+   ]
+  ],
+  "/USB Computers/U1_RXN": [
+   [
     "U301",
-    "26",
-    "SSB1(n)_26"
+    "28",
+    "SSB0(n)_28"
+   ],
+   [
+    "U314",
+    "10",
+    "RX-_10"
+   ]
+  ],
+  "/USB Computers/U1_RXP": [
+   [
+    "U301",
+    "29",
+    "SSB0(p)_29"
+   ],
+   [
+    "U314",
+    "9",
+    "RX+_9"
+   ]
+  ],
+  "/USB Computers/U1_TX1N": [
+   [
+    "C314",
+    "2",
+    ""
+   ],
+   [
+    "J301",
+    "A3",
+    "TX1-_A3"
    ],
    [
     "U311",
@@ -4727,16 +6530,16 @@
     "NC_6"
    ]
   ],
-  "/USB Computers/U1_TXP": [
+  "/USB Computers/U1_TX1P": [
    [
-    "J301",
-    "6",
-    "SSTX+_6"
+    "C313",
+    "2",
+    ""
    ],
    [
-    "U301",
-    "27",
-    "SSB1(p)_27"
+    "J301",
+    "A2",
+    "TX1+_A2"
    ],
    [
     "U311",
@@ -4749,6 +6552,74 @@
     "NC_7"
    ]
   ],
+  "/USB Computers/U1_TX2N": [
+   [
+    "C316",
+    "2",
+    ""
+   ],
+   [
+    "J301",
+    "B3",
+    "TX2-_B3"
+   ],
+   [
+    "U313",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U313",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Computers/U1_TX2P": [
+   [
+    "C315",
+    "2",
+    ""
+   ],
+   [
+    "J301",
+    "B2",
+    "TX2+_B2"
+   ],
+   [
+    "U313",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U313",
+    "7",
+    "NC_7"
+   ]
+  ],
+  "/USB Computers/U1_TXN": [
+   [
+    "U301",
+    "26",
+    "SSB1(n)_26"
+   ],
+   [
+    "U314",
+    "7",
+    "TX-_7"
+   ]
+  ],
+  "/USB Computers/U1_TXP": [
+   [
+    "U301",
+    "27",
+    "SSB1(p)_27"
+   ],
+   [
+    "U314",
+    "6",
+    "TX+_6"
+   ]
+  ],
   "/USB Computers/U1_VBUS": [
    [
     "C311",
@@ -4757,8 +6628,23 @@
    ],
    [
     "J301",
-    "1",
-    "VBUS_1"
+    "A4",
+    "VBUS_A4"
+   ],
+   [
+    "J301",
+    "A9",
+    "VBUS_A9"
+   ],
+   [
+    "J301",
+    "B4",
+    "VBUS_B4"
+   ],
+   [
+    "J301",
+    "B9",
+    "VBUS_B9"
    ],
    [
     "R311",
@@ -4766,21 +6652,65 @@
     ""
    ],
    [
-    "U312",
+    "R313",
+    "1",
+    ""
+   ]
+  ],
+  "/USB Computers/U2_CC1": [
+   [
+    "J302",
+    "A5",
+    "CC1_A5"
+   ],
+   [
+    "U322",
     "1",
     "D1+_1"
    ],
    [
-    "U312",
+    "U322",
     "10",
     "NC_10"
+   ],
+   [
+    "U324",
+    "2",
+    "CC1_2"
+   ]
+  ],
+  "/USB Computers/U2_CC2": [
+   [
+    "J302",
+    "B5",
+    "CC2_B5"
+   ],
+   [
+    "U322",
+    "5",
+    "D2-_5"
+   ],
+   [
+    "U322",
+    "6",
+    "NC_6"
+   ],
+   [
+    "U324",
+    "1",
+    "CC2_1"
    ]
   ],
   "/USB Computers/U2_DN": [
    [
     "J302",
-    "2",
-    "D-_2"
+    "A7",
+    "D-_A7"
+   ],
+   [
+    "J302",
+    "B7",
+    "D-_B7"
    ],
    [
     "U301",
@@ -4801,8 +6731,13 @@
   "/USB Computers/U2_DP": [
    [
     "J302",
-    "3",
-    "D+_3"
+    "A6",
+    "D+_A6"
+   ],
+   [
+    "J302",
+    "B6",
+    "D+_B6"
    ],
    [
     "U301",
@@ -4811,25 +6746,68 @@
    ],
    [
     "U322",
-    "5",
-    "D2-_5"
+    "2",
+    "D1-_2"
    ],
    [
     "U322",
-    "6",
-    "NC_6"
+    "9",
+    "NC_9"
    ]
   ],
-  "/USB Computers/U2_RXN": [
+  "/USB Computers/U2_MT1N": [
    [
-    "J302",
-    "8",
-    "SSRX-_8"
+    "C324",
+    "1",
+    ""
    ],
    [
-    "U301",
-    "24",
-    "SSC0(n)_24"
+    "U324",
+    "16",
+    "TX1-_16"
+   ]
+  ],
+  "/USB Computers/U2_MT1P": [
+   [
+    "C323",
+    "1",
+    ""
+   ],
+   [
+    "U324",
+    "17",
+    "TX1+_17"
+   ]
+  ],
+  "/USB Computers/U2_MT2N": [
+   [
+    "C326",
+    "1",
+    ""
+   ],
+   [
+    "U324",
+    "20",
+    "TX2-_20"
+   ]
+  ],
+  "/USB Computers/U2_MT2P": [
+   [
+    "C325",
+    "1",
+    ""
+   ],
+   [
+    "U324",
+    "21",
+    "TX2+_21"
+   ]
+  ],
+  "/USB Computers/U2_RX1N": [
+   [
+    "J302",
+    "B10",
+    "RX1-_B10"
    ],
    [
     "U321",
@@ -4840,18 +6818,18 @@
     "U321",
     "9",
     "NC_9"
-   ]
-  ],
-  "/USB Computers/U2_RXP": [
-   [
-    "J302",
-    "9",
-    "SSRX+_9"
    ],
    [
-    "U301",
-    "25",
-    "SSC0(p)_25"
+    "U324",
+    "14",
+    "RX1-_14"
+   ]
+  ],
+  "/USB Computers/U2_RX1P": [
+   [
+    "J302",
+    "B11",
+    "RX1+_B11"
    ],
    [
     "U321",
@@ -4862,18 +6840,91 @@
     "U321",
     "10",
     "NC_10"
-   ]
-  ],
-  "/USB Computers/U2_TXN": [
-   [
-    "J302",
-    "5",
-    "SSTX-_5"
    ],
    [
+    "U324",
+    "15",
+    "RX1+_15"
+   ]
+  ],
+  "/USB Computers/U2_RX2N": [
+   [
+    "J302",
+    "A10",
+    "RX2-_A10"
+   ],
+   [
+    "U323",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U323",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U324",
+    "18",
+    "RX2-_18"
+   ]
+  ],
+  "/USB Computers/U2_RX2P": [
+   [
+    "J302",
+    "A11",
+    "RX2+_A11"
+   ],
+   [
+    "U323",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U323",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U324",
+    "19",
+    "RX2+_19"
+   ]
+  ],
+  "/USB Computers/U2_RXN": [
+   [
     "U301",
-    "22",
-    "SSC1(n)_22"
+    "24",
+    "SSC0(n)_24"
+   ],
+   [
+    "U324",
+    "10",
+    "RX-_10"
+   ]
+  ],
+  "/USB Computers/U2_RXP": [
+   [
+    "U301",
+    "25",
+    "SSC0(p)_25"
+   ],
+   [
+    "U324",
+    "9",
+    "RX+_9"
+   ]
+  ],
+  "/USB Computers/U2_TX1N": [
+   [
+    "C324",
+    "2",
+    ""
+   ],
+   [
+    "J302",
+    "A3",
+    "TX1-_A3"
    ],
    [
     "U321",
@@ -4886,16 +6937,16 @@
     "NC_6"
    ]
   ],
-  "/USB Computers/U2_TXP": [
+  "/USB Computers/U2_TX1P": [
    [
-    "J302",
-    "6",
-    "SSTX+_6"
+    "C323",
+    "2",
+    ""
    ],
    [
-    "U301",
-    "23",
-    "SSC1(p)_23"
+    "J302",
+    "A2",
+    "TX1+_A2"
    ],
    [
     "U321",
@@ -4908,6 +6959,74 @@
     "NC_7"
    ]
   ],
+  "/USB Computers/U2_TX2N": [
+   [
+    "C326",
+    "2",
+    ""
+   ],
+   [
+    "J302",
+    "B3",
+    "TX2-_B3"
+   ],
+   [
+    "U323",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U323",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Computers/U2_TX2P": [
+   [
+    "C325",
+    "2",
+    ""
+   ],
+   [
+    "J302",
+    "B2",
+    "TX2+_B2"
+   ],
+   [
+    "U323",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U323",
+    "7",
+    "NC_7"
+   ]
+  ],
+  "/USB Computers/U2_TXN": [
+   [
+    "U301",
+    "22",
+    "SSC1(n)_22"
+   ],
+   [
+    "U324",
+    "7",
+    "TX-_7"
+   ]
+  ],
+  "/USB Computers/U2_TXP": [
+   [
+    "U301",
+    "23",
+    "SSC1(p)_23"
+   ],
+   [
+    "U324",
+    "6",
+    "TX+_6"
+   ]
+  ],
   "/USB Computers/U2_VBUS": [
    [
     "C321",
@@ -4916,8 +7035,23 @@
    ],
    [
     "J302",
-    "1",
-    "VBUS_1"
+    "A4",
+    "VBUS_A4"
+   ],
+   [
+    "J302",
+    "A9",
+    "VBUS_A9"
+   ],
+   [
+    "J302",
+    "B4",
+    "VBUS_B4"
+   ],
+   [
+    "J302",
+    "B9",
+    "VBUS_B9"
    ],
    [
     "R321",
@@ -4925,14 +7059,311 @@
     ""
    ],
    [
-    "U322",
+    "R323",
+    "1",
+    ""
+   ]
+  ],
+  "/USB Devices/P1_CC1": [
+   [
+    "J401",
+    "A5",
+    "CC1_A5"
+   ],
+   [
+    "U412",
     "1",
     "D1+_1"
    ],
    [
-    "U322",
+    "U412",
     "10",
     "NC_10"
+   ],
+   [
+    "U414",
+    "2",
+    "CC1_2"
+   ]
+  ],
+  "/USB Devices/P1_CC2": [
+   [
+    "J401",
+    "B5",
+    "CC2_B5"
+   ],
+   [
+    "U412",
+    "5",
+    "D2-_5"
+   ],
+   [
+    "U412",
+    "6",
+    "NC_6"
+   ],
+   [
+    "U414",
+    "1",
+    "CC2_1"
+   ]
+  ],
+  "/USB Devices/P1_ID": [
+   [
+    "Q411",
+    "1",
+    "G_1"
+   ],
+   [
+    "R415",
+    "2",
+    ""
+   ],
+   [
+    "U414",
+    "27",
+    "ID_27"
+   ]
+  ],
+  "/USB Devices/P1_MT1N": [
+   [
+    "C414",
+    "1",
+    ""
+   ],
+   [
+    "U414",
+    "16",
+    "TX1-_16"
+   ]
+  ],
+  "/USB Devices/P1_MT1P": [
+   [
+    "C413",
+    "1",
+    ""
+   ],
+   [
+    "U414",
+    "17",
+    "TX1+_17"
+   ]
+  ],
+  "/USB Devices/P1_MT2N": [
+   [
+    "C416",
+    "1",
+    ""
+   ],
+   [
+    "U414",
+    "20",
+    "TX2-_20"
+   ]
+  ],
+  "/USB Devices/P1_MT2P": [
+   [
+    "C415",
+    "1",
+    ""
+   ],
+   [
+    "U414",
+    "21",
+    "TX2+_21"
+   ]
+  ],
+  "/USB Devices/P1_ON": [
+   [
+    "Q411",
+    "3",
+    "D_3"
+   ],
+   [
+    "R411",
+    "1",
+    ""
+   ],
+   [
+    "U401",
+    "4",
+    "EN1_4"
+   ]
+  ],
+  "/USB Devices/P1_RX1N": [
+   [
+    "J401",
+    "B10",
+    "RX1-_B10"
+   ],
+   [
+    "U411",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U411",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U414",
+    "14",
+    "RX1-_14"
+   ]
+  ],
+  "/USB Devices/P1_RX1P": [
+   [
+    "J401",
+    "B11",
+    "RX1+_B11"
+   ],
+   [
+    "U411",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U411",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U414",
+    "15",
+    "RX1+_15"
+   ]
+  ],
+  "/USB Devices/P1_RX2N": [
+   [
+    "J401",
+    "A10",
+    "RX2-_A10"
+   ],
+   [
+    "U413",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U413",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U414",
+    "18",
+    "RX2-_18"
+   ]
+  ],
+  "/USB Devices/P1_RX2P": [
+   [
+    "J401",
+    "A11",
+    "RX2+_A11"
+   ],
+   [
+    "U413",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U413",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U414",
+    "19",
+    "RX2+_19"
+   ]
+  ],
+  "/USB Devices/P1_TX1N": [
+   [
+    "C414",
+    "2",
+    ""
+   ],
+   [
+    "J401",
+    "A3",
+    "TX1-_A3"
+   ],
+   [
+    "U411",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U411",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Devices/P1_TX1P": [
+   [
+    "C413",
+    "2",
+    ""
+   ],
+   [
+    "J401",
+    "A2",
+    "TX1+_A2"
+   ],
+   [
+    "U411",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U411",
+    "7",
+    "NC_7"
+   ]
+  ],
+  "/USB Devices/P1_TX2N": [
+   [
+    "C416",
+    "2",
+    ""
+   ],
+   [
+    "J401",
+    "B3",
+    "TX2-_B3"
+   ],
+   [
+    "U413",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U413",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Devices/P1_TX2P": [
+   [
+    "C415",
+    "2",
+    ""
+   ],
+   [
+    "J401",
+    "B2",
+    "TX2+_B2"
+   ],
+   [
+    "U413",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U413",
+    "7",
+    "NC_7"
    ]
   ],
   "/USB Devices/P1_VBUS": [
@@ -4948,13 +7379,335 @@
    ],
    [
     "J401",
+    "A4",
+    "VBUS_A4"
+   ],
+   [
+    "J401",
+    "A9",
+    "VBUS_A9"
+   ],
+   [
+    "J401",
+    "B4",
+    "VBUS_B4"
+   ],
+   [
+    "J401",
+    "B9",
+    "VBUS_B9"
+   ],
+   [
+    "R413",
     "1",
-    "VBUS1_1"
+    ""
    ],
    [
     "U401",
     "9",
     "OUT1_9"
+   ]
+  ],
+  "/USB Devices/P2_CC1": [
+   [
+    "J402",
+    "A5",
+    "CC1_A5"
+   ],
+   [
+    "U422",
+    "1",
+    "D1+_1"
+   ],
+   [
+    "U422",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U424",
+    "2",
+    "CC1_2"
+   ]
+  ],
+  "/USB Devices/P2_CC2": [
+   [
+    "J402",
+    "B5",
+    "CC2_B5"
+   ],
+   [
+    "U422",
+    "5",
+    "D2-_5"
+   ],
+   [
+    "U422",
+    "6",
+    "NC_6"
+   ],
+   [
+    "U424",
+    "1",
+    "CC2_1"
+   ]
+  ],
+  "/USB Devices/P2_ID": [
+   [
+    "Q421",
+    "1",
+    "G_1"
+   ],
+   [
+    "R425",
+    "2",
+    ""
+   ],
+   [
+    "U424",
+    "27",
+    "ID_27"
+   ]
+  ],
+  "/USB Devices/P2_MT1N": [
+   [
+    "C424",
+    "1",
+    ""
+   ],
+   [
+    "U424",
+    "16",
+    "TX1-_16"
+   ]
+  ],
+  "/USB Devices/P2_MT1P": [
+   [
+    "C423",
+    "1",
+    ""
+   ],
+   [
+    "U424",
+    "17",
+    "TX1+_17"
+   ]
+  ],
+  "/USB Devices/P2_MT2N": [
+   [
+    "C426",
+    "1",
+    ""
+   ],
+   [
+    "U424",
+    "20",
+    "TX2-_20"
+   ]
+  ],
+  "/USB Devices/P2_MT2P": [
+   [
+    "C425",
+    "1",
+    ""
+   ],
+   [
+    "U424",
+    "21",
+    "TX2+_21"
+   ]
+  ],
+  "/USB Devices/P2_ON": [
+   [
+    "Q421",
+    "3",
+    "D_3"
+   ],
+   [
+    "R421",
+    "1",
+    ""
+   ],
+   [
+    "U401",
+    "5",
+    "EN2_5"
+   ]
+  ],
+  "/USB Devices/P2_RX1N": [
+   [
+    "J402",
+    "B10",
+    "RX1-_B10"
+   ],
+   [
+    "U421",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U421",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U424",
+    "14",
+    "RX1-_14"
+   ]
+  ],
+  "/USB Devices/P2_RX1P": [
+   [
+    "J402",
+    "B11",
+    "RX1+_B11"
+   ],
+   [
+    "U421",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U421",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U424",
+    "15",
+    "RX1+_15"
+   ]
+  ],
+  "/USB Devices/P2_RX2N": [
+   [
+    "J402",
+    "A10",
+    "RX2-_A10"
+   ],
+   [
+    "U423",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U423",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U424",
+    "18",
+    "RX2-_18"
+   ]
+  ],
+  "/USB Devices/P2_RX2P": [
+   [
+    "J402",
+    "A11",
+    "RX2+_A11"
+   ],
+   [
+    "U423",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U423",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U424",
+    "19",
+    "RX2+_19"
+   ]
+  ],
+  "/USB Devices/P2_TX1N": [
+   [
+    "C424",
+    "2",
+    ""
+   ],
+   [
+    "J402",
+    "A3",
+    "TX1-_A3"
+   ],
+   [
+    "U421",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U421",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Devices/P2_TX1P": [
+   [
+    "C423",
+    "2",
+    ""
+   ],
+   [
+    "J402",
+    "A2",
+    "TX1+_A2"
+   ],
+   [
+    "U421",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U421",
+    "7",
+    "NC_7"
+   ]
+  ],
+  "/USB Devices/P2_TX2N": [
+   [
+    "C426",
+    "2",
+    ""
+   ],
+   [
+    "J402",
+    "B3",
+    "TX2-_B3"
+   ],
+   [
+    "U423",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U423",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Devices/P2_TX2P": [
+   [
+    "C425",
+    "2",
+    ""
+   ],
+   [
+    "J402",
+    "B2",
+    "TX2+_B2"
+   ],
+   [
+    "U423",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U423",
+    "7",
+    "NC_7"
    ]
   ],
   "/USB Devices/P2_VBUS": [
@@ -4969,14 +7722,336 @@
     ""
    ],
    [
-    "J401",
-    "10",
-    "VBUS2_10"
+    "J402",
+    "A4",
+    "VBUS_A4"
+   ],
+   [
+    "J402",
+    "A9",
+    "VBUS_A9"
+   ],
+   [
+    "J402",
+    "B4",
+    "VBUS_B4"
+   ],
+   [
+    "J402",
+    "B9",
+    "VBUS_B9"
+   ],
+   [
+    "R423",
+    "1",
+    ""
    ],
    [
     "U401",
     "8",
     "OUT2_8"
+   ]
+  ],
+  "/USB Devices/P3_CC1": [
+   [
+    "J403",
+    "A5",
+    "CC1_A5"
+   ],
+   [
+    "U432",
+    "1",
+    "D1+_1"
+   ],
+   [
+    "U432",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U434",
+    "2",
+    "CC1_2"
+   ]
+  ],
+  "/USB Devices/P3_CC2": [
+   [
+    "J403",
+    "B5",
+    "CC2_B5"
+   ],
+   [
+    "U432",
+    "5",
+    "D2-_5"
+   ],
+   [
+    "U432",
+    "6",
+    "NC_6"
+   ],
+   [
+    "U434",
+    "1",
+    "CC2_1"
+   ]
+  ],
+  "/USB Devices/P3_ID": [
+   [
+    "Q431",
+    "1",
+    "G_1"
+   ],
+   [
+    "R435",
+    "2",
+    ""
+   ],
+   [
+    "U434",
+    "27",
+    "ID_27"
+   ]
+  ],
+  "/USB Devices/P3_MT1N": [
+   [
+    "C434",
+    "1",
+    ""
+   ],
+   [
+    "U434",
+    "16",
+    "TX1-_16"
+   ]
+  ],
+  "/USB Devices/P3_MT1P": [
+   [
+    "C433",
+    "1",
+    ""
+   ],
+   [
+    "U434",
+    "17",
+    "TX1+_17"
+   ]
+  ],
+  "/USB Devices/P3_MT2N": [
+   [
+    "C436",
+    "1",
+    ""
+   ],
+   [
+    "U434",
+    "20",
+    "TX2-_20"
+   ]
+  ],
+  "/USB Devices/P3_MT2P": [
+   [
+    "C435",
+    "1",
+    ""
+   ],
+   [
+    "U434",
+    "21",
+    "TX2+_21"
+   ]
+  ],
+  "/USB Devices/P3_ON": [
+   [
+    "Q431",
+    "3",
+    "D_3"
+   ],
+   [
+    "R431",
+    "1",
+    ""
+   ],
+   [
+    "U402",
+    "4",
+    "EN1_4"
+   ]
+  ],
+  "/USB Devices/P3_RX1N": [
+   [
+    "J403",
+    "B10",
+    "RX1-_B10"
+   ],
+   [
+    "U431",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U431",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U434",
+    "14",
+    "RX1-_14"
+   ]
+  ],
+  "/USB Devices/P3_RX1P": [
+   [
+    "J403",
+    "B11",
+    "RX1+_B11"
+   ],
+   [
+    "U431",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U431",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U434",
+    "15",
+    "RX1+_15"
+   ]
+  ],
+  "/USB Devices/P3_RX2N": [
+   [
+    "J403",
+    "A10",
+    "RX2-_A10"
+   ],
+   [
+    "U433",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U433",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U434",
+    "18",
+    "RX2-_18"
+   ]
+  ],
+  "/USB Devices/P3_RX2P": [
+   [
+    "J403",
+    "A11",
+    "RX2+_A11"
+   ],
+   [
+    "U433",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U433",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U434",
+    "19",
+    "RX2+_19"
+   ]
+  ],
+  "/USB Devices/P3_TX1N": [
+   [
+    "C434",
+    "2",
+    ""
+   ],
+   [
+    "J403",
+    "A3",
+    "TX1-_A3"
+   ],
+   [
+    "U431",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U431",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Devices/P3_TX1P": [
+   [
+    "C433",
+    "2",
+    ""
+   ],
+   [
+    "J403",
+    "A2",
+    "TX1+_A2"
+   ],
+   [
+    "U431",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U431",
+    "7",
+    "NC_7"
+   ]
+  ],
+  "/USB Devices/P3_TX2N": [
+   [
+    "C436",
+    "2",
+    ""
+   ],
+   [
+    "J403",
+    "B3",
+    "TX2-_B3"
+   ],
+   [
+    "U433",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U433",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Devices/P3_TX2P": [
+   [
+    "C435",
+    "2",
+    ""
+   ],
+   [
+    "J403",
+    "B2",
+    "TX2+_B2"
+   ],
+   [
+    "U433",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U433",
+    "7",
+    "NC_7"
    ]
   ],
   "/USB Devices/P3_VBUS": [
@@ -4991,14 +8066,336 @@
     ""
    ],
    [
-    "J402",
+    "J403",
+    "A4",
+    "VBUS_A4"
+   ],
+   [
+    "J403",
+    "A9",
+    "VBUS_A9"
+   ],
+   [
+    "J403",
+    "B4",
+    "VBUS_B4"
+   ],
+   [
+    "J403",
+    "B9",
+    "VBUS_B9"
+   ],
+   [
+    "R433",
     "1",
-    "VBUS1_1"
+    ""
    ],
    [
     "U402",
     "9",
     "OUT1_9"
+   ]
+  ],
+  "/USB Devices/P4_CC1": [
+   [
+    "J404",
+    "A5",
+    "CC1_A5"
+   ],
+   [
+    "U442",
+    "1",
+    "D1+_1"
+   ],
+   [
+    "U442",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U444",
+    "2",
+    "CC1_2"
+   ]
+  ],
+  "/USB Devices/P4_CC2": [
+   [
+    "J404",
+    "B5",
+    "CC2_B5"
+   ],
+   [
+    "U442",
+    "5",
+    "D2-_5"
+   ],
+   [
+    "U442",
+    "6",
+    "NC_6"
+   ],
+   [
+    "U444",
+    "1",
+    "CC2_1"
+   ]
+  ],
+  "/USB Devices/P4_ID": [
+   [
+    "Q441",
+    "1",
+    "G_1"
+   ],
+   [
+    "R445",
+    "2",
+    ""
+   ],
+   [
+    "U444",
+    "27",
+    "ID_27"
+   ]
+  ],
+  "/USB Devices/P4_MT1N": [
+   [
+    "C444",
+    "1",
+    ""
+   ],
+   [
+    "U444",
+    "16",
+    "TX1-_16"
+   ]
+  ],
+  "/USB Devices/P4_MT1P": [
+   [
+    "C443",
+    "1",
+    ""
+   ],
+   [
+    "U444",
+    "17",
+    "TX1+_17"
+   ]
+  ],
+  "/USB Devices/P4_MT2N": [
+   [
+    "C446",
+    "1",
+    ""
+   ],
+   [
+    "U444",
+    "20",
+    "TX2-_20"
+   ]
+  ],
+  "/USB Devices/P4_MT2P": [
+   [
+    "C445",
+    "1",
+    ""
+   ],
+   [
+    "U444",
+    "21",
+    "TX2+_21"
+   ]
+  ],
+  "/USB Devices/P4_ON": [
+   [
+    "Q441",
+    "3",
+    "D_3"
+   ],
+   [
+    "R441",
+    "1",
+    ""
+   ],
+   [
+    "U402",
+    "5",
+    "EN2_5"
+   ]
+  ],
+  "/USB Devices/P4_RX1N": [
+   [
+    "J404",
+    "B10",
+    "RX1-_B10"
+   ],
+   [
+    "U441",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U441",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U444",
+    "14",
+    "RX1-_14"
+   ]
+  ],
+  "/USB Devices/P4_RX1P": [
+   [
+    "J404",
+    "B11",
+    "RX1+_B11"
+   ],
+   [
+    "U441",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U441",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U444",
+    "15",
+    "RX1+_15"
+   ]
+  ],
+  "/USB Devices/P4_RX2N": [
+   [
+    "J404",
+    "A10",
+    "RX2-_A10"
+   ],
+   [
+    "U443",
+    "2",
+    "IO2_2"
+   ],
+   [
+    "U443",
+    "9",
+    "NC_9"
+   ],
+   [
+    "U444",
+    "18",
+    "RX2-_18"
+   ]
+  ],
+  "/USB Devices/P4_RX2P": [
+   [
+    "J404",
+    "A11",
+    "RX2+_A11"
+   ],
+   [
+    "U443",
+    "1",
+    "IO1_1"
+   ],
+   [
+    "U443",
+    "10",
+    "NC_10"
+   ],
+   [
+    "U444",
+    "19",
+    "RX2+_19"
+   ]
+  ],
+  "/USB Devices/P4_TX1N": [
+   [
+    "C444",
+    "2",
+    ""
+   ],
+   [
+    "J404",
+    "A3",
+    "TX1-_A3"
+   ],
+   [
+    "U441",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U441",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Devices/P4_TX1P": [
+   [
+    "C443",
+    "2",
+    ""
+   ],
+   [
+    "J404",
+    "A2",
+    "TX1+_A2"
+   ],
+   [
+    "U441",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U441",
+    "7",
+    "NC_7"
+   ]
+  ],
+  "/USB Devices/P4_TX2N": [
+   [
+    "C446",
+    "2",
+    ""
+   ],
+   [
+    "J404",
+    "B3",
+    "TX2-_B3"
+   ],
+   [
+    "U443",
+    "5",
+    "IO4_5"
+   ],
+   [
+    "U443",
+    "6",
+    "NC_6"
+   ]
+  ],
+  "/USB Devices/P4_TX2P": [
+   [
+    "C445",
+    "2",
+    ""
+   ],
+   [
+    "J404",
+    "B2",
+    "TX2+_B2"
+   ],
+   [
+    "U443",
+    "4",
+    "IO3_4"
+   ],
+   [
+    "U443",
+    "7",
+    "NC_7"
    ]
   ],
   "/USB Devices/P4_VBUS": [
@@ -5013,9 +8410,29 @@
     ""
    ],
    [
-    "J402",
-    "10",
-    "VBUS2_10"
+    "J404",
+    "A4",
+    "VBUS_A4"
+   ],
+   [
+    "J404",
+    "A9",
+    "VBUS_A9"
+   ],
+   [
+    "J404",
+    "B4",
+    "VBUS_B4"
+   ],
+   [
+    "J404",
+    "B9",
+    "VBUS_B9"
+   ],
+   [
+    "R443",
+    "1",
+    ""
    ],
    [
     "U402",
@@ -5182,6 +8599,36 @@
     ""
    ],
    [
+    "C318",
+    "1",
+    ""
+   ],
+   [
+    "C328",
+    "1",
+    ""
+   ],
+   [
+    "C418",
+    "1",
+    ""
+   ],
+   [
+    "C428",
+    "1",
+    ""
+   ],
+   [
+    "C438",
+    "1",
+    ""
+   ],
+   [
+    "C448",
+    "1",
+    ""
+   ],
+   [
     "C503",
     "1",
     ""
@@ -5227,7 +8674,17 @@
     ""
    ],
    [
+    "R415",
+    "1",
+    ""
+   ],
+   [
     "R422",
+    "1",
+    ""
+   ],
+   [
+    "R425",
     "1",
     ""
    ],
@@ -5237,7 +8694,17 @@
     ""
    ],
    [
+    "R435",
+    "1",
+    ""
+   ],
+   [
     "R442",
+    "1",
+    ""
+   ],
+   [
+    "R445",
     "1",
     ""
    ],
@@ -5253,8 +8720,8 @@
    ],
    [
     "U102",
-    "1",
-    "EN_1"
+    "5",
+    "EN_5"
    ],
    [
     "U103",
@@ -5295,6 +8762,36 @@
     "U301",
     "30",
     "VDD_30"
+   ],
+   [
+    "U314",
+    "8",
+    "VCC33_8"
+   ],
+   [
+    "U324",
+    "8",
+    "VCC33_8"
+   ],
+   [
+    "U414",
+    "8",
+    "VCC33_8"
+   ],
+   [
+    "U424",
+    "8",
+    "VCC33_8"
+   ],
+   [
+    "U434",
+    "8",
+    "VCC33_8"
+   ],
+   [
+    "U444",
+    "8",
+    "VCC33_8"
    ],
    [
     "U501",
@@ -5349,6 +8846,16 @@
     ""
    ],
    [
+    "C317",
+    "1",
+    ""
+   ],
+   [
+    "C327",
+    "1",
+    ""
+   ],
+   [
     "C401",
     "1",
     ""
@@ -5365,6 +8872,46 @@
    ],
    [
     "C404",
+    "1",
+    ""
+   ],
+   [
+    "C417",
+    "1",
+    ""
+   ],
+   [
+    "C419",
+    "1",
+    ""
+   ],
+   [
+    "C427",
+    "1",
+    ""
+   ],
+   [
+    "C429",
+    "1",
+    ""
+   ],
+   [
+    "C437",
+    "1",
+    ""
+   ],
+   [
+    "C439",
+    "1",
+    ""
+   ],
+   [
+    "C447",
+    "1",
+    ""
+   ],
+   [
+    "C449",
     "1",
     ""
    ],
@@ -5389,9 +8936,34 @@
     ""
    ],
    [
+    "R110",
+    "1",
+    ""
+   ],
+   [
+    "R414",
+    "2",
+    ""
+   ],
+   [
+    "R424",
+    "2",
+    ""
+   ],
+   [
+    "R434",
+    "2",
+    ""
+   ],
+   [
+    "R444",
+    "2",
+    ""
+   ],
+   [
     "U102",
-    "4",
-    "VIN_4"
+    "3",
+    "VIN_3"
    ],
    [
     "U103",
@@ -5399,6 +8971,16 @@
     "VI_1"
    ],
    [
+    "U314",
+    "30",
+    "VDD5_30"
+   ],
+   [
+    "U324",
+    "30",
+    "VDD5_30"
+   ],
+   [
     "U401",
     "2",
     "IN_2"
@@ -5417,6 +8999,26 @@
     "U402",
     "3",
     "IN_3"
+   ],
+   [
+    "U414",
+    "30",
+    "VDD5_30"
+   ],
+   [
+    "U424",
+    "30",
+    "VDD5_30"
+   ],
+   [
+    "U434",
+    "30",
+    "VDD5_30"
+   ],
+   [
+    "U444",
+    "30",
+    "VDD5_30"
    ],
    [
     "U505",
@@ -5442,11 +9044,6 @@
    ],
    [
     "C104",
-    "2",
-    ""
-   ],
-   [
-    "C106",
     "2",
     ""
    ],
@@ -5611,12 +9208,32 @@
     ""
    ],
    [
+    "C317",
+    "2",
+    ""
+   ],
+   [
+    "C318",
+    "2",
+    ""
+   ],
+   [
     "C321",
     "2",
     ""
    ],
    [
     "C322",
+    "2",
+    ""
+   ],
+   [
+    "C327",
+    "2",
+    ""
+   ],
+   [
+    "C328",
     "2",
     ""
    ],
@@ -5651,12 +9268,42 @@
     ""
    ],
    [
+    "C417",
+    "2",
+    ""
+   ],
+   [
+    "C418",
+    "2",
+    ""
+   ],
+   [
+    "C419",
+    "2",
+    ""
+   ],
+   [
     "C421",
     "2",
     ""
    ],
    [
     "C422",
+    "2",
+    ""
+   ],
+   [
+    "C427",
+    "2",
+    ""
+   ],
+   [
+    "C428",
+    "2",
+    ""
+   ],
+   [
+    "C429",
     "2",
     ""
    ],
@@ -5671,12 +9318,42 @@
     ""
    ],
    [
+    "C437",
+    "2",
+    ""
+   ],
+   [
+    "C438",
+    "2",
+    ""
+   ],
+   [
+    "C439",
+    "2",
+    ""
+   ],
+   [
     "C441",
     "2",
     ""
    ],
    [
     "C442",
+    "2",
+    ""
+   ],
+   [
+    "C447",
+    "2",
+    ""
+   ],
+   [
+    "C448",
+    "2",
+    ""
+   ],
+   [
+    "C449",
     "2",
     ""
    ],
@@ -5762,13 +9439,23 @@
    ],
    [
     "J301",
-    "4",
-    "GND_4"
+    "A1",
+    "GND_A1"
    ],
    [
     "J301",
-    "7",
-    "DRAIN_7"
+    "A12",
+    "GND_A12"
+   ],
+   [
+    "J301",
+    "B1",
+    "GND_B1"
+   ],
+   [
+    "J301",
+    "B12",
+    "GND_B12"
    ],
    [
     "J301",
@@ -5777,13 +9464,23 @@
    ],
    [
     "J302",
-    "4",
-    "GND_4"
+    "A1",
+    "GND_A1"
    ],
    [
     "J302",
-    "7",
-    "DRAIN_7"
+    "A12",
+    "GND_A12"
+   ],
+   [
+    "J302",
+    "B1",
+    "GND_B1"
+   ],
+   [
+    "J302",
+    "B12",
+    "GND_B12"
    ],
    [
     "J302",
@@ -5792,23 +9489,23 @@
    ],
    [
     "J401",
-    "13",
-    "GND2_13"
+    "A1",
+    "GND_A1"
    ],
    [
     "J401",
-    "16",
-    "DRAIN2_16"
+    "A12",
+    "GND_A12"
    ],
    [
     "J401",
-    "4",
-    "GND1_4"
+    "B1",
+    "GND_B1"
    ],
    [
     "J401",
-    "7",
-    "DRAIN1_7"
+    "B12",
+    "GND_B12"
    ],
    [
     "J401",
@@ -5817,26 +9514,76 @@
    ],
    [
     "J402",
-    "13",
-    "GND2_13"
+    "A1",
+    "GND_A1"
    ],
    [
     "J402",
-    "16",
-    "DRAIN2_16"
+    "A12",
+    "GND_A12"
    ],
    [
     "J402",
-    "4",
-    "GND1_4"
+    "B1",
+    "GND_B1"
    ],
    [
     "J402",
-    "7",
-    "DRAIN1_7"
+    "B12",
+    "GND_B12"
    ],
    [
     "J402",
+    "SH",
+    "SHIELD_SH"
+   ],
+   [
+    "J403",
+    "A1",
+    "GND_A1"
+   ],
+   [
+    "J403",
+    "A12",
+    "GND_A12"
+   ],
+   [
+    "J403",
+    "B1",
+    "GND_B1"
+   ],
+   [
+    "J403",
+    "B12",
+    "GND_B12"
+   ],
+   [
+    "J403",
+    "SH",
+    "SHIELD_SH"
+   ],
+   [
+    "J404",
+    "A1",
+    "GND_A1"
+   ],
+   [
+    "J404",
+    "A12",
+    "GND_A12"
+   ],
+   [
+    "J404",
+    "B1",
+    "GND_B1"
+   ],
+   [
+    "J404",
+    "B12",
+    "GND_B12"
+   ],
+   [
+    "J404",
     "SH",
     "SHIELD_SH"
    ],
@@ -5956,6 +9703,11 @@
     ""
    ],
    [
+    "R109",
+    "2",
+    ""
+   ],
+   [
     "R201",
     "2",
     ""
@@ -5981,7 +9733,17 @@
     ""
    ],
    [
+    "R314",
+    "2",
+    ""
+   ],
+   [
     "R322",
+    "2",
+    ""
+   ],
+   [
+    "R324",
     "2",
     ""
    ],
@@ -6001,7 +9763,17 @@
     ""
    ],
    [
+    "R416",
+    "2",
+    ""
+   ],
+   [
     "R421",
+    "2",
+    ""
+   ],
+   [
+    "R426",
     "2",
     ""
    ],
@@ -6011,7 +9783,17 @@
     ""
    ],
    [
+    "R436",
+    "2",
+    ""
+   ],
+   [
     "R441",
+    "2",
+    ""
+   ],
+   [
+    "R446",
     "2",
     ""
    ],
@@ -6047,18 +9829,23 @@
    ],
    [
     "U101",
-    "1",
-    "GND_1"
+    "10",
+    "MODE_10"
+   ],
+   [
+    "U101",
+    "3",
+    "AGND_3"
    ],
    [
     "U101",
     "9",
-    "GND_9"
+    "PGND_9"
    ],
    [
     "U102",
-    "2",
-    "GND_2"
+    "1",
+    "GND_1"
    ],
    [
     "U103",
@@ -6112,11 +9899,6 @@
    ],
    [
     "U312",
-    "2",
-    "D1-_2"
-   ],
-   [
-    "U312",
     "3",
     "GND_3"
    ],
@@ -6126,9 +9908,39 @@
     "GND_8"
    ],
    [
-    "U312",
-    "9",
-    "NC_9"
+    "U313",
+    "3",
+    "G_3"
+   ],
+   [
+    "U313",
+    "8",
+    "G_8"
+   ],
+   [
+    "U314",
+    "12",
+    "ENn_MUX_12"
+   ],
+   [
+    "U314",
+    "13",
+    "GND_13"
+   ],
+   [
+    "U314",
+    "28",
+    "GND_28"
+   ],
+   [
+    "U314",
+    "29",
+    "ENn_CC_29"
+   ],
+   [
+    "U314",
+    "31",
+    "GND_31"
    ],
    [
     "U321",
@@ -6142,11 +9954,6 @@
    ],
    [
     "U322",
-    "2",
-    "D1-_2"
-   ],
-   [
-    "U322",
     "3",
     "GND_3"
    ],
@@ -6156,9 +9963,39 @@
     "GND_8"
    ],
    [
-    "U322",
-    "9",
-    "NC_9"
+    "U323",
+    "3",
+    "G_3"
+   ],
+   [
+    "U323",
+    "8",
+    "G_8"
+   ],
+   [
+    "U324",
+    "12",
+    "ENn_MUX_12"
+   ],
+   [
+    "U324",
+    "13",
+    "GND_13"
+   ],
+   [
+    "U324",
+    "28",
+    "GND_28"
+   ],
+   [
+    "U324",
+    "29",
+    "ENn_CC_29"
+   ],
+   [
+    "U324",
+    "31",
+    "GND_31"
    ],
    [
     "U401",
@@ -6181,26 +10018,6 @@
     "PAD_11"
    ],
    [
-    "U403",
-    "3",
-    "GND_3"
-   ],
-   [
-    "U403",
-    "8",
-    "GND_8"
-   ],
-   [
-    "U404",
-    "3",
-    "GND_3"
-   ],
-   [
-    "U404",
-    "8",
-    "GND_8"
-   ],
-   [
     "U411",
     "3",
     "G_3"
@@ -6209,6 +10026,51 @@
     "U411",
     "8",
     "G_8"
+   ],
+   [
+    "U412",
+    "3",
+    "GND_3"
+   ],
+   [
+    "U412",
+    "8",
+    "GND_8"
+   ],
+   [
+    "U413",
+    "3",
+    "G_3"
+   ],
+   [
+    "U413",
+    "8",
+    "G_8"
+   ],
+   [
+    "U414",
+    "12",
+    "ENn_MUX_12"
+   ],
+   [
+    "U414",
+    "13",
+    "GND_13"
+   ],
+   [
+    "U414",
+    "28",
+    "GND_28"
+   ],
+   [
+    "U414",
+    "29",
+    "ENn_CC_29"
+   ],
+   [
+    "U414",
+    "31",
+    "GND_31"
    ],
    [
     "U421",
@@ -6221,6 +10083,51 @@
     "G_8"
    ],
    [
+    "U422",
+    "3",
+    "GND_3"
+   ],
+   [
+    "U422",
+    "8",
+    "GND_8"
+   ],
+   [
+    "U423",
+    "3",
+    "G_3"
+   ],
+   [
+    "U423",
+    "8",
+    "G_8"
+   ],
+   [
+    "U424",
+    "12",
+    "ENn_MUX_12"
+   ],
+   [
+    "U424",
+    "13",
+    "GND_13"
+   ],
+   [
+    "U424",
+    "28",
+    "GND_28"
+   ],
+   [
+    "U424",
+    "29",
+    "ENn_CC_29"
+   ],
+   [
+    "U424",
+    "31",
+    "GND_31"
+   ],
+   [
     "U431",
     "3",
     "G_3"
@@ -6231,6 +10138,51 @@
     "G_8"
    ],
    [
+    "U432",
+    "3",
+    "GND_3"
+   ],
+   [
+    "U432",
+    "8",
+    "GND_8"
+   ],
+   [
+    "U433",
+    "3",
+    "G_3"
+   ],
+   [
+    "U433",
+    "8",
+    "G_8"
+   ],
+   [
+    "U434",
+    "12",
+    "ENn_MUX_12"
+   ],
+   [
+    "U434",
+    "13",
+    "GND_13"
+   ],
+   [
+    "U434",
+    "28",
+    "GND_28"
+   ],
+   [
+    "U434",
+    "29",
+    "ENn_CC_29"
+   ],
+   [
+    "U434",
+    "31",
+    "GND_31"
+   ],
+   [
     "U441",
     "3",
     "G_3"
@@ -6239,6 +10191,51 @@
     "U441",
     "8",
     "G_8"
+   ],
+   [
+    "U442",
+    "3",
+    "GND_3"
+   ],
+   [
+    "U442",
+    "8",
+    "GND_8"
+   ],
+   [
+    "U443",
+    "3",
+    "G_3"
+   ],
+   [
+    "U443",
+    "8",
+    "G_8"
+   ],
+   [
+    "U444",
+    "12",
+    "ENn_MUX_12"
+   ],
+   [
+    "U444",
+    "13",
+    "GND_13"
+   ],
+   [
+    "U444",
+    "28",
+    "GND_28"
+   ],
+   [
+    "U444",
+    "29",
+    "ENn_CC_29"
+   ],
+   [
+    "U444",
+    "31",
+    "GND_31"
    ],
    [
     "U501",
@@ -6463,18 +10460,6 @@
     "PA6_13"
    ]
   ],
-  "Net-(Q101-G)": [
-   [
-    "Q101",
-    "4",
-    "G_4"
-   ],
-   [
-    "R101",
-    "1",
-    ""
-   ]
-  ],
   "Net-(U101-BOOT)": [
    [
     "C105",
@@ -6499,148 +10484,64 @@
     "PG_4"
    ]
   ],
-  "Net-(U101-VCC)": [
+  "Net-(U102-VBST)": [
    [
-    "C106",
+    "C116",
     "1",
     ""
    ],
    [
-    "U101",
+    "U102",
     "6",
-    "VCC_6"
+    "VBST_6"
    ]
   ],
-  "Net-(U201-USB_R1)": [
+  "Net-(U314-PORT)": [
    [
-    "R201",
+    "R314",
     "1",
     ""
    ],
    [
-    "U201",
-    "64",
-    "USB_R1_64"
-   ]
-  ],
-  "Net-(U201-USB_SSTXM_DN1)": [
-   [
-    "C212",
-    "1",
-    ""
-   ],
-   [
-    "U201",
+    "U314",
     "4",
-    "USB_SSTXM_DN1_4"
+    "PORT_4"
    ]
   ],
-  "Net-(U201-USB_SSTXM_DN2)": [
+  "Net-(U314-VBUS_DET)": [
    [
-    "C222",
+    "R313",
+    "2",
+    ""
+   ],
+   [
+    "U314",
+    "5",
+    "VBUS_DET_5"
+   ]
+  ],
+  "Net-(U324-PORT)": [
+   [
+    "R324",
     "1",
     ""
    ],
    [
-    "U201",
-    "12",
-    "USB_SSTXM_DN2_12"
+    "U324",
+    "4",
+    "PORT_4"
    ]
   ],
-  "Net-(U201-USB_SSTXM_DN3)": [
+  "Net-(U324-VBUS_DET)": [
    [
-    "C232",
-    "1",
+    "R323",
+    "2",
     ""
    ],
    [
-    "U201",
-    "20",
-    "USB_SSTXM_DN3_20"
-   ]
-  ],
-  "Net-(U201-USB_SSTXM_DN4)": [
-   [
-    "C242",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "27",
-    "USB_SSTXM_DN4_27"
-   ]
-  ],
-  "Net-(U201-USB_SSTXM_UP)": [
-   [
-    "C201",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "56",
-    "USB_SSTXM_UP_56"
-   ]
-  ],
-  "Net-(U201-USB_SSTXP_DN1)": [
-   [
-    "C211",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "3",
-    "USB_SSTXP_DN1_3"
-   ]
-  ],
-  "Net-(U201-USB_SSTXP_DN2)": [
-   [
-    "C221",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "11",
-    "USB_SSTXP_DN2_11"
-   ]
-  ],
-  "Net-(U201-USB_SSTXP_DN3)": [
-   [
-    "C231",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "19",
-    "USB_SSTXP_DN3_19"
-   ]
-  ],
-  "Net-(U201-USB_SSTXP_DN4)": [
-   [
-    "C241",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "26",
-    "USB_SSTXP_DN4_26"
-   ]
-  ],
-  "Net-(U201-USB_SSTXP_UP)": [
-   [
-    "C202",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "55",
-    "USB_SSTXP_UP_55"
+    "U324",
+    "5",
+    "VBUS_DET_5"
    ]
   ],
   "Net-(U401-ILM)": [
@@ -6667,28 +10568,100 @@
     "ILM_7"
    ]
   ],
-  "Net-(U601-PA10{slash}PA12)": [
+  "Net-(U414-PORT)": [
    [
-    "R602",
+    "R414",
     "1",
     ""
    ],
    [
-    "U601",
-    "17",
-    "PA10/PA12_17"
+    "U414",
+    "4",
+    "PORT_4"
    ]
   ],
-  "Net-(U601-PB3{slash}PB4{slash}PB5{slash}PB6)": [
+  "Net-(U414-VBUS_DET)": [
    [
-    "R603",
+    "R413",
+    "2",
+    ""
+   ],
+   [
+    "U414",
+    "5",
+    "VBUS_DET_5"
+   ]
+  ],
+  "Net-(U424-PORT)": [
+   [
+    "R424",
     "1",
     ""
    ],
    [
-    "U601",
-    "20",
-    "PB3/PB4/PB5/PB6_20"
+    "U424",
+    "4",
+    "PORT_4"
+   ]
+  ],
+  "Net-(U424-VBUS_DET)": [
+   [
+    "R423",
+    "2",
+    ""
+   ],
+   [
+    "U424",
+    "5",
+    "VBUS_DET_5"
+   ]
+  ],
+  "Net-(U434-PORT)": [
+   [
+    "R434",
+    "1",
+    ""
+   ],
+   [
+    "U434",
+    "4",
+    "PORT_4"
+   ]
+  ],
+  "Net-(U434-VBUS_DET)": [
+   [
+    "R433",
+    "2",
+    ""
+   ],
+   [
+    "U434",
+    "5",
+    "VBUS_DET_5"
+   ]
+  ],
+  "Net-(U444-PORT)": [
+   [
+    "R444",
+    "1",
+    ""
+   ],
+   [
+    "U444",
+    "4",
+    "PORT_4"
+   ]
+  ],
+  "Net-(U444-VBUS_DET)": [
+   [
+    "R443",
+    "2",
+    ""
+   ],
+   [
+    "U444",
+    "5",
+    "VBUS_DET_5"
    ]
   ],
   "OC1_N": [
@@ -6762,8 +10735,13 @@
   "P1_DN": [
    [
     "J401",
-    "2",
-    "D1-_2"
+    "A7",
+    "D-_A7"
+   ],
+   [
+    "J401",
+    "B7",
+    "D-_B7"
    ],
    [
     "U201",
@@ -6771,21 +10749,26 @@
     "USB_DM_DN1_2"
    ],
    [
-    "U403",
-    "1",
-    "D1+_1"
+    "U412",
+    "4",
+    "D2+_4"
    ],
    [
-    "U403",
-    "10",
-    "NC_10"
+    "U412",
+    "7",
+    "NC_7"
    ]
   ],
   "P1_DP": [
    [
     "J401",
-    "3",
-    "D1+_3"
+    "A6",
+    "D+_A6"
+   ],
+   [
+    "J401",
+    "B6",
+    "D+_B6"
    ],
    [
     "U201",
@@ -6793,109 +10776,74 @@
     "USB_DP_DN1_1"
    ],
    [
-    "U403",
+    "U412",
     "2",
     "D1-_2"
    ],
    [
-    "U403",
+    "U412",
     "9",
     "NC_9"
    ]
   ],
   "P1_RXN": [
    [
-    "J401",
-    "5",
-    "SSRX1-_5"
-   ],
-   [
     "U201",
     "7",
     "USB_SSRXM_DN1_7"
    ],
    [
-    "U411",
-    "5",
-    "IO4_5"
-   ],
-   [
-    "U411",
-    "6",
-    "NC_6"
+    "U414",
+    "10",
+    "RX-_10"
    ]
   ],
   "P1_RXP": [
-   [
-    "J401",
-    "6",
-    "SSRX1+_6"
-   ],
    [
     "U201",
     "6",
     "USB_SSRXP_DN1_6"
    ],
    [
-    "U411",
-    "4",
-    "IO3_4"
-   ],
-   [
-    "U411",
-    "7",
-    "NC_7"
+    "U414",
+    "9",
+    "RX+_9"
    ]
   ],
   "P1_TXN": [
    [
-    "C212",
-    "2",
-    ""
+    "U201",
+    "4",
+    "USB_SSTXM_DN1_4"
    ],
    [
-    "J401",
-    "8",
-    "SSTX1-_8"
-   ],
-   [
-    "U411",
-    "2",
-    "IO2_2"
-   ],
-   [
-    "U411",
-    "9",
-    "NC_9"
+    "U414",
+    "7",
+    "TX-_7"
    ]
   ],
   "P1_TXP": [
    [
-    "C211",
-    "2",
-    ""
+    "U201",
+    "3",
+    "USB_SSTXP_DN1_3"
    ],
    [
-    "J401",
-    "9",
-    "SSTX1+_9"
-   ],
-   [
-    "U411",
-    "1",
-    "IO1_1"
-   ],
-   [
-    "U411",
-    "10",
-    "NC_10"
+    "U414",
+    "6",
+    "TX+_6"
    ]
   ],
   "P2_DN": [
    [
-    "J401",
-    "11",
-    "D2-_11"
+    "J402",
+    "A7",
+    "D-_A7"
+   ],
+   [
+    "J402",
+    "B7",
+    "D-_B7"
    ],
    [
     "U201",
@@ -6903,21 +10851,26 @@
     "USB_DM_DN2_10"
    ],
    [
-    "U403",
+    "U422",
     "4",
     "D2+_4"
    ],
    [
-    "U403",
+    "U422",
     "7",
     "NC_7"
    ]
   ],
   "P2_DP": [
    [
-    "J401",
-    "12",
-    "D2+_12"
+    "J402",
+    "A6",
+    "D+_A6"
+   ],
+   [
+    "J402",
+    "B6",
+    "D+_B6"
    ],
    [
     "U201",
@@ -6925,109 +10878,74 @@
     "USB_DP_DN2_9"
    ],
    [
-    "U403",
-    "5",
-    "D2-_5"
+    "U422",
+    "2",
+    "D1-_2"
    ],
    [
-    "U403",
-    "6",
-    "NC_6"
+    "U422",
+    "9",
+    "NC_9"
    ]
   ],
   "P2_RXN": [
-   [
-    "J401",
-    "14",
-    "SSRX2-_14"
-   ],
    [
     "U201",
     "15",
     "USB_SSRXM_DN2_15"
    ],
    [
-    "U421",
-    "5",
-    "IO4_5"
-   ],
-   [
-    "U421",
-    "6",
-    "NC_6"
+    "U424",
+    "10",
+    "RX-_10"
    ]
   ],
   "P2_RXP": [
-   [
-    "J401",
-    "15",
-    "SSRX2+_15"
-   ],
    [
     "U201",
     "14",
     "USB_SSRXP_DN2_14"
    ],
    [
-    "U421",
-    "4",
-    "IO3_4"
-   ],
-   [
-    "U421",
-    "7",
-    "NC_7"
+    "U424",
+    "9",
+    "RX+_9"
    ]
   ],
   "P2_TXN": [
    [
-    "C222",
-    "2",
-    ""
+    "U201",
+    "12",
+    "USB_SSTXM_DN2_12"
    ],
    [
-    "J401",
-    "17",
-    "SSTX2-_17"
-   ],
-   [
-    "U421",
-    "2",
-    "IO2_2"
-   ],
-   [
-    "U421",
-    "9",
-    "NC_9"
+    "U424",
+    "7",
+    "TX-_7"
    ]
   ],
   "P2_TXP": [
    [
-    "C221",
-    "2",
-    ""
+    "U201",
+    "11",
+    "USB_SSTXP_DN2_11"
    ],
    [
-    "J401",
-    "18",
-    "SSTX2+_18"
-   ],
-   [
-    "U421",
-    "1",
-    "IO1_1"
-   ],
-   [
-    "U421",
-    "10",
-    "NC_10"
+    "U424",
+    "6",
+    "TX+_6"
    ]
   ],
   "P3_DN": [
    [
-    "J402",
-    "2",
-    "D1-_2"
+    "J403",
+    "A7",
+    "D-_A7"
+   ],
+   [
+    "J403",
+    "B7",
+    "D-_B7"
    ],
    [
     "U201",
@@ -7035,21 +10953,26 @@
     "USB_DM_DN3_18"
    ],
    [
-    "U404",
-    "1",
-    "D1+_1"
+    "U432",
+    "4",
+    "D2+_4"
    ],
    [
-    "U404",
-    "10",
-    "NC_10"
+    "U432",
+    "7",
+    "NC_7"
    ]
   ],
   "P3_DP": [
    [
-    "J402",
-    "3",
-    "D1+_3"
+    "J403",
+    "A6",
+    "D+_A6"
+   ],
+   [
+    "J403",
+    "B6",
+    "D+_B6"
    ],
    [
     "U201",
@@ -7057,109 +10980,74 @@
     "USB_DP_DN3_17"
    ],
    [
-    "U404",
+    "U432",
     "2",
     "D1-_2"
    ],
    [
-    "U404",
+    "U432",
     "9",
     "NC_9"
    ]
   ],
   "P3_RXN": [
    [
-    "J402",
-    "5",
-    "SSRX1-_5"
-   ],
-   [
     "U201",
     "23",
     "USB_SSRXM_DN3_23"
    ],
    [
-    "U431",
-    "5",
-    "IO4_5"
-   ],
-   [
-    "U431",
-    "6",
-    "NC_6"
+    "U434",
+    "10",
+    "RX-_10"
    ]
   ],
   "P3_RXP": [
-   [
-    "J402",
-    "6",
-    "SSRX1+_6"
-   ],
    [
     "U201",
     "22",
     "USB_SSRXP_DN3_22"
    ],
    [
-    "U431",
-    "4",
-    "IO3_4"
-   ],
-   [
-    "U431",
-    "7",
-    "NC_7"
+    "U434",
+    "9",
+    "RX+_9"
    ]
   ],
   "P3_TXN": [
    [
-    "C232",
-    "2",
-    ""
+    "U201",
+    "20",
+    "USB_SSTXM_DN3_20"
    ],
    [
-    "J402",
-    "8",
-    "SSTX1-_8"
-   ],
-   [
-    "U431",
-    "2",
-    "IO2_2"
-   ],
-   [
-    "U431",
-    "9",
-    "NC_9"
+    "U434",
+    "7",
+    "TX-_7"
    ]
   ],
   "P3_TXP": [
    [
-    "C231",
-    "2",
-    ""
+    "U201",
+    "19",
+    "USB_SSTXP_DN3_19"
    ],
    [
-    "J402",
-    "9",
-    "SSTX1+_9"
-   ],
-   [
-    "U431",
-    "1",
-    "IO1_1"
-   ],
-   [
-    "U431",
-    "10",
-    "NC_10"
+    "U434",
+    "6",
+    "TX+_6"
    ]
   ],
   "P4_DN": [
    [
-    "J402",
-    "11",
-    "D2-_11"
+    "J404",
+    "A7",
+    "D-_A7"
+   ],
+   [
+    "J404",
+    "B7",
+    "D-_B7"
    ],
    [
     "U201",
@@ -7167,21 +11055,26 @@
     "USB_DM_DN4_25"
    ],
    [
-    "U404",
+    "U442",
     "4",
     "D2+_4"
    ],
    [
-    "U404",
+    "U442",
     "7",
     "NC_7"
    ]
   ],
   "P4_DP": [
    [
-    "J402",
-    "12",
-    "D2+_12"
+    "J404",
+    "A6",
+    "D+_A6"
+   ],
+   [
+    "J404",
+    "B6",
+    "D+_B6"
    ],
    [
     "U201",
@@ -7189,107 +11082,72 @@
     "USB_DP_DN4_24"
    ],
    [
-    "U404",
-    "5",
-    "D2-_5"
+    "U442",
+    "2",
+    "D1-_2"
    ],
    [
-    "U404",
-    "6",
-    "NC_6"
+    "U442",
+    "9",
+    "NC_9"
    ]
   ],
   "P4_RXN": [
-   [
-    "J402",
-    "14",
-    "SSRX2-_14"
-   ],
    [
     "U201",
     "30",
     "USB_SSRXM_DN4_30"
    ],
    [
-    "U441",
-    "5",
-    "IO4_5"
-   ],
-   [
-    "U441",
-    "6",
-    "NC_6"
+    "U444",
+    "10",
+    "RX-_10"
    ]
   ],
   "P4_RXP": [
-   [
-    "J402",
-    "15",
-    "SSRX2+_15"
-   ],
    [
     "U201",
     "29",
     "USB_SSRXP_DN4_29"
    ],
    [
-    "U441",
-    "4",
-    "IO3_4"
-   ],
-   [
-    "U441",
-    "7",
-    "NC_7"
+    "U444",
+    "9",
+    "RX+_9"
    ]
   ],
   "P4_TXN": [
    [
-    "C242",
-    "2",
-    ""
+    "U201",
+    "27",
+    "USB_SSTXM_DN4_27"
    ],
    [
-    "J402",
-    "17",
-    "SSTX2-_17"
-   ],
-   [
-    "U441",
-    "2",
-    "IO2_2"
-   ],
-   [
-    "U441",
-    "9",
-    "NC_9"
+    "U444",
+    "7",
+    "TX-_7"
    ]
   ],
   "P4_TXP": [
    [
-    "C241",
-    "2",
-    ""
+    "U201",
+    "26",
+    "USB_SSTXP_DN4_26"
    ],
    [
-    "J402",
-    "18",
-    "SSTX2+_18"
-   ],
-   [
-    "U441",
-    "1",
-    "IO1_1"
-   ],
-   [
-    "U441",
-    "10",
-    "NC_10"
+    "U444",
+    "6",
+    "TX+_6"
    ]
   ],
   "PWR_EN1": [
    [
-    "R411",
+    "Q411",
+    "2",
+    "S_2"
+   ],
+   [
+    "R416",
     "1",
     ""
    ],
@@ -7297,16 +11155,16 @@
     "U201",
     "36",
     "PWRCTL1/BATEN1_36"
-   ],
-   [
-    "U401",
-    "4",
-    "EN1_4"
    ]
   ],
   "PWR_EN2": [
    [
-    "R421",
+    "Q421",
+    "2",
+    "S_2"
+   ],
+   [
+    "R426",
     "1",
     ""
    ],
@@ -7314,16 +11172,16 @@
     "U201",
     "35",
     "PWRCTL2/BATEN2_35"
-   ],
-   [
-    "U401",
-    "5",
-    "EN2_5"
    ]
   ],
   "PWR_EN3": [
    [
-    "R431",
+    "Q431",
+    "2",
+    "S_2"
+   ],
+   [
+    "R436",
     "1",
     ""
    ],
@@ -7331,16 +11189,16 @@
     "U201",
     "33",
     "PWRCTL3/BATEN3_33"
-   ],
-   [
-    "U402",
-    "4",
-    "EN1_4"
    ]
   ],
   "PWR_EN4": [
    [
-    "R441",
+    "Q441",
+    "2",
+    "S_2"
+   ],
+   [
+    "R446",
     "1",
     ""
    ],
@@ -7348,11 +11206,6 @@
     "U201",
     "32",
     "PWRCTL4/BATEN4_32"
-   ],
-   [
-    "U402",
-    "5",
-    "EN2_5"
    ]
   ],
   "U1_SNS": [
@@ -7449,9 +11302,9 @@
   ],
   "UM_TXN": [
    [
-    "C202",
-    "2",
-    ""
+    "U201",
+    "55",
+    "USB_SSTXP_UP_55"
    ],
    [
     "U301",
@@ -7461,9 +11314,9 @@
   ],
   "UM_TXP": [
    [
-    "C201",
-    "2",
-    ""
+    "U201",
+    "56",
+    "USB_SSTXM_UP_56"
    ],
    [
     "U301",
@@ -7505,6 +11358,90 @@
     "PA4_11"
    ]
   ],
+  "unconnected-(J301-SBU1-PadA8)": [
+   [
+    "J301",
+    "A8",
+    "SBU1_A8"
+   ]
+  ],
+  "unconnected-(J301-SBU2-PadB8)": [
+   [
+    "J301",
+    "B8",
+    "SBU2_B8"
+   ]
+  ],
+  "unconnected-(J302-SBU1-PadA8)": [
+   [
+    "J302",
+    "A8",
+    "SBU1_A8"
+   ]
+  ],
+  "unconnected-(J302-SBU2-PadB8)": [
+   [
+    "J302",
+    "B8",
+    "SBU2_B8"
+   ]
+  ],
+  "unconnected-(J401-SBU1-PadA8)": [
+   [
+    "J401",
+    "A8",
+    "SBU1_A8"
+   ]
+  ],
+  "unconnected-(J401-SBU2-PadB8)": [
+   [
+    "J401",
+    "B8",
+    "SBU2_B8"
+   ]
+  ],
+  "unconnected-(J402-SBU1-PadA8)": [
+   [
+    "J402",
+    "A8",
+    "SBU1_A8"
+   ]
+  ],
+  "unconnected-(J402-SBU2-PadB8)": [
+   [
+    "J402",
+    "B8",
+    "SBU2_B8"
+   ]
+  ],
+  "unconnected-(J403-SBU1-PadA8)": [
+   [
+    "J403",
+    "A8",
+    "SBU1_A8"
+   ]
+  ],
+  "unconnected-(J403-SBU2-PadB8)": [
+   [
+    "J403",
+    "B8",
+    "SBU2_B8"
+   ]
+  ],
+  "unconnected-(J404-SBU1-PadA8)": [
+   [
+    "J404",
+    "A8",
+    "SBU1_A8"
+   ]
+  ],
+  "unconnected-(J404-SBU2-PadB8)": [
+   [
+    "J404",
+    "B8",
+    "SBU2_B8"
+   ]
+  ],
   "unconnected-(J501-UTILITY-Pad14)": [
    [
     "J501",
@@ -7524,6 +11461,13 @@
     "J503",
     "14",
     "UTILITY_14"
+   ]
+  ],
+  "unconnected-(U101-NC-Pad5)": [
+   [
+    "U101",
+    "5",
+    "NC_5"
    ]
   ],
   "unconnected-(U201-AUTOENz{slash}HS_SUSPEND-Pad45)": [
@@ -7685,6 +11629,314 @@
     "U301",
     "42",
     "NC_42"
+   ]
+  ],
+  "unconnected-(U314-ADDR-Pad22)": [
+   [
+    "U314",
+    "22",
+    "ADDR_22"
+   ]
+  ],
+  "unconnected-(U314-CURRENT_MODE-Pad3)": [
+   [
+    "U314",
+    "3",
+    "CURRENT_MODE_3"
+   ]
+  ],
+  "unconnected-(U314-DIR-Pad11)": [
+   [
+    "U314",
+    "11",
+    "DIR_11"
+   ]
+  ],
+  "unconnected-(U314-ID-Pad27)": [
+   [
+    "U314",
+    "27",
+    "ID_27"
+   ]
+  ],
+  "unconnected-(U314-INT_N{slash}OUT3-Pad23)": [
+   [
+    "U314",
+    "23",
+    "INT_N/OUT3_23"
+   ]
+  ],
+  "unconnected-(U314-SCL{slash}OUT2-Pad26)": [
+   [
+    "U314",
+    "26",
+    "SCL/OUT2_26"
+   ]
+  ],
+  "unconnected-(U314-SDA{slash}OUT1-Pad25)": [
+   [
+    "U314",
+    "25",
+    "SDA/OUT1_25"
+   ]
+  ],
+  "unconnected-(U314-VCONN_FAULT_N-Pad24)": [
+   [
+    "U314",
+    "24",
+    "VCONN_FAULT_N_24"
+   ]
+  ],
+  "unconnected-(U324-ADDR-Pad22)": [
+   [
+    "U324",
+    "22",
+    "ADDR_22"
+   ]
+  ],
+  "unconnected-(U324-CURRENT_MODE-Pad3)": [
+   [
+    "U324",
+    "3",
+    "CURRENT_MODE_3"
+   ]
+  ],
+  "unconnected-(U324-DIR-Pad11)": [
+   [
+    "U324",
+    "11",
+    "DIR_11"
+   ]
+  ],
+  "unconnected-(U324-ID-Pad27)": [
+   [
+    "U324",
+    "27",
+    "ID_27"
+   ]
+  ],
+  "unconnected-(U324-INT_N{slash}OUT3-Pad23)": [
+   [
+    "U324",
+    "23",
+    "INT_N/OUT3_23"
+   ]
+  ],
+  "unconnected-(U324-SCL{slash}OUT2-Pad26)": [
+   [
+    "U324",
+    "26",
+    "SCL/OUT2_26"
+   ]
+  ],
+  "unconnected-(U324-SDA{slash}OUT1-Pad25)": [
+   [
+    "U324",
+    "25",
+    "SDA/OUT1_25"
+   ]
+  ],
+  "unconnected-(U324-VCONN_FAULT_N-Pad24)": [
+   [
+    "U324",
+    "24",
+    "VCONN_FAULT_N_24"
+   ]
+  ],
+  "unconnected-(U414-ADDR-Pad22)": [
+   [
+    "U414",
+    "22",
+    "ADDR_22"
+   ]
+  ],
+  "unconnected-(U414-CURRENT_MODE-Pad3)": [
+   [
+    "U414",
+    "3",
+    "CURRENT_MODE_3"
+   ]
+  ],
+  "unconnected-(U414-DIR-Pad11)": [
+   [
+    "U414",
+    "11",
+    "DIR_11"
+   ]
+  ],
+  "unconnected-(U414-INT_N{slash}OUT3-Pad23)": [
+   [
+    "U414",
+    "23",
+    "INT_N/OUT3_23"
+   ]
+  ],
+  "unconnected-(U414-SCL{slash}OUT2-Pad26)": [
+   [
+    "U414",
+    "26",
+    "SCL/OUT2_26"
+   ]
+  ],
+  "unconnected-(U414-SDA{slash}OUT1-Pad25)": [
+   [
+    "U414",
+    "25",
+    "SDA/OUT1_25"
+   ]
+  ],
+  "unconnected-(U414-VCONN_FAULT_N-Pad24)": [
+   [
+    "U414",
+    "24",
+    "VCONN_FAULT_N_24"
+   ]
+  ],
+  "unconnected-(U424-ADDR-Pad22)": [
+   [
+    "U424",
+    "22",
+    "ADDR_22"
+   ]
+  ],
+  "unconnected-(U424-CURRENT_MODE-Pad3)": [
+   [
+    "U424",
+    "3",
+    "CURRENT_MODE_3"
+   ]
+  ],
+  "unconnected-(U424-DIR-Pad11)": [
+   [
+    "U424",
+    "11",
+    "DIR_11"
+   ]
+  ],
+  "unconnected-(U424-INT_N{slash}OUT3-Pad23)": [
+   [
+    "U424",
+    "23",
+    "INT_N/OUT3_23"
+   ]
+  ],
+  "unconnected-(U424-SCL{slash}OUT2-Pad26)": [
+   [
+    "U424",
+    "26",
+    "SCL/OUT2_26"
+   ]
+  ],
+  "unconnected-(U424-SDA{slash}OUT1-Pad25)": [
+   [
+    "U424",
+    "25",
+    "SDA/OUT1_25"
+   ]
+  ],
+  "unconnected-(U424-VCONN_FAULT_N-Pad24)": [
+   [
+    "U424",
+    "24",
+    "VCONN_FAULT_N_24"
+   ]
+  ],
+  "unconnected-(U434-ADDR-Pad22)": [
+   [
+    "U434",
+    "22",
+    "ADDR_22"
+   ]
+  ],
+  "unconnected-(U434-CURRENT_MODE-Pad3)": [
+   [
+    "U434",
+    "3",
+    "CURRENT_MODE_3"
+   ]
+  ],
+  "unconnected-(U434-DIR-Pad11)": [
+   [
+    "U434",
+    "11",
+    "DIR_11"
+   ]
+  ],
+  "unconnected-(U434-INT_N{slash}OUT3-Pad23)": [
+   [
+    "U434",
+    "23",
+    "INT_N/OUT3_23"
+   ]
+  ],
+  "unconnected-(U434-SCL{slash}OUT2-Pad26)": [
+   [
+    "U434",
+    "26",
+    "SCL/OUT2_26"
+   ]
+  ],
+  "unconnected-(U434-SDA{slash}OUT1-Pad25)": [
+   [
+    "U434",
+    "25",
+    "SDA/OUT1_25"
+   ]
+  ],
+  "unconnected-(U434-VCONN_FAULT_N-Pad24)": [
+   [
+    "U434",
+    "24",
+    "VCONN_FAULT_N_24"
+   ]
+  ],
+  "unconnected-(U444-ADDR-Pad22)": [
+   [
+    "U444",
+    "22",
+    "ADDR_22"
+   ]
+  ],
+  "unconnected-(U444-CURRENT_MODE-Pad3)": [
+   [
+    "U444",
+    "3",
+    "CURRENT_MODE_3"
+   ]
+  ],
+  "unconnected-(U444-DIR-Pad11)": [
+   [
+    "U444",
+    "11",
+    "DIR_11"
+   ]
+  ],
+  "unconnected-(U444-INT_N{slash}OUT3-Pad23)": [
+   [
+    "U444",
+    "23",
+    "INT_N/OUT3_23"
+   ]
+  ],
+  "unconnected-(U444-SCL{slash}OUT2-Pad26)": [
+   [
+    "U444",
+    "26",
+    "SCL/OUT2_26"
+   ]
+  ],
+  "unconnected-(U444-SDA{slash}OUT1-Pad25)": [
+   [
+    "U444",
+    "25",
+    "SDA/OUT1_25"
+   ]
+  ],
+  "unconnected-(U444-VCONN_FAULT_N-Pad24)": [
+   [
+    "U444",
+    "24",
+    "VCONN_FAULT_N_24"
    ]
   ],
   "unconnected-(U501-NC-Pad9)": [

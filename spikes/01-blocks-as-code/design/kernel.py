@@ -159,10 +159,11 @@ def _switch_path_errors(hl_name, hl):
         if not (nets(r1, p1[1]) & nets(r2, p2[0])): errs.append(f"hot loop {hl_name}: {r1}.{p1[1]} and {r2}.{p2[0]} share no net (the path is broken there)")
     return errs
 
-def heat(ref, watts, why):
+def heat(ref, watts, why, pads=None):
     """Worst-case heat a part puts into the board, in watts, with where the number comes from. The power copper stage
-    spreads it over the part's pads and scores how the copper carries it away; parts with none declared count as 0."""
-    CONSTRAINTS.setdefault("heat", {})[ref] = dict(w=watts, why=why)
+    spreads it over the part's pads and scores how the copper carries it away; parts with none declared count as 0.
+    pads: pad numbers the die sits on, for a package whose signal pads carry no heat (default: every netted pad)."""
+    CONSTRAINTS.setdefault("heat", {})[ref] = dict(w=watts, why=why, **({"pads": [str(p) for p in pads]} if pads else {}))
 
 def kelvin(name, resistor, pos, neg):
     CONSTRAINTS["kelvin"][name] = dict(resistor=resistor, pos=pos.name, neg=neg.name)
@@ -170,13 +171,28 @@ def kelvin(name, resistor, pos, neg):
 def draw_as(kind, ic, **roles):
     """How to draw the parts around one IC, as a human would. kind "buck": vin, sw (pin names), inductor (ref),
     cin, cout (lists of refs), and either sense (pin on the output) or fb (pin) with div=[top, bottom];
-    optional bst (pin) with boot (cap ref)."""
+    optional bst (pin) with boot (cap ref); optional en (pin) with en_div=[top, bottom], a divider from vin; optional
+    ff=[resistor, capacitor], a feed-forward path beside the top divider resistor.
+    kind "feed", ic = the input connector: a supply entry drawn left to right. out (its supply pin number), series (parts in
+    line, in order; a transistor names its pins as [ref, in pin, out pin, control pin, part to ground on the control pin]),
+    shunt (parts from the last net to ground)."""
     CONSTRAINTS["draw"][ic] = dict(kind=kind, **roles)
 
 _section = [""]
 def section(title):
     """Start a titled section of the current block. Parts made after this call are drawn under this title."""
     _section[0] = title
+
+def note(*lines):
+    """Notes for a person reading the schematic: what the current section does and why its values are what they are.
+    One string is one bullet, printed under the section's title. Before any section() call: under the sheet's title."""
+    key = f"{_block[-1] if _block else ''}|{_section[0]}"
+    CONSTRAINTS.setdefault("notes", {}).setdefault(key, []).extend(lines)
+
+def overview(title, sheets, links, notes=()):
+    """The first page as a block diagram. sheets: {block name: (column, row, "what it does")}; links: (from, to, "what
+    flows") between neighbours in the grid; notes: bullets below the diagram."""
+    CONSTRAINTS["overview"] = dict(title=title, sheets={k: list(v) for k, v in sheets.items()}, links=[list(x) for x in links], notes=list(notes))
 
 class block:
     """with block('3V3 Rail'): ...   One block is one schematic sheet and one placement group."""
