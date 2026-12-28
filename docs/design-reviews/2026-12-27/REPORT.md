@@ -2,14 +2,14 @@
 
 Seven boards were reviewed as an outside engineer would before paying for them: the circuit, then layout, manufacture and use. Fresh
 reviewers wrote 89 findings, and a second engineer per board tried to disprove each one. One was refuted, one stayed unproven, about ten
-were only partly right. The review tables below describe the boards **as they were reviewed**. Five boards have been redone since, and the
-PD Tap circuit: see the next section. None of these boards has been built, so nothing here is confirmed on hardware. PD Tap: circuit only, because its layout is older than its circuit.
+were only partly right. The review tables below describe the boards **as they were reviewed**. Six boards have been redone since:
+see the next section. None of these boards has been built, so nothing here is confirmed on hardware. PD Tap: circuit only, because its layout is older than its circuit.
 
 Every finding with place, evidence, fix and the sceptic's correction: [FINDINGS.md](FINDINGS.md). Raw files: `data/`.
 
 ## What was fixed since (2026-12-27 and 28)
 
-The five new boards have 0 open connections and 0 errors in KiCad's design rule check with refilled copper, and no failure in the use
+The six new boards have 0 open connections and 0 errors in KiCad's design rule check with refilled copper, and no failure in the use
 check. A fresh reviewer per board then found nothing that blocks building them; the smaller points were worked in, and that last version had no
 further review. Each board's README lists every change. The earlier boards are kept in git history.
 
@@ -17,16 +17,16 @@ further review. Each board's README lists every change. The earlier boards are k
 |---|---|---|
 | usbhub | Real USB-A sockets 17 mm apart, 24 MHz crystal, 80 x 42 mm (was 72 wide), USB-C on the right edge, all fast pairs on the top layer without vias | The USB-A socket had 16 in stock in our data, five boards need 22, so the sourcing check fails. Charge drawn at plug-in is about 72 uC, USB's limit is 50 |
 | hbridge | 10 A kept: four polymer-hybrid capacitors, coasting gate driver, oscillator for CAN; 76 x 46 mm (was 62 wide), 16.5 mm tall | The capacitors' frequency factor (0.60) should be read from the maker's drawing. Fuse is in the supply lead, not on the board. Encoder supply 3.3 V |
-| hvboost | Over-voltage shutdown on its own path, reverse-supply protection, stronger inductor, high-voltage marking; same size | The simulation gate fails on 4 tolerance rows: the output, its monitor and, at 9 V in, a current limit of 2.08 A where the worst case needs 2.28 A. R207 at 39 mOhm would cure the last |
+| hvboost | Over-voltage shutdown on its own path, reverse-supply protection, stronger inductor, high-voltage marking; same size | The simulation gate fails on 4 tolerance rows: the output, its monitor and, at 9 V in, a current limit of 2.08 A where the worst case needs 2.28 A. R207 at 39 mOhm would cure the last. Q201's heat has no margin, and its resistance at our 7.2 V gate drive is not in the data sheet |
 | sensor | Labels, 13 test pads, power light, ADC register setting and codes corrected; same size | J401 stock is thin |
 | usbdev | Header rows 17.78 mm apart, 67 x 20.4 mm (was 55 x 30), load switch in place of the polyfuse, pin names, hole spacing | None that blocks |
-| pdtap | Circuit only: asks for 9 V, load switch with soft start, 75 pF capacitor, stronger inductor, lights, test points | **Do not build `layout/` or `fab/`: they belong to the older circuit.** The CH224K has no stock; CH224K or CH224A is the owner's choice, and the new layout waits for it. The output now stands 6 V, and its surge diode does not protect that |
+| pdtap | CH224A (the owner's choice, 2026-12-28), asks for 9 V, load switch with soft start, 75 pF capacitor, stronger inductor, lights, test points, new 4-layer layout; same size | **The buck converter may run too hot at 3 A:** our heat model gives 52 to 74 K rise at its pins (+-19 %) against a budget of 60 K, so its junction lands between 110 and 131 C at 25 C room temperature, 125 C allowed. The CH224A's exposed pad drawing was not readable. The output stands 6 V, and its surge diode does not protect that |
 | kvm | Second version is finished in its own pull request | See that board's README |
 
 Open for every board: Economic or Standard assembly (fiducials and rails), and the owner's sign-off on the requirements.
 
 Kit faults found on the way and fixed: a clearance rule with no copper on its layers now counts as met; the bring-up planner knows load
-switches; `tools/fab/labels.py` prints function names and `tools/fab/refcheck.py` checks that each text stands at its own part. Not fixed:
+switches; the thermal model puts no heat into unconnected pins; `tools/fab/labels.py` prints function names and `tools/fab/refcheck.py` checks that each text stands at its own part. Not fixed:
 the copper planner still sets vias in small pads (each board has its own `layout/viagap.py`), `apply.py --strip` drops keep-outs on
 part of the layers, and `cu_dump.py` reads a slotted hole as its smaller size.
 

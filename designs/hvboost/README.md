@@ -258,6 +258,8 @@ person. Limits marked UNVERIFIED in `limits/` are from memory.
 13. **The I2C header has no pull-ups** (the bus master provides them) and no protection.
 14. **Thermal**: Q201's 0.8 W needs copper on its tab, which is the switching node. The 45 K limit in `budgets.json`
     is a board-model figure; junction temperature was not computed from a verified thermal resistance.
+    The 0.8 W may be low: Infineon gives the 0.38 ohm at 13 V of gate drive (Rev. 2.3, page 4) and no value at the 7.2 V this board has. If
+    the resistance is 25 % higher the loss grows by about 0.1 W and the 44.3 K found by the solver passes the limit. Measure the tab at bring-up, at 9 V in and full load.
 15. **No firmware exists.** It has to hold EN low from reset and carry the third over-voltage layer (FLT-004, with the ADC corrected by VREFINT and calibrated). Until that
     exists and has passed S4D.FW.monitor the board must not run unattended.
 

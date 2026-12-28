@@ -1,7 +1,7 @@
 # PD Tap: the second board through the flow
 
 > **State 2026-12-28:** circuit and layout agree, the layout is new (4 layers, `layout/`), and the design gates pass. The kit's thermal model
-> does not meet the 60 K budget in its default reading (see Heat), and several facts about the CH224A could not be read. Nothing was tested on hardware.
+> does not meet the 60 K budget for U201 (see Heat), and several facts about the CH224A could not be read. Nothing was tested on hardware.
 
 Made 2026-12-10, circuit changed 2026-12-27 and 28, laid out again 2026-12-28, to find out how much of the prompt-to-PCBA flow is tied to the Monolith board. Everything here was
 produced in one cloud session with the repo's own tools. **Nothing has been ordered and nothing has been built.**
@@ -69,13 +69,28 @@ TI gives 57.2 K/W for U201 on its EVM (79 C at the junction) and 118.9 K/W on th
 
 | U201's 0.95 W shared as | GND | SW | VIN | FB | EN (open) | BOOT |
 |---|---|---|---|---|---|---|
-| a sixth into each pin: the kit's default, and what the grade reports | 45 K | 56 K | 45 K | 71 K | **94 K** | 64 K |
-| a third each into GND, SW and VIN | 53 K | **70 K** | 54 K | 35 K | 38 K | 38 K |
+| a sixth into each pin, also the open one (the tool did this until 2026-12-28; it now leaves open pins out and reads 74 K) | 45 K | 58 K | 44 K | 71 K | **94 K** | 64 K |
+| a fifth into each connected pin | 46 K | 60 K | 46 K | **73 K** | 48 K | 65 K |
+| a third each into GND, SW and VIN | 53 K | **73 K** | 53 K | 35 K | 39 K | 38 K |
 | one die that joins all pins, leads without resistance | **52 K** | 52 K | 52 K | 52 K | 52 K | 52 K |
 
-The budget is 60 K. The default reading misses it by half, but at a pin without copper that it forces a sixth of the heat into. The last row is the best
-case. The real figure lies between them and only a measurement settles it. With 52 K at the pins and TI's 35 K/W from junction to board the junction comes to 110 C
-at 25 C ambient (125 C allowed). U302 36 K, L201 39 K, R301 33 K.
+The budget is 60 K. **It is missed, 73 K, even without the 94 K at the open pin.** Only the last row, the best case, meets it. The real figure lies between them
+and only a measurement settles it. With 52 K at the pins and TI's 35 K/W from junction to board the junction comes to 110 C at 25 C ambient (125 C allowed),
+with 73 K to 131 C, too hot. U302 36 K, L201 40 K, R301 33 K.
+The first version of this board had thin thermal-relief spokes from the F.Cu ground pour to U201's and the capacitors' ground pads. They are solid now. The table hardly moved
+(its 0.5 mm cells are coarse against the spokes, and U201's ground pin had its own vias), so do not read it as proof that the change cooled the chip.
+
+### Output voltage at 3 A (LOAD-001: 4.7 to 5.35 V at the terminal)
+
+| | Typical | Lowest | Highest |
+|---|---|---|---|
+| Buck at the sense point, C204 / C205 (VFB 0.581 / 0.596 / 0.611 V, 1 % resistors) | 5.08 V | 4.86 V | 5.30 V |
+| R301, 10 mohm 1 % | -30 mV | -30 mV | 0 (no load) |
+| U302, 16 mohm typical, 25 mohm maximum | -48 mV | -75 mV | 0 |
+| Copper from the sense point to J301, 2.6 mohm by the solver | -8 mV | -8 mV | 0 |
+| **At J301** | **4.99 V** | **4.75 V** | **5.30 V** |
+
+Not in the sum: the buck's own load regulation and ripple, and the cable behind the terminal. The prompt gives no tolerance; 4.7 to 5.35 V is assumed.
 
 ## Layout (`layout/`)
 
@@ -85,7 +100,11 @@ at 25 C ambient (125 C allowed). U302 36 K, L201 39 K, R301 33 K.
   between its pads. GND of U201 has 21 vias of its own, VIN 12 into a patch on In2.
 - R302 and R303 take the inner edges of R301's pads with their own tracks. TH301 sits on the ground copper that cools U201.
 - J101 stands 1.01 mm further out than before (x = 103.19), J301's wire entry is flush with the edge (x = 153.4). Outline and holes did not change.
-- 129 vias, none in or closer than 0.1 mm to a pad of up to 3 mm2; five in U101's thermal pad. Hand-soldered ground and 3V3 pins have thermal relief.
+- The 5 V feedback is sensed between C204 and C205 (x = 136) and runs to R201 and C206 on B.Cu in one piece, with two vias at each end: one open via
+  does not open the loop, which would lift 5 V towards VBUS.
+- 133 vias; five in U101's thermal pad. C204 and C205 have three ground vias each. Ground pads of the power parts are solid in the pour
+  (`SOLID` in `finish.py`); small parts and hand-soldered pins keep their relief.
+- U201 and C204 have no printed reference: no spot at a readable size stands nearer to them than to another part. Test points carry the net name.
 
 ## What was run, and the result
 
@@ -100,10 +119,10 @@ at 25 C ambient (125 C allowed). U302 36 K, L201 39 K, R301 33 K.
 | Simulation; schcheck | pass (tolerances, rise time, inrush); 0 findings |
 | Bring-up plan (`bringup/plan.md`) | regenerated, gate pass; nothing measured |
 | KiCad DRC, zones refilled | 0 errors, 0 unconnected |
-| Layout grade (`layout.sh grade --hot`) | gate pass; hot loop 0.70 nH (limit 3.75); copper loss 0.052 W (budget 0.075); 9 of 9 soft rules; no hard rules are declared |
-| Thermal budget 60 K | **not met by the default reading, 94 K** (see Heat) |
+| Layout grade (`layout.sh grade --hot`) | gate pass; hot loop 0.70 nH (limit 3.75); copper loss 0.052 W (budget 0.075); feedback noise 0.84 of 12 mV; 9 of 9 soft rules; no hard rules are declared |
+| Thermal budget 60 K | **not met**: 94 K at the open pin, 73 K without it (see Heat) |
 | `tools/review/usecheck.py` | pass, 0 fail, 1 warning (nets without a probe point) |
-| Fab package (`tools/fab/make_fab.sh`) | board gate pass, gerber DFM pass with 13 warnings; `fab/` holds order notes, BOM and CPL. 13 rotations to check in the preview |
+| Fab package (`tools/fab/make_fab.sh`) | board gate pass, gerber DFM pass with 14 warnings; `fab/` holds order notes, BOM and CPL without the hand-fitted parts and test points (`fab/hand_parts.py`). 13 rotations to check in the preview |
 
 ## Changes 2026-12-27 and 28 after review
 
@@ -117,6 +136,7 @@ at 25 C ambient (125 C allowed). U302 36 K, L201 39 K, R301 33 K.
 | C6 no light, no test points | D403 on 3V3, D404 on PD_OK_N, nine test points |
 | C7 CFG1 limit | 3.8 V on the CH224A |
 | J101 1 mm too deep; overlapping references; vias in pads; 6-layer stack | New layout, above |
+| Layout review 2026-12-28 | Solid ground pads, feedback path, sense point, ground vias, references, LOAD-001 tolerance, hand-fitted parts: above |
 | Order codes | C403 16 V part, R202, TH301, L201 and SW401 have real codes. SW401 is the B3U-1000P without the locating boss: same pads, no peg hole |
 | Limits | TPS54302, TPS22965, AP2112 (VIN), INA180 and STM32G030 now quote the PDF with its page |
 | 5 V tolerance | The stated +-2 % was narrower than the parts: +-4.5 % (4.86 to 5.30 V) is their worst case |
@@ -135,4 +155,4 @@ The first board (6 layers, 20 V, P-FET switch, 2026-12-10 to 26) and its fab fil
 5. L201's ratings are catalogue values; Sunlord's own sheet was not read. The 0.25 W for TI's inductor is assumed.
 6. U302's symbol is made here from TI's pin table. The KiCad footprint's name and thermal pad (DSG0008A, 0.9 x 1.6 mm) agree with TI's drawing; its other
    pads were not measured against it.
-7. No second schematic review of the changed circuit; the layout pictures were looked at only by the agent that drew them; no firmware, nothing tested on hardware.
+7. No second schematic review of the changed circuit; a second reviewer went over the first layout, not over its corrections; no firmware, nothing tested on hardware.

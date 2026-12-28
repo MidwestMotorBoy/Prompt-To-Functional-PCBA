@@ -83,10 +83,12 @@ requirements:
   - id: LOAD-001
     slot: load.output
     text: The board shall deliver 5 V at up to 3 A continuous on the output screw terminal.
-    value: {typ: 5, unit: V}
+    value: {min: 4.7, typ: 5, max: 5.35, unit: V}
     source: stated
     status: agreed
-    rationale: The prompt. The buck's divider (100k / 13.3k) gives 5.08 V.
+    rationale: >
+      The prompt asks for 5 V; the tolerance is assumed. The buck's divider (100k / 13.3k) gives 5.08 V, 4.86 to 5.30 V in the worst case. At 3 A the
+      shunt, the load switch and the copper take 0.09 V typically and 0.11 V at most: 4.99 V typical, 4.75 V worst at the terminal (README, "Output voltage").
     verification: {method: bench, check: output voltage at 0 and 3 A}
     consumers: [top.py, budgets.power]
 

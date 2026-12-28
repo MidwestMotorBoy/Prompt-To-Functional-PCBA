@@ -1,16 +1,23 @@
 # Order notes: pdtap
 
-Made 2026-12-28 by tools/fab/make_fab.sh from board file pdtap.kicad_pcb, sha256 925ab9b433218418.
+Made 2026-12-28 by tools/fab/make_fab.sh from board file pdtap.kicad_pcb, sha256 e5fd76661b9c4a45.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
+
+## For the owner
+
+- **Not fitted by machine:** J301 (screw terminal, Phoenix MKDS 1,5/2-5,08), J401 (2.54 mm header 1x5) and J402 (2.54 mm header 1x6). Buy them apart and
+  solder them by hand. TP1 to TP9 are bare pads: nothing to buy or fit.
+- `designs/pdtap/fab/hand_parts.py` took these lines out of the BOM (37 to 33 lines) and the CPL (63 to 60 rows). The tool's counts and lists below still include them.
+- D301 does not protect U302, and U201's temperature at 3 A is not measured: read "Open items" in `designs/pdtap/README.md` first.
 
 ## Gates
 
 | Gate | Result | Note |
 |---|---|---|
 | Board: DRC on refilled copper, pads against the netlist | pass | next section |
-| Gerber DFM on the zip | pass, 13 warnings | rule set `jlc_4l_1oz`, chosen from the board file (4 copper layers, 1 oz outer copper) |
+| Gerber DFM on the zip | pass, 14 warnings | rule set `jlc_4l_1oz`, chosen from the board file (4 copper layers, 1 oz outer copper) |
 | Sourcing: order codes, stock, values | pass, 18 warnings | `sourcing.md`, catalogue of 2026-12-27 |
 
 ## Board options to set on the order form
@@ -22,7 +29,7 @@ Read from the board file. The form's defaults are not this board: set every line
 - Thickness: **1.6 mm**.
 - Outer copper: **1 oz**.
 - Inner copper: **0.5 oz**.
-- Stack-up: **JLC04161H-7628 (named in pdtap.kicad_dru)**.
+- Stack-up: **JLC04161H-7628 (named in pdtap.kicad_dru, README.md)**.
 - Build in the board file (mm): F.Cu 0.035 / prepreg 0.2104 / In1.Cu 0.0152 / core 1.065 / In2.Cu 0.0152 / prepreg 0.2104 / B.Cu 0.035.
 - Impedance control: none declared in budgets.json.
 - Finish: ENIG.
@@ -31,7 +38,7 @@ Read from the board file. The form's defaults are not this board: set every line
 ## Pre-fab gate: pass
 
 - DRC on the refilled board: 0 errors, 0 unconnected.
-- Warnings, by kind: lib_footprint_issues 72, text_thickness 52, silk_edge_clearance 4.
+- Warnings, by kind: lib_footprint_issues 72, text_thickness 55, silk_edge_clearance 4, text_height 2.
 - Board pads against the code netlist: 0 differences.
 - Parts on the bottom side (project rule: top only): none.
 
@@ -88,9 +95,9 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_4l_1oz`. Positions are KiCad boa
 | drill | pass |
 | ring | pass |
 | paste | warn |
-| silk | pass |
+| silk | warn |
 
-Board 58.00 x 36.00 mm, 4 copper layers, 151 holes, smallest drill 0.30 mm.
+Board 58.00 x 36.00 mm, 4 copper layers, 156 holes, smallest drill 0.30 mm.
 Large pads, paste cover: L201.1, net SW 16.8 mm2 100 %; L201.2, net 5V 16.8 mm2 100 %; D301.1, net 5V_OUT 4.5 mm2 100 %; D301.2, net GND 4.5 mm2 100 %.
 
 - warn extents (top silk): top silk: 1.30 mm2 outside the board, 0.77 mm past the edge (J101) at (99.34, 118.00)
@@ -106,3 +113,4 @@ Large pads, paste cover: L201.1, net SW 16.8 mm2 100 %; L201.2, net 5V 16.8 mm2 
 - warn paste (top paste): SMD pad with no paste (TP9.1, net OUT_EN, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 127.40)
 - warn paste (top paste): SMD pad with no paste (TP7.1, net PD_OK_N, 0.78 mm2): check it is a test pad or meant to be bare at (117.60, 106.60)
 - warn paste (top paste): SMD pad with no paste (TP3.1, net VBUS, 0.78 mm2): check it is a test pad or meant to be bare at (119.80, 109.20)
+- warn silk (top silk): 112 top silk strokes thinner than 0.120 mm (thinnest 0.105 mm)
