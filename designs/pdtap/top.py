@@ -80,6 +80,9 @@ def buck():
         l[1] += sw; l[2] += v5
         R("R201", "100k", "0603", v5, fb, serves="U201.FB", LCSC="C25803", MPN="0603WAF1003T5E")
         R("R202", "24.9k", "0603", fb, gnd, serves="U201.FB", LCSC="C25962", MPN="0603WAF2492T5E")
+        # C209: an empty place for TI's CFF (eq. 9 of SNVSAN3F), to be filled only if the load step on the bench rings. "DNP" keeps it out of BOM and CPL.
+        C("C209", "DNP CFF 50V", "0603", v5, fb, serves="U201.FB", LCSC="", MPN="", Notes="not fitted: feed-forward capacitor across R201, value from the bench load step")
+        waive("exclusive: Buck 5V/5V: the node at U201.FB also carries C209", "C209 is the empty place for TI's feed-forward capacitor across R201; not fitted, and no direct current would flow in it")
         for ref in ("C204", "C205", "C207", "C208"):                    # 4 x 22 uF: table 9-2. The loop is compensated inside for about this much
             C(ref, "22u 25V", "1206", v5, gnd, serves="L201.2", LCSC="C12891", MPN="CL31A226KAHNNNE")
         hot_loop("HL_BUCK", vbus, gnd, ["U201.VIN", "U201.1"], ["C201", "C202"])   # C201 first: across VIN and PGND, 1.3 mm apart
@@ -156,7 +159,7 @@ def output(vout, isense, vout_sns, vin_sns, ntc, out_en):
         C("C306", "100n 50V", "0603", vin_sns, gnd, LCSC="C14663", MPN="CC0603KRX7R9BB104")
         R("R312", "10k", "0603", v3v3, ntc, LCSC="C25804", MPN="0603WAF1002T5E")
         th = part("Device", "Thermistor_NTC", "TH301", "10k B3950", "Resistor_SMD:R_0603_1608Metric", LCSC="C279936", MPN="SDNT1608X103F3950FTF",
-                  Notes="place beside L201 / U201: it reads the hottest area of the board")
+                  Notes="beside U201 on the ground pour that takes its heat. By the thermal model it reads about 10 K less than U201's thermal pad at 3 A (15 K with the worst part)")
         th[1] += ntc; th[2] += gnd
         C("C307", "100n 50V", "0603", ntc, gnd, LCSC="C14663", MPN="CC0603KRX7R9BB104")
         expect("VIN full scale", "21 * Rbot / (Rtop + Rbot)", 2.74, 0.03, "V", Rtop="R310", Rbot="R311")

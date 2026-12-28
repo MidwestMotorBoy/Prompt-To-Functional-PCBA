@@ -1,14 +1,14 @@
 {
  "board": "pdtap",
- "generated": "2026-12-28T17:46:50Z",
+ "generated": "2026-12-28T18:06:45Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "c3ff625dde08",
-  "constraints": "88713e15c601",
-  "hints": "b7290c4dfdb4",
+  "netlist": "f2c8d1785a65",
+  "constraints": "fe4fb06da0dc",
+  "hints": "41f246b17338",
   "limits": "a4ff9688a0b4"
  },
- "grade": "/home/user/fix/runs/pdtap/g14/grade_pdtap",
+ "grade": "/home/user/fix/runs/pdtap/g17/grade_pdtap",
  "sources": [
   {
    "id": "usb5",
@@ -2853,7 +2853,7 @@
     "unit": "V"
    },
    "basis": "record; 5 % is a judgment limit (USB-style 4.75 to 5.25 V window)",
-   "feeds": "the output capacitance (C204, C205, C207, C208: 4 x 22 uF, TI's value): ringing after the step means low phase margin; a feed-forward capacitor across R201 (SNVSAN3F eq. 9) is the remedy, there is no place for one",
+   "feeds": "the output capacitance (C204, C205, C207, C208: 4 x 22 uF, TI's value): ringing after the step means low phase margin; then fit a feed-forward capacitor at the empty place C209, C0G, 33 pF first and about 58 pF at most (SNVSAN3F eq. 9 with 62 uF left at 5 V)",
    "net": null,
    "hazardous": false
   },
@@ -2861,15 +2861,15 @@
    "id": "S4D.V.NTC.hot",
    "stage": "S4D",
    "kind": "v",
-   "what": "NTC voltage after 30 min at 3 A, against the thermal camera's reading beside L201/U201",
+   "what": "NTC voltage after 30 min at 3 A, against the thermal camera's reading at TH301, and U201's case",
    "measure": "firmware ADC value and DMM at C307",
    "expect": {
     "min": 0.3,
     "max": 1.7,
     "unit": "V"
    },
-   "basis": "10k B3950 against R312 10k: 1.65 V at 25 C, 1.14 V at 40 C, 0.76 V at 55 C, 0.49 V at 70 C, 0.32 V at 85 C (beta equation). The reading must fall as the board warms and agree with the camera within 5 K",
-   "feeds": "NTC placement and the firmware's over-temperature threshold",
+   "basis": "10k B3950 against R312 10k: 1.65 V at 25 C, 1.14 V at 40 C, 0.76 V at 55 C, 0.49 V at 70 C, 0.32 V at 85 C (beta equation). The reading must fall as the board warms and agree with the camera at TH301 within 5 K; U201's thermal pad is about 10 K hotter (thermal model)",
+   "feeds": "the offset from TH301 to U201 and the firmware's over-temperature threshold",
    "net": null,
    "hazardous": false
   },
@@ -2933,7 +2933,7 @@
     "max": 0.45,
     "unit": "mV"
    },
-   "basis": "DC copper solver 0.3 mV (5.274 mohm)",
+   "basis": "DC copper solver 0.3 mV (5.275 mohm)",
    "feeds": "copper width and vias; calibrates the DC solver",
    "model": "dc_copper",
    "current_a": 0.05
@@ -3012,10 +3012,10 @@
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
     "unit": "K",
-    "model": 39.7,
-    "max": 51.61
+    "model": 40.0,
+    "max": 52.0
    },
-   "basis": "0.3 W (30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.56 A ripple at 9 V in)); board thermal model 39.7 K",
+   "basis": "0.3 W (30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.56 A ripple at 9 V in)); board thermal model 40.0 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "model": "thermal",
    "w": 0.3,
@@ -3046,10 +3046,10 @@
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
     "unit": "K",
-    "model": 34.3,
-    "max": 44.59
+    "model": 34.4,
+    "max": 44.72
    },
-   "basis": "0.11 W (12 mA (the larger of the two supply figures in the datasheet text, columns not legible) x 9 V; the chip may lose 0.3 W); board thermal model 34.3 K",
+   "basis": "0.11 W (12 mA (the larger of the two supply figures in the datasheet text, columns not legible) x 9 V; the chip may lose 0.3 W); board thermal model 34.4 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "model": "thermal",
    "w": 0.11,
@@ -3063,10 +3063,10 @@
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
     "unit": "K",
-    "model": 45.4,
-    "max": 59.02
+    "model": 46.2,
+    "max": 60.06
    },
-   "basis": "0.98 W (TI efficiency curve between 8 and 12 V in, 3 A: 1.13 W with TI's inductor, less 0.15 W for that inductor. The die sits on the thermal pad: 4.3 K/W to it (RthJC(bot)); to the board as a whole 13.6 K/W); board thermal model 45.4 K",
+   "basis": "0.98 W (TI efficiency curve between 8 and 12 V in, 3 A: 1.13 W with TI's inductor, less 0.15 W for that inductor. The die sits on the thermal pad: 4.3 K/W to it (RthJC(bot)); to the board as a whole 13.6 K/W); board thermal model 46.2 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "model": "thermal",
    "w": 0.98,
@@ -3330,7 +3330,6 @@
   "C308 value; the largest load capacitance the README states",
   "CH224A soldering and both plug orientations of J101",
   "D301 choice (a TVS with a working voltage above 5.25 V)",
-  "NTC placement and the firmware's over-temperature threshold",
   "PD strapping (R103); whether the input parts see what they were chosen for",
   "R101 soldering",
   "R101 value and joint",
@@ -3388,7 +3387,8 @@
   "that the discharging version (TPS22965, not TPS22965N) is fitted",
   "the firmware's conversion table",
   "the load capacitance the README allows (500 uF at 3 A); whether U302 stands a start into full load",
-  "the output capacitance (C204, C205, C207, C208: 4 x 22 uF, TI's value): ringing after the step means low phase margin; a feed-forward capacitor across R201 (SNVSAN3F eq. 9) is the remedy, there is no place for one",
+  "the offset from TH301 to U201 and the firmware's over-temperature threshold",
+  "the output capacitance (C204, C205, C207, C208: 4 x 22 uF, TI's value): ringing after the step means low phase margin; then fit a feed-forward capacitor at the empty place C209, C0G, 33 pF first and about 58 pF at most (SNVSAN3F eq. 9 with 62 uF left at 5 V)",
   "thermal derating and copper area; calibrates the thermal model",
   "whether D404 is bright enough at about 0.7 mA; R406 value",
   "whether an external pull-up and debounce capacitor are needed",

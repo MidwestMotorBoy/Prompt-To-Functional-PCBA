@@ -5,7 +5,17 @@
 2. The planner's GND pour on B.Cu gets a plain rectangle as its outline: it still had openings for 5 V patches that copper.txt drops.
 3. Thermal relief (0.5 mm spokes) at every plated hole of the hand-soldered connectors that sits in a pour: J401, J402, J301's ground pin and
    J101's shell legs. J301.1 keeps its solid pour on F.Cu: it carries the 3 A."""
-import sys, zlib, pcbnew
+import sys, zlib, math, pcbnew
+if sys.argv[1] == "--refs":                       # finish.py --refs <in> <out>, last: hide a reference whose middle is nearer to another part's pad than to its own.
+    b = pcbnew.LoadBoard(sys.argv[2]); hid = []     # refcheck.py measures from the text's edge, so a long text that starts at its part and ends over the next one passes there
+    def gap(p, c): q = p.GetBoundingBox(); return math.hypot(max(q.GetLeft() - c.x, c.x - q.GetRight(), 0), max(q.GetTop() - c.y, c.y - q.GetBottom(), 0))
+    F = [f for f in b.GetFootprints() if len(f.Pads()) and not f.GetReference().startswith("H")]
+    for f in F:
+        r = f.Reference()
+        if r.IsVisible():
+            c = r.GetBoundingBox().GetCenter()
+            if min(gap(p, c) for g in F if g is not f for p in g.Pads()) <= min(gap(p, c) for p in f.Pads()): r.SetVisible(False); hid.append(f.GetReference())
+    b.Save(sys.argv[3]); print("references dropped, middle nearer to another part:", *hid); sys.exit(0)
 SOLID = "U201 C201 C202 C204 C205 C207 C208 C304 C309 U302 D101 D301 U101".split()
 pcbnew.KIID.SeedGenerator(zlib.crc32(b"pdtap finish") & 0x7fffffff)
 b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.FromMM; n = 0

@@ -1,6 +1,6 @@
 # Design review packet
 
-74 parts, 40 nets. Everything below is generated from the build; nothing here is a judgement.
+75 parts, 40 nets. Everything below is generated from the build; nothing here is a judgement.
 
 ## 1. What the gate did not check
 
@@ -73,6 +73,7 @@ A set point that is not in this table is not checked by anything.
 ## 4. Gate findings waived in the design code
 
 - `clamp: D301 (SMAJ5.0A)`: OPEN: no 5 V TVS clamps below U302's 6 V absolute maximum. D301 takes the energy of a surge at the terminal; C304 and, through U302's body diode, the 5 V rail's capacitors slow it. An inductive or hot-plugged load is not covered
+- `exclusive: Buck 5V/5V: the node at U201.FB also carries C209`: C209 is the empty place for TI's feed-forward capacitor across R201; not fitted, and no direct current would flow in it
 - `standoff: D301 (SMAJ5.0A)`: the rail is 5.02 V nominal, 5.17 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; it costs leakage (up to 0.8 mA at 5.0 V), not a clamp. max_v 5.5 V is the declared ceiling, not a working voltage
 
 ## 5. Questions the reviewer answers, with a datasheet page for each answer

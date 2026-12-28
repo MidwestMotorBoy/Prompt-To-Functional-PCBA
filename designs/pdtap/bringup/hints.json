@@ -564,20 +564,20 @@
       "unit": "V"
      },
      "basis": "record; 5 % is a judgment limit (USB-style 4.75 to 5.25 V window)",
-     "feeds": "the output capacitance (C204, C205, C207, C208: 4 x 22 uF, TI's value): ringing after the step means low phase margin; a feed-forward capacitor across R201 (SNVSAN3F eq. 9) is the remedy, there is no place for one"
+     "feeds": "the output capacitance (C204, C205, C207, C208: 4 x 22 uF, TI's value): ringing after the step means low phase margin; then fit a feed-forward capacitor at the empty place C209, C0G, 33 pF first and about 58 pF at most (SNVSAN3F eq. 9 with 62 uF left at 5 V)"
     },
     {
      "id": "V.NTC.hot",
      "kind": "v",
-     "what": "NTC voltage after 30 min at 3 A, against the thermal camera's reading beside L201/U201",
+     "what": "NTC voltage after 30 min at 3 A, against the thermal camera's reading at TH301, and U201's case",
      "measure": "firmware ADC value and DMM at C307",
      "expect": {
       "min": 0.3,
       "max": 1.7,
       "unit": "V"
      },
-     "basis": "10k B3950 against R312 10k: 1.65 V at 25 C, 1.14 V at 40 C, 0.76 V at 55 C, 0.49 V at 70 C, 0.32 V at 85 C (beta equation). The reading must fall as the board warms and agree with the camera within 5 K",
-     "feeds": "NTC placement and the firmware's over-temperature threshold"
+     "basis": "10k B3950 against R312 10k: 1.65 V at 25 C, 1.14 V at 40 C, 0.76 V at 55 C, 0.49 V at 70 C, 0.32 V at 85 C (beta equation). The reading must fall as the board warms and agree with the camera at TH301 within 5 K; U201's thermal pad is about 10 K hotter (thermal model)",
+     "feeds": "the offset from TH301 to U201 and the firmware's over-temperature threshold"
     },
     {
      "id": "CLOAD.start",

@@ -21,8 +21,8 @@ cp "$R/clean.kicad_pcb" "$HERE/finish.py" "$REPO/tools/fab/refcheck.py" "$HERE/.
 pro() { for e in pro dru; do cp "$R/clean.kicad_$e" "$OUT/$1.kicad_$e"; done; }       # pcbnew's save writes a default project: put ours back
 pro clean; $K "python3 finish.py clean.kicad_pcb fin.kicad_pcb && chmod a+rw *"; pro fin
 python3 "$REPO/tools/fab/labels.py" "$OUT/fin.kicad_pcb" "$OUT/labels.json" "$OUT/lab.kicad_pcb"; pro lab
-$K "python3 refcheck.py lab.kicad_pcb labels.json pdtap.kicad_pcb; e=\$?; chmod a+rw *; exit \$e"; pro pdtap
-rm -f "$OUT"/{clean,fin,lab}.kicad_* "$OUT"/{finish.py,refcheck.py,labels.json}
+$K "python3 refcheck.py lab.kicad_pcb labels.json ref.kicad_pcb; e=\$?; python3 finish.py --refs ref.kicad_pcb pdtap.kicad_pcb; chmod a+rw *; exit \$e"; pro pdtap
+rm -f "$OUT"/{clean,fin,lab,ref}.kicad_* "$OUT"/{finish.py,refcheck.py,labels.json}
 $K "kicad-cli pcb drc --refill-zones --severity-error --exit-code-violations -o drc.rpt pdtap.kicad_pcb
 kicad-cli pcb export pdf --mode-single --exclude-value --sketch-pads-on-fab-layers --layers F.Fab,Edge.Cuts --black-and-white -o pdtap-assembly.pdf pdtap.kicad_pcb
 kicad-cli pcb render --side top --width 2400 --height 1600 -o pdtap-top.png pdtap.kicad_pcb

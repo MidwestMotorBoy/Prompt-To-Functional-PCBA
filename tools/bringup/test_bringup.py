@@ -65,7 +65,7 @@ srcs = pl.sources()
 check("pdtap: the output J301 is not offered as an input", all(s["net"] != "5V_OUT" for s in srcs if not s.get("role")),
       [s["net"] for s in srcs if not s.get("role")])
 c = pl.ceiling("VBUS", 20.0)
-check("pdtap VBUS ceiling sees the CH224K VDD pin behind R101", c["ceiling_v"] is not None and c["ceiling_v"] <= 3.6, c)
+check("pdtap VBUS ceiling sees the PD chip's supply pin behind R101", "PD_VHV" in c["nets_touched"] and c["ceiling_v"] == 21.0, c)
 pl = plan.Plan(bare("hvboost"))
 c = pl.ceiling("VIN", 12.0)
 check("hvboost VIN ceiling is the SMBJ16A working voltage", c["ceiling_v"] == 16.0, c)

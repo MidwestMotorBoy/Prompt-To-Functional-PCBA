@@ -1,6 +1,6 @@
 # Order notes: pdtap
 
-Made 2026-12-28 by tools/fab/make_fab.sh from board file pdtap.kicad_pcb, sha256 67501856ce818c87.
+Made 2026-12-28 by tools/fab/make_fab.sh from board file pdtap.kicad_pcb, sha256 c4564276b4e9b4ee.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -10,9 +10,8 @@ These files belong to that one board file. If the board changes, make the whole 
 - **Not fitted by machine:** J301 (screw terminal, Phoenix MKDS 1,5/2-5,08), J401 (2.54 mm header 1x5) and J402 (2.54 mm header 1x6). Buy them apart and
   solder them by hand. TP1 to TP9 are bare pads: nothing to buy or fit.
 - `designs/pdtap/fab/hand_parts.py` took these lines out of the BOM (37 to 33 lines) and the CPL (65 to 62 rows). The tool's counts and lists below still include them.
-- **Vias in U201's thermal pad:** 18 vias of 0.3 mm, 12 of them open in the solder window, tented on the bottom side. Solder can run into them. Either order
-  them filled and capped (an extra process at the fab; ask for the price, choose it for vias of 0.3 mm), or accept some solder loss and look at the first boards by X-ray or
-  by measuring U201's temperature. U101's pad has five vias of the same kind.
+- **Vias: order epoxy filled and capped vias (via-in-pad).** U201's thermal pad needs them: 18 vias of 0.3 mm, 12 of them in the solder window. The board file is set to it.
+- **C209** (feed-forward capacitor of the buck) is an empty place on purpose: not in the BOM, not in the CPL.
 - **Rotation of U201:** the list below does not flag it (the tool has no rule for the name Texas_HSOP), yet it is a gull-wing part like U101. Check pin 1 in the preview:
   on the board it is the corner towards L201 and the test points, marked by the triangle.
 - D301 does not protect U302, and U201's temperature at 3 A is not measured: read "Open items" in `designs/pdtap/README.md` first.
@@ -38,12 +37,12 @@ Read from the board file. The form's defaults are not this board: set every line
 - Build in the board file (mm): F.Cu 0.035 / prepreg 0.2104 / In1.Cu 0.0152 / core 1.065 / In2.Cu 0.0152 / prepreg 0.2104 / B.Cu 0.035.
 - Impedance control: none declared in budgets.json.
 - Finish: ENIG.
-- Vias: tented both sides, not filled. Any "open via" paste warning in the DFM section needs filled and capped vias on the order, or an accepted reason here.
+- Vias: tented both sides, **epoxy filled and capped (via-in-pad)**, needed for U201's pad.
 
 ## Pre-fab gate: pass
 
 - DRC on the refilled board: 0 errors, 0 unconnected.
-- Warnings, by kind: lib_footprint_issues 74, text_thickness 52, silk_edge_clearance 4, text_height 3.
+- Warnings, by kind: lib_footprint_issues 75, text_thickness 50, silk_edge_clearance 4, text_height 4.
 - Board pads against the code netlist: 0 differences.
 - Parts on the bottom side (project rule: top only): none.
 
@@ -72,7 +71,7 @@ Flag = this footprint family is often shown turned in JLC's preview; the usual f
 
 ## Not fitted
 
-none
+C209 (DNP CFF 50V)
 
 ## Parts with no LCSC number yet (source or consign before ordering)
 
@@ -101,20 +100,20 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_4l_1oz`. Positions are KiCad boa
 | paste | warn |
 | silk | warn |
 
-Board 58.00 x 36.00 mm, 4 copper layers, 170 holes, smallest drill 0.30 mm.
+Board 58.00 x 36.00 mm, 4 copper layers, 172 holes, smallest drill 0.30 mm.
 Large pads, paste cover: U201.9, net GND 14.4 mm2 56 %, 18 via(s); L201.1, net SW 16.8 mm2 100 %; L201.2, net 5V 16.8 mm2 100 %; D301.1, net 5V_OUT 4.5 mm2 100 %; D301.2, net GND 4.5 mm2 100 %.
 
 - warn extents (top silk): top silk: 1.30 mm2 outside the board, 0.77 mm past the edge (J101) at (99.34, 118.00)
 - warn extents (top silk): top silk: 0.91 mm2 outside the board, 0.18 mm past the edge (J301) at (158.12, 116.45)
 - warn extents (top silk): top silk: 0.42 mm2 outside the board, 0.79 mm past the edge (J301) at (158.53, 120.50)
 - warn extents (top silk): top silk: 0.30 mm2 outside the board, 0.18 mm past the edge (J301) at (158.12, 122.01)
+- warn paste (top paste): SMD pad with no paste (TP7.1, net PD_OK_N, 0.78 mm2): check it is a test pad or meant to be bare at (117.60, 106.60)
+- warn paste (top paste): SMD pad with no paste (TP4.1, net 5V, 0.78 mm2): check it is a test pad or meant to be bare at (128.00, 109.20)
+- warn paste (top paste): SMD pad with no paste (TP3.1, net VBUS, 0.78 mm2): check it is a test pad or meant to be bare at (122.50, 106.30)
 - warn paste (top paste): SMD pad with no paste (TP6.1, net 3V3, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 131.60)
 - warn paste (top paste): SMD pad with no paste (TP5.1, net 5V_OUT, 0.78 mm2): check it is a test pad or meant to be bare at (146.30, 112.60)
-- warn paste (top paste): SMD pad with no paste (TP3.1, net VBUS, 0.78 mm2): check it is a test pad or meant to be bare at (122.50, 106.30)
-- warn paste (top paste): SMD pad with no paste (TP2.1, net GND, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 129.50)
-- warn paste (top paste): SMD pad with no paste (TP4.1, net 5V, 0.78 mm2): check it is a test pad or meant to be bare at (128.00, 109.20)
-- warn paste (top paste): SMD pad with no paste (TP9.1, net OUT_EN, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 127.40)
 - warn paste (top paste): SMD pad with no paste (TP1.1, net GND, 0.78 mm2): check it is a test pad or meant to be bare at (124.60, 109.20)
 - warn paste (top paste): SMD pad with no paste (TP8.1, net ISENSE, 0.78 mm2): check it is a test pad or meant to be bare at (136.00, 108.60)
-- warn paste (top paste): SMD pad with no paste (TP7.1, net PD_OK_N, 0.78 mm2): check it is a test pad or meant to be bare at (117.60, 106.60)
-- warn silk (top silk): 157 top silk strokes thinner than 0.120 mm (thinnest 0.105 mm)
+- warn paste (top paste): SMD pad with no paste (TP2.1, net GND, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 129.50)
+- warn paste (top paste): SMD pad with no paste (TP9.1, net OUT_EN, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 127.40)
+- warn silk (top silk): 201 top silk strokes thinner than 0.120 mm (thinnest 0.105 mm)

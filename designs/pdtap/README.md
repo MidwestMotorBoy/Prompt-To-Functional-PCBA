@@ -1,7 +1,7 @@
 # PD Tap: the second board through the flow
 
 > **State 2026-12-28:** circuit and layout agree, the layout is new (4 layers, `layout/`), and the design gates pass. The converter is now
-> an LMR33630 with a thermal pad: the kit's thermal model reads 45 K against the 60 K budget (see Heat). Several facts about the CH224A could not be read. Nothing was tested on hardware.
+> an LMR33630 with a thermal pad: the kit's thermal model reads 46 K against the 60 K budget (see Heat). Several facts about the CH224A could not be read. Nothing was tested on hardware.
 
 Made 2026-12-10, circuit changed 2026-12-27 and 28, laid out again 2026-12-28, to find out how much of the prompt-to-PCBA flow is tied to the Monolith board. Everything here was
 produced in one cloud session with the repo's own tools. **Nothing has been ordered and nothing has been built.**
@@ -20,12 +20,12 @@ reverse feed; safe on a plain 5 V source (output stays off); 58 x 36 mm, four M2
 **Charger:** 9 V at 2 A or more, sold as a 20 W charger. The first version asked for 20 V. On the CH224A that is
 R103 = 120k, and then the charger must list 20 V, which is guaranteed only from 45 W. Do not leave R103 out: what the CH224A then asks for is not documented.
 
-## Circuit (74 parts with 9 test points, 40 nets, five blocks in `top.py`)
+## Circuit (75 parts, C209 not fitted, with 9 test points, 40 nets, five blocks in `top.py`)
 
 | Block | Parts |
 |---|---|
 | PD input | USB-C 16-pin receptacle, TVS2200 flat-clamp TVS, CH224A sink controller (R103 6.8k on CFG1 = 9 V) |
-| Buck | LMR33630ADDAR (400 kHz, C841384), 10 uH (MWSA1004S-100MT), 10 uF + 220 nF in, 4 x 22 uF out, 100k / 24.9k = 5.02 V, 1 uF on VCC, 100 nF boot; EN on VBUS, PG open |
+| Buck | LMR33630ADDAR (400 kHz, C841384), 10 uH (MWSA1004S-100MT), 10 uF + 220 nF in, 4 x 22 uF out, 100k / 24.9k = 5.02 V, 1 uF on VCC, 100 nF boot, C209 an empty place for a feed-forward capacitor; EN on VBUS, PG open |
 | Output | 10 mohm shunt + INA180A2 (1.5 V at 3 A), TPS22965 load switch with a 9 ms rise, screw terminal, dividers and NTC to the ADC |
 | MCU | AP2112K-3.3, STM32G030F6P6, SWD header, I2C/UART header, button, two LEDs for firmware, two that need none (3V3, PD contract) |
 | Test points | GND x 2, VBUS, 5V, 5V_OUT, 3V3, PD_OK_N, ISENSE, OUT_EN |
@@ -63,23 +63,26 @@ Board: U201 0.98, L201 0.30, U302 0.225, R301 0.09, U401 0.036, U101 0.11 and co
 
 | U201's heat goes into | Hottest pad | Thermal pad, mean |
 |---|---|---|
-| the thermal pad (`constraints.json`; the die sits on it: 4.3 K/W down, 54 K/W to the top) | **45 K** | 44 K |
-| all connected pads by area (the kit's default) | **48 K** (BOOT) | 41 K |
-| the thermal pad two thirds, the other pins one third | 46 K | 41 K |
-| the thermal pad, FETs at their hot maximum (1.48 W) | **62 K** | 60 K |
+| the thermal pad (`constraints.json`; the die sits on it: 4.3 K/W down, 54 K/W to the top) | **46 K** | 45 K |
+| all connected pads by area (the kit's default) | **48 K** (BOOT) | 42 K |
+| the thermal pad two thirds, the other pins one third | 46 K | 42 K |
+| the thermal pad, FETs at their hot maximum (1.48 W) | **63 K** | 61 K |
 
-The budget is met with the typical loss and missed by 2 K with the worst part. Old board with the TPS54302: 73 K (94 K before the tool left open pins out).
+The budget is met with the typical loss and missed by 3 K with the worst part. Old board with the TPS54302: 73 K (94 K before the tool left open pins out).
 Others: L201 40 K, U302 36 K, U101 34 K, R301 34 K; board mean 27 K.
 
 | Junction of U201 (125 C allowed) | 25 C ambient | 40 C ambient |
 |---|---|---|
-| 0.98 W | 74 to 84 C | 89 to 99 C |
-| 1.48 W | 93 to 108 C | 108 to 123 C |
+| 0.98 W | 74 to 85 C | 89 to 100 C |
+| 1.48 W | 92 to 108 C | 107 to 123 C |
 
 Low figure: 4.3 K/W from the pad to the junction (RthJC, bottom). High figure: 13.8 K/W (psi-JB). Old board: 110 to 131 C at 25 C. An enclosure is not in these numbers.
 
+**The thermistor reads low.** TH301 stands on U201's ground pour, 1.9 mm from the thermal pad's copper: 34 to 35 K where the pad has 45 K, so about 10 K less (15 K with the worst
+part). Firmware must add that to its limit, after it is measured. Its old place, south-west of the converter, read 32 K.
+
 **Against TI's figures** (9-3, DDA, 4 layers, read from the picture): about 42 K/W at 7 cm2 of copper, 28 at 20 cm2, 24.5 at 58 cm2. This board has 20.9 cm2, so 28 K/W by TI.
-The kit's model with U201 alone gives 33.6 K/W to the pad and 37.9 K/W to the junction. TI's board has 2 oz outside and 1 oz inside, this one 1 oz and 0.5 oz, so the
+The kit's model with U201 alone gives 34.2 K/W to the pad and 38.5 K/W to the junction. TI's board has 2 oz outside and 1 oz inside, this one 1 oz and 0.5 oz, so the
 higher figure is plausible; it is not a check of the model. TI's JEDEC board gives 42.9 K/W.
 
 ### Output voltage at 3 A (LOAD-001: 4.7 to 5.35 V at the terminal)
@@ -101,20 +104,23 @@ Not in the sum: the buck's own load regulation, up to 1 % more at light load (PF
 - Power runs one way, left to right: J101, D101, C202 / C201 / U201, L201, C204 / C205 / C207 / C208, R301, U302, J301. C201 (220 nF) sits at U201's VIN and PGND
   pins, C202 (10 uF) behind it, as in TI's layout. SW is one short pour from the pin to L201 (0.3 mohm). VCC and boot capacitors stand at their pins.
 - U201's thermal pad has 18 vias (3 x 6, 0.3 mm) to In1 and to the B.Cu ground pour; 12 more stand in the ground pour beside it. TI asks for 12 at least.
-  **What the order needs:** the vias are tented on the bottom. 12 are open in the solder window: order them filled and capped, or accept some solder loss (`fab/ORDER-NOTES.md`).
-- R302 and R303 take the inner edges of R301's pads with their own tracks. TH301 sits on the ground copper that cools U201.
+  **Order epoxy filled and capped vias (via-in-pad): U201's pad needs them.** 12 of the 18 are in the solder window.
+  If a fab cannot do that, a reviewer tested another via set: 10 vias in the pad's copper outside the window (x 115.5 and 119.5; y 114.5, 115.03, 115.56, 116.09, 116.62). DRC was clean;
+  the rise is 51 K, and 70 K with the worst part, over the budget. It needs a changed board file.
+- BOOT and VCC run to their capacitors 0.5 mm wide. C209 (0603, empty) lies straight across R201: after the load step on the bench it can take 33 pF first, about 58 pF at most (eq. 9).
+- R302 and R303 take the inner edges of R301's pads with their own tracks. TH301's ground pad sits on the pour that takes U201's heat; its signal crosses on In2, under the ground plane.
 - J101 stands 1.01 mm further out than before (x = 103.19), J301's wire entry is flush with the edge (x = 153.4). Outline and holes did not change.
 - The 5 V feedback is sensed between C204 and C205 (x = 136) and runs to R201 on B.Cu in one piece, with two vias at each end: one open via
   does not open the loop, which would lift 5 V towards VBUS.
-- 147 vias; five in U101's thermal pad. C204 and C205 have three ground vias each. Ground pads of the power parts are solid in the pour
+- 149 vias; five in U101's thermal pad. C204 and C205 have three ground vias each. Ground pads of the power parts are solid in the pour
   (`SOLID` in `finish.py`); small parts and hand-soldered pins keep their relief.
-- C204, C207, C208, TH301 and several small parts have no printed reference: no spot at a readable size stands nearer to them than to another part. Test points carry the net name.
+- D101, C204, C208, TH301 and many small parts have no printed reference: no spot at a readable size stands nearer to them than to another part. Test points carry the net name.
 
 ## What was run, and the result
 
 | Stage | Result |
 |---|---|
-| Circuit as code, intent gate (`SYMBOL_DIRS=... ./build.sh`) | 74 parts, 40 nets, no findings; 2 waivers (D301 working voltage; D301 clamp against U302) |
+| Circuit as code, intent gate (`SYMBOL_DIRS=... ./build.sh`) | 75 parts, 40 nets, no findings; 3 waivers (C209 on the feedback node; D301 working voltage; D301 clamp against U302) |
 | Drawn sheets | KiCad's netlist of the sheets equals the code netlist, 0 differences; `out/sheets/pdtap.pdf` |
 | ERC | 5 errors, all "power pin not driven" (the drawer puts no power flags on the sheets) |
 | Requirements (`--draft`) | pass; 19 assumed answers still unsigned |
@@ -123,8 +129,8 @@ Not in the sum: the buck's own load regulation, up to 1 % more at light load (PF
 | Simulation; schcheck | pass (tolerances, rise time, inrush, ripple, inductor peak 3.45 A worst against 3.85 A limit and 8.5 A saturation); 0 findings |
 | Bring-up plan (`bringup/plan.md`) | regenerated, gate pass; nothing measured |
 | KiCad DRC, zones refilled | 0 errors, 0 unconnected |
-| Layout grade (`layout.sh grade --hot`) | gate pass; hot loop 0.60 nH (limit 8.42); copper loss 0.043 W (budget 0.075); 10 of 10 soft rules; pickup on the feedback net **not** worked out (the solver's box leaves it out); no hard rules are declared |
-| Thermal budget 60 K | met: 45 K (48 K with the heat on all pads; 62 K for the worst part, see Heat) |
+| Layout grade (`layout.sh grade --hot`) | gate pass; hot loop 0.60 nH (limit 8.42); copper loss 0.043 W (budget 0.075); 10 of 10 soft rules; pickup on the feedback net 0.74 mV (budget 15 mV); no hard rules are declared |
+| Thermal budget 60 K | met: 46 K (48 K with the heat on all pads; 63 K for the worst part, see Heat) |
 | `tools/review/usecheck.py` | pass, 0 fail, 1 warning (nets without a probe point) |
 | Fab package (`tools/fab/make_fab.sh`) | board gate pass, gerber DFM pass with 14 warnings; `fab/` holds order notes, BOM and CPL without the hand-fitted parts and test points (`fab/hand_parts.py`). 12 rotations flagged to check in the preview, and U201, which the tool does not flag |
 
@@ -133,7 +139,7 @@ Not in the sum: the buck's own load regulation, up to 1 % more at light load (PF
 | Finding | What was done |
 |---|---|
 | C1 20 V request | 9 V: R103 = 6.8k. VBUS 2 A; its 21 V ceiling stays, so the 12, 15 and 20 V options stay legal |
-| C2 no feed-forward capacitor | Was added for the TPS54302 (75 pF); gone again: TI's table 9-2 leaves it out for the LMR33630 with these capacitors |
+| C2 no feed-forward capacitor | Was added for the TPS54302 (75 pF); gone again: TI's table 9-2 leaves it out for the LMR33630 with these capacitors. C209 is an empty place for one |
 | C3 no real soft start | TPS22965 load switch for Q301, Q302, R305, R306 and C308; numbers above |
 | C4 PD chip | CH224A (owner's choice, 2026-12-28): the CH224K has no stock. Pin 1 is VHV on VBUS: R101 = R102 = 0 ohm, C102 1 uF 50 V 0805, own limits file, waiver on the VBUS pin dropped. To fit a CH224K instead: R101 = 1k, R102 = 10k, 9 V only |
 | C5 heat too low | From TI's curve at 9 V in, above. EFF-001 is 89 % at 9 V (was 91 % at 20 V). L201 is MWSA1004S-100MT |
@@ -158,7 +164,7 @@ The first board (6 layers, 20 V, P-FET switch, 2026-12-10 to 26) and its fab fil
    long cables on J301. The old P-FET stood 20 V.
 4. **U302 in a hard short** and in a start into full load: see "Output switch". Unverified until tested.
 5. L201's ratings are catalogue values; Sunlord's own sheet was not read. It is 10 uH where TI's table has 8 uH: the ripple is 0.55 A, inside TI's
-   range, but the loop was not simulated. Check the load step at bring-up.
+   range, but the loop was not simulated. Check the load step at bring-up; C209 is there to correct it.
 6. U302's symbol is made here from TI's pin table. The KiCad footprint's name and thermal pad (DSG0008A, 0.9 x 1.6 mm) agree with TI's drawing; its other
    pads were not measured against it.
 7. No second schematic review of the changed circuit; a second reviewer went over the first layout, not over its corrections; no firmware, nothing tested on hardware.

@@ -89,7 +89,7 @@ Pass `Net` objects between functions: a name created twice is an error. Number b
 | `serves="U1.VIN"`, `within_mm=` | placement | the bypass capacitor lands anywhere |
 | `hot_loop(name, supply, ret, switch_pins, caps)` | loop nH, placement, ringing | the most important placement has no goal |
 | `kelvin(name, "R207", pos, neg)` | sense routing | taps share the power copper |
-| `heat("U201", 1.2, "why")` | thermal, via count | take the loss from the maker's efficiency curve, not a guess |
+| `heat("U201", 1.2, "why")` | thermal, via count | take the loss from the maker's efficiency curve, not a guess. A converter that loses about 1 W needs a thermal pad: on PD Tap a SOT-23-6 came to 74 K rise and an HSOIC-8 with pad to 46 K at the same loss, and the change cost a second layout |
 | `expect(name, expr, target, tol, unit, at="U1.FB", VFB="PART.VFB", Rtop="R1", ...)` | intent gate, tolerance sim | nobody recomputes the divider after a swap |
 | `draw_as("buck", "U201", ...)` | the drawn sheet only | an ugly sheet |
 

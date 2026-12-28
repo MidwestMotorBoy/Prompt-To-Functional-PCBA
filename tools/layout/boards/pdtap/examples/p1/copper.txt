@@ -1,7 +1,18 @@
 # --- buck: SW from U201 pin 8 to the inductor pad and C203, nothing more
 drop SW F.Cu 112,113,128,123
 zone SW F.Cu 45 118.95,117.25 121.4,117.25 121.4,120.7 118.95,120.7
-# --- heat: 18 vias in U201's thermal pad (12 in the solder window, 6 under the mask); ground pour east of it with more, to In1, In2 and B.Cu
+# BOOT and VCC: short and wide, pin to capacitor
+track BOOT F.Cu 0.5 118.07,118.5 118.07,120.1
+track BUCK_VCC F.Cu 0.5 116.82,118.5 116.6,120.2
+# --- C209, the empty feed-forward place, straight onto R201's pads
+track 5V F.Cu 0.25 112.17,115.45 112.17,117.05
+track FB F.Cu 0.25 113.83,115.45 113.83,117.05
+# --- NTC: from the thermistor beside U201 to the MCU on In2, under the ground plane (B.Cu holds the feedback run there)
+track NTC F.Cu 0.15 122.83,111.75 123.9,111.75
+via NTC 123.9,111.75 125.5,122.15
+# its In2 track is in rt.routes.json
+track NTC F.Cu 0.15 125.5,122.15 125.5,123.9 124.7,124.7 123.7,124.7
+# --- heat: 18 vias in U201's thermal pad (12 in the solder window, 6 under the mask), epoxy filled and capped on the order; ground pour east of it with more, to In1, In2 and B.Cu
 via GND 116.15,114.55 117.05,114.55 117.95,114.55 118.85,114.55 116.15,115.45 117.05,115.45 117.95,115.45 118.85,115.45 116.15,116.35 117.05,116.35 117.95,116.35 118.85,116.35
 via GND 115.4,114.55 115.4,115.45 115.4,116.35 119.6,114.55 119.6,115.45 119.6,116.35
 zone GND F.Cu 44 118.95,107.9 127.0,107.9 127.0,115.4 120.7,115.4 120.7,116.85 119.5,116.85 119.5,113.95 118.95,113.95
@@ -11,7 +22,7 @@ zone GND In2.Cu 40 115.2,105.0 126.1,105.0 126.1,122.0 118.9,122.0 115.2,118.3
 via GND 121.35,108.3 121.35,109.0 121.35,109.7 120.45,110.5 120.45,111.2
 # --- VBUS: the connector's two pad pairs joined on top, east of the CC vias; then round R102 and U201's open PG pin to VIN, EN, C201 and C202
 zone VBUS F.Cu 42 109.0,113.95 110.4,113.95 110.4,121.9 109.0,121.9
-zone VBUS F.Cu 41 110.2,114.0 111.95,112.85 113.4,112.85 113.4,111.2 115.15,111.2 115.15,107.9 118.55,107.9 118.55,113.5 116.45,113.5 116.45,111.45 114.95,111.45 114.95,113.5 113.2,115.8 110.2,115.8
+zone VBUS F.Cu 41 110.2,114.0 111.95,112.85 113.4,112.85 113.4,111.2 115.15,111.2 115.15,107.9 118.55,107.9 118.55,113.5 116.45,113.5 116.45,111.45 114.95,111.45 114.95,113.5 113.95,114.6 111.45,114.6 111.45,115.8 110.2,115.8
 # --- U101's thermal pad (its only ground pin): four more vias in its 3.3 x 2.1 mm
 via GND 108.6,106.6 110.4,106.6 108.6,107.7 110.4,107.7
 # --- CC1, CC2 out in front of the receptacle's pads and up on B.Cu, not under its metal shell
