@@ -4,7 +4,7 @@
 # Dump, plan, write and fill, DRC, dump again, DC solve with loss map, thermal. Needs Docker with kicad/kicad:10.0.
 set -eo pipefail
 W=$(cd "$1" && pwd); S=$2; C=$(cd "$(dirname "$3")" && pwd)/$(basename "$3"); shift 3; T=$(cd "$(dirname "$0")" && pwd)
-K="docker run --rm -u 0 -v $W:/w -v $T:/t -w /w kicad/kicad:10.0"
+K="docker run --rm -u 0 -v $W:/w -v $T:/t -w /w ${KICAD_PY_IMAGE:-${KICAD_IMAGE:-kicad/kicad:10.0}}"
 cd "$W"; for e in kicad_pro kicad_dru; do [ -f ${S}_bare.$e ] && cp ${S}_bare.$e ${S}_cu.$e; done
 $K python3 /t/cu_dump.py ${S}_bare.kicad_pcb ${S}_bare.json 2>&1 | grep -v swig
 python3 $T/plan_copper.py ${S}_bare.json $C ${S}_spec.json "$@" | grep -v "left to router \[\]"

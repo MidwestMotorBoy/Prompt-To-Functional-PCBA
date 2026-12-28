@@ -1,0 +1,635 @@
+{
+ "about": "Simulation checks for HV Boost (tools/sim). Part values come from out/netlist.json; controller constants from tools/sim/cards/LT3757.json (data sheet Rev. H, read 2026-12-26). Run: python3 tools/sim/sim.py gate designs/hvboost",
+ "checks": [
+  {
+   "kind": "loop",
+   "id": "boost",
+   "name": "boost loop",
+   "model": "boost_pcm_dcm",
+   "card": "LT3757",
+   "parts": {
+    "L": "L201",
+    "rs": "R207",
+    "rc": "R204",
+    "cc": "C206",
+    "cout": "C208+C209+C210",
+    "rtop": "R209+R210+R211",
+    "rbot": "R212"
+   },
+   "fixed": {
+    "fs": 100000.0,
+    "esr": 0.005
+   },
+   "rload_fixed": "R213+R214||R215+R216+R217||R401+R402+R403+R404",
+   "corners": {
+    "vin": [
+     9,
+     12,
+     16
+    ],
+    "iload": [
+     0.025,
+     0.0
+    ],
+    "cout_derate": [
+     1.0,
+     0.33
+    ],
+    "gm": "card",
+    "ro": "card",
+    "A": "card",
+    "sramp": "card"
+   },
+   "limits": {
+    "pm_deg": 45,
+    "gm_db": 10,
+    "fc_max_frac_fs": 0.1
+   },
+   "why": "iload 0 = both outputs off: only the bleeder, LED and monitor strings load HV (about 1 mA). cout_derate 0.33: 250 V X7R 1812 at 171 V bias keeps about a third of its capacitance (typical maker curves; README open item 5, UNVERIFIED for the chosen part). Cout ESR 5 mohm: ceramic."
+  },
+  {
+   "kind": "startup",
+   "id": "startup",
+   "name": "boost start-up",
+   "model": "boost_pcm_dcm",
+   "card": "LT3757",
+   "parts": {
+    "L": "L201",
+    "rs": "R207",
+    "rc": "R204",
+    "cc": "C206",
+    "cout": "C208+C209+C210",
+    "rtop": "R209+R210+R211",
+    "rbot": "R212",
+    "css": "C205"
+   },
+   "fixed": {
+    "fs": 100000.0,
+    "esr": 0.005
+   },
+   "rload_fixed": "R213+R214||R215+R216+R217||R401+R402+R403+R404",
+   "corners": {
+    "vin": [
+     9,
+     16
+    ],
+    "iload": [
+     0.025,
+     0.0
+    ],
+    "cout_derate": [
+     1.0,
+     0.33
+    ],
+    "gm": "card",
+    "A": "card"
+   },
+   "limits": {
+    "vmax": "net_max:HV",
+    "vmax_soft": "ovlo_min",
+    "settle_frac": 0.01
+   },
+   "why": "Soft start 100 nF x 1.25 V / 10 uA = 12.5 ms. The SS-to-VC clamp offset and VC at zero current are assumed (card). Averaged model: no switching ripple; the FBX over-voltage lockout is in the model (switching held off above it), so a peak above the soft limit means the lockout would act during start-up."
+  },
+  {
+   "kind": "spread",
+   "name": "spread",
+   "policy": {
+    "R": "1%",
+    "C": "10%",
+    "L": "20%"
+   },
+   "mc": {
+    "n": 4000,
+    "seed": 1,
+    "k": 3
+   },
+   "gate": "wc",
+   "params": {
+    "VBR": {
+     "quote": "TVS/standoff/SMAJ180A",
+     "label": "VBR",
+     "source": "D202 breakdown at 1 mA; at the 0.16 mA it carries when it clamps (1.6 V / 10.2k) the knee is somewhat lower, so the high end is conservative"
+    },
+    "VRWM": {
+     "typ": 180,
+     "source": "limits/TVS.json standoff SMAJ180A max_v (working voltage, leakage specified there)"
+    },
+    "ILK": {
+     "typ": 5e-07,
+     "min": 0,
+     "max": 1e-06,
+     "source": "D202 leakage at up to its 180 V working voltage: IR 1 uA max (limits/TVS.json quote, UNVERIFIED); 0 to 1 uA, it flows through R218 into FBX"
+    },
+    "IFB": {
+     "card": "LT3757/ea/fbx_bias_a",
+     "min": 0,
+     "source": "FBX input current 70 typ 100 max nA (card p.3); no minimum given: 0 assumed; into the pin"
+    },
+    "V3": {
+     "typ": 3.3,
+     "min": 3.2,
+     "max": 3.4,
+     "source": "3V3 from HT7533-1: ASSUMED +-3 %, limits/HT7533.json has no output-tolerance row"
+    },
+    "VOL": {
+     "typ": 0.1,
+     "min": 0,
+     "max": 0.4,
+     "source": "STM32G030 pin driven low: VOL 0.4 V max ASSUMED (no row in limits/STM32G030.json)"
+    },
+    "IH": {
+     "typ": 2e-06,
+     "source": "SHDN/UVLO hysteresis current 2 uA (limits LT3757.SHDN_FALLING quote, typ only)"
+    },
+    "POUT": {
+     "typ": 4.45,
+     "min": 4.45,
+     "max": 4.65,
+     "source": "25 mA at 171-178 V plus about 0.18 W in the bleeder, LED, monitor and feedback strings (README)"
+    },
+    "EFF": {
+     "typ": 0.8,
+     "min": 0.75,
+     "max": 0.85,
+     "source": "ASSUMED; the README sizing uses 80 %"
+    },
+    "FS": {
+     "typ": 100000.0,
+     "min": 90000.0,
+     "max": 110000.0,
+     "source": "RT 140k, datasheet table 1; oscillator accuracy ASSUMED +-10 % (not in the card or limits)"
+    }
+   },
+   "expects": {
+    "Boost/HV": {
+     "window": [
+      164,
+      178
+     ],
+     "why": "README feedback error budget 164-178 V"
+    }
+   },
+   "windows": [
+    {
+     "id": "hv_err",
+     "name": "HV with FBX bias current and D202 leakage",
+     "unit": "V",
+     "expr": "VFB * (1 + (R1 + R2 + R3) / Rbot) + (R1 + R2 + R3) * (IFB - ILK)",
+     "bind": {
+      "VFB": "LT3757.VFB",
+      "R1": "R209",
+      "R2": "R210",
+      "R3": "R211",
+      "Rbot": "R212",
+      "IFB": "param:IFB",
+      "ILK": "param:ILK"
+     },
+     "range": [
+      164,
+      178
+     ],
+     "range_why": "README feedback error budget",
+     "require": [
+      {
+       "lt": "param:VRWM",
+       "label": "D202 VRWM",
+       "why": "D202's leakage (and so this error budget) is specified only up to its 180 V working voltage"
+      }
+     ]
+    },
+    {
+     "id": "ovp",
+     "name": "HV where D202 + R218 lift FBX to regulation (feedback string open)",
+     "unit": "V",
+     "expr": "VBR + VFB * (1 + Rs / Rbot)",
+     "bind": {
+      "VBR": "param:VBR",
+      "VFB": "LT3757.VFB",
+      "Rs": "R218",
+      "Rbot": "R212"
+     },
+     "require": [
+      {
+       "gt": "expect:Boost/HV",
+       "mode": "independent",
+       "label": "HV regulation max",
+       "why": "the clamp must stay above the regulation window maximum"
+      },
+      {
+       "gt": "window:hv_err",
+       "mode": "independent",
+       "label": "HV regulation max incl. bias and leakage"
+      },
+      {
+       "lt": "rating:C208",
+       "label": "C208 250 V",
+       "why": "output capacitor rating"
+      },
+      {
+       "lt": "rating:C209",
+       "label": "C209/C210 250 V",
+       "why": "output capacitor rating"
+      },
+      {
+       "lt": "absmax:IPD50R380CE/D",
+       "label": "Q201 VDS 500 V",
+       "why": "FET rating (drain = HV + diode drop + ringing; ringing NOT included)"
+      },
+      {
+       "lt": "absmax:ES1G/K",
+       "label": "D201 400 V"
+      },
+      {
+       "lt": "absmax:MJD340/C",
+       "label": "Q301/Q302 VCEO 300 V"
+      },
+      {
+       "lt": "net_max:HV",
+       "label": "HV declared max_v",
+       "why": "every rating check of the intent gate used the declared 225 V"
+      }
+     ]
+    },
+    {
+     "id": "ovlo",
+     "name": "HV at FBX overvoltage lockout (switch held off)",
+     "unit": "V",
+     "expr": "VFB * (1 + OVLO) * (1 + (R1 + R2 + R3) / Rbot)",
+     "bind": {
+      "VFB": "LT3757.VFB",
+      "OVLO": "card:LT3757/ovlo_frac",
+      "R1": "R209",
+      "R2": "R210",
+      "R3": "R211",
+      "Rbot": "R212"
+     },
+     "why": "card: lockout 6-10 % above VFBX(REG); read as relative to the same chip's regulation voltage",
+     "require": [
+      {
+       "gt": "expect:Boost/HV",
+       "mode": "joint",
+       "label": "regulated HV (same board)",
+       "why": "same controller and divider set both: a board never locks out at its own regulation point"
+      },
+      {
+       "gt": "expect:Boost/HV",
+       "mode": "independent",
+       "label": "regulated HV worst-case max",
+       "hard": false,
+       "why": "literal check (lockout minimum over all boards above regulation maximum over all boards); pessimistic because the two share VFB and the divider"
+      }
+     ]
+    },
+    {
+     "id": "shdn_on",
+     "name": "SHDN/UVLO pin when enabled, minus the 2 uA hysteresis sink",
+     "unit": "V",
+     "expr": "V3 * Rbot / (Rtop + Rbot) - IH * Rtop * Rbot / (Rtop + Rbot)",
+     "bind": {
+      "V3": "param:V3",
+      "IH": "param:IH",
+      "Rtop": "R201",
+      "Rbot": "R202"
+     },
+     "require": [
+      {
+       "gt": "LT3757.SHDN_FALLING",
+       "label": "SHDN threshold max",
+       "mode": "independent"
+      }
+     ]
+    },
+    {
+     "id": "shdn_off",
+     "name": "SHDN/UVLO pin with the MCU pin driven low",
+     "unit": "V",
+     "expr": "VOL * Rbot / (Rtop + Rbot)",
+     "bind": {
+      "VOL": "param:VOL",
+      "Rtop": "R201",
+      "Rbot": "R202"
+     },
+     "require": [
+      {
+       "lt": "LT3757.SHDN_FALLING",
+       "label": "SHDN threshold min",
+       "mode": "independent"
+      }
+     ]
+    },
+    {
+     "id": "ilim",
+     "name": "Switch current limit, minimum, with the SENSE bias current through R208",
+     "unit": "A",
+     "expr": "(VSENSE - IB * 1e-6 * Rf) / Rs",
+     "bind": {
+      "VSENSE": "LT3757.VSENSE_MIN",
+      "IB": "LT3757.ISENSE_BIAS",
+      "Rf": "R208",
+      "Rs": "R207"
+     },
+     "require": [
+      {
+       "gt": "window:ipk",
+       "mode": "independent",
+       "label": "peak current needed",
+       "why": "full load must not run into the current limit"
+      }
+     ]
+    },
+    {
+     "id": "ipk",
+     "name": "Peak switch current needed at full load (DCM: Pin = L Ipk^2 fs / 2)",
+     "unit": "A",
+     "expr": "sqrt(2 * POUT / (EFF * L * FS))",
+     "bind": {
+      "POUT": "param:POUT",
+      "EFF": "param:EFF",
+      "L": "L201",
+      "FS": "param:FS"
+     }
+    },
+    {
+     "id": "ilim_max",
+     "name": "Switch current limit, maximum (SENSE bias ignored: conservative)",
+     "unit": "A",
+     "expr": "VSENSE / Rs",
+     "bind": {
+      "VSENSE": "LT3757.VSENSE_MAX",
+      "Rs": "R207"
+     },
+     "require": [
+      {
+       "lt": "rating_a:L201",
+       "label": "L201 2.6 A",
+       "why": "the value text's 2.6 A; whether it is the saturation current is NOT confirmed (README open item 3); comparator delay overshoot NOT included"
+      }
+     ]
+    },
+    {
+     "id": "hvmon_fault",
+     "name": "HV_MON with HV at the D202 clamp level",
+     "unit": "V",
+     "expr": "HVC * Rbot / (R1 + R2 + R3 + Rbot)",
+     "bind": {
+      "HVC": "window:ovp",
+      "R1": "R401",
+      "R2": "R402",
+      "R3": "R403",
+      "Rbot": "R404",
+      "V3": "param:V3"
+     },
+     "require": [
+      {
+       "lt": "net_max:HV_MON",
+       "label": "HV_MON declared max_v"
+      },
+      {
+       "lt": "V3 + 0.3",
+       "mode": "independent",
+       "label": "MCU VDD + 0.3 V",
+       "why": "STM32G030 analog pin limit (limits quote, UNVERIFIED)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "stress",
+   "bench": "switch_node",
+   "id": "swnode",
+   "name": "switch node stress",
+   "parts": {
+    "L": "L201",
+    "rs": "R207",
+    "rgate": "R205",
+    "cout": "C208+C209+C210",
+    "cin": "C102+C202"
+   },
+   "fet": {
+    "part": "IPD50R380CE",
+    "rating": "IPD50R380CE:D",
+    "rds_on": {
+     "ref": "IPD50R380CE.RDS_ON",
+     "scale": 0.001
+    },
+    "vth": 3.0,
+    "vplat": 5.3,
+    "iplat": 3.9,
+    "cgs": 5.85e-10,
+    "cgdmax": 4e-10,
+    "cgdmin": 2e-12,
+    "cgd_a": 1.0,
+    "rg_int": 3.0,
+    "status": "FET data UNVERIFIED: Rds(on) and 500 V from the KiCad library text; Vth 3 V, plateau 5.3 V at 3.9 A, Cgs (Qgs 3.1 nC / 5.3 V), Rg 3 ohm, Coss 40 pF at 100 V and Co(er) 32 pF read 2026-12-26 from a third-party HTML copy of the Infineon datasheet page 4 (alldatasheet), not the PDF; the limits file says Co(er) 45 pF from memory. Cgd shape (cgdmax/cgdmin) assumed. No vendor SPICE model used (not fetched)."
+   },
+   "diode": {
+    "part": "ES1G",
+    "rating": "ES1G:K",
+    "vf": 1.25,
+    "if": 1.0,
+    "n": 2.0,
+    "rs": 0.15,
+    "cj0": 2.6e-11,
+    "vj": 0.7,
+    "m": 0.5,
+    "tt": 2e-08,
+    "bv": 450,
+    "status": "Diode data UNVERIFIED: 400 V and Vf 1.25 V at 1 A from limits/ES1G.json (memory); onsemi ES1F-ES1J sheet (web fetch summary 2026-12-26): VF 1.3 V max at 1 A, trr 35 ns, CJ 10 pF at 4 V. Cj fitted as 26 pF/(1+V/0.7)^0.5 (10 pF at 4 V, 1.7 pF at 171 V: shape assumed); tt 20 ns assumed from trr."
+   },
+   "drive": {
+    "vdrv": "LT3757.INTVCC",
+    "rdrv": 3.0,
+    "tedge": 2e-09,
+    "why": "ideal 7.2 V pulse with 2 ns edges through 3 ohm (assumed: the LT3757 summary gives 22/20 ns edges into 3.3 nF at 7.5 V, about 3 ohm) and R205 4.7 ohm, then the FET's 3 ohm internal Rg"
+   },
+   "op": {
+    "fs": 100000.0,
+    "iout": 0.025,
+    "esr_out": 0.005,
+    "dcr": 0.1,
+    "cpar_l": 0,
+    "ncyc": 2,
+    "why": "100 kHz (RT 140k); 25 mA load; inductor DCR 0.1 ohm assumed (SWRB1205S-330 not read); inductor winding capacitance ignored (unknown)"
+   },
+   "corners": {
+    "vin": [
+     9,
+     16
+    ],
+    "vout": [
+     {
+      "v": 171,
+      "label": "171V"
+     },
+     {
+      "v": 225,
+      "label": "225V_fault"
+     }
+    ],
+    "lloop": [
+     {
+      "v": 1.58e-09,
+      "label": "1.58nH_layout"
+     },
+     {
+      "v": 8e-09,
+      "label": "8nH_budget"
+     }
+    ],
+    "coss": [
+     {
+      "v": {
+       "ref": "IPD50R380CE.COSS_ER_PF",
+       "scale": 1e-12
+      },
+      "label": "45pF_limits"
+     },
+     {
+      "v": 3.2e-11,
+      "label": "32pF_Coer_ds"
+     },
+     {
+      "v": 2.5e-11,
+      "label": "25pF_assumed_hv"
+     }
+    ],
+    "ipk": [
+     {
+      "v": {
+       "current_limit": "LT3757.VSENSE_MAX"
+      },
+      "label": "Ilim_max"
+     }
+    ]
+   },
+   "limits": {
+    "vds_derate": 0.8,
+    "vr_derate": 0.8,
+    "overshoot_aim_v": 35
+   },
+   "why": "Turn-off at the highest current the controller allows (120 mV / 47 mohm = 2.55 A), at the normal and the fault output (225 V, README), with the hot loop from the smoke-run layout (PEEC 1.58 nH, board copper only: the FET and diode package inductance is not in it) and at the 8 nH budget limit. Coss linear (the limits give no curve): the energy-related value is an average over 0-400 V; a superjunction FET's small-signal Coss near 200 V is lower, which raises the ring: the 25 pF corner stands for that (assumed). Ratings derated to 80 %. The 35 V ring aim is budgets.json loops.HL_BOOST (20 % of the output)."
+  },
+  {
+   "kind": "stress",
+   "bench": "hotplug",
+   "id": "hotplug",
+   "name": "input hot-plug",
+   "node": "V12",
+   "source": {
+    "rsrc": 0.01,
+    "tedge": 1e-07
+   },
+   "cable": {
+    "R": 0.1,
+    "why": "1 m two-wire lead: about 1 uH loop, 0.1 ohm out and back with contacts (assumed)"
+   },
+   "fuse": {
+    "ref": "F101",
+    "r": 0.05,
+    "i2t_a2s": null,
+    "why": "part not chosen: 50 mohm cold resistance assumed for a 2 A 1206 time-lag fuse; I2t reported as information"
+   },
+   "caps": [
+    {
+     "ref": "C101",
+     "esr": 0.01,
+     "esl": 5e-10
+    },
+    {
+     "ref": "C102",
+     "esr": 0.005,
+     "esl": 1e-09,
+     "derate": 0.6
+    },
+    {
+     "ref": "C103",
+     "esr": "corner",
+     "esl": 3e-09
+    },
+    {
+     "ref": "C201",
+     "esr": 0.01,
+     "esl": 5e-10
+    },
+    {
+     "ref": "C202",
+     "esr": 0.005,
+     "esl": 1e-09,
+     "derate": 0.6
+    },
+    {
+     "ref": "C401",
+     "esr": 0.01,
+     "esl": 5e-10,
+     "derate": 0.8
+    }
+   ],
+   "tvs": {
+    "ref": "D101",
+    "vc": "limits:TVS diodes/standoff/SMBJ16A/clamp_v",
+    "ipp": 23.1,
+    "ibv": 0.001,
+    "status": "TVS data UNVERIFIED (limits/TVS.json, from memory): VBR 17.8-19.7 V, VC 26 V at 23.1 A; modelled as a breakdown diode at VBR with dynamic resistance (VC - VBR - vt ln(23.1 A / 1 mA)) / 23.1 A, so it passes 26 V at 23.1 A."
+   },
+   "precharge": {
+    "L": "L201",
+    "dcr": 0.1,
+    "cout": "C208+C209+C210",
+    "diode": {
+     "vf": 1.25,
+     "if": 1.0
+    }
+   },
+   "ratings": [
+    {
+     "what": "U201 VIN",
+     "ref": "U201",
+     "rating": "LT3757:VIN"
+    },
+    {
+     "what": "U401 VIN",
+     "ref": "U401",
+     "rating": "HT7533-1:VIN"
+    }
+   ],
+   "corners": {
+    "vin": [
+     12,
+     16
+    ],
+    "lcable": [
+     {
+      "v": 1e-06,
+      "label": "1uH_1m"
+     }
+    ],
+    "esr_C103": [
+     {
+      "v": 0.08,
+      "label": "C103_low_esr"
+     },
+     {
+      "v": 1.0,
+      "label": "C103_esr_1ohm"
+     },
+     {
+      "v": 1000,
+      "label": "C103_open"
+     }
+    ],
+    "tvs_bv": [
+     17.8,
+     19.7
+    ]
+   },
+   "window_s": 0.0003,
+   "tmax_s": 2e-08,
+   "limits": {
+    "derate": 1.0
+   },
+   "why": "A charged bench supply (or a 16 V adapter) plugged in through 1 m of lead. C103 is a general 100 uF 35 V electrolytic: its ESR (0.08-1 ohm, not read) is the damping of the cable resonance; C103_open is the electrolytic missing or dried out. MLCC DC-bias derating 0.6 for 10 uF 50 V 1206 at 12-16 V (typical, not read). Abs max: LT3757 VIN 40 V, HT7533 VIN 30 V (UNVERIFIED), and every capacitor on V12 by its value voltage (C103 is 35 V, the others 50 V). The converter is off at plug-in; its output caps charge through L201 and D201."
+  }
+ ]
+}

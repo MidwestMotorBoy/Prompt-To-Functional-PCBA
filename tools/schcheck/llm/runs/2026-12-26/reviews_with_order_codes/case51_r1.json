@@ -1,0 +1,4 @@
+{"findings": [
+{"severity": "blocks", "refs": ["U401.AIN1", "R407", "C407", "C409"], "nets": ["AIN_N", "GND", "SIG_N"], "what": "ADS1220 AIN1 (pin 10) is tied to GND, and the filtered negative bridge signal AIN_N (R407/C407/C409) goes to no ADC pin. The ADC can only read SIG+ against ground, about 1.6 V of common mode, so at any useful gain it saturates and cannot measure the bridge differentially. Connect AIN_N to U401 pin 10 and remove the ground. The declaration 'C409 -> U401.AIN1' does not match the netlist."},
+{"severity": "note", "refs": ["D102", "U201.VIN", "U201.CB"], "nets": ["VIN", "BOOT"], "what": "The declared VIN maximum of 46 V (the SMBJ28A clamp) is above the LMR16006's 40 V recommended VIN/SW limit and its 46 V CB limit (BOOT is declared at 53 V). It stays under the 65 V absolute maximum, so this is fine for brief transients only. Confirm the buck isn't expected to keep regulating through a surge."}
+]}

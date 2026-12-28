@@ -1,0 +1,52 @@
+{
+  "tool_version": "0.1.0",
+  "board_file": "b.kicad_pcb",
+  "board_sha256": "32b42411a376a22f2397274d38f807686f2d8b0127d225a4ed228dce8f1566f2",
+  "config_file": "/home/user/work/kct/analytic/an_disc/copper-thermal.yaml",
+  "config_sha256": "247de63c446c8f4eeec3620b3dbe30b86d5efa001595d80e6097092aa6dbbb63",
+  "stage": 2,
+  "t_ambient_c": 25.0,
+  "nets": [],
+  "checks": [
+    {
+      "name": "overlay-leftovers",
+      "status": "PASS",
+      "message": ""
+    },
+    {
+      "name": "thermal-layer-not-plotted",
+      "status": "PASS",
+      "message": "no Thermal user layer defined"
+    },
+    {
+      "name": "nets-configured",
+      "status": "WARN",
+      "message": "no nets configured – nothing was computed (add nets with currents to copper-thermal.yaml)"
+    },
+    {
+      "name": "thermal-stability",
+      "status": "PASS",
+      "message": ""
+    }
+  ],
+  "warnings": [],
+  "iterations": 2,
+  "converged": true,
+  "runtime_s": 18.288967309000327,
+  "timings": {
+    "load": 0.00022252700000535697,
+    "network": 2.975083611000173,
+    "solve": 15.269790492000084,
+    "output": 0.04377002499995797,
+    "iterations": 2.0
+  },
+  "heat_flows": {
+    "joule_w": 0.0,
+    "sources_w": 10.0,
+    "surface_w": 9.999999999986617,
+    "fixed_w": 0.0,
+    "edge_w": 0.0
+  },
+  "passed": true,
+  "schema_version": 2
+}

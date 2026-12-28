@@ -1,7 +1,8 @@
 #!/bin/bash
 # route.sh <run dir> [last pass, default 4]    full route of <run>/cu.kicad_pcb (made by layout.sh place):
-#   pass 1: Kelvin taps and joins (<run>/routes.txt), power pieces with wide pinned tracks (terms.json), then every
-#           signal (plane nets ROUTE_SKIP left to pass 2);
+#   pass 1: Kelvin taps and joins (<run>/routes.txt), power pieces with wide pinned tracks (terms.json), coupled
+#           differential pairs (pairs.py: net class diff_pair_width/gap, P/N names; EROUTE_PAIRS=0 off, =P:N,P:N a
+#           list), then every signal (plane nets ROUTE_SKIP left to pass 2);
 #   pass 2..: every net again, plane nets included, starting from the routes before and with all pours as KiCad
 #           filled them after the pass before (--fills). Where KiCad reported a connection open that the router
 #           counted as joined, the routes ending there are pulled and laid again (--reopen).
@@ -69,7 +70,7 @@ rm -f r[0-9]*.routes.json ri.* rk.* rq0.* rq.* rt.*; TAPS=""; [ -s routes.txt ] 
 SK=""; [ -n "$ROUTE_SKIP" ] && SK="--skip=$ROUTE_SKIP"
 FL="--flow=cu.jmap.npz${FLOW:+:$FLOW}"; FS=""; [ "$FLOW_FROM_START" = 1 ] && [ -f cu.jmap.npz ] && FS=$FL
 python3 $HERE/eroute.py . cu r1 $TAPS --power $KP "${DROP[@]}" $SK $EROUTE_OPTS $FS > route1.log 2>&1 || { [ -f r1.routes.json ] || { echo "pass 1 failed:"; tail -3 route1.log; exit 1; }; }
-grep -h "^taps\|^power pass\|^kept\|^  one signal\|^  dropped\|^  not kept\|^escapes\|^  rrr: done\|^RRR GUARD\|^routed\|^  open\|^DRC" route1.log
+grep -h "^taps\|^power pass\|^pairs\|^  pair .*: \(coupled\|not coupled\|power\)\|^kept\|^  one signal\|^  dropped\|^  not kept\|^escapes\|^  rrr: done\|^RRR GUARD\|^routed\|^  open\|^DRC" route1.log
 for i in $(seq 2 ${2:-4}); do
   grep -q "unconnected 0$" route$((i-1)).log && break
   # two passes in a row that leave the same nets open and the same DRC line: a further pass rarely changes it

@@ -26,7 +26,10 @@
   --alone           after the taps and joins, test every signal net on its own (alone_check), print the ones that
                     are shut in and stop: no routing, no KiCad (layout.sh joins)
   <dir>/route_plan.txt, when there: net order and per-net prices (layer, corridor, box to avoid), see eplan.py
-  --power[=terms.json]  first join the power pieces (pads that carry current) with wide tracks; these stay pinned"""
+  --power[=terms.json]  first join the power pieces (pads that carry current) with wide tracks; these stay pinned
+  --pairs=P:N,P:N | auto | 0   coupled differential pairs after the power pass (pairs.py; default $EROUTE_PAIRS, else
+                    auto: nets of a pair net class with diff_pair_width / diff_pair_gap whose names differ by _P/_N, +/-,
+                    DP/DM or P/N); laid once as pinned routes, kept by later passes"""
 import sys, os, re, json, time, subprocess, math
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -1661,6 +1664,10 @@ if __name__ == "__main__":
         if os.environ.get("EROUTE_POWER_VIAS") == "1":      # parallel vias for the wide joins, before the signals (evias.py)
             import evias; evias.multiply(W, [r_ for r_ in W.dyn.values() if r_["meta"].get("power")], log=lambda s_: print(s_, flush=True))
         nets = [n for n in nets if W.pieces(n)[2] > 1]
+    if not any(k in O for k in ("quiet", "retree", "improve")):     # coupled pairs (pairs.py): after taps and power, before kept routes and signals
+        import pairs
+        if pairs.pair_pass(W, opt, lambda s: print(s, flush=True), O.get("pairs"))[0]:
+            nets = [n for n in nets if W.pieces(n)[2] > 1]
     dropped = drop_nets(list(W.netname.values()), O["drop"]) if "drop" in O else ()
     if "keep" in O and os.path.exists(O["keep"]):
         keep_routes(W, O["keep"], lambda s: print(s, flush=True), onew=opt["w"] if abs(opt["w"] - opt["neck"]) < 1e-6 and opt["w"] < 0.2 else None, drop=dropped)

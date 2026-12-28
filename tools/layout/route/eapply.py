@@ -29,6 +29,7 @@ for r in J["routes"]:
             if abs(it[2] - it[4]) < 1e-6 and abs(it[3] - it[5]) < 1e-6: continue
             t = pcbnew.PCB_TRACK(b); t.SetStart(pcbnew.VECTOR2I(FM(it[2]), FM(it[3]))); t.SetEnd(pcbnew.VECTOR2I(FM(it[4]), FM(it[5])))
             t.SetWidth(FM(it[6])); t.SetLayer(cu[it[1]]); t.SetNetCode(code); b.Add(t); nt += 1
+            if r.get("meta", {}).get("pair"): t.SetLocked(True)      # a coupled pair (pairs.py): the cleanup leaves it as drawn
         else:
             k = (round(it[2], 3), round(it[3], 3))
             if k in seen: continue

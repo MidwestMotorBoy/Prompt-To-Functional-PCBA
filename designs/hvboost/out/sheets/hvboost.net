@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/hvboost.kicad_sch")
-		(date "2026-12-16T22:32:25")
+		(date "2026-12-26T23:11:41")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -1009,16 +1009,15 @@
 		)
 		(comp
 			(ref "C206")
-			(value "47n 50V")
+			(value "22n 50V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C21122")
 				(field
-					(name "MPN") "0603 X7R 47 nF 50 V")
+					(name "MPN") "CL10B223KB8NNNC")
 				(field
-					(name "Notes") "compensation: starting values, not simulated")
+					(name "Notes") "compensation: simulated, see sim.json")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -1035,15 +1034,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C21122")
 			)
 			(property
 				(name "MPN")
-				(value "0603 X7R 47 nF 50 V")
+				(value "CL10B223KB8NNNC")
 			)
 			(property
 				(name "Notes")
-				(value "compensation: starting values, not simulated")
+				(value "compensation: simulated, see sim.json")
 			)
 			(property
 				(name "Sheetname")
@@ -1495,7 +1494,7 @@
 				(field
 					(name "MPN") "1N4148W")
 				(field
-					(name "Notes") "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail")
+					(name "Notes") "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it")
 				(field
 					(name "Footprint") "Diode_SMD:D_SOD-123")
 				(field
@@ -1520,7 +1519,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail")
+				(value "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it")
 			)
 			(property
 				(name "Sheetname")
@@ -2050,13 +2049,13 @@
 		)
 		(comp
 			(ref "R204")
-			(value "10k")
+			(value "68k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C23231")
 				(field
-					(name "MPN") "0603WAF1002T5E")
+					(name "MPN") "0603WAF6802T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2073,11 +2072,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C23231")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF1002T5E")
+				(value "0603WAF6802T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2120,7 +2119,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C23140")
+					(name "LCSC") "C23164")
 				(field
 					(name "MPN") "0603WAF470KT5E")
 				(field
@@ -2139,7 +2138,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C23140")
+				(value "C23164")
 			)
 			(property
 				(name "MPN")
@@ -3008,9 +3007,9 @@
 			(footprint "Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm")
 			(fields
 				(field
-					(name "LCSC") "C671464")
+					(name "LCSC") "C671465")
 				(field
-					(name "MPN") "LT3757AEMSE#PBF")
+					(name "MPN") "LT3757AEMSE#TRPBF")
 				(field
 					(name "Notes") "LCSC number is the LT3757A (same pins; faster load response)")
 				(field
@@ -3029,11 +3028,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C671464")
+				(value "C671465")
 			)
 			(property
 				(name "MPN")
-				(value "LT3757AEMSE#PBF")
+				(value "LT3757AEMSE#TRPBF")
 			)
 			(property
 				(name "Notes")
@@ -3970,9 +3969,9 @@
 			(footprint "LED_SMD:LED_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C72043")
+					(name "LCSC") "C965804")
 				(field
-					(name "MPN") "0603 green LED")
+					(name "MPN") "XL-1608UGC-04")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
 				(field
@@ -3989,11 +3988,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C72043")
+				(value "C965804")
 			)
 			(property
 				(name "MPN")
-				(value "0603 green LED")
+				(value "XL-1608UGC-04")
 			)
 			(property
 				(name "Sheetname")
@@ -4520,6 +4519,138 @@
 			)
 		)
 		(comp
+			(ref "R406")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25804")
+				(field
+					(name "MPN") "0603WAF1002T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1002T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "MCU")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/MCU/")
+				(tstamps "/0268fc4d-aa1b-5915-b2e7-9d6a2b8ec83e/")
+			)
+			(tstamps "74d563ce-4285-5176-b3bf-866a11679a42")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R407")
+			(value "22k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C31850")
+				(field
+					(name "MPN") "0603WAF2202T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C31850")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2202T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "MCU")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/MCU/")
+				(tstamps "/0268fc4d-aa1b-5915-b2e7-9d6a2b8ec83e/")
+			)
+			(tstamps "814240f3-0336-5bf8-aa18-e115043b5737")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "U401")
 			(value "HT7533-1")
 			(footprint "Package_TO_SOT_SMD:SOT-89-3")
@@ -4703,6 +4834,81 @@
 						)
 						(pin
 							(num "19")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U403")
+			(value "TL431BIDBZR")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C41283")
+				(field
+					(name "MPN") "TL431BIDBZR")
+				(field
+					(name "Notes") "3V3 shunt clamp for the D202-short fault (README); off in normal use")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Reference_Voltage")
+				(part "TL431DBZ")
+				(description "Shunt Regulator, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C41283")
+			)
+			(property
+				(name "MPN")
+				(value "TL431BIDBZR")
+			)
+			(property
+				(name "Notes")
+				(value "3V3 shunt clamp for the D202-short fault (README); off in normal use")
+			)
+			(property
+				(name "Sheetname")
+				(value "MCU")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode device shunt regulator")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/MCU/")
+				(tstamps "/0268fc4d-aa1b-5915-b2e7-9d6a2b8ec83e/")
+			)
+			(tstamps "6c476b43-2849-5f67-adce-457705aca0ba")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
 						)
 					)
 				)
@@ -5330,6 +5536,44 @@
 			)
 		)
 		(libpart
+			(lib "Reference_Voltage")
+			(part "TL431DBZ")
+			(description "Shunt Regulator, SOT-23")
+			(docs "http://www.ti.com/lit/ds/symlink/tl431.pdf")
+			(footprints
+				(fp "SOT?23*")
+			)
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "TL431DBZ")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/tl431.pdf")
+				(field
+					(name "Description") "Shunt Regulator, SOT-23")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "REF")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
 			(lib "Regulator_Linear")
 			(part "HT75xx-1-SOT89")
 			(description "100mA Low Dropout Voltage Regulator, Fixed Output, SOT89")
@@ -5912,6 +6156,27 @@
 		)
 		(net
 			(code "20")
+			(name "/MCU/CLAMP_REF")
+			(class "Default")
+			(node
+				(ref "R406")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R407")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U403")
+				(pin "2")
+				(pinfunction "REF_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "21")
 			(name "/MCU/HV_MON")
 			(class "Default")
 			(node
@@ -5937,7 +6202,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "22")
 			(name "/MCU/LED_ST_A")
 			(class "Default")
 			(node
@@ -5953,7 +6218,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "23")
 			(name "/MCU/MON_A")
 			(class "Default")
 			(node
@@ -5968,7 +6233,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "24")
 			(name "/MCU/MON_B")
 			(class "Default")
 			(node
@@ -5983,7 +6248,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "25")
 			(name "/MCU/NRST")
 			(class "Default")
 			(node
@@ -6005,7 +6270,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "26")
 			(name "/MCU/SCL")
 			(class "Default")
 			(node
@@ -6022,7 +6287,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "27")
 			(name "/MCU/SDA")
 			(class "Default")
 			(node
@@ -6039,7 +6304,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "28")
 			(name "/MCU/SWCLK")
 			(class "Default")
 			(node
@@ -6056,7 +6321,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "29")
 			(name "/MCU/SWDIO")
 			(class "Default")
 			(node
@@ -6073,7 +6338,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "30")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -6110,6 +6375,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R406")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U401")
 				(pin "3")
 				(pinfunction "VOUT_3")
@@ -6121,9 +6391,15 @@
 				(pinfunction "VDD_4")
 				(pintype "power_in")
 			)
+			(node
+				(ref "U403")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
 		)
 		(net
-			(code "30")
+			(code "31")
 			(name "CH1")
 			(class "Default")
 			(node
@@ -6139,7 +6415,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "32")
 			(name "CH2")
 			(class "Default")
 			(node
@@ -6155,7 +6431,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "33")
 			(name "EN_MCU")
 			(class "Default")
 			(node
@@ -6172,7 +6448,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "34")
 			(name "GND")
 			(class "Default")
 			(node
@@ -6370,6 +6646,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R407")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "U201")
 				(pin "11")
 				(pinfunction "GND_11")
@@ -6393,9 +6674,15 @@
 				(pinfunction "VSS_5")
 				(pintype "power_in")
 			)
+			(node
+				(ref "U403")
+				(pin "3")
+				(pinfunction "A_3")
+				(pintype "passive")
+			)
 		)
 		(net
-			(code "34")
+			(code "35")
 			(name "HV")
 			(class "Default")
 			(node
@@ -6453,7 +6740,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "Net-(Q201-G)")
 			(class "Default")
 			(node
@@ -6469,7 +6756,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
 			(name "Net-(U201-INTVCC)")
 			(class "Default")
 			(node
@@ -6485,7 +6772,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "38")
 			(name "Net-(U201-RT)")
 			(class "Default")
 			(node
@@ -6501,7 +6788,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "39")
 			(name "Net-(U201-SS)")
 			(class "Default")
 			(node
@@ -6517,7 +6804,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "40")
 			(name "Net-(U201-VC)")
 			(class "Default")
 			(node
@@ -6533,7 +6820,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "41")
 			(name "Net-(U402-PA4)")
 			(class "Default")
 			(node
@@ -6549,7 +6836,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "42")
 			(name "V12")
 			(class "Default")
 			(node
@@ -6613,7 +6900,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "43")
 			(name "unconnected-(U402-PA5-Pad12)")
 			(class "Default")
 			(node
@@ -6624,7 +6911,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "44")
 			(name "unconnected-(U402-PA6-Pad13)")
 			(class "Default")
 			(node
@@ -6635,7 +6922,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "45")
 			(name "unconnected-(U402-PA7-Pad14)")
 			(class "Default")
 			(node
@@ -6646,7 +6933,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "46")
 			(name "unconnected-(U402-PA8{slash}PB0{slash}PB1{slash}PB2-Pad15)")
 			(class "Default")
 			(node
@@ -6657,7 +6944,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "47")
 			(name "unconnected-(U402-PB3{slash}PB4{slash}PB5{slash}PB6-Pad20)")
 			(class "Default")
 			(node
@@ -6668,7 +6955,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "48")
 			(name "unconnected-(U402-PB7{slash}PB8-Pad1)")
 			(class "Default")
 			(node
@@ -6679,7 +6966,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "49")
 			(name "unconnected-(U402-PB9{slash}PC14-Pad2)")
 			(class "Default")
 			(node
@@ -6690,7 +6977,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "50")
 			(name "unconnected-(U402-PC15-Pad3)")
 			(class "Default")
 			(node

@@ -1,0 +1,49 @@
+# written by tools/thermal-kct/to_kct_yaml.py from our constraints.json (roles.py terminals); do not edit by hand
+version: 1
+ambient:
+  t_ambient_c: 25
+  h_top_w_m2k: 10
+  h_bottom_w_m2k: 8
+  emissivity: 0.9
+limits:
+  delta_t_max_k: 60
+  t_max_c: 105
+solver:
+  stage: 2
+  grid_mm: 0.5
+  window: auto
+  window_margin_mm: 10
+nets:
+  "3V3":
+    irms_a: 0.05
+    source: ["J401.1"]
+    sink: ["J402.2"]
+  "5V":
+    irms_a: 3
+    source: ["L201.2"]
+    sink: ["R301.1"]
+  "5V_OUT":
+    irms_a: 3
+    source: ["Q301.1", "Q301.2", "Q301.3"]
+    sink: ["J301.1"]
+  "5V_SW":
+    irms_a: 3
+    source: ["Q301.5"]
+    sink: ["R301.2"]
+  "SW":
+    irms_a: 3
+    source: ["L201.1"]
+    sink: ["U201.2"]
+  "VBUS":
+    irms_a: 1
+    source: ["J101.A4", "J101.A9", "J101.B4", "J101.B9"]
+    sink: ["U201.3"]
+  "GND":
+    irms_a: 3.3
+    source: ["J301.2"]
+    sink: {"J101.A1": 0.0857172, "J101.A12": 0.0857172, "J101.B1": 0.0857172, "J101.B12": 0.0857172, "J101.SH": 0.657131, "U101.11": 1, "U201.1": 1, "D401.1": 0.05, "D402.1": 0.05, "J401.3": 0.05, "J402.1": 0.05, "Q302.2": 0.05, "SW401.2": 0.05}
+heat_sources:
+  "L201": 0.35
+  "Q301": 0.1
+  "R301": 0.09
+  "U201": 0.75

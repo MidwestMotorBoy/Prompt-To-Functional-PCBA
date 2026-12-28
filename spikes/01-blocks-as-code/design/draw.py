@@ -7,6 +7,7 @@ own netlist of the result and compares it with netlist.json.
 
 usage: draw.py <build dir> <out dir> <project name>
 """
+import zlib
 import json, os, sys, uuid, math
 import symlib
 from sx import find, first, get, val
@@ -48,6 +49,7 @@ class Sheet:
         self.name, self.project, self.root_uuid, self.title = name, project, root_uuid, title
         self.uuid = uid("sheet", name)
         self.items, self.libs, self.npwr = [], {}, 0
+        self.wires, self.juncs = [], set()
         self.maxx = self.maxy = 0.0
 
     def _ext(self, x, y):
@@ -88,12 +90,12 @@ class Sheet:
     def wire(self, x1, y1, x2, y2):
         x1, y1, x2, y2 = snap(x1), snap(y1), snap(x2), snap(y2)
         if (x1, y1) == (x2, y2): return
-        self._ext(max(x1, x2), max(y1, y2))
+        self._ext(max(x1, x2), max(y1, y2)); self.wires.append((x1, y1, x2, y2))
         self.items.append(f'(wire (pts (xy {x1} {y1}) (xy {x2} {y2})) (stroke (width 0) (type default)) '
                           f'(uuid {q(uid(self.name, "w", x1, y1, x2, y2))}))')
 
     def junction(self, x, y):
-        x, y = snap(x), snap(y)
+        x, y = snap(x), snap(y); self.juncs.add((x, y))
         self.items.append(f'(junction (at {x} {y}) (diameter 0) (color 0 0 0 0) (uuid {q(uid(self.name, "j", x, y))}))')
 
     def label(self, text, x, y, angle, glob):
@@ -110,7 +112,7 @@ class Sheet:
 
     def gnd(self, x, y, angle=0):
         self.npwr += 1
-        ref = f"#PWR{abs(hash(self.name)) % 90 + 10}{self.npwr:03d}"
+        ref = f"#PWR{zlib.crc32(self.name.encode()) % 90 + 10}{self.npwr:03d}"
         self.symbol("power", "GND", ref, "GND", x, y, angle, hide_ref=True, hide_val=True,
                     val_at=(snap(x) - 1.9, snap(y) + 5.0), key=f"pwr{self.npwr}")
 
@@ -123,7 +125,22 @@ class Sheet:
         self.items.append(f'(text {q(s)} (exclude_from_sim no) (at {x} {y} 0) (effects (font (size {size} {size})) (justify left bottom)) '
                           f'(uuid {q(uid(self.name, "t", s, x, y))}))')
 
+    def t_touches(self):
+        """wire ends on the inside of another wire with no junction there: KiCad 11 joins them, KiCad 10 does not, so
+        the same sheet would give two netlists. Every join the drawer means has a junction."""
+        bad = []
+        for i, (a, b, c, d) in enumerate(self.wires):
+            for p in ((a, b), (c, d)):
+                if p in self.juncs: continue
+                for k, (x1, y1, x2, y2) in enumerate(self.wires):
+                    if k == i or p in ((x1, y1), (x2, y2)): continue
+                    if (x1 == x2 == p[0] and min(y1, y2) < p[1] < max(y1, y2)) or (y1 == y2 == p[1] and min(x1, x2) < p[0] < max(x1, x2)):
+                        bad.append(p)
+        return bad
+
     def write(self, path, page):
+        bad = self.t_touches()
+        if bad: raise SystemExit(f"draw.py: sheet {self.name}: wire end on the inside of another wire, no junction, at {sorted(set(bad))}")
         w = max(297, math.ceil((self.maxx + 25) / 10) * 10)
         h = max(210, math.ceil((self.maxy + 25) / 10) * 10)
         out = [f'(kicad_sch (version {VERSION}) (generator "p2p_draw") (generator_version "10.0") (uuid {q(self.uuid)}) '
@@ -353,11 +370,13 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
         # switch node, bootstrap, inductor
         xa = snap(sx + lab_r + 2.54)
         xi = xa + 5.08
+        bspan = None                                              # rows the bootstrap column at xa covers
         if t.get("boot"):
             (bx, by) = pos(P(t["bst"])); nb = pinnet[(a, P(t["bst"])["num"])]
             top, bot = (by, sy) if by < sy else (sy, by)
             t_, b_ = small(t["boot"], xa, snap((by + sy) / 2), nb if by < sy else nsw)
             sheet.wire(bx, by, xa, by); sheet.wire(xa, top, xa, t_); sheet.wire(xa, b_, xa, bot); sheet.junction(xa, sy)
+            bspan = (min(top, t_ if t_ is not None else top), max(bot, b_))
             xi = xa + width_of(t["boot"]) + 5.08
         sheet.label(short(nsw), sx, sy, 0, False)
         xl, xr = horiz(L, snap(xi + 3.81), sy, nsw)
@@ -379,6 +398,9 @@ def draw_block(sheet, block, comps, nets, nc, cons, order):
             if not nb2 or nb2[0] == "GND": sheet.gnd(xo, b2)
             else: sheet.wire(xo, b2, xo, b2 + 2.54); sheet.label(short(nb2[0]), xo, b2 + 2.54, 270, nb2[0] in glob)
             xf = snap(xa + 2.54)
+            # a feedback row the bootstrap column covers would end on the bootstrap pin or wire: KiCad 11 joins a pin or
+            # wire end on the inside of a wire (10 did not), merging FB into SW. Then turn down left of the column.
+            if bspan and bspan[0] <= qy <= bspan[1]: xf = snap(xa - 2.54)
             sheet.wire(qx, qy, xf, qy); sheet.wire(xf, qy, xf, ym); sheet.wire(xf, ym, xo, ym)
             sheet.label(short(nfb), qx, qy, 0, False)
             nxt = xo + max(width_of(top_r), width_of(bot_r)) + 2.54
@@ -860,11 +882,17 @@ def main(build, out, project):
         if b not in blocks: blocks.append(b)
     root = [f'(kicad_sch (version {VERSION}) (generator "p2p_draw") (generator_version "10.0") (uuid {q(root_uuid)}) (paper "A4") '
             f'(title_block (title {q(project)}) (comment 1 "Generated from code. Do not edit: change the source and rebuild.")) (lib_symbols)']
+    keep = os.environ.get("DRAW_KEEP")            # keep a person's edits: "1" = the sheets already in <out dir>, or a folder
+    prev = (out if keep == "1" else keep) if keep else None
     for i, b in enumerate(blocks):
         fn = b.lower().replace(" ", "_") + ".kicad_sch"
         s = Sheet(b, project, root_uuid, b)
         draw_block(s, b, comps, nets, nc, cons, order)
-        s.write(f"{out}/{fn}", i + 2)
+        if prev and os.path.exists(f"{prev}/{fn}"):
+            import reconcile
+            reconcile.write(f"{prev}/{fn}", f"{out}/{fn}", s, comps, nets, nc, sys.modules[__name__], i + 2)
+        else:
+            s.write(f"{out}/{fn}", i + 2)
         x, y = 30 + (i % 3) * 80, 40 + (i // 3) * 50
         root.append(
             f'(sheet (at {x} {y}) (size 60 30) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (stroke (width 0.1524) (type solid)) '
@@ -873,6 +901,9 @@ def main(build, out, project):
             f'(property "Sheetfile" {q(fn)} (at {x} {y + 30.6} 0) (effects (font (size 1.27 1.27)) (justify left top))) '
             f'(instances (project {q(project)} (path {q("/" + root_uuid)} (page {q(i + 2)})))))')
     root.append('(sheet_instances (path "/" (page "1"))) (embedded_fonts no))')
+    if prev and os.path.exists(f"{prev}/{project}.kicad_sch"):
+        import reconcile
+        root = reconcile.keep_root(open(f"{prev}/{project}.kicad_sch").read(), root)
     open(f"{out}/{project}.kicad_sch", "w").write("\n".join(root) + "\n")
     print("wrote", len(blocks), "sheets to", out)
 

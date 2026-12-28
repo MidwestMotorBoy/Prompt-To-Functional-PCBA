@@ -11,5 +11,5 @@ if [ -n "$LIMITS_DIR" ]; then
 else
   echo "LIMITS_DIR not set: intent gate skipped"
 fi
-rm -rf $OUT/sheets && python3 draw.py $OUT $OUT/sheets monolith_gen
+{ [ -n "$DRAW_KEEP" ] || rm -rf $OUT/sheets; } && python3 draw.py $OUT $OUT/sheets monolith_gen
 ../tools/check.sh $OUT/sheets monolith_gen $OUT/netlist.json

@@ -1,0 +1,76 @@
+{
+ "about": "Simulation checks for the PD tap board (tools/sim): tolerance spread only; the regulators here have internal compensation, so there is no external loop to check. Run by tools/sim/checks/spread.py; syntax in tools/sim/checks/README_spread.md.",
+ "checks": [
+  {
+   "kind": "spread",
+   "name": "spread",
+   "policy": {
+    "R": "1%",
+    "C": "10%",
+    "L": "20%"
+   },
+   "mc": {
+    "n": 4000,
+    "seed": 1,
+    "k": 3
+   },
+   "gate": "wc",
+   "params": {
+    "V3": {
+     "typ": 3.3,
+     "min": 3.234,
+     "max": 3.366,
+     "source": "3V3 from AP2112K-3.3: ASSUMED +-2 %, limits/AP2112.json has no output-tolerance row"
+    }
+   },
+   "windows": [
+    {
+     "id": "v5",
+     "name": "5V rail against the ratings on it",
+     "unit": "V",
+     "expr": "V5",
+     "bind": {
+      "V5": "expect:Buck 5V/5V"
+     },
+     "require": [
+      {
+       "lt": "net_max:5V",
+       "label": "5V declared max_v",
+       "why": "the intent gate checked every 5 V pin against 5.5 V"
+      },
+      {
+       "lt": "absmax:AP2112/VIN",
+       "label": "AP2112 VIN abs max"
+      },
+      {
+       "lt": "absmax:INA180/V+",
+       "label": "INA180 supply abs max"
+      }
+     ]
+    },
+    {
+     "id": "vin_fs",
+     "name": "VIN_SNS with VBUS at 21 V",
+     "unit": "V",
+     "expr": "VS",
+     "bind": {
+      "VS": "expect:Output/VIN full scale",
+      "V3": "param:V3"
+     },
+     "require": [
+      {
+       "lt": "net_max:VIN_SNS",
+       "label": "VIN_SNS declared max_v"
+      },
+      {
+       "lt": "V3",
+       "mode": "independent",
+       "label": "ADC full scale (3V3 rail)",
+       "why": "VBUS must stay measurable up to 21 V"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

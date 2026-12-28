@@ -17,10 +17,10 @@ for a in "$@"; do case $a in --keep-copper) KEEP=1;; --route=*) RMIN=${a#*=};; -
 cd $OUT; for e in kicad_pro kicad_dru; do cp $S/template/board.$e bare.$e; cp $S/template/board.$e cu.$e; done
 cp $T/floorplan/apply_placement.py $T/copper/cu_dump.py $T/copper/write_copper.py $S/router.py .
 pylib() { [ -d $S/pylib/scipy ] || python3 -m pip install -q --target $S/pylib --python-version 3.13 --only-binary=:all: --platform manylinux2014_x86_64 numpy scipy pillow 2>&1 | grep -v WARNING | tail -1; }
-D="docker run --rm -u 0 -v $OUT:/w -w /w"; K="$D kicad/kicad:10.0"
+D="docker run --rm -u 0 -v $OUT:/w -w /w"; K="$D ${KICAD_PY_IMAGE:-${KICAD_IMAGE:-kicad/kicad:10.0}}"
 log() { echo "[score] $*" >&2; }
 docker images >/dev/null 2>&1 || { rm -f /var/run/docker.pid /var/run/docker.sock; (dockerd > /tmp/dockerd.log 2>&1 &); for i in $(seq 30); do sleep 2; docker images >/dev/null 2>&1 && break; done; }
-docker image inspect kicad/kicad:10.0 >/dev/null 2>&1 || docker pull -q kicad/kicad:10.0
+docker image inspect ${KICAD_PY_IMAGE:-${KICAD_IMAGE:-kicad/kicad:10.0}} >/dev/null 2>&1 || docker pull -q ${KICAD_PY_IMAGE:-${KICAD_IMAGE:-kicad/kicad:10.0}}
 
 # 1. the board to score
 if [ -z "$IN" ]; then cp $S/template/board.kicad_pcb in.kicad_pcb; $K python3 apply_placement.py in.kicad_pcb bare.kicad_pcb --strip >/dev/null 2>&1
@@ -58,7 +58,7 @@ fi
 
 # 5. routing: blocked count (no path even with no other signal routed), then the full trial route
 pylib
-RUN="$D -v $S/pylib:/w/pylib kicad/kicad:10.0"
+RUN="$D -v $S/pylib:/w/pylib ${KICAD_PY_IMAGE:-${KICAD_IMAGE:-kicad/kicad:10.0}}"
 $RUN sh -c "PYTHONPATH=/w/pylib timeout 20m python3 -u router.py cu.kicad_pcb drc.json ghost.kicad_pcb --softnets=GND,PACK_P,3V3 --ghostonly" > ghost.log 2>&1
 [ "$RMIN" != 0 ] && $RUN sh -c "PYTHONPATH=/w/pylib timeout ${RMIN}m python3 -u router.py cu.kicad_pcb drc.json routed.kicad_pcb --softnets=GND,PACK_P,3V3" > route.log 2>&1
 

@@ -117,6 +117,11 @@ to cross under a sheet.
    `rt.routes.json` (`--keep=that file --no-improve --no-quiet`: same loss to 0.005 W with nothing open on the
    bench boards); the text files alone give a different route. A kept route is checked for clearance to other nets
    only: if a kept route has a DRC error of its own, take that net out of the file.
+   Differential pairs (a non-standard net class with `_P`/`_N`, `DP`/`DM` or `+`/`-` names) are laid as coupled
+   runs in pass 1, after power and before signals (`pair ... coupled` / `not coupled (why)` lines). A section left
+   uncoupled is routed as plain signals. Check with `route/pairdrc.py rt.kicad_pcb`: read the uncoupled length and
+   skew lines. If a section is never coupled, it is a placement fault (no room between the parts). `EROUTE_PAIRS=0`
+   turns the pass off.
 5. **Close what stays open** (section below), then route again. Most fixes are a part or a hand track 0.1 to 1 mm
    from where it should be, not a router setting.
 6. **Score with the board's own copper**, never the plan's: `SCORE rt` already does that (`L score <run> rt` to
@@ -152,6 +157,15 @@ On a board with fewer layers the ground plane under the loop is the one thing th
 right under a hot loop solid ground, with no signal crossing it there.
 
 ## Closing open connections
+
+Run `L close <run>` first (`--fast`: one try, about one route's time). It does the hand `route --keep` rounds for
+you: each try is a new run `<run>_c<k>` forked from the best so far (no new place), routed with `--keep` and
+`--drop=` the open nets, then also the nets beside them (knot lines, pins without a site, routes within 1.5 / 3 mm
+of an open pad), more passes, and KiCad push-and-shove; it keeps the try with the fewest open, never one with more
+DRC errors. Read only its last lines: `CLOSE best=<run> open=<n>`, and for what is left one
+`ERROR OPEN <net> <pad> at x,y: <class> -> <fix>` line, class and fix from the table below (`grep ERROR`). It
+never edits moves.txt or copper.txt: make the fix it names in the best run, then `L route <best> --keep`. Logs and
+every try: `<run>/close/` (close.log, try<k>.log, close.json).
 
 With the rip-up loop and escapes on, a board from a sound placement should close with no hand copper. When a net
 stays open after `L route`: read the last `escapes:` line. A pin named "without a site" has no room for a via next
@@ -219,6 +233,25 @@ orange = blocked only by routes, green dots = via sites).
   "touching" is not KiCad's "connected"; KiCad wants overlap.
 - **Knots**: when rip-up and swap fail, the loose routes of the local nets are pulled and laid again in every order
   (60 s cap per knot).
+
+## Board-specific router prices (route_plan.txt, `L rtry`)
+
+The pack's prices fit every board; a board may need one more. Write a route plan line (format: head of
+`route/eplan.py`) only for a fault you can name on the routed board:
+- a sensitive net (crystal, ADC input, sense, CC, USB pair) running beside an aggressor the pack's `QUIET_NETS` /
+  `QUIET_AGG` do not cover (`L prox <run> VICTIM AGGR`): `NET keepaway=AGGR|AGGR2:MM[:PRICE]` (tracks of NET pay
+  PRICE, default 4, within MM of the aggressors' pads, pours, planned and already-laid copper, same layer);
+- a net that wanders where a corridor is plain: `via=x,y,...`; a box it must stay out of: `avoid=`; a layer it
+  should keep to: `layer=`; `price=K` scales the whole line.
+Then `L rtry <run> <plan file>` (about 1 min on a 55 x 30 mm board): it forks the run, re-routes only the nets the
+plan names with every other route kept, and compares opens, DRC errors, routed loss and the chosen metric (`quiet`,
+the default with keepaway lines: mm of the line's nets within MM of the named copper; `loss`, `opens`, `tidy`). Keep
+the line only on `RTRY KEEP` (`--keep` copies the plan into the run); on REVERT drop it, do not raise the price
+until it passes. A keepaway costs length (USB Dev: GP12 1 mm off the USB pair and XIN took it from 10.7 mm to 0 mm
+alongside, and 32.9 to 35.6 mm of track, so under `--metric=tidy` the same line is a REVERT). Never more than a few
+lines per board; every line carries a `#` comment naming the fault it cures. A new try on a run that already has a
+plan takes the whole plan file (old lines and the new one); the nets of both are re-routed. Prices are never walls: a
+net that finds no way is retried without them.
 
 ## Traps (short; evidence in references/traps.md)
 

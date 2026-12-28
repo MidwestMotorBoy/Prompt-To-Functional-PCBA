@@ -1,0 +1,4 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301.3", "D301.4", "U201.15"], "nets": ["GP12", "5V"], "what": "The WS2812B-2020 is powered from 5V (about 4.7-4.9 V after D101) but its DIN is driven straight from a 3.3 V RP2040 GPIO. The LED's VIH is 0.7*VDD, about 3.3-3.4 V, so the data input has almost no margin and may not register reliably. Either power the LED from 3V3 or add a level shifter or buffer."},
+{"severity": "note", "refs": ["D302", "R304"], "nets": ["LED_USR_A", "GP13"], "what": "The blue user LED uses 1k from a 3.3 V GPIO. A blue LED drops about 2.8-3 V, which leaves roughly 0.3-0.5 mA, so it will be very dim and vary from part to part. A lower resistor (for example 100-220 ohm) or a red or green LED would fix it."}
+]}

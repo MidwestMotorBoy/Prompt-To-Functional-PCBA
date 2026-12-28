@@ -37,6 +37,8 @@
   {"kind": "decouple", "pin": "U201.VM", "cap": "C201", "mm_max": 3, "hard": false, "why": "100 nF at the gate driver's VM pin (DRV8701 layout guidance)"},
   {"kind": "decouple", "pin": "U201.AVDD", "cap": "C205", "mm_max": 3, "hard": false, "why": "1 uF on the driver's 5 V regulator output, at the pin"},
   {"kind": "decouple", "pin": "U201.DVDD", "cap": "C206", "mm_max": 3, "hard": false, "why": "1 uF on the driver's 3.3 V regulator output, at the pin"},
-  {"kind": "near", "part": "C209", "to": "U201.SP", "mm_max": 3, "hard": false, "why": "the sense filter capacitor belongs at the amplifier inputs, not at the shunt"}
- ]
+  {"kind": "near", "part": "C209", "to": "U201.SP", "mm_max": 3, "hard": false, "why": "the sense filter capacitor belongs at the amplifier inputs, not at the shunt"},
+  {"kind": "esd_path", "connector_pins": ["J401.1", "J401.2", "J402.1", "J402.2"], "tvs": "D401", "protected": "U402", "allow_before": ["R402", "JP401"], "stub_mm_max": 2.0, "gnd_vias_min": 1, "gnd_path_mm_max": 2.0, "hard": false, "why": "PESD1CAN across CANH and CANL between the two daisy-chain connectors and the transceiver U402: the bus meets the clamp before the transceiver pins (6, 7); the termination parts R402 and JP401 may branch off anywhere. Overshoot is reported, not limited: it is an estimate (partial inductance x 37.5 A/ns) and no limit has a source yet."},
+  {"kind": "esd_path", "connector_pins": ["J101.1"], "tvs": "D101", "allow_before": ["C101", "Q101"], "stub_mm_max": 3.0, "gnd_vias_min": 2, "hard": false, "why": "SMBJ24CA at the supply terminal J101: short stub, two GND vias for the surge current. VIN is a pour, so the order along it is a straight-line guess: Q101 may sit nearer the terminal than D101 (allow_before)"}
+]
 }

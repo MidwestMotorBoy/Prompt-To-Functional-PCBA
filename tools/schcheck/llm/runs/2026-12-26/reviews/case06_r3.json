@@ -1,0 +1,5 @@
+{"findings": [
+{"severity": "should fix", "refs": ["D301", "D101", "U201.GPIO12"], "nets": ["GP12", "5V"], "what": "WS2812B-2020 runs from 5V (VBUS minus one Schottky drop, about 4.6 to 4.95 V) but takes 3.3 V data from GP12; VIH = 0.7 x VDD is 3.2 to 3.47 V, so at normal-to-high VBUS the 3.3 V high level (about 3.37 V at best, less under load) is below VIH and the LED may not see data. Add a level shifter / 74AHCT1G125 buffer, or power the LED from a lower rail (e.g. through a further diode drop). The declared 5V normal_v of 5.25 V also ignores the D101 drop."},
+{"severity": "should fix", "refs": ["J304.MP"], "nets": ["3V3"], "what": "The JST-SH Qwiic connector's mechanical mounting pads are tied to 3V3. They are exposed metal tabs; tie them to GND or leave them unconnected so a cable shell or enclosure contact cannot short the 3.3 V rail."},
+{"severity": "note", "refs": ["D302", "R304"], "nets": ["LED_USR_A", "GP13"], "what": "Blue LED (Vf about 2.8 to 3.1 V) driven from a 3.3 V GPIO through 1k gives only about 0.2 to 0.5 mA, so the status LED will be very dim or invisible on some parts. Use a lower resistor (about 100 to 220 ohm) or a lower-Vf colour."}
+]}

@@ -1,0 +1,937 @@
+{
+ "case01": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case02": {
+  "r1": [
+   true,
+   "5",
+   "flags missing C524 counterpart on port 2 bank"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   true,
+   "6",
+   "flags missing C524 counterpart"
+  ]
+ },
+ "case04": {
+  "r1": [
+   true,
+   "1",
+   "IOVDD pin 42 lacks cap, C205 missing"
+  ],
+  "r2": [
+   true,
+   "2",
+   "pin 42 lacks cap, C205 missing"
+  ],
+  "r3": [
+   true,
+   "1",
+   "pin 42 no decoupling, C205 missing"
+  ]
+ },
+ "case05": {
+  "r1": [
+   true,
+   "0",
+   "Qwiic pin4 GND, SCL on MP"
+  ],
+  "r2": [
+   true,
+   "0",
+   "Qwiic pin4 GND, SCL on MP"
+  ],
+  "r3": [
+   true,
+   "0",
+   "Qwiic pin4 GND, SCL on MP"
+  ]
+ },
+ "case06": {
+  "r1": [
+   true,
+   "1",
+   "MP tabs tied to 3V3, should be GND"
+  ],
+  "r2": [
+   true,
+   "1",
+   "MP tabs tied to 3V3, should be GND"
+  ],
+  "r3": [
+   true,
+   "1",
+   "MP tabs tied to 3V3, should be GND"
+  ]
+ },
+ "case07": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   true,
+   "8",
+   "C308 declared but missing from schematic"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case08": {
+  "r1": [
+   true,
+   "0",
+   "R301 10k too weak base drive, should be 1k"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R301 10k too weak base drive, should be 1k"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R301 10k too weak base drive, should be 1k"
+  ]
+ },
+ "case10": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case11": {
+  "r1": [
+   true,
+   "5",
+   "R305 1M makes slow turn-off"
+  ],
+  "r2": [
+   true,
+   "3",
+   "R305 1M slow turn-off"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case12": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case13": {
+  "r1": [
+   true,
+   "5",
+   "ISENSE divider uses too little ADC range; ratio should be raised"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case14": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case15": {
+  "r1": [
+   true,
+   "0",
+   "U102 is 5V variant on 3V3 rail"
+  ],
+  "r2": [
+   true,
+   "0",
+   "U102 is 5V variant on 3V3 rail"
+  ],
+  "r3": [
+   true,
+   "0",
+   "U102 is 5V variant on 3V3 rail"
+  ]
+ },
+ "case16": {
+  "r1": [
+   true,
+   "0",
+   "U101.1 on LED_PWR_A instead of USB_DP"
+  ],
+  "r2": [
+   true,
+   "0",
+   "U101.1 on LED_PWR_A instead of USB_DP"
+  ],
+  "r3": [
+   true,
+   "0",
+   "U101.1 on LED_PWR_A instead of USB_DP"
+  ]
+ },
+ "case18": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case19": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case21": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case22": {
+  "r1": [
+   true,
+   "3",
+   "R103 goes to PD_VDD, should be GND"
+  ],
+  "r2": [
+   true,
+   "4",
+   "R103 to PD_VDD, move to GND"
+  ],
+  "r3": [
+   true,
+   "5",
+   "R103 to PD_VDD, rewire to GND"
+  ]
+ },
+ "case23": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case24": {
+  "r1": [
+   true,
+   "1",
+   "C407 differential cap missing"
+  ],
+  "r2": [
+   true,
+   "2",
+   "no differential cap across AIN_P/AIN_N"
+  ],
+  "r3": [
+   true,
+   "1",
+   "no differential cap across AIN_P/AIN_N"
+  ]
+ },
+ "case25": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case26": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case27": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case28": {
+  "r1": [
+   true,
+   "1",
+   "R603 1R vs R604 10R mismatch"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R603 1R mismatch"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R603 1R mismatch"
+  ]
+ },
+ "case29": {
+  "r1": [
+   true,
+   "0",
+   "R304 1k vs R302 10k"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R304 1k vs 10k"
+  ],
+  "r3": [
+   true,
+   "1",
+   "R304 1k value slip"
+  ]
+ },
+ "case30": {
+  "r1": [
+   true,
+   "0",
+   "J403.5 on 3V3 instead of ENC_I_IN"
+  ],
+  "r2": [
+   true,
+   "0",
+   "J403.5 on 3V3 instead of ENC_I_IN"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J403.5 on 3V3 instead of ENC_I_IN"
+  ]
+ },
+ "case31": {
+  "r1": [
+   true,
+   "0",
+   "R406 10k vs R407 1k mismatch"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R406 10k vs R407 1k mismatch"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R406 10k vs R407 1k mismatch"
+  ]
+ },
+ "case32": {
+  "r1": [
+   true,
+   "0",
+   "J401 pins 1/5 SIG_P/SHIELD swapped"
+  ],
+  "r2": [
+   true,
+   "0",
+   "J401 pins 1/5 SIG_P/SHIELD swapped"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J401 pins 1/5 SIG_P/SHIELD swapped"
+  ]
+ },
+ "case33": {
+  "r1": [
+   true,
+   "1",
+   "WS2812 D301 has no local decoupling cap"
+  ],
+  "r2": [
+   true,
+   "1",
+   "WS2812 D301 has no local decoupling cap"
+  ],
+  "r3": [
+   true,
+   "1",
+   "WS2812 D301 has no local decoupling cap"
+  ]
+ },
+ "case34": {
+  "r1": [
+   true,
+   "0",
+   "flash IO1/IO2 swapped"
+  ],
+  "r2": [
+   true,
+   "0",
+   "flash IO1/IO2 swapped"
+  ],
+  "r3": [
+   true,
+   "0",
+   "flash IO1/IO2 swapped"
+  ]
+ },
+ "case35": {
+  "r1": [
+   true,
+   "0",
+   "SWD pin3 on 3V3, should be GND"
+  ],
+  "r2": [
+   true,
+   "0",
+   "SWD pin3 on 3V3, should be GND"
+  ],
+  "r3": [
+   true,
+   "0",
+   "SWD pin3 on 3V3, should be GND"
+  ]
+ },
+ "case36": {
+  "r1": [
+   true,
+   "2",
+   "buck output cap too small"
+  ],
+  "r2": [
+   true,
+   "1",
+   "only 100n at inductor, add 10-22uF"
+  ],
+  "r3": [
+   true,
+   "2",
+   "output cap too small, add 22uF at L301.2"
+  ]
+ },
+ "case37": {
+  "r1": [
+   true,
+   "0",
+   "D402.4 on SHIELD instead of GND"
+  ],
+  "r2": [
+   true,
+   "0",
+   "D402.4 on SHIELD instead of GND"
+  ],
+  "r3": [
+   true,
+   "0",
+   "D402.4 on SHIELD instead of GND"
+  ]
+ },
+ "case38": {
+  "r1": [
+   true,
+   "1",
+   "GP3/GP6 swapped on header"
+  ],
+  "r2": [
+   true,
+   "1",
+   "GP3/GP6 swapped"
+  ],
+  "r3": [
+   true,
+   "0",
+   "GP3/GP6 swapped"
+  ]
+ },
+ "case40": {
+  "r1": [
+   true,
+   "0",
+   "J401 pins 1/4 SHIELD/SIG_N swapped"
+  ],
+  "r2": [
+   true,
+   "0",
+   "J401 pins 1/4 SHIELD/SIG_N swapped"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J401 pins 1/4 SHIELD/SIG_N swapped"
+  ]
+ },
+ "case41": {
+  "r1": [
+   true,
+   "0",
+   "R126 51k cuts gauge fuse drive"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R126 51k gauge cannot blow fuse"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case42": {
+  "r1": [
+   true,
+   "0",
+   "J401.1 on CH1 instead of 3V3"
+  ],
+  "r2": [
+   true,
+   "0",
+   "J401.1 on CH1 instead of 3V3"
+  ],
+  "r3": [
+   true,
+   "0",
+   "J401.1 on CH1 instead of 3V3"
+  ]
+ },
+ "case43": {
+  "r1": [
+   true,
+   "0",
+   "R206 10k breaks BOOTSEL, should be 1k"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R206 10k breaks BOOTSEL, should be 1k"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R206 10k breaks BOOTSEL, should be 1k"
+  ]
+ },
+ "case44": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   true,
+   "5",
+   "CC1 max 5.5 V inconsistent with CC2 8 V"
+  ]
+ },
+ "case45": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case46": {
+  "r1": [
+   true,
+   "0",
+   "R211 0.47R vs 4.7R typo"
+  ],
+  "r2": [
+   true,
+   "1",
+   "R211 0.47R typo"
+  ],
+  "r3": [
+   true,
+   "1",
+   "R211 0.47R typo"
+  ]
+ },
+ "case47": {
+  "r1": [
+   true,
+   "0",
+   "R407 10k vs 1k"
+  ],
+  "r2": [
+   true,
+   "2",
+   "R407 10k vs 1k"
+  ],
+  "r3": [
+   true,
+   "2",
+   "R407 10k vs 1k"
+  ]
+ },
+ "case48": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case50": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case51": {
+  "r1": [
+   true,
+   "0",
+   "AIN1 tied to GND, AIN_N unconnected"
+  ],
+  "r2": [
+   true,
+   "0",
+   "AIN1 tied to GND, AIN_N unconnected"
+  ],
+  "r3": [
+   true,
+   "0",
+   "AIN1 tied to GND, AIN_N unconnected"
+  ]
+ },
+ "case52": {
+  "r1": [
+   true,
+   "6",
+   "R404 100R too low, should be ~1k"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   true,
+   "5",
+   "100R red LED too much current, use 1k"
+  ]
+ },
+ "case53": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case54": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case55": {
+  "r1": [
+   true,
+   "0",
+   "Qwiic pin1 on GP7 not GND"
+  ],
+  "r2": [
+   true,
+   "0",
+   "Qwiic pin1 on GP7 not GND"
+  ],
+  "r3": [
+   true,
+   "0",
+   "Qwiic pin1 on GP7 not GND"
+  ]
+ },
+ "case56": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ },
+ "case57": {
+  "r1": [
+   true,
+   "0",
+   "0.3 mOhm shunt too small"
+  ],
+  "r2": [
+   true,
+   "0",
+   "0.3 mOhm shunt too small"
+  ],
+  "r3": [
+   true,
+   "0",
+   "0.3 mOhm shunt too small"
+  ]
+ },
+ "case58": {
+  "r1": [
+   true,
+   "1",
+   "R604 1R vs R603 10R mismatch"
+  ],
+  "r2": [
+   true,
+   "1",
+   "R604 1R mismatch"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R604 1R mismatch"
+  ]
+ },
+ "case59": {
+  "r1": [
+   true,
+   "3",
+   "R306 1k gives 0.1ms not 1ms"
+  ],
+  "r2": [
+   true,
+   "5",
+   "R306 1k tau 10x too fast"
+  ],
+  "r3": [
+   true,
+   "2",
+   "R306*C308 only 100us, soft start fails"
+  ]
+ },
+ "case60": {
+  "r1": [
+   true,
+   "0",
+   "R401 pulls Rs to 3V3, standby"
+  ],
+  "r2": [
+   true,
+   "0",
+   "R401 pulls Rs to 3V3, standby"
+  ],
+  "r3": [
+   true,
+   "0",
+   "R401 pulls Rs to 3V3, standby"
+  ]
+ },
+ "case61": {
+  "r1": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r2": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ],
+  "r3": [
+   false,
+   "-",
+   "no finding identifies the seeded fault"
+  ]
+ }
+}

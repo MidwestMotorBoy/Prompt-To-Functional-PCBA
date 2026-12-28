@@ -13,7 +13,8 @@ tools/copper/run.sh <work dir> <stem> <constraints.json> [plan_copper.py options
 `<work dir>/<stem>_bare.kicad_pcb` is the placed board without copper (for example from
 `tools/floorplan/apply_placement.py ... --strip`), with its `.kicad_pro` and `.kicad_dru` beside it. The script runs:
 `cu_dump.py` (board to JSON, KiCad python), `plan_copper.py` (the plan), `write_copper.py` (zones, vias and tracks
-into the board, filled; KiCad python), KiCad DRC, `dc_score.py` (DC solve with a loss map), `thermal.py` (heat).
+into the board, filled; KiCad python), KiCad DRC, `dc_score.py` (DC solve with a loss map), `thermal.py` (heat: since 2026-12-26 a
+multilayer model calibrated on vendor data, see the thermal note below).
 It needs Docker with `kicad/kicad:10.0` (on a PC with KiCad, run the two KiCad-python scripts with KiCad's python).
 About 75 s for the plan and 3 min in all on Monolith. The loop solve is separate and slower (5 to 15 min):
 
@@ -74,8 +75,17 @@ Same circuit code and rules for all; "hand" is the real hand-drawn copper of Bat
 
 Read this with care:
 
-- The heat figures assume a bare board in still air (h = 10 W/m2 K both faces) with no enclosure, so the absolute
-  rises mean nothing; only the differences between boards do. Copper loss is under 2 W of the 15 to 17 W, so heat
+- The heat figures in this table are from the legacy one-sheet model (`thermal.py --model=sheet`: h = 10 W/m2 K both
+  faces, no radiation, no layer-to-layer drop), a bare board in still air with no enclosure, so the absolute rises
+  mean nothing; only the differences between boards do.
+- **Thermal model (2026-12-26).** `thermal.py` now defaults to a multilayer model: one node grid per copper layer,
+  FR-4 and via-barrel coupling between layers, net-aware in-plane copper, convection 10 / 8 W/m2K (x 1.027) plus
+  radiation (eps 0.9) from the outer faces, FR-4 in-plane k 0.963. Calibrated on 64 vendor theta-JA boards
+  (`tools/thermal-cal`): 19 % RMS fit set, 17.5 % check set (legacy: 60 / 55 % at h = 10). Quote the board rise under
+  a pad as model x (1 +- 0.19) for a bare board in still air and add theta-JC x P; enclosures are still not modelled.
+  Output adds `model`, `layer_max_K`, `parts_layer`, `energy_balance_pct`. On Monolith eleventh-opus the peak goes
+  290 -> 227 K and the mean 255 -> 130 K (hot spots over small pads rise relative to the mean), 0.9 -> 4 s.
+  `--model=sheet` reproduces old results bit for bit (re-baseline `rise_k_max` budgets or grade with it). Copper loss is under 2 W of the 15 to 17 W, so heat
   follows the part losses and how far apart the hot parts sit.
 - Generated copper beats the hand copper on loops on the same placement (the loop pours are wider and closer), is
   about 17 % worse on losses, and is worse on Port 1 SW1 (30 mV against 2 mV: the loop pours now go first and

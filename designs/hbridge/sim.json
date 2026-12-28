@@ -1,0 +1,92 @@
+{
+ "about": "Simulation checks for the H-bridge board (tools/sim): tolerance spread only; the regulators here have internal compensation, so there is no external loop to check. Run by tools/sim/checks/spread.py; syntax in tools/sim/checks/README_spread.md.",
+ "checks": [
+  {
+   "kind": "spread",
+   "name": "spread",
+   "policy": {
+    "R": "1%",
+    "C": "10%",
+    "L": "20%"
+   },
+   "mc": {
+    "n": 4000,
+    "seed": 1,
+    "k": 3
+   },
+   "gate": "wc",
+   "windows": [
+    {
+     "id": "v33",
+     "name": "3V3 rail against the ratings on it",
+     "unit": "V",
+     "expr": "V33",
+     "bind": {
+      "V33": "expect:Buck 3V3/3V3"
+     },
+     "require": [
+      {
+       "lt": "net_max:3V3",
+       "label": "3V3 declared max_v",
+       "why": "the intent gate checked every 3.3 V pin against 3.6 V"
+      },
+      {
+       "lt": "absmax:STM32G0B1/VDD",
+       "label": "STM32 VDD abs max"
+      },
+      {
+       "lt": "absmax:SN65HVD230/VCC",
+       "label": "SN65HVD230 VCC abs max"
+      }
+     ]
+    },
+    {
+     "id": "isense_sat",
+     "name": "ISENSE with SO saturated at AVDD (overcurrent, shorted motor)",
+     "unit": "V",
+     "expr": "AVDD * Rbot / (Rtop + Rbot)",
+     "bind": {
+      "AVDD": "DRV8701.AVDD",
+      "Rtop": "R205",
+      "Rbot": "R206",
+      "V33": "expect:Buck 3V3/3V3"
+     },
+     "why": "SO taken to swing to AVDD (4.4-5.2 V): conservative, the amplifier's high swing is not in limits/DRV8701.json",
+     "require": [
+      {
+       "lt": "net_max:ISENSE",
+       "label": "ISENSE declared max_v"
+      },
+      {
+       "lt": "V33 + 0.3",
+       "label": "MCU VDD + 0.3 V",
+       "hard": false,
+       "why": "STM32 analog-pin limit VDD + 0.3 (limits quote, UNVERIFIED); above it the pin clamp takes current through R205 || R206 (about 1 kohm): a few hundred uA"
+      }
+     ]
+    },
+    {
+     "id": "vm_fs",
+     "name": "VM_SNS with VM at its 39 V declared maximum",
+     "unit": "V",
+     "expr": "VMS",
+     "bind": {
+      "VMS": "expect:Power Input/VM full scale",
+      "V33": "expect:Buck 3V3/3V3"
+     },
+     "require": [
+      {
+       "lt": "net_max:VM_SNS",
+       "label": "VM_SNS declared max_v"
+      },
+      {
+       "lt": "V33",
+       "label": "ADC full scale (3V3 rail)",
+       "why": "VM must stay measurable up to 39 V: the ADC reference is the 3V3 rail"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

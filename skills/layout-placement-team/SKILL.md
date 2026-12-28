@@ -5,6 +5,30 @@ description: Get a better placement than one agent can make - several independen
 
 # Placement by a team
 
+**Run it with `layout.sh team`; do not run the steps below by hand.** The script keeps the secrets so you need not:
+opaque run names, judges in jail folders outside the team folder (scanned for run names and paths before a task is
+handed out), both orders and both judges per pair checked, ranking only when every verdict is in (a short batch goes to
+a new agent with only its missing prompts), caps for placers and leads enforced by the kit, two tied merges judged
+against each other, the winner picked by code. State is `W/team.json`; you only read it (`team status`).
+
+```
+export LAYOUT_BOARD=<pack>; L=tools/layout/layout.sh
+$L team init <W> [--placers=3] [--leads=2]        # W: an absolute folder outside the repo
+$L team next <W>      # prints TASK <id> <role> NEW AGENT: Read <file> and follow it exactly.
+```
+
+Start one **new** agent per TASK line, all lines of one call in one message, with exactly that prompt and nothing else
+(no board name, no hint, no other task). When they have all ended, run `team next <W>` again; repeat until
+`TEAM done: winner <run> ... moves <W>/winner_moves.txt`. With a signed-in Claude Code or an API key on the machine,
+`$L team run <W> --backend=claude` starts the agents itself (judges get Read and Write only, every task a new session,
+cost per task in team.json). Then route the winner (step 5). Live check, sensor board 2026-12-26: 3 placers, 12 + 8 + 4
+judgments, 2 leads, all by `team next` lines; the merges tied against the best single, judge3 split them 2-0, the
+winner placed and routed with 0 open. The sections below explain what the script does and why.
+
+Picture review works the same way: `$L review <run> [board]` prints one reviewer TASK line (a jail with the packet
+and pictures only); run it again after the agent ends to collect, stamp and check. look.json then says
+`reviewer_fresh: true`; findings written any other way say false.
+
 You coordinate; you place nothing. Subagents usually cannot start subagents, so **you start every agent**. Each one is
 a fresh context that sees its own task file and nothing of the others: do not tell a placer about other placers, a
 judge which run is which, or anyone what you expect. Start the agents of one step in parallel, in one message.

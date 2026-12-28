@@ -14,6 +14,9 @@ stack.py), geometry with shapely. One text line per rule on stdout; --out writes
   len        routed pad-to-pad length of each net (mm_max, mm_min)
   decouple   capacitor pad to IC pin pad distance (mm_max), and a via or pour of the return net at the capacitor's
              other pad (return_mm_max)
+  impedance  Z of every track of the nets from the 2-D field solver (zdiff_ohm for a pair, z0_ohm), share of the
+             length within tol_pct (share_min); rules_si.py
+  return_path, plane_cut, esd_path, crystal, antenna: EMC kinds in rules_emc.py (keepout there also takes poly_mm)
 
 A rule with "hard": true is a gate line of the grade (design_rules); the others give the line Rules /10.
 --stage placed (a placed board without signal routing): only near, keepout and the distance part of decouple are
@@ -58,6 +61,12 @@ class RuleError(Exception):
 def r3(x): return round(float(x), 3)
 
 
+def fp_at(fp):
+    """a footprint's (at x y rot): KiCad 10 writes (at ...), KiCad 11 (transform (translate x y) (rotate r) (scale 1 1))"""
+    at = get(fp, 'at')
+    if at is not None: return at
+    tr = get(fp, 'transform') or []; t = get(tr, 'translate') or ['translate', '0', '0']; r = get(tr, 'rotate')
+    return ['at', t[1], t[2]] + ([r[1]] if r is not None and len(r) > 1 else [])
 # ------------------------------------------------------------------ board
 class Board:
     def __init__(self, path, planes=None):
@@ -78,7 +87,7 @@ class Board:
             return dx * c - dy * s, dx * s + dy * c
         self.parts = {}; self.pads = []
         for fp in find(t, "footprint"):
-            at = get(fp, "at"); x, y = f(at[1]), f(at[2]); ang = f(at[3]) if len(at) > 3 else 0.0
+            at = fp_at(fp); x, y = f(at[1]), f(at[2]); ang = f(at[3]) if len(at) > 3 else 0.0
             props = {p[1]: p[2] for p in find(fp, "property") if len(p) > 2}
             ref = props.get("Reference") or ""; side = get(fp, "layer")[1]; pads = []; cy = []
             for g in find(fp, "fp_line") + find(fp, "fp_rect") + find(fp, "fp_poly") + find(fp, "fp_circle"):
@@ -212,6 +221,8 @@ class Board:
         if spec in (None, "*", ["*"]): ls = list(self.layers)
         else:
             ls = [spec] if isinstance(spec, str) else list(spec)
+            # "outer" / "inner": the board's outer or inner copper layers, as in a KiCad rule's (layer ...) clause
+            ls = [x for l in ls for x in ([self.layers[0], self.layers[-1]] if l == "outer" else self.layers[1:-1] if l == "inner" else [l])]
             ls = [l if l.endswith(".Cu") else l + ".Cu" for l in ls]
             for l in ls:
                 if l not in self.layers: raise RuleError("layer %s is not a copper layer of this board (%s)" % (l, ", ".join(self.layers)))
@@ -600,6 +611,10 @@ def k_decouple(B, r, ctx):
 
 
 KINDS = dict(diff_pair=k_diff_pair, near=k_near, no_cross=k_no_cross, clearance=k_clearance, keepout=k_keepout, len=k_len, decouple=k_decouple)
+import rules_si as _si                       # impedance: tools/layout/grade/rules_si.py (field solver in tools/layout/si)
+def _rule_error(msg): raise RuleError(msg)
+KINDS["impedance"] = lambda B, r, ctx: _si.k_impedance(B, r, ctx, chk, W, _rule_error)
+KEYS["impedance"] = _si.KEYS; NEED["impedance"] = _si.NEED
 
 
 def rule_id(r, i):
@@ -607,11 +622,19 @@ def rule_id(r, i):
     k = r.get("kind", "?")
     j = lambda v: "/".join(v) if isinstance(v, list) else str(v)
     if k in ("diff_pair", "clearance", "len") and "nets" in r: return "%s:%s" % (k, j(r["nets"]))
+    if k == "impedance" and "nets" in r: return "impedance:%s" % j(r["nets"])
     if k == "near": return "near:%s>%s" % (r.get("part"), r.get("to"))
     if k == "no_cross": return "no_cross:%s" % j(r.get("under", "?"))
     if k == "keepout": return "keepout:%s" % ",".join("%g" % v for v in r.get("box_mm", []) if isinstance(v, (int, float)))
     if k == "decouple": return "decouple:%s>%s" % (r.get("cap"), r.get("pin"))
     return "%s:%d" % (k, i + 1)
+
+
+# ---- EMC kinds from rules_emc.py: return_path, plane_cut, esd_path, crystal, antenna; keepout also takes poly_mm
+if HERE not in sys.path: sys.path.insert(0, HERE)
+import rules_emc as _emc
+_k, _ke, _ne, _po = _emc.bind(sys.modules[__name__])
+KINDS.update(_k); KEYS.update(_ke); NEED.update(_ne); PLACED_OK = tuple(PLACED_OK) + tuple(_po)
 
 
 def run(board, rules, stage="routed", pin_pads=None, only=None):

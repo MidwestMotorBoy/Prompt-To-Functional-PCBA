@@ -8,9 +8,9 @@ from kernel import *
 
 gnd, vin, vm, v3v3 = Net("GND"), Net("VIN"), Net("VM"), Net("3V3")
 volts(0, gnd)
-# 12-24 V supply (25 V high line); transients clamped by D101 at 38.9 V (SMBJ24CA clamping voltage at full pulse, maker table)
-declare(vin, kind="power", current_a=10.0, max_v=39, normal_v=25)
-declare(vm, kind="power", current_a=10.0, max_v=39, normal_v=25)
+# 12-24 V supply (24 V high line = D101's working voltage; above it the TVS leaks); transients clamped by D101 at 38.9 V (SMBJ24CA clamping voltage at full pulse, maker table)
+declare(vin, kind="power", current_a=10.0, max_v=39, normal_v=24)
+declare(vm, kind="power", current_a=10.0, max_v=39, normal_v=24)
 declare(v3v3, kind="power", current_a=0.15, max_v=3.6)
 
 def power_input(vm_sns):
@@ -102,8 +102,8 @@ def hbridge(en_pwm, ph, nsleep, nfault, snsout, vref, isense):
         for ref, d_, s_, g_, gd in (("Q201", vm, mot_a, gha, gh1), ("Q202", mot_a, ls, gla, gl1)):
             q = part("Transistor_FET", "CSD18540Q5B", ref, "CSD18540Q5B", "Package_TO_SOT_SMD:TDSON-8-1", LCSC="C86513", MPN="CSD18540Q5B")
             q["D"] += d_; q["S"] += s_; q["G"] += g_
-        R("R210", "4.7R", "0603", gh1, gha, serves="Q201.G", LCSC="C23140", MPN="0603WAF470KT5E")
-        R("R211", "4.7R", "0603", gl1, gla, serves="Q202.G", LCSC="C23140", MPN="0603WAF470KT5E")
+        R("R210", "4.7R", "0603", gh1, gha, serves="Q201.G", LCSC="C23164", MPN="0603WAF470KT5E")
+        R("R211", "4.7R", "0603", gl1, gla, serves="Q202.G", LCSC="C23164", MPN="0603WAF470KT5E")
         C("C210", "10u 50V", "1206", vm, gnd, serves="Q201.D", LCSC="C13585", MPN="CL31A106KBHNNNE")
         C("C211", "100n 50V", "0603", vm, gnd, serves="Q201.D", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         # the input loop of half bridge A, as the path the current takes: C211/C210 -> Q201 drain to source -> MOT_A -> Q202
@@ -117,8 +117,8 @@ def hbridge(en_pwm, ph, nsleep, nfault, snsout, vref, isense):
         for ref, d_, s_, g_ in (("Q203", vm, mot_b, ghb), ("Q204", mot_b, ls, glb)):
             q = part("Transistor_FET", "CSD18540Q5B", ref, "CSD18540Q5B", "Package_TO_SOT_SMD:TDSON-8-1", LCSC="C86513", MPN="CSD18540Q5B")
             q["D"] += d_; q["S"] += s_; q["G"] += g_
-        R("R212", "4.7R", "0603", gh2, ghb, serves="Q203.G", LCSC="C23140", MPN="0603WAF470KT5E")
-        R("R213", "4.7R", "0603", gl2, glb, serves="Q204.G", LCSC="C23140", MPN="0603WAF470KT5E")
+        R("R212", "4.7R", "0603", gh2, ghb, serves="Q203.G", LCSC="C23164", MPN="0603WAF470KT5E")
+        R("R213", "4.7R", "0603", gl2, glb, serves="Q204.G", LCSC="C23164", MPN="0603WAF470KT5E")
         C("C212", "10u 50V", "1206", vm, gnd, serves="Q203.D", LCSC="C13585", MPN="CL31A106KBHNNNE")
         C("C213", "100n 50V", "0603", vm, gnd, serves="Q203.D", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         hot_loop("HL_HB_B", vm, gnd, ["Q203.D", "Q203.S", "Q204.D", "Q204.S", "R207.1", "R207.2"], ["C213", "C212"])
@@ -134,20 +134,23 @@ def hbridge(en_pwm, ph, nsleep, nfault, snsout, vref, isense):
         volts(3.6, en_pwm, ph, nsleep, nfault, snsout, vref)
 
 def buck():
-    """LMR16006Y 2.1 MHz non-synchronous buck, VM -> 3.3 V, 0.6 A, external Schottky."""
+    """LMR16006X 0.7 MHz non-synchronous buck, VM -> 3.3 V, 0.6 A, external Schottky.
+    X, not Y (2026-12-26): at 2.1 MHz, 3.3 V from 24-39 V needs a 45-73 ns on-time, under the part's 80 ns typical
+    minimum, so the Y version skips pulses there. At 0.7 MHz the on-time is 134 ns at 39 V and 220 ns at 24 V."""
     with block("Buck 3V3"):
         section("LMR16006 3.3 V buck")
-        u = part("Regulator_Switching", "LMR16006YQ", "U301", "LMR16006YDDCR", "Package_TO_SOT_SMD:SOT-23-6",
-                 LCSC="C290195", MPN="LMR16006YDDCR", Notes="symbol of the -Q1 part; same pins")
+        u = part("Regulator_Switching", "LMR16006YQ", "U301", "LMR16006XDDCR", "Package_TO_SOT_SMD:SOT-23-6",
+                 LCSC="C87080", MPN="LMR16006XDDCR", Notes="X = 0.7 MHz version (symbol of the Y-Q1 part, same pins); the Y version's minimum on-time is above what 3.3 V from 24-39 V needs")
         sw = declare(Net("SW_3V3"), kind="switching", current_a=0.6, swing_v=39, edge_ns=5, max_v=39)
         cb, fb = Net("CB_3V3"), Net("FB_3V3")
         u["VIN"] += vm; u["~{SHDN}"] += vm; u["GND"] += gnd; u["SW"] += sw; u["CB"] += cb; u["FB"] += fb
-        C("C301", "2.2u 50V", "1206", vm, gnd, serves="U301.VIN", LCSC="C13832", MPN="CL31B225KBHNNNE")
+        C("C301", "2.2u 50V", "1206", vm, gnd, serves="U301.VIN", LCSC="C50254", MPN="CL31B225KBHNNNE")
         C("C302", "100n 50V", "0603", vm, gnd, serves="U301.VIN", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         C("C303", "100n 50V", "0603", cb, sw, serves="U301.CB", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         d = part("Device", "D_Schottky", "D301", "SS16", "Diode_SMD:D_SMA", LCSC="C408259", MPN="SS16")
         d["K"] += sw; d["A"] += gnd
-        l = part("Device", "L", "L301", "10u", "Inductor_SMD:L_Changjiang_FNR4030S", LCSC="C167879", MPN="FNR4030S100MT")
+        l = part("Device", "L", "L301", "22u", "Inductor_SMD:L_Changjiang_FNR4030S", LCSC="C167883", MPN="FNR4030S220MT")
+        # 22 uH for 0.7 MHz: ripple about 0.22 A at 39 V in; 1.2 A saturation
         l[1] += sw; l[2] += v3v3
         R("R301", "33k", "0603", v3v3, fb, serves="U301.FB", LCSC="C4216", MPN="0603WAF3302T5E")
         R("R302", "10k", "0603", fb, gnd, serves="U301.FB", LCSC="C25804", MPN="0603WAF1002T5E")
@@ -225,7 +228,7 @@ def mcu(en_pwm, ph, nsleep, nfault, snsout, vref, isense, vm_sns):
         ap, af = Net("LED_PWR_A"), Net("LED_FAULT_A")
         R("R409", "1k", "0603", v3v3, ap, LCSC="C21190", MPN="0603WAF1001T5E")
         R("R410", "1k", "0603", led_f, af, LCSC="C21190", MPN="0603WAF1001T5E")
-        for ref, a, col, lcsc in (("D402", ap, "green", "C72043"), ("D403", af, "red", "C2286")):
+        for ref, a, col, lcsc in (("D402", ap, "green", "C965804"), ("D403", af, "red", "C2286")):
             d = part("Device", "LED", ref, col, "LED_SMD:LED_0603_1608Metric", LCSC=lcsc, MPN=f"0603 {col} LED")
             d["A"] += a; d["K"] += gnd
         volts(3.6, nrst, swdio, swclk, led_f, ap, af)

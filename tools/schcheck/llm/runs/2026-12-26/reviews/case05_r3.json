@@ -1,0 +1,5 @@
+{"findings": [
+{"severity": "blocks", "refs": ["J304.4", "J304.MP", "R302", "U201.37", "U301.2"], "nets": ["SCL", "GND"], "what": "Qwiic pinout is wrong: pin 4 must be SCL but is tied to GND, and SCL is routed to the mounting tab (MP) instead. A Qwiic cable's SCL wire gets shorted to ground, which kills the I2C bus for both the external device and the on-board SHT40."},
+{"severity": "should fix", "refs": ["D301", "U201.15", "D101"], "nets": ["GP12", "5V"], "what": "The WS2812B-2020 runs from 5V (about 4.6 to 4.9 V after D101) and needs VIH = 0.7 x VDD, which is 3.2 to 3.4 V. The 3.3 V GPIO12 drive is at or below that threshold, so data reception is marginal or fails at higher VBUS. Add a level shifter or buffer, or power the LED from a lower rail (for example through a diode drop)."},
+{"severity": "note", "refs": ["U101"], "nets": ["VBUS"], "what": "The USBLC6-2SC6 VBUS pin sits on raw VBUS, which can reach 5.5 V, against a 5 V reverse working voltage. The waiver relies on the 6 V minimum breakdown, and that figure is unverified. Confirm it against the ST datasheet."}
+]}
