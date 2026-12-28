@@ -1,11 +1,11 @@
 {
  "board": "usbdev",
- "generated": "2026-12-27T23:27:15Z",
+ "generated": "2026-12-28T00:57:14Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "714f3f845690",
-  "constraints": "c16f156333ab",
-  "hints": "3ac71a59b70a",
+  "netlist": "8e8e8ff8772f",
+  "constraints": "aee429457e45",
+  "hints": "f6d74d49e5df",
   "limits": "d92bfa206956"
  },
  "grade": null,
@@ -25,7 +25,8 @@
    "limited_by": "constraints max_v of VBUS on VBUS (declared 5.5 V)",
    "unverified_limits": [],
    "nets_touched": [
-    "VBUS"
+    "VBUS",
+    "VBUS_DAMP"
    ],
    "waived": [
     "U101 (USBLC6-2 working voltage) (USBLC6-2: leakage specified at 5.25 V (ST p.2) against a USB bus that may sit at 5.5 V: the design waives it in top.py (waive 'standoff: U101'): breakdown is 6 V minimum, so the cost is leakage, not conduction. Without this the ceiling is 5.0 V and no real USB port (4.75 to 5.5 V) would be allowed)"
@@ -663,6 +664,7 @@
     "S2BENCH.V.RUN",
     "S2BENCH.V.SCL",
     "S2BENCH.V.SDA",
+    "S2BENCH.V.VBUS_DAMP",
     "S2BENCH.LED.D102",
     "S2BENCH.LED.D302"
    ],
@@ -801,7 +803,6 @@
    "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
    "checks": [
     "S5.VLOAD.3V3",
-    "S5.VLOAD.VBUS_F",
     "S5.TEMP.D101",
     "S5.TEMP.U102"
    ]
@@ -1229,6 +1230,24 @@
    "feeds": "pull-up / divider values",
    "model": "netlist",
    "net": "SDA",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH.V.VBUS_DAMP",
+   "stage": "S2BENCH",
+   "kind": "v",
+   "what": "VBUS_DAMP",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 4.9,
+    "min": 4.645,
+    "max": 5.155,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "VBUS_DAMP",
    "hazardous": false
   },
   {
@@ -2337,23 +2356,6 @@
    "hazardous": false
   },
   {
-   "id": "S5.VLOAD.VBUS_F",
-   "stage": "S5",
-   "kind": "v",
-   "what": "VBUS_F at its declared load 0.35 A",
-   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
-   "expect": {
-    "value": 5.25,
-    "min": 4.987,
-    "max": 5.513,
-    "unit": "V"
-   },
-   "basis": "constraints current_a",
-   "feeds": "output capacitance and copper width",
-   "net": "VBUS_F",
-   "hazardous": false
-  },
-  {
    "id": "S5.TEMP.D101",
    "stage": "S5",
    "kind": "temp",
@@ -2649,7 +2651,7 @@
   },
   {
    "level": "info",
-   "text": "5 generated checks left out by hints.json skip_checks (reasons in the hints file): S4A.V.3V3, S4A.V.5V, S4A.V.DVDD, S4A.V.VBUS, S4A.V.VBUS_F"
+   "text": "6 generated checks left out by hints.json skip_checks (reasons in the hints file): S4A.V.3V3, S4A.V.5V, S4A.V.DVDD, S4A.V.VBUS, S4A.V.VBUS_F, S5.VLOAD.VBUS_F"
   }
  ],
  "decisions": [

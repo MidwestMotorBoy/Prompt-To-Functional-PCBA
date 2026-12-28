@@ -79,7 +79,7 @@ def hbridge(in1, in2, nsleep, nfault, snsout, vref, isense):
         C("C205", "1u 25V", "0603", avdd, gnd, serves="U201.AVDD", LCSC="C15849", MPN="CL10A105KB8NNNC")
         C("C206", "1u 25V", "0603", dvdd, gnd, serves="U201.DVDD", LCSC="C15849", MPN="CL10A105KB8NNNC")
         R("R201", "1M", "0603", idrive, gnd, serves="U201.IDRIVE", LCSC="C22935", MPN="0603WAF1004T5E",
-          Notes="over 500k to GND: 100 mA source / 300 mA sink gate current (DRV8701 IDRIVE table)")
+          Notes="over 500k to GND: 100 mA source / 200 mA sink gate current (DRV8701 datasheet SLVSCX5B section 6.5)")
         R("R202", "100k", "0603", vref, gnd, serves="U201.VREF", LCSC="C25803", MPN="0603WAF1003T5E",
           Notes="VREF held low (no chopping current, bridge effectively off) until the MCU's DAC drives it")
         C("C207", "10n 50V", "0603", vref, gnd, serves="U201.VREF", LCSC="C57112", MPN="0603B103K500NT")
@@ -204,7 +204,7 @@ def mcu(in1, in2, nsleep, nfault, snsout, vref, isense, vm_sns):
         u["PC14"] += osc                                                     # OSC_IN on the 32-pin package, HSE bypass
         u["PB2"] += nsleep; u["PA5"] += nfault; u["PA15"] += snsout
         u["PA6"] += enc_a; u["PA7"] += enc_b; u["PB0"] += enc_i              # TIM3 CH1/CH2 encoder mode, index on EXTI
-        u["PA9/PA11"] += can_rx; u["PA10/PA12"] += can_tx                    # PA11/PA12 FDCAN1 RX/TX (AF, UNVERIFIED)
+        u["PA9/PA11"] += can_rx; u["PA10/PA12"] += can_tx                    # PA11/PA12 FDCAN1 RX/TX (AF3, DS13560 table 13)
         u["PB3"] += led_f
         u["PA13"] += swdio; u["PA14"] += swclk
         u["PB9", "PC15", "PA2", "PA3", "PA9/UCPD1_DBCC1", "PC6", "PA10/UCPD1_DBCC2", "PB4", "PB5", "PB6", "PB7", "PB8"] += NC

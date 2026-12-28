@@ -14,7 +14,7 @@
    "why": "Q203 (high side B) and Q202 (low side A) conduct"}
  ],
  "loops": {
-  "HL_HB_A": {"nH_max": 6.0, "why": "turn-off spike under 2.5 V (10 % of the 24 V supply) at 13 A (1.3 x 10 A) commutating in 30 ns (half the 60 ns edge the DRV8701's 100 / 300 mA gate drive gives): L = 2.5 V x 30 ns / 13 A = 5.8 nH. The part-rating limit of the hot-loop gate (48 nH, 60 V FETs on a 39 V clamp) is far looser."},
+  "HL_HB_A": {"nH_max": 6.0, "why": "turn-off spike under 2.5 V (10 % of the 24 V supply) at 13 A (1.3 x 10 A) commutating in 30 ns (half the 60 ns edge the DRV8701's 100 / 200 mA gate drive gives): L = 2.5 V x 30 ns / 13 A = 5.8 nH. The part-rating limit of the hot-loop gate (48 nH, 60 V FETs on a 39 V clamp) is far looser."},
   "HL_HB_B": {"nH_max": 6.0, "why": "as HL_HB_A"},
   "HL_BUCK": {"nH_max": 3.0, "why": "spike under 1 V at 0.78 A (1.3 x 0.6 A) commutating in 2.5 ns (half the 5 ns edge of the LMR16006): L = 1 V x 2.5 ns / 0.78 A = 3.2 nH; kept low because this 0.7 MHz converter's edge is the board's fastest and sits near the sense amplifier."}
  },

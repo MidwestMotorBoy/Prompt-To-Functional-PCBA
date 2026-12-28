@@ -14,10 +14,15 @@ see "Changes 2026-12-27 after review" at the end. The board is in `layout/`. **N
   powers the board through a body diode and is shorted as soon as the driver brakes.
 - **Do not hot-plug a stiff 24 V source.** The bank is 880 uF with about 3 mohm: the inrush is limited by the leads only.
   Switch the supply on, or add a soft start. Not simulated or measured.
+- **PWM mode: drive/brake only (CTL-004).** Hold one IN high and put the PWM on the other: low = drive, high = brake. Never hold
+  one IN low and PWM the other: in the off time the motor current then returns into VM through two body diodes, the bulk bank
+  sees 10 A rms at 10 A and 50 % duty against its 8.9 A rating, and the diodes burn 4 to 8 W. Both IN low only to stop or on a fault.
+- **When the firmware stops (FLT-004).** TIM1 keeps its last duty without the core. Switch on the independent watchdog, stop TIM1
+  on debug halt, and wire the clock failure (CSS) to TIM1's break, with idle levels low on CH1 and CH3N.
 - **Stopping.** IN1 = IN2 = 0 coasts, IN1 = IN2 = 1 brakes. Braking shorts the motor through the two low-side FETs: the
   current is back-EMF over motor resistance, it does not pass the shunt, ISENSE reads zero and the 20 A limit does not act.
   Firmware must lower the duty no faster than the motor slows, never reverse at speed, brake only at low speed, and coast
-  on a fault or above 28 V on VM. The driver's own chopping off-time (about 25 us) is also a brake.
+  on a fault or above 26 V on VM (the SMBJ24CA may conduct from 26.7 V). The driver's own chopping off-time (about 25 us) is also a brake.
 - **PWM pins.** IN1 = PB1 = TIM1_CH3N, IN2 = PA8 = TIM1_CH1. Not TIM3_CH4 on PB1: TIM3 counts the encoder.
 - **Current reading.** Trigger the ADC from TIM1 near the end of the on-time. On-times under about 3 us cannot be read.
 - **Current limit.** VREF = 0.955 x DAC (R214, R202), DAC buffer on. The buffered DAC does not go below about 0.2 V, so
@@ -45,9 +50,9 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
   no coast). It drives the high-side gates from a **charge pump** (VCP, CPH/CPL), not from bootstrap capacitors. The prompt
   named the DRV8701 and also said "bootstrap supplies". The two do not fit together, so the named part was kept. Its charge
   pump allows 100 % duty.
-- Current limit: the driver's own chopping, set by the MCU's DAC on VREF. The trip current is VREF / (20 x 3 mohm),
-  so a 20 A limit needs VREF = 1.2 V. VREF is pulled low and the driver sleeps at reset.
-- Bridge FETs: CSD18540Q5B (60 V, 2.2 mohm, SON 5x6). Gate current set to 100 mA source / 300 mA sink (R201 = 1M).
+- Current limit: the driver's own chopping, set by the MCU's DAC on VREF. The trip current is (VREF - VOFF) / (gain x 3 mohm).
+  VREF = 1.2 V gives 19.2 A typical, 14.4 A (gain 22, VOFF 250 mV) to 22.2 A (gain 18, VOFF 0). Measure VOFF at zero current and correct VREF. VREF is pulled low and the driver sleeps at reset.
+- Bridge FETs: CSD18540Q5B (60 V, 2.2 mohm, SON 5x6). Gate current set to 100 mA source / 200 mA sink (R201 = 1M).
   4.7 ohm gate resistors.
 - Reverse-polarity protection: an SQJ409EP P-FET (-40 V) with a 15 V gate-clamp zener.
 - 3.3 V rail: LMR16006X buck (60 V, 0.7 MHz, needs an external Schottky), 22 uH. Not the 2.1 MHz Y version: 3.3 V from
@@ -92,7 +97,7 @@ Layout facts declared in the code (and written to `out/constraints.json`):
 | Intent gate | in `build.sh` (`limits/`, `limitsmap.json`) | no findings, 1 waiver (a connector). On the first version a mutation test (GL1 13 V, VM 48 V, NFAULT 6 V, Q201 VGS 21 V) gave the 5 expected findings |
 | Drawn sheets | in `build.sh` | KiCad's netlist of the sheets equals the code netlist, 0 differences; `out/sheets/hbridge.pdf` |
 | ERC | in `build.sh` | 3 errors, all "power pin not driven": the drawer puts no power flags on the sheets |
-| Layout | `layout/rebuild.sh <work folder>` | the numbers at the end of this file. Run a second time without the grade step on 2026-12-27: again 0 unconnected, 0 DRC errors |
+| Layout | `layout/rebuild.sh <work folder>` | the numbers at the end of this file. Run a second time without the grade step on 2026-12-28, with the same copper as the graded run: again 0 unconnected, 0 DRC errors |
 | Start board | `tools/import/netlist_to_board.py` + `place/park.py` + `place/apply.py` | `make_start_board.sh`: 6 connectors and 4 holes placed, 97 parts parked; pin/pad check clean |
 
 `symbols/hbridge.kicad_sym` holds the DRV8701P symbol, which KiCad's library does not have. It is written by
@@ -113,8 +118,8 @@ Limits marked UNVERIFIED in their files have not been read in a datasheet.
    charged. An ideal-diode controller (for example LM74700) with an N-FET is the better part if this matters.
 3. **Loss in Q101:** at 10 A it dissipates about 0.7 W at 7 mohm. Check the copper and the temperature.
 4. **Unconfirmed pin data:**
-   - STM32G0B1 FDCAN1 on PA11 / PA12 (AF9) is from memory. The oscillator's pin order and ratings (`limits/OSC8M.json`) too:
-     its datasheet could not be read from here. The VQFN-24 exposed-pad size of the DRV8701 is not
+   - STM32G0B1 FDCAN1 on PA11 / PA12 is AF3 in ST's table 13 (DS13560). The oscillator's pin order and ratings
+     (`limits/OSC8M.json`) are from memory: its datasheet could not be read from here. The VQFN-24 exposed-pad size of the DRV8701 is not
      confirmed (footprint EP 2.45 mm).
    - The wire-entry side of the MKDS terminal footprints is assumed to be +y local, as PD Tap assumed; check it
      against the drawing.
@@ -132,6 +137,8 @@ Limits marked UNVERIFIED in their files have not been read in a datasheet.
 11. The three "power pin not driven" ERC errors remain: the supplies reach the chips through connectors, FETs and an inductor.
 
 ## Bulk bank: why it carries 10 A
+
+All of this holds for drive/brake PWM only, see the rules above.
 
 The bridge takes a 0 to 10 A square wave from VM. Its rms ripple is I x sqrt(D(1-D)): 5.0 A at 50 % duty, 3.0 A at 10 %.
 `ripple.py` divides it over the cans, harmonic by harmonic, and takes nothing off for the ceramics or the supply leads.
@@ -163,14 +170,17 @@ Five times more copper resistance and inductance in `ripple.py` changes the hott
 | C6, no fuse | Not fitted. Printed on the board, requirement SRC-005 and the first rule above |
 | C7, 5 V encoders | Not done: the owner must say which encoder. 3V3 is printed at the pin |
 | C8, terminal order number | 1711725 |
-| L1, VIN under H1 | No VIN copper within 4.0 mm of the hole |
-| L2, no names | `labels.json`: supply, polarity, motor A / B, every header pin, LEDs, jumper, test pads. 44 references are hidden for room |
+| L1, VIN under H1 | No VIN copper within 4.0 mm of the hole's centre (an M3 washer reaches 3.5 mm) |
+| L2, no names | `labels.json`: supply, polarity, motor A / B, every header pin, LEDs, jumper, test pads. 61 references are hidden: no room, or nearer to another part |
 | L3, 2 oz not on the order | The fab tool's notes now carry it; also open item 10 |
 | L4, no test points | 18, among them a ground clip hole and ground pads near each motor node |
 | L5, one ground via at U201 | Nine in the exposed pad |
 | L6, solid joins | Four 0.5 mm spokes at the ground pins of J401 to J404 and the clip hole. J101 stays solid for the 10 A, so it needs a strong iron |
 | Order notes | The fab tool was fixed after the review; the package made here has the DFM result in it |
 | TVS rule (old soft-rule failure) | D101's ground pad has three more vias beside it |
+| Second review, 2026-12-28 | PWM mode rule, stop on a hung firmware, trip formula with offset, 26 V, 24 V and 15 A texts, sink current 200 mA |
+| Vias in small pads | The copper planner set 61 ground and supply vias inside small solder pads. `layout/viagap.py` moves them beside the pads |
+| Text beside the wrong part | `layout/refcheck.py`: a function text must be nearest to its own part, a reference that is nearer to another part is hidden |
 | C401 | MPN text now names the 16 V part behind the code |
 
 The layout by the kit's own grade (field solvers and KiCad's DRC, no hardware):
@@ -180,7 +190,7 @@ The layout by the kit's own grade (field solvers and KiCad's DRC, no hardware):
 | Size, parts | 62 x 46 mm, 80 | 76 x 46 mm, 103 |
 | Unconnected, DRC errors | 0, 0 | 0, 0 |
 | Hard rules, soft rules | 0 of 0, 8 of 9 | 0 of 0, 10 of 10 |
-| Hot loops buck / A / B | 1.29 / 2.77 / 2.06 nH | 1.25 / 2.79 / 2.05 nH |
-| Copper loss at 10 A | 0.278 W | 0.303 W |
-| Hottest copper rise, still air | 44.4 K | 41.6 K |
-| Noise on ENC_I_IN (encoder index before its filter), budget 330 mV | 36 mV | 346 mV, 5 % over; 2.3 of 10 mV after the filter |
+| Hot loops buck / A / B | 1.29 / 2.77 / 2.06 nH | 1.26 / 2.74 / 2.06 nH |
+| Copper loss at 10 A | 0.278 W | 0.301 W |
+| Hottest copper rise, still air | 44.4 K | 41.4 K |
+| Noise on ENC_I_IN (encoder index before its filter), budget 330 mV | 36 mV | 345 mV, 4 % over; 2.5 of 10 mV after the filter |

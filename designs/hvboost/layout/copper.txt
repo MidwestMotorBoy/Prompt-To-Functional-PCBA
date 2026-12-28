@@ -106,15 +106,15 @@ track FBX F.Cu 0.15 130.85,126.65 131.4,126.1 132.875,126.1 133.0,125.975
 track VC F.Cu 0.15 132.5,123.65 132.5,124.2 130.95,124.2 130.725,124.425
 track VC F.Cu 0.15 130.725,124.55 130.725,123.7 128.275,123.7 127.425,124.55
 # --- over-voltage shutdown: collector of Q202 to R201 / U201, clear of the divider strings
-via SHDN 133.0,132.75 131.5,122.85
-track SHDN F.Cu 0.15 133.9325,133.4 133.65,133.4 133.0,132.75
-track SHDN B.Cu 0.15 133.0,132.75 133.0,129.5 131.9,128.4 131.9,123.25 131.5,122.85
-track SHDN F.Cu 0.15 131.5,122.85 130.775,122.85
-# --- test pad on its base, round the end of the monitor string
-via OVP_B 134.7,134.6 133.3,138.95
+via SHDN 133.0,132.75 133.0,132.2 131.5,122.85 131.5,123.4
+track SHDN F.Cu 0.15 133.9325,133.4 133.65,133.4 133.0,132.75 133.0,132.2
+track SHDN B.Cu 0.15 133.0,132.75 133.0,129.5 131.9,128.4 131.9,123.8 131.5,123.4 131.5,122.85
+track SHDN F.Cu 0.15 131.5,123.4 131.5,122.85 130.775,122.85
+# --- test pad on its base, between the end of the monitor string and R403, out of the marked high-voltage area
+via OVP_B 134.7,134.6 129.25,134.2
 track OVP_B F.Cu 0.15 135.8,134.35 134.95,134.35 134.7,134.6
-track OVP_B In2.Cu 0.15 134.7,134.6 133.4,134.6 133.0,135.0 133.0,138.65 133.3,138.95
-track OVP_B F.Cu 0.15 133.3,138.95 135.0,138.95
+track OVP_B In2.Cu 0.15 134.7,134.6 134.35,134.95 129.7,134.95 129.25,134.5 129.25,134.2
+track OVP_B F.Cu 0.15 129.25,134.2 128.45,133.4
 # --- no open via in the big ground pads either: planner vias out, vias beside the pads of C209 / C210 instead
 unvia GND 113.25,108.75 113.85,114.75 133.45,121.55 151.05,103.95 151.85,104.15 153.65,103.35 153.65,104.15
 via GND 150.0,102.3 152.0,102.3 154.2,102.3 156.2,102.3

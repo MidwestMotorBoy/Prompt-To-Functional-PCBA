@@ -357,12 +357,13 @@
    "allow_before": [
     "C101",
     "C104",
+    "R105",
     "TP1"
    ],
    "stub_mm_max": 2.0,
    "gnd_vias_min": 1,
    "hard": false,
-   "why": "VBUS pin of the array (its rail clamp) on VBUS before the current-limited switch U103; C101 and C104 (the bypasses at the receptacle and at U103) and TP1 (a bare test pad, nothing to protect) may branch off first. A long stub to pin 5 makes the rail clamp late."
+   "why": "VBUS pin of the array (its rail clamp) on VBUS before the current-limited switch U103; C101, C104 (the bypasses at the receptacle and at U103), R105 (1 ohm, the damping branch) and TP1 (a bare test pad, nothing to protect) may branch off first. A long stub to pin 5 makes the rail clamp late."
   },
   {
    "kind": "crystal",

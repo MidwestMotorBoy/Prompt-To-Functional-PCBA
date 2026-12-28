@@ -18,7 +18,7 @@ def bad(v, x, y, stub, pour):
     if any(g.distance(c) < 0.46 + DR - 0.15 for p, g in pads if p["drill"] and p["ref"] == "J101"): return True   # slots: the ring round them is 0.15 mm or more
     if any(g.distance(c) < DR + GAP - 0.002 for p, g in f_small): return True
     if any(k.distance(c) < 0.25 for k in keep): return True
-    if not (100.6 < x < 165.4 and 105.4 < y < 124.6): return True
+    if not (100.6 < x < 166.4 and 105.4 < y < 124.6): return True
     for t in S["tracks"]:
         if t["net"] == n: continue
         q = LineString([t["a"], t["b"]])

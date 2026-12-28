@@ -139,15 +139,15 @@
   "C210": {
    "block": "Hub",
    "fields": {
-    "LCSC": "C52923",
-    "MPN": "CL05A105KA5NQNC",
-    "Notes": "checklist: bulk of 0.1 uF or more, ESR 2 ohm or less, close to the pin"
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Notes": "data sheet DS00001692 table 3-2 p.14: up to 0.1 uF, low ESR. 1 uF was too much; with the 10 nF the pin sees 0.11 uF nominal"
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
    "order": 21,
    "section": "Internal regulator filters",
-   "value": "1u 16V"
+   "value": "100n 16V"
   },
   "C211": {
    "block": "Hub",
@@ -165,14 +165,15 @@
   "C212": {
    "block": "Hub",
    "fields": {
-    "LCSC": "C52923",
-    "MPN": "CL05A105KA5NQNC"
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC",
+    "Notes": "as C210: data sheet table 3-2 p.14 allows up to 0.1 uF"
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
    "order": 23,
    "section": "Internal regulator filters",
-   "value": "1u 16V"
+   "value": "100n 16V"
   },
   "C213": {
    "block": "Hub",

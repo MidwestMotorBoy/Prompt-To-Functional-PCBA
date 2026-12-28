@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/usbhub.kicad_sch")
-		(date "2026-12-27T23:13:25")
+		(date "2026-12-28T00:02:32")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -1604,15 +1604,15 @@
 		)
 		(comp
 			(ref "C210")
-			(value "1u 16V")
+			(value "100n 16V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C52923")
+					(name "LCSC") "C1525")
 				(field
-					(name "MPN") "CL05A105KA5NQNC")
+					(name "MPN") "CL05B104KO5NNNC")
 				(field
-					(name "Notes") "checklist: bulk of 0.1 uF or more, ESR 2 ohm or less, close to the pin")
+					(name "Notes") "data sheet DS00001692 table 3-2 p.14: up to 0.1 uF, low ESR. 1 uF was too much; with the 10 nF the pin sees 0.11 uF nominal")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -1629,15 +1629,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C52923")
+				(value "C1525")
 			)
 			(property
 				(name "MPN")
-				(value "CL05A105KA5NQNC")
+				(value "CL05B104KO5NNNC")
 			)
 			(property
 				(name "Notes")
-				(value "checklist: bulk of 0.1 uF or more, ESR 2 ohm or less, close to the pin")
+				(value "data sheet DS00001692 table 3-2 p.14: up to 0.1 uF, low ESR. 1 uF was too much; with the 10 nF the pin sees 0.11 uF nominal")
 			)
 			(property
 				(name "Sheetname")
@@ -1748,13 +1748,15 @@
 		)
 		(comp
 			(ref "C212")
-			(value "1u 16V")
+			(value "100n 16V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C52923")
+					(name "LCSC") "C1525")
 				(field
-					(name "MPN") "CL05A105KA5NQNC")
+					(name "MPN") "CL05B104KO5NNNC")
+				(field
+					(name "Notes") "as C210: data sheet table 3-2 p.14 allows up to 0.1 uF")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -1771,11 +1773,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C52923")
+				(value "C1525")
 			)
 			(property
 				(name "MPN")
-				(value "CL05A105KA5NQNC")
+				(value "CL05B104KO5NNNC")
+			)
+			(property
+				(name "Notes")
+				(value "as C210: data sheet table 3-2 p.14 allows up to 0.1 uF")
 			)
 			(property
 				(name "Sheetname")

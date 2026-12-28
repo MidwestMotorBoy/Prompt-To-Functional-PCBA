@@ -20,7 +20,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 10,
+   "order": 12,
    "section": "Current limit, reverse block, 3.3 V LDO",
    "value": "10u 25V"
   },
@@ -32,7 +32,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 11,
+   "order": 13,
    "section": "Current limit, reverse block, 3.3 V LDO",
    "value": "10u 25V"
   },
@@ -48,31 +48,19 @@
    "section": "Current limit, reverse block, 3.3 V LDO",
    "value": "100n 16V"
   },
+  "C105": {
+   "block": "USB Power",
+   "fields": {
+    "LCSC": "C1779",
+    "MPN": "CL21A475KAQNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "order": 9,
+   "section": "Current limit, reverse block, 3.3 V LDO",
+   "value": "4.7u 25V"
+  },
   "C201": {
-   "block": "MCU",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC"
-   },
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "order": 21,
-   "section": "RP2040",
-   "value": "100n 16V"
-  },
-  "C202": {
-   "block": "MCU",
-   "fields": {
-    "LCSC": "C1525",
-    "MPN": "CL05B104KO5NNNC"
-   },
-   "footprint": "Capacitor_SMD:C_0402_1005Metric",
-   "lib": "Device:C",
-   "order": 22,
-   "section": "RP2040",
-   "value": "100n 16V"
-  },
-  "C203": {
    "block": "MCU",
    "fields": {
     "LCSC": "C1525",
@@ -84,7 +72,7 @@
    "section": "RP2040",
    "value": "100n 16V"
   },
-  "C204": {
+  "C202": {
    "block": "MCU",
    "fields": {
     "LCSC": "C1525",
@@ -96,7 +84,7 @@
    "section": "RP2040",
    "value": "100n 16V"
   },
-  "C205": {
+  "C203": {
    "block": "MCU",
    "fields": {
     "LCSC": "C1525",
@@ -108,7 +96,7 @@
    "section": "RP2040",
    "value": "100n 16V"
   },
-  "C206": {
+  "C204": {
    "block": "MCU",
    "fields": {
     "LCSC": "C1525",
@@ -120,7 +108,7 @@
    "section": "RP2040",
    "value": "100n 16V"
   },
-  "C207": {
+  "C205": {
    "block": "MCU",
    "fields": {
     "LCSC": "C1525",
@@ -132,7 +120,7 @@
    "section": "RP2040",
    "value": "100n 16V"
   },
-  "C208": {
+  "C206": {
    "block": "MCU",
    "fields": {
     "LCSC": "C1525",
@@ -144,7 +132,7 @@
    "section": "RP2040",
    "value": "100n 16V"
   },
-  "C209": {
+  "C207": {
    "block": "MCU",
    "fields": {
     "LCSC": "C1525",
@@ -156,6 +144,30 @@
    "section": "RP2040",
    "value": "100n 16V"
   },
+  "C208": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 30,
+   "section": "RP2040",
+   "value": "100n 16V"
+  },
+  "C209": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C1525",
+    "MPN": "CL05B104KO5NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lib": "Device:C",
+   "order": 31,
+   "section": "RP2040",
+   "value": "100n 16V"
+  },
   "C210": {
    "block": "MCU",
    "fields": {
@@ -164,7 +176,7 @@
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
-   "order": 30,
+   "order": 32,
    "section": "RP2040",
    "value": "1u 25V"
   },
@@ -176,7 +188,7 @@
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
-   "order": 31,
+   "order": 33,
    "section": "RP2040",
    "value": "1u 25V"
   },
@@ -189,7 +201,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 32,
+   "order": 34,
    "section": "RP2040",
    "value": "10u 10V"
   },
@@ -201,7 +213,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 36,
+   "order": 38,
    "section": "RP2040",
    "value": "2.2u 10V"
   },
@@ -213,7 +225,7 @@
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
-   "order": 37,
+   "order": 39,
    "section": "RP2040",
    "value": "100n 16V"
   },
@@ -225,7 +237,7 @@
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
-   "order": 41,
+   "order": 43,
    "section": "12 MHz crystal",
    "value": "15p 50V"
   },
@@ -237,7 +249,7 @@
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
-   "order": 42,
+   "order": 44,
    "section": "12 MHz crystal",
    "value": "15p 50V"
   },
@@ -249,7 +261,7 @@
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
-   "order": 45,
+   "order": 47,
    "section": "QSPI flash",
    "value": "100n 16V"
   },
@@ -261,7 +273,7 @@
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
-   "order": 60,
+   "order": 62,
    "section": "I2C: Qwiic and SHT40",
    "value": "100n 16V"
   },
@@ -273,7 +285,7 @@
    },
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lib": "Device:C",
-   "order": 62,
+   "order": 64,
    "section": "LEDs",
    "value": "100n 16V"
   },
@@ -285,7 +297,7 @@
    },
    "footprint": "Diode_SMD:D_SOD-123",
    "lib": "usbdev:D_Schottky_Feed",
-   "order": 8,
+   "order": 10,
    "section": "Current limit, reverse block, 3.3 V LDO",
    "value": "B5819W"
   },
@@ -297,7 +309,7 @@
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
-   "order": 13,
+   "order": 15,
    "section": "Power LED",
    "value": "green"
   },
@@ -310,7 +322,7 @@
    },
    "footprint": "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm",
    "lib": "LED:WS2812B-2020",
-   "order": 61,
+   "order": 63,
    "section": "LEDs",
    "value": "WS2812B-2020"
   },
@@ -322,7 +334,7 @@
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
-   "order": 64,
+   "order": 66,
    "section": "LEDs",
    "value": "blue"
   },
@@ -347,7 +359,7 @@
    },
    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical",
    "lib": "Connector_Generic:Conn_01x15",
-   "order": 48,
+   "order": 50,
    "section": "Pin headers",
    "value": "DNP GP0-GP11"
   },
@@ -360,7 +372,7 @@
    },
    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical",
    "lib": "Connector_Generic:Conn_01x15",
-   "order": 49,
+   "order": 51,
    "section": "Pin headers",
    "value": "DNP PWR ADC GP16-21"
   },
@@ -373,7 +385,7 @@
    },
    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
    "lib": "Connector_Generic:Conn_01x03",
-   "order": 50,
+   "order": 52,
    "section": "Pin headers",
    "value": "DNP SWD"
   },
@@ -385,7 +397,7 @@
    },
    "footprint": "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
    "lib": "Connector_Generic_MountingPin:Conn_01x04_MountingPin",
-   "order": 54,
+   "order": 56,
    "section": "I2C: Qwiic and SHT40",
    "value": "Qwiic"
   },
@@ -421,7 +433,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 12,
+   "order": 14,
    "section": "Power LED",
    "value": "1k"
   },
@@ -437,6 +449,18 @@
    "section": "Current limit, reverse block, 3.3 V LDO",
    "value": "49.9k"
   },
+  "R105": {
+   "block": "USB Power",
+   "fields": {
+    "LCSC": "C25271",
+    "MPN": "0805W8F100KT5E"
+   },
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "lib": "Device:R",
+   "order": 8,
+   "section": "Current limit, reverse block, 3.3 V LDO",
+   "value": "1R"
+  },
   "R201": {
    "block": "MCU",
    "fields": {
@@ -446,7 +470,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "usbdev:R_Feed",
-   "order": 33,
+   "order": 35,
    "section": "RP2040",
    "value": "200R"
   },
@@ -458,7 +482,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 38,
+   "order": 40,
    "section": "USB series resistors",
    "value": "27R"
   },
@@ -470,7 +494,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 39,
+   "order": 41,
    "section": "USB series resistors",
    "value": "27R"
   },
@@ -483,7 +507,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 43,
+   "order": 45,
    "section": "12 MHz crystal",
    "value": "1k"
   },
@@ -496,7 +520,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 46,
+   "order": 48,
    "section": "QSPI flash",
    "value": "10k"
   },
@@ -509,7 +533,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 47,
+   "order": 49,
    "section": "QSPI flash",
    "value": "1k"
   },
@@ -521,7 +545,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 57,
+   "order": 59,
    "section": "I2C: Qwiic and SHT40",
    "value": "2.2k"
   },
@@ -533,7 +557,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 58,
+   "order": 60,
    "section": "I2C: Qwiic and SHT40",
    "value": "2.2k"
   },
@@ -545,7 +569,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 53,
+   "order": 55,
    "section": "Buttons",
    "value": "10k"
   },
@@ -557,7 +581,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 63,
+   "order": 65,
    "section": "LEDs",
    "value": "1k"
   },
@@ -569,7 +593,7 @@
    },
    "footprint": "Button_Switch_SMD:SW_SPST_PTS810",
    "lib": "Switch:SW_Push",
-   "order": 51,
+   "order": 53,
    "section": "Buttons",
    "value": "BOOTSEL"
   },
@@ -581,7 +605,7 @@
    },
    "footprint": "Button_Switch_SMD:SW_SPST_PTS810",
    "lib": "Switch:SW_Push",
-   "order": 52,
+   "order": 54,
    "section": "Buttons",
    "value": "RESET"
   },
@@ -590,7 +614,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 14,
+   "order": 16,
    "section": "Test points",
    "value": "VBUS"
   },
@@ -599,7 +623,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 56,
+   "order": 58,
    "section": "I2C: Qwiic and SHT40",
    "value": "SCL"
   },
@@ -608,7 +632,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 15,
+   "order": 17,
    "section": "Test points",
    "value": "VBUS_F"
   },
@@ -617,7 +641,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 16,
+   "order": 18,
    "section": "Test points",
    "value": "5V"
   },
@@ -626,7 +650,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 17,
+   "order": 19,
    "section": "Test points",
    "value": "3V3"
   },
@@ -635,7 +659,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 18,
+   "order": 20,
    "section": "Test points",
    "value": "GND"
   },
@@ -644,7 +668,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 19,
+   "order": 21,
    "section": "Test points",
    "value": "GND"
   },
@@ -653,7 +677,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 34,
+   "order": 36,
    "section": "RP2040",
    "value": "1V1"
   },
@@ -662,7 +686,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 35,
+   "order": 37,
    "section": "RP2040",
    "value": "AVDD"
   },
@@ -671,7 +695,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 55,
+   "order": 57,
    "section": "I2C: Qwiic and SHT40",
    "value": "SDA"
   },
@@ -697,7 +721,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
    "lib": "Regulator_Linear:AP7361C-33E",
-   "order": 9,
+   "order": 11,
    "section": "Current limit, reverse block, 3.3 V LDO",
    "value": "AP7361C-33E"
   },
@@ -722,7 +746,7 @@
    },
    "footprint": "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm",
    "lib": "MCU_RaspberryPi:RP2040",
-   "order": 20,
+   "order": 22,
    "section": "RP2040",
    "value": "RP2040"
   },
@@ -734,7 +758,7 @@
    },
    "footprint": "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm",
    "lib": "Memory_Flash:W25Q128JVS",
-   "order": 44,
+   "order": 46,
    "section": "QSPI flash",
    "value": "W25Q128JVSIQ"
   },
@@ -747,7 +771,7 @@
    },
    "footprint": "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
    "lib": "Sensor_Humidity:SHT4x",
-   "order": 59,
+   "order": 61,
    "section": "I2C: Qwiic and SHT40",
    "value": "SHT40-AD1B"
   },
@@ -760,7 +784,7 @@
    },
    "footprint": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
    "lib": "Device:Crystal_GND24",
-   "order": 40,
+   "order": 42,
    "section": "12 MHz crystal",
    "value": "12MHz 10pF"
   }
@@ -1061,6 +1085,10 @@
    ],
    [
     "C104",
+    "2"
+   ],
+   [
+    "C105",
     "2"
    ],
    [
@@ -1774,6 +1802,10 @@
     "B9"
    ],
    [
+    "R105",
+    "1"
+   ],
+   [
     "TP1",
     "1"
    ],
@@ -1788,6 +1820,16 @@
    [
     "U103",
     "3"
+   ]
+  ],
+  "VBUS_DAMP": [
+   [
+    "C105",
+    "1"
+   ],
+   [
+    "R105",
+    "2"
    ]
   ],
   "VBUS_F": [

@@ -141,7 +141,7 @@
       "max": 10400,
       "unit": "ohm"
      },
-     "basis": "R219 10k; with the red lead on TP9 the base-emitter diode of Q202 can take some of the meter's current and read lower. Diode mode: 0.55 to 0.7 V. 10k both ways and no diode reading = Q202 missing or turned",
+     "basis": "R219 10k; with the red lead on TP9 the base-emitter diode of Q202 can take some of the meter's current and read lower. Diode mode: 0.55 to 0.7 V. 10k both ways and no diode reading = Q202 missing or turned. Under 1 kohm: C211, R219 or the base-emitter junction of Q202 is shorted, the shutdown can never trip and nothing shows it in normal use",
      "feeds": "go / no-go for ever enabling the converter: this path is the only thing that stops the output when the feedback is lost"
     },
     {
@@ -361,7 +361,7 @@
    "assume": {
     "U201": true
    },
-   "setup": "A PERSON DOES THIS; an agent never fits JP201 or commands EN. Why a temporary part: the output of a boost is set by its feedback divider, not by the input voltage, so the only way to a first light below 60 V is the divider. With the supply off and HV measured under 5 V: replace R212 (10.2k, 0603) by 39k 1 %. Regulation point becomes 1.6 V x (1 + 1080k / 39k) = 45.9 V. Power up with JP201 off and repeat the ratio check: HV / FBX must now be 28.7 (27.8 to 29.6). Supply off. Solder or clip on, now: DMM on HV (J301 pin 4 to pin 1), scope 10x probe on HV_SW with a short ground to GND at R207 (probe fixed, not hand-held). Unplug the SWD probe (or have it on an isolator). Fit JP201. Supply on, 12 V, limit 200 mA. Then command EN from the firmware (if there is no firmware command yet: a switch on a lead from J401 pin 1 (3V3) to JP201 pin 2 (EN_ARM), fitted with the power off, does the same through R201). This state is still treated as hazardous: one open resistor in the feedback string and the output goes up to the 186 to 224 V over-voltage shutdown, whose level has not been proven at this point.",
+   "setup": "A PERSON DOES THIS; an agent never fits JP201 or commands EN. Why a temporary part: the output of a boost is set by its feedback divider, not by the input voltage, so the only way to a first light below 60 V is the divider. With the supply off and HV measured under 5 V: replace R212 (10.2k, 0603) by 39k 1 %. Regulation point becomes 1.6 V x (1 + 1080k / 39k) = 45.9 V. Power up with JP201 off and repeat the ratio check: HV / FBX must now be 28.7 (27.8 to 29.6). Supply off. Solder or clip on, now: DMM on HV (J301 pin 4 to pin 1), scope 10x probe on HV_SW with a short ground to GND at R207 (probe fixed, not hand-held). Unplug the SWD probe (or have it on an isolator). Then ONE of two ways to enable. (A) With firmware: fit JP201, supply on, 12 V, limit 200 mA, command EN. (B) Without a firmware command: JP201 NOT fitted when the switch lead is used; a lead with a switch and a 1 kohm resistor in series from J401 pin 1 (3V3) to JP201 pin 2 (EN_ARM), put on with the power off; supply on, 12 V, limit 200 mA, close the switch. With JP201 fitted that lead would tie 3V3 to PA1, which the firmware drives low. Way B has no firmware stop: the switch is the only one, keep a hand on it, and S4D.FW.monitor needs way A. This state is still treated as hazardous: one open resistor in the feedback string and the output goes up to the 186 to 224 V over-voltage shutdown, whose level has not been proven at this point.",
    "stop_if": [
     "HV passes 50 V: EN off at once (the feedback is not in control; the next stop is the over-voltage shutdown at 186 to 224 V)",
     "the supply sits in current limit for more than a second",
@@ -461,7 +461,7 @@
      "expect": {
       "ok": "switch closed: SHDN under 0.3 V, HV falls to VIN minus a diode drop; open: SHDN 3.0 V, HV back at 46 V"
      },
-     "basis": "base current (3.3 - 0.7) / 4.7k - 0.07 mA = 0.48 mA; R201 brings 0.3 mA into SHDN: Q202 (gain 40 or more) saturates. This proves Q202, its joints, R201 and the stop; D202 and R218 are proven only in S4H",
+     "basis": "base current (3.3 - 0.7) / 4.7k - 0.07 mA = 0.48 mA; R201 brings 0.3 mA into SHDN: Q202 (gain 40 or more) saturates. This proves Q202, its joints, R201 and the stop; D202 and R218 are proven only in S4H. It also finds the faults that give no sign in normal use: C211 or R219 shorted, base to emitter of Q202 shorted, an open joint of Q202, broken copper from Q202 to SHDN. Repeat it after any rework on Q202, R219, C211, R201, U201 or their copper",
      "feeds": "half of the over-voltage shutdown, before 171 V is made",
      "hazardous": true
     },
@@ -473,7 +473,7 @@
      "expect": {
       "ok": "EN low in both cases, latched until a new command"
      },
-     "basis": "requirement FLT-004. HV is never under VIN minus a diode drop, so near zero means an open monitor string or an open copper link to it, and that link also feeds D202",
+     "basis": "requirement FLT-004. HV is never under VIN minus a diode drop, so near zero means an open monitor string or an open copper link to it, and that link also feeds D202. The 185 V limit holds only with the ADC corrected by VREFINT and calibrated against a meter (S4E.HVMON.cal): uncalibrated the reading is up to 5 % off, so it could trip at 176 V, inside the normal 164-178 V",
      "feeds": "firmware over-voltage layer; no firmware for this board is in the repo",
      "hazardous": true
     },
@@ -1043,7 +1043,7 @@
    "why": "UNVERIFIED: a blank STM32G0 runs its ROM bootloader, which may pull up or drive PA2 / PA3 (USART2) and so turn Q301 / Q302 partly on; the tool assumes all GPIOs high-impedance"
   },
   {
-   "rule": "after any rework on the feedback, over-voltage or bleeder parts (R209-R214, R218, R219, C211, Q202, D202, D203, U201) repeat S1.R.HV, S4A.R.FBX, S4A.R.OVP_B, S4A.R.D202 and S4B.FBX.ratio before JP201 is fitted again",
+   "rule": "after any rework on the feedback, over-voltage or bleeder parts (R209-R214, R218, R219, C211, Q202, D202, D203, U201) repeat S1.R.HV, S4A.R.FBX, S4A.R.OVP_B, S4A.R.D202 and S4B.FBX.ratio before JP201 is fitted again. After rework on Q202, R219, C211, R201, U201 or the copper between them also repeat S4D.OVP.low (at 46 V, R212 = 39k) before 171 V is made again",
    "why": "one open or shorted resistor in the string changes the output to anything between the input voltage and 225 V, and a broken over-voltage path gives no sign in normal use"
   },
   {
@@ -1061,6 +1061,10 @@
   {
    "rule": "temperatures (S5.TEMP.*) with a thermal camera only, from a distance. No thermocouple on Q201, D201, L201, Q301, Q302, R207 or any HV resistor while the board is powered",
    "why": "the tab of Q201 is the drain (HV_SW, 172 V switching), the tabs of Q301 / Q302 are the collectors (OUTx, up to 171 V), D201 and L201 carry the switch node: a thermocouple there is a live wire into the meter and an antenna on the switch node"
+  },
+  {
+   "rule": "no unattended use of the board before the firmware layer FLT-004 exists, is calibrated and has passed S4D.FW.monitor",
+   "why": "a broken over-voltage path (D202, R218, Q202 open; C211 or R219 shorted; its copper open) gives no sign, and the feedback is then alone"
   }
  ],
  "skip_checks": {

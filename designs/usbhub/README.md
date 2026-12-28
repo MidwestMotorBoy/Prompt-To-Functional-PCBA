@@ -27,7 +27,8 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
   through a web fetch on 2026-12-27:
   - VDDA33 (pads 5, 10, 29, 36) through a ferrite bead from 3V3, 10 nF at each pin, 4.7 uF bulk on each side of the
     bead; VDD33 (pads 15, 23) 10 nF each.
-  - CRFILT (14) and PLLFILT (34): 10 nF "as close to the pin as possible, without vias" plus 1 uF each, never tied.
+  - CRFILT (14) and PLLFILT (34): 10 nF "as close to the pin as possible, without vias" plus 100 nF each, never tied
+    (data sheet DS00001692 table 3-2 p.14: up to 0.1 uF; the two together are 0.11 uF nominal).
   - RBIAS (35): 12.0 kohm 1 % to ground. 24 MHz crystal with two 18 pF capacitors (no external feedback resistor).
   - RESET_N from a supervisor, not an RC (the checklist advises against an RC): TPS3839G33 on 3V3. It trips at
     3.003 V at least, above the hub's 3.0 V minimum supply.
@@ -56,7 +57,7 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
 | Block | Parts |
 |---|---|
 | Upstream (1xx) | USB-C 16-pin receptacle (HRO TYPE-C-31-M-12), 2 x 5.1k Rd, USBLC6-2SC6, 3 A ferrite bead, AP7361C-33E with 4.7 uF in and out, green LED + 1k, 5 test points (GND x2, VBUS, 5V, 3V3) |
-| Hub (2xx) | USB2514B, VDDA33 bead, 4 x 10 nF VDDA33, 2 x 10 nF VDD33, 2 x 4.7 uF bulk, CRFILT and PLLFILT 10 nF + 1 uF each, 12k RBIAS, 24 MHz crystal (3225) + 2 x 18 pF, TPS3839 supervisor + 100 nF, five strap resistors, 4 test points (VDDA33, RESET_N, SCL, SDA) |
+| Hub (2xx) | USB2514B, VDDA33 bead, 4 x 10 nF VDDA33, 2 x 10 nF VDD33, 2 x 4.7 uF bulk, CRFILT and PLLFILT 10 nF + 100 nF each, 12k RBIAS, 24 MHz crystal (3225) + 2 x 18 pF, TPS3839 supervisor + 100 nF, five strap resistors, 4 test points (VDDA33, RESET_N, SCL, SDA) |
 | Downstream (3xx) | TPS2054B quad switch + 2 x 100 nF, 4 x 10k fault pull-ups; per port: USB-A receptacle, USBLC6-2SC6, 47 uF + 100 nF on the port's VBUS, two test points (switch enable PRTPWR, port 5 V) |
 
 Layout facts declared in the code (written to `out/constraints.json`): currents (VBUS and 5V 0.5 A, 3V3 0.16 A,
@@ -95,7 +96,7 @@ over the In1 ground plane with no via and no crossing; that is why the USB-C rec
 | Copper loss at the declared currents | 0.021 W | 0.017 W |
 
 Soft rules not met: the four "0.76 mm to the next pair" rules, only at the hub's 0.5 mm pins where the pairs start side by
-side, and C212 (PLLFILT 1 uF) at 3.35 mm from its pin instead of 3 mm. Computed skew: downstream 0.02 mm at most,
+side, and C212 (PLLFILT 100 nF) at 3.35 mm from its pin instead of 3 mm. Computed skew: downstream 0.02 mm at most,
 upstream 1.13 mm.
 
 ## Changes 2026-12-27 after review
@@ -109,9 +110,10 @@ upstream 1.13 mm.
 | C5 / L6 no test points | 17 test points. None on CRFILT: the checklist asks for that net without vias or extra copper |
 | L2 port pitch 15 mm | 17 mm; the board grew from 72 to 80 mm |
 | L3 USB-C mouth behind the edge | Body front 0.46 mm in front of the edge, from four public footprints (`tools/review/mating.json`), not from the maker's drawing |
-| L4 copper under the USB-C shell | The VBUS link is on B.Cu, outside the shell. The short D+ link stays on F.Cu under the shell: moving it needs two vias in the pair |
+| L4 copper under the USB-C shell | The VBUS link is on B.Cu, outside the shell. CC2 leaves the pads on the board side and runs on B.Cu, so it no longer crosses the shell wall. The short D+ link stays on F.Cu under the shell: moving it needs two vias in the pair |
 | L5 vias in the hub pad's paste windows | Eight ground vias between the windows, none inside one |
 | Order codes, limits | Codes filled in for all bought parts; limits rewritten from the data sheets with page and quote |
+| Second review | C210 and C212 from 1 uF to 100 nF; CC2 moved from under the shell; references that stood nearer to another part hidden; label "0.5A MAX INCL. HUB" |
 | Port inrush (verifier's note) | Not changed. 47 uF per port is charged from the 5V node; estimated 72 uC against the 50 uC USB allows. Measure at bring-up |
 | Labels, thermal relief | Function at every connector, names at the test points, relief at the connector legs |
 
@@ -133,6 +135,6 @@ board was tested on hardware.
    CFG_SEL straps to 00, VBUS_DET divider) is not drawn.
 6. **Stock:** the USB-A receptacle C6307429 had 16 pieces in the catalogue snapshot of 2026-12-27; five boards need 22 with
    spares. The supervisor (337) and the quad switch (243) are also low. Look again before ordering.
-7. **Footprints not checked against the makers' drawings:** the USB-A and USB-C receptacles (KiCad library footprints), the
-   QFN-36 exposed pad (KiCad's 3.7 x 3.7 mm default). No fiducials are fitted: ask the assembly service.
+7. **Footprints not checked against the makers' drawings:** the USB-A and USB-C receptacles (KiCad library footprints).
+   The QFN-36 exposed pad, 3.7 x 3.7 mm, is confirmed by the data sheet drawing (DS00001692 p.48). No fiducials are fitted: ask the assembly service.
 8. No independent schematic review, no bring-up plan, no firmware (the hub needs none in this strap mode).

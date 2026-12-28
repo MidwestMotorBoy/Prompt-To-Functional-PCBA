@@ -103,11 +103,12 @@ def hub(up, dn, prtpwr, ocs):
         u["CRFILT"] += cr; u["PLLFILT"] += pf
         C("C209", "10n 16V", "0402", cr, gnd, serves="U201.CRFILT", LCSC="C15195", MPN="CL05B103KB5NNNC",
           Notes="checklist: as close to the pin as possible, no vias")
-        C("C210", "1u 16V", "0402", cr, gnd, serves="U201.CRFILT", within_mm=3, LCSC="C52923", MPN="CL05A105KA5NQNC",
-          Notes="checklist: bulk of 0.1 uF or more, ESR 2 ohm or less, close to the pin")
+        C("C210", "100n 16V", "0402", cr, gnd, serves="U201.CRFILT", within_mm=3, LCSC="C1525", MPN="CL05B104KO5NNNC",
+          Notes="data sheet DS00001692 table 3-2 p.14: up to 0.1 uF, low ESR. 1 uF was too much; with the 10 nF the pin sees 0.11 uF nominal")
         C("C211", "10n 16V", "0402", pf, gnd, serves="U201.PLLFILT", LCSC="C15195", MPN="CL05B103KB5NNNC",
           Notes="checklist: as close to the pin as possible, no vias")
-        C("C212", "1u 16V", "0402", pf, gnd, serves="U201.PLLFILT", within_mm=3, LCSC="C52923", MPN="CL05A105KA5NQNC")
+        C("C212", "100n 16V", "0402", pf, gnd, serves="U201.PLLFILT", within_mm=3, LCSC="C1525", MPN="CL05B104KO5NNNC",
+          Notes="as C210: data sheet table 3-2 p.14 allows up to 0.1 uF")
 
         section("Bias and 24 MHz crystal")
         rb = declare(Net("RBIAS"), kind="sensitive", max_v=3.6)

@@ -173,13 +173,13 @@ requirements:
 
   - id: MECH-001
     slot: mech.envelope
-    text: The board shall be 66 x 20.4 mm or smaller, 4 layers, 1.6 mm, 1 oz outer and 0.5 oz inner copper, with all parts on the top side (pin headers from below).
-    value: {max: 66, unit: mm}
+    text: The board shall be 67 x 20.4 mm or smaller, 4 layers, 1.6 mm, 1 oz outer and 0.5 oz inner copper, with all parts on the top side (pin headers from below).
+    value: {max: 67, unit: mm}
     source: derived
     status: open
     rationale: >
       The prompt gives about 45 x 25 to 55 x 30 mm, 4 layers and the layer use. 17.78 mm between the header rows (MECH-004) makes the
-      board 20.4 mm wide; it became 11 mm longer for that. Area 1346 mm2 against 1650 mm2 before. JLC04161H-7628.
+      board 20.4 mm wide; it became 12 mm longer for that. Area 1367 mm2 against 1650 mm2 before. JLC04161H-7628.
     verification: {method: gate, check: req.py area}
     consumers: [mech.json:outline]
 
@@ -281,7 +281,7 @@ requirements:
     status: open
     rationale: >
       README answers. The USB pair impedance (91.8 ohm) is a formula result, not a fab figure (open item 1).
-      Open item 6: 200 nF directly on VBUS, 10 uF behind the current-limited switch.
+      Open item 6: 200 nF and a damping branch (1 ohm + 4.7 uF) directly on VBUS, 10 uF behind the current-limited switch.
     verification: {method: bench, check: enumeration on two hosts}
     consumers: [budgets.json:rules]
 
@@ -328,7 +328,7 @@ budgets:
     parts:
       - {what: 0402 passives, class: chip_0402, n: 34}
       - {what: 0603 passives and LEDs, class: chip_0603, n: 4}
-      - {what: 0805 capacitors, class: chip_0805, n: 2}
+      - {what: "0805 capacitors and R105", class: chip_0805, n: 4}
       - {what: RP2040 QFN-56, area_mm2: 68.2, n: 1}
       - {what: W25Q128 SOIC-8 208 mil, area_mm2: 53.9, n: 1}
       - {what: AP7361C SOT-223, class: sot223, n: 1}
@@ -363,12 +363,12 @@ budgets:
       - {what: WS2812B-2020, n: 1, usd_each: 0.15}
       - {what: pin headers, n: 3, usd_each: 0.3}
       - {what: buttons and Qwiic connector, n: 3, usd_each: 0.15}
-      - {what: other passives, diodes and LEDs, n: 39, usd_each: 0.02}
+      - {what: other passives, diodes and LEDs, n: 41, usd_each: 0.02}
 
 mech:
   req: MECH-001
   origin_mm: [100, 104.8]
-  outline_mm: [66, 20.4]
+  outline_mm: [67, 20.4]
   layers: 4
   copper_oz: {outer: 1, inner: 0.5}
   sides: top

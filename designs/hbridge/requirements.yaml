@@ -33,12 +33,12 @@ requirements:
 
   - id: SRC-001
     slot: source.input
-    text: The board shall run from 12 V to 25 V DC in steady state on the supply terminal (24 V nominal).
-    value: {min: 12, typ: 24, max: 25, unit: V}
+    text: The board shall run from 12 V to 24 V DC in steady state on the supply terminal.
+    value: {min: 12, typ: 24, max: 24, unit: V}
     source: assumed
     status: open
     rationale: >
-      Prompt says 12-24 V; the README assumes 25 V maximum in steady state, which rules out a 24 V lead-acid
+      Prompt says 12-24 V; 24 V is the working voltage of the SMBJ24CA, so it is the steady maximum, which rules out a 24 V lead-acid
       system charging at 28.8 V.
     verification: {method: analysis, check: limits gate max_v on VIN, VM}
     consumers: [top.py, limits, budgets.json:operating_point]
@@ -71,14 +71,14 @@ requirements:
 
   - id: SRC-004
     slot: source.transients
-    text: If the supply is connected reversed at up to 25 V, then the board shall block it with a P-FET and not be damaged.
-    value: {max: 25, unit: V}
+    text: If the supply is connected reversed at up to 24 V, then the board shall block it with a P-FET and not be damaged.
+    value: {max: 24, unit: V}
     source: assumed
     status: open
     rationale: >
       SQJ409EP with a 15 V gate-clamp zener. It does not block a reverse transient while VM is charged; an
       ideal-diode controller is the better part if that matters (README open item 2).
-    verification: {method: bench, check: reversed supply at 25 V, current limited}
+    verification: {method: bench, check: reversed supply at 24 V, current limited}
     consumers: [top.py]
 
   - id: LOAD-001
@@ -93,11 +93,13 @@ requirements:
 
   - id: LOAD-002
     slot: load.motor
-    text: The board shall limit the motor current to 20 A by the driver's chopping, set by the MCU's DAC on VREF.
-    value: {max: 20, unit: A}
+    text: The board shall limit the driven motor current to 22.2 A or less by the driver's chopping, set by the MCU's DAC on VREF (1.2 V, 19 A typical).
+    value: {max: 22.2, unit: A}
     source: assumed
     status: open
-    rationale: Trip current is VREF / (20 x 3 mohm), so 20 A needs VREF = 1.2 V.
+    rationale: >
+      Trip current is (VREF - VOFF) / (gain x 3 mohm). At VREF = 1.2 V: 19.2 A typical (gain 20, VOFF 50 mV), 14.4 A (gain 22,
+      VOFF 250 mV) to 22.2 A (gain 18, VOFF 0), DRV8701 datasheet section 6.5. Firmware measures VOFF at zero current and corrects VREF.
     verification: {method: bench, check: stall current with VREF at 1.2 V}
     consumers: [top.py, firmware]
 
@@ -107,7 +109,7 @@ requirements:
     value: {typ: 3.3, unit: V}
     source: stated
     status: agreed
-    rationale: The prompt (LMR16006Y, 33k / 10k divider for 3.29 V).
+    rationale: The prompt (LMR16006X, 33k / 10k divider for 3.29 V).
     verification: {method: analysis, check: limits gate}
     consumers: [top.py, budgets.power]
 
@@ -162,7 +164,7 @@ requirements:
     text: If the MCU is unpowered, unprogrammed or its pins float, then the bridge shall deliver no motor current.
     source: assumed
     status: open
-    rationale: VREF is pulled low (R202 100k), so the chopping limit is zero until firmware sets the DAC.
+    rationale: NSLEEP, IN1 and IN2 have pull-downs in the driver, so it sleeps until firmware wakes it; VREF is also pulled low (R202 100k).
     verification: {method: analysis, check: schematic review fail-safe defaults}
     consumers: [top.py]
 
@@ -186,7 +188,7 @@ requirements:
     status: open
     rationale: >
       SMBJ24CA plus 4 x 220 uF, which take 0.41 J from 24 V to the clamp (ripple.py). A spinning load can hold more: firmware
-      ramps the duty down no faster than the motor slows, and coasts above 28 V on VM.
+      ramps the duty down no faster than the motor slows, and coasts above 26 V on VM (the clamp may conduct from 26.7 V).
     verification: {method: bench, check: scope VM during braking}
     consumers: [top.py]
 
@@ -277,6 +279,29 @@ requirements:
     verification: {method: bench, check: coast and brake from a low speed with the current on a clamp probe}
     consumers: [top.py, firmware]
 
+  - id: CTL-004
+    slot: controls
+    text: The firmware shall drive the motor in drive/brake PWM only (one IN held high, PWM on the other, low = drive), and shall hold both IN low only to stop or on a fault.
+    source: derived
+    status: open
+    rationale: >
+      With one IN low and PWM on the other the motor current returns into VM through two body diodes in the off time: the bulk bank
+      sees 10 A rms at 50 % duty against its 8.9 A rating (5.0 A in drive/brake, ripple.py) and the diodes burn 4 to 8 W.
+    verification: {method: bench, check: "MOT_A and MOT_B on the scope: one stays at GND, the other goes to GND in the off time, not one diode below it"}
+    consumers: [firmware, bring-up]
+
+  - id: FLT-004
+    slot: faults.firmware
+    text: If the firmware hangs, the core halts in a debugger or the clock fails, then the MCU shall take IN1 and IN2 low.
+    source: derived
+    status: open
+    rationale: >
+      TIM1 runs on without the core, so the bridge would keep its last duty. Firmware: independent watchdog on; TIM1 stopped on debug
+      halt (DBG_TIM1_STOP) and the clock security system wired to TIM1's break, both with the idle and off states of CH1 and CH3N low.
+      The watchdog resets the MCU, its pins float and the driver's pull-downs give coast. DS13560 states the debug freeze with PWM outputs disabled and the clock security system; register names from memory of RM0444.
+    verification: {method: bench, check: "halt the core, stop Y401 and block the watchdog feed in turn, at 12 V into the resistor: IN1 and IN2 go low"}
+    consumers: [firmware, bring-up]
+
   - id: SRC-005
     slot: source.input
     text: The supply lead shall carry a 15 A fast fuse rated 32 V DC or more; the board has none.
@@ -311,7 +336,7 @@ requirements:
     text: The bring-up shall measure the FET and terminal temperatures at 10 A, the chopping current and the MOT_A / MOT_B ringing.
     source: assumed
     status: open
-    rationale: The numbers the budgets predict. README open item 9 says there is no bring-up plan written yet.
+    rationale: The numbers the budgets predict. They are rows of bringup/plan.md.
     verification: {method: bench, check: bring-up plan}
     consumers: [bring-up]
 
@@ -331,7 +356,7 @@ budgets:
     operating_point: "24 V in, 10 A motor current at full duty (240 W), half the time each direction, 25 C ambient, still air"
     inputs:
       # A motor at a set current is not a constant-power load: model current takes the input current at v_op.
-      - {name: VIN, model: current, v_min: 12, v_nom: 24, v_op: 24, v_max: 25, i_max: 12, req: [SRC-001, SRC-002]}
+      - {name: VIN, model: current, v_min: 12, v_nom: 24, v_op: 24, v_max: 24, i_max: 12, req: [SRC-001, SRC-002]}
     outputs:
       - {name: MOTOR, v: 24, i: 10, req: LOAD-001}
       - {name: 3V3, v: 3.3, i: 0.15, req: [RAIL-001, RAIL-002]}
@@ -375,9 +400,9 @@ budgets:
       - {what: DRV8701P VQFN-24, area_mm2: 27.7, n: 1}
       - {what: STM32G0B1 LQFP-32, class: qfp, n: 1}
       - {what: SN65HVD233 SOIC-8, class: soic, n: 1}
-      - {what: LMR16006Y SOT-23-6, class: sot23_5_6, n: 1}
+      - {what: LMR16006X SOT-23-6, class: sot23_5_6, n: 1}
       - {what: PESD1CAN SOT-23, class: sot23, n: 1}
-      - {what: 10 uH FNR4030S inductor, area_mm2: 20.7, n: 1}
+      - {what: 22 uH FNR4030S inductor, area_mm2: 20.7, n: 1}
       - {what: SS16 SMA, class: sma, n: 1}
       - {what: SMBJ24CA SMB, class: smb, n: 1}
       - {what: zener SOD-123, class: sod123, n: 1}
@@ -398,7 +423,7 @@ budgets:
       - {what: SQJ409EP, n: 1, usd_each: 0.8}
       - {what: STM32G0B1KBT6, n: 1, usd_each: 2.0}
       - {what: SN65HVD233, n: 1, usd_each: 1.3}
-      - {what: LMR16006YDDCR, n: 1, usd_each: 1.0}
+      - {what: LMR16006XDDCR, n: 1, usd_each: 1.0}
       - {what: polymer hybrid 220 uF 50 V EEHZS1H221P, n: 4, usd_each: 1.75}
       - {what: 8 MHz oscillator, n: 1, usd_each: 0.55}
       - {what: MKDS 3 terminals, n: 2, usd_each: 1.0}

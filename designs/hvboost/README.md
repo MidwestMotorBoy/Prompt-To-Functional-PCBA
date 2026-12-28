@@ -44,12 +44,14 @@ reviewed it.
     nominal output capacitance). If D202 were at 85 C the highest is 225.9 V, 0.9 V over the 225 V the ratings are checked at.
   - What it covers: FBX or R212 shorted, the FBX pin joint open, a feedback resistor or the feedback copper open. In each of
     them the controller sees no output and drives at full current limit; only this path stops it.
-  - What it does not cover: **D202, R218 or Q202 open (or their joints) gives no sign in normal use**, so the board then
-    runs with the feedback alone. The bring-up plan tests Q202 at 46 V and the whole path once with the feedback open. A Q201 shorted
+  - What it does not cover: **some faults in this path give no sign in normal use**: D202, R218 or Q202 open (or their joints), C211 or R219
+    shorted, base to emitter of Q202 shorted, the copper from Q202 to SHDN open. After one of them the board then
+    runs with the feedback alone. The bring-up plan finds the shorts unpowered (S4A.R.OVP_B), tests Q202 and its copper at 46 V (S4D.OVP.low, repeated after any rework) and the whole path once with the feedback open. A Q201 shorted
     drain to source can not make high voltage; it shorts the input and F101 opens. D202 shorted holds SHDN low: the converter stays off.
-  - **Third layer, required of the firmware (none exists yet, FLT-004)**: drop EN when HV_MON reads above 185 V, or reads
+  - **Third layer, required of the firmware (none exists yet, FLT-004), and a precondition for unattended use**: drop EN when HV_MON reads above 185 V, or reads
     below 5 V 50 ms after EN goes high. D202 and the monitor string hang on the same copper link, so a monitor near zero
-    also says that the over-voltage sensor may have lost the output.
+    also says that the over-voltage sensor may have lost the output. The 185 V limit needs the ADC corrected by VREFINT and
+    calibrated against a meter; uncalibrated (up to 5 % off) it could trip at 176 V, inside the normal range.
   - Other feedback faults: a shorted resistor in the top string lowers the output (114 V with one of three shorted). An open
     R212 lifts FBX, the output falls, D203 clamps FBX into the 3.3 V rail (0.2 mA at most, which U403 can sink).
   - The outputs are off while the MCU pins float (10k base pull-downs).
@@ -89,7 +91,7 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
 | Boost (2xx) | LT3757 with VIN 100 nF + 10 uF, INTVCC 4.7 uF, RT 140k, SS 100 nF, compensation 68k + 22 nF, 22 pF on VC. Enable: MCU pin, arming jumper JP201, 10k / 100k / 10 nF into SHDN. L201 33 uH SRR1210-330M (12 x 12 x 10 mm), Q201 IPD50R380CE (500 V, DPAK) with 4.7 ohm gate resistor, D201 ES1G (400 V, SMA), C208 100 nF 250 V (1206), C209 / C210 1 uF 250 V (1812). R207 47 mohm sense resistor with 22 ohm / 1 nF filter. Feedback 3 x 360k (1206) over 10.2k. Over-voltage shutdown: D202 SMAJ170A, R218 10k (1206), Q202 MMBT3904 (R219 10k, C211 1 nF at its base) into SHDN. D203 1N4148W from FBX to 3V3; U403 TL431 shunt clamp on 3V3 (10k / 22k, 3.63 V). Bleeder 2 x 220k (1206). "High voltage present" LED: 2 x 180k (1206), red LED, 22k across it |
 | HV outputs (3xx) | 2 x MJD340 (DPAK) with 1k base resistor and 10k pull-down; MKDS 1,5 4-pin terminal: GND, OUT1, OUT2, HV |
 | MCU (4xx) | HT7533-1 (SOT-89) with 1 uF in and 10 uF out; STM32G030F6P6 with 4.7 uF + 100 nF and NRST 100 nF; HV monitor 3 x 1M (1206) / 43k / 10 nF; SWD header (5-pin), I2C header (4-pin), green status LED with 1k |
-| Test points | TP1, TP2 GND (holes for a wire loop), TP3 V12, TP4 3V3, TP5 SHDN, TP6 INTVCC, TP7 SW_SRC, TP9 OVP_B, TP10 HV_MON. None on FBX (pickup) and none on HV_SW: probe the drain tab of Q201 |
+| Test points | TP1, TP2 GND (holes for a wire loop), TP3 V12, TP4 3V3, TP5 SHDN, TP6 INTVCC, TP7 SW_SRC, TP9 OVP_B (outside the marked high-voltage area, 1.8 mm from the nearest pad of a divider string, R403's low end), TP10 HV_MON. None on FBX (pickup) and none on HV_SW: probe the drain tab of Q201 |
 
 ## Design decisions and numbers
 
@@ -194,7 +196,7 @@ OVP_A is in the HV group since 2026-12-27 (it was in HVmid by a waiver): D202 fa
 | ERC | in `build.sh` | 0 errors, 217 warnings. **One of the warnings is "power pin not driven" (the GND symbol), which KiCad rates as an error; `build.sh` lowers that one rule to a warning**, because the drawer puts no power flags on the sheets, and prints it on every build. Any other error fails the build |
 | Start board | `./make_board.sh` | 83 parts, 4 holes, 45 nets, 66 x 40 mm; 4 connectors and 4 holes placed, 79 parts parked, 4 keep-outs |
 | Over-voltage simulation | `python3 designs/hvboost/sim/ovp.py` | pass; the table is below. It stops at the trip and the restart; a model, not a measurement |
-| Simulation gate | `python3 tools/sim/sim.py gate designs/hvboost` | **fails on 4 tolerance rows** that failed before too: HV and HV_MON (164.4-177.8 V, 2.37 V) against a +-2 % window the parts do not allow (three rows, one cause), and the lowest current limit (2.08 A) against the worst-corner peak at 9 V in (2.28 A). Phase margin 51.6 deg at the worst corner with 22 pF on VC (limit 45), start-up peak 175.1 V, input overshoot 33.9 V of 35 V |
+| Simulation gate | `python3 tools/sim/sim.py gate designs/hvboost` | **fails on 4 tolerance rows** that failed before too: HV and HV_MON (164.4-177.8 V, 2.37 V) against a +-2 % window the parts do not allow (three rows, one cause), and the lowest current limit (2.08 A) against the worst-corner peak at 9 V in (2.28 A). Phase margin 51.6 deg at the worst corner with 22 pF on VC (limit 45), start-up peak 175.1 V, V12 at hot-plug 21.0 V at most (limit 30), ringing of the switch node 33.9 V above the output (limit 35) |
 | Requirements | `python3 tools/requirements/req.py gate designs/hvboost/requirements.yaml --draft` | pass as a draft; the owner's sign-off is open |
 | Bring-up plan | `python3 tools/bringup/bringup.py plan designs/hvboost`, then `gate` | pass, 4 warnings; a paper plan, not tried |
 | Layout | `layout/rebuild.sh <run folder>` (inputs and the board are in `layout/`) | 66 x 40 mm, 0 unconnected, 0 DRC errors, no via in a pad but the four under U201; 12 of 13 hard rules pass, the 13th (HVmid spacing on inner layers) has nothing to measure because none of those nets is on an inner layer, which the grader in this checkout counts as a failure; 11 of 11 soft rules. HL_BOOST 1.54 nH, copper loss 0.006 W, hottest copper 44.3 K over ambient (limit 45), current-sense pickup 3.72 mV (limit 5): all from solvers |
@@ -256,20 +258,21 @@ person. Limits marked UNVERIFIED in `limits/` are from memory.
 13. **The I2C header has no pull-ups** (the bus master provides them) and no protection.
 14. **Thermal**: Q201's 0.8 W needs copper on its tab, which is the switching node. The 45 K limit in `budgets.json`
     is a board-model figure; junction temperature was not computed from a verified thermal resistance.
-15. **No firmware exists.** It has to hold EN low from reset and carry the third over-voltage layer (FLT-004).
+15. **No firmware exists.** It has to hold EN low from reset and carry the third over-voltage layer (FLT-004, with the ADC corrected by VREFINT and calibrated). Until that
+    exists and has passed S4D.FW.monitor the board must not run unattended.
 
 ## Changes 2026-12-27 after review
 
 | Finding | What was done, or why not |
 |---|---|
 | C1, open FBX joint | Over-voltage path moved from FBX to SHDN: D202, R218, Q202, R219, C211. Simulated: 223.7 V at the worst corner with D202 at 75 C. D202 is a SMAJ170A now (180A would have reached over 225 V hot). C204 100 nF to 10 nF. README, FLT-002 and the bring-up plan corrected; the plan checks U201 pin 2 itself |
-| L1 | Three separate links from the output, two vias at every layer change: A feedback only; B over-voltage sensor and monitor; C warning light, from the terminal pin. The bleeder sits on the output pour itself |
+| L1 | Three separate links from the output, two vias at every layer change (also on SHDN, from Q202 to R201, 2026-12-28): A feedback only; B over-voltage sensor and monitor; C warning light, from the terminal pin. The bleeder sits on the output pour itself |
 | Firmware third layer | Written as requirement FLT-004 and as bring-up steps. Not done in code: there is no firmware |
 | C2 | L201 is a Bourns SRR1210-330M, 3.7 A saturation, 4.4 A heating (maker's table), against a limit of 2.58 A. The proposed SWRB1207S was not taken: its table does not say what its 3.00 A means. 10 mm high |
 | C3 | Series P-FET Q101 with R101 and D102. 8 mW at 9 V in, so 9 V minimum input and 76 % efficiency stay |
 | C5 | C212 22 pF on VC; 51.6 deg of phase margin in simulation |
-| L2 | "DANGER 171 V DC", a high-voltage sign, a line round the high-voltage area on both sides, and a name at every terminal and header pin. The names OUT1 and OUT2 stand beside J301 on the top (no room at the pins), and at the pins on the underside |
-| L3 | References placed beside their own part, off pads; R212 has its name; 52 references with no room are not printed (they stay on the Fab layer: use the assembly drawing) |
+| L2 | "DANGER 171 V DC", a high-voltage sign, a line round the high-voltage area on both sides, and a name at every terminal and header pin. On the top J301 has only "4 HV 171VDC" and "1 GND", each at its pin; OUT2 and OUT1 are named at their pins on the underside (no room on the top) |
+| L3 | References placed beside their own part, off pads; R212 has its name; only references that stand nearest to their own part are printed (20 and R212; `layout/refcheck.py` checks it), the rest stay on the Fab layer: use the assembly drawing |
 | L4 | Thermal relief on the through-hole ground pins (0.3 mm gap, 0.5 mm spokes); surface pads stay solid |
 | L5 | Four 0.3 mm vias in the pad of U201 |
 | L6 | No high-voltage track on the underside; the links run on In2.Cu |

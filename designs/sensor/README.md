@@ -141,8 +141,8 @@ ratings; the BAV199 pin-out. **Numbers in `limits/` that nobody read in a datash
 5. **ESD path:** a strike on SIG+ / SIG- goes through the BAV199 into AVDD (10 uF and the LDO) and is finally
    clamped only by the 5 V TVS on EXC+ through R401. Check the AVDD rise against the ADC's 7 V rating, or add a
    clamp on AVDD.
-6. **Unused ADC inputs** AIN2 / AIN3 are left open (`NC`). Confirm the datasheet allows it; otherwise tie them to
-   AVDD or mid-supply.
+6. **Unused ADC inputs** (closed): AIN2 / AIN3 are left open (`NC`), as the ADS1220 datasheet asks (SBAS501, section 9.1.5:
+   leave unused inputs floating).
 7. **Common-mode range** of the PGA at gain 128 with the bridge at mid-supply of 3.12 V (inputs near 1.65 V) was
    not checked against the datasheet's formula.
 8. **Input clamp and surge:** SMBJ28A clamps at 45.4 V; the 50 V capacitors on VIN (C101, C102, C201, C202) have

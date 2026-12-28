@@ -1,8 +1,8 @@
 # Board pack: USB Dev (designs/usbdev): RP2040 (QFN-56, 0.4 mm pitch) development board. USB-C full-speed pair through
 # an ESD array and 27 ohm resistors, 12 MHz crystal, QSPI flash, 3.3 V LDO from VBUS, two header rows, SWD, Qwiic,
-# SHT40, two buttons, two LEDs, ten test pads. 65 parts, 66 x 20.4 mm (header rows 17.78 mm apart), 4 layers (JLC04161H-7628: F.Cu 1 oz, In1.Cu GND plane, In2.Cu
+# SHT40, two buttons, two LEDs, ten test pads. 67 parts, 67 x 20.4 mm (header rows 17.78 mm apart), 4 layers (JLC04161H-7628: F.Cu 1 oz, In1.Cu GND plane, In2.Cu
 # power + signal, B.Cu 1 oz; 1.6 mm). Test-set board (2026-12-16): the hard part is digital, not power.
-# Clean start: the template holds only the connectors, the two buttons and the four holes; the other 58 parts are
+# Clean start: the template holds only the connectors, the two buttons and the four holes; the other 60 parts are
 # parked east of the outline at 0 degrees. There is no worked example.
 #   NO HOT LOOPS: the board has no switching converter. HOT_LOOPS is empty on purpose.
 #   stack, plane layers, rules: template/board.kicad_pcb (layer table: In1.Cu "power" = the plane), .kicad_pro

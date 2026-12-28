@@ -42,8 +42,8 @@ def sign(cx, cy, s, ly):                                   # triangle of side s 
 SIGNS = [(153.2, 133.6, 2.8, F), (149.8, 122.0, 5.2, B)]
 for s in SIGNS: sign(*s)
 # spaces round a name: labels.py deletes a text that is word for word one of its own
-TEXTS = [("+12V IN", 108.6, 101.2, 0.8, 0), ("9-16V", 108.6, 102.6, 0.8, 0), (" DANGER ", 161.3, 107.0, 1.0, 0), ("HV 171V DC", 161.3, 108.45, 0.8, 0),
-         ("OUT2", 153.55, 113.45, 0.8, 90), (" 2 OUT1 ", 162.0, 132.9, 0.8, 0), (" 1 GND ", 162.0, 131.5, 0.8, 0), ("R212", 131.3, 128.7, 0.8, 0),
+TEXTS = [("+12V IN", 108.6, 101.2, 0.8, 0), ("9-16V", 108.6, 102.6, 0.8, 0), (" DANGER ", 161.3, 107.0, 1.0, 0), ("4 HV 171VDC", 161.4, 108.45, 0.8, 0),
+         ("OVP", 127.05, 133.4, 0.8, 90), (" 1 GND ", 162.0, 131.5, 0.8, 0), ("R212", 131.45, 128.68, 0.8, 0),
          (" GND ", 123.5, 135.42, 0.8, 0), (" 3V3 ", 126.04, 135.42, 0.8, 0), ("SDA", 128.58, 135.42, 0.8, 0), ("SCL", 131.12, 135.42, 0.8, 0)]
 for t, x, y, h, ang in TEXTS:
     q = pcbnew.PCB_TEXT(b); q.SetText(t); q.SetLayer(F); q.SetTextSize(VECTOR2I(MM(h), MM(h))); q.SetTextThickness(MM(0.13)); q.SetPosition(VECTOR2I(MM(x), MM(y)))

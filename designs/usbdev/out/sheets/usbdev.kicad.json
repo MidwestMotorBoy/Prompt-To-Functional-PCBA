@@ -84,6 +84,27 @@
     "ki_fp_filters": "C_*"
    }
   },
+  "C105": {
+   "value": "4.7u 25V",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "sheet": "/USB Power/",
+   "fields": {
+    "LCSC": "C1779",
+    "MPN": "CL21A475KAQNNNE",
+    "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1779",
+    "MPN": "CL21A475KAQNNNE",
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
   "D101": {
    "value": "B5819W",
    "footprint": "Diode_SMD:D_SOD-123",
@@ -225,6 +246,27 @@
    "props": {
     "LCSC": "C25897",
     "MPN": "0402WGF4992TCE",
+    "Sheetname": "USB Power",
+    "Sheetfile": "usb_power.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R105": {
+   "value": "1R",
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "lib": "Device:R",
+   "sheet": "/USB Power/",
+   "fields": {
+    "LCSC": "C25271",
+    "MPN": "0805W8F100KT5E",
+    "Footprint": "Resistor_SMD:R_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25271",
+    "MPN": "0805W8F100KT5E",
     "Sheetname": "USB Power",
     "Sheetfile": "usb_power.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1587,6 +1629,11 @@
     "VBUS_B9"
    ],
    [
+    "R105",
+    "1",
+    ""
+   ],
+   [
     "TP1",
     "1",
     "1_1"
@@ -1605,6 +1652,18 @@
     "U103",
     "3",
     "EN_3"
+   ]
+  ],
+  "/USB Power/VBUS_DAMP": [
+   [
+    "C105",
+    "1",
+    ""
+   ],
+   [
+    "R105",
+    "2",
+    ""
    ]
   ],
   "/USB Power/VBUS_F": [
@@ -1858,6 +1917,11 @@
    ],
    [
     "C104",
+    "2",
+    ""
+   ],
+   [
+    "C105",
     "2",
     ""
    ],

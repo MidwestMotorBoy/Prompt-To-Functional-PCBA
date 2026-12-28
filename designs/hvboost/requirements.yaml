@@ -152,19 +152,22 @@ requirements:
     rationale: >
       D202 SMAJ170A, R218 and Q202 pull SHDN/UVLO low; the converter stops and restarts by itself (hiccup). Trip 186 to 224 V in
       simulation with D202 at 0 to 75 C (226 V if D202 were at 85 C). Until 2026-12-27 this path ended on FBX and was lost with a
-      shorted R212 or an open FBX joint. An open D202, R218 or Q202 is not seen in normal use: FLT-004 is the third layer.
+      shorted R212 or an open FBX joint. Not seen in normal use: D202, R218 or Q202 open, C211 or R219 shorted, base to emitter of Q202 shorted,
+      the copper from Q202 to SHDN open. S4A.R.OVP_B and S4D.OVP.low find them (repeat after rework); FLT-004 is the third layer.
     verification: {method: simulation, check: "designs/hvboost/sim/ovp.py; on the bench: bring-up stage S4H"}
     consumers: [top.py, limits, sim/ovp.py]
 
   - id: FLT-004
     slot: faults.firmware
-    text: The firmware shall drop EN when HV_MON reads above 185 V, or below 5 V on HV (0.07 V at the pin) 50 ms after EN goes high.
+    text: The firmware, with the ADC corrected by VREFINT and HV_MON calibrated against a meter, shall drop EN when HV_MON reads above 185 V, or below 5 V on HV (0.07 V at the pin) 50 ms after EN goes high.
     value: {max: 185, unit: V}
     source: derived
     status: open
     rationale: >
       HV can not be below VIN minus a diode drop, so a reading near zero means the monitor string, or the copper link it shares with
-      D202, is open. No firmware for this board exists yet; this is a requirement on it, not a feature of the board.
+      D202, is open. Uncalibrated the reading is up to 5 % off and 185 V could trip at 176 V, inside the normal 164-178 V: the
+      correction and calibration are a condition of the limit. The board must not run unattended before this layer exists and is
+      tested, because a broken over-voltage path gives no sign. No firmware for this board exists yet; this is a requirement on it, not a feature of the board.
     verification: {method: bench, check: bring-up plan, firmware checks before first light}
     consumers: [firmware, bringup]
 

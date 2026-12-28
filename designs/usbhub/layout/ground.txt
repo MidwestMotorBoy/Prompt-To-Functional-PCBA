@@ -161,3 +161,8 @@ track GND F.Cu 0.3 172.765,134.55 172.15,135.15
 unvia GND 140,131
 # strap 0 / SCL to its test point: the router left it open
 track CFG_SEL0 F.Cu 0.15 140.63,135.09 141.0,135.09 141.215,135.305 141.215,138.9 142.2,139.885 143,140
+# CC2: out on the board side of the USB-C pads and under on B.Cu, not across the shell's side wall
+track CC2 F.Cu 0.15 172.2,129.55 171.6,129.6
+via CC2 171.6,129.6 171.3,126.8
+track CC2 B.Cu 0.15 171.6,129.6 171.3,129.3 171.3,126.8
+track CC2 F.Cu 0.15 171.3,126.8 170.31,126.8

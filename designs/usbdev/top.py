@@ -55,6 +55,9 @@ def usb_power(dp, dm):
         R("R104", "49.9k", "0402", ilim, gnd, serves="U103.ILIM", LCSC="C25897", MPN="0402WGF4992TCE")
         expect("USB current limit", "23950 / (Rlim / 1000) ** 0.977", 525, 0.03, "mA", at="U103.ILIM", Rlim="R104")   # equation 2, nominal; 3 % = the 1 % resistor and the rounding of the formula. The part's own spread (475 to 565 mA) is in limits/TPS2553.json
         C("C104", "100n 16V", "0402", vbus, gnd, serves="U103.IN", LCSC="C1525", MPN="CL05B104KO5NNNC")
+        vd = Net("VBUS_DAMP"); volts(5.5, vd)      # hot plug: cable inductance and 0.2 uF alone ring to 9 to 10.5 V, U103 stands 7 V; with this branch 6.2 V at most (hotplug.py)
+        R("R105", "1R", "0805", vbus, vd, serves="U103.IN", LCSC="C25271", MPN="0805W8F100KT5E")
+        C("C105", "4.7u 25V", "0805", vd, gnd, LCSC="C1779", MPN="CL21A475KAQNNNE")
         d = part("usbdev", "D_Schottky_Feed", "D101", "B5819W", "Diode_SMD:D_SOD-123", LCSC="C8598", MPN="B5819W")
         d["A"] += vf; d["K"] += v5
         ldo = part("Regulator_Linear", "AP7361C-33E", "U102", "AP7361C-33E", "Package_TO_SOT_SMD:SOT-223-3_TabPin2",

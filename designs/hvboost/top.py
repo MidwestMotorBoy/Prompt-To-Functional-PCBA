@@ -140,7 +140,7 @@ def boost(en_mcu):
         # SHDN/UVLO under its 1.22 V threshold against R201 (0.21 mA). The LT3757 then stops switching and resets its soft start
         # (data sheet, SHDN/UVLO pin), HV falls, D202 stops, the converter starts again: a slow saw-tooth, not a regulated level.
         # Trip = VBR + VBE + (VBE / R219 + IB) x R218 = VBR + 1.3 V. It works with FBX or R212 shorted, FBX open, the feedback
-        # string open. D202 failed short: SHDN is held low for good (fail-safe). D202, R218 or Q202 failed OPEN is not visible in
+        # string open. D202 failed short: SHDN is held low for good (fail-safe). D202, R218 or Q202 OPEN, C211 or R219 SHORTED is not visible in
         # normal use: the bring-up plan tests it, and firmware must watch HV_MON as a third layer.
         ovp, ovb = Net("OVP_A"), Net("OVP_B")
         dz = part("Device", "D_TVS", "D202", "SMAJ170A", "Diode_SMD:D_SMA", LCSC="C148218", MPN="SMAJ170A",

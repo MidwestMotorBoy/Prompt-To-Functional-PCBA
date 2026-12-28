@@ -25,6 +25,9 @@ track VBUS B.Cu 0.5  108.76,115.0 109.4,114.36 109.4,110.15 108.1,108.85
 track VBUS F.Cu 0.4  108.1,108.85 106.96,108.85
 track VBUS F.Cu 0.4  108.1,108.85 108.1,107.3 107.75,106.95 106.96,106.95
 track VBUS F.Cu 0.3  106.96,106.95 105.62,106.95 105.55,107.02
+# hot-plug damping branch R105 + C105 between the lower VBUS pads and the header row
+track VBUS F.Cu 0.5  109.47,118.5 109.47,119.4 111.07,121.0 111.16,121.0
+track VBUS_DAMP F.Cu 0.6  109.34,121.0 107.92,121.0 107.5,121.42
 # switch to Schottky, between the header row and the limit resistor
 track VBUS_F F.Cu 0.25  109.24,106.95 109.54,107.25 111.35,107.25 112.38,108.28 112.38,108.65
 # 5V: Schottky, test point, C102, LDO on top; header pin and RGB LED on B.Cu
@@ -36,7 +39,7 @@ track 5V B.Cu 0.3  113.9,110.98 113.9,111.85 120.1,118.05
 track 5V F.Cu 0.3  119.41,118.05 120.77,118.05 120.82,118.1
 # LDO output into the In2 3V3 sheet
 box 3V3 F.Cu 40  115.6,112.35,119.4,114.0
-via 3V3 117.25,112.8 117.25,113.6
+via 3V3 117.05,112.8 117.05,113.6
 # LDO tab heat: pour on top with vias into In1 and B.Cu
 zone GND F.Cu 40  122.4,108.45 128.2,108.45 128.2,111.8 126.6,111.8 125.6,112.8 122.4,112.8
 via GND 126.4,108.66 126.4,109.4 126.4,110.3 126.4,111.2 126.2,112.0 127.4,108.66 127.4,109.4 127.4,110.3 127.4,111.2 122.9,109.8 122.9,110.9 122.9,112.0
@@ -123,7 +126,7 @@ track GP26 F.Cu 0.15  140.3,111.26 140.3,107.5 140.1,107.3 129.97,107.3 128.78,1
 # planner vias inside small pads that have a hand via beside them already, or no room outside the pad (viagap.py moves all others out)
 unvia 3V3 136.65,111.75 135.75,115.35 146.25,114.35 142.25,119.45
 unvia DVDD 136.65,112.75
-unvia GND 112.15,115.05
+unvia GND 112.15,115.05 107.25,118.45
 track 3V3 F.Cu 0.3  135.73,114.28 135.73,115.31
 # RUN: over the top of the crystal block, then down between it and the SWD header to its pull-up and the RESET button
 track RUN F.Cu 0.15  144.74,112.9 145.5,112.9 146.05,112.35 151.7,112.35 152.45,113.1 152.45,121.45 152.525,121.525

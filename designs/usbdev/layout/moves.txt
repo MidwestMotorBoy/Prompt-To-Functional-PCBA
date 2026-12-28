@@ -1,4 +1,4 @@
-# USB Dev floorplan, 66 x 20.4 mm, header rows 17.78 mm apart (2026-12-27, after the review)
+# USB Dev floorplan, 67 x 20.4 mm, header rows 17.78 mm apart (2026-12-27, after the review)
 # Stack: F.Cu 1oz parts+signals, In1 GND plane (keep whole), In2 3V3 pour + few signals, B.Cu signals + soft GND. No hot loops.
 # Fixed: J101 left, J302 top row, J301 bottom row, J304 right edge, J303 and SW301/SW302 right.
 # Power (0.35 A): J101 VBUS -> U103 -> D101 -> C102/U102 -> C103 -> 3V3 (In2 pour), left to right along the top.
@@ -54,13 +54,15 @@ C301 158.9 109.2   # its cap
 R301 158.0 118.5   # SDA pull-up
 R302 158.0 117.4   # SCL pull-up
 R303 151.3 119.5   # RUN pull-up
-TP1 106.4 122.2   # VBUS
+TP1 105.9 123.9   # VBUS
 TP2 110.0 110.9   # VBUS_F
 TP3 115.3 110.98   # 5V
 TP4 129.2 111.6   # 3V3
-TP5 108.6 122.3   # GND
+TP5 108.55 123.9   # GND
 TP6 149.3 111.2   # GND beside 1V1
 TP7 146.9 111.2   # 1V1
 TP8 132.2 109.0   # AVDD
 TP9 157.6 113.2   # SDA
 TP10 157.6 115.4   # SCL
+R105 110.25 121.0 r180   # hot-plug damping, VBUS end under C101
+C105 106.55 121.42 r180   # its capacitor

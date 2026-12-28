@@ -53,15 +53,15 @@ Nobody was asked the questions a requirements stage would ask, so these answers 
   green power LED on 3V3.
 - SWD: 3-pin header (SWCLK, GND, SWDIO). Buttons: BOOTSEL (pulls QSPI_SS low through 1k), RESET (RUN to GND, 10k
   pull-up).
-- Board: **66 x 20.4 mm** (the prompt says up to 55 x 30: the narrower rows made it longer), four 2.2 mm holes for M2, 4 layers
+- Board: **67 x 20.4 mm** (the prompt says up to 55 x 30: the narrower rows made it longer), four 2.2 mm holes for M2, 4 layers
   (JLC04161H-7628: F.Cu 1 oz, In1.Cu GND plane, In2.Cu power and signals, B.Cu 1 oz). USB-C on the left edge, Qwiic on the
   right edge, header rows along the top and bottom, SWD and the buttons on the right. Passives are 0402 round the MCU.
 
-## Circuit (65 parts, 55 nets, three blocks in `top.py`)
+## Circuit (67 parts, 56 nets, three blocks in `top.py`)
 
 | Block | Parts |
 |---|---|
-| USB Power (1xx) | USB-C 16-pin receptacle (HRO TYPE-C-31-M-12), 2 x 5.1k Rd, USBLC6-2SC6, 100 nF on VBUS, TPS2553DBV with 100 nF and 49.9k, B5819W, AP7361C-33E with 10 uF in and out, green LED + 1k |
+| USB Power (1xx) | USB-C 16-pin receptacle (HRO TYPE-C-31-M-12), 2 x 5.1k Rd, USBLC6-2SC6, 2 x 100 nF and a damping branch (1 ohm + 4.7 uF) on VBUS, TPS2553DBV with 49.9k, B5819W, AP7361C-33E with 10 uF in and out, green LED + 1k |
 | MCU (2xx) | RP2040 (QFN-56, 0.4 mm pitch) with 6 x 100 nF IOVDD, 100 nF USB_VDD, 2 x 100 nF DVDD, 1 uF VREG_VIN, 1 uF VREG_VOUT, 10 uF bulk, ADC filter 200R / 2.2 uF / 100 nF; 2 x 27R USB; 12 MHz crystal (3225) + 2 x 15 pF + 1k; W25Q128JVSIQ (SOIC-8 208 mil) + 100 nF + 10k pull-up + 1k BOOTSEL |
 | IO (3xx) | 2 x 15-pin headers, 3-pin SWD header, 2 x PTS810 buttons, 10k RUN pull-up, Qwiic connector, 2 x 2.2k, SHT40 + 100 nF, WS2812B-2020 + 100 nF, blue LED + 1k |
 | Test points | VBUS, VBUS_F (printed VF), 5V, 3V3, 1V1, AVDD, SDA, SCL, 2 x GND |
@@ -89,7 +89,7 @@ Layout facts declared in the code (and written to `out/constraints.json`):
 
 | Stage | Command | Result |
 |---|---|---|
-| Circuit as code | `./build.sh` (kernel of `spikes/01-blocks-as-code`) | 65 parts, 55 nets |
+| Circuit as code | `./build.sh` (kernel of `spikes/01-blocks-as-code`) | 67 parts, 56 nets |
 | Intent gate | in `build.sh` (`limits/`, `limitsmap.json`) | no findings; 3 waivers printed on every run (the SHT40's SDA / SCL meet no pin of that name because the RP2040 symbol names GPIOs; the ESD array's 5.25 V leakage point against 5.5 V VBUS) |
 | Sourcing, limits match parts | `tools/sourcing/gate.py`, `tools/datasheet/second_source.py bom` | pass, 0 FAIL, 14 warnings; 0 codes mismatched (catalogue snapshot of 2026-12-27) |
 | Simulation | `tools/sim/sim.py gate` | pass (tolerance spread; the crystal load leaves its window if the stray capacitance is 2 or 5 pF: warning) |
@@ -122,8 +122,10 @@ memory and the WS2812B-2020-V6's from a web reading of the review: both are mark
    With VBUS at 5.5 V the 5V rail stays below 5.3 V only if D101 drops 0.2 V or more at light load (UNVERIFIED).
 5. **ESD array working voltage:** leakage given at 5.25 V (p.2) against VBUS up to 5.5 V; waived in the code with the reason.
    Shield tied directly to GND: some designs want 1 Mohm in parallel with 4.7 nF instead.
-6. **VBUS capacitance:** 100 nF directly on VBUS, 10 uF behind U103 and the Schottky. USB allows 10 uF at most
-   on VBUS at plug-in; the 10 uF on 3V3 sits behind the LDO. Inrush was not calculated.
+6. **VBUS capacitance and hot plug:** 200 nF directly on VBUS (C101, C104) plus 4.7 uF behind 1 ohm (C105, R105): 4.9 uF, under USB's 10 uF.
+   Without that branch a cable of 0.4 to 1 uH rings VBUS to 8.8 to 10.5 V, over U103's 7 V absolute maximum; with it to 6.2 V at most, even
+   with C105 at half its value (`hotplug.py`, a model, not a measurement). R105 takes about 64 uJ and 4.6 A peak per plug-in; its maker's pulse
+   rating was not read (UNVERIFIED). The 10 uF on 5V is behind U103 and the Schottky.
 7. **Unconfirmed package data:** the SHT40 and button footprints were not checked against the makers' drawings. The USB-C
    receptacle now has its board-edge line on the edge (origin 3.19 mm inside), the figure the review took from the maker's drawing.
 8. **Part numbers:** every fitted part has an LCSC code that the sourcing gate matched by package and value. Stock is a snapshot.
@@ -138,7 +140,7 @@ Findings: `docs/design-reviews/2026-12-27/FINDINGS.md`.
 
 | Finding | What was done |
 |---|---|
-| C1, L4 row spacing | 17.78 mm instead of 25.4; board 66 x 20.4 mm, laid out again; headers loose, fitted from below. The old pin order is kept |
+| C1, L4 row spacing | 17.78 mm instead of 25.4; board 67 x 20.4 mm, laid out again; headers loose, fitted from below. The old pin order is kept |
 | C2, L3 labels | A name at every header pin, both buttons, SWD, Qwiic, the LEDs and the test pads; board name on the underside (`labels.json`) |
 | L1 USB-C | Origin 3.19 mm from the edge (was 4.20): the footprint's edge line is on the board edge |
 | L2, C3 fuse | Polyfuse replaced by TPS2553DBVR (C55266), 475 to 565 mA over temperature, at the VBUS pads and away from the LDO |
@@ -149,3 +151,13 @@ Findings: `docs/design-reviews/2026-12-27/FINDINGS.md`.
 | L7, C5 ground pins | One more GND at the end of each row (15 pins). None between signals: that would change the pin order |
 | Hole spacing | At least 0.45 mm to every hole of 0.5 mm or more (was 0.365) |
 | Vias in pads | Moved out of every small pad (`layout/viagap.py`); one is left, in U102's 7.6 mm2 tab on purpose |
+
+Second review, 2026-12-28:
+
+| Finding | What was done |
+|---|---|
+| Hot-plug overshoot at U103 | R105 (1 ohm 0805) + C105 (4.7 uF 25 V 0805) from VBUS to GND by the lower VBUS pads; board 1 mm longer for them |
+| BOOT and SWD texts | BOOT stands at SW301, SWD at J303 |
+| Bring-up S5.VLOAD.VBUS_F | Left out: the bench supply is at 4.9 V, and S4E.V.VBUS_F (4.7 to 5.0 V) measures the same thing |
+| Copper under M2 hardware | No copper within 2.4 mm of a hole centre on F.Cu and B.Cu (design rule "Standoff"); In1.Cu stays whole |
+| 3V3 via at U102 pad 3 | Hole now at least 0.15 mm from the pad |
