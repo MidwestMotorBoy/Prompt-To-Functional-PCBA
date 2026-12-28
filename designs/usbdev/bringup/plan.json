@@ -1,12 +1,12 @@
 {
  "board": "usbdev",
- "generated": "2026-12-27T15:38:20Z",
+ "generated": "2026-12-28T16:14:04Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "4c57e4c96025",
   "constraints": "bc4a244a0bb7",
-  "hints": "d685570f67d1",
-  "limits": "1861ffce0561"
+  "hints": "486f27cd907f",
+  "limits": "ce210b917f4f"
  },
  "grade": null,
  "sources": [
@@ -1921,7 +1921,7 @@
    "expect": {
     "ok": "the four colours in order, no flicker"
    },
-   "basis": "WS2812B protocol at 800 kHz; VDD is the 5V rail (about 4.7 V here), so 3.3 V data is at or just above 0.7 x VDD (limits/WS2812B-2020.json VIH_RATIO, UNVERIFIED from memory)",
+   "basis": "WS2812B protocol at 800 kHz; VDD is the 5V rail (about 4.7 V here), so 3.3 V data is above 0.65 x VDD, 3.1 V (V1.5 sheet, limits/WS2812B-2020.json VIH_RATIO; the fitted V6 sheet has not been read)",
    "feeds": "open item 4: level shifter or a 3.3 V-tolerant LED",
    "net": null,
    "hazardous": false

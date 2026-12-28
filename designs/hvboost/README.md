@@ -99,7 +99,7 @@ of the period, `D2 = L x Ipk / ((Vout - Vin) x T)`.
 
 | Part | Net | Stress normal / fault | Rating | Margin at fault |
 |---|---|---|---|---|
-| Q201 IPD50R380CE, drain-source | HV_SW | 172 V / 226 V + ringing (35 V at the 8 nH loop limit) | 500 V | 1.9 x |
+| Q201 IPD50R380CE, drain-source | HV_SW | 172 V / 226 V + ringing (35 V at the 5.8 nH loop limit) | 500 V | 1.9 x |
 | D201 ES1G, reverse | HV to HV_SW | 171 V / 225 V | 400 V | 1.8 x |
 | C208 100 nF, C209 / C210 1 uF (X7R) | HV | 171 V / 225 V | 250 V | 1.1 x (68 % of rating in normal use) |
 | R209-R211 360k 1206 (feedback) | HV, FB_A, FB_B | 57 V / 75 V each | 200 V working | 2.3 x |
@@ -199,9 +199,8 @@ summary, not read from the page). The other limits are marked UNVERIFIED in thei
    172 V and 20 ns edges this needs the maker's word or a different part.
 5. **Capacitance under bias**: 1 uF 250 V X7R in 1812 loses a large part of its capacitance at 171 V (often half or
    more). Ripple, loop response and hold-up were computed with the nominal value.
-6. **Unconfirmed part data**: IPD50R380CE output capacitance (45 pF energy-related, sets the loop limit in
-   `budgets.json`), gate charge and the DPAK pin order; MJD340 pin order and gain at 25 mA; ES1G; SMAJ180A breakdown
-   range and leakage; HT7533 input limit; the STM32G030 I2C pins (PA9 / PA10 remap, as on PD Tap); MKDS 1,5 voltage
+6. **Unconfirmed part data**: IPD50R380CE DPAK pin order (its output capacitance, 32 pF energy-related, and gate
+   charge now come from the datasheet; Rds(on) is specified at 13 V of gate drive, this board uses 7.2 V); MJD340 pin order and gain at 25 mA; ES1G; the STM32G030 I2C pins (PA9 / PA10 remap, as on PD Tap); MKDS 1,5 voltage
    rating and the wire-entry side of its footprint (assumed +y local, as on the other boards).
 7. **Part numbers**: no LCSC number for F101, D101, D201, D202, C103, C203, C208-C210, C401, C402, the 1206
    high-voltage resistors, R203, R207, R208, R212, R217, R404 and the through-hole connectors. Found by web search

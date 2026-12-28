@@ -1,2 +1,6 @@
-{"part": "SM712", "pdf": "SM712 datasheet (Semtech; not in the repo)",
- "abs_max": [{"pins": ["A1", "A2", "common"], "max_v": 26, "page": 0, "quote": "UNVERIFIED from memory: not a rating but the clamp level: 12 V working / 26 V clamping at 17 A (8/20 us) on the positive side, 7 V / 14 V on the negative side"}]}
+{
+ "part": "SM712",
+ "pdf": "sm712.pdf (Semtech, Rev 6.0, 10/17/2017, mirror copy; Littelfuse's SM712 has other surge ratings; not in the repo)",
+ "abs_max": [
+  {"pins": ["A1", "A2", "common"], "max_v": 26, "page": 2, "quote": "values read from the PDF 2026-12-28, not a verbatim line: not a rating but the clamp level: line to common VRWM 12 V, VC 20 V at 5 A and 26 V at 21 A (8/20 us); common to line VRWM 7 V, VC 10 V at 5 A and 19 V at 38 A"}]
+}

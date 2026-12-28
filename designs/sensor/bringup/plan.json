@@ -1,12 +1,12 @@
 {
  "board": "sensor",
- "generated": "2026-12-27T15:37:45Z",
+ "generated": "2026-12-28T16:14:04Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "d96f8b459e67",
   "constraints": "6e9c1cf3e950",
   "hints": "b3e92adcebd0",
-  "limits": "e2a4aad90730"
+  "limits": "3c2e76e59588"
  },
  "grade": null,
  "sources": [
@@ -24,9 +24,7 @@
    "ceiling_v": 28.0,
    "never_v": 50.0,
    "limited_by": "D102 (SMBJ28A working voltage) on VIN_P (standoff 28 V)",
-   "unverified_limits": [
-    "D102 (SMBJ28A working voltage)"
-   ],
+   "unverified_limits": [],
    "nets_touched": [
     "VIN",
     "VIN_F",
@@ -2441,10 +2439,6 @@
   }
  ],
  "findings": [
-  {
-   "level": "warn",
-   "text": "source vin24: the ceiling rests on limits marked UNVERIFIED: D102 (SMBJ28A working voltage)"
-  },
   {
    "level": "info",
    "text": "2 generated checks left out by hints.json skip_checks (reasons in the hints file): S4B.V.VIN_F, S5.VLOAD.3V3"

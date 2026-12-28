@@ -488,7 +488,7 @@
      "expect": {
       "ok": "the four colours in order, no flicker"
      },
-     "basis": "WS2812B protocol at 800 kHz; VDD is the 5V rail (about 4.7 V here), so 3.3 V data is at or just above 0.7 x VDD (limits/WS2812B-2020.json VIH_RATIO, UNVERIFIED from memory)",
+     "basis": "WS2812B protocol at 800 kHz; VDD is the 5V rail (about 4.7 V here), so 3.3 V data is above 0.65 x VDD, 3.1 V (V1.5 sheet, limits/WS2812B-2020.json VIH_RATIO; the fitted V6 sheet has not been read)",
      "feeds": "open item 4: level shifter or a 3.3 V-tolerant LED"
     },
     {

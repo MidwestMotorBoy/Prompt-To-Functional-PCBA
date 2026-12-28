@@ -1,5 +1,11 @@
-{"part": "CH224K", "pdf": "CH224DS1.PDF (not in the repo: host blocked from the cloud container)",
+{
+ "part": "CH224K",
+ "pdf": "ch224k.pdf (WCH CH224 family, Chinese edition, V2.1; not in the repo)",
  "abs_max": [
-  {"pins": ["CC1", "CC2"], "max_v": 8, "page": 0, "quote": "section 7.2 as read through a web summary: CC1, CC2 -0.5 8"},
-  {"pins": ["VBUS", "CFG1"], "max_v": 13.5, "page": 0, "quote": "section 7.2 as read through a web summary: -0.5 13.5 (the pin sits behind the series resistor the datasheet asks for)"},
-  {"pins": ["VDD", "DP", "DM", "PG"], "max_v": 3.6, "page": 0, "quote": "section 7.2 as read through a web summary: VDD 3.0 to 3.6 V; PG has no row for the CH224K, 3.6 V assumed"}]}
+  {"pins": ["CC1", "CC2"], "max_v": 8, "page": 13, "quote": "values read from the PDF 2026-12-28, not a verbatim line: CH224K column: CC1, CC2 -0.5 to 8 V"},
+  {"pins": ["VBUS"], "max_v": 13.5, "page": 13, "quote": "values read from the PDF 2026-12-28, not a verbatim line: CH224K column: VBUS pin -0.5 to 13.5 V (the pin sits behind the series resistor the datasheet asks for)"},
+  {"pins": ["CFG1"], "max_v": 8, "page": 13, "quote": "values read from the PDF 2026-12-28, not a verbatim line: CH224K column: CFG1 -0.5 to 8 V. The earlier file had 13.5 V from a web summary"},
+  {"pins": ["VDD"], "max_v": 3.6, "page": 13, "quote": "values read from the PDF 2026-12-28, not a verbatim line: CH224K column: VDD 3.0 to 3.6 V; the pin is a shunt regulator, 3.24 3.3 3.36 V (page 14), up to 30 mA"},
+  {"pins": ["DP", "DM"], "max_v": 0.5, "follows": "VDD", "page": 13, "quote": "values read from the PDF 2026-12-28, not a verbatim line: CH224K column: DP, DM, CFG2, CFG3 -0.5 V to VDD + 0.5 V"},
+  {"pins": ["PG"], "max_v": 3.6, "page": 13, "quote": "ASSUMED: the sheet gives no limit for the CH224K's open-drain PG pin (the CH221K's is 13.5 V)"}]
+}

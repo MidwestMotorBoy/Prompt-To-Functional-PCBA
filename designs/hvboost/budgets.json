@@ -24,8 +24,8 @@
  ],
  "loops": {
   "HL_BOOST": {
-   "nH_max": 8.0,
-   "why": "Ring overshoot on HV_SW at turn-off no more than 20 % of the output (35 V): V = I x sqrt(L / Coss), with I = 2.6 A (current-limit maximum) and Coss(er) about 45 pF (UNVERIFIED, limits/IPD50R380CE.json): L <= (35 / 2.6)^2 x 45 pF = 8.2 nH. This is NOT a rating limit: the FET (500 V) and the diode (400 V) would survive hundreds of nH against 225 V. It limits ringing energy on a 172 V node that sits millimetres from a 1 Mohm feedback divider. The kit's own tier-1 limit for this loop (673 nH) comes from the diode's 400 V rating, because the gate takes the first part of the path as the switch; that limit says nothing useful."
+   "nH_max": 5.8,
+   "why": "Ring overshoot on HV_SW at turn-off no more than 20 % of the output (35 V): V = I x sqrt(L / Coss), with I = 2.6 A (current-limit maximum) and Co(er) 32 pF typical (Infineon Rev. 2.3 page 4, limits/IPD50R380CE.json): L <= (35 / 2.6)^2 x 32 pF = 5.8 nH. This is NOT a rating limit: the FET (500 V) and the diode (400 V) would survive hundreds of nH against 225 V. It limits ringing energy on a 172 V node that sits millimetres from a 1 Mohm feedback divider. The kit's own tier-1 limit for this loop (673 nH) comes from the diode's 400 V rating, because the gate takes the first part of the path as the switch; that limit says nothing useful."
   }
  },
  "noise": {

@@ -1,24 +1,9 @@
 {
  "part": "WS2812B-2020",
- "pdf": "WS2812B-2020 datasheet (Worldsemi; not in the repo)",
+ "pdf": "ws2812b-2020.pdf (Worldsemi WS2812B-2020, V1.5, 2022-08-23, LCSC C965555). The board fits the V6 version (C52917434), whose sheet has not been read; not in the repo",
  "abs_max": [
-  {
-   "pins": [
-    "VDD",
-    "DIN",
-    "DOUT"
-   ],
-   "max_v": 5.5,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: supply 3.7 to 5.3; input -0.3 VDD + 0.7. 5.5 used: the rail is VBUS minus a Schottky drop"
-  }
- ],
+  {"pins": ["VDD"], "max_v": 5.5, "page": 3, "quote": "UNVERIFIED for the fitted V6 part. The older part's sheet (V1.5) gives VDD +3.7 to +5.3 V absolute maximum; 5.5 kept because the rail is VBUS (5.5 V at most) minus a Schottky drop"},
+  {"pins": ["DIN", "DOUT"], "max_v": 0.7, "follows": "VDD", "page": 3, "quote": "values read from the PDF 2026-12-28, not a verbatim line: V1.5 sheet: input -0.3 V to VDD + 0.7 V; used for DOUT too, which has no row"}],
  "facts": {
-  "VIH_RATIO": {
-   "value": 0.7,
-   "unit": "",
-   "page": 0,
-   "quote": "UNVERIFIED from memory: input high 0.7 VDD"
-  }
- }
+  "VIH_RATIO": {"value": 0.65, "unit": "", "page": 3, "quote": "values read from the PDF 2026-12-28, not a verbatim line: V1.5 sheet: VIH min 0.65 VDD, VIL max 0.7 V. top.py quotes 0.55 VDD for the fitted V6 part"}}
 }

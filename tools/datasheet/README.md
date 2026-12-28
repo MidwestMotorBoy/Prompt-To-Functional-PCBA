@@ -110,3 +110,22 @@ over 225 pin rows: verified 88, draft 122 (mostly the RP2040 class row, which ne
 Not read yet (left to the second reader or by hand): dotted-leader lists (SP3485, the LT parts), TI FET sidebar
 boxes (CSD18540Q5B, CSD25402Q3A), multi-part columns (ES1G "ES1F ES1G ES1H"), ST USBLC6 "Absolute ratings", AP2112's
 VCC row on a symbol whose pin is VIN. Data: /mnt/project-files/datasheet-limits/testboards.
+
+## The other 12 datasheets (2026-12-28)
+
+The PDFs stay on Logan's PC. Their rating tables were read there with `pdftotext -table` and checked by eye against the page
+images, so the values and page numbers are real but the quotes in these files are not verbatim lines, and
+`intent_check.py verify` will not find them. (`pdftotext -layout` from Xpdf 4.06 put values on the wrong rows of the
+SMBJ table; the Poppler build used in the cloud was not affected in the tests above.) The table reader was not run on them.
+
+| part | result |
+|---|---|
+| SQJ409EP, 2N7002, BAV199DW, SMBJ16A, SMBJ28A, SMAJ180A, LT3757 (Rev. D) | the limits from memory were right |
+| CH224K | CFG1 is 8 V, not 13.5; DP, DM are VDD + 0.5. No limit is given for PG |
+| SHT4x | SDA, SCL are VDD + 0.3, not a fixed 4.0 V; no absolute VDD figure is given |
+| IPD50R380CE | Co(er) 32 pF, not 45, so the hvboost loop budget goes from 8 to 5.8 nH (layout: 1.58). RDS(on) is given at a 13 V gate; the board drives 7.2 V |
+| HT7533-1 | absolute VIN 33 V, 30 V working (working figure read from the 2.1 to 2.7 V versions) |
+| SM712 | 26 V clamp is at 21 A, not 17 A |
+| WS2812B-2020 | the sheet read (V1.5) is the older part: VDD 5.3 V absolute maximum. The board fits the V6 version, unread; its 5.5 V row stays unverified |
+
+Still missing: PESD5V0S1BA, the WS2812B-2020-V6 sheet, a current LT3757 revision.

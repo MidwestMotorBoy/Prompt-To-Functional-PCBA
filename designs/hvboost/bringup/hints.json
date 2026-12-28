@@ -703,10 +703,10 @@
      "what": "hot loop HL_BOOST: ring frequency on HV_SW right after FET turn-off (tens of MHz, on the rising edge), then again with C_add = 100 to 220 pF C0G rated 630 V or more soldered across Q201 drain to source (power off, HV under 5 V, for both the fitting and the removal)",
      "measure": "scope, bandwidth limit off, 100x probe (or 10x rated 300 V) fixed on HV_SW before power with a ground under 10 mm to R207's GND pad, not hand-held; 25 mA load, 12 V in; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`)",
      "expect": {
-      "max": 8.0,
+      "max": 5.8,
       "unit": "nH"
      },
-     "basis": "budgets.json HL_BOOST 8 nH limit (35 V ring at 2.6 A with Coss(er) about 45 pF, UNVERIFIED); smoke layout graded 1.58 nH (README). C_add loss = C x V^2 x f / 2: 0.15 W at 100 pF, 0.33 W at 220 pF, 1.5 W at 1 nF (not allowed). With Coss about 45 pF, 100 pF moves the ring by a factor of about 1.8, enough to read. Not the 1-3 MHz ring after the diode stops (discontinuous conduction)",
+     "basis": "budgets.json HL_BOOST 5.8 nH limit (35 V ring at 2.6 A with Co(er) 32 pF typical, Infineon datasheet); smoke layout graded 1.58 nH (README). C_add loss = C x V^2 x f / 2: 0.15 W at 100 pF, 0.33 W at 220 pF, 1.5 W at 1 nF (not allowed). With Co(er) 32 pF, 100 pF moves the ring by a factor of about 2.0, enough to read. Not the 1-3 MHz ring after the diode stops (discontinuous conduction)",
      "feeds": "gate resistor R205 and snubber; calibrates the hot-loop solver"
     }
    ],
