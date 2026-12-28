@@ -94,3 +94,4 @@ The pooled sigma assumes both arms are about as noisy. When one arm is much stea
 ## Studies run with this runner
 
 - [kitab1](kitab1/FINDINGS.md) (2026-12-26): kit 6cf407f vs 597d73d, Opus 5.5, 5 small boards x 3 repeats. No measurable difference (-0.14 points, 95 % interval -1.4 to +1.1); all 30 runs pass; run-to-run sigma 1.6 points.
+- [Outside benchmarks](outside/FINDINGS.md) (2026-12-28): Opus 5.6 on PrimePCB (4 of 5 scorable boards pass, one attempt each, boards picked by hand) and the pcba-bench fab check on our boards.
