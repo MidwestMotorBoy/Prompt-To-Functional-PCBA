@@ -1,0 +1,100 @@
+{
+ "part": "LMR33630",
+ "pdf": "lmr33630.pdf",
+ "pdf_about": "(TI SNVSAN3F, November 2020, read 2026-12-28; not in the repo)",
+ "abs_max": [
+  {
+   "pins": [
+    "VIN"
+   ],
+   "max_v": 38,
+   "page": 6,
+   "quote": "VIN to PGND –0.3 38"
+  },
+  {
+   "pins": [
+    "EN"
+   ],
+   "max_v": 38,
+   "page": 6,
+   "quote": "EN to AGND(2) –0.3 VIN + 0.3"
+  },
+  {
+   "pins": [
+    "PG"
+   ],
+   "max_v": 22,
+   "page": 6,
+   "quote": "PG to AGND(2) 0 22"
+  },
+  {
+   "pins": [
+    "SW"
+   ],
+   "max_v": 38,
+   "page": 6,
+   "quote": "SW to PGND –0.3 VIN + 0.3; less than 100-ns transients –3.5 38"
+  },
+  {
+   "pins": [
+    "BOOT"
+   ],
+   "max_v": 5.5,
+   "page": 6,
+   "quote": "BOOT to SW –0.3 5.5",
+   "follows": "SW"
+  },
+  {
+   "pins": [
+    "FB"
+   ],
+   "max_v": 5.5,
+   "page": 6,
+   "quote": "FB to AGND –0.3 5.5"
+  },
+  {
+   "pins": [
+    "VCC"
+   ],
+   "max_v": 5.5,
+   "page": 6,
+   "quote": "VCC to AGND(4) –0.3 5.5"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VIN"
+   ],
+   "max_v": 36,
+   "page": 6,
+   "quote": "VIN to PGND 3.8 36"
+  }
+ ],
+ "facts": {
+  "VFB": {
+   "value": 1.0,
+   "unit": "V",
+   "page": 7,
+   "quote": "VFB Feedback voltage; ADJ option 0.985 1 1.015 V"
+  },
+  "IHS_LIMIT_MAX": {
+   "value": 5.05,
+   "unit": "A",
+   "page": 7,
+   "quote": "ISC High-side current limit LMR33630 3.85 4.5 5.05 A"
+  },
+  "IHS_LIMIT_MIN": {
+   "value": 3.85,
+   "unit": "A",
+   "page": 7,
+   "quote": "ISC High-side current limit LMR33630 3.85 4.5 5.05 A"
+  },
+  "ILS_LIMIT_MIN": {
+   "value": 2.9,
+   "unit": "A",
+   "page": 7,
+   "quote": "ILIMIT Low-side current limit LMR33630 2.9 3.5 4.1 A"
+  }
+ }
+}

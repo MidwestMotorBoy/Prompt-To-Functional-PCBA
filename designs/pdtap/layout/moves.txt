@@ -3,17 +3,19 @@
 # Blocks: PD controller north-west above the connector; MCU bottom centre above its headers, dividers beside it; firmware-free and firmware
 # LEDs bottom left; sense amplifier north of the shunt; 3.3 V regulator south of the output capacitors.
 # --- buck, hot loop first
-U201 116.0 118.0 r180      # VIN, SW, GND pins face east to the inductor; FB, EN, BOOT face west
-C202 119.35 118.0 r90      # first hot-loop capacitor: VBUS pad at VIN (north), GND pad at GND (south); SW passes between its pads
-C201 116.4 115.2 r180      # 100 nF at VIN, VBUS pad east
+U201 117.5 115.45 r90      # converter: PGND, VIN, EN, PG face north to the input capacitors; SW, BOOT, VCC, FB south; the thermal pad runs out east and west
+C202 118.77 108.85         # 10 uF behind it
+C201 118.77 110.87         # 220 nF straight across VIN and PGND: VBUS pad west
 L201 127.8 118.0           # SW pad west, 5 V pad east
-C203 116.0 120.75          # bootstrap: BOOT pad west under the BOOT pin
-R201 112.1 117.05          # divider top, FB pad east, level with the FB pin
-C206 112.1 115.45          # feed-forward capacitor across R201
-R202 112.1 118.65 r180     # divider bottom, FB pad east
+C203 118.77 120.1          # bootstrap: BOOT pad west, SW pad on the SW pour
+R201 113.0 117.05          # divider top, FB pad east, beside the FB pin
+C206 116.5 121.0 r90       # VCC capacitor under the VCC pin
+R202 113.0 118.65 r180     # divider bottom, FB pad east
 C204 136.15 114.75 r270    # output capacitors either side of the 5 V path, 5 V pads towards it
 C205 136.15 121.25 r90
-TH301 116.9 122.35         # thermistor on the ground copper that cools U201
+C207 132.65 110.35 r270      # two more of them over the 5 V side of the inductor
+C208 130.2 110.35 r270
+TH301 114.25 121.0         # thermistor, ground pad to the converter's copper
 # --- output path
 R301 139.75 118.0          # shunt in the path
 U302 143.85 118.45         # load switch: 5V_SW pins west at the shunt, 5V_OUT pins east
@@ -67,9 +69,9 @@ R406 112.2 126.0
 R403 112.2 127.6
 R404 112.2 129.2
 # --- test points
-TP3 119.8 109.2
-TP1 125.8 109.2
-TP4 132.6 110.4
+TP3 122.5 106.3
+TP1 124.6 109.2
+TP4 128.0 109.2
 TP7 117.6 106.6
 TP8 136.0 108.6
 TP6 140.5 131.6

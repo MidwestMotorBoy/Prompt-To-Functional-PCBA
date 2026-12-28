@@ -6,7 +6,7 @@
 3. Thermal relief (0.5 mm spokes) at every plated hole of the hand-soldered connectors that sits in a pour: J401, J402, J301's ground pin and
    J101's shell legs. J301.1 keeps its solid pour on F.Cu: it carries the 3 A."""
 import sys, zlib, pcbnew
-SOLID = "U201 C201 C202 C204 C205 C304 C309 U302 D101 D301 U101".split()
+SOLID = "U201 C201 C202 C204 C205 C207 C208 C304 C309 U302 D101 D301 U101".split()
 pcbnew.KIID.SeedGenerator(zlib.crc32(b"pdtap finish") & 0x7fffffff)
 b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.FromMM; n = 0
 z = pcbnew.ZONE(b); z.SetLayer(pcbnew.F_Cu); z.SetNet(b.FindNet("GND")); z.SetZoneName("top_GND"); z.SetAssignedPriority(0)

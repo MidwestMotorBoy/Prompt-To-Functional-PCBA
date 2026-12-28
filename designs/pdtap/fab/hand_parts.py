@@ -18,6 +18,11 @@ if "## For the owner" not in t:
 - **Not fitted by machine:** J301 (screw terminal, Phoenix MKDS 1,5/2-5,08), J401 (2.54 mm header 1x5) and J402 (2.54 mm header 1x6). Buy them apart and
   solder them by hand. TP1 to TP9 are bare pads: nothing to buy or fit.
 - `designs/pdtap/fab/hand_parts.py` took these lines out of the BOM ({b[1]} to {b[0]} lines) and the CPL ({c[1]} to {c[0]} rows). The tool's counts and lists below still include them.
+- **Vias in U201's thermal pad:** 18 vias of 0.3 mm, 12 of them open in the solder window, tented on the bottom side. Solder can run into them. Either order
+  them filled and capped (an extra process at the fab; ask for the price, choose it for vias of 0.3 mm), or accept some solder loss and look at the first boards by X-ray or
+  by measuring U201's temperature. U101's pad has five vias of the same kind.
+- **Rotation of U201:** the list below does not flag it (the tool has no rule for the name Texas_HSOP), yet it is a gull-wing part like U101. Check pin 1 in the preview:
+  on the board it is the corner towards L201 and the test points, marked by the triangle.
 - D301 does not protect U302, and U201's temperature at 3 A is not measured: read "Open items" in `designs/pdtap/README.md` first.
 
 """ + t[i:]

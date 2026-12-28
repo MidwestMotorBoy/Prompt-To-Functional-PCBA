@@ -27,7 +27,9 @@
    ],
    "cout": [
     "C204",
-    "C205"
+    "C205",
+    "C207",
+    "C208"
    ],
    "div": [
     "R201",
@@ -46,11 +48,11 @@
    "bind": {
     "Rbot": "R202",
     "Rtop": "R201",
-    "VFB": "TPS54302.VFB"
+    "VFB": "LMR33630.VFB"
    },
    "expr": "VFB * (1 + Rtop / Rbot)",
-   "target": 5.08,
-   "tol": 0.045,
+   "target": 5.02,
+   "tol": 0.035,
    "unit": "V"
   },
   "Output/VIN full scale": {
@@ -68,7 +70,7 @@
  "heat": {
   "L201": {
    "w": 0.3,
-   "why": "30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.55 A ripple at 9 V in)"
+   "why": "30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.56 A ripple at 9 V in)"
   },
   "R301": {
    "w": 0.09,
@@ -79,8 +81,11 @@
    "why": "12 mA (the larger of the two supply figures in the datasheet text, columns not legible) x 9 V; the chip may lose 0.3 W"
   },
   "U201": {
-   "w": 0.95,
-   "why": "TI efficiency curve carried to 9 V in, 3 A: 1.20 W with TI's inductor, less 0.25 W assumed for that inductor"
+   "pads": [
+    "9"
+   ],
+   "w": 0.98,
+   "why": "TI efficiency curve between 8 and 12 V in, 3 A: 1.13 W with TI's inductor, less 0.15 W for that inductor. The die sits on the thermal pad: 4.3 K/W to it (RthJC(bot)); to the board as a whole 13.6 K/W"
   },
   "U302": {
    "w": 0.225,
@@ -90,14 +95,14 @@
  "hot_loops": {
   "HL_BUCK": {
    "caps": [
-    "C202",
-    "C201"
+    "C201",
+    "C202"
    ],
    "ret": "GND",
    "supply": "VBUS",
    "switch_pins": [
     "U201.VIN",
-    "U201.GND"
+    "U201.1"
    ]
   }
  },
@@ -136,6 +141,9 @@
   "BTN": {
    "max_v": 3.6
   },
+  "BUCK_VCC": {
+   "max_v": 5.5
+  },
   "CC1": {
    "max_v": 5.5
   },
@@ -143,7 +151,7 @@
    "max_v": 5.5
   },
   "FB": {
-   "max_v": 1
+   "max_v": 1.1
   },
   "GND": {
    "max_v": 0
@@ -274,17 +282,20 @@
   "U101.VHV": [
    "1"
   ],
-  "U201.BOOT": [
-   "6"
-  ],
-  "U201.FB": [
-   "4"
-  ],
-  "U201.GND": [
+  "U201.1": [
    "1"
   ],
+  "U201.BOOT": [
+   "7"
+  ],
+  "U201.FB": [
+   "5"
+  ],
+  "U201.VCC": [
+   "6"
+  ],
   "U201.VIN": [
-   "3"
+   "2"
   ],
   "U301.+": [
    "3"
@@ -320,7 +331,9 @@
   "C203": "U201.BOOT",
   "C204": "L201.2",
   "C205": "L201.2",
-  "C206": "U201.FB",
+  "C206": "U201.VCC",
+  "C207": "L201.2",
+  "C208": "L201.2",
   "C301": "U301.+",
   "C302": "U301.V+",
   "C304": "J301.1",
@@ -339,8 +352,7 @@
   "R202": "U201.FB"
  },
  "waive": {
-  "clamp: D301 (SMAJ5.0A)": "OPEN: no 5 V TVS clamps below U302's 6 V absolute maximum. D301 takes the energy of a surge at the terminal; C304 and, through U302's body diode, C204, C205 and C309 slow it. An inductive or hot-plugged load is not covered",
-  "exclusive: Buck 5V/5V: the node at U201.FB also carries C206": "C206 is TI's feed-forward capacitor across R201; no direct current flows in it",
-  "standoff: D301 (SMAJ5.0A)": "the rail is 5.08 V nominal, 5.30 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; it costs leakage (up to 0.8 mA at 5.0 V), not a clamp. max_v 5.5 V is the declared ceiling, not a working voltage"
+  "clamp: D301 (SMAJ5.0A)": "OPEN: no 5 V TVS clamps below U302's 6 V absolute maximum. D301 takes the energy of a surge at the terminal; C304 and, through U302's body diode, the 5 V rail's capacitors slow it. An inductive or hot-plugged load is not covered",
+  "standoff: D301 (SMAJ5.0A)": "the rail is 5.02 V nominal, 5.17 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; it costs leakage (up to 0.8 mA at 5.0 V), not a clamp. max_v 5.5 V is the declared ceiling, not a working voltage"
  }
 }

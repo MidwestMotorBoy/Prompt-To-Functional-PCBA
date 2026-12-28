@@ -2,7 +2,7 @@
 # rebuild.sh <run name> [out dir]: pdtap.kicad_pcb again from the text files of this folder. Needs Docker (kicad/kicad:10.0) and
 # `pip install -r tools/layout/requirements.txt`. After a circuit change first: SYMBOL_DIRS=<KiCad symbols> ../build.sh && ../make_start_board.sh
 # Runs go to $LAYOUT_RUNS, a folder outside the repo; this folder is not written. HEAVY=<wrapper> may hold a queue command.
-#   moves.txt      placement                     copper.txt     hand copper: input lane, SW, heat pours and vias, Kelvin taps, CC lines, output
+#   moves.txt      placement                     copper.txt     hand copper: input lane, SW, U201's via array, ground pours, Kelvin taps, CC lines, output
 #   plan.env       names viagap.py, which moves the planner's vias out of small pads
 #   rt.routes.json the router's tracks, laid again first (leave --keep out for a fresh route: it may differ)
 #   finish.py      ground pour on F.Cu, thermal relief at the hand-soldered connectors      ../labels.json  the silkscreen

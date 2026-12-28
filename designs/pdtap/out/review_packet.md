@@ -1,6 +1,6 @@
 # Design review packet
 
-72 parts, 39 nets. Everything below is generated from the build; nothing here is a judgement.
+74 parts, 40 nets. Everything below is generated from the build; nothing here is a judgement.
 
 ## 1. What the gate did not check
 
@@ -26,7 +26,8 @@ Connected IC pins with no limit row (absolute, recommended or no_limit) in their
 | Pin | Net | Net voltage, V | Limit, V | Kind | Source | Margin |
 |---|---|---|---|---|---|---|
 | U301. | INA_OUT | 3.6 | 0.3 | abs max | p.7 | -1100 % |
-| U201.BOOT | BOOT | 26.5 | 7 | abs max | p.4 | -279 % |
+| U201.BOOT | BOOT | 26.5 | 5.5 | abs max | p.6 | -382 % |
+| U201.VCC | BUCK_VCC | 5.5 | 5.5 | abs max | p.6 | 0 % |
 | U402.VDD | 3V3 | 3.6 | 3.6 | recommended | p.41 | 0 % |
 | U302.VBIAS | 5V_SW | 5.5 | 5.7 | recommended | p.5 | 4 % |
 | U302.VIN | 5V_SW | 5.5 | 5.7 | recommended | p.5 | 4 % |
@@ -44,7 +45,6 @@ Connected IC pins with no limit row (absolute, recommended or no_limit) in their
 | U402.PA14/PA15 | SWCLK | 3.6 | 4 | abs max | p.40 | 10 % |
 | U402.PA2 | UART_TX | 3.6 | 4 | abs max | p.40 | 10 % |
 | U402.PA3 | UART_RX | 3.6 | 4 | abs max | p.40 | 10 % |
-| U402.PA4 | VIN_SNS | 3.6 | 4 | abs max | p.40 | 10 % |
 
 Capacitors with the least voltage headroom (10 lowest; ceramic capacitance also falls with DC bias):
 
@@ -52,29 +52,28 @@ Capacitors with the least voltage headroom (10 lowest; ceramic capacitance also 
 |---|---|---|---|
 | C101 | 100n 50V | 21 | 58 % |
 | C102 | 1u 50V | 21 | 58 % |
-| C201 | 100n 50V | 21 | 58 % |
+| C201 | 220n 50V | 21 | 58 % |
 | C202 | 10u 50V | 21 | 58 % |
 | C308 | 4700p 50V | 12 | 76 % |
 | C403 | 4.7u 16V | 3.6 | 78 % |
 | C204 | 22u 25V | 5.5 | 78 % |
 | C205 | 22u 25V | 5.5 | 78 % |
-| C304 | 22u 25V | 5.5 | 78 % |
-| C309 | 1u 25V | 5.5 | 78 % |
+| C206 | 1u 25V | 5.5 | 78 % |
+| C207 | 22u 25V | 5.5 | 78 % |
 
 ## 3. Set points the design declares
 
 | Name | Formula | Parts and constants | Target | Tolerance |
 |---|---|---|---|---|
-| Buck 5V/5V | `VFB * (1 + Rtop / Rbot)` | Rbot=R202 (13.3k), Rtop=R201 (100k), VFB=TPS54302.VFB | 5.08 V | 0.045 |
+| Buck 5V/5V | `VFB * (1 + Rtop / Rbot)` | Rbot=R202 (24.9k), Rtop=R201 (100k), VFB=LMR33630.VFB | 5.02 V | 0.035 |
 | Output/VIN full scale | `21 * Rbot / (Rtop + Rbot)` | Rbot=R311 (15k), Rtop=R310 (100k) | 2.74 V | 0.03 |
 
 A set point that is not in this table is not checked by anything.
 
 ## 4. Gate findings waived in the design code
 
-- `clamp: D301 (SMAJ5.0A)`: OPEN: no 5 V TVS clamps below U302's 6 V absolute maximum. D301 takes the energy of a surge at the terminal; C304 and, through U302's body diode, C204, C205 and C309 slow it. An inductive or hot-plugged load is not covered
-- `exclusive: Buck 5V/5V: the node at U201.FB also carries C206`: C206 is TI's feed-forward capacitor across R201; no direct current flows in it
-- `standoff: D301 (SMAJ5.0A)`: the rail is 5.08 V nominal, 5.30 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; it costs leakage (up to 0.8 mA at 5.0 V), not a clamp. max_v 5.5 V is the declared ceiling, not a working voltage
+- `clamp: D301 (SMAJ5.0A)`: OPEN: no 5 V TVS clamps below U302's 6 V absolute maximum. D301 takes the energy of a surge at the terminal; C304 and, through U302's body diode, the 5 V rail's capacitors slow it. An inductive or hot-plugged load is not covered
+- `standoff: D301 (SMAJ5.0A)`: the rail is 5.02 V nominal, 5.17 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; it costs leakage (up to 0.8 mA at 5.0 V), not a clamp. max_v 5.5 V is the declared ceiling, not a working voltage
 
 ## 5. Questions the reviewer answers, with a datasheet page for each answer
 

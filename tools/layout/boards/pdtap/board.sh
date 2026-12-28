@@ -1,6 +1,6 @@
-# Board pack: PD Tap (designs/pdtap): USB-C PD sink, 5 V 3 A buck, measured and switched output, STM32G030. 72 parts
+# Board pack: PD Tap (designs/pdtap): USB-C PD sink, 5 V 3 A buck, measured and switched output, STM32G030. 74 parts
 # (nine are test pads), 58 x 36 mm, 4 layers (JLC04161H-7628: F.Cu 1 oz, In1.Cu GND plane, In2.Cu power + signal, B.Cu 1 oz; 1.6 mm).
-# Clean start: the template holds only the connectors, the button and the holes; the other 67 parts are parked east
+# Clean start: the template holds only the connectors, the button and the holes; the other 69 parts are parked east
 # of the outline. The template is written by designs/pdtap/make_start_board.sh (circuit of 2026-12-28: CH224A, TPS22965).
 # Second board through the kit (2026-12-10); a pack of data only since 2026-12-16
 # (tools/layout/docs/board-pack.md lists every value and its default).

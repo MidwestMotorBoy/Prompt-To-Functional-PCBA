@@ -1,6 +1,6 @@
 # Order notes: pdtap
 
-Made 2026-12-28 by tools/fab/make_fab.sh from board file pdtap.kicad_pcb, sha256 e5fd76661b9c4a45.
+Made 2026-12-28 by tools/fab/make_fab.sh from board file pdtap.kicad_pcb, sha256 67501856ce818c87.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -9,7 +9,12 @@ These files belong to that one board file. If the board changes, make the whole 
 
 - **Not fitted by machine:** J301 (screw terminal, Phoenix MKDS 1,5/2-5,08), J401 (2.54 mm header 1x5) and J402 (2.54 mm header 1x6). Buy them apart and
   solder them by hand. TP1 to TP9 are bare pads: nothing to buy or fit.
-- `designs/pdtap/fab/hand_parts.py` took these lines out of the BOM (37 to 33 lines) and the CPL (63 to 60 rows). The tool's counts and lists below still include them.
+- `designs/pdtap/fab/hand_parts.py` took these lines out of the BOM (37 to 33 lines) and the CPL (65 to 62 rows). The tool's counts and lists below still include them.
+- **Vias in U201's thermal pad:** 18 vias of 0.3 mm, 12 of them open in the solder window, tented on the bottom side. Solder can run into them. Either order
+  them filled and capped (an extra process at the fab; ask for the price, choose it for vias of 0.3 mm), or accept some solder loss and look at the first boards by X-ray or
+  by measuring U201's temperature. U101's pad has five vias of the same kind.
+- **Rotation of U201:** the list below does not flag it (the tool has no rule for the name Texas_HSOP), yet it is a gull-wing part like U101. Check pin 1 in the preview:
+  on the board it is the corner towards L201 and the test points, marked by the triangle.
 - D301 does not protect U302, and U201's temperature at 3 A is not measured: read "Open items" in `designs/pdtap/README.md` first.
 
 ## Gates
@@ -38,14 +43,14 @@ Read from the board file. The form's defaults are not this board: set every line
 ## Pre-fab gate: pass
 
 - DRC on the refilled board: 0 errors, 0 unconnected.
-- Warnings, by kind: lib_footprint_issues 72, text_thickness 55, silk_edge_clearance 4, text_height 2.
+- Warnings, by kind: lib_footprint_issues 74, text_thickness 52, silk_edge_clearance 4, text_height 3.
 - Board pads against the code netlist: 0 differences.
 - Parts on the bottom side (project rule: top only): none.
 
 ## Files
 
 - `pdtap-gerbers.zip`: copper, mask, paste, silkscreen, outline and drill files.
-- `pdtap-bom.csv`: 37 lines, 72 parts fitted.
+- `pdtap-bom.csv`: 37 lines, 74 parts fitted.
 - `pdtap-cpl.csv`: placement, top side. Rotations are KiCad's except where `tools/fab/cpl_corrections.csv` holds a confirmed fix for that LCSC part. Check every part in JLC's preview anyway, the flagged ones below first. `pdtap-cpl-check.png` marks them.
 
 ## Rotations to check in JLC's placement preview
@@ -61,7 +66,6 @@ Flag = this footprint family is often shown turned in JLC's preview; the usual f
 - J101 (USB_C_Receptacle_HRO_TYPE-C-31-M-12, C165948): flag, KiCad -90, CPL -90. rule ^USB_C_Receptacle_HRO_TYPE-C-31-M-12: usually +180 deg; HRO TYPE-C-31-M-12 model usually shows turned 180
 - SW401 (SW_SPST_B3U-1000P, C231329): flag, KiCad 0, CPL 0. rule ^SW_SPST_B3U: usually +90 deg; Omron B3U: often shown turned 90
 - U101 (SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm, C42459160): flag, KiCad -90, CPL -90. rule ^(SOIC|SOP|SSOP|TSSOP|HTSSOP|MSOP|VSSOP)-: usually -90 deg; gull-wing IC: JLC tape frame often 90 deg from KiCad
-- U201 (SOT-23-6, C311983): flag, KiCad 180, CPL 180. rule ^SOT-23-[56]: usually -90 deg; SOT-23-5/6: pin 1 corner often differs from KiCad
 - U301 (SOT-23-5, C192764): flag, KiCad 0, CPL 0. rule ^SOT-23-[56]: usually -90 deg; SOT-23-5/6: pin 1 corner often differs from KiCad
 - U401 (SOT-23-5, C51118): flag, KiCad 0, CPL 0. rule ^SOT-23-[56]: usually -90 deg; SOT-23-5/6: pin 1 corner often differs from KiCad
 - U402 (TSSOP-20_4.4x6.5mm_P0.65mm, C724040): flag, KiCad 180, CPL 180. rule ^(SOIC|SOP|SSOP|TSSOP|HTSSOP|MSOP|VSSOP)-: usually -90 deg; gull-wing IC: JLC tape frame often 90 deg from KiCad
@@ -97,20 +101,20 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_4l_1oz`. Positions are KiCad boa
 | paste | warn |
 | silk | warn |
 
-Board 58.00 x 36.00 mm, 4 copper layers, 156 holes, smallest drill 0.30 mm.
-Large pads, paste cover: L201.1, net SW 16.8 mm2 100 %; L201.2, net 5V 16.8 mm2 100 %; D301.1, net 5V_OUT 4.5 mm2 100 %; D301.2, net GND 4.5 mm2 100 %.
+Board 58.00 x 36.00 mm, 4 copper layers, 170 holes, smallest drill 0.30 mm.
+Large pads, paste cover: U201.9, net GND 14.4 mm2 56 %, 18 via(s); L201.1, net SW 16.8 mm2 100 %; L201.2, net 5V 16.8 mm2 100 %; D301.1, net 5V_OUT 4.5 mm2 100 %; D301.2, net GND 4.5 mm2 100 %.
 
 - warn extents (top silk): top silk: 1.30 mm2 outside the board, 0.77 mm past the edge (J101) at (99.34, 118.00)
 - warn extents (top silk): top silk: 0.91 mm2 outside the board, 0.18 mm past the edge (J301) at (158.12, 116.45)
 - warn extents (top silk): top silk: 0.42 mm2 outside the board, 0.79 mm past the edge (J301) at (158.53, 120.50)
 - warn extents (top silk): top silk: 0.30 mm2 outside the board, 0.18 mm past the edge (J301) at (158.12, 122.01)
-- warn paste (top paste): SMD pad with no paste (TP8.1, net ISENSE, 0.78 mm2): check it is a test pad or meant to be bare at (136.00, 108.60)
-- warn paste (top paste): SMD pad with no paste (TP1.1, net GND, 0.78 mm2): check it is a test pad or meant to be bare at (125.80, 109.20)
-- warn paste (top paste): SMD pad with no paste (TP2.1, net GND, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 129.50)
-- warn paste (top paste): SMD pad with no paste (TP5.1, net 5V_OUT, 0.78 mm2): check it is a test pad or meant to be bare at (146.30, 112.60)
-- warn paste (top paste): SMD pad with no paste (TP4.1, net 5V, 0.78 mm2): check it is a test pad or meant to be bare at (132.60, 110.40)
 - warn paste (top paste): SMD pad with no paste (TP6.1, net 3V3, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 131.60)
+- warn paste (top paste): SMD pad with no paste (TP5.1, net 5V_OUT, 0.78 mm2): check it is a test pad or meant to be bare at (146.30, 112.60)
+- warn paste (top paste): SMD pad with no paste (TP3.1, net VBUS, 0.78 mm2): check it is a test pad or meant to be bare at (122.50, 106.30)
+- warn paste (top paste): SMD pad with no paste (TP2.1, net GND, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 129.50)
+- warn paste (top paste): SMD pad with no paste (TP4.1, net 5V, 0.78 mm2): check it is a test pad or meant to be bare at (128.00, 109.20)
 - warn paste (top paste): SMD pad with no paste (TP9.1, net OUT_EN, 0.78 mm2): check it is a test pad or meant to be bare at (140.50, 127.40)
+- warn paste (top paste): SMD pad with no paste (TP1.1, net GND, 0.78 mm2): check it is a test pad or meant to be bare at (124.60, 109.20)
+- warn paste (top paste): SMD pad with no paste (TP8.1, net ISENSE, 0.78 mm2): check it is a test pad or meant to be bare at (136.00, 108.60)
 - warn paste (top paste): SMD pad with no paste (TP7.1, net PD_OK_N, 0.78 mm2): check it is a test pad or meant to be bare at (117.60, 106.60)
-- warn paste (top paste): SMD pad with no paste (TP3.1, net VBUS, 0.78 mm2): check it is a test pad or meant to be bare at (119.80, 109.20)
-- warn silk (top silk): 112 top silk strokes thinner than 0.120 mm (thinnest 0.105 mm)
+- warn silk (top silk): 157 top silk strokes thinner than 0.120 mm (thinnest 0.105 mm)

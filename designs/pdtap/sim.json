@@ -1,5 +1,5 @@
 {
- "about": "Simulation checks for the PD tap board (tools/sim): tolerance spread only; the regulators here have internal compensation, so there is no external loop to check. Input is a 9 V contract; VBUS limits stay at 21 V for the 12, 15 and 20 V options of R103. Run by tools/sim/checks/spread.py; syntax in tools/sim/checks/README_spread.md.",
+ "about": "Simulation checks for the PD tap board (tools/sim): tolerance spread only; the regulators here (LMR33630, AP2112) have internal compensation, so there is no external loop to check. Input is a 9 V contract; VBUS limits stay at 21 V for the 12, 15 and 20 V options of R103. Run by tools/sim/checks/spread.py; syntax in tools/sim/checks/README_spread.md.",
  "checks": [
   {
    "kind": "spread",
@@ -27,6 +27,30 @@
      "min": 0.9,
      "max": 1.0,
      "source": "TPS22965 table 1 (typical, 5 V, 4700 pF: 8.21 ms) against equation 1 (9.10 ms) = 0.90; SLVSBJ0F p.17"
+    },
+    "VIN": {
+     "typ": 9.0,
+     "min": 8.55,
+     "max": 9.45,
+     "source": "9 V contract +-5 % (requirements SRC-001)"
+    },
+    "FSW": {
+     "typ": 400000.0,
+     "min": 340000.0,
+     "max": 460000.0,
+     "source": "LMR33630A switching frequency 340/400/460 kHz, SNVSAN3F 7.5"
+    },
+    "VO": {
+     "typ": 5.02,
+     "min": 4.86,
+     "max": 5.17,
+     "source": "window v5: VFB 0.985 to 1.015 V, 1 % resistors"
+    },
+    "KC": {
+     "typ": 0.7,
+     "min": 0.5,
+     "max": 0.9,
+     "source": "ASSUMED: share of 22 uF 25 V X5R 1206 left at 5 V bias, tolerance and temperature; Samsung's curve not read"
     }
    },
    "windows": [
@@ -84,7 +108,7 @@
      "id": "rise",
      "name": "5V_OUT rise time (TPS22965 equation 1)",
      "unit": "ms",
-     "expr": "5.08 * (0.38 * CT * 1e12 + 34) / 1000 * KT",
+     "expr": "5.02 * (0.38 * CT * 1e12 + 34) / 1000 * KT",
      "bind": {
       "CT": "C308",
       "KT": "param:KT"
@@ -100,16 +124,83 @@
      "id": "inrush",
      "name": "Inrush into C304 plus 470 uF outside",
      "unit": "A",
-     "expr": "(22e-6 + 470e-6) * 5.08 / (5.08 * (0.38 * CT * 1e12 + 34) / 1000 * KT) * 1000",
+     "expr": "(22e-6 + 470e-6) * 5.02 / (5.02 * (0.38 * CT * 1e12 + 34) / 1000 * KT) * 1000",
      "bind": {
       "CT": "C308",
       "KT": "param:KT"
      },
      "require": [
       {
-       "lt": 0.357,
+       "lt": 0.355,
        "label": "what the buck has left at 3 A load",
-       "why": "weakest TPS54302: valley limit 3.1 A + half of 0.553 A ripple (9 V in, 10 uH, 400 kHz) - 3 A load - 0.02 A for 3V3"
+       "why": "weakest LMR33630: (2.9 A valley + 3.85 A peak limit) / 2 = 3.375 A (SNVSAN3F eq. 1) - 3 A load - 0.02 A for 3V3"
+      }
+     ]
+    },
+    {
+     "id": "il_ripple",
+     "name": "Inductor ripple current, peak to peak",
+     "unit": "A",
+     "expr": "VO * (1 - VO / VIN) / (L * FSW)",
+     "bind": {
+      "VO": "param:VO",
+      "VIN": "param:VIN",
+      "FSW": "param:FSW",
+      "L": "L201"
+     },
+     "require": [
+      {
+       "gt": 0.3,
+       "label": "10 % of 3 A, the least for the current-mode control",
+       "why": "SNVSAN3F 9.2.2.4"
+      },
+      {
+       "lt": 1.2,
+       "label": "40 % of 3 A",
+       "why": "SNVSAN3F 9.2.2.4: 20 to 40 % is normal; less costs only size"
+      }
+     ]
+    },
+    {
+     "id": "il_peak",
+     "name": "Inductor peak current at 3.02 A",
+     "unit": "A",
+     "expr": "3.02 + VO * (1 - VO / VIN) / (L * FSW) / 2",
+     "bind": {
+      "VO": "param:VO",
+      "VIN": "param:VIN",
+      "FSW": "param:FSW",
+      "L": "L201"
+     },
+     "require": [
+      {
+       "lt": 3.85,
+       "label": "weakest high-side current limit",
+       "why": "ISC 3.85/4.5/5.05 A, SNVSAN3F 7.5; the strongest, 5.05 A, stays under L201's 8.5 A saturation (catalogue value)"
+      },
+      {
+       "lt": 8.5,
+       "label": "L201 saturation current (catalogue)"
+      }
+     ]
+    },
+    {
+     "id": "v_ripple",
+     "name": "5V ripple from the capacitance, peak to peak",
+     "unit": "mV",
+     "expr": "VO * (1 - VO / VIN) / (L * FSW) / (8 * FSW * 88e-6 * KC) * 1000",
+     "bind": {
+      "VO": "param:VO",
+      "VIN": "param:VIN",
+      "FSW": "param:FSW",
+      "L": "L201",
+      "KC": "param:KC"
+     },
+     "require": [
+      {
+       "lt": 50,
+       "label": "1 % of 5 V",
+       "why": "judgment limit; the ceramics' ESR (some mohm) adds a few mV, spikes are not in it"
       }
      ]
     }

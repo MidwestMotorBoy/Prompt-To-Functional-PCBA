@@ -23,7 +23,7 @@ def pd_input(pd_ok_n):
         j["VBUS"] += vbus; j["GND"] += gnd; j["SHIELD"] += gnd
         j["CC1"] += cc1; j["CC2"] += cc2
         j["D+", "D-", "SBU1", "SBU2"] += NC          # PD only: data pins unused
-        # TVS2200 flat clamp (2026-12-26): an SMAJ20A clamps at 32.4 V, over the TPS54302's 30 V VIN abs max, and its
+        # TVS2200 flat clamp (2026-12-26): an SMAJ20A clamps at 32.4 V, over the CH224A's 32 V VHV rating, and its
         # 20 V working voltage is under a 21 V PD bus. The TVS2200 works to 22 V and clamps at 27.7 V (datasheet p.3).
         # In-stock clone if TI stock runs out: C55616459 (Maxinmicro TVS2200DRVR(MX), used on the Monolith board).
         d = part("Power_Protection", "TVS2200DRV", "D101", "TVS2200DRVR", "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
@@ -57,41 +57,43 @@ def pd_input(pd_ok_n):
         volts(5.5, cc1, cc2); volts(3.6, dpdm, pd_ok_n, cfg1)
 
 def buck():
-    """TPS54302 9 V (up to 20 V by option) -> 5.08 V, 3 A, 400 kHz: TI's 5 V design (SLVSDG6C table 7-2: 10 uH, 44 uF, 100k, 13.3k, 75 pF)."""
+    """LMR33630A 9 V (up to 20 V by option) -> 5.02 V, 3 A, 400 kHz: TI's 5 V design (SNVSAN3F table 9-2: 8 uH, 4 x 22 uF, 100k, 24.9k, no CFF)."""
     with block("Buck 5V"):
-        section("TPS54302 5 V 3 A buck")
-        u = part("Regulator_Switching", "TPS54302", "U201", "TPS54302DDCR", "Package_TO_SOT_SMD:SOT-23-6",
-                 LCSC="C311983", MPN="TPS54302DDCR")
+        section("LMR33630 5 V 3 A buck")
+        # In place of the TPS54302 (SOT-23-6) since 2026-12-28: its heat had no way out (73 K or more over ambient at 3 A). This one has a thermal pad.
+        u = part("Regulator_Switching", "LMR33630ADDA", "U201", "LMR33630ADDAR", "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm",
+                 LCSC="C841384", MPN="LMR33630ADDAR", Notes="land DDA0008J; the vias in the thermal pad are the layout's (copper.txt), not the footprint's")
         sw = declare(Net("SW"), kind="switching", current_a=3.0, swing_v=21, edge_ns=5, max_v=21)   # 9 V in use; 21 V is the highest option
-        bst, fb = Net("BOOT"), Net("FB")
-        u["VIN"] += vbus; u["GND"] += gnd; u["SW"] += sw; u["BOOT"] += bst; u["FB"] += fb
-        u["EN"] += NC                         # floats high on its internal pull-up: runs from 4.5 V up
-        C("C201", "100n 50V", "0603", vbus, gnd, serves="U201.VIN", LCSC="C14663", MPN="CC0603KRX7R9BB104")
+        bst, fb, vcc = Net("BOOT"), Net("FB"), Net("BUCK_VCC")
+        u["VIN"] += vbus; u[1] += gnd; u[9] += gnd; u["SW"] += sw; u["BOOT"] += bst; u["FB"] += fb; u["VCC"] += vcc
+        u["EN"] += vbus                       # may go straight to VIN (table 6-1) and must not float: runs whenever VBUS is there
+        u["PG"] += NC                         # "can be left open when not used"
+        C("C201", "220n 50V", "0603", vbus, gnd, serves="U201.VIN", LCSC="C64705", MPN="CL10B224KB8NNNC",
+          Notes="TI's CHF: 220 nF X7R 50 V as close as possible to VIN and PGND (9.2.2.6)")
         C("C202", "10u 50V", "1206", vbus, gnd, serves="U201.VIN", LCSC="C13585", MPN="CL31A106KBHNNNE")
         C("C203", "100n 50V", "0603", bst, sw, serves="U201.BOOT", LCSC="C14663", MPN="CC0603KRX7R9BB104")
+        C("C206", "1u 25V", "0603", vcc, gnd, serves="U201.VCC", LCSC="C15849", MPN="CL10A105KB8NNNC",
+          Notes="the internal 5 V LDO's capacitor (9.2.2.8: 1 uF, 16 V); nothing else may load this pin")
         l = part("Device", "L", "L201", "10u 8.5A", "Inductor_SMD:L_Sunlord_MWSA1004S", LCSC="C408487", MPN="MWSA1004S-100MT",
-                 Notes="10 uH +-20 %, Isat 8.5 A (above the buck's 6 A maximum peak limit), 7.8 A, 30 mohm max: catalogue snapshot values, Sunlord's own "
-                       "sheet not read. Body 11 x 10 x 3.8 mm, against 7.3 x 6.6 mm before")
+                 Notes="10 uH +-20 % (TI: 8 uH; 0.56 A ripple at 9 V in, 19 % of 3 A; 10 % is the least), Isat 8.5 A (above the buck's 5.05 A maximum peak limit), "
+                       "7.8 A, 30 mohm max: catalogue snapshot values, Sunlord's own sheet not read. Body 11 x 10 x 3.8 mm")
         l[1] += sw; l[2] += v5
         R("R201", "100k", "0603", v5, fb, serves="U201.FB", LCSC="C25803", MPN="0603WAF1003T5E")
-        R("R202", "13.3k", "0603", fb, gnd, serves="U201.FB", LCSC="C25952", MPN="0603WAF1332T5E")
-        C("C206", "75p 50V", "0603", v5, fb, serves="U201.FB", LCSC="C1681", MPN="0603CG750J500NT",
-          Notes="feed-forward capacitor of TI's 5 V design, C0G, directly across R201 (SLVSDG6C table 7-2; eq. 14 and 16 give 69 pF)")
-        waive("exclusive: Buck 5V/5V: the node at U201.FB also carries C206", "C206 is TI's feed-forward capacitor across R201; no direct current flows in it")
-        C("C204", "22u 25V", "1206", v5, gnd, serves="L201.2", LCSC="C12891", MPN="CL31A226KAHNNNE")
-        C("C205", "22u 25V", "1206", v5, gnd, serves="L201.2", LCSC="C12891", MPN="CL31A226KAHNNNE")
-        hot_loop("HL_BUCK", vbus, gnd, ["U201.VIN", "U201.GND"], ["C202", "C201"])   # C202 first: a 1206 spans VIN and GND with SW passing under it
-        expect("5V", "VFB * (1 + Rtop / Rbot)", 5.08, 0.045, "V", at="U201.FB", VFB="TPS54302.VFB", Rtop="R201", Rbot="R202")   # worst case of these parts: VFB 0.581 to 0.611 V and 1 % resistors = 4.86 to 5.30 V
-        across(5.5, "C203"); volts(26.5, bst); volts(1, fb)
-        # Heat at 9 V in, 3 A out, from TI's efficiency curve (SLVSDG6C fig. 7-2, read from the picture; it includes TI's inductor):
-        #   12 V in: 92.3 % -> 15 / 0.923 - 15 = 1.25 W;  24 V in: 90.5 % -> 1.57 W
-        #   FET conduction 9 A2 x (D x 85 + (1 - D) x 40 mohm): 0.53 W at 12 V, 0.45 W at 24 V, 0.59 W at 9 V (D = 5.08 / VIN)
-        #   the rest is 0.72 W at 12 V and 1.13 W at 24 V: 0.30 W fixed + 0.034 W per volt -> 0.61 W at 9 V
-        #   9 V: 0.59 + 0.61 = 1.20 W (92.6 %). Less 0.25 W for TI's inductor (assumed, 28 mohm; TI does not give it) = 0.95 W in the IC
-        heat("U201", 0.95, "TI efficiency curve carried to 9 V in, 3 A: 1.20 W with TI's inductor, less 0.25 W assumed for that inductor")
-        heat("L201", 0.30, "30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.55 A ripple at 9 V in)")
+        R("R202", "24.9k", "0603", fb, gnd, serves="U201.FB", LCSC="C25962", MPN="0603WAF2492T5E")
+        for ref in ("C204", "C205", "C207", "C208"):                    # 4 x 22 uF: table 9-2. The loop is compensated inside for about this much
+            C(ref, "22u 25V", "1206", v5, gnd, serves="L201.2", LCSC="C12891", MPN="CL31A226KAHNNNE")
+        hot_loop("HL_BUCK", vbus, gnd, ["U201.VIN", "U201.1"], ["C201", "C202"])   # C201 first: across VIN and PGND, 1.3 mm apart
+        expect("5V", "VFB * (1 + Rtop / Rbot)", 5.02, 0.035, "V", at="U201.FB", VFB="LMR33630.VFB", Rtop="R201", Rbot="R202")   # worst case: VFB 0.985 to 1.015 V and 1 % resistors = 4.86 to 5.17 V
+        across(5.5, "C203"); volts(26.5, bst); volts(1.1, fb); volts(5.5, vcc)
+        # Heat at 9 V in, 3 A out, from TI's efficiency curves for this package and frequency (SNVSAN3F figure 9-7, read from the picture at 400 dpi, +-0.3 %):
+        #   8 V in: 93.1 %; 12 V in: 92.8 %; 9 V between them: 93.0 % -> 15 / 0.930 - 15 = 1.13 W, TI's 8 uH 14 mohm inductor (table 9-3) included
+        #   less that inductor: 0.126 W copper + 0.03 W core assumed -> 0.98 W in the IC. FET conduction alone, typical at 25 C: 9 A2 x (0.557 x 95 + 0.443 x 66 mohm) = 0.74 W
+        #   A part at the FETs' hot maxima (160 / 110 mohm) loses 0.50 W more, 1.48 W; figure 9-5 (125 C at 82 C ambient, 30 K/W, 12 V) means 1.43 W at 125 C
+        heat("U201", 0.98, "TI efficiency curve between 8 and 12 V in, 3 A: 1.13 W with TI's inductor, less 0.15 W for that inductor. The die sits on the thermal pad: "
+                           "4.3 K/W to it (RthJC(bot)); to the board as a whole 13.6 K/W", pads=["9"])
+        heat("L201", 0.30, "30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.56 A ripple at 9 V in)")
         draw_as("buck", "U201", vin="VIN", sw="SW", fb="FB", div=["R201", "R202"], bst="BOOT", boot="C203",
-                inductor="L201", cin=["C201", "C202"], cout=["C204", "C205"])
+                inductor="L201", cin=["C201", "C202"], cout=["C204", "C205", "C207", "C208"])
 
 def output(vout, isense, vout_sns, vin_sns, ntc, out_en):
     """10 mohm shunt + INA180A2 (50 V/V: 1.5 V at 3 A), TPS22965 load switch with a slow start, screw terminal, dividers to the ADC."""
@@ -115,10 +117,11 @@ def output(vout, isense, vout_sns, vin_sns, ntc, out_en):
 
         section("Output switch")
         # TPS22965 (TI SLVSBJ0F): one part for the P-FET, its driver and the RC of the first version, which had no real soft start (review, C3).
-        # Rise time, eq. 1: SR = 0.38 x CT + 34 us/V; CT 4700 pF: 1820 us/V x 5.08 V = 9.2 ms (10 to 90 %; table 1 measured 8.2 ms at 5 V).
-        # Inrush, eq. 2, C x 5.08 V / 9.2 ms = 549 V/s: C304 alone 0.01 A; with 470 uF outside 0.27 A; with 1000 uF 0.56 A.
-        # What the buck has for it, weakest part (valley limit 3.1 A + half the 0.55 A ripple at 9 V in): 3.38 A, less 0.02 A for the 3V3 rail.
-        # Fastest ramp (table 1, CT -10 %): 680 V/s. Largest load capacitance: 0 A load 4900 uF; 3 A drawn during the ramp 500 uF (README).
+        # Rise time, eq. 1: SR = 0.38 x CT + 34 us/V; CT 4700 pF: 1820 us/V x 5.02 V = 9.1 ms (10 to 90 %; table 1 measured 8.2 ms at 5 V).
+        # Inrush, eq. 2, C x 5.02 V / 9.1 ms = 549 V/s: C304 alone 0.01 A; with 470 uF outside 0.27 A; with 1000 uF 0.56 A.
+        # What the buck has for it, weakest part: (valley limit 2.9 A + peak limit 3.85 A) / 2 = 3.37 A (SNVSAN3F eq. 1; over 3.18 A it lowers its
+        # frequency), less 0.02 A for the 3V3 rail. Fastest ramp (table 1, CT -10 %): 680 V/s. Largest load capacitance: 500 uF with 3 A drawn during
+        # the ramp; with no load 880 uF outside, because TI limits the buck's total output capacitance to 1000 uF (9.2.2.5), not the current (README).
         # No current limit: the buck's limit and hiccup remain. Its body diode still conducts from 5V_OUT to 5V_SW when off (GEN-002).
         u = part("pdtap", "TPS22965DSG", "U302", "TPS22965DSGR", "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
                  LCSC="C122837", MPN="TPS22965DSGR")
@@ -140,8 +143,8 @@ def output(vout, isense, vout_sns, vin_sns, ntc, out_en):
         dz = part("Device", "D_TVS", "D301", "SMAJ5.0A", "Diode_SMD:D_SMA", LCSC="C2925443", MPN="SMAJ5.0A")
         dz[1] += vout; dz[2] += gnd
         waive("clamp: D301 (SMAJ5.0A)", "OPEN: no 5 V TVS clamps below U302's 6 V absolute maximum. D301 takes the energy of a surge at the terminal; "
-              "C304 and, through U302's body diode, C204, C205 and C309 slow it. An inductive or hot-plugged load is not covered")
-        waive("standoff: D301 (SMAJ5.0A)", "the rail is 5.08 V nominal, 5.30 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; "
+              "C304 and, through U302's body diode, the 5 V rail's capacitors slow it. An inductive or hot-plugged load is not covered")
+        waive("standoff: D301 (SMAJ5.0A)", "the rail is 5.02 V nominal, 5.17 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; "
               "it costs leakage (up to 0.8 mA at 5.0 V), not a clamp. max_v 5.5 V is the declared ceiling, not a working voltage")
 
         section("Measurements to the MCU")

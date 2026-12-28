@@ -1,19 +1,17 @@
-# --- buck: SW from U201 pin 2 straight east between C202's pads (1.8 mm apart) to the inductor pad, 1.4 mm wide
-box SW F.Cu 45 117.95,117.3,121.2,118.7
-track SW F.Cu 0.3 117.14,118 116.0,118 116.0,119.95 116.8,120.75
-# --- heat: U201's GND pin and C202's GND pad on one pour with its own vias to In1 and B.Cu
-zone GND F.Cu 44 117.0,118.86 118.3,118.86 121.0,118.86 121.0,123.6 117.4,123.6 117.4,119.7 117.0,119.5
-drop GND F.Cu 116.3,118.5,120.5,120.45
-via GND 118.125,119.05 118.125,119.65 117.55,119.65 117.0,119.65
-via GND 118.3,120.4 119.0,120.4 119.7,120.4 120.4,120.4 118.65,121.05 119.35,121.05 120.05,121.05 120.75,121.05 118.65,121.75 119.35,121.75 120.05,121.75 118.65,122.45 119.35,122.45 120.05,122.45 118.65,123.15 119.35,123.15 120.05,123.15
-# --- VBUS: the connector's two pad pairs joined on top, east of the CC vias; a wide pour on U201's VIN pin and C202
+# --- buck: SW from U201 pin 8 to the inductor pad and C203, nothing more
+drop SW F.Cu 112,113,128,123
+zone SW F.Cu 45 118.95,117.25 121.4,117.25 121.4,120.7 118.95,120.7
+# --- heat: 18 vias in U201's thermal pad (12 in the solder window, 6 under the mask); ground pour east of it with more, to In1, In2 and B.Cu
+via GND 116.15,114.55 117.05,114.55 117.95,114.55 118.85,114.55 116.15,115.45 117.05,115.45 117.95,115.45 118.85,115.45 116.15,116.35 117.05,116.35 117.95,116.35 118.85,116.35
+via GND 115.4,114.55 115.4,115.45 115.4,116.35 119.6,114.55 119.6,115.45 119.6,116.35
+zone GND F.Cu 44 118.95,107.9 127.0,107.9 127.0,115.4 120.7,115.4 120.7,116.85 119.5,116.85 119.5,113.95 118.95,113.95
+via GND 120.7,113.0 121.5,113.0 122.3,113.0 123.1,113.0 120.7,113.8 121.5,113.8 122.3,113.8 123.1,113.8 120.7,114.6 121.5,114.6 122.3,114.6 123.1,114.6
+zone GND In2.Cu 40 115.2,105.0 126.1,105.0 126.1,122.0 118.9,122.0 115.2,118.3
+# --- input loop: ground vias at C201, C202 and the PGND pin
+via GND 121.35,108.3 121.35,109.0 121.35,109.7 120.45,110.5 120.45,111.2
+# --- VBUS: the connector's two pad pairs joined on top, east of the CC vias; then round R102 and U201's open PG pin to VIN, EN, C201 and C202
 zone VBUS F.Cu 42 109.0,113.95 110.4,113.95 110.4,121.9 109.0,121.9
-zone VBUS F.Cu 41 113.7,111.4 116.3,107 126.5,107 126.5,112.3 120.6,112.3 120.6,117.15 117.9,117.15 117.9,114.1 113.7,114.1
-# VIN's heat also into an In2 patch: vias beside pin 3 and above C202's pad
-zone VBUS In2.Cu 40 116.6,104 126.5,104 126.5,117.3 116.6,117.3
-via VBUS 118.125,116.75 118.125,116.1 117.3,116.2 118.4,115.35 119.1,115.35 119.8,115.35 118.4,114.6 119.1,114.6 119.8,114.6 118.4,113.8 119.1,113.8 119.8,113.8
-# BOOT: pin 6 and C203 on one short pour
-box BOOT F.Cu 45 114.25,118.9,115.5,121.2
+zone VBUS F.Cu 41 110.2,114.0 111.95,112.85 113.4,112.85 113.4,111.2 115.15,111.2 115.15,107.9 118.55,107.9 118.55,113.5 116.45,113.5 116.45,111.45 114.95,111.45 114.95,113.5 113.2,115.8 110.2,115.8
 # --- U101's thermal pad (its only ground pin): four more vias in its 3.3 x 2.1 mm
 via GND 108.6,106.6 110.4,106.6 108.6,107.7 110.4,107.7
 # --- CC1, CC2 out in front of the receptacle's pads and up on B.Cu, not under its metal shell
@@ -29,7 +27,7 @@ drop GND F.Cu 106.4,113.0,108.5,115.1
 track GND F.Cu 0.5 106.9,114.75 106.9,113.7
 track GND F.Cu 0.5 106.9,121.25 106.9,122.3
 # --- 5V: top copper is enough (3 mW), so the planner's B.Cu patches and their vias go
-drop 5V B.Cu 128,112,140,125
+drop 5V B.Cu 128,109,140,125
 # --- Kelvin sense: the filter resistors' shunt-side pads leave the pours and take the inner edges of the shunt pads
 dropz 5V F.Cu 137.4,115.3,138.86,116.75
 dropz 5V F.Cu 138.86,115.0,140.0,120.0
@@ -60,10 +58,13 @@ track ISENSE F.Cu 0.15 135.08,111.0 134.2,111.88
 via ISENSE 134.2,111.88 132.0,122.95
 track ISENSE B.Cu 0.15 134.2,111.88 134.2,120.75 132.0,122.95
 track ISENSE F.Cu 0.15 132.0,122.95 131.83,123.12 131.83,124.25
-# --- 5 V feedback: sensed between C204 and C205 at 136 mm, one B.Cu run to R201 / C206 with two vias at each end (an open one must not lift 5 V)
-via 5V 135.5,117.45 136.25,117.45 112.1,117.4 111.3,116.25
-track 5V B.Cu 0.2 136.25,117.45 135.5,117.45 135.2,117.15 135.2,111.6 134.7,111.1 133.2,111.1 132.6,111.7 132.6,116.5 131.9,117.2 125.2,117.2 124.5,117.9 112.6,117.9 112.1,117.4 111.3,116.6 111.3,116.25
-track 5V F.Cu 0.25 111.27,117.4 112.1,117.4
-track 5V F.Cu 0.2 111.05,116.25 111.3,116.25
-# two more ground vias at each output capacitor
+# --- 5 V feedback: sensed between C204 and C205 at 136 mm, one B.Cu run to R201 with two vias at each end (an open one must not lift 5 V)
+via 5V 135.5,117.45 136.25,117.45 111.35,116.75 111.35,117.4
+track 5V B.Cu 0.2 136.25,117.45 135.5,117.45 135.2,117.15 135.2,111.6 134.7,111.1 133.2,111.1 132.6,111.7 132.6,116.5 131.9,117.2 125.2,117.2 124.5,117.9 111.85,117.9 111.35,117.4 111.35,116.75
+track 5V F.Cu 0.25 112.2,117.4 111.35,117.4
+track 5V F.Cu 0.25 112.2,116.75 111.35,116.75
+# --- C207 and C208 on the 5 V copper north of the inductor pad; their ground vias, and two more at each of C204 and C205
+zone 5V F.Cu 43 129.0,111.3 134.0,111.3 134.0,112.6 134.9,113.6 134.9,116.4 129.0,116.4
+track 5V F.Cu 0.3 128.0,109.2 128.0,110.6 129.2,111.8
+via GND 132.2,107.5 133.0,107.5 129.8,107.5 130.6,107.5
 via GND 136.85,112.3 137.45,113.2 135.45,123.65 134.8,122.75

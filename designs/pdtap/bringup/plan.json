@@ -1,14 +1,14 @@
 {
  "board": "pdtap",
- "generated": "2026-12-28T16:41:18Z",
+ "generated": "2026-12-28T17:46:50Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "35802d7f75b0",
-  "constraints": "09b1c48cfc07",
-  "hints": "15615cd46ebc",
-  "limits": "5bf91a31962a"
+  "netlist": "c3ff625dde08",
+  "constraints": "88713e15c601",
+  "hints": "b7290c4dfdb4",
+  "limits": "a4ff9688a0b4"
  },
- "grade": null,
+ "grade": "/home/user/fix/runs/pdtap/g14/grade_pdtap",
  "sources": [
   {
    "id": "usb5",
@@ -18,10 +18,10 @@
    "v": 5.0,
    "connector": "J101",
    "i_first_a": 0.05,
-   "why": "A computer port, a plain 5 V charger or any USB-A to C cable. A source that speaks no PD only ever gives vSafe5V (4.75 to 5.5 V at the source, USB Type-C spec; UNVERIFIED from memory), so this is the most current-limited and lowest-voltage first power. The CH224A gets no Source_Capabilities, VBUS stays 5 V and PG stays released. The TPS54302 UVLO rises at 3.8/4.1/4.4 V (SLVSDG6C 5.5), so the buck starts and runs at up to 100 % duty (6.3.10) with 5 V a little under VBUS, enough for the 3.3 V LDO and the MCU: the board can be programmed in this state, and D403 (yellow) lights without firmware. Expected draw about 6 to 24 mA (CH224A 2 to 12 mA, D403 1.4 mA, blank STM32 running its bootloader a few mA, dividers 0.3 mA; IC currents UNVERIFIED from memory), so the idle window is capped at 40 mA.",
+   "why": "A computer port, a plain 5 V charger or any USB-A to C cable. A source that speaks no PD only ever gives vSafe5V (4.75 to 5.5 V at the source, USB Type-C spec; UNVERIFIED from memory), so this is the most current-limited and lowest-voltage first power. The CH224A gets no Source_Capabilities, VBUS stays 5 V and PG stays released. The LMR33630 starts from about 3.8 V in (its VCC lockout is near 3.7 V, SNVSAN3F 8.3.4), so the buck runs in dropout, at up to 98 % duty (7.7), with 5 V a little under VBUS, enough for the 3.3 V LDO and the MCU: the board can be programmed in this state, and D403 (yellow) lights without firmware. Expected draw about 6 to 24 mA (CH224A 2 to 12 mA, D403 1.4 mA, blank STM32 running its bootloader a few mA, dividers 0.3 mA; IC currents UNVERIFIED from memory), so the idle window is capped at 40 mA.",
    "ceiling_v": 21.0,
-   "never_v": 30.0,
-   "limited_by": "constraints max_v of PD_VHV on PD_VHV (declared 21 V)",
+   "never_v": 30.67,
+   "limited_by": "constraints max_v of PD_VBUS_DET on PD_VBUS_DET (declared 21 V)",
    "unverified_limits": [],
    "nets_touched": [
     "PD_VBUS_DET",
@@ -45,8 +45,8 @@
    "entry": "TP3 is VBUS, TP1 and TP2 are GND. A 1 mm pad and a thin wire are fine for this stage's 100 mA; for the load tests feed J101 (breakout plug or charger), not a test pad.",
    "why": "The first full-voltage stage. A PD charger gives 2 A or more and the board has no fuse, so U201, D101 and the input capacitors should see 9 V first from a supply limited to 100 mA. With CC open the CH224A is powered but has no partner, which is harmless. OVP 10 V: above the contract's 9.45 V, far under every rating (VBUS is declared to 21 V for the 12, 15 and 20 V options of R103). Expected draw 5 to 17 mA: 2 to 12 mA into the CH224A (V2.1 text shows 1.8 and 12 mA, columns not legible), plus about 3 to 5 mA for the 5 V side referred to 9 V.",
    "ceiling_v": 21.0,
-   "never_v": 30.0,
-   "limited_by": "constraints max_v of PD_VHV on PD_VHV (declared 21 V)",
+   "never_v": 30.67,
+   "limited_by": "constraints max_v of PD_VBUS_DET on PD_VBUS_DET (declared 21 V)",
    "unverified_limits": [],
    "nets_touched": [
     "PD_VBUS_DET",
@@ -65,10 +65,16 @@
    ],
    "out": "5V",
    "sw": "SW",
-   "en": [],
-   "target": 5.08,
-   "basis": "hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors",
-   "tol": 0.045,
+   "en": [
+    [
+     "EN",
+     "VBUS",
+     false
+    ]
+   ],
+   "target": 5.02,
+   "basis": "hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7)",
+   "tol": 0.035,
    "kind": "buck"
   },
   "U302": {
@@ -194,7 +200,7 @@
     },
     "5V": {
      "v": 4.75,
-     "how": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)"
+     "how": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))"
     },
     "5V_OUT": {
      "v": null,
@@ -254,7 +260,7 @@
     }
    ],
    "resistor_draw_a": {
-    "5V": 4.192e-05,
+    "5V": 3.803e-05,
     "VBUS": 4.348e-05,
     "3V3": 0.000165
    },
@@ -276,15 +282,15 @@
      "how": "regulated by U401 (fixed-output part AP2112K-3.3)"
     },
     "5V": {
-     "v": 5.08,
-     "how": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)"
+     "v": 5.02,
+     "how": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))"
     },
     "5V_OUT": {
      "v": null,
      "how": "not powered"
     },
     "5V_SW": {
-     "v": 5.08,
+     "v": 5.02,
      "how": "from 5V through R301"
     },
     "PD_VBUS_DET": {
@@ -307,7 +313,7 @@
    "regulators": {
     "U201": "on, regulating (set by hints.json)",
     "U302": "off: ON at 0.00 V against 1.1 V (TPS22965 ON_VIH)",
-    "U401": "on, regulating (EN at 5.08 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+    "U401": "on, regulating (EN at 5.02 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
    "fets": {},
    "leds": [
@@ -337,7 +343,7 @@
     }
    ],
    "resistor_draw_a": {
-    "5V": 4.484e-05,
+    "5V": 4.019e-05,
     "VBUS": 7.826e-05,
     "3V3": 0.000165
    },
@@ -359,15 +365,15 @@
      "how": "regulated by U401 (fixed-output part AP2112K-3.3)"
     },
     "5V": {
-     "v": 5.08,
-     "how": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)"
+     "v": 5.02,
+     "how": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))"
     },
     "5V_OUT": {
      "v": null,
      "how": "not powered"
     },
     "5V_SW": {
-     "v": 5.08,
+     "v": 5.02,
      "how": "from 5V through R301"
     },
     "PD_VBUS_DET": {
@@ -390,7 +396,7 @@
    "regulators": {
     "U201": "on, regulating (set by hints.json)",
     "U302": "off: ON at 0.00 V against 1.1 V (TPS22965 ON_VIH)",
-    "U401": "on, regulating (EN at 5.08 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+    "U401": "on, regulating (EN at 5.02 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
    "fets": {},
    "leds": [
@@ -420,7 +426,7 @@
     }
    ],
    "resistor_draw_a": {
-    "5V": 4.484e-05,
+    "5V": 4.019e-05,
     "VBUS": 7.826e-05,
     "3V3": 0.000165
    },
@@ -500,7 +506,7 @@
     }
    ],
    "resistor_draw_a": {
-    "5V": 4.192e-05,
+    "5V": 3.803e-05,
     "VBUS": 4.348e-05,
     "3V3": 0.000165
    },
@@ -525,15 +531,15 @@
      "how": "regulated by U401 (fixed-output part AP2112K-3.3)"
     },
     "5V": {
-     "v": 5.08,
-     "how": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)"
+     "v": 5.02,
+     "how": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))"
     },
     "5V_OUT": {
      "v": null,
      "how": "not powered"
     },
     "5V_SW": {
-     "v": 5.08,
+     "v": 5.02,
      "how": "from 5V through R301"
     },
     "PD_VBUS_DET": {
@@ -556,7 +562,7 @@
    "regulators": {
     "U201": "on, regulating (set by hints.json)",
     "U302": "off: ON at 0.00 V against 1.1 V (TPS22965 ON_VIH)",
-    "U401": "on, regulating (EN at 5.08 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+    "U401": "on, regulating (EN at 5.02 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
    "fets": {},
    "leds": [
@@ -586,7 +592,7 @@
     }
    ],
    "resistor_draw_a": {
-    "5V": 4.484e-05,
+    "5V": 4.019e-05,
     "VBUS": 7.826e-05,
     "3V3": 0.000165
    },
@@ -605,7 +611,7 @@
    "sources": {
     "VBUS": 9.0,
     "OUT_EN": 3.3,
-    "5V_OUT": 5.07
+    "5V_OUT": 5.01
    },
    "rails": {
     "3V3": {
@@ -613,15 +619,15 @@
      "how": "regulated by U401 (fixed-output part AP2112K-3.3)"
     },
     "5V": {
-     "v": 5.08,
-     "how": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)"
+     "v": 5.02,
+     "how": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))"
     },
     "5V_OUT": {
-     "v": 5.07,
+     "v": 5.01,
      "how": "applied source"
     },
     "5V_SW": {
-     "v": 5.08,
+     "v": 5.02,
      "how": "from 5V through R301"
     },
     "PD_VBUS_DET": {
@@ -643,8 +649,8 @@
    },
    "regulators": {
     "U201": "on, regulating (set by hints.json)",
-    "U302": "on, in dropout with 5.08 V in (ON at 3.30 V against 1.1 V (TPS22965 ON_VIH))",
-    "U401": "on, regulating (EN at 5.08 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+    "U302": "on, in dropout with 5.02 V in (ON at 3.30 V against 1.1 V (TPS22965 ON_VIH))",
+    "U401": "on, regulating (EN at 5.02 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
    "fets": {},
    "leds": [
@@ -674,9 +680,9 @@
     }
    ],
    "resistor_draw_a": {
-    "5V": 4.484e-05,
+    "5V": 4.019e-05,
     "OUT_EN": 3.3e-05,
-    "5V_OUT": 0.0002535,
+    "5V_OUT": 0.0002505,
     "VBUS": 7.826e-05,
     "3V3": 0.000165
    },
@@ -703,15 +709,15 @@
      "how": "regulated by U401 (fixed-output part AP2112K-3.3)"
     },
     "5V": {
-     "v": 5.08,
-     "how": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)"
+     "v": 5.02,
+     "how": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))"
     },
     "5V_OUT": {
      "v": 4.98,
      "how": "applied source"
     },
     "5V_SW": {
-     "v": 5.08,
+     "v": 5.02,
      "how": "from 5V through R301"
     },
     "PD_VBUS_DET": {
@@ -733,8 +739,8 @@
    },
    "regulators": {
     "U201": "on, regulating (set by hints.json)",
-    "U302": "on, in dropout with 5.08 V in (ON at 3.30 V against 1.1 V (TPS22965 ON_VIH))",
-    "U401": "on, regulating (EN at 5.08 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+    "U302": "on, in dropout with 5.02 V in (ON at 3.30 V against 1.1 V (TPS22965 ON_VIH))",
+    "U401": "on, regulating (EN at 5.02 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
    },
    "fets": {},
    "leds": [
@@ -764,7 +770,7 @@
     }
    ],
    "resistor_draw_a": {
-    "5V": 4.484e-05,
+    "5V": 4.019e-05,
     "OUT_EN": 3.3e-05,
     "5V_OUT": 0.000249,
     "VBUS": 7.826e-05,
@@ -812,7 +818,7 @@
   {
    "id": "S2USB5",
    "title": "First power: 5 V-only USB port",
-   "setup": "5 V-only USB port into J101 through a USB power meter. Start with a 5 V-only port (a computer port or a plain 5 V charger) before any PD charger. A USB port has no OVP to set: the meter must read at most 21 V (constraints max_v of PD_VHV on PD_VHV (declared 21 V)).",
+   "setup": "5 V-only USB port into J101 through a USB power meter. Start with a 5 V-only port (a computer port or a plain 5 V charger) before any PD charger. A USB port has no OVP to set: the meter must read at most 21 V (constraints max_v of PD_VBUS_DET on PD_VBUS_DET (declared 21 V)).",
    "source": "usb5",
    "state": "usb5_blank",
    "checks": [
@@ -845,7 +851,7 @@
   {
    "id": "S2BENCH9",
    "title": "First power: bench supply on VBUS",
-   "setup": "Bench supply on VBUS (TP3 (VBUS) and TP1 or TP2 (GND): short wires soldered to the pads, or a USB-C breakout plug in J101 with CC1/CC2 left open): set 9 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 10 V by hand (ceiling 21 V: constraints max_v of PD_VHV on PD_VHV (declared 21 V)).",
+   "setup": "Bench supply on VBUS (TP3 (VBUS) and TP1 or TP2 (GND): short wires soldered to the pads, or a USB-C breakout plug in J101 with CC1/CC2 left open): set 9 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 10 V by hand (ceiling 21 V: constraints max_v of PD_VBUS_DET on PD_VBUS_DET (declared 21 V)).",
    "source": "bench9",
    "state": "bench9_blank",
    "checks": [
@@ -1010,8 +1016,11 @@
    "checks": [
     "S5.RING.HL_BUCK",
     "S5.VLOAD.3V3",
+    "S5.DROP.3V3.J402",
     "S5.VLOAD.5V",
+    "S5.DROP.5V.R301",
     "S5.VLOAD.5V_OUT",
+    "S5.DROP.5V_OUT.J301",
     "S5.TEMP.L201",
     "S5.TEMP.R301",
     "S5.TEMP.U101",
@@ -1117,10 +1126,10 @@
     "min": 10.0,
     "warn_below": 100.0,
     "unit": "ohm",
-    "max": 124600.0,
-    "model": 113300.0
+    "max": 137400.0,
+    "model": 124900.0
    },
-   "basis": "resistors alone give 113 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 45 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 125 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 89 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "5V",
@@ -1155,10 +1164,10 @@
     "min": 10.0,
     "warn_below": 100.0,
     "unit": "ohm",
-    "max": 124600.0,
-    "model": 113300.0
+    "max": 137400.0,
+    "model": 124900.0
    },
-   "basis": "resistors alone give 113 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "basis": "resistors alone give 125 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "5V_SW",
@@ -1215,7 +1224,7 @@
     "max": 126500.0,
     "model": 115000.0
    },
-   "basis": "resistors alone give 115 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 10.2 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 115 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 10.3 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "VBUS",
@@ -1231,10 +1240,10 @@
     "min": 10.0,
     "warn_below": 100.0,
     "unit": "ohm",
-    "max": 124600.0,
-    "model": 113300.0
+    "max": 137400.0,
+    "model": 124900.0
    },
-   "basis": "resistors alone give 113 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "basis": "resistors alone give 125 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "SW",
@@ -1249,7 +1258,7 @@
    "expect": {
     "min": 1000.0,
     "unit": "ohm",
-    "model": 133300.0
+    "model": 144900.0
    },
    "basis": "a regulator or switch that is shorted input to output reads low here",
    "feeds": "a low reading means a failed or misplaced regulator: fix before power",
@@ -1264,7 +1273,7 @@
    "expect": {
     "min": 1000.0,
     "unit": "ohm",
-    "model": 228300.0
+    "model": 239900.0
    },
    "basis": "a regulator or switch that is shorted input to output reads low here",
    "feeds": "a low reading means a failed or misplaced regulator: fix before power",
@@ -1290,11 +1299,11 @@
    "what": "input current at 5 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 0.001475,
+    "min": 0.001471,
     "max": 0.04,
     "unit": "A"
    },
-   "basis": "1.48 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "basis": "1.47 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -1331,7 +1340,7 @@
     "max": 5.225,
     "unit": "V"
    },
-   "basis": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors); on, below regulation with 5.00 V in (set by hints.json)",
+   "basis": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7)); on, below regulation with 5.00 V in (set by hints.json)",
    "feeds": "regulator feedback resistors / part choice",
    "model": "netlist",
    "hazardous": false,
@@ -1433,12 +1442,12 @@
    "what": "FB (U201 FB)",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 0.5576,
-    "min": 0.5197,
-    "max": 0.5955,
+    "value": 0.947,
+    "min": 0.8896,
+    "max": 1.004,
     "unit": "V"
    },
-   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.596 V when the rail is right",
+   "basis": "resistor network with the live rails fixed; should equal U201 VFB 1 V when the rail is right",
    "feeds": "feedback divider: the regulator is regulating to the right point",
    "model": "netlist",
    "net": "FB",
@@ -1608,11 +1617,11 @@
    "what": "input current at 9 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 0.0009305,
+    "min": 0.0009178,
     "max": 0.08,
     "unit": "A"
    },
-   "basis": "930 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
+   "basis": "918 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -1644,12 +1653,12 @@
    "what": "5V",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 5.08,
-    "min": 4.851,
-    "max": 5.309,
+    "value": 5.02,
+    "min": 4.844,
+    "max": 5.196,
     "unit": "V"
    },
-   "basis": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)",
+   "basis": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))",
    "feeds": "regulator feedback resistors / part choice",
    "model": "netlist",
    "hazardous": false,
@@ -1716,9 +1725,9 @@
    "what": "5V_SW",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 5.08,
-    "min": 4.826,
-    "max": 5.334,
+    "value": 5.02,
+    "min": 4.769,
+    "max": 5.271,
     "unit": "V"
    },
    "basis": "from 5V through R301 (diode drops are typical values)",
@@ -1751,12 +1760,12 @@
    "what": "FB (U201 FB)",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 0.5963,
-    "min": 0.5565,
-    "max": 0.6361,
+    "value": 1.001,
+    "min": 0.9407,
+    "max": 1.061,
     "unit": "V"
    },
-   "basis": "resistor network with the live rails fixed; should equal U201 VFB 0.596 V when the rail is right",
+   "basis": "resistor network with the live rails fixed; should equal U201 VFB 1 V when the rail is right",
    "feeds": "feedback divider: the regulator is regulating to the right point",
    "model": "netlist",
    "net": "FB",
@@ -1805,9 +1814,9 @@
    "what": "SNS_N",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
+    "value": 5.02,
+    "min": 4.759,
+    "max": 5.281,
     "unit": "V"
    },
    "basis": "resistor network with the live rails fixed",
@@ -1823,9 +1832,9 @@
    "what": "SNS_P",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.08,
-    "min": 4.816,
-    "max": 5.344,
+    "value": 5.02,
+    "min": 4.759,
+    "max": 5.281,
     "unit": "V"
    },
    "basis": "resistor network with the live rails fixed",
@@ -1956,7 +1965,7 @@
     "max": 5.32,
     "unit": "V"
    },
-   "basis": "set for this state: TPS54302 at up to 100 % duty from a 5 V input (SLVSDG6C 6.3.10): VBUS less a small drop, so 0.95 x VIN with a wide window; record the value with the VBUS reading. UVLO falling is 3.3/3.6/3.9 V (5.5)",
+   "basis": "set for this state: LMR33630 in dropout from a 5 V input (at most 98 % duty, SNVSAN3F 7.7): VBUS less a small drop, so 0.95 x VIN with a wide window; record the value with the VBUS reading. Its supply lockout falls near 3 V at VCC (8.3.4)",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V",
@@ -2155,12 +2164,12 @@
    "what": "5V",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.08,
-    "min": 4.851,
-    "max": 5.309,
+    "value": 5.02,
+    "min": 4.844,
+    "max": 5.196,
     "unit": "V"
    },
-   "basis": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)",
+   "basis": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V",
@@ -2189,9 +2198,9 @@
    "what": "5V_SW",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.08,
-    "min": 4.826,
-    "max": 5.334,
+    "value": 5.02,
+    "min": 4.769,
+    "max": 5.271,
     "unit": "V"
    },
    "basis": "from 5V through R301",
@@ -2418,12 +2427,12 @@
    "what": "5V",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.08,
-    "min": 4.851,
-    "max": 5.309,
+    "value": 5.02,
+    "min": 4.844,
+    "max": 5.196,
     "unit": "V"
    },
-   "basis": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)",
+   "basis": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V",
@@ -2436,9 +2445,9 @@
    "what": "5V_OUT",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.07,
-    "min": 4.842,
-    "max": 5.298,
+    "value": 5.01,
+    "min": 4.785,
+    "max": 5.235,
     "unit": "V"
    },
    "basis": "set for this state: 5V through U302, millivolts lost with no load",
@@ -2454,9 +2463,9 @@
    "what": "5V_SW",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.08,
-    "min": 4.826,
-    "max": 5.334,
+    "value": 5.02,
+    "min": 4.769,
+    "max": 5.271,
     "unit": "V"
    },
    "basis": "from 5V through R301",
@@ -2513,7 +2522,7 @@
     "max": 0.012,
     "unit": "s"
    },
-   "basis": "TPS22965 equation 1: (0.38 x 4700 + 34) us/V x 5.08 V = 9.2 ms; table 1 typical 8.2 ms at 5 V and 4700 pF (SLVSBJ0F p.17); C308 +-10 % and the part's own spread, which TI does not give",
+   "basis": "TPS22965 equation 1: (0.38 x 4700 + 34) us/V x 5.02 V = 9.1 ms; table 1 typical 8.2 ms at 5 V and 4700 pF (SLVSBJ0F p.17); C308 +-10 % and the part's own spread, which TI does not give",
    "feeds": "C308 value; the largest load capacitance the README states",
    "net": null,
    "hazardous": false
@@ -2522,13 +2531,13 @@
    "id": "S4C.V.dip",
    "stage": "S4C",
    "kind": "v",
-   "what": "lowest point of the 5V rail (TP4) during switch-on, first with no load, then with 470 uF on J301, then 1000 uF",
+   "what": "lowest point of the 5V rail (TP4) during switch-on, first with no load, then with 470 uF on J301, then 820 uF",
    "measure": "scope on TP4, DC coupled, trigger on TP9 rising",
    "expect": {
     "min": 4.75,
     "unit": "V"
    },
-   "basis": "C x 5.08 V / 9.2 ms: 0.27 A for 470 uF and 0.56 A for 1000 uF, well inside the buck's 3.1 A minimum valley limit with no load, so the rail should hardly move",
+   "basis": "C x 5.02 V / 9.1 ms: 0.26 A for 470 uF and 0.45 A for 820 uF, inside the buck's 2.9 A minimum valley limit with no load, so the rail should hardly move. TI allows 1000 uF in all at the LMR33630's output (SNVSAN3F 9.2.2.5): 880 uF outside is the most to try",
    "feeds": "C308 value; maximum load capacitance in the README",
    "net": null,
    "hazardous": false
@@ -2574,7 +2583,7 @@
     "max": 0.003,
     "unit": "A"
    },
-   "basis": "added on 5V_OUT: R308 + R309 (0.25 mA), U302's own 50 to 75 uA and D301 SMAJ5.0A leakage, which is specified at its 5.0 V working voltage while the rail is 5.08 V (up to 800 uA: UNVERIFIED, catalogue text). At most about 1.2 mA at 5 V, 0.7 mA at the 9 V input",
+   "basis": "added on 5V_OUT: R308 + R309 (0.25 mA), U302's own 50 to 75 uA and D301 SMAJ5.0A leakage, which is specified at its 5.0 V working voltage while the rail is 5.02 V (up to 800 uA: UNVERIFIED, catalogue text). At most about 1.2 mA at 5 V, 0.7 mA at the 9 V input",
    "feeds": "D301 choice (a TVS with a working voltage above 5.25 V)",
    "net": null,
    "hazardous": false
@@ -2618,12 +2627,12 @@
    "what": "5V",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.08,
-    "min": 4.851,
-    "max": 5.309,
+    "value": 5.02,
+    "min": 4.844,
+    "max": 5.196,
     "unit": "V"
    },
-   "basis": "regulated by U201 (hints: TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors)",
+   "basis": "regulated by U201 (hints: LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7))",
    "feeds": "rail as designed",
    "model": "netlist",
    "net": "5V",
@@ -2654,9 +2663,9 @@
    "what": "5V_SW",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 5.08,
-    "min": 4.826,
-    "max": 5.334,
+    "value": 5.02,
+    "min": 4.769,
+    "max": 5.271,
     "unit": "V"
    },
    "basis": "from 5V through R301",
@@ -2713,7 +2722,7 @@
     "max": 2.0,
     "unit": "A"
    },
-   "basis": "15.07 W out and 1.79 W of losses (U201 0.95, L201 0.30, U302 0.225, R301 0.09, U401 0.036, U101 0.11, copper 0.075), over 9 V. U201's share comes from TI's curves at 12 and 24 V, not from a curve at 9 V",
+   "basis": "15.07 W out and 1.82 W of losses (U201 0.98, L201 0.30, U302 0.225, R301 0.09, U401 0.036, U101 0.11, copper 0.075), over 9 V. U201's share is read between TI's curves at 8 and 12 V in",
    "feeds": "efficiency (EFF-001: 89 % or better) and the heat figures in top.py; minimum charger rating",
    "net": null,
    "hazardous": false
@@ -2726,11 +2735,11 @@
    "measure": "scope on SW (L201 pad), x10 probe, spring-tip ground",
    "expect": {
     "value": 400000,
-    "min": 290000,
-    "max": 510000,
+    "min": 340000,
+    "max": 460000,
     "unit": "Hz"
    },
-   "basis": "centre switching frequency 290/400/510 kHz (SLVSDG6C 5.5). Below about 0.5 A peak inductor current the part skips pulses (pulse-skip threshold 500 mA typical, same table), so S5.F.SW taken at no load reads far lower and is not a fault",
+   "basis": "switching frequency 340/400/460 kHz (SNVSAN3F 7.5). At light load the part goes to PFM bursts (8.4.1), so S5.F.SW taken at no load reads far lower and is not a fault",
    "feeds": "inductor ripple and loss estimates (L201)",
    "net": null,
    "hazardous": false
@@ -2742,12 +2751,12 @@
    "what": "5V_OUT at the J301 screws at 3 A",
    "measure": "DMM at the terminal, not at the load",
    "expect": {
-    "value": 4.98,
+    "value": 4.93,
     "min": 4.72,
     "max": 5.25,
     "unit": "V"
    },
-   "basis": "4.86 to 5.30 V at the inductor (VFB 0.581/0.596/0.611 V, SLVSDG6C 5.5, 1 % resistors) less 3 A x (R301 10 mohm + U302 16 to 25 mohm + copper, about 8 mohm budgeted) = 0.10 to 0.13 V: 4.73 V in the worst corner. The tool's S4 row for 5V_OUT does not subtract this drop",
+   "basis": "4.86 to 5.17 V at C204/C205 (VFB 0.985/1/1.015 V, SNVSAN3F 7.5, 1 % resistors) less 3 A x (R301 10 mohm + U302 16 to 25 mohm + copper, about 8 mohm budgeted) = 0.10 to 0.13 V: 4.73 V in the worst corner. The tool's S4 row for 5V_OUT does not subtract this drop",
    "feeds": "feedback divider R201/R202 (raise the set point or sense after the switch); copper budget",
    "net": null,
    "hazardous": false
@@ -2829,7 +2838,7 @@
     "unit": "V"
    },
    "basis": "record; 50 mV (1 %) is a judgment limit. The tool does no AC prediction",
-   "feeds": "output capacitors C204/C205/C304",
+   "feeds": "output capacitors C204/C205/C207/C208/C304",
    "net": null,
    "hazardous": false
   },
@@ -2844,7 +2853,7 @@
     "unit": "V"
    },
    "basis": "record; 5 % is a judgment limit (USB-style 4.75 to 5.25 V window)",
-   "feeds": "C206 (75 pF feed-forward, TI's value) and the output capacitance: ringing after the step means low phase margin",
+   "feeds": "the output capacitance (C204, C205, C207, C208: 4 x 22 uF, TI's value): ringing after the step means low phase margin; a feed-forward capacitor across R201 (SNVSAN3F eq. 9) is the remedy, there is no place for one",
    "net": null,
    "hazardous": false
   },
@@ -2874,7 +2883,7 @@
     "min": 4.75,
     "unit": "V"
    },
-   "basis": "470 uF needs 0.27 A (at most 0.33 A) on top of 3 A; the weakest TPS54302 gives 3.38 A before its valley limit acts, and stops after 512 cycles (1.28 ms) of overload (SLVSDG6C 5.5, 5.6). U302 loses up to 15 W during the 9 ms ramp of a constant-current load: TI gives no safe-operating-area curve, so touch or camera-check U302 after each try",
+   "basis": "470 uF needs 0.27 A (at most 0.33 A) on top of 3 A; the weakest LMR33630 gives about 3.37 A ((2.9 + 3.85) / 2, SNVSAN3F eq. 1); past that 5V falls, and below 40 % it hiccups (7.7). U302 loses up to 15 W during the 9 ms ramp of a constant-current load: TI gives no safe-operating-area curve, so touch or camera-check U302 after each try",
    "feeds": "the load capacitance the README allows (500 uF at 3 A); whether U302 stands a start into full load",
    "net": null,
    "hazardous": false
@@ -2886,9 +2895,10 @@
    "what": "hot loop HL_BUCK: ringing frequency on SW, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",
    "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance. C_add dissipates C x V^2 x f_sw: keep the run short",
    "expect": {
-    "unit": "nH"
+    "unit": "nH",
+    "model": 0.404
    },
-   "basis": "no layout grade given: the measured value is kept for when one is",
+   "basis": "PEEC solver 0.404 nH from the layout grade",
    "feeds": "gate resistors and snubbers; calibrates the hot-loop solver",
    "model": "peec_loop",
    "loop": "HL_BUCK",
@@ -2913,21 +2923,53 @@
    "hazardous": false
   },
   {
+   "id": "S5.DROP.3V3.J402",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 3V3 from its source to J402 at 0.05 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 0.3,
+    "max": 0.45,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 0.3 mV (5.274 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 0.05
+  },
+  {
    "id": "S5.VLOAD.5V",
    "stage": "S5",
    "kind": "v",
    "what": "5V at its declared load 3 A",
    "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
    "expect": {
-    "value": 5.08,
-    "min": 4.851,
-    "max": 5.309,
+    "value": 5.02,
+    "min": 4.844,
+    "max": 5.196,
     "unit": "V"
    },
    "basis": "constraints current_a",
    "feeds": "output capacitance and copper width",
    "net": "5V",
    "hazardous": false
+  },
+  {
+   "id": "S5.DROP.5V.R301",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V from its source to R301 at 3 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 1.1,
+    "max": 1.65,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 1.1 mV (0.371 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 3.0
   },
   {
    "id": "S5.VLOAD.5V_OUT",
@@ -2947,16 +2989,35 @@
    "hazardous": false
   },
   {
+   "id": "S5.DROP.5V_OUT.J301",
+   "stage": "S5",
+   "kind": "drop",
+   "what": "copper drop on 5V_OUT from its source to J301 at 3 A",
+   "measure": "4-wire: DMM mV between the source pad and the load pad at a known current",
+   "expect": {
+    "model": 5.3,
+    "max": 7.95,
+    "unit": "mV"
+   },
+   "basis": "DC copper solver 5.3 mV (1.762 mohm)",
+   "feeds": "copper width and vias; calibrates the DC solver",
+   "model": "dc_copper",
+   "current_a": 3.0
+  },
+  {
    "id": "S5.TEMP.L201",
    "stage": "S5",
    "kind": "temp",
    "what": "L201 temperature rise at full load after 30 min",
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
-    "unit": "K"
+    "unit": "K",
+    "model": 39.7,
+    "max": 51.61
    },
-   "basis": "0.3 W (30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.55 A ripple at 9 V in))",
+   "basis": "0.3 W (30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.56 A ripple at 9 V in)); board thermal model 39.7 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "model": "thermal",
    "w": 0.3,
    "hazardous": false
   },
@@ -2967,10 +3028,13 @@
    "what": "R301 temperature rise at full load after 30 min",
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
-    "unit": "K"
+    "unit": "K",
+    "model": 33.5,
+    "max": 43.55
    },
-   "basis": "0.09 W (10 mohm at 3 A)",
+   "basis": "0.09 W (10 mohm at 3 A); board thermal model 33.5 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "model": "thermal",
    "w": 0.09,
    "hazardous": false
   },
@@ -2981,10 +3045,13 @@
    "what": "U101 temperature rise at full load after 30 min",
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
-    "unit": "K"
+    "unit": "K",
+    "model": 34.3,
+    "max": 44.59
    },
-   "basis": "0.11 W (12 mA (the larger of the two supply figures in the datasheet text, columns not legible) x 9 V; the chip may lose 0.3 W)",
+   "basis": "0.11 W (12 mA (the larger of the two supply figures in the datasheet text, columns not legible) x 9 V; the chip may lose 0.3 W); board thermal model 34.3 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "model": "thermal",
    "w": 0.11,
    "hazardous": false
   },
@@ -2995,11 +3062,14 @@
    "what": "U201 temperature rise at full load after 30 min",
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
-    "unit": "K"
+    "unit": "K",
+    "model": 45.4,
+    "max": 59.02
    },
-   "basis": "0.95 W (TI efficiency curve carried to 9 V in, 3 A: 1.20 W with TI's inductor, less 0.25 W assumed for that inductor)",
+   "basis": "0.98 W (TI efficiency curve between 8 and 12 V in, 3 A: 1.13 W with TI's inductor, less 0.15 W for that inductor. The die sits on the thermal pad: 4.3 K/W to it (RthJC(bot)); to the board as a whole 13.6 K/W); board thermal model 45.4 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.95,
+   "model": "thermal",
+   "w": 0.98,
    "hazardous": false
   },
   {
@@ -3010,12 +3080,12 @@
    "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
    "expect": {
     "unit": "K",
-    "model": 16.27,
-    "max": 21.15
+    "model": 35.9,
+    "max": 46.67
    },
-   "basis": "0.225 W (25 mohm (maximum, -40 to 105 C, SLVSBJ0F 7.5) x 9 A2; 0.14 W with the typical 16 mohm); x 72.3 K/W theta-JA = 16.3 K",
+   "basis": "0.225 W (25 mohm (maximum, -40 to 105 C, SLVSBJ0F 7.5) x 9 A2; 0.14 W with the typical 16 mohm); board thermal model 35.9 K",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "model": "theta_ja",
+   "model": "thermal",
    "w": 0.225,
    "hazardous": false
   },
@@ -3072,7 +3142,7 @@
    "what": "firmware's VOUT reading against the DMM on J301, output on",
    "measure": "UART print; DMM",
    "expect": {
-    "ok": "within 2 % (VOUT_SNS 2.54 V at 5.08 V; about 3152 counts)"
+    "ok": "within 2 % (VOUT_SNS 2.51 V at 5.02 V; about 3115 counts)"
    },
    "basis": "R308 / R309 10k 1 %",
    "feeds": "VOUT scale constant",
@@ -3189,7 +3259,7 @@
    "expect": {
     "ok": "output off within the firmware's trip time; no MCU reset"
    },
-   "basis": "ISENSE is 1.75 V at 3.5 A; the INA180 saturates near 3.3 V (6.6 A). The buck's own limits are 4/5/6 A peak and 3.1/4/5.5 A valley with hiccup (SLVSDG6C 5.5), so a weak part may reach its own limit at 3.4 A first",
+   "basis": "ISENSE is 1.75 V at 3.5 A; the INA180 saturates near 3.3 V (6.6 A). The buck's own limits are 3.85/4.5/5.05 A peak and 2.9/3.5/4.1 A valley with hiccup (SNVSAN3F 7.5), so a weak part may reach its own limit at 3.4 A first",
    "feeds": "firmware trip level and filter",
    "net": null,
    "hazardous": false
@@ -3197,8 +3267,8 @@
  ],
  "hazards": [
   {
-   "rule": "VBUS: never above 30.0 V; keep the supply at or under 21.0 V (OVP 10.0 V, set by hand)",
-   "why": "constraints max_v of PD_VHV on PD_VHV (declared 21 V)"
+   "rule": "VBUS: never above 30.67 V; keep the supply at or under 21.0 V (OVP 10.0 V, set by hand)",
+   "why": "constraints max_v of PD_VBUS_DET on PD_VBUS_DET (declared 21 V)"
   },
   {
    "rule": "connect the debug probe only while the board is powered, with the probe set to sense (not supply) the target voltage",
@@ -3210,7 +3280,7 @@
   },
   {
    "rule": "First 9 V goes in from a bench supply limited to 100 mA (stage bench9), ramped from 0 V, never from a PD charger: connect the supply with its output off",
-   "why": "a 9 V charger gives 2 A or more with no fuse on the board; switching a live supply onto the ceramic input capacitors (10.2 uF, no damping) can ring towards twice the voltage. At 9 V that stays under the buck's 28 V recommended maximum (SLVSDG6C 5.3); with the 20 V option of R103 it would not"
+   "why": "a 9 V charger gives 2 A or more with no fuse on the board; switching a live supply onto the ceramic input capacitors (10.2 uF, no damping) can ring towards twice the voltage. At 9 V that stays under every rating; with the 20 V option of R103 it would lean on D101 (the buck stands 38 V, the CH224A 32 V)"
   },
   {
    "rule": "Never plug a charger in, or power up, with a load already drawing current on J301 unless the firmware interlock (PD_OK_N low and VIN above threshold) has been verified; keep the electronic load's input off until the 9 V contract is confirmed",
@@ -3218,15 +3288,15 @@
   },
   {
    "rule": "Never feed J301 (5V_OUT) from a supply, and disconnect loads that can back-feed (batteries, other supplies, large charged capacitors) before unplugging the input",
-   "why": "U302's body diode conducts from 5V_OUT to the 5 V rail with the switch off, which powers the MCU from the output; from there the TPS54302's high-side switch body diode (5V through L201 to SW to VIN; UNVERIFIED from memory) lifts VBUS to about 3.5 V, onto the USB-C receptacle of a sink. U302 also loads the output with 225 ohm when off, and its VOUT pin stands only 6 V (SLVSBJ0F 7.1). The tool's automatic source list offered J301 as a bench input; it is an output"
+   "why": "U302's body diode conducts from 5V_OUT to the 5 V rail with the switch off, which powers the MCU from the output; from there the LMR33630's high-side switch body diode (5V through L201 to SW to VIN; SNVSAN3F, Power Supply Recommendations) lifts VBUS to about 3.5 V, onto the USB-C receptacle of a sink. U302 also loads the output with 225 ohm when off, and its VOUT pin stands only 6 V (SLVSBJ0F 7.1). The tool's automatic source list offered J301 as a bench input; it is an output"
   },
   {
    "rule": "Output short circuit: do not test it until every other check has passed, and then only at 9 V from the bench supply limited to 2.2 A, with a scope on 5V and ISENSE",
-   "why": "U302 has no current limit. A hard short empties C204, C205 and C309 (45 uF) through it, tens of amperes for microseconds, over its 8 A pulse rating (SLVSBJ0F 7.1): the test may damage it. After that only the buck limits (4 to 6 A peak, hiccup after 1.28 ms; SLVSDG6C 5.5, 5.6). The 5 V rail collapses, the 3.3 V rail follows and the MCU resets, which releases OUT_EN and turns U302 off"
+   "why": "U302 has no current limit. A hard short empties C204, C205, C207, C208 and C309 (89 uF) through it, tens of amperes for microseconds, over its 8 A pulse rating (SLVSBJ0F 7.1): the test may damage it. After that only the buck limits (3.85 to 5.05 A peak, hiccup after about 20 ms; SNVSAN3F 7.5, 8.3.3). The 5 V rail collapses, the 3.3 V rail follows and the MCU resets, which releases OUT_EN and turns U302 off"
   },
   {
    "rule": "Check that R103 is fitted and reads 6.8k (board unpowered) before the first PD charger",
-   "why": "the datasheet does not say what the CH224A asks for with CFG1 open, and a 210k resistor would ask for 28 V, above every input part's rating (D101 22 V working, the buck 28 V). The plan's windows are for 9 V"
+   "why": "the datasheet does not say what the CH224A asks for with CFG1 open, and a 210k resistor would ask for 28 V, above every input part's rating (D101 22 V working). The plan's windows are for 9 V"
   },
   {
    "rule": "Use a USB power meter that passes CC; with a meter or cable that does not pass CC the board only ever sees 5 V",
@@ -3248,7 +3318,7 @@
  "findings": [
   {
    "level": "info",
-   "text": "state '9 V in, output switch enabled by firmware, no load' sets 5V_OUT to 5.07 V, above its ceiling 5 V, on purpose: the 5 V ceiling is D301's working voltage (SMAJ5.0A); the rail is 5.08 V by design, 5.30 V at most, under the part's 6.4 V minimum breakdown (UNVERIFIED, catalogue text): leakage, not clamping. Same reason as the waiver 'standoff: D301' in top.py"
+   "text": "state '9 V in, output switch enabled by firmware, no load' sets 5V_OUT to 5.01 V, above its ceiling 5 V, on purpose: the 5 V ceiling is D301's working voltage (SMAJ5.0A); the rail is 5.02 V by design, 5.17 V at most, under the part's 6.4 V minimum breakdown (UNVERIFIED, catalogue text): leakage, not clamping. Same reason as the waiver 'standoff: D301' in top.py"
   },
   {
    "level": "info",
@@ -3256,7 +3326,6 @@
   }
  ],
  "decisions": [
-  "C206 (75 pF feed-forward, TI's value) and the output capacitance: ringing after the step means low phase margin",
   "C308 value; maximum load capacitance in the README",
   "C308 value; the largest load capacitance the README states",
   "CH224A soldering and both plug orientations of J101",
@@ -3277,6 +3346,7 @@
   "assembly rework",
   "assembly rework before any power",
   "cable and charger choice; firmware undervoltage threshold",
+  "copper width and vias; calibrates the DC solver",
   "current calibration: one-point or two-point",
   "default state of the LED's driver",
   "default-off design intent (R307)",
@@ -3301,7 +3371,7 @@
   "gate resistors and snubbers; calibrates the hot-loop solver",
   "inductor ripple and loss estimates (L201)",
   "output capacitance and copper width",
-  "output capacitors C204/C205/C304",
+  "output capacitors C204/C205/C207/C208/C304",
   "power sequencing / default-off design intent",
   "pull-up / divider values",
   "pull-up values; the remap in firmware",
@@ -3318,6 +3388,7 @@
   "that the discharging version (TPS22965, not TPS22965N) is fitted",
   "the firmware's conversion table",
   "the load capacitance the README allows (500 uF at 3 A); whether U302 stands a start into full load",
+  "the output capacitance (C204, C205, C207, C208: 4 x 22 uF, TI's value): ringing after the step means low phase margin; a feed-forward capacitor across R201 (SNVSAN3F eq. 9) is the remedy, there is no place for one",
   "thermal derating and copper area; calibrates the thermal model",
   "whether D404 is bright enough at about 0.7 mA; R406 value",
   "whether an external pull-up and debounce capacitor are needed",
@@ -3326,10 +3397,10 @@
  "hints_why": {
   "rails": {
    "VBUS": "9 V is the contract the board is designed around (top.py: normal_v 9, max 21 for the options). R103 = 6.8k on CFG1 = 9 V request: CH224DS1 section 5.2.1 p.3.",
-   "5V": "TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors"
+   "5V": "LMR33630 with R201 100k / R202 24.9k: 4.86 to 5.17 V over VFB 0.985 to 1.015 V (SNVSAN3F 7.5) and 1 % resistors; up to 1 % more at light load (PFM, 7.7)"
   },
   "regulators": {
-   "U201": "TPS54302 EN is left open (top.py) and floats high on its internal pull-up current (0.7 uA, SLVSDG6C 5.5), so the buck runs whenever VIN is above UVLO (rising 3.8/4.1/4.4 V, falling 3.3/3.6/3.9 V; 5.5). At 5 V in it cannot reach 5.08 V: it runs at up to 100 % duty (6.3.10) and sits a little under VBUS.",
+   "U201": "LMR33630 EN is tied to VIN (allowed, SNVSAN3F table 6-1; threshold 1.2 to 1.26 V), so the buck runs whenever VBUS is above about 3.8 V. At 5 V in it cannot reach 5.02 V: it drops its frequency to about 140 kHz, runs at up to 98 % duty (7.7) and sits a little under VBUS. Its PG pin is not used.",
    "U401": "AP2112K EN is tied to VIN (the 5 V rail); EN logic high is 1.5 V minimum, low 0.4 V maximum, with a 3 Mohm internal pull-down (AP2112 datasheet p.4). Output 3.3 V +-1.5 % (3.251 to 3.350 V, p.8), dropout 250 mV typical at 600 mA (p.8), so it regulates from a 5 V rail as low as about 3.6 V. Absolute maximum input 6.5 V (p.3).",
    "U302": "TPS22965 load switch (SLVSBJ0F), not a regulator: 16 mohm typical, 25 mohm maximum hot (7.5), on when ON is above 1.1 V (7.3). ON is OUT_EN (STM32 PA6) with R307 100k to GND: a blank, resetting or unpowered MCU leaves PA6 high-impedance, so it is off. Off, it ties 5V_OUT to GND through 225 ohm (9.3.2). Its body diode points from 5V_OUT to 5V_SW: a voltage on J301 back-feeds the board."
   },
