@@ -1,17 +1,20 @@
-"""PD Tap: USB-C PD sink (20 V request) -> 5 V 3 A buck -> measured, switched output, with an STM32G030 watching it.
-Second board through the flow (2026-12-10). Built with the kernel in spikes/01-blocks-as-code/design.
-Datasheet facts used here are listed with their source in SPEC.md; items not confirmed against a PDF are marked there."""
+"""PD Tap: USB-C PD sink (9 V request) -> 5 V 3 A buck -> measured, switched output, with an STM32G030 watching it.
+Second board through the flow (2026-12-10); circuit changed 2026-12-27 after the design review (README, "Changes").
+Built with the kernel in spikes/01-blocks-as-code/design. Ratings and their pages are in limits/; what is not confirmed says UNVERIFIED."""
 import sys
 from kernel import *
 
 gnd, vbus, v5, v3v3 = Net("GND"), Net("VBUS"), Net("5V"), Net("3V3")
 volts(0, gnd)
-declare(vbus, kind="power", current_a=1.0, max_v=21, normal_v=20)      # 20 V contract +5 %; 15 W out / 0.9 / 20 V = 0.83 A
+# 9 V contract: 15.1 W out / 0.89 = 16.9 W, 1.88 A at 9 V and 1.98 A at 9 V - 5 %. max_v stays 21 (20 V + 5 %), so that the 12, 15 and
+# 20 V options of R103 stay inside every rating.
+declare(vbus, kind="power", current_a=2.0, max_v=21, normal_v=9)
 declare(v5, kind="power", current_a=3.0, max_v=5.5)
 declare(v3v3, kind="power", current_a=0.05, max_v=3.6)
+vout = declare(Net("5V_OUT"), kind="power", current_a=3.0, max_v=5.5)
 
 def pd_input(pd_ok_n):
-    """USB-C receptacle, TVS, CH224K sink controller asking for 20 V (CFG1 open). pd_ok_n: low when the contract is made."""
+    """USB-C receptacle, TVS, CH224K sink controller asking for 9 V (R103 = 6.8k on CFG1). pd_ok_n: low when the contract is made."""
     with block("PD Input"):
         section("USB-C receptacle and clamp")
         j = part("Connector", "USB_C_Receptacle_USB2.0_16P", "J101", "USB-C 16P", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
@@ -38,12 +41,14 @@ def pd_input(pd_ok_n):
         u["PG"] += pd_ok_n
         R("R101", "1k", "1206", vbus, vdd, serves="U101.VDD", LCSC="C844867", MPN="CRCW12061K00FKEAHP",
           Notes="VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF. "
-                "At 20 V into the 3.3 V VDD clamp it takes (20 - 3.3)^2 / 1k = 0.28 W (0.31 W at 21 V): 1206 rated 0.75 W, not an 0603's 0.1 W")
+                "At 9 V into the 3.3 V VDD clamp it takes (9 - 3.3)^2 / 1k = 0.03 W; with the 20 V option 0.28 W (0.31 W at 21 V), "
+                "so it stays a 1206 rated 0.75 W, not an 0603's 0.1 W")
         C("C102", "1u 25V", "0603", vdd, gnd, serves="U101.VDD", LCSC="C15849", MPN="CL10A105KB8NNNC")
         R("R102", "10k", "0603", vbus, det, serves="U101.VBUS", LCSC="C25804", MPN="0603WAF1002T5E",
           Notes="series resistor the datasheet asks for on the VBUS detect pin; value not confirmed against the PDF")
-        R("R103", "DNP 24k", "0603", cfg1, gnd, serves="U101.CFG1", LCSC="C23352", MPN="0603WAF2402T5E",
-          Notes="not fitted = 20 V request; 24k = 12 V, 56k = 15 V, 6.8k = 9 V (CH224K 5.2.1)")
+        R("R103", "6.8k 1%", "0603", cfg1, gnd, serves="U101.CFG1", LCSC="C23212", MPN="0603WAF6801T5E",
+          Notes="6.8k = 9 V request, the same on the CH224K and the CH224A. Options: 24k = 12 V, 56k = 15 V (CH224K 5.2.1). Not fitted = 20 V, "
+                "the first version of this board, on the CH224K only: it needs a charger that lists 20 V, which is guaranteed only from 45 W")
         R("R104", "10k", "0603", v3v3, pd_ok_n, serves="U101.PG", LCSC="C25804", MPN="0603WAF1002T5E")
         volts(8, cc1, cc2); volts(3.6, vdd, dpdm, pd_ok_n); volts(21, det); volts(3.6, cfg1)
         waive("absmax: U101.VBUS", "the datasheet asks for a series resistor from this detect pin to VBUS (R102) and the part is made to "
@@ -51,38 +56,47 @@ def pd_input(pd_ok_n):
               "drawing; confirm before fabrication")
 
 def buck():
-    """TPS54302 20 V -> 5.08 V, 3 A, 400 kHz."""
+    """TPS54302 9 V (up to 20 V by option) -> 5.08 V, 3 A, 400 kHz: TI's 5 V design (SLVSDG6C table 7-2: 10 uH, 44 uF, 100k, 13.3k, 75 pF)."""
     with block("Buck 5V"):
         section("TPS54302 5 V 3 A buck")
         u = part("Regulator_Switching", "TPS54302", "U201", "TPS54302DDCR", "Package_TO_SOT_SMD:SOT-23-6",
                  LCSC="C311983", MPN="TPS54302DDCR")
-        sw = declare(Net("SW"), kind="switching", current_a=3.0, swing_v=21, edge_ns=5, max_v=21)
+        sw = declare(Net("SW"), kind="switching", current_a=3.0, swing_v=21, edge_ns=5, max_v=21)   # 9 V in use; 21 V is the highest option
         bst, fb = Net("BOOT"), Net("FB")
         u["VIN"] += vbus; u["GND"] += gnd; u["SW"] += sw; u["BOOT"] += bst; u["FB"] += fb
         u["EN"] += NC                         # floats high on its internal pull-up: runs from 4.5 V up
         C("C201", "100n 50V", "0603", vbus, gnd, serves="U201.VIN", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         C("C202", "10u 50V", "1206", vbus, gnd, serves="U201.VIN", LCSC="C13585", MPN="CL31A106KBHNNNE")
         C("C203", "100n 50V", "0603", bst, sw, serves="U201.BOOT", LCSC="C14663", MPN="CC0603KRX7R9BB104")
-        l = part("Device", "L", "L201", "10u 5A", "Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm", LCSC="", MPN="SRP7028A-100M")
+        l = part("Device", "L", "L201", "10u 8.5A", "Inductor_SMD:L_Sunlord_MWSA1004S", LCSC="C408487", MPN="MWSA1004S-100MT",
+                 Notes="10 uH +-20 %, Isat 8.5 A (above the buck's 6 A maximum peak limit), 7.8 A, 30 mohm max: catalogue snapshot values, Sunlord's own "
+                       "sheet not read. Body 11 x 10 x 3.8 mm, against 7.3 x 6.6 mm before")
         l[1] += sw; l[2] += v5
         R("R201", "100k", "0603", v5, fb, serves="U201.FB", LCSC="C25803", MPN="0603WAF1003T5E")
-        R("R202", "13.3k", "0603", fb, gnd, serves="U201.FB", LCSC="", MPN="0603WAF1332T5E")
+        R("R202", "13.3k", "0603", fb, gnd, serves="U201.FB", LCSC="C25952", MPN="0603WAF1332T5E")
+        C("C206", "75p 50V", "0603", v5, fb, serves="U201.FB", LCSC="C1681", MPN="0603CG750J500NT",
+          Notes="feed-forward capacitor of TI's 5 V design, C0G, directly across R201 (SLVSDG6C table 7-2; eq. 14 and 16 give 69 pF)")
+        waive("exclusive: Buck 5V/5V: the node at U201.FB also carries C206", "C206 is TI's feed-forward capacitor across R201; no direct current flows in it")
         C("C204", "22u 25V", "1206", v5, gnd, serves="L201.2", LCSC="C12891", MPN="CL31A226KAHNNNE")
         C("C205", "22u 25V", "1206", v5, gnd, serves="L201.2", LCSC="C12891", MPN="CL31A226KAHNNNE")
         hot_loop("HL_BUCK", vbus, gnd, ["U201.VIN", "U201.GND"], ["C202", "C201"])   # C202 first: a 1206 spans VIN and GND with SW passing under it
-        expect("5V", "VFB * (1 + Rtop / Rbot)", 5.08, 0.02, "V", at="U201.FB", VFB="TPS54302.VFB", Rtop="R201", Rbot="R202")
+        expect("5V", "VFB * (1 + Rtop / Rbot)", 5.08, 0.045, "V", at="U201.FB", VFB="TPS54302.VFB", Rtop="R201", Rbot="R202")   # worst case of these parts: VFB 0.581 to 0.611 V and 1 % resistors = 4.86 to 5.30 V
         across(5.5, "C203"); volts(26.5, bst); volts(1, fb)
-        heat("U201", 0.75, "15 W out at about 91 % from 20 V: 85 and 40 mohm FETs at 3 A plus switching, estimate")
-        heat("L201", 0.35, "about 30 mohm DCR at 3 A plus core, estimate")
+        # Heat at 9 V in, 3 A out, from TI's efficiency curve (SLVSDG6C fig. 7-2, read from the picture; it includes TI's inductor):
+        #   12 V in: 92.3 % -> 15 / 0.923 - 15 = 1.25 W;  24 V in: 90.5 % -> 1.57 W
+        #   FET conduction 9 A2 x (D x 85 + (1 - D) x 40 mohm): 0.53 W at 12 V, 0.45 W at 24 V, 0.59 W at 9 V (D = 5.08 / VIN)
+        #   the rest is 0.72 W at 12 V and 1.13 W at 24 V: 0.30 W fixed + 0.034 W per volt -> 0.61 W at 9 V
+        #   9 V: 0.59 + 0.61 = 1.20 W (92.6 %). Less 0.25 W for TI's inductor (assumed, 28 mohm; TI does not give it) = 0.95 W in the IC
+        heat("U201", 0.95, "TI efficiency curve carried to 9 V in, 3 A: 1.20 W with TI's inductor, less 0.25 W assumed for that inductor")
+        heat("L201", 0.30, "30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.55 A ripple at 9 V in)")
         draw_as("buck", "U201", vin="VIN", sw="SW", fb="FB", div=["R201", "R202"], bst="BOOT", boot="C203",
                 inductor="L201", cin=["C201", "C202"], cout=["C204", "C205"])
 
-def output(isense, vout_sns, vin_sns, ntc, out_en):
-    """10 mohm shunt + INA180A2 (50 V/V: 1.5 V at 3 A), P-FET output switch, screw terminal, dividers to the ADC."""
+def output(vout, isense, vout_sns, vin_sns, ntc, out_en):
+    """10 mohm shunt + INA180A2 (50 V/V: 1.5 V at 3 A), TPS22965 load switch with a slow start, screw terminal, dividers to the ADC."""
     with block("Output"):
         section("Current sense")
         v5s = declare(Net("5V_SW"), kind="power", current_a=3.0, max_v=5.5)       # after the shunt, into the switch
-        vout = declare(Net("5V_OUT"), kind="power", current_a=3.0, max_v=5.5)
         rs = R("R301", "10m 1%", "1206", v5, v5s, LCSC="C7467248", MPN="FRM121WFR010TM")
         sp, sn, amp = Net("SNS_P"), Net("SNS_N"), Net("INA_OUT")
         R("R302", "10R", "0603", v5, sp, LCSC="C22859", MPN="0603WAF100JT5E")
@@ -99,19 +113,23 @@ def output(isense, vout_sns, vin_sns, ntc, out_en):
         heat("R301", 0.09, "10 mohm at 3 A")
 
         section("Output switch")
-        q = part("Transistor_FET", "CSD25402Q3A", "Q301", "CSD25402Q3A", "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
-                 LCSC="C111356", MPN="CSD25402Q3A")
-        gate, gd = Net("SW_GATE"), Net("SW_GATE_PULL")
-        q["S"] += v5s; q["D"] += vout; q["G"] += gate
-        R("R305", "100k", "0603", v5s, gate, LCSC="C25803", MPN="0603WAF1003T5E")          # off by default
-        R("R306", "10k", "0603", gate, gd, LCSC="C25804", MPN="0603WAF1002T5E")
-        C("C308", "100n 50V", "0603", v5s, gate, serves="Q301.G", LCSC="C14663", MPN="CC0603KRX7R9BB104",
-          Notes="with R306: about 1 ms turn-on, so charging C304 and the load does not dip the 5 V rail (review item 9)")
-        qn = part("Transistor_FET", "2N7002", "Q302", "2N7002", "Package_TO_SOT_SMD:SOT-23", LCSC="C8545", MPN="2N7002")
-        qn["D"] += gd; qn["S"] += gnd; qn["G"] += out_en
-        R("R307", "100k", "0603", out_en, gnd, LCSC="C25803", MPN="0603WAF1003T5E")        # MCU pin floats at reset: stay off
-        heat("Q301", 0.1, "about 10 mohm at 3 A with 5 V gate drive")
-        across(5.5, "Q301.G", "C308")
+        # TPS22965 (TI SLVSBJ0F): one part for the P-FET, its driver and the RC of the first version, which had no real soft start (review, C3).
+        # Rise time, eq. 1: SR = 0.38 x CT + 34 us/V; CT 4700 pF: 1820 us/V x 5.08 V = 9.2 ms (10 to 90 %; table 1 measured 8.2 ms at 5 V).
+        # Inrush, eq. 2, C x 5.08 V / 9.2 ms = 549 V/s: C304 alone 0.01 A; with 470 uF outside 0.27 A; with 1000 uF 0.56 A.
+        # What the buck has for it, weakest part (valley limit 3.1 A + half the 0.55 A ripple at 9 V in): 3.38 A, less 0.02 A for the 3V3 rail.
+        # Fastest ramp (table 1, CT -10 %): 680 V/s. Largest load capacitance: 0 A load 4900 uF; 3 A drawn during the ramp 500 uF (README).
+        # No current limit: the buck's limit and hiccup remain. Its body diode still conducts from 5V_OUT to 5V_SW when off (GEN-002).
+        u = part("pdtap", "TPS22965DSG", "U302", "TPS22965DSGR", "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
+                 LCSC="C122837", MPN="TPS22965DSGR")
+        ct = Net("SW_CT")
+        u["VIN"] += v5s; u["VBIAS"] += v5s; u["ON"] += out_en; u["VOUT"] += vout; u["GND"] += gnd; u["CT"] += ct
+        C("C308", "4700p 50V", "0603", ct, gnd, serves="U302.CT", LCSC="C53987", MPN="0603B472K500NT",
+          Notes="sets the output rise time, about 9 ms. The CT pin reaches 12 V; TI asks for 25 V or more (SLVSBJ0F 9.3.1)")
+        C("C309", "1u 25V", "0603", v5s, gnd, serves="U302.VIN", LCSC="C15849", MPN="CL10A105KB8NNNC")
+        R("R307", "100k", "0603", out_en, gnd, LCSC="C25803", MPN="0603WAF1003T5E")        # MCU pin floats at reset or when blank: stay off
+        # the rise time and the inrush are checked in sim.json (windows "rise" and "inrush")
+        heat("U302", 0.225, "25 mohm (maximum, -40 to 105 C, SLVSBJ0F 7.5) x 9 A2; 0.14 W with the typical 16 mohm")
+        volts(12, ct)
 
         section("Output terminal")
         j = part("Connector", "Screw_Terminal_01x02", "J301", "5V OUT", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
@@ -120,6 +138,10 @@ def output(isense, vout_sns, vin_sns, ntc, out_en):
         C("C304", "22u 25V", "1206", vout, gnd, serves="J301.1", LCSC="C12891", MPN="CL31A226KAHNNNE")
         dz = part("Device", "D_TVS", "D301", "SMAJ5.0A", "Diode_SMD:D_SMA", LCSC="C2925443", MPN="SMAJ5.0A")
         dz[1] += vout; dz[2] += gnd
+        waive("clamp: D301 (SMAJ5.0A)", "OPEN: no 5 V TVS clamps below U302's 6 V absolute maximum. D301 takes the energy of a surge at the terminal; "
+              "C304 and, through U302's body diode, C204, C205 and C309 slow it. An inductive or hot-plugged load is not covered")
+        waive("standoff: D301 (SMAJ5.0A)", "the rail is 5.08 V nominal, 5.30 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; "
+              "it costs leakage (up to 0.8 mA at 5.0 V), not a clamp. max_v 5.5 V is the declared ceiling, not a working voltage")
 
         section("Measurements to the MCU")
         R("R308", "10k", "0603", vout, vout_sns, LCSC="C25804", MPN="0603WAF1002T5E")
@@ -129,16 +151,16 @@ def output(isense, vout_sns, vin_sns, ntc, out_en):
         R("R311", "15k", "0603", vin_sns, gnd, LCSC="C22809", MPN="0603WAF1502T5E")
         C("C306", "100n 50V", "0603", vin_sns, gnd, LCSC="C14663", MPN="CC0603KRX7R9BB104")
         R("R312", "10k", "0603", v3v3, ntc, LCSC="C25804", MPN="0603WAF1002T5E")
-        th = part("Device", "Thermistor_NTC", "TH301", "10k B3950", "Resistor_SMD:R_0603_1608Metric", LCSC="", MPN="10k NTC 0603 B3950",
+        th = part("Device", "Thermistor_NTC", "TH301", "10k B3950", "Resistor_SMD:R_0603_1608Metric", LCSC="C279936", MPN="SDNT1608X103F3950FTF",
                   Notes="place beside L201 / U201: it reads the hottest area of the board")
         th[1] += ntc; th[2] += gnd
         C("C307", "100n 50V", "0603", ntc, gnd, LCSC="C14663", MPN="CC0603KRX7R9BB104")
         expect("VIN full scale", "21 * Rbot / (Rtop + Rbot)", 2.74, 0.03, "V", Rtop="R310", Rbot="R311")
-        volts(5.5, sp, sn, gate, gd)
+        volts(5.5, sp, sn)
         volts(3.6, amp, isense, vin_sns, ntc, out_en); volts(2.8, vout_sns)
 
 def mcu(isense, vout_sns, vin_sns, ntc, out_en, pd_ok_n):
-    """AP2112K 3.3 V and STM32G030F6P6 with SWD header, I2C/UART header, two LEDs and a button."""
+    """AP2112K 3.3 V and STM32G030F6P6 with SWD header, I2C/UART header, four LEDs (two need no firmware) and a button."""
     with block("MCU"):
         section("3.3 V regulator")
         r = part("Regulator_Linear", "AP2112K-3.3", "U401", "AP2112K-3.3TRG1", "Package_TO_SOT_SMD:SOT-23-5", LCSC="C51118", MPN="AP2112K-3.3TRG1")
@@ -159,7 +181,7 @@ def mcu(isense, vout_sns, vin_sns, ntc, out_en, pd_ok_n):
         u[16] += scl; u[17] += sda                                                         # PA9 / PA10 remapped: I2C1
         u["PA13"] += swdio; u[19] += swclk
         u[2] += NC; u["PC15"] += NC
-        C("C403", "4.7u 10V", "0603", v3v3, gnd, serves="U402.VDD", LCSC="C19666", MPN="CL10A475KQ8NNNC")
+        C("C403", "4.7u 16V", "0603", v3v3, gnd, serves="U402.VDD", LCSC="C19666", MPN="CL10A475KO8NNNC")
         C("C404", "100n 50V", "0603", v3v3, gnd, serves="U402.VDD", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         C("C405", "100n 50V", "0603", nrst, gnd, serves="U402.NRST", LCSC="C14663", MPN="CC0603KRX7R9BB104")
         R("R401", "4.7k", "0603", v3v3, scl, LCSC="C23162", MPN="0603WAF4701T5E")
@@ -176,15 +198,37 @@ def mcu(isense, vout_sns, vin_sns, ntc, out_en, pd_ok_n):
         for ref, a, col, lcsc in (("D401", ag, "green", "C965804"), ("D402", ar, "red", "C2286")):
             d = part("Device", "LED", ref, col, "LED_SMD:LED_0603_1608Metric", LCSC=lcsc, MPN=f"0603 {col} LED")
             d["A"] += a; d["K"] += gnd
-        s = part("Switch", "SW_Push", "SW401", "BTN", "Button_Switch_SMD:SW_SPST_B3U-1000P-B", LCSC="", MPN="B3U-1000P-B")
+        # Two LEDs that need no firmware: 3V3 present (also on a plain 5 V port), and PD contract made.
+        ap, ad = Net("LED_PWR_A"), Net("LED_PD_A")
+        R("R405", "1k", "0603", v3v3, ap, LCSC="C21190", MPN="0603WAF1001T5E")
+        R("R406", "1k", "0603", v3v3, ad, LCSC="C21190", MPN="0603WAF1001T5E",
+          Notes="with D404 about 0.7 mA (Vf 2.6 V assumed at this current), 1.3 mA at Vf 2.0 V; with R104 U101.PG sinks 1.0 to 1.6 mA. "
+                "The pin's sink limit is UNVERIFIED: not found in the CH224K data sheet copies read")
+        for ref, a, k_, col, lcsc in (("D403", ap, gnd, "yellow", "C89811"), ("D404", ad, pd_ok_n, "green", "C965804")):
+            d = part("Device", "LED", ref, col, "LED_SMD:LED_0603_1608Metric", LCSC=lcsc, MPN=f"0603 {col} LED")
+            d["A"] += a; d["K"] += k_
+        s = part("Switch", "SW_Push", "SW401", "BTN", "Button_Switch_SMD:SW_SPST_B3U-1000P", LCSC="C231329", MPN="B3U-1000P",
+                 Notes="without the locating boss: same pads as the B3U-1000P-B of the first version, no 0.8 mm peg hole")
         s[1] += btn; s[2] += gnd
-        volts(3.6, nrst, swdio, swclk, sda, scl, tx, rx, led_g, led_r, btn, ag, ar)
+        volts(3.6, nrst, swdio, swclk, sda, scl, tx, rx, led_g, led_r, btn, ag, ar, ap, ad)
 
 isense, vout_sns, vin_sns, ntc, out_en, pd_ok_n = (Net(n) for n in ("ISENSE", "VOUT_SNS", "VIN_SNS", "NTC", "OUT_EN", "PD_OK_N"))
 pd_input(pd_ok_n)
 buck()
-output(isense, vout_sns, vin_sns, ntc, out_en)
+output(vout, isense, vout_sns, vin_sns, ntc, out_en)
 mcu(isense, vout_sns, vin_sns, ntc, out_en, pd_ok_n)
+
+def testpoints():
+    """1 mm pads for the first power-up: each rail and signal the bring-up plan measures, and two grounds."""
+    with block("Test points"):
+        section("Test points")
+        for ref, net in (("TP1", gnd), ("TP2", gnd), ("TP3", vbus), ("TP4", v5), ("TP5", vout), ("TP6", v3v3), ("TP7", pd_ok_n),
+                         ("TP8", isense), ("TP9", out_en)):
+            t = part("Connector", "TestPoint", ref, "TestPoint", "TestPoint:TestPoint_Pad_D1.0mm", LCSC="", MPN="",
+                     Notes="bare copper pad, nothing to fit")
+            t[1] += net
+
+testpoints()
 
 if __name__ == "__main__":
     comps, nets = build(sys.argv[1] if len(sys.argv) > 1 else "out")

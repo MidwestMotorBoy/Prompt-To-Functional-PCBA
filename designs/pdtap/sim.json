@@ -1,5 +1,5 @@
 {
- "about": "Simulation checks for the PD tap board (tools/sim): tolerance spread only; the regulators here have internal compensation, so there is no external loop to check. Run by tools/sim/checks/spread.py; syntax in tools/sim/checks/README_spread.md.",
+ "about": "Simulation checks for the PD tap board (tools/sim): tolerance spread only; the regulators here have internal compensation, so there is no external loop to check. Input is a 9 V contract; VBUS limits stay at 21 V for the 12, 15 and 20 V options of R103. Run by tools/sim/checks/spread.py; syntax in tools/sim/checks/README_spread.md.",
  "checks": [
   {
    "kind": "spread",
@@ -21,6 +21,12 @@
      "min": 3.234,
      "max": 3.366,
      "source": "3V3 from AP2112K-3.3: ASSUMED +-2 %, limits/AP2112.json has no output-tolerance row"
+    },
+    "KT": {
+     "typ": 1.0,
+     "min": 0.9,
+     "max": 1.0,
+     "source": "TPS22965 table 1 (typical, 5 V, 4700 pF: 8.21 ms) against equation 1 (9.10 ms) = 0.90; SLVSBJ0F p.17"
     }
    },
    "windows": [
@@ -37,6 +43,10 @@
        "lt": "net_max:5V",
        "label": "5V declared max_v",
        "why": "the intent gate checked every 5 V pin against 5.5 V"
+      },
+      {
+       "lt": "absmax:TPS22965/VIN",
+       "label": "TPS22965 VIN, VBIAS, VOUT abs max"
       },
       {
        "lt": "absmax:AP2112/VIN",
@@ -66,7 +76,40 @@
        "lt": "V3",
        "mode": "independent",
        "label": "ADC full scale (3V3 rail)",
-       "why": "VBUS must stay measurable up to 21 V"
+       "why": "VBUS must stay measurable up to 21 V (the 20 V option); at the 9 V contract VIN_SNS is 1.17 V"
+      }
+     ]
+    },
+    {
+     "id": "rise",
+     "name": "5V_OUT rise time (TPS22965 equation 1)",
+     "unit": "ms",
+     "expr": "5.08 * (0.38 * CT * 1e12 + 34) / 1000 * KT",
+     "bind": {
+      "CT": "C308",
+      "KT": "param:KT"
+     },
+     "require": [
+      {
+       "gt": 5,
+       "label": "slow start of 5 ms or more"
+      }
+     ]
+    },
+    {
+     "id": "inrush",
+     "name": "Inrush into C304 plus 470 uF outside",
+     "unit": "A",
+     "expr": "(22e-6 + 470e-6) * 5.08 / (5.08 * (0.38 * CT * 1e12 + 34) / 1000 * KT) * 1000",
+     "bind": {
+      "CT": "C308",
+      "KT": "param:KT"
+     },
+     "require": [
+      {
+       "lt": 0.357,
+       "label": "what the buck has left at 3 A load",
+       "why": "weakest TPS54302: valley limit 3.1 A + half of 0.553 A ripple (9 V in, 10 uH, 400 kHz) - 3 A load - 0.02 A for 3V3"
       }
      ]
     }

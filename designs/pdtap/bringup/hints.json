@@ -1,5 +1,5 @@
 {
- "_doc": "Bring-up facts for PD Tap that the netlist cannot carry: what VBUS is with each kind of source, what the CH224K (resistor-strapped, no firmware) asks for, where a current-limited bench supply can go in, what the blank STM32 does, and the functional checks. Written 2026-12-26 from the design files and from datasheet pages read through web copies; nothing here has been tried on hardware. 'UNVERIFIED from memory' marks every fact not read from a datasheet page in this session. Keys the tool does not read (by_state, entry, _note) are kept as notes for the person at the bench.",
+ "_doc": "Bring-up facts for PD Tap that the netlist cannot carry: what VBUS is with each kind of source, what the CH224K (resistor-strapped to 9 V, no firmware) asks for, where a current-limited bench supply can go in, what the blank STM32 does, and the functional checks. Written 2026-12-26, rewritten 2026-12-27 for the changed circuit (9 V contract, TPS22965 load switch, test points) from the design files, the TPS54302 and TPS22965 PDFs and web copies of the others; nothing here has been tried on hardware. 'UNVERIFIED from memory' marks every fact not read from a datasheet page. Keys the tool does not read (by_state, entry, _note) are kept as notes for the person at the bench.",
  "sources": [
   {
    "id": "usb5",
@@ -9,32 +9,37 @@
    "v": 5.0,
    "connector": "J101",
    "i_first_a": 0.05,
-   "why": "A computer port, a plain 5 V charger or any USB-A to C cable. A source that speaks no PD only ever gives vSafe5V (4.75 to 5.5 V at the source, USB Type-C spec; UNVERIFIED from memory), so this is the most current-limited and lowest-voltage first power. The CH224K gets no Source_Capabilities, VBUS stays 5 V and PG stays released. The TPS54302 UVLO rises at 3.8/4.1/4.4 V (SLVSDG6B section 5.5, web viewer), so the buck starts and runs at maximum duty with 5 V a little under VBUS, enough for the 3.3 V LDO and the MCU: the board can be programmed in this state. Expected draw about 5 to 12 mA (CH224K shunt 1.7 mA through R101, blank STM32 running its bootloader a few mA, dividers 0.3 mA; IC currents UNVERIFIED from memory), so the idle window is capped at 40 mA."
+   "why": "A computer port, a plain 5 V charger or any USB-A to C cable. A source that speaks no PD only ever gives vSafe5V (4.75 to 5.5 V at the source, USB Type-C spec; UNVERIFIED from memory), so this is the most current-limited and lowest-voltage first power. The CH224K gets no Source_Capabilities, VBUS stays 5 V and PG stays released. The TPS54302 UVLO rises at 3.8/4.1/4.4 V (SLVSDG6C 5.5), so the buck starts and runs at up to 100 % duty (6.3.10) with 5 V a little under VBUS, enough for the 3.3 V LDO and the MCU: the board can be programmed in this state, and D403 (yellow) lights without firmware. Expected draw about 6 to 14 mA (CH224K shunt 1.7 mA through R101, D403 1.4 mA, blank STM32 running its bootloader a few mA, dividers 0.3 mA; IC currents UNVERIFIED from memory), so the idle window is capped at 40 mA."
   },
   {
-   "id": "bench20",
+   "id": "bench9",
    "name": "bench supply on VBUS",
    "net": "VBUS",
    "kind": "bench",
-   "v": 20.0,
-   "connector": "J101 VBUS and GND through a USB-C breakout plug with CC1/CC2 left open, or two wires soldered to the C202 (1206) pads; the board has no test pads",
+   "v": 9.0,
+   "connector": "TP3 (VBUS) and TP1 or TP2 (GND): short wires soldered to the pads, or a USB-C breakout plug in J101 with CC1/CC2 left open",
    "i_first_a": 0.1,
-   "ovp_v": 20.0,
-   "entry": "No test point parts are in the netlist. VBUS is reachable at J101 pins A4/A9/B4/B9 (a breakout plug), C202 (1206), D101 (TVS2200, WSON-6: too small for a clip) and C101/C201 (0603); GND at J301 pin 2, J401 pin 3, J402 pin 1. D101, C202 and R101 are on the top side (fab/pdtap-cpl.csv); clearance for clips or soldered wires was not checked against the layout.",
-   "why": "A PD charger at 20 V can deliver 3 to 5 A and the board has no fuse, so the first time the 20 V parts (U201 VIN, C101/C201/C202, R101, R102, R310, D101) see 20 V should be from a supply limited to 100 mA. With CC open the CH224K is powered through R101 but has no partner, which is harmless. OVP 20.0 V: D101 is a TVS2200 (22 V working voltage, 27.7 V clamp, limits/TVS2200.json p.3), so the ceiling is VBUS's declared 21 V maximum; a real 20 V contract may sit up to 21 V and stays under the clamp's working voltage. Expected draw about 20 mA: (20 - 3.3) V / R101 1k = 16.7 mA into the CH224K's shunt regulator (CH224DS1 section 7, 'internal power regulator VDD parallel voltage 3.24/3.3/3.36 V, 0 to 30 mA', p.7 of the web copy), plus about 2 mA for the 5 V side referred to 20 V."
+   "ovp_v": 10.0,
+   "entry": "TP3 is VBUS, TP1 and TP2 are GND. A 1 mm pad and a thin wire are fine for this stage's 100 mA; for the load tests feed J101 (breakout plug or charger), not a test pad.",
+   "why": "The first full-voltage stage. A PD charger gives 2 A or more and the board has no fuse, so U201, D101 and the input capacitors should see 9 V first from a supply limited to 100 mA. With CC open the CH224K is powered through R101 but has no partner, which is harmless. OVP 10 V: above the contract's 9.45 V, far under every rating (VBUS is declared to 21 V for the 12, 15 and 20 V options of R103). Expected draw about 10 mA: (9 - 3.3) V / R101 1k = 5.7 mA into the CH224K's shunt regulator (CH224DS1 section 7, 0 to 30 mA), plus about 3 to 5 mA for the 5 V side referred to 9 V."
   }
  ],
  "rails": {
   "VBUS": {
-   "expect_v": 20.0,
+   "expect_v": 9.0,
    "tol": 0.05,
    "by_state": {
-    "5 V-only port, any firmware": "5 V (4.4 to 5.5 V at the board after cable drop); PD_OK_N high",
-    "bench supply, CC open": "what the supply is set to (20 V); PD_OK_N high (no contract)",
-    "PD charger with a 20 V PDO": "5 V for up to about 1 s after plug-in, then 20 V (19 to 21 V); PD_OK_N low",
-    "PD charger without a 20 V PDO (e.g. 18 W phone charger: 5/9/12 V)": "UNVERIFIED: the datasheet does not say. Either stays at 5 V or takes the highest PDO below 20 V (9, 12 or 15 V). Record VBUS and PD_OK_N; the buck regulates 5.08 V from about 6 V up, so any of these powers the MCU"
+    "5 V-only port, any firmware": "5 V (4.4 to 5.5 V at the board after cable drop); PD_OK_N high, D404 dark",
+    "bench supply, CC open": "what the supply is set to (9 V); PD_OK_N high (no contract), D404 dark",
+    "PD charger with a 9 V PDO": "5 V for up to about 1 s after plug-in, then 9 V (8.55 to 9.45 V); PD_OK_N low, D404 lit",
+    "PD charger without a 9 V PDO (15 W, or a laptop supply that leaves it out)": "UNVERIFIED: the datasheet does not say. Record VBUS and PD_OK_N"
    },
-   "why": "20 V is the contract the board is designed around (top.py: normal_v 20, max 21). VBUS is a source net, so this value is used only where the tool needs a nominal input for U201; the per-source voltages above are what each stage applies. CFG1 open = 20 V request: CH224DS1 section 5.2.1 p.3."
+   "why": "9 V is the contract the board is designed around (top.py: normal_v 9, max 21 for the options). R103 = 6.8k on CFG1 = 9 V request: CH224DS1 section 5.2.1 p.3."
+  },
+  "5V": {
+   "expect_v": 5.08,
+   "tol": 0.045,
+   "why": "TPS54302 with R201 100k / R202 13.3k: 4.86 to 5.30 V over VFB 0.581 to 0.611 V (SLVSDG6C 5.5) and 1 % resistors"
   }
  },
  "regulators": {
@@ -45,24 +50,18 @@
     "VBUS"
    ],
    "out": "5V",
-   "why": "TPS54302 EN is left open (top.py) and floats high on its internal pull-up current, so the buck runs whenever VIN is above UVLO (rising 3.8/4.1/4.4 V, falling 3.3/3.6/3.9 V; SLVSDG6B section 5.5, web viewer). The internal EN pull-up itself is UNVERIFIED from memory (section 6.3 'Enable and adjusting undervoltage lockout'); the S2 rail checks prove it. At 5 V in it cannot reach 5.08 V: it sits at maximum duty, a few hundred mV under VBUS (maximum duty / minimum off-time not read: UNVERIFIED)."
+   "why": "TPS54302 EN is left open (top.py) and floats high on its internal pull-up current (0.7 uA, SLVSDG6C 5.5), so the buck runs whenever VIN is above UVLO (rising 3.8/4.1/4.4 V, falling 3.3/3.6/3.9 V; 5.5). At 5 V in it cannot reach 5.08 V: it runs at up to 100 % duty (6.3.10) and sits a little under VBUS."
   },
   "U401": {
    "why": "AP2112K EN is tied to VIN (the 5 V rail); EN logic high is 1.5 V minimum, low 0.4 V maximum, with a 3 Mohm internal pull-down (AP2112 datasheet p.4). Output 3.3 V +-1.5 % (3.251 to 3.350 V, p.8), dropout 250 mV typical at 600 mA (p.8), so it regulates from a 5 V rail as low as about 3.6 V. Absolute maximum input 6.5 V (p.3)."
-  }
- },
- "fets": {
-  "Q301": {
-   "assume": {
-    "blank": false
-   },
-   "why": "P-FET output switch: R305 100k holds the gate at the source, so it is off until Q302 pulls the gate down. Body diode points from 5V_OUT (drain) to 5V_SW (source): a voltage on J301 back-feeds the board. CSD25402Q3A: VGS(th) -0.9 V typical, 7.7 mohm at VGS = -4.5 V, VDS -20 V, VGS +-12 V (SLPS454B product summary, web viewer). Pin map (source/drain pads) is the KiCad symbol's, not checked against the datasheet (README open item 4): S1.R and the body-diode check catch a swapped part."
   },
-  "Q302": {
-   "assume": {
-    "blank": false
-   },
-   "why": "2N7002 gate is OUT_EN (STM32 PA6) with R307 100k to GND: a blank, resetting or unpowered MCU leaves PA6 high-impedance, so the gate is at 0 V and the output is off. VGS(th) 1 to 2.5 V (UNVERIFIED from memory), driven with 3.3 V it only has to sink 46 uA."
+  "U302": {
+   "kind": "linear",
+   "out": "5V_OUT",
+   "in": [
+    "5V_SW"
+   ],
+   "why": "TPS22965 load switch (SLVSBJ0F), not a regulator: 16 mohm typical, 25 mohm maximum hot (7.5), on when ON is above 1.1 V (7.3). ON is OUT_EN (STM32 PA6) with R307 100k to GND: a blank, resetting or unpowered MCU leaves PA6 high-impedance, so it is off. Off, it ties 5V_OUT to GND through 225 ohm (9.3.2). Its body diode points from 5V_OUT to 5V_SW: a voltage on J301 back-feeds the board."
   }
  },
  "program": {
@@ -70,7 +69,7 @@
    "how": "SWD on J401 (pin 1 3V3 = VTref only, 2 SWCLK, 3 GND, 4 SWDIO, 5 NRST) with the board powered from the 5 V port; probe set to sense, not supply, the target voltage. ST-LINK or any CMSIS-DAP probe, connect under reset if the first attach fails. SWCLK shares the pin with BOOT0 (PA14-BOOT0, pin 19): keep the probe's SWCLK idle low or disconnected at power-up. A blank STM32G0 fails its empty-flash check and runs the ROM bootloader (USART1 PA9/PA10, USART2 PA2/PA3, I2C; AN2606, UNVERIFIED from memory), which does not drive PA6 (OUT_EN).",
    "ok": "the probe reads the Cortex-M0+ IDCODE 0x0BC11477 and device ID 0x466 (STM32G03x/G04x; both UNVERIFIED from memory), flash writes and verifies; after reset the firmware's heartbeat shows on D401",
    "idle_max_a": 0.03,
-   "why": "STM32G030F6P6 has SWD on PA13/PA14 by default after reset (DS12991; UNVERIFIED from memory). 30 mA at 5 V in: MCU at 16 MHz about 2 mA, two LEDs through 1k at most 2.7 mA, CH224K 1.7 mA, INA180 0.26 mA maximum (SBOS741 features), dividers 0.3 mA: well under 15 mA expected"
+   "why": "STM32G030F6P6 has SWD on PA13/PA14 by default after reset (DS12991; UNVERIFIED from memory). 30 mA at 5 V in: MCU at 16 MHz about 2 mA, D403 1.4 mA, two firmware LEDs through 1k at most 2.7 mA, CH224K 1.7 mA, INA180 0.26 mA maximum (SBOS741 features), dividers 0.3 mA: well under 15 mA expected"
   }
  },
  "states": [
@@ -82,7 +81,7 @@
    },
    "firmware": "blank",
    "setup": "On the 5 V port, blank firmware, DMM only. The tool places this after both S2 stages; do it straight after S2USB5, before the bench supply stage, or go back to the 5 V port (which is also where S3 programs the board).",
-   "note": "No PD partner: the CH224K only presents Rd on CC and VBUS stays 5 V. The buck runs at maximum duty.",
+   "note": "No PD partner: the CH224K only presents Rd on CC and VBUS stays 5 V. The buck runs at up to 100 % duty.",
    "stop_if": [
     "VBUS at the board below 4.4 V",
     "PD_VDD above 3.6 V"
@@ -92,7 +91,7 @@
     {
      "id": "V.VBUS",
      "kind": "v",
-     "what": "VBUS at the board (D101)",
+     "what": "VBUS at the board (TP3)",
      "measure": "DMM DC volts",
      "expect": {
       "value": 5.0,
@@ -100,7 +99,7 @@
       "max": 5.5,
       "unit": "V"
      },
-     "basis": "vSafe5V is 4.75 to 5.5 V at the source; allow cable and meter drop (USB Type-C spec, UNVERIFIED from memory). No contract, so no step to 20 V",
+     "basis": "vSafe5V is 4.75 to 5.5 V at the source; allow cable and meter drop (USB Type-C spec, UNVERIFIED from memory). No contract, so no step to 9 V",
      "feeds": "which sources the board runs from; firmware's 'no PD' detection threshold on VIN_SNS"
     },
     {
@@ -115,7 +114,7 @@
       "unit": "V"
      },
      "basis": "shunt regulator 3.24/3.3/3.36 V (CH224DS1 p.7); R101 1k passes only (5 - 3.3) V / 1k = 1.7 mA here, so a reading under 3.24 V means the CH224K needs more than that at 5 V (its operating current was not found in the datasheet: UNVERIFIED). Power-on reset is 2.2/2.4/2.6 V (p.7)",
-     "feeds": "R101 value: low enough to run the CH224K at 5 V, high enough not to overheat at 20 V"
+     "feeds": "R101 value: low enough to run the CH224K at 5 V"
     },
     {
      "id": "V.CC",
@@ -136,12 +135,12 @@
      "what": "input current at 5 V, firmware idle, output off",
      "measure": "USB power meter",
      "expect": {
-      "value": 0.008,
-      "min": 0.003,
+      "value": 0.009,
+      "min": 0.004,
       "max": 0.03,
       "unit": "A"
      },
-     "basis": "CH224K 1.7 mA through R101, MCU about 2 mA at 16 MHz, LEDs up to 2.7 mA if lit, INA180 0.26 mA max, dividers 0.3 mA (IC currents UNVERIFIED from memory)",
+     "basis": "CH224K 1.7 mA through R101, D403 1.4 mA, MCU about 2 mA at 16 MHz, firmware LEDs up to 2.7 mA if lit, INA180 0.26 mA max, dividers 0.3 mA (IC currents UNVERIFIED from memory)",
      "feeds": "standby power on a 5 V port"
     },
     {
@@ -156,8 +155,19 @@
       "max": 1.92,
       "unit": "V"
      },
-     "basis": "10k B3950 with R312 10k to 3.3 V: 1.91 V at 18 C, 1.72 V at 23 C, 1.65 V at 25 C, 1.47 V at 30 C (beta equation; no MPN chosen, tolerance unknown). Replaces the tool's NTC rows, which take the thermistor as a fixed 10k",
+     "basis": "10k B3950 1 % (SDNT1608X103F3950FTF) with R312 10k to 3.3 V: 1.91 V at 18 C, 1.72 V at 23 C, 1.65 V at 25 C, 1.47 V at 30 C (beta equation). Replaces the tool's NTC rows, which take the thermistor as a fixed 10k",
      "feeds": "R312 and thermistor fitted and of the right value"
+    },
+    {
+     "id": "LED.nofw",
+     "kind": "text",
+     "what": "LEDs with blank firmware on a 5 V port",
+     "measure": "look; DMM across R405",
+     "expect": {
+      "ok": "D403 (yellow, 3V3) lit with 0.9 to 1.7 V across R405; D404 (green, PD OK) dark; D401 and D402 dark"
+     },
+     "basis": "R405 1k from 3V3: (3.3 V - 1.6 to 2.6 V) / 1k. D404 returns to PD_OK_N, which R104 holds at 3.3 V while the CH224K's PG is released",
+     "feeds": "tells a dead buck (nothing lit) from a missing contract (yellow only)"
     }
    ],
    "after": "S2",
@@ -165,44 +175,44 @@
     "5V": {
      "expect_v": 4.75,
      "tol": 0.12,
-     "why": "TPS54302 at maximum duty from a 5 V input: VBUS less the high-side drop and the off-time loss. Maximum duty was not read from the datasheet (UNVERIFIED), so 0.95 x VIN with a wide window; record the value with the VBUS reading. UVLO falling is 3.3/3.6/3.9 V (SLVSDG6B 5.5)"
+     "why": "TPS54302 at up to 100 % duty from a 5 V input (SLVSDG6C 6.3.10): VBUS less a small drop, so 0.95 x VIN with a wide window; record the value with the VBUS reading. UVLO falling is 3.3/3.6/3.9 V (5.5)"
     }
    }
   },
   {
-   "id": "pd20_contract",
-   "name": "PD charger with a 20 V PDO: contract made, output off",
+   "id": "pd9_contract",
+   "name": "PD charger with a 9 V PDO: contract made, output off",
    "sources": {
-    "VBUS": 20.0
+    "VBUS": 9.0
    },
    "firmware": "programmed",
-   "setup": "Programmed board, nothing on J301, firmware holding OUT_EN low. Plug a PD charger that lists a 20 V PDO into J101 through a USB power meter that passes CC (a meter that breaks CC gives 5 V only). Scope or DMM on VBUS (D101), DMM on PD_OK_N (U402 pin 14 or R104).",
-   "note": "Third power source, only after the bench20 stage passed. The CH224K negotiates on its own, with blank or programmed firmware; the MCU only reads PD_OK_N and VIN_SNS. VBUS is 5 V first, then 20 V. A charger has no current limit to set.",
+   "setup": "Programmed board, nothing on J301, firmware holding OUT_EN low. Plug a PD charger that lists 9 V at 2 A or more into J101 through a USB power meter that passes CC (a meter that breaks CC gives 5 V only). Scope or DMM on VBUS (TP3), DMM on PD_OK_N (TP7).",
+   "note": "Third power source, only after the bench9 stage passed. The CH224K negotiates on its own, with blank or programmed firmware; the MCU only reads PD_OK_N and VIN_SNS. VBUS is 5 V first, then 9 V. A charger has no current limit to set.",
    "stop_if": [
-    "the meter shows more than 21.5 V",
-    "the meter shows more than 100 mA with the output off",
-    "R101 or U101 too hot to touch",
-    "VBUS cycles between 5 V and 20 V (contract being dropped and remade)"
+    "the meter shows more than 9.9 V: R103 is open or wrong (open = 20 V request)",
+    "the meter shows more than 60 mA with the output off",
+    "U101 too hot to touch",
+    "VBUS cycles between 5 V and 9 V (contract being dropped and remade)"
    ],
    "checks": [
     {
      "id": "V.VBUS",
      "kind": "v",
      "what": "VBUS after the contract",
-     "measure": "USB power meter and DMM at D101",
+     "measure": "USB power meter and DMM at TP3",
      "expect": {
-      "value": 20.0,
-      "min": 19.0,
-      "max": 21.0,
+      "value": 9.0,
+      "min": 8.55,
+      "max": 9.45,
       "unit": "V"
      },
-     "basis": "CFG1 open = 20 V request (CH224DS1 5.2.1 p.3); PD fixed-supply tolerance +-5 % (UNVERIFIED from memory)",
-     "feeds": "PD strapping (R103 not fitted); whether the input parts see what they were rated for"
+     "basis": "R103 6.8k = 9 V request (CH224DS1 5.2.1 p.3); PD fixed-supply tolerance +-5 % (UNVERIFIED from memory). 20 V here means R103 is open",
+     "feeds": "PD strapping (R103); whether the input parts see what they were chosen for"
     },
     {
      "id": "T.contract",
      "kind": "t",
-     "what": "time from plug-in (VBUS 5 V) to VBUS at 20 V",
+     "what": "time from plug-in (VBUS 5 V) to VBUS at 9 V",
      "measure": "scope on VBUS, single shot, trigger on the 5 V edge",
      "expect": {
       "max": 2.0,
@@ -214,19 +224,30 @@
     {
      "id": "V.PD_OK_N",
      "kind": "v",
-     "what": "PD_OK_N low once VBUS is at 20 V (and high, 3.3 V, during the 5 V plateau)",
+     "what": "PD_OK_N (TP7) low once VBUS is at 9 V (and high, 3.3 V, during the 5 V plateau)",
      "measure": "DMM or scope on PD_OK_N",
      "expect": {
       "max": 0.4,
       "unit": "V"
      },
-     "basis": "PG is open drain, power-good, active low (CH224DS1 section 4.3 p.2), pulled to 3V3 by R104 10k (0.33 mA sink). Low level at that current UNVERIFIED",
-     "feeds": "firmware reads PA7 as 'contract made'; R104 value"
+     "basis": "PG is open drain, power-good, active low (CH224DS1 section 4.3 p.2). It sinks R104 (0.33 mA) and D404 through R406 (0.7 to 1.3 mA): 1.0 to 1.6 mA. Its sink limit and low level are UNVERIFIED: a reading above 0.4 V means the LED current is too much for the pin (raise R406)",
+     "feeds": "firmware reads PA7 as 'contract made'; R104 and R406 values"
+    },
+    {
+     "id": "LED.PD",
+     "kind": "text",
+     "what": "green LED D404 lights when the contract is made",
+     "measure": "look; DMM across R406",
+     "expect": {
+      "ok": "D404 lit within 2 s of plug-in, 0.4 to 1.3 V across R406; D403 (yellow) stays lit"
+     },
+     "basis": "R406 1k and D404 from 3V3 into PD_OK_N; the green part's Vf at 1 mA was not read (3.3 V at 20 mA in the catalogue)",
+     "feeds": "whether D404 is bright enough at about 0.7 mA; R406 value"
     },
     {
      "id": "V.PD_VDD",
      "kind": "v",
-     "what": "PD_VDD (U101 pin 1, C102) at 20 V",
+     "what": "PD_VDD (U101 pin 1, C102) at 9 V",
      "measure": "DMM DC volts",
      "expect": {
       "value": 3.3,
@@ -240,54 +261,43 @@
     {
      "id": "I.R101",
      "kind": "v",
-     "what": "voltage across R101 (VBUS to PD_VDD) at 20 V: 16.7 V means 16.7 mA and 0.28 W in an 0603",
+     "what": "voltage across R101 (VBUS to PD_VDD) at 9 V: 5.7 V means 5.7 mA and 0.03 W",
      "measure": "DMM across R101",
      "expect": {
-      "value": 16.7,
-      "min": 15.6,
-      "max": 17.8,
+      "value": 5.7,
+      "min": 5.2,
+      "max": 6.2,
       "unit": "V"
      },
-     "basis": "(20 - 3.3) V across 1k. 0.28 W is about three times the usual 0.1 W rating of an 0603 thick-film resistor (rating UNVERIFIED for 0603WAF1001T5E); the shunt current 16.7 mA is inside the CH224K's 0 to 30 mA (p.7)",
-     "feeds": "R101 value and package before fabrication: a larger value (lower shunt current) or a 1206 part"
-    },
-    {
-     "id": "TEMP.R101",
-     "kind": "temp",
-     "what": "R101 temperature rise after 10 min at 20 V",
-     "measure": "thermal camera or thermocouple; subtract ambient",
-     "expect": {
-      "max": 60,
-      "unit": "K"
-     },
-     "basis": "0.28 W in an 0603; record. 60 K is a judgment limit (about 85 C part at 25 C ambient), not a datasheet figure",
-     "feeds": "R101 value and package"
+     "basis": "(9 - 3.3) V across 1k, 0.03 W in a 1206 rated 0.75 W; 5.7 mA is inside the CH224K shunt's 0 to 30 mA (p.7). With the 20 V option it would be 16.7 mA and 0.28 W",
+     "feeds": "R101 value (README open item 1)"
     },
     {
      "id": "V.PD_VBUS_DET",
      "kind": "v",
-     "what": "PD_VBUS_DET (U101 pin 8, behind R102 10k) at 20 V",
+     "what": "PD_VBUS_DET (U101 pin 8, behind R102 10k) at 9 V",
      "measure": "DMM DC volts, 10 Mohm",
      "expect": {
-      "max": 13.5,
+      "value": 9.0,
+      "max": 9.5,
       "unit": "V"
      },
-     "basis": "absolute maximum of the CH224K VBUS detect pin is 13.5 V (CH224DS1 p.6); the datasheet asks for a series resistor but gives no value in the text (p.2). If the pin does not clamp it reads 20 V here: record the value",
-     "feeds": "R102 value and the waiver 'absmax: U101.VBUS' in top.py"
+     "basis": "absolute maximum of the CH224K VBUS detect pin is 13.5 V (CH224DS1 p.6), so 9 V is inside it even if the pin does not clamp. If the reading is well under VBUS the pin clamps or draws current: record it",
+     "feeds": "R102 value, and whether the 20 V option is allowed (waiver 'absmax: U101.VBUS' in top.py)"
     },
     {
-     "id": "I.idle20",
+     "id": "I.idle9",
      "kind": "i",
-     "what": "input current at 20 V, firmware idle, output off",
+     "what": "input current at 9 V, firmware idle, output off",
      "measure": "USB power meter",
      "expect": {
-      "value": 0.02,
-      "min": 0.015,
-      "max": 0.035,
+      "value": 0.011,
+      "min": 0.007,
+      "max": 0.025,
       "unit": "A"
      },
-     "basis": "16.7 mA through R101 plus about 2 to 4 mA for the 5 V side referred to 20 V (IC currents UNVERIFIED from memory)",
-     "feeds": "standby power; R101 value"
+     "basis": "5.7 mA through R101 plus about 3 to 8 mA for the 5 V side referred to 9 V (IC currents UNVERIFIED from memory)",
+     "feeds": "standby power"
     },
     {
      "id": "RESET.contract",
@@ -295,7 +305,7 @@
      "what": "the contract survives an MCU reset: hold NRST low for 2 s",
      "measure": "watch VBUS on the meter while NRST (J401 pin 5) is shorted to GND",
      "expect": {
-      "ok": "VBUS stays at 20 V, PD_OK_N stays low, 5V_OUT stays off"
+      "ok": "VBUS stays at 9 V, PD_OK_N stays low, D404 stays lit, 5V_OUT stays off"
      },
      "basis": "the CH224K is strapped by resistors and has no connection to the MCU except PG",
      "feeds": "firmware sequencing after a watchdog reset"
@@ -303,87 +313,84 @@
     {
      "id": "FALLBACK.charger",
      "kind": "v",
-     "what": "VBUS with a PD charger that has no 20 V PDO (for example an 18 W charger: 5/9/12 V), and PD_OK_N in that state",
+     "what": "VBUS and PD_OK_N with a PD charger that has no 9 V PDO (a 15 W charger: 5 V 3 A only)",
      "measure": "USB power meter; DMM on PD_OK_N",
      "expect": {
       "min": 4.4,
-      "max": 15.75,
+      "max": 5.5,
       "unit": "V"
      },
-     "basis": "UNVERIFIED: the CH224K datasheet does not say whether it stays at 5 V or takes the highest PDO below the request. Record both values",
+     "basis": "UNVERIFIED: the CH224K datasheet does not say what it does when its request is not listed; 5 V is expected from a charger that offers nothing else. Record both values, D404 too",
      "feeds": "firmware rule for enabling the output (minimum VIN and PD_OK_N), and what the product tells the user about small chargers"
     }
    ],
-   "why": "A charger of 45 W or more. CFG1 open (R103 not fitted) asks for 20 V: CH224DS1 section 5.2.1, p.3: CFG1 to GND 6.8k = 9 V, 24k = 12 V, 56k = 15 V, NC = 20 V. CFG2/CFG3 are open as the single-resistor mode needs. The charger starts at 5 V, the CH224K (powered through R101) requests the 20 V PDO and VBUS steps to 20 V +-5 % (19 to 21 V, PD spec vSrcNew; UNVERIFIED from memory), then PG pulls PD_OK_N low (p.2: open drain, 'Power Good by default, active low'). No current limit exists in this stage: do it only after the bench20 stage passed, through a USB power meter, with nothing on J301."
+   "why": "A charger that lists 9 V at 2 A or more (sold as 20 W). R103 6.8k on CFG1 asks for 9 V: CH224DS1 section 5.2.1, p.3: CFG1 to GND 6.8k = 9 V, 24k = 12 V, 56k = 15 V, NC = 20 V. CFG2/CFG3 are open as the single-resistor mode needs. The charger starts at 5 V, the CH224K (powered through R101) requests the 9 V PDO and VBUS steps to 9 V +-5 % (PD spec vSrcNew; UNVERIFIED from memory), then PG pulls PD_OK_N low (p.2: open drain, 'Power Good by default, active low'). No current limit exists in this stage: do it only after the bench9 stage passed, through a USB power meter, with nothing on J301."
   },
   {
    "id": "out_on",
-   "name": "20 V in, output switch enabled by firmware, no load",
+   "name": "9 V in, output switch enabled by firmware, no load",
    "sources": {
-    "VBUS": 20.0
+    "VBUS": 9.0
    },
    "firmware": "programmed",
-   "setup": "As the PD contract state (or the bench supply at 20 V, limit raised to 300 mA). Nothing on J301. Firmware command or button sets OUT_EN (PA6) high. Scope: channel 1 on 5V (C204), channel 2 on 5V_OUT (J301), trigger on OUT_EN.",
-   "note": "Q302 on pulls SW_GATE to 5V x R306 / (R305 + R306); Q301 turns on with about 1 ms gate time constant and off with about 10 ms.",
+   "setup": "As the PD contract state (or the bench supply at 9 V, limit raised to 500 mA, fed at J101). Nothing on J301. Firmware command or button sets OUT_EN (PA6, TP9) high. Scope: channel 1 on 5V (TP4), channel 2 on 5V_OUT (TP5), trigger on OUT_EN (TP9).",
+   "note": "OUT_EN high turns U302 on; 5V_OUT rises in about 8 to 9 ms (C308 4.7 nF) after a delay of a few ms. Off, U302 discharges the output through 225 ohm.",
    "stop_if": [
-    "the 5V rail dips below 4.5 V when the switch closes",
+    "the 5V rail dips below 4.75 V when the switch closes",
     "input current rises by more than 10 mA with no load",
-    "D301 gets warm"
+    "D301 or U302 gets warm"
    ],
    "checks": [
-    {
-     "id": "V.SW_GATE.on",
-     "kind": "v",
-     "net": "SW_GATE",
-     "what": "SW_GATE with the switch on",
-     "measure": "DMM DC volts, 10 Mohm, to GND",
-     "expect": {
-      "value": 0.46,
-      "min": 0.4,
-      "max": 0.56,
-      "unit": "V"
-     },
-     "basis": "5.08 V x R306 10k / (R305 100k + R306 10k) = 0.462 V plus the 2N7002's drop at 46 uA (a few mV): VGS of Q301 = -4.6 V, where it is specified at 7.7 mohm (SLPS454B, web viewer) and inside +-12 V",
-     "feeds": "R305/R306 divider; gate drive margin"
-    },
     {
      "id": "T.on",
      "kind": "t",
      "what": "5V_OUT rise time (10 to 90 %) at switch-on, no load",
-     "measure": "scope on 5V_OUT, trigger on OUT_EN rising",
+     "measure": "scope on TP5, trigger on TP9 rising",
      "expect": {
-      "min": 0.0001,
-      "max": 0.003,
+      "value": 0.0085,
+      "min": 0.006,
+      "max": 0.012,
       "unit": "s"
      },
-     "basis": "gate time constant (R305 || R306) x C308 = 9.1k x 100n = 0.9 ms; C308 is gate to source, not gate to drain, so it delays the turn-on (about 0.2 ms to threshold) more than it slows the edge. Record the real edge",
-     "feeds": "soft-start network R306/C308 (review item 9 in top.py)"
+     "basis": "TPS22965 equation 1: (0.38 x 4700 + 34) us/V x 5.08 V = 9.2 ms; table 1 typical 8.2 ms at 5 V and 4700 pF (SLVSBJ0F p.17); C308 +-10 % and the part's own spread, which TI does not give",
+     "feeds": "C308 value; the largest load capacitance the README states"
     },
     {
      "id": "V.dip",
      "kind": "v",
-     "what": "lowest point of the 5V rail (C204) during switch-on, first with no load, then with the largest capacitive load the product should accept (try 470 uF)",
-     "measure": "scope on 5V, DC coupled, trigger on OUT_EN rising",
+     "what": "lowest point of the 5V rail (TP4) during switch-on, first with no load, then with 470 uF on J301, then 1000 uF",
+     "measure": "scope on TP4, DC coupled, trigger on TP9 rising",
      "expect": {
-      "min": 4.5,
+      "min": 4.75,
       "unit": "V"
      },
-     "basis": "C304 22 uF and the load capacitance charge from C204 + C205 (44 uF) faster than the buck responds. The 3.3 V LDO needs about 3.6 V in (AP2112 p.8 dropout); below that the MCU resets, OUT_EN drops and the output cycles",
-     "feeds": "R306/C308 values, or a gate-to-drain capacitor for a real slew limit; maximum load capacitance in the spec"
+     "basis": "C x 5.08 V / 9.2 ms: 0.27 A for 470 uF and 0.56 A for 1000 uF, well inside the buck's 3.1 A minimum valley limit with no load, so the rail should hardly move",
+     "feeds": "C308 value; maximum load capacitance in the README"
     },
     {
      "id": "T.off",
      "kind": "t",
-     "what": "time from OUT_EN falling to 5V_OUT starting to fall, with a 1 A load",
-     "measure": "scope: OUT_EN and 5V_OUT",
+     "what": "time from OUT_EN falling to 5V_OUT under 0.5 V, with a 1 A load",
+     "measure": "scope: TP9 and TP5",
      "expect": {
-      "value": 0.016,
-      "min": 0.008,
-      "max": 0.03,
+      "max": 0.001,
       "unit": "s"
      },
-     "basis": "the gate charges back through R305 alone: 100k x 100n = 10 ms; from VGS -4.6 V to the -0.9 V threshold takes 10 ms x ln(4.6 / 0.9) = 16 ms. Firmware cannot use this switch as a fast overcurrent trip",
-     "feeds": "R305 value (a lower value turns off faster at the cost of on-state current); firmware overcurrent strategy"
+     "basis": "turn-off time 9 us typical at CT = 1 nF (SLVSBJ0F 7.7; not given for 4.7 nF), then 1 A empties C304 (22 uF) in 0.1 ms. Record",
+     "feeds": "firmware overcurrent strategy: the switch is fast enough to be the trip"
+    },
+    {
+     "id": "T.discharge",
+     "kind": "t",
+     "what": "5V_OUT from switch-off to under 0.5 V with no load",
+     "measure": "scope on TP5",
+     "expect": {
+      "value": 0.012,
+      "max": 0.04,
+      "unit": "s"
+     },
+     "basis": "C304 22 uF through the 225 ohm typical, 300 ohm maximum discharge resistor (SLVSBJ0F 7.5): 5 ms per time constant, 2.3 of them",
+     "feeds": "that the discharging version (TPS22965, not TPS22965N) is fitted"
     },
     {
      "id": "I.D301",
@@ -394,59 +401,65 @@
       "max": 0.003,
       "unit": "A"
      },
-     "basis": "added on 5V_OUT: R308 + R309 (0.25 mA) and D301 SMAJ5.0A leakage, which is specified at its 5.0 V working voltage and the rail is 5.08 V (leakage up to 800 uA at 5 V and breakdown 6.4 V minimum: UNVERIFIED from memory). At most about 1.3 mA at 5 V, a quarter of that at the 20 V input",
+     "basis": "added on 5V_OUT: R308 + R309 (0.25 mA), U302's own 50 to 75 uA and D301 SMAJ5.0A leakage, which is specified at its 5.0 V working voltage while the rail is 5.08 V (up to 800 uA: UNVERIFIED, catalogue text). At most about 1.2 mA at 5 V, 0.7 mA at the 9 V input",
      "feeds": "D301 choice (a TVS with a working voltage above 5.25 V)"
     },
     {
      "id": "RESET.off",
      "kind": "text",
      "what": "output goes off when the MCU is held in reset",
-     "measure": "short NRST (J401 pin 5) to GND with the output on; DMM on 5V_OUT",
+     "measure": "short NRST (J401 pin 5) to GND with the output on; DMM on TP5",
      "expect": {
-      "ok": "5V_OUT falls below 0.3 V within a second (slower with no load: C304 discharges through R308 + R309, 20k x 22 uF = 0.44 s per time constant)"
+      "ok": "5V_OUT falls below 0.3 V at once (about 15 ms with no load)"
      },
-     "basis": "PA6 is high-impedance in reset; R307 pulls OUT_EN low",
+     "basis": "PA6 is high-impedance in reset; R307 pulls OUT_EN low; U302 discharges the output",
      "feeds": "default-off design intent (R307)"
     }
    ],
-   "why": "Q302 on (OUT_EN high) pulls SW_GATE to 5V x R306 / (R305 + R306) = 0.46 V, so Q301 has VGS -4.6 V and is fully on (7.7 mohm at -4.5 V, SLPS454B web viewer). The tool cannot work out Q301 from Q302, so both are set here",
+   "why": "U302 (TPS22965) is on with ON above 1.1 V (SLVSBJ0F 7.3); OUT_EN is 3.3 V from the MCU",
    "rails": {
     "OUT_EN": {
      "expect_v": 3.3,
      "tol": 0.06,
-     "why": "firmware drives PA6 high (push-pull) into R307 100k; this turns Q302 on, which pulls SW_GATE down and turns Q301 on"
+     "why": "firmware drives PA6 high (push-pull) into R307 100k; this turns U302 on"
+    },
+    "5V_OUT": {
+     "expect_v": 5.07,
+     "tol": 0.045,
+     "why": "5V through U302, millivolts lost with no load"
     }
-   }
+   },
+   "over_ceiling_ok": "the 5 V ceiling is D301's working voltage (SMAJ5.0A); the rail is 5.08 V by design, 5.30 V at most, under the part's 6.4 V minimum breakdown (UNVERIFIED, catalogue text): leakage, not clamping. Same reason as the waiver 'standoff: D301' in top.py"
   },
   {
    "id": "load3a",
-   "name": "20 V in, output on, 3 A load",
+   "name": "9 V in, output on, 3 A load",
    "sources": {
-    "VBUS": 20.0
+    "VBUS": 9.0
    },
    "firmware": "programmed",
-   "setup": "PD charger of 45 W or more through the USB meter (the bench supply only if its limit is set to 1.2 A). Electronic load in constant current on J301, load input off while the output is enabled, then 0.75 A, 1.5 A, 2.25 A, 3 A. Kelvin the DMM at the J301 screws.",
-   "note": "Input power at 3 A is about 16.5 W: 0.83 A at 20 V, 1.1 A at 15 V, 1.4 A at 12 V, 1.85 A at 9 V. From a 5 V source it is not possible.",
+   "setup": "PD charger with 9 V at 2 A or more through the USB meter (the bench supply only at J101 with its limit set to 2.2 A). Electronic load in constant current on J301, load input off while the output is enabled, then 0.75 A, 1.5 A, 2.25 A, 3 A. Kelvin the DMM at the J301 screws.",
+   "note": "Input power at 3 A is about 16.7 W: 1.86 A at 9 V. A 9 V 2 A charger is at 93 % of its rating. From a 5 V source it is not possible.",
    "stop_if": [
-    "input current above 1.0 A at 20 V",
-    "5V_OUT below 4.75 V",
-    "U201, L201, Q301 or R101 above 60 K rise",
-    "VBUS at the board below 19 V (cable or charger sagging)"
+    "input current above 2.05 A at 9 V",
+    "5V_OUT below 4.7 V at J301",
+    "U201, L201 or U302 above 60 K rise",
+    "VBUS at the board below 8.0 V (cable or charger sagging)"
    ],
    "checks": [
     {
      "id": "I.in",
      "kind": "i",
-     "what": "input current at 20 V with 3 A out",
+     "what": "input current at 9 V with 3 A out",
      "measure": "USB power meter",
      "expect": {
-      "value": 0.84,
-      "min": 0.75,
-      "max": 0.95,
+      "value": 1.86,
+      "min": 1.7,
+      "max": 2.0,
       "unit": "A"
      },
-     "basis": "15 W at the terminal plus 1.29 W of declared losses (constraints heat: U201 0.75, L201 0.35, Q301 0.1, R301 0.09) plus 0.4 W standby, over 20 V. The loss figures are the design's estimates",
-     "feeds": "efficiency and the heat figures in top.py; minimum charger rating"
+     "basis": "15.07 W out and 1.71 W of losses (U201 0.95, L201 0.30, U302 0.225, R301 0.09, U401 0.036, R101 0.032, copper 0.075), over 9 V. U201's share comes from TI's curves at 12 and 24 V, not from a curve at 9 V",
+     "feeds": "efficiency (EFF-001: 89 % or better) and the heat figures in top.py; minimum charger rating"
     },
     {
      "id": "F.SW",
@@ -459,8 +472,8 @@
       "max": 510000,
       "unit": "Hz"
      },
-     "basis": "centre switching frequency 290/400/510 kHz (SLVSDG6B section 5.5, web viewer). Below about 0.5 A peak inductor current the part skips pulses (pulse-skip threshold 500 mA typical, same table), so S5.F.SW taken at no load reads far lower and is not a fault",
-     "feeds": "inductor ripple and loss estimates (L201 choice, README open item 2)"
+     "basis": "centre switching frequency 290/400/510 kHz (SLVSDG6C 5.5). Below about 0.5 A peak inductor current the part skips pulses (pulse-skip threshold 500 mA typical, same table), so S5.F.SW taken at no load reads far lower and is not a fault",
+     "feeds": "inductor ripple and loss estimates (L201)"
     },
     {
      "id": "V.J301",
@@ -468,12 +481,12 @@
      "what": "5V_OUT at the J301 screws at 3 A",
      "measure": "DMM at the terminal, not at the load",
      "expect": {
-      "value": 5.0,
-      "min": 4.85,
-      "max": 5.2,
+      "value": 4.98,
+      "min": 4.72,
+      "max": 5.25,
       "unit": "V"
      },
-     "basis": "5.08 V +-2.5 % at the inductor (VFB 0.581/0.596/0.611 V, SLVSDG6B 5.5) less 3 A x (R301 10 mohm + Q301 7.7 mohm + copper, about 8 mohm budgeted) = about 80 mV. The tool's S4 row for 5V_OUT does not subtract this drop",
+     "basis": "4.86 to 5.30 V at the inductor (VFB 0.581/0.596/0.611 V, SLVSDG6C 5.5, 1 % resistors) less 3 A x (R301 10 mohm + U302 16 to 25 mohm + copper, about 8 mohm budgeted) = 0.10 to 0.13 V: 4.73 V in the worst corner. The tool's S4 row for 5V_OUT does not subtract this drop",
      "feeds": "feedback divider R201/R202 (raise the set point or sense after the switch); copper budget"
     },
     {
@@ -491,22 +504,22 @@
      "feeds": "shunt value and Kelvin routing (constraints kelvin RSNS)"
     },
     {
-     "id": "V.Q301",
+     "id": "V.U302",
      "kind": "v",
-     "what": "drop across Q301 (5V_SW to 5V_OUT) at 3 A",
-     "measure": "DMM mV, source pad to drain pad",
+     "what": "drop across U302 (5V_SW to 5V_OUT) at 3 A",
+     "measure": "DMM mV, C309 to TP5",
      "expect": {
-      "value": 0.023,
-      "max": 0.045,
+      "value": 0.05,
+      "max": 0.075,
       "unit": "V"
      },
-     "basis": "7.7 mohm typical at VGS -4.5 V (SLPS454B, web viewer) x 3 A = 23 mV; the maximum RDS(on) was not read (UNVERIFIED), 15 mohm allowed",
-     "feeds": "gate drive level; Q301 heat figure (0.1 W declared)"
+     "basis": "16 mohm typical at 25 C, 25 mohm maximum to 105 C (SLVSBJ0F 7.5) x 3 A = 48 to 75 mV",
+     "feeds": "U302 heat figure (0.225 W declared)"
     },
     {
      "id": "V.ISENSE",
      "kind": "v",
-     "what": "ISENSE (PA0, at C303) at 3 A",
+     "what": "ISENSE (TP8) at 3 A",
      "measure": "DMM DC volts",
      "expect": {
       "value": 1.5,
@@ -520,14 +533,14 @@
     {
      "id": "V.VBUS.load",
      "kind": "v",
-     "what": "VBUS at the board (D101) at 3 A out",
+     "what": "VBUS at the board (TP3) at 3 A out",
      "measure": "DMM",
      "expect": {
-      "min": 19.0,
-      "max": 21.0,
+      "min": 8.0,
+      "max": 9.45,
       "unit": "V"
      },
-     "basis": "0.84 A through the cable and connector: under 0.25 V of drop expected",
+     "basis": "8.55 V at the charger less up to 0.5 V in a cable at 2 A (UNVERIFIED from memory); the buck needs little more than 5.5 V",
      "feeds": "cable and charger choice; firmware undervoltage threshold"
     },
     {
@@ -546,13 +559,13 @@
      "id": "STEP.load",
      "kind": "v",
      "what": "5V_OUT deviation for a 0.3 A to 3 A load step and back",
-     "measure": "electronic load in transient mode; scope on 5V_OUT",
+     "measure": "electronic load in transient mode; scope on TP5",
      "expect": {
       "max": 0.25,
       "unit": "V"
      },
      "basis": "record; 5 % is a judgment limit (USB-style 4.75 to 5.25 V window)",
-     "feeds": "output capacitance and whether a feed-forward capacitor across R201 is needed"
+     "feeds": "C206 (75 pF feed-forward, TI's value) and the output capacitance: ringing after the step means low phase margin"
     },
     {
      "id": "V.NTC.hot",
@@ -566,16 +579,34 @@
      },
      "basis": "10k B3950 against R312 10k: 1.65 V at 25 C, 1.14 V at 40 C, 0.76 V at 55 C, 0.49 V at 70 C, 0.32 V at 85 C (beta equation). The reading must fall as the board warms and agree with the camera within 5 K",
      "feeds": "NTC placement and the firmware's over-temperature threshold"
+    },
+    {
+     "id": "CLOAD.start",
+     "kind": "v",
+     "what": "lowest 5V while the output is turned on into 470 uF with a 3 A constant-current load already set (do this last)",
+     "measure": "scope on TP4 and TP5; electronic load on, 470 uF at J301",
+     "expect": {
+      "min": 4.75,
+      "unit": "V"
+     },
+     "basis": "470 uF needs 0.27 A (at most 0.33 A) on top of 3 A; the weakest TPS54302 gives 3.38 A before its valley limit acts, and stops after 512 cycles (1.28 ms) of overload (SLVSDG6C 5.5, 5.6). U302 loses up to 15 W during the 9 ms ramp of a constant-current load: TI gives no safe-operating-area curve, so touch or camera-check U302 after each try",
+     "feeds": "the load capacitance the README allows (500 uF at 3 A); whether U302 stands a start into full load"
     }
    ],
-   "why": "3 A is the declared current of 5V, 5V_SW and 5V_OUT (top.py). The same switch states as out_on; the power figures are from the constraints' heat estimates",
+   "why": "3 A is the declared current of 5V, 5V_SW and 5V_OUT (top.py). The same switch state as out_on; the power figures are the heat sum in top.py, from TI's efficiency curve carried to 9 V in",
    "rails": {
     "OUT_EN": {
      "expect_v": 3.3,
      "tol": 0.06,
-     "why": "firmware drives PA6 high (push-pull) into R307 100k; this turns Q302 on, which pulls SW_GATE down and turns Q301 on"
+     "why": "firmware drives PA6 high (push-pull) into R307 100k; this turns U302 on"
+    },
+    "5V_OUT": {
+     "expect_v": 4.98,
+     "tol": 0.045,
+     "why": "5V less 0.10 V at 3 A (R301, U302 at 16 mohm typical, copper)"
     }
-   }
+   },
+   "over_ceiling_ok": "the 5 V ceiling is D301's working voltage (SMAJ5.0A); the rail is 5.08 V by design, 5.30 V at most, under the part's 6.4 V minimum breakdown (UNVERIFIED, catalogue text): leakage, not clamping. Same reason as the waiver 'standoff: D301' in top.py"
   }
  ],
  "functional": [
@@ -583,7 +614,7 @@
    "id": "ADC.ISENSE.zero",
    "kind": "v",
    "what": "ISENSE with the output off (zero current)",
-   "measure": "DMM at C303 and the firmware's ADC value",
+   "measure": "DMM at TP8 and the firmware's ADC value",
    "expect": {
     "max": 0.03,
     "unit": "V"
@@ -595,7 +626,7 @@
    "id": "ADC.ISENSE.1A",
    "kind": "v",
    "what": "ISENSE at 1.00 A load (and the firmware's reading in mA)",
-   "measure": "electronic load at 1 A; DMM at C303; firmware over UART",
+   "measure": "electronic load at 1 A; DMM at TP8; firmware over UART",
    "expect": {
     "value": 0.5,
     "min": 0.465,
@@ -608,10 +639,10 @@
   {
    "id": "ADC.VIN",
    "kind": "text",
-   "what": "firmware's VIN reading against the DMM on VBUS, at 5 V and at 20 V",
-   "measure": "UART print; DMM at D101",
+   "what": "firmware's VIN reading against the DMM on VBUS, at 5 V and at 9 V",
+   "measure": "UART print; DMM at TP3",
    "expect": {
-    "ok": "within 2 % at both points (VIN_SNS 0.652 V at 5 V, 2.609 V at 20 V; 12-bit counts 809 and 3238 with VDDA 3.30 V)"
+    "ok": "within 2 % at both points (VIN_SNS 0.652 V at 5 V, 1.174 V at 9 V; 12-bit counts 809 and 1457 with VDDA 3.30 V)"
    },
    "basis": "R310 100k / R311 15k 1 %, ADC reference is the 3.3 V rail (+-1.5 %, AP2112 p.8). Source impedance 13k with C306 100n: use a long sample time",
    "feeds": "VIN scale constant; whether to calibrate against the internal reference"
@@ -638,8 +669,8 @@
     "max": 1.92,
     "unit": "V"
    },
-   "basis": "10k B3950 with R312 10k to 3.3 V: 1.91 V at 18 C, 1.72 V at 23 C, 1.65 V at 25 C, 1.47 V at 30 C (beta equation; part tolerance not known, no MPN chosen). The S2 rows for NTC use a fixed 10k and a 5 % window, which only holds between about 23 and 27 C",
-   "feeds": "thermistor part choice and the firmware's conversion table"
+   "basis": "10k B3950 1 % with R312 10k to 3.3 V: 1.91 V at 18 C, 1.72 V at 23 C, 1.65 V at 25 C, 1.47 V at 30 C (beta equation). The S2 rows for NTC use a fixed 10k and a 5 % window, which only holds between about 23 and 27 C",
+   "feeds": "the firmware's conversion table"
   },
   {
    "id": "BTN",
@@ -660,7 +691,7 @@
    "expect": {
     "ok": "clearly visible; R403 drop 0.3 to 1.3 V (0.3 to 1.3 mA)"
    },
-   "basis": "(3.3 V - Vf) / 1k. The green LED's Vf is not known (LCSC C72043, no datasheet read): a 2.1 V part gives 1.2 mA, an InGaN green near 3 V gives very little light. Pin 15 bonds PA8/PB0/PB1/PB2: only one of them may be an output",
+   "basis": "(3.3 V - Vf) / 1k. The green LED's Vf is not known at this current (C965804: 3.3 V at 20 mA in the catalogue): a 2.1 V part gives 1.2 mA, an InGaN green near 3 V gives very little light. Pin 15 bonds PA8/PB0/PB1/PB2: only one of them may be an output",
    "feeds": "R403 value or the LED part"
   },
   {
@@ -699,7 +730,7 @@
   {
    "id": "PD_OK.read",
    "kind": "text",
-   "what": "firmware reports PD_OK_N high on a 5 V port and low on a 20 V contract, and refuses to enable the output without a contract",
+   "what": "firmware reports PD_OK_N high on a 5 V port and low on a 9 V contract, and refuses to enable the output without a contract",
    "measure": "UART print in both supply states; press the button to request the output on a 5 V port",
    "expect": {
     "ok": "output stays off on a 5 V port (5V_OUT under 0.3 V), turns on only with PD_OK_N low and VIN above the firmware's threshold"
@@ -713,35 +744,35 @@
    "what": "firmware overcurrent: raise the load to 3.5 A and check the output is switched off and the red LED shows the fault",
    "measure": "electronic load; scope on ISENSE and 5V_OUT",
    "expect": {
-    "ok": "output off within the firmware's trip time plus about 16 ms of switch turn-off; no MCU reset"
+    "ok": "output off within the firmware's trip time; no MCU reset"
    },
-   "basis": "ISENSE is 1.75 V at 3.5 A; the INA180 saturates near 3.3 V (6.6 A). The buck's own limit is 4/5/6 A peak with hiccup (SLVSDG6B 5.5)",
-   "feeds": "firmware trip level and filter; R305 (turn-off speed)"
+   "basis": "ISENSE is 1.75 V at 3.5 A; the INA180 saturates near 3.3 V (6.6 A). The buck's own limits are 4/5/6 A peak and 3.1/4/5.5 A valley with hiccup (SLVSDG6C 5.5), so a weak part may reach its own limit at 3.4 A first",
+   "feeds": "firmware trip level and filter"
   }
  ],
  "hazards": [
   {
-   "rule": "First 20 V goes in from a bench supply limited to 100 mA (stage bench20), ramped from 0 V, never from a PD charger: connect the supply with its output off",
-   "why": "a 20 V charger gives 3 to 5 A with no fuse on the board; switching a live 20 V supply onto the ceramic input capacitors (10.2 uF, no damping) can ring towards twice the voltage, above D101's clamp and the buck's 28 V recommended maximum (SLVSDG6B 5.5; the 30 V absolute maximum is UNVERIFIED)"
+   "rule": "First 9 V goes in from a bench supply limited to 100 mA (stage bench9), ramped from 0 V, never from a PD charger: connect the supply with its output off",
+   "why": "a 9 V charger gives 2 A or more with no fuse on the board; switching a live supply onto the ceramic input capacitors (10.2 uF, no damping) can ring towards twice the voltage. At 9 V that stays under the buck's 28 V recommended maximum (SLVSDG6C 5.3); with the 20 V option of R103 it would not"
   },
   {
-   "rule": "Never plug a charger in, or power up, with a load already drawing current on J301 unless the firmware interlock (PD_OK_N low and VIN above threshold) has been verified; keep the electronic load's input off until the 20 V contract is confirmed",
+   "rule": "Never plug a charger in, or power up, with a load already drawing current on J301 unless the firmware interlock (PD_OK_N low and VIN above threshold) has been verified; keep the electronic load's input off until the 9 V contract is confirmed",
    "why": "VBUS is 5 V for the first few hundred ms after plug-in and stays 5 V on a non-PD port. If the output is enabled then, the buck runs in dropout and pulls the load current (up to 3 A and more) straight from a 5 V source: the port trips or sags, the MCU resets and the board cycles"
   },
   {
    "rule": "Never feed J301 (5V_OUT) from a supply, and disconnect loads that can back-feed (batteries, other supplies, large charged capacitors) before unplugging the input",
-   "why": "Q301's body diode conducts from 5V_OUT to the 5 V rail with the switch off, which powers the MCU from the output; from there the TPS54302's high-side switch body diode (5V through L201 to SW to VIN; UNVERIFIED from memory) lifts VBUS to about 3.5 V, onto the USB-C receptacle of a sink. The tool's automatic source list offered J301 as a bench input; it is an output"
+   "why": "U302's body diode conducts from 5V_OUT to the 5 V rail with the switch off, which powers the MCU from the output; from there the TPS54302's high-side switch body diode (5V through L201 to SW to VIN; UNVERIFIED from memory) lifts VBUS to about 3.5 V, onto the USB-C receptacle of a sink. U302 also loads the output with 225 ohm when off, and its VOUT pin stands only 6 V (SLVSBJ0F 7.1). The tool's automatic source list offered J301 as a bench input; it is an output"
   },
   {
-   "rule": "Output short circuit: do not test it until every other check has passed, and then only from the bench supply limited to 1.2 A, with a scope on 5V and ISENSE",
-   "why": "the output switch takes about 16 ms to open (R305 x C308) and has no current limit of its own; a short is limited only by the buck (4 to 6 A peak, hiccup after overcurrent, SLVSDG6B 5.5). The 5 V rail collapses, the 3.3 V rail follows and the MCU resets, which releases OUT_EN. Q301 passes the discharge of C204 + C205 (44 uF) unlimited. L201 as specified (3.5 A part, README open item 2) saturates below the buck's current limit"
+   "rule": "Output short circuit: do not test it until every other check has passed, and then only at 9 V from the bench supply limited to 2.2 A, with a scope on 5V and ISENSE",
+   "why": "U302 has no current limit. A hard short empties C204, C205 and C309 (45 uF) through it, tens of amperes for microseconds, over its 8 A pulse rating (SLVSBJ0F 7.1): the test may damage it. After that only the buck limits (4 to 6 A peak, hiccup after 1.28 ms; SLVSDG6C 5.5, 5.6). The 5 V rail collapses, the 3.3 V rail follows and the MCU resets, which releases OUT_EN and turns U302 off"
   },
   {
-   "rule": "R101 runs at about 0.28 W at 20 V: do not touch it, and do not leave the board at 20 V for long before TEMP.R101 has been recorded",
-   "why": "(20 - 3.3) V across 1k in an 0603 (about 0.1 W rated). This is a design question (README open item 1), raised here because bring-up is where it first shows"
+   "rule": "Check that R103 is fitted and reads 6.8k (board unpowered) before the first PD charger",
+   "why": "with R103 open the CH224K asks for 20 V. The parts are rated for it, but R101 then takes 0.28 W, the U101 VBUS detect pin stands on an open waiver (13.5 V limit), and the plan's windows are for 9 V"
   },
   {
-   "rule": "Use a USB power meter that passes CC and is rated for 20 V; with a meter or cable that does not pass CC the board only ever sees 5 V",
+   "rule": "Use a USB power meter that passes CC; with a meter or cable that does not pass CC the board only ever sees 5 V",
    "why": "PD is negotiated on CC; USB-A to C cables and many inline meters cannot carry it"
   },
   {
@@ -749,26 +780,21 @@
    "why": "an external supply on 3V3 fights U401 and back-powers the INA180 and the MCU with the 5 V rail down (AP2112 reverse current behaviour UNVERIFIED)"
   },
   {
-   "rule": "Scope the SW node and VBUS at 20 V only with a x10 probe and spring-tip ground; never clip a grounded scope lead to anything but GND while the board is fed from a grounded bench supply or a charger",
-   "why": "SW swings 20 V in a few ns; a slipped ground lead between SW and VBUS or GND shorts 20 V with no fuse"
+   "rule": "Scope the SW node and VBUS only with a x10 probe and spring-tip ground; never clip a grounded scope lead to anything but GND (TP1, TP2) while the board is fed from a grounded bench supply or a charger",
+   "why": "SW swings 9 V in a few ns; a slipped ground lead between SW and VBUS or GND shorts the input with no fuse"
+  },
+  {
+   "rule": "Do not hot-plug a motor, relay, long cable or charged capacitor on J301",
+   "why": "U302's VOUT pin stands 6 V (SLVSBJ0F 7.1) and D301 only clamps from 6.4 V up (9.2 V at full surge): nothing on the board holds an inductive kick under the pin's rating (open waiver 'clamp: D301' in top.py)"
   }
  ],
- "_sources_note": "Third in the order, after usb5 and bench20, is a PD charger with a 20 V PDO. It is written as the state 'pd20_contract' and not as a third source, because a source stage lists every pulled-up net at its pull-up voltage and would expect PD_OK_N at 3.3 V, when the CH224K's PG pin pulls it low once the contract is made (still so in round 2: the same row appears in every hint state and is left out with skip_checks).",
+ "_sources_note": "Third in the order, after usb5 and bench9, is a PD charger with a 9 V PDO. It is written as the state 'pd9_contract' and not as a third source, because a source stage lists every pulled-up net at its pull-up voltage and would expect PD_OK_N at 3.3 V, when the CH224K's PG pin pulls it low once the contract is made (still so in round 2: the same row appears in every hint state and is left out with skip_checks).",
  "ceiling_waive": {
-  "U101.VDD": "CH224K VDD is fed from VBUS through R101 1k by design: the part's internal shunt holds VDD near 3.3 V and R101 limits the current (CH224K datasheet application circuit, read through a web copy by the pdtap hints agent; the 0.28 W in R101 at 20 V is an open design item)"
+  "U101.VDD": "CH224K VDD is fed from VBUS through R101 1k by design: the part's internal shunt holds VDD near 3.3 V and R101 limits the current (CH224K datasheet application circuit, read through a web copy by the pdtap hints agent; R101 takes 0.03 W at 9 V)"
  },
  "skip_checks": {
   "S2USB5.V.NTC": "the tool takes the thermistor as a fixed 10k (1.65 V +-5 %), which only holds between about 23 and 27 C, and is wrong on a board warmed by load; S4A.V.NTC.room (room temperature, wide window) and S4D.V.NTC.hot replace it",
-  "S2BENCH20.V.NTC": "the tool takes the thermistor as a fixed 10k (1.65 V +-5 %), which only holds between about 23 and 27 C, and is wrong on a board warmed by load; S4A.V.NTC.room (room temperature, wide window) and S4D.V.NTC.hot replace it",
-  "S4A.V.NTC": "the tool takes the thermistor as a fixed 10k (1.65 V +-5 %), which only holds between about 23 and 27 C, and is wrong on a board warmed by load; S4A.V.NTC.room (room temperature, wide window) and S4D.V.NTC.hot replace it",
-  "S4B.V.NTC": "the tool takes the thermistor as a fixed 10k (1.65 V +-5 %), which only holds between about 23 and 27 C, and is wrong on a board warmed by load; S4A.V.NTC.room (room temperature, wide window) and S4D.V.NTC.hot replace it",
-  "S4C.V.NTC": "the tool takes the thermistor as a fixed 10k (1.65 V +-5 %), which only holds between about 23 and 27 C, and is wrong on a board warmed by load; S4A.V.NTC.room (room temperature, wide window) and S4D.V.NTC.hot replace it",
-  "S4D.V.NTC": "the tool takes the thermistor as a fixed 10k (1.65 V +-5 %), which only holds between about 23 and 27 C, and is wrong on a board warmed by load; S4A.V.NTC.room (room temperature, wide window) and S4D.V.NTC.hot replace it",
-  "S4B.V.PD_OK_N": "the tool expects 3.3 V (pull-up, open-drain pin taken as high-impedance), but with a 20 V contract the CH224K's PG pulls PD_OK_N low (CH224DS1 p.2); S4B.V.PD_OK_N.2 has the right value",
-  "S4C.V.PD_OK_N": "the tool expects 3.3 V (pull-up, open-drain pin taken as high-impedance), but with a 20 V contract the CH224K's PG pulls PD_OK_N low (CH224DS1 p.2); S4B.V.PD_OK_N.2 has the right value",
-  "S4D.V.PD_OK_N": "the tool expects 3.3 V (pull-up, open-drain pin taken as high-impedance), but with a 20 V contract the CH224K's PG pulls PD_OK_N low (CH224DS1 p.2); S4B.V.PD_OK_N.2 has the right value",
-  "S5.F.SW": "measured at 3 A as S4D.F.SW with the datasheet window 290 to 510 kHz (SLVSDG6B 5.5); at light load the TPS54302 skips pulses, and regulators.U201.fsw_hz would give 400 kHz +-15 %, narrower than the datasheet",
-  "S4C.V.SW_GATE": "the tool's row expects 5.08 V (gate at the source), though its own state has Q302 on and Q301 at VGS -4.62 V; the right value is 0.46 V, in S4C.V.SW_GATE.on",
-  "S4D.V.SW_GATE": "the tool's row expects 5.08 V (gate at the source), though its own state has Q302 on and Q301 at VGS -4.62 V; the right value is 0.46 V, in S4C.V.SW_GATE.on"
+  "S2BENCH9.V.NTC": "the tool takes the thermistor as a fixed 10k (1.65 V +-5 %), which only holds between about 23 and 27 C, and is wrong on a board warmed by load; S4A.V.NTC.room (room temperature, wide window) and S4D.V.NTC.hot replace it",
+  "S5.F.SW": "measured at 3 A as S4D.F.SW with the datasheet window 290 to 510 kHz (SLVSDG6C 5.5); at light load the TPS54302 skips pulses, and regulators.U201.fsw_hz would give 400 kHz +-15 %, narrower than the datasheet"
  }
 }

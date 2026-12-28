@@ -1,3 +1,43 @@
-{"part": "INA180", "pdf": "ina180.pdf (SBOS741; not in the repo)",
- "abs_max": [{"pins": ["+", "-"], "max_v": 26, "page": 0, "quote": "UNVERIFIED from memory: common-mode -0.3 26"},
-             {"pins": ["V+", ""], "max_v": 6, "page": 0, "quote": "UNVERIFIED from memory: supply 6 V; output VS + 0.3"}]}
+{
+ "part": "INA180",
+ "pdf": "ina180.pdf",
+ "pdf_about": "(TI SBOS741H, July 2022, read 2026-12-27; not in the repo)",
+ "abs_max": [
+  {
+   "pins": [
+    "+",
+    "-"
+   ],
+   "max_v": 26,
+   "page": 7,
+   "quote": "Common-mode (3) GND – 0.3 26 V"
+  },
+  {
+   "pins": [
+    "V+"
+   ],
+   "max_v": 6,
+   "page": 7,
+   "quote": "Supply voltage, VS 6 V"
+  },
+  {
+   "pins": [
+    ""
+   ],
+   "follows": "V+",
+   "max_v": 0.3,
+   "page": 7,
+   "quote": "Output Voltage GND – 0.3 VS + 0.3 V"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "V+"
+   ],
+   "max_v": 5.5,
+   "page": 7,
+   "quote": "VS Operating supply voltage 2.7 5 5.5 V"
+  }
+ ]
+}

@@ -68,7 +68,7 @@
    },
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
    "lib": "Device:C",
-   "order": 16,
+   "order": 17,
    "section": "TPS54302 5 V 3 A buck",
    "value": "22u 25V"
   },
@@ -80,9 +80,22 @@
    },
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
    "lib": "Device:C",
-   "order": 17,
+   "order": 18,
    "section": "TPS54302 5 V 3 A buck",
    "value": "22u 25V"
+  },
+  "C206": {
+   "block": "Buck 5V",
+   "fields": {
+    "LCSC": "C1681",
+    "MPN": "0603CG750J500NT",
+    "Notes": "feed-forward capacitor of TI's 5 V design, C0G, directly across R201 (SLVSDG6C table 7-2; eq. 14 and 16 give 69 pF)"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 16,
+   "section": "TPS54302 5 V 3 A buck",
+   "value": "75p 50V"
   },
   "C301": {
    "block": "Output",
@@ -92,7 +105,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 21,
+   "order": 22,
    "section": "Current sense",
    "value": "100n 50V"
   },
@@ -104,7 +117,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 23,
+   "order": 24,
    "section": "Current sense",
    "value": "100n 50V"
   },
@@ -116,7 +129,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 25,
+   "order": 26,
    "section": "Current sense",
    "value": "100n 50V"
   },
@@ -128,7 +141,7 @@
    },
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
    "lib": "Device:C",
-   "order": 33,
+   "order": 32,
    "section": "Output terminal",
    "value": "22u 25V"
   },
@@ -140,7 +153,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 37,
+   "order": 36,
    "section": "Measurements to the MCU",
    "value": "100n 50V"
   },
@@ -152,7 +165,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 40,
+   "order": 39,
    "section": "Measurements to the MCU",
    "value": "100n 50V"
   },
@@ -164,22 +177,34 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 43,
+   "order": 42,
    "section": "Measurements to the MCU",
    "value": "100n 50V"
   },
   "C308": {
    "block": "Output",
    "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104",
-    "Notes": "with R306: about 1 ms turn-on, so charging C304 and the load does not dip the 5 V rail (review item 9)"
+    "LCSC": "C53987",
+    "MPN": "0603B472K500NT",
+    "Notes": "sets the output rise time, about 9 ms. The CT pin reaches 12 V; TI asks for 25 V or more (SLVSBJ0F 9.3.1)"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 28,
+   "section": "Output switch",
+   "value": "4700p 50V"
+  },
+  "C309": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC"
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "order": 29,
    "section": "Output switch",
-   "value": "100n 50V"
+   "value": "1u 25V"
   },
   "C401": {
    "block": "MCU",
@@ -189,7 +214,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 45,
+   "order": 44,
    "section": "3.3 V regulator",
    "value": "1u 25V"
   },
@@ -201,7 +226,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 46,
+   "order": 45,
    "section": "3.3 V regulator",
    "value": "1u 25V"
   },
@@ -209,13 +234,13 @@
    "block": "MCU",
    "fields": {
     "LCSC": "C19666",
-    "MPN": "CL10A475KQ8NNNC"
+    "MPN": "CL10A475KO8NNNC"
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 48,
+   "order": 47,
    "section": "STM32G030F6P6",
-   "value": "4.7u 10V"
+   "value": "4.7u 16V"
   },
   "C404": {
    "block": "MCU",
@@ -225,7 +250,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 49,
+   "order": 48,
    "section": "STM32G030F6P6",
    "value": "100n 50V"
   },
@@ -237,7 +262,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 50,
+   "order": 49,
    "section": "STM32G030F6P6",
    "value": "100n 50V"
   },
@@ -261,7 +286,7 @@
    },
    "footprint": "Diode_SMD:D_SMA",
    "lib": "Device:D_TVS",
-   "order": 34,
+   "order": 33,
    "section": "Output terminal",
    "value": "SMAJ5.0A"
   },
@@ -273,7 +298,7 @@
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
-   "order": 57,
+   "order": 56,
    "section": "Headers, LEDs, button",
    "value": "green"
   },
@@ -285,9 +310,33 @@
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
-   "order": 58,
+   "order": 57,
    "section": "Headers, LEDs, button",
    "value": "red"
+  },
+  "D403": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C89811",
+    "MPN": "0603 yellow LED"
+   },
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "order": 60,
+   "section": "Headers, LEDs, button",
+   "value": "yellow"
+  },
+  "D404": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C965804",
+    "MPN": "0603 green LED"
+   },
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "order": 61,
+   "section": "Headers, LEDs, button",
+   "value": "green"
   },
   "J101": {
    "block": "PD Input",
@@ -309,7 +358,7 @@
    },
    "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
    "lib": "Connector:Screw_Terminal_01x02",
-   "order": 32,
+   "order": 31,
    "section": "Output terminal",
    "value": "5V OUT"
   },
@@ -321,7 +370,7 @@
    },
    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
    "lib": "Connector_Generic:Conn_01x05",
-   "order": 53,
+   "order": 52,
    "section": "Headers, LEDs, button",
    "value": "SWD"
   },
@@ -333,52 +382,29 @@
    },
    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
    "lib": "Connector_Generic:Conn_01x06",
-   "order": 54,
+   "order": 53,
    "section": "Headers, LEDs, button",
    "value": "I2C+UART"
   },
   "L201": {
    "block": "Buck 5V",
    "fields": {
-    "LCSC": "",
-    "MPN": "SRP7028A-100M"
+    "LCSC": "C408487",
+    "MPN": "MWSA1004S-100MT",
+    "Notes": "10 uH +-20 %, Isat 8.5 A (above the buck's 6 A maximum peak limit), 7.8 A, 30 mohm max: catalogue snapshot values, Sunlord's own sheet not read. Body 11 x 10 x 3.8 mm, against 7.3 x 6.6 mm before"
    },
-   "footprint": "Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm",
+   "footprint": "Inductor_SMD:L_Sunlord_MWSA1004S",
    "lib": "Device:L",
    "order": 13,
    "section": "TPS54302 5 V 3 A buck",
-   "value": "10u 5A"
-  },
-  "Q301": {
-   "block": "Output",
-   "fields": {
-    "LCSC": "C111356",
-    "MPN": "CSD25402Q3A"
-   },
-   "footprint": "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
-   "lib": "Transistor_FET:CSD25402Q3A",
-   "order": 26,
-   "section": "Output switch",
-   "value": "CSD25402Q3A"
-  },
-  "Q302": {
-   "block": "Output",
-   "fields": {
-    "LCSC": "C8545",
-    "MPN": "2N7002"
-   },
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "lib": "Transistor_FET:2N7002",
-   "order": 30,
-   "section": "Output switch",
-   "value": "2N7002"
+   "value": "10u 8.5A"
   },
   "R101": {
    "block": "PD Input",
    "fields": {
     "LCSC": "C844867",
     "MPN": "CRCW12061K00FKEAHP",
-    "Notes": "VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF. At 20 V into the 3.3 V VDD clamp it takes (20 - 3.3)^2 / 1k = 0.28 W (0.31 W at 21 V): 1206 rated 0.75 W, not an 0603's 0.1 W"
+    "Notes": "VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF. At 9 V into the 3.3 V VDD clamp it takes (9 - 3.3)^2 / 1k = 0.03 W; with the 20 V option 0.28 W (0.31 W at 21 V), so it stays a 1206 rated 0.75 W, not an 0603's 0.1 W"
    },
    "footprint": "Resistor_SMD:R_1206_3216Metric",
    "lib": "Device:R",
@@ -402,15 +428,15 @@
   "R103": {
    "block": "PD Input",
    "fields": {
-    "LCSC": "C23352",
-    "MPN": "0603WAF2402T5E",
-    "Notes": "not fitted = 20 V request; 24k = 12 V, 56k = 15 V, 6.8k = 9 V (CH224K 5.2.1)"
+    "LCSC": "C23212",
+    "MPN": "0603WAF6801T5E",
+    "Notes": "6.8k = 9 V request, the same on the CH224K and the CH224A. Options: 24k = 12 V, 56k = 15 V (CH224K 5.2.1). Not fitted = 20 V, the first version of this board, on the CH224K only: it needs a charger that lists 20 V, which is guaranteed only from 45 W"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 7,
    "section": "CH224K PD sink controller",
-   "value": "DNP 24k"
+   "value": "6.8k 1%"
   },
   "R104": {
    "block": "PD Input",
@@ -439,7 +465,7 @@
   "R202": {
    "block": "Buck 5V",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C25952",
     "MPN": "0603WAF1332T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -456,7 +482,7 @@
    },
    "footprint": "Resistor_SMD:R_1206_3216Metric",
    "lib": "Device:R",
-   "order": 18,
+   "order": 19,
    "section": "Current sense",
    "value": "10m 1%"
   },
@@ -468,7 +494,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 19,
+   "order": 20,
    "section": "Current sense",
    "value": "10R"
   },
@@ -480,7 +506,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 20,
+   "order": 21,
    "section": "Current sense",
    "value": "10R"
   },
@@ -492,33 +518,9 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 24,
+   "order": 25,
    "section": "Current sense",
    "value": "1k"
-  },
-  "R305": {
-   "block": "Output",
-   "fields": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E"
-   },
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "order": 27,
-   "section": "Output switch",
-   "value": "100k"
-  },
-  "R306": {
-   "block": "Output",
-   "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
-   },
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "order": 28,
-   "section": "Output switch",
-   "value": "10k"
   },
   "R307": {
    "block": "Output",
@@ -528,7 +530,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 31,
+   "order": 30,
    "section": "Output switch",
    "value": "100k"
   },
@@ -540,7 +542,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 35,
+   "order": 34,
    "section": "Measurements to the MCU",
    "value": "10k"
   },
@@ -552,7 +554,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 36,
+   "order": 35,
    "section": "Measurements to the MCU",
    "value": "10k"
   },
@@ -564,7 +566,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 38,
+   "order": 37,
    "section": "Measurements to the MCU",
    "value": "100k"
   },
@@ -576,7 +578,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 39,
+   "order": 38,
    "section": "Measurements to the MCU",
    "value": "15k"
   },
@@ -588,7 +590,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 41,
+   "order": 40,
    "section": "Measurements to the MCU",
    "value": "10k"
   },
@@ -600,7 +602,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 51,
+   "order": 50,
    "section": "STM32G030F6P6",
    "value": "4.7k"
   },
@@ -612,7 +614,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 52,
+   "order": 51,
    "section": "STM32G030F6P6",
    "value": "4.7k"
   },
@@ -624,7 +626,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 55,
+   "order": 54,
    "section": "Headers, LEDs, button",
    "value": "1k"
   },
@@ -636,34 +638,177 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 56,
+   "order": 55,
+   "section": "Headers, LEDs, button",
+   "value": "1k"
+  },
+  "R405": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 58,
+   "section": "Headers, LEDs, button",
+   "value": "1k"
+  },
+  "R406": {
+   "block": "MCU",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Notes": "with D404 about 0.7 mA (Vf 2.6 V assumed at this current), 1.3 mA at Vf 2.0 V; with R104 U101.PG sinks 1.0 to 1.6 mA. The pin's sink limit is UNVERIFIED: not found in the CH224K data sheet copies read"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 59,
    "section": "Headers, LEDs, button",
    "value": "1k"
   },
   "SW401": {
    "block": "MCU",
    "fields": {
-    "LCSC": "",
-    "MPN": "B3U-1000P-B"
+    "LCSC": "C231329",
+    "MPN": "B3U-1000P",
+    "Notes": "without the locating boss: same pads as the B3U-1000P-B of the first version, no 0.8 mm peg hole"
    },
-   "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P-B",
+   "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P",
    "lib": "Switch:SW_Push",
-   "order": 59,
+   "order": 62,
    "section": "Headers, LEDs, button",
    "value": "BTN"
   },
   "TH301": {
    "block": "Output",
    "fields": {
-    "LCSC": "",
-    "MPN": "10k NTC 0603 B3950",
+    "LCSC": "C279936",
+    "MPN": "SDNT1608X103F3950FTF",
     "Notes": "place beside L201 / U201: it reads the hottest area of the board"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:Thermistor_NTC",
-   "order": 42,
+   "order": 41,
    "section": "Measurements to the MCU",
    "value": "10k B3950"
+  },
+  "TP1": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 63,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP2": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 64,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP3": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 65,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP4": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 66,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP5": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 67,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP6": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 68,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP7": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 69,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP8": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 70,
+   "section": "Test points",
+   "value": "TestPoint"
+  },
+  "TP9": {
+   "block": "Test points",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare copper pad, nothing to fit"
+   },
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 71,
+   "section": "Test points",
+   "value": "TestPoint"
   },
   "U101": {
    "block": "PD Input",
@@ -697,9 +842,21 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
    "lib": "Amplifier_Current:INA180A2",
-   "order": 22,
+   "order": 23,
    "section": "Current sense",
    "value": "INA180A2IDBVR"
+  },
+  "U302": {
+   "block": "Output",
+   "fields": {
+    "LCSC": "C122837",
+    "MPN": "TPS22965DSGR"
+   },
+   "footprint": "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
+   "lib": "pdtap:TPS22965DSG",
+   "order": 27,
+   "section": "Output switch",
+   "value": "TPS22965DSGR"
   },
   "U401": {
    "block": "MCU",
@@ -709,7 +866,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
    "lib": "Regulator_Linear:AP2112K-3.3",
-   "order": 44,
+   "order": 43,
    "section": "3.3 V regulator",
    "value": "AP2112K-3.3TRG1"
   },
@@ -721,7 +878,7 @@
    },
    "footprint": "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
    "lib": "MCU_ST_STM32G0:STM32G030F6Px",
-   "order": 47,
+   "order": 46,
    "section": "STM32G030F6P6",
    "value": "STM32G030F6P6"
   }
@@ -819,6 +976,18 @@
     "1"
    ],
    [
+    "R405",
+    "1"
+   ],
+   [
+    "R406",
+    "1"
+   ],
+   [
+    "TP6",
+    "1"
+   ],
+   [
     "U301",
     "5"
    ],
@@ -841,6 +1010,10 @@
     "1"
    ],
    [
+    "C206",
+    "1"
+   ],
+   [
     "C401",
     "1"
    ],
@@ -858,6 +1031,10 @@
    ],
    [
     "R302",
+    "1"
+   ],
+   [
+    "TP4",
     "1"
    ],
    [
@@ -883,30 +1060,26 @@
     "1"
    ],
    [
-    "Q301",
-    "1"
-   ],
-   [
-    "Q301",
-    "2"
-   ],
-   [
-    "Q301",
-    "3"
-   ],
-   [
     "R308",
     "1"
+   ],
+   [
+    "TP5",
+    "1"
+   ],
+   [
+    "U302",
+    "7"
+   ],
+   [
+    "U302",
+    "8"
    ]
   ],
   "5V_SW": [
    [
-    "C308",
+    "C309",
     "1"
-   ],
-   [
-    "Q301",
-    "5"
    ],
    [
     "R301",
@@ -917,8 +1090,16 @@
     "1"
    ],
    [
-    "R305",
+    "U302",
     "1"
+   ],
+   [
+    "U302",
+    "2"
+   ],
+   [
+    "U302",
+    "4"
    ]
   ],
   "BOOT": [
@@ -962,6 +1143,10 @@
    ]
   ],
   "FB": [
+   [
+    "C206",
+    "2"
+   ],
    [
     "R201",
     "2"
@@ -1025,6 +1210,14 @@
     "2"
    ],
    [
+    "C308",
+    "2"
+   ],
+   [
+    "C309",
+    "2"
+   ],
+   [
     "C401",
     "2"
    ],
@@ -1073,6 +1266,10 @@
     "1"
    ],
    [
+    "D403",
+    "1"
+   ],
+   [
     "J101",
     "A1"
    ],
@@ -1105,10 +1302,6 @@
     "1"
    ],
    [
-    "Q302",
-    "2"
-   ],
-   [
     "R103",
     "2"
    ],
@@ -1137,6 +1330,14 @@
     "2"
    ],
    [
+    "TP1",
+    "1"
+   ],
+   [
+    "TP2",
+    "1"
+   ],
+   [
     "U101",
     "11"
    ],
@@ -1147,6 +1348,14 @@
    [
     "U301",
     "2"
+   ],
+   [
+    "U302",
+    "5"
+   ],
+   [
+    "U302",
+    "9"
    ],
    [
     "U401",
@@ -1177,6 +1386,10 @@
     "2"
    ],
    [
+    "TP8",
+    "1"
+   ],
+   [
     "U402",
     "7"
    ]
@@ -1198,6 +1411,26 @@
    ],
    [
     "R403",
+    "2"
+   ]
+  ],
+  "LED_PD_A": [
+   [
+    "D404",
+    "2"
+   ],
+   [
+    "R406",
+    "2"
+   ]
+  ],
+  "LED_PWR_A": [
+   [
+    "D403",
+    "2"
+   ],
+   [
+    "R405",
     "2"
    ]
   ],
@@ -1255,12 +1488,16 @@
   ],
   "OUT_EN": [
    [
-    "Q302",
+    "R307",
     "1"
    ],
    [
-    "R307",
+    "TP9",
     "1"
+   ],
+   [
+    "U302",
+    "3"
    ],
    [
     "U402",
@@ -1289,8 +1526,16 @@
   ],
   "PD_OK_N": [
    [
+    "D404",
+    "1"
+   ],
+   [
     "R104",
     "2"
+   ],
+   [
+    "TP7",
+    "1"
    ],
    [
     "U101",
@@ -1415,32 +1660,14 @@
     "18"
    ]
   ],
-  "SW_GATE": [
+  "SW_CT": [
    [
     "C308",
-    "2"
-   ],
-   [
-    "Q301",
-    "4"
-   ],
-   [
-    "R305",
-    "2"
-   ],
-   [
-    "R306",
     "1"
-   ]
-  ],
-  "SW_GATE_PULL": [
-   [
-    "Q302",
-    "3"
    ],
    [
-    "R306",
-    "2"
+    "U302",
+    "6"
    ]
   ],
   "UART_RX": [
@@ -1514,6 +1741,10 @@
    ],
    [
     "R310",
+    "1"
+   ],
+   [
+    "TP3",
     "1"
    ],
    [

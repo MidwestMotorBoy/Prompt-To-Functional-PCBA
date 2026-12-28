@@ -1,4 +1,5 @@
 # Requirements for PD Tap, written back from the design (2026-12-26) to test the requirements stage.
+# Changed 2026-12-27 after the design review: 9 V request, load switch, new inductor, heat from TI's curve.
 # Nobody asked the owner these questions: every answer the README lists as assumed is `source: assumed`,
 # `status: open` here, so the full gate fails on sign-off until the owner accepts or changes them.
 # `tools/requirements/req.py gate designs/pdtap/requirements.yaml --draft` checks everything else.
@@ -26,30 +27,34 @@ requirements:
     source: assumed
     status: open
     rationale: >
-      README answer "no reverse feed", read here as "reverse feed is not handled" (the P-FET switch's body
-      diode conducts from the output to 5 V). Open item 8: no firmware.
+      README answer "no reverse feed", read here as "reverse feed is not handled": the body diode of the load switch
+      (TPS22965) conducts from the output to 5 V when it is off, and its 225 ohm discharge resistor loads the output.
+      No firmware exists.
     verification: {method: inspection, check: owner sign-off}
     consumers: [README]
 
   - id: SRC-001
     slot: source.input
-    text: The board shall request a 20 V PD contract and run the output from 19 V to 21 V on VBUS.
-    value: {min: 19, typ: 20, max: 21, unit: V}
+    text: The board shall request a 9 V PD contract and run the output from 8.55 V to 9.45 V on VBUS.
+    value: {min: 8.55, typ: 9, max: 9.45, unit: V}
     source: assumed
     status: open
     rationale: >
-      README answer: PD request 20 V (CH224K, CFG1 open), with a resistor option for 9 / 12 / 15 V; +-5 % is
-      the PD tolerance and the max_v of VBUS in top.py. The 9 / 12 / 15 V options are not in this budget.
+      Review finding pdtap-C1: every PD charger above 15 W must offer 9 V, but 20 V only from 45 W. R103 = 6.8k on CFG1
+      asks for 9 V on the CH224K and the CH224A. The first version asked for 20 V (R103 open): leaving R103 out brings
+      that back, and then the charger must list 20 V, which is guaranteed only from 45 W. 24k = 12 V, 56k = 15 V.
+      +-5 % is the PD tolerance. VBUS keeps max_v 21 V in top.py so that all options stay inside the ratings; only 9 V is budgeted here.
     verification: {method: analysis, check: limits gate max_v on VBUS}
     consumers: [top.py, limits, budgets.json:operating_point]
 
   - id: SRC-002
     slot: source.input
-    text: The charger shall offer 20 V at 1.5 A or more.
-    value: {max: 1.5, unit: A}
+    text: The charger shall offer 9 V at 2 A or more (sold as a 20 W charger).
+    value: {max: 2.0, unit: A}
     source: assumed
     status: open
-    rationale: Not in the README; 16.6 W in at 19 V is 0.87 A, so a 30 W charger is enough (VBUS is declared at 1.0 A in top.py).
+    rationale: >
+      15.07 W out at 89 % is 16.9 W: 1.88 A at 9 V and 1.98 A at 8.55 V. A 20 W charger commonly lists 9 V 2.22 A (memory); 18 W (9 V 2 A) leaves almost no margin at full load.
     verification: {method: analysis, check: req.py power.input}
     consumers: [budgets.power]
 
@@ -60,8 +65,8 @@ requirements:
     source: assumed
     status: open
     rationale: >
-      README open item 3: the SMAJ20A clamps near 32 V at full surge, above the TPS54302's 30 V input rating
-      (itself unverified). The design does not meet this requirement yet.
+      The TVS2200 works to 22 V and clamps at 27.7 V, under the TPS54302's 30 V input rating (SLVSDG6C 5.1).
+      It replaced an SMAJ20A, which clamps near 32 V.
     verification: {method: gate, check: intent gate clamp rule on D101}
     consumers: [top.py, limits]
 
@@ -92,8 +97,8 @@ requirements:
     source: stated
     status: agreed
     rationale: >
-      The prompt. README open item 2: the inductor named (SRP7028A-100M, 3.5 A) is too small for 3 A with a
-      4 to 6 A current limit; a 5 A part is needed for this requirement to hold.
+      The prompt. Inductor MWSA1004S-100MT, 8.5 A saturation (catalogue value), above the buck's 6 A maximum peak limit.
+      A load that draws 3 A while the output rises may hold 500 uF at most (README, "Output switch").
     verification: {method: bench, check: 3 A for 10 min, temperatures}
     consumers: [top.py, budgets.power]
 
@@ -103,23 +108,21 @@ requirements:
     value: {typ: 3.3, unit: V}
     source: assumed
     status: open
-    rationale: AP2112K-3.3; MCU and LEDs draw under 20 mA (the net is declared at 0.05 A for track width).
+    rationale: AP2112K-3.3; MCU and four LEDs draw under 20 mA (the net is declared at 0.05 A for track width).
     verification: {method: analysis, check: limits gate}
     consumers: [top.py, budgets.power]
 
   - id: EFF-001
     slot: efficiency
-    text: The board shall convert at 91 % efficiency or better from 20 V to 5 V at 3 A.
-    value: {min: 91, unit: "%"}
+    text: The board shall convert at 89 % efficiency or better from 9 V to 5 V at 3 A.
+    value: {min: 89, unit: "%"}
     source: assumed
     status: open
     rationale: >
-      top.py's note on U201 says 91 % and VBUS is sized at 90 %. Read as the buck's own efficiency, 91 %
-      means 1.48 W lost in the buck, but the list gives U201 0.75 W and L201 0.35 W (1.10 W, 93 %). As the
-      board's efficiency it closes: listed losses 1.33 W (with Q301, R301, LDO) plus 0.075 W of copper on
-      15.07 W out is 91.5 %. budgets.json rise_why quotes "the declared 1.33 W"; the heat in top.py sums to
-      1.29 W (1.33 W with the LDO).
-    verification: {method: bench, check: input and output power at 20 V, 3 A}
+      Was 91 % at 20 V, from guessed losses. Now from TI's efficiency curve carried to 9 V in (sum in top.py, buck): 1.20 W
+      with TI's inductor, so 0.95 W in U201. With L201 0.30 W, U302 0.225 W (25 mohm, the hot maximum), R301 0.09 W, U401 0.036 W,
+      R101 0.032 W and 0.075 W of copper the board loses 1.71 W on 15.07 W: 89.8 %.
+    verification: {method: bench, check: input and output power at 9 V, 3 A}
     consumers: [budgets.power]
 
   - id: ENV-001
@@ -139,7 +142,7 @@ requirements:
     source: derived
     status: agreed
     rationale: >
-      85 C copper at the buck (0.75 W in a SOT-23-6) keeps its junction under 125 C; 85 C is also the ambient
+      85 C copper at the buck puts its junction at 85 + 0.95 W x 34.8 K/W (psi-JB, SLVSDG6C 5.4) = 118 C, under 125 C; 85 C is also the ambient
       rating of the STM32G030 ...6 grade.
     verification: {method: solver, check: grade rise_k_max}
     consumers: [budgets.json:rise_k_max]
@@ -149,7 +152,7 @@ requirements:
     text: If the MCU is unpowered, in reset or unprogrammed, then the output switch shall stay off.
     source: assumed
     status: open
-    rationale: README answer "output switched by the MCU and off at reset".
+    rationale: README answer "output switched by the MCU and off at reset". R307 (100k) holds the load switch's ON pin at ground.
     verification: {method: analysis, check: schematic review fail-safe defaults}
     consumers: [top.py]
 
@@ -160,9 +163,10 @@ requirements:
     source: assumed
     status: open
     rationale: >
-      Not in the README beyond the 4 to 6 A current limit it quotes (open item 2). Q301 has a 1 ms soft
-      start; the MCU sees the current on the INA180.
-    verification: {method: bench, check: output short at 20 V in}
+      TPS54302 limits: 4 / 5 / 6 A peak, 3.1 / 4 / 5.5 A valley, and hiccup after 512 cycles (1.28 ms) of overload, 41 ms
+      off (SLVSDG6C 5.5, 5.6). The load switch U302 has no limit of its own: for the first microseconds of a hard short C204, C205
+      and C309 empty through it, over its 8 A pulse rating. The 5 V and 3.3 V rails fall, the MCU resets and U302 turns off.
+    verification: {method: bench, check: output short at 9 V in, supply limited}
     consumers: [top.py, firmware]
 
   - id: MECH-001
@@ -228,16 +232,16 @@ requirements:
     text: The MCU shall measure input voltage, output voltage, output current and board temperature, and switch the output.
     source: stated
     status: agreed
-    rationale: The prompt (dividers, 10 mohm + INA180A2 at 1.5 V for 3 A, NTC, CSD25402Q3A switch).
+    rationale: The prompt (dividers, 10 mohm + INA180A2 at 1.5 V for 3 A, NTC, TPS22965 load switch).
     verification: {method: inspection, check: schematic}
     consumers: [top.py]
 
   - id: CTL-002
     slot: controls
-    text: The board shall have two status LEDs and one button read by the MCU.
+    text: The board shall have two status LEDs driven by the MCU and one button read by it.
     source: stated
     status: agreed
-    rationale: The prompt.
+    rationale: The prompt. Two more LEDs work without firmware (3V3 present, PD contract made), added after the review (pdtap-C6).
     verification: {method: inspection, check: schematic}
     consumers: [top.py]
 
@@ -255,13 +259,13 @@ requirements:
     text: The bring-up shall measure the PD contract voltage, the output at 3 A, the buck and inductor temperatures and the switch node ringing.
     source: assumed
     status: open
-    rationale: The numbers the budgets predict. README open item 8 says there is no bring-up plan yet.
+    rationale: The numbers the budgets predict. The plan is in bringup/, with test points for each rail.
     verification: {method: bench, check: bring-up plan}
     consumers: [bring-up]
 
   - id: STD-001
     slot: standards
-    text: The board shall be a USB Type-C PD sink to the USB PD 3.0 rules for a fixed 20 V contract and meet no other standard.
+    text: The board shall be a USB Type-C PD sink to the USB PD 3.0 rules for a fixed 9 V contract and meet no other standard.
     source: assumed
     status: open
     rationale: The CH224K handles the contract; no compliance test is planned.
@@ -274,26 +278,27 @@ requirements:
     value: {max: 30, unit: USD}
     source: assumed
     status: open
-    rationale: Prompt names JLCPCB assembly; the count and cost are assumed. Open item 5 says seven BOM lines have no LCSC number.
+    rationale: Prompt names JLCPCB assembly; the count and cost are assumed. The CH224K had no stock at JLC in the 2026-12-27 snapshot.
     verification: {method: analysis, check: req.py cost}
     consumers: [budgets.cost]
 
 budgets:
   power:
     req: EFF-001
-    operating_point: "20 V PD contract in, 5 V 3 A out (15 W), 25 C ambient, still air"
+    operating_point: "9 V PD contract in, 5 V 3 A out (15 W), 25 C ambient, still air"
     inputs:
-      - {name: VBUS, v_min: 19, v_nom: 20, v_max: 21, i_max: 1.5, req: [SRC-001, SRC-002]}
+      - {name: VBUS, v_min: 8.55, v_nom: 9, v_max: 9.45, i_max: 2.0, req: [SRC-001, SRC-002]}
     outputs:
       - {name: 5V_OUT, v: 5.0, i: 3.0, req: [LOAD-001, LOAD-002]}
       - {name: 3V3, v: 3.3, i: 0.02, req: RAIL-001}
-    efficiency_min: 0.91
+    efficiency_min: 0.89
     losses:
-      - {what: U201 TPS54302 buck, w: 0.75}
-      - {what: L201 inductor, w: 0.35}
-      - {what: Q301 output switch, w: 0.1}
+      - {what: U201 TPS54302 buck, w: 0.95}
+      - {what: L201 inductor, w: 0.30}
+      - {what: U302 load switch, w: 0.225}
       - {what: R301 sense resistor, w: 0.09}
       - {what: U401 LDO from 5 V, w: 0.036}
+      - {what: R101 feed of the PD chip, w: 0.032}
     copper_w_max: 0.075
     copper_req: EFF-001
     copper_why: "0.5 % of the 15 W output: about 8 mohm in the 3 A path from the inductor through the sense resistor and the switch to the output connector."
@@ -303,26 +308,28 @@ budgets:
     ambient_c: 25
     board_max_c: 85
     airflow: still
-    why: "The buck (0.75 W in a SOT-23-6) is the hot spot of the board."
-    # theta_ja values are estimates for the package on a 4-layer board with copper on the pads, not datasheet figures.
+    why: "The buck (0.95 W in a SOT-23-6) is the hot spot of the board."
+    # theta_ja values are estimates for the package on a 4-layer board with copper on the pads, not datasheet figures, except U302
+    # (72.3, JEDEC board, SLVSBJ0F 7.4). U201: 90 lies between TI's own two, 57.2 on the EVM (79 C) and 118.9 on the JEDEC board (138 C, too hot).
     parts:
-      - {ref: U201, w: 0.75, theta_ja_k_per_w: 90, tj_max_c: 125, margin_k: 10}
-      - {ref: Q301, w: 0.1, theta_ja_k_per_w: 60, tj_max_c: 150, margin_k: 25}
+      - {ref: U201, w: 0.95, theta_ja_k_per_w: 90, tj_max_c: 125, margin_k: 10}
+      - {ref: U302, w: 0.225, theta_ja_k_per_w: 72.3, tj_max_c: 125, margin_k: 25}
       - {ref: R301, w: 0.09, theta_ja_k_per_w: 100, tj_max_c: 155, margin_k: 25}
       - {ref: U401, w: 0.036, theta_ja_k_per_w: 250, tj_max_c: 125, margin_k: 10}
   area:
     req: MECH-001
     util_max: 0.60
     parts:
-      - {what: 0603 passives and LEDs, class: chip_0603, n: 40}
-      - {what: 1206 capacitors and sense resistor, class: chip_1206, n: 5}
-      - {what: SRP7028A inductor, area_mm2: 63.2, n: 1}
+      - {what: 0603 passives and LEDs, class: chip_0603, n: 43}
+      - {what: 1206 capacitors, R101 and sense resistor, class: chip_1206, n: 6}
+      - {what: MWSA1004S inductor, area_mm2: 148, n: 1}
       - {what: CH224K SSOP-10, area_mm2: 40.3, n: 1}
       - {what: TPS54302 SOT-23-6, AP2112K and INA180 SOT-23-5, class: sot23_5_6, n: 3}
       - {what: STM32G030 TSSOP-20, class: tssop, n: 1}
-      - {what: CSD25402Q3A VSON-8, area_mm2: 15.2, n: 1}
-      - {what: SOT-23 transistor, class: sot23, n: 1}
-      - {what: SMA diodes, class: sma, n: 2}
+      - {what: TPS22965 WSON-8, area_mm2: 7.0, n: 1}
+      - {what: test points, area_mm2: 3.1, n: 9}
+      - {what: SMA diode D301, class: sma, n: 1}
+      - {what: TVS2200 WSON-6, area_mm2: 7.0, n: 1}
       - {what: B3U button, area_mm2: 15.8, n: 1}
       - {what: USB-C receptacle, area_mm2: 100.2, n: 1}
       - {what: 6-pin I2C/UART header, area_mm2: 57.5, n: 1}
@@ -339,13 +346,14 @@ budgets:
       - {what: CH224K, n: 1, usd_each: 0.4}
       - {what: TPS54302, n: 1, usd_each: 0.5}
       - {what: INA180A2, n: 1, usd_each: 0.3}
-      - {what: CSD25402Q3A, n: 1, usd_each: 0.4}
+      - {what: TPS22965, n: 1, usd_each: 0.4}
       - {what: STM32G030F6P6, n: 1, usd_each: 0.9}
-      - {what: 10 uH 5 A inductor, n: 1, usd_each: 0.5}
+      - {what: 10 uH 8.5 A inductor, n: 1, usd_each: 0.3}
       - {what: USB-C receptacle, n: 1, usd_each: 0.3}
       - {what: screw terminal, n: 1, usd_each: 0.5}
       - {what: headers and button, n: 3, usd_each: 0.2}
-      - {what: other passives, diodes and LEDs, n: 49, usd_each: 0.03}
+      - {what: other passives, diodes and LEDs, n: 50, usd_each: 0.03}
+      - {what: TVS2200, n: 1, usd_each: 1.9}
 
 mech:
   req: MECH-001

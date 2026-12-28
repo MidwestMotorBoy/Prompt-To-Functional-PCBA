@@ -1,9 +1,7 @@
 {
  "across": {
   "C203": 5.5,
-  "C301": 0.1,
-  "C308": 5.5,
-  "Q301.G": 5.5
+  "C301": 0.1
  },
  "draw": {
   "U201": {
@@ -38,7 +36,7 @@
    },
    "expr": "VFB * (1 + Rtop / Rbot)",
    "target": 5.08,
-   "tol": 0.02,
+   "tol": 0.045,
    "unit": "V"
   },
   "Output/VIN full scale": {
@@ -55,20 +53,20 @@
  },
  "heat": {
   "L201": {
-   "w": 0.35,
-   "why": "about 30 mohm DCR at 3 A plus core, estimate"
-  },
-  "Q301": {
-   "w": 0.1,
-   "why": "about 10 mohm at 3 A with 5 V gate drive"
+   "w": 0.3,
+   "why": "30 mohm max DCR x 9 A2 = 0.27 W, plus 0.03 W core assumed (0.55 A ripple at 9 V in)"
   },
   "R301": {
    "w": 0.09,
    "why": "10 mohm at 3 A"
   },
   "U201": {
-   "w": 0.75,
-   "why": "15 W out at about 91 % from 20 V: 85 and 40 mohm FETs at 3 A plus switching, estimate"
+   "w": 0.95,
+   "why": "TI efficiency curve carried to 9 V in, 3 A: 1.20 W with TI's inductor, less 0.25 W assumed for that inductor"
+  },
+  "U302": {
+   "w": 0.225,
+   "why": "25 mohm (maximum, -40 to 105 C, SLVSBJ0F 7.5) x 9 A2; 0.14 W with the typical 16 mohm"
   }
  },
  "hot_loops": {
@@ -144,6 +142,12 @@
   "LED_G_A": {
    "max_v": 3.6
   },
+  "LED_PD_A": {
+   "max_v": 3.6
+  },
+  "LED_PWR_A": {
+   "max_v": 3.6
+  },
   "LED_R": {
    "max_v": 3.6
   },
@@ -199,11 +203,8 @@
   "SWDIO": {
    "max_v": 3.6
   },
-  "SW_GATE": {
-   "max_v": 5.5
-  },
-  "SW_GATE_PULL": {
-   "max_v": 5.5
+  "SW_CT": {
+   "max_v": 12
   },
   "UART_RX": {
    "max_v": 3.6
@@ -212,10 +213,10 @@
    "max_v": 3.6
   },
   "VBUS": {
-   "current_a": 1.0,
+   "current_a": 2.0,
    "kind": "power",
    "max_v": 21,
-   "normal_v": 20
+   "normal_v": 9
   },
   "VIN_SNS": {
    "max_v": 3.6
@@ -236,9 +237,6 @@
   ],
   "L201.2": [
    "2"
-  ],
-  "Q301.G": [
-   "4"
   ],
   "U101.CFG1": [
    "9"
@@ -270,6 +268,13 @@
   "U301.V+": [
    "5"
   ],
+  "U302.CT": [
+   "6"
+  ],
+  "U302.VIN": [
+   "1",
+   "2"
+  ],
   "U401.VIN": [
    "1"
   ],
@@ -291,10 +296,12 @@
   "C203": "U201.BOOT",
   "C204": "L201.2",
   "C205": "L201.2",
+  "C206": "U201.FB",
   "C301": "U301.+",
   "C302": "U301.V+",
   "C304": "J301.1",
-  "C308": "Q301.G",
+  "C308": "U302.CT",
+  "C309": "U302.VIN",
   "C401": "U401.VIN",
   "C402": "U401.VOUT",
   "C403": "U402.VDD",
@@ -308,6 +315,9 @@
   "R202": "U201.FB"
  },
  "waive": {
-  "absmax: U101.VBUS": "the datasheet asks for a series resistor from this detect pin to VBUS (R102) and the part is made to request 20 V, so the pin clamps and R102 limits the current. OPEN: R102's value is not confirmed against the datasheet drawing; confirm before fabrication"
+  "absmax: U101.VBUS": "the datasheet asks for a series resistor from this detect pin to VBUS (R102) and the part is made to request 20 V, so the pin clamps and R102 limits the current. OPEN: R102's value is not confirmed against the datasheet drawing; confirm before fabrication",
+  "clamp: D301 (SMAJ5.0A)": "OPEN: no 5 V TVS clamps below U302's 6 V absolute maximum. D301 takes the energy of a surge at the terminal; C304 and, through U302's body diode, C204, C205 and C309 slow it. An inductive or hot-plugged load is not covered",
+  "exclusive: Buck 5V/5V: the node at U201.FB also carries C206": "C206 is TI's feed-forward capacitor across R201; no direct current flows in it",
+  "standoff: D301 (SMAJ5.0A)": "the rail is 5.08 V nominal, 5.30 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; it costs leakage (up to 0.8 mA at 5.0 V), not a clamp. max_v 5.5 V is the declared ceiling, not a working voltage"
  }
 }
