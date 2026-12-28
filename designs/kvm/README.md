@@ -12,6 +12,8 @@ through two switches and a hub, on six layers.
 
 ## What it does
 
+![Block diagram](docs/block-diagram.svg)
+
 - Two computers, each with one HDMI cable and one USB-C cable, share a monitor and four USB-C device ports (USB 3.0,
   5 Gbit/s). Plugs go in either way round.
 - One button moves the monitor and the USB devices together. Two blue LEDs show which computer is selected. A two-pin header
