@@ -3,8 +3,8 @@ Two checks on the printed text that labels.py does not make:
   - a reference is hidden when another part's pads are nearer to its text than its own (it would name the wrong part), and so is a test pad's: its function text names it;
   - a function text of labels.json that was moved more than 0.6 mm from the spot asked for ("at"), or that stands nearer to another
     test pad than to its own ("by": "TPn"), is an error (exit 1).
-(From designs/sensor/layout/refcheck.py. Added here: "of" in labels.json names the part a function text belongs to; the text must stand
-nearer to it than to any other part, and that part's own reference is hidden, since the function names it.)"""
+"of" in a labels.json text names the part it belongs to: the text must stand nearer to it than to any other part, and that part's own
+reference is hidden, since the function names it. KiCad's save writes a default .kicad_pro: copy the project and .kicad_dru back afterwards."""
 import sys, json, math, pcbnew
 b = pcbnew.LoadBoard(sys.argv[1]); L = json.load(open(sys.argv[2])); mm = pcbnew.ToMM; bad = 0
 def bx(i): r = i.GetBoundingBox(); return mm(r.GetLeft()), mm(r.GetTop()), mm(r.GetRight()), mm(r.GetBottom())

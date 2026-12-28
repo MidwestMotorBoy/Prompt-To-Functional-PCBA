@@ -1,12 +1,12 @@
 {
  "board": "usbdev",
- "generated": "2026-12-28T00:57:14Z",
+ "generated": "2026-12-28T01:14:54Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "8e8e8ff8772f",
   "constraints": "aee429457e45",
   "hints": "f6d74d49e5df",
-  "limits": "d92bfa206956"
+  "limits": "beaf103ed787"
  },
  "grade": null,
  "sources": [
@@ -20,18 +20,22 @@
    "i_first_a": 0.05,
    "i_full_a": 0.45,
    "why": "First power from a current-limited supply, not from a computer port: a port only limits at 0.5 A or more and U103 limits at 0.475 to 0.565 A. VBUS is the only designed input and feeding J101 puts U103 and D101 in the path under test. 4.9 V and not the USB nominal 5.0 V: the plan's ceiling follows from the RGB LED's 5.3 V absolute maximum and leaves only 35 mV above 5.0 V. 50 mA covers a blank board: about 10 to 15 mA expected in the boot ROM's USB mode (Pico datasheet figure for BOOTSEL mode, UNVERIFIED from memory) plus about 1 mA of LED. The 32 uF behind the switch makes the supply touch its limit for a few ms at switch-on; that is not a fault. i_full_a 0.45 A: the declared 0.35 A plus margin, still under U103's lowest limit of 0.475 A (SLVS841G 6.5, 49.9k).",
-   "ceiling_v": 5.5,
-   "never_v": 6.0,
-   "limited_by": "constraints max_v of VBUS on VBUS (declared 5.5 V)",
-   "unverified_limits": [],
+   "ceiling_v": 5.035,
+   "never_v": 5.3,
+   "limited_by": "D301.VDD on 5V (abs_max 5.3 V, x0.95)",
+   "unverified_limits": [
+    "D301.VDD"
+   ],
    "nets_touched": [
+    "5V",
     "VBUS",
-    "VBUS_DAMP"
+    "VBUS_DAMP",
+    "VBUS_F"
    ],
    "waived": [
     "U101 (USBLC6-2 working voltage) (USBLC6-2: leakage specified at 5.25 V (ST p.2) against a USB bus that may sit at 5.5 V: the design waives it in top.py (waive 'standoff: U101'): breakdown is 6 V minimum, so the cost is leakage, not conduction. Without this the ceiling is 5.0 V and no real USB port (4.75 to 5.5 V) would be allowed)"
    ],
-   "ovp_v": 5.4
+   "ovp_v": 5.0
   }
  ],
  "regulators": {
@@ -63,7 +67,7 @@
    "target": 5.25,
    "basis": "constraints normal_v",
    "tol": 0.05,
-   "kind": "linear"
+   "kind": "switch"
   },
   "U201": {
    "in": [
@@ -143,7 +147,7 @@
      "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
     },
     "5V": {
-     "v": 4.2,
+     "v": 4.5,
      "how": "from VBUS_F through diode D101 (-0.4 V)"
     },
     "DVDD": {
@@ -155,13 +159,13 @@
      "how": "applied source"
     },
     "VBUS_F": {
-     "v": 4.6,
+     "v": 4.9,
      "how": "regulated by U103 (constraints normal_v)"
     }
    },
    "regulators": {
     "U102": "on, regulating",
-    "U103": "on, in dropout with 4.90 V in (EN at 4.90 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U103": "on, passes 4.90 V (EN at 4.90 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U201": "on, regulating"
    },
    "fets": {},
@@ -250,7 +254,7 @@
      "how": "regulated by U102 (hints: AP7361C-33E is a fixed 3.3 V part (limits/AP7361C.json VOUT). The constraints' normal_v 3.37 V is the +2 % corner used for rating checks, not what a meter should read. Accuracy over load and temperature taken as +-3 % (UNVERIFIED from memory))"
     },
     "5V": {
-     "v": 4.3,
+     "v": 4.6,
      "how": "from VBUS_F through diode D101 (-0.4 V)"
     },
     "DVDD": {
@@ -262,13 +266,13 @@
      "how": "applied source"
     },
     "VBUS_F": {
-     "v": 4.7,
+     "v": 5.0,
      "how": "regulated by U103 (constraints normal_v)"
     }
    },
    "regulators": {
     "U102": "on, regulating",
-    "U103": "on, in dropout with 5.00 V in (EN at 5.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U103": "on, passes 5.00 V (EN at 5.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U201": "on, regulating"
    },
    "fets": {},
@@ -328,7 +332,7 @@
    },
    "regulators": {
     "U102": "on, regulating",
-    "U103": "on, in dropout with 5.00 V in (EN at 5.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U103": "on, passes 5.00 V (EN at 5.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U201": "on, regulating"
    },
    "fets": {},
@@ -388,7 +392,7 @@
    },
    "regulators": {
     "U102": "on, regulating",
-    "U103": "on, in dropout with 5.00 V in (EN at 5.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U103": "on, passes 5.00 V (EN at 5.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U201": "on, regulating"
    },
    "fets": {},
@@ -448,7 +452,7 @@
    },
    "regulators": {
     "U102": "on, regulating",
-    "U103": "on, in dropout with 5.00 V in (EN at 5.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U103": "on, passes 5.00 V (EN at 5.00 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U201": "on, regulating"
    },
    "fets": {},
@@ -508,7 +512,7 @@
    },
    "regulators": {
     "U102": "on, regulating",
-    "U103": "on, in dropout with 4.40 V in (EN at 4.40 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U103": "on, passes 4.40 V (EN at 4.40 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
     "U201": "on, regulating"
    },
    "fets": {},
@@ -650,7 +654,7 @@
   {
    "id": "S2BENCH",
    "title": "First power: Bench supply on VBUS (USB-C breakout)",
-   "setup": "Bench supply on VBUS (J101): set 4.9 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 5.4 V by hand (ceiling 5.5 V: constraints max_v of VBUS on VBUS (declared 5.5 V)).",
+   "setup": "Bench supply on VBUS (J101): set 4.9 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 5 V by hand (ceiling 5.035 V: D301.VDD on 5V (abs_max 5.3 V, x0.95)).",
    "source": "bench",
    "state": "bench_blank",
    "checks": [
@@ -1095,12 +1099,12 @@
    "what": "VBUS_F",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 4.6,
-    "min": 4.14,
-    "max": 5.06,
+    "value": 4.9,
+    "min": 4.655,
+    "max": 5.145,
     "unit": "V"
    },
-   "basis": "regulated by U103 (constraints normal_v); on, in dropout with 4.90 V in (EN at 4.90 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+   "basis": "regulated by U103 (constraints normal_v)",
    "feeds": "regulator feedback resistors / part choice",
    "model": "netlist",
    "hazardous": false,
@@ -1113,9 +1117,9 @@
    "what": "5V",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 4.2,
-    "min": 3.864,
-    "max": 4.536,
+    "value": 4.5,
+    "min": 4.14,
+    "max": 4.86,
     "unit": "V"
    },
    "basis": "from VBUS_F through diode D101 (-0.4 V) (diode drops are typical values)",
@@ -1534,9 +1538,9 @@
    "what": "5V",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 4.3,
-    "min": 4.085,
-    "max": 4.515,
+    "value": 4.6,
+    "min": 4.37,
+    "max": 4.83,
     "unit": "V"
    },
    "basis": "from VBUS_F through diode D101 (-0.4 V)",
@@ -1570,9 +1574,9 @@
    "what": "VBUS_F",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 4.7,
-    "min": 4.465,
-    "max": 4.935,
+    "value": 5.0,
+    "min": 4.75,
+    "max": 5.25,
     "unit": "V"
    },
    "basis": "regulated by U103 (constraints normal_v)",
@@ -2592,8 +2596,8 @@
  ],
  "hazards": [
   {
-   "rule": "VBUS: never above 6.0 V; keep the supply at or under 5.5 V (OVP 5.4 V, set by hand)",
-   "why": "constraints max_v of VBUS on VBUS (declared 5.5 V)"
+   "rule": "VBUS: never above 5.3 V; keep the supply at or under 5.035 V (OVP 5.0 V, set by hand)",
+   "why": "D301.VDD on 5V (abs_max 5.3 V, x0.95)"
   },
   {
    "rule": "connect the debug probe only while the board is powered, with the probe set to sense (not supply) the target voltage",
@@ -2646,8 +2650,16 @@
  ],
  "findings": [
   {
+   "level": "warn",
+   "text": "source bench: 4.9 V leaves under 5 % to the ceiling 5.035 V (D301.VDD on 5V (abs_max 5.3 V, x0.95)); set OVP by hand at the front panel"
+  },
+  {
    "level": "info",
    "text": "source bench: ceiling row waived in hints: U101 (USBLC6-2 working voltage) (USBLC6-2: leakage specified at 5.25 V (ST p.2) against a USB bus that may sit at 5.5 V: the design waives it in top.py (waive 'standoff: U101'): breakdown is 6 V minimum, so the cost is leakage, not conduction. Without this the ceiling is 5.0 V and no real USB port (4.75 to 5.5 V) would be allowed)"
+  },
+  {
+   "level": "warn",
+   "text": "source bench: the ceiling rests on limits marked UNVERIFIED: D301.VDD"
   },
   {
    "level": "info",

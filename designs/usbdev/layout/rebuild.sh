@@ -15,7 +15,7 @@ $HEAVY $L route $N
 $HEAVY $L clean $N
 $L rules $N clean || true        # one soft rule fails (USB pair impedance, 74 % of the length for 80 %): see the README
 # labels last, on the cleaned board: fixed texts, then references, then a check of both
-cp "$HERE/silkprep.py" "$HERE/refcheck.py" "$HERE/../labels.json" "$R/clean.kicad_pcb" "$OUT/"
+cp "$HERE/silkprep.py" "$REPO/tools/fab/refcheck.py" "$HERE/../labels.json" "$R/clean.kicad_pcb" "$OUT/"
 for e in pro dru; do for b in clean lab0 lab1; do cp "$R/clean.kicad_$e" "$OUT/$b.kicad_$e"; done; done
 K="docker run --rm -u 0 -v $OUT:/w -w /w kicad/kicad:10.0 sh -c"
 $K "python3 silkprep.py clean.kicad_pcb labels.json lab0.kicad_pcb; chmod -R a+rwX ."

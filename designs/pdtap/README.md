@@ -77,7 +77,7 @@ copper decides it.
 | Sourcing | FAIL on one line: CH224K, not in stock. J301, J401 and J402 have no code and are hand-fitted |
 | Order code against part (`second_source.py`) | 56 codes, 0 mismatched, CH224K not in the snapshot |
 | Simulation | pass (tolerances, rise time, inrush) |
-| schcheck | 0 findings (its `designs.json` lacks this design's symbols folder: add it to `SYMBOL_DIRS`) |
+| schcheck | 0 findings |
 | Bring-up plan (`bringup/plan.md`) | regenerated, gate pass; nothing measured |
 
 ## Changes 2026-12-27 after review

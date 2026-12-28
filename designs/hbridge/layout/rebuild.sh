@@ -13,7 +13,7 @@ $L clean r
 $L grade r --hot --jobs 2
 # labels last; refcheck.py hides references that would name a neighbour and fails if a function text is not nearest to its own part
 python3 tools/fab/labels.py "$W/r/clean.kicad_pcb" designs/hbridge/labels.json "$W/lab0.kicad_pcb"
-cp "$HERE/refcheck.py" designs/hbridge/labels.json "$W/"
+cp tools/fab/refcheck.py designs/hbridge/labels.json "$W/"
 docker run --rm -u 0 -v "$W":/w -w /w kicad/kicad:10.0 python3 refcheck.py lab0.kicad_pcb labels.json hbridge.kicad_pcb
 for e in pro dru; do cp "$W/r/clean.kicad_$e" "$W/hbridge.kicad_$e"; done   # after refcheck.py: KiCad writes a default .kicad_pro on save
 docker run --rm -u 0 -v "$W":/w -w /w kicad/kicad:10.0 kicad-cli pcb drc --severity-error --refill-zones --exit-code-violations -o drc.txt hbridge.kicad_pcb

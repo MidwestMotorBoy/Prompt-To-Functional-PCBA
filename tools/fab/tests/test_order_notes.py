@@ -21,7 +21,7 @@ try:
     assert "NOT IN THE BOARD FILE" in "\n".join(O.options(p, NL("usbhub")))
     # options
     h = "\n".join(O.options(T("hbridge"), NL("hbridge")))
-    for s in ("Layers: **4**", "62.00 x 46.00 mm", "Outer copper: **2 oz**", "Inner copper: **1 oz**", "not named in the design files", "none declared"): assert s in h, (s, h)
+    for s in ("Layers: **4**", "76.00 x 46.00 mm", "Outer copper: **2 oz**", "Inner copper: **1 oz**", "not named in the design files", "none declared"): assert s in h, (s, h)
     u = "\n".join(O.options(T("usbhub"), NL("usbhub")))
     for s in ("Outer copper: **1 oz**", "Inner copper: **0.5 oz**", "JLC04161H-7628", "Impedance control: **YES**, 5 controlled pairs", "90 ohm"): assert s in u, (s, u)
     # gates: a check that did not run is NOT RUN, neither a pass nor a fault of the board

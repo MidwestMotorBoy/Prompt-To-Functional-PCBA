@@ -63,6 +63,11 @@ def test_clearance():
     assert near(C(gnd2, "clearance")["measured"], 2.7) and gnd2["ok"] is True                # the zone, from the via's edge
     assert near(C(alone, "clearance")["measured"], 0.35)                                     # HV2 counts as another net here
 
+def test_clearance_without_copper_on_the_layer():
+    L = next(l for l in ("In1.Cu", "In2.Cu", "B.Cu") if run("hv", [dict(kind="clearance", nets=["HV2"], mm_min=1.5, layers=[l])])[0][0]["ok"])
+    assert L                                                                                 # nothing there to be near: met, not an error
+
+
 def test_near_decouple():
     r = [dict(kind="decouple", pin="U1.VDD", cap="C5", mm_max=3), dict(kind="decouple", pin="U1.1", cap="C5", mm_max=1.5, id="tight"),
          dict(kind="decouple", pin="U1.VDD", cap="C6", mm_max=3), dict(kind="decouple", pin="U1.VDD", cap="C7", mm_max=8),

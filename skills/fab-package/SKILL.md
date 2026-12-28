@@ -43,6 +43,18 @@ tools/layout/kicad.sh /tmp/silk "python3 silk_fix.py clean.kicad_pcb"      # add
 It hides hole and fiducial references, moves other references, and lists larger graphics to fix by hand. It only
 touches silk, but the file is now another file: package this one, and store it as the board of record.
 
+**Labels** come last, on the cleaned board. Write the function texts in `designs/<board>/labels.json` (format in the
+docstring of `tools/fab/labels.py`), then:
+
+```
+python3 tools/fab/labels.py clean.kicad_pcb designs/<board>/labels.json lab.kicad_pcb        # NO ROOM = exit 1
+cp tools/fab/refcheck.py designs/<board>/labels.json .; tools/layout/kicad.sh "$PWD" "python3 refcheck.py lab.kicad_pcb labels.json <board>.kicad_pcb"
+cp clean.kicad_pro <board>.kicad_pro; cp clean.kicad_dru <board>.kicad_dru                   # the save wrote default rules
+```
+
+`labels.py` may move a text up to 6 mm without saying so; `refcheck.py` stops on one that moved over 0.6 mm or stands
+nearer to another part, and hides references that would name a neighbour. Look at the render all the same.
+
 ## 3. Make the package
 
 ```

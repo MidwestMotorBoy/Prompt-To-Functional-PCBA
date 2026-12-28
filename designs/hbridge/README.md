@@ -180,7 +180,7 @@ Five times more copper resistance and inductance in `ripple.py` changes the hott
 | TVS rule (old soft-rule failure) | D101's ground pad has three more vias beside it |
 | Second review, 2026-12-28 | PWM mode rule, stop on a hung firmware, trip formula with offset, 26 V, 24 V and 15 A texts, sink current 200 mA |
 | Vias in small pads | The copper planner set 61 ground and supply vias inside small solder pads. `layout/viagap.py` moves them beside the pads |
-| Text beside the wrong part | `layout/refcheck.py`: a function text must be nearest to its own part, a reference that is nearer to another part is hidden |
+| Text beside the wrong part | `tools/fab/refcheck.py`: a function text must be nearest to its own part, a reference that is nearer to another part is hidden |
 | C401 | MPN text now names the 16 V part behind the code |
 
 The layout by the kit's own grade (field solvers and KiCad's DRC, no hardware):

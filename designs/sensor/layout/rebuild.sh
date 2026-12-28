@@ -15,7 +15,7 @@ $HEAVY $L clean $N
 $L rules $N clean || true        # one soft rule fails (esd_path J601 > D601, 2.55 mm for 2 mm): see the README
 # labels last, on the cleaned board; refcheck.py hides references that would name a neighbour and checks the function texts
 python3 "$REPO/tools/fab/labels.py" "$R/clean.kicad_pcb" "$HERE/../labels.json" "$OUT/lab0.kicad_pcb"
-cp "$HERE/refcheck.py" "$HERE/../labels.json" "$OUT/"
+cp "$REPO/tools/fab/refcheck.py" "$HERE/../labels.json" "$OUT/"
 for e in pro dru; do cp "$R/clean.kicad_$e" "$OUT/lab0.kicad_$e"; done
 K="docker run --rm -u 0 -v $OUT:/w -w /w kicad/kicad:10.0 sh -c"
 $K "python3 refcheck.py lab0.kicad_pcb labels.json sensor.kicad_pcb && rm -f lab0.* refcheck.py labels.json"

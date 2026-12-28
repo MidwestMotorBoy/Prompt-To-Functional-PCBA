@@ -169,7 +169,7 @@ Findings: `docs/design-reviews/2026-12-27/FINDINGS.md`.
 | Finding | What was done |
 |---|---|
 | C1, L1 labels | Top: supply polarity and voltage at J101; pin lists for J601, J401 and J501 beside them; 120R, PWR, STAT and every test pad. Underside: the function beside each pin of all four connectors, the supply maximum, and "RS-485 (NOT 24V)". The top has no room beside J401's screws |
-| L2 references | A reference is printed only where its own part is the nearest; the rest are hidden (`layout/refcheck.py`). 17 are visible. `rebuild.sh` makes an assembly drawing with the references (not JP601, which has none on that layer) |
+| L2 references | A reference is printed only where its own part is the nearest; the rest are hidden (`tools/fab/refcheck.py`). 17 are visible. `rebuild.sh` makes an assembly drawing with the references (not JP601, which has none on that layer) |
 | C2 mains rejection | Bring-up plan: ADC register 02h = 50h, read-back 0E 04 50 00. The firmware must do the same |
 | C3, L3 test points | 13 pads, 3 of them ground, and a power LED on 5V0 |
 | C4 C501 | CL10A475KO8NNNC, C19666, 4.7u 16V |

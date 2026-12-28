@@ -13,7 +13,7 @@ $L place rebuild "$D/moves.txt"
 if [ -f "$D/keep.routes.json" ]; then $L route rebuild --keep="$D/keep.routes.json"; else $L route rebuild; fi
 $L clean rebuild
 $L grade rebuild --hot
-F=$R/finish; mkdir -p "$F"; cp "$R/clean.kicad_pcb" "$F/c.kicad_pcb"; cp "$D/finish.py" "$D/hvlinks.py" "$D/refcheck.py" designs/hvboost/labels.json "$F/"
+F=$R/finish; mkdir -p "$F"; cp "$R/clean.kicad_pcb" "$F/c.kicad_pcb"; cp "$D/finish.py" "$D/hvlinks.py" tools/fab/refcheck.py designs/hvboost/labels.json "$F/"
 for e in pro dru; do cp "$R/clean.kicad_$e" "$F/c.kicad_$e"; cp "$R/clean.kicad_$e" "$F/f.kicad_$e"; cp "$R/clean.kicad_$e" "$F/hvboost.kicad_$e"; done
 docker run --rm -u 0 -v "$F:/w" -w /w $K sh -c "python3 finish.py c.kicad_pcb f.kicad_pcb; chmod a+rw *"
 python3 tools/fab/labels.py "$F/f.kicad_pcb" designs/hvboost/labels.json "$F/l.kicad_pcb"
