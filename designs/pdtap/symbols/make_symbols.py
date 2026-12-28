@@ -1,6 +1,6 @@
 """make_symbols.py: writes pdtap.kicad_sym. Run from this folder; it needs nothing from KiCad.
-One new symbol: TPS22965DSG, TI's load switch (SLVSBJ0F, pin table on p.4, package DSG WSON-8), which KiCad has no symbol for.
-Pin 9 is the thermal pad ("Tie to GND"). `sym` is the function of designs/usbdev/symbols/make_symbols.py."""
+Two new symbols. TPS22965DSG: TI's load switch (SLVSBJ0F, pin table on p.4, package DSG WSON-8), which KiCad has no symbol for.
+Pin 9 is the thermal pad ("Tie to GND"). CH224A: see its comment below. `sym` is the function of designs/usbdev/symbols/make_symbols.py."""
 def sym(name, ref, fp, desc, left, right, bottom=(), w=12.7):
     """left / right: lists of (number, name, type) or None for a gap; pins 2.54 mm apart"""
     n = max(len(left), len(right)); top = round((n // 2) * 2.54, 2); eff = "(effects (font (size 1.27 1.27)))"
@@ -22,7 +22,14 @@ def sym(name, ref, fp, desc, left, right, bottom=(), w=12.7):
 out = [sym("TPS22965DSG", "U", "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
            "5.7 V 6 A load switch, 16 mohm, adjustable rise time, quick output discharge, active-high ON, WSON-8",
            [("1", "VIN", "power_in"), ("2", "VIN", "power_in"), ("4", "VBIAS", "power_in"), None, ("3", "ON", "input"), None],
-           [("7", "VOUT", "power_out"), ("8", "VOUT", "passive"), None, ("6", "CT", "passive"), ("5", "GND", "power_in"), ("9", "GND", "power_in")], w=7.62)]
-print("pdtap.kicad_sym: TPS22965DSG")
+           [("7", "VOUT", "power_out"), ("8", "VOUT", "passive"), None, ("6", "CT", "passive"), ("5", "GND", "power_in"), ("9", "GND", "power_in")], w=7.62),
+       # pin table: WCH CH224 datasheet V2.1, tables 4-1 and 4-2 (docs/sourcing/replacements.md section 1); KiCad 10 only has the CH224K
+       sym("CH224A", "U", "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm",
+           "USB PD sink controller, 32 V input on VHV and VBUS, voltage chosen by a resistor on CFG1, ESSOP-10",
+           [("1", "VHV", "power_in"), ("8", "VBUS", "passive"), None, ("7", "CC1", "bidirectional"), ("6", "CC2", "bidirectional"),
+            ("4", "DP", "bidirectional"), ("5", "DM", "bidirectional")],
+           [("10", "PG", "open_collector"), None, ("9", "CFG1", "passive"), ("2", "CFG2", "passive"), ("3", "CFG3", "passive"), None,
+            ("11", "GND", "power_in")], w=7.62)]
+print("pdtap.kicad_sym: TPS22965DSG, CH224A")
 open("pdtap.kicad_sym", "w").write('(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "make_symbols.py")\n\t(generator_version "10.0")\n'
                                    + "\n".join(out) + "\n)\n")

@@ -14,7 +14,7 @@ declare(v3v3, kind="power", current_a=0.05, max_v=3.6)
 vout = declare(Net("5V_OUT"), kind="power", current_a=3.0, max_v=5.5)
 
 def pd_input(pd_ok_n):
-    """USB-C receptacle, TVS, CH224K sink controller asking for 9 V (R103 = 6.8k on CFG1). pd_ok_n: low when the contract is made."""
+    """USB-C receptacle, TVS, CH224A sink controller asking for 9 V (R103 = 6.8k on CFG1). pd_ok_n: low when the contract is made."""
     with block("PD Input"):
         section("USB-C receptacle and clamp")
         j = part("Connector", "USB_C_Receptacle_USB2.0_16P", "J101", "USB-C 16P", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
@@ -22,7 +22,7 @@ def pd_input(pd_ok_n):
         cc1, cc2 = Net("CC1"), Net("CC2")
         j["VBUS"] += vbus; j["GND"] += gnd; j["SHIELD"] += gnd
         j["CC1"] += cc1; j["CC2"] += cc2
-        j["D+", "D-", "SBU1", "SBU2"] += NC          # PD only: data pins unused (CH224K section 5.5)
+        j["D+", "D-", "SBU1", "SBU2"] += NC          # PD only: data pins unused
         # TVS2200 flat clamp (2026-12-26): an SMAJ20A clamps at 32.4 V, over the TPS54302's 30 V VIN abs max, and its
         # 20 V working voltage is under a 21 V PD bus. The TVS2200 works to 22 V and clamps at 27.7 V (datasheet p.3).
         # In-stock clone if TI stock runs out: C55616459 (Maxinmicro TVS2200DRVR(MX), used on the Monolith board).
@@ -31,29 +31,30 @@ def pd_input(pd_ok_n):
         d["IN"] += vbus; d["GND"] += gnd
         C("C101", "100n 50V", "0603", vbus, gnd, serves="J101.VBUS", LCSC="C14663", MPN="CC0603KRX7R9BB104")
 
-        section("CH224K PD sink controller")
-        u = part("Interface_USB", "CH224K", "U101", "CH224K", "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm",
-                 LCSC="C970725", MPN="CH224K")
-        vdd, det, cfg1, dpdm = Net("PD_VDD"), Net("PD_VBUS_DET"), Net("PD_CFG1"), Net("PD_DPDM")
-        u["VDD"] += vdd; u["GND"] += gnd; u["CC1"] += cc1; u["CC2"] += cc2
-        u["VBUS"] += det; u["CFG1"] += cfg1; u["CFG2", "CFG3"] += NC   # single-resistor mode: CFG2/3 must stay open
-        u["DP"] += dpdm; u["DM"] += dpdm                                # PD only: DP shorted to DM
+        section("CH224A PD sink controller")
+        # CH224A instead of the CH224K, which has no stock (owner's decision 2026-12-28). Same package and pin numbers, but pin 1 is VHV, a
+        # 32 V input of an internal regulator, and VBUS "must be shorted to VHV" (CH224 datasheet V2.1, read as text through WebFetch).
+        # A CH224K can still be fitted: R101 = 1k (0.03 W at 9 V; at 20 V it would be 0.28 W, too much for the 0603), R102 = 10k.
+        u = part("pdtap", "CH224A", "U101", "CH224A", "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm",
+                 LCSC="C42459160", MPN="CH224A",
+                 Notes="exposed pad size taken from KiCad's CH224K footprint; the drawing in the datasheet is a picture and was not read")
+        vhv, det, cfg1, dpdm = Net("PD_VHV"), Net("PD_VBUS_DET"), Net("PD_CFG1"), Net("PD_DPDM")
+        for n in (vhv, det): declare(n, kind="power", current_a=0.02, max_v=21, normal_v=9)     # supply columns in the text: 1.8 and 12 mA
+        u["VHV"] += vhv; u["GND"] += gnd; u["CC1"] += cc1; u["CC2"] += cc2
+        u["VBUS"] += det; u["CFG1"] += cfg1; u["CFG2", "CFG3"] += NC   # single-resistor mode: CFG2/3 may float (internal pull-ups)
+        u["DP"] += dpdm; u["DM"] += dpdm                                # PD only: DP shorted to DM, as on the CH224K (not in the CH224A text: UNVERIFIED)
         u["PG"] += pd_ok_n
-        R("R101", "1k", "1206", vbus, vdd, serves="U101.VDD", LCSC="C844867", MPN="CRCW12061K00FKEAHP",
-          Notes="VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF. "
-                "At 9 V into the 3.3 V VDD clamp it takes (9 - 3.3)^2 / 1k = 0.03 W; with the 20 V option 0.28 W (0.31 W at 21 V), "
-                "so it stays a 1206 rated 0.75 W, not an 0603's 0.1 W")
-        C("C102", "1u 25V", "0603", vdd, gnd, serves="U101.VDD", LCSC="C15849", MPN="CL10A105KB8NNNC")
-        R("R102", "10k", "0603", vbus, det, serves="U101.VBUS", LCSC="C25804", MPN="0603WAF1002T5E",
-          Notes="series resistor the datasheet asks for on the VBUS detect pin; value not confirmed against the PDF")
+        R("R101", "0R", "0603", vbus, vhv, serves="U101.VHV", LCSC="C21189", MPN="0603WAF0000T5E",
+          Notes="0 ohm for the CH224A: VHV sits on VBUS and draws some 2 to 12 mA. Kept as a part so that a CH224K can be fitted with 1k here (9 V only, 0.03 W)")
+        C("C102", "1u 50V", "0805", vhv, gnd, serves="U101.VHV", LCSC="C28323", MPN="CL21B105KBFNNNE")
+        R("R102", "0R", "0603", vbus, det, serves="U101.VBUS", LCSC="C21189", MPN="0603WAF0000T5E",
+          Notes="0 ohm for the CH224A: its VBUS pin must be shorted to VHV. 10k if a CH224K is fitted")
         R("R103", "6.8k 1%", "0603", cfg1, gnd, serves="U101.CFG1", LCSC="C23212", MPN="0603WAF6801T5E",
-          Notes="6.8k = 9 V request, the same on the CH224K and the CH224A. Options: 24k = 12 V, 56k = 15 V (CH224K 5.2.1). Not fitted = 20 V, "
-                "the first version of this board, on the CH224K only: it needs a charger that lists 20 V, which is guaranteed only from 45 W")
+          Notes="6.8k = 9 V request. CH224A options (V2.1 section 5.2.1): 24k = 12 V, 56k = 15 V, 120k = 20 V; 210k = 28 V is NOT allowed on this board. "
+                "Do not leave it open: the datasheet does not say what the CH224A then asks for")
         R("R104", "10k", "0603", v3v3, pd_ok_n, serves="U101.PG", LCSC="C25804", MPN="0603WAF1002T5E")
-        volts(8, cc1, cc2); volts(3.6, vdd, dpdm, pd_ok_n); volts(21, det); volts(3.6, cfg1)
-        waive("absmax: U101.VBUS", "the datasheet asks for a series resistor from this detect pin to VBUS (R102) and the part is made to "
-              "request 20 V, so the pin clamps and R102 limits the current. OPEN: R102's value is not confirmed against the datasheet "
-              "drawing; confirm before fabrication")
+        heat("U101", 0.11, "12 mA (the larger of the two supply figures in the datasheet text, columns not legible) x 9 V; the chip may lose 0.3 W")
+        volts(5.5, cc1, cc2); volts(3.6, dpdm, pd_ok_n, cfg1)
 
 def buck():
     """TPS54302 9 V (up to 20 V by option) -> 5.08 V, 3 A, 400 kHz: TI's 5 V design (SLVSDG6C table 7-2: 10 uH, 44 uF, 100k, 13.3k, 75 pF)."""
@@ -203,7 +204,7 @@ def mcu(isense, vout_sns, vin_sns, ntc, out_en, pd_ok_n):
         R("R405", "1k", "0603", v3v3, ap, LCSC="C21190", MPN="0603WAF1001T5E")
         R("R406", "1k", "0603", v3v3, ad, LCSC="C21190", MPN="0603WAF1001T5E",
           Notes="with D404 about 0.7 mA (Vf 2.6 V assumed at this current), 1.3 mA at Vf 2.0 V; with R104 U101.PG sinks 1.0 to 1.6 mA. "
-                "The pin's sink limit is UNVERIFIED: not found in the CH224K data sheet copies read")
+                "The pin's sink limit is UNVERIFIED: not found in the CH224 datasheet text")
         for ref, a, k_, col, lcsc in (("D403", ap, gnd, "yellow", "C89811"), ("D404", ad, pd_ok_n, "green", "C965804")):
             d = part("Device", "LED", ref, col, "LED_SMD:LED_0603_1608Metric", LCSC=lcsc, MPN=f"0603 {col} LED")
             d["A"] += a; d["K"] += k_
@@ -229,6 +230,9 @@ def testpoints():
             t[1] += net
 
 testpoints()
+
+# The load switch is an IC in series with the output: name the pads that carry the 3 A, so that the copper planner and the loss score see them
+CONSTRAINTS["copper"] = {"terminals": {"5V_SW": ["R301.2", "U302.1", "U302.2"], "5V_OUT": ["U302.7", "U302.8", "J301.1"]}}
 
 if __name__ == "__main__":
     comps, nets = build(sys.argv[1] if len(sys.argv) > 1 else "out")

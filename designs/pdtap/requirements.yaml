@@ -41,8 +41,8 @@ requirements:
     status: open
     rationale: >
       Review finding pdtap-C1: every PD charger above 15 W must offer 9 V, but 20 V only from 45 W. R103 = 6.8k on CFG1
-      asks for 9 V on the CH224K and the CH224A. The first version asked for 20 V (R103 open): leaving R103 out brings
-      that back, and then the charger must list 20 V, which is guaranteed only from 45 W. 24k = 12 V, 56k = 15 V.
+      asks for 9 V. The first version asked for 20 V, which is guaranteed only from 45 W; on the CH224A that is 120k (24k = 12 V, 56k = 15 V).
+      R103 must not be left open: the datasheet does not say what the CH224A then asks for.
       +-5 % is the PD tolerance. VBUS keeps max_v 21 V in top.py so that all options stay inside the ratings; only 9 V is budgeted here.
     verification: {method: analysis, check: limits gate max_v on VBUS}
     consumers: [top.py, limits, budgets.json:operating_point]
@@ -121,7 +121,7 @@ requirements:
     rationale: >
       Was 91 % at 20 V, from guessed losses. Now from TI's efficiency curve carried to 9 V in (sum in top.py, buck): 1.20 W
       with TI's inductor, so 0.95 W in U201. With L201 0.30 W, U302 0.225 W (25 mohm, the hot maximum), R301 0.09 W, U401 0.036 W,
-      R101 0.032 W and 0.075 W of copper the board loses 1.71 W on 15.07 W: 89.8 %.
+      U101 0.11 W and 0.075 W of copper the board loses 1.79 W on 15.07 W: 89.4 %.
     verification: {method: bench, check: input and output power at 9 V, 3 A}
     consumers: [budgets.power]
 
@@ -223,7 +223,7 @@ requirements:
     text: The USB-C receptacle shall act as a PD sink only, with no USB data.
     source: assumed
     status: open
-    rationale: CH224K sink controller; nothing in the prompt asks for data.
+    rationale: CH224A sink controller; nothing in the prompt asks for data.
     verification: {method: inspection, check: schematic}
     consumers: [top.py]
 
@@ -268,7 +268,7 @@ requirements:
     text: The board shall be a USB Type-C PD sink to the USB PD 3.0 rules for a fixed 9 V contract and meet no other standard.
     source: assumed
     status: open
-    rationale: The CH224K handles the contract; no compliance test is planned.
+    rationale: The CH224A handles the contract; no compliance test is planned.
     verification: {method: bench, check: contract with two chargers}
     consumers: [top.py]
 
@@ -278,7 +278,7 @@ requirements:
     value: {max: 30, unit: USD}
     source: assumed
     status: open
-    rationale: Prompt names JLCPCB assembly; the count and cost are assumed. The CH224K had no stock at JLC in the 2026-12-27 snapshot.
+    rationale: Prompt names JLCPCB assembly; the count and cost are assumed. The CH224A had 43 322 in stock in the parts snapshot of 2026-12-26.
     verification: {method: analysis, check: req.py cost}
     consumers: [budgets.cost]
 
@@ -298,7 +298,7 @@ budgets:
       - {what: U302 load switch, w: 0.225}
       - {what: R301 sense resistor, w: 0.09}
       - {what: U401 LDO from 5 V, w: 0.036}
-      - {what: R101 feed of the PD chip, w: 0.032}
+      - {what: U101 CH224A at 12 mA, w: 0.11}
     copper_w_max: 0.075
     copper_req: EFF-001
     copper_why: "0.5 % of the 15 W output: about 8 mohm in the 3 A path from the inductor through the sense resistor and the switch to the output connector."
@@ -321,9 +321,10 @@ budgets:
     util_max: 0.60
     parts:
       - {what: 0603 passives and LEDs, class: chip_0603, n: 43}
-      - {what: 1206 capacitors, R101 and sense resistor, class: chip_1206, n: 6}
+      - {what: 1206 capacitors and sense resistor, class: chip_1206, n: 5}
+      - {what: C102 0805, area_mm2: 5.5, n: 1}
       - {what: MWSA1004S inductor, area_mm2: 148, n: 1}
-      - {what: CH224K SSOP-10, area_mm2: 40.3, n: 1}
+      - {what: CH224A ESSOP-10, area_mm2: 40.3, n: 1}
       - {what: TPS54302 SOT-23-6, AP2112K and INA180 SOT-23-5, class: sot23_5_6, n: 3}
       - {what: STM32G030 TSSOP-20, class: tssop, n: 1}
       - {what: TPS22965 WSON-8, area_mm2: 7.0, n: 1}
@@ -343,7 +344,7 @@ budgets:
     pcb_usd_total: 30
     assembly_usd_total: 60
     bom:
-      - {what: CH224K, n: 1, usd_each: 0.4}
+      - {what: CH224A, n: 1, usd_each: 0.44}
       - {what: TPS54302, n: 1, usd_each: 0.5}
       - {what: INA180A2, n: 1, usd_each: 0.3}
       - {what: TPS22965, n: 1, usd_each: 0.4}

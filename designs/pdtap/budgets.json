@@ -6,8 +6,8 @@
   "why": "0.5 % of the 15 W output. The parts in the output path lose about 0.62 W at 3 A (constraints heat: inductor 0.30 W, load switch 0.225 W, sense resistor 0.09 W); 0.075 W of copper is about 8 mohm in the 3 A path from the inductor through the sense resistor and the switch to the output connector, with the 2 A input path. Full marks at half the budget."
  },
  "rise_k_max": 60,
- "rise_why": "85 C copper at 25 C ambient at the buck converter (0.95 W in a SOT-23-6 at 9 V in, the hot spot of the board). Junction: 85 + 0.95 W x 34.8 K/W (psi-JB, SLVSDG6C 5.4) = 118 C, under 125 C. The thermal model is still air on both faces with no enclosure. The parts lose 1.63 W in all. The old layout does not meet this: the review's solver gave 76 K with 1.1 to 1.2 W in the buck, so the re-layout needs more copper and vias at U201.",
- "_impedance": "No impedance rule: this board has no USB data pair. J101's D+ and D- are not connected (PD only) and the CH224K's DP and DM are tied together on PD_DPDM (top.py). Should data ever be wired, the kit's solver gives 90 ohm differential on this stack (the template's stack-up block, same as usbdev's) at 0.259 mm width and 0.15 mm gap on F.Cu or B.Cu (tools/layout/si/zcalc.py, 2026-12-26).",
+ "rise_why": "85 C copper at 25 C ambient at the buck converter (0.95 W in a SOT-23-6 at 9 V in, the hot spot of the board). Junction: 85 + 0.95 W x 34.8 K/W (psi-JB, SLVSDG6C 5.4) = 118 C, under 125 C. The thermal model is still air on both faces with no enclosure. The parts lose 1.68 W in all. NOT MET by the kit's default reading of the 2026-12-28 layout: 94 K, at pin 5 (EN, not connected), because the model puts a sixth of the heat into each pad. With one die joining the pins the pads come to 52 K. README, 'Heat'.",
+ "_impedance": "No impedance rule: this board has no USB data pair. J101's D+ and D- are not connected (PD only) and the CH224A's DP and DM are tied together on PD_DPDM (top.py). Should data ever be wired, the kit's solver gives 90 ohm differential on this stack (the template's stack-up block, same as usbdev's) at 0.259 mm width and 0.15 mm gap on F.Cu or B.Cu (tools/layout/si/zcalc.py, 2026-12-26).",
  "noise": {
   "default_mV": 10,
   "victims": {
@@ -16,7 +16,7 @@
  },
  "rules": [
   {"kind": "decouple", "pin": "U402.VDD", "cap": "C404", "mm_max": 3, "hard": false, "why": "100 nF at the MCU supply pin"},
-  {"kind": "decouple", "pin": "U101.VDD", "cap": "C102", "mm_max": 3, "hard": false, "why": "1 uF on the PD controller's internal regulator, at the pin"},
+  {"kind": "decouple", "pin": "U101.VHV", "cap": "C102", "mm_max": 3, "hard": false, "why": "1 uF at the PD controller's high-voltage input"},
   {"kind": "decouple", "pin": "U401.VOUT", "cap": "C402", "mm_max": 3, "hard": false, "why": "LDO output capacitor at the pin (stability)"},
   {"kind": "decouple", "pin": "U302.VIN", "cap": "C309", "mm_max": 3, "hard": false, "why": "1 uF at the load switch's input (SLVSBJ0F 10.1.2)"},
   {"kind": "near", "part": "C308", "to": "U302.CT", "mm_max": 3, "hard": false, "why": "rise-time capacitor: the CT trace must be as short as possible (SLVSBJ0F 12.1)"},

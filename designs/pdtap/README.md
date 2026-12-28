@@ -1,9 +1,9 @@
 # PD Tap: the second board through the flow
 
-> **Do not build `layout/` or `fab/`.** They belong to the older circuit (20 V request, P-FET switch, small inductor). The circuit
-> in `top.py` changed on 2026-12-27 and has no layout yet: that waits for the owner's decision on the PD chip (open item 1).
+> **State 2026-12-28:** circuit and layout agree, the layout is new (4 layers, `layout/`), and the design gates pass. The kit's thermal model
+> does not meet the 60 K budget in its default reading (see Heat), and several facts about the CH224A could not be read. Nothing was tested on hardware.
 
-Made 2026-12-10, circuit changed 2026-12-27, to find out how much of the prompt-to-PCBA flow is tied to the Monolith board. Everything here was
+Made 2026-12-10, circuit changed 2026-12-27 and 28, laid out again 2026-12-28, to find out how much of the prompt-to-PCBA flow is tied to the Monolith board. Everything here was
 produced in one cloud session with the repo's own tools. **Nothing has been ordered and nothing has been built.**
 Where the flow broke or needed a Monolith-specific workaround: `docs/second-board/FINDINGS.md`.
 
@@ -17,14 +17,14 @@ Answers assumed for the questions a requirements stage would ask (nobody was ask
 PD request 9 V (resistor option for 12 / 15 / 20 V); output switched by the MCU and off at reset; no protection against
 reverse feed; safe on a plain 5 V source (output stays off); 58 x 36 mm, four M2.5 holes, connectors on the edges.
 
-**Charger:** 9 V at 2 A or more, sold as a 20 W charger. The first version asked for 20 V; leaving R103 out brings that back, and then
-the charger must list 20 V, which is guaranteed only from 45 W.
+**Charger:** 9 V at 2 A or more, sold as a 20 W charger. The first version asked for 20 V. On the CH224A that is
+R103 = 120k, and then the charger must list 20 V, which is guaranteed only from 45 W. Do not leave R103 out: what the CH224A then asks for is not documented.
 
 ## Circuit (72 parts with 9 test points, 39 nets, five blocks in `top.py`)
 
 | Block | Parts |
 |---|---|
-| PD input | USB-C 16-pin receptacle, TVS2200 flat-clamp TVS, CH224K sink controller (R103 6.8k on CFG1 = 9 V) |
+| PD input | USB-C 16-pin receptacle, TVS2200 flat-clamp TVS, CH224A sink controller (R103 6.8k on CFG1 = 9 V) |
 | Buck | TPS54302, 10 uH (MWSA1004S-100MT), 10 uF + 100 nF in, 2 x 22 uF out, 100k / 13.3k = 5.08 V, 75 pF feed-forward |
 | Output | 10 mohm shunt + INA180A2 (1.5 V at 3 A), TPS22965 load switch with a 9 ms rise, screw terminal, dividers and NTC to the ADC |
 | MCU | AP2112K-3.3, STM32G030F6P6, SWD header, I2C/UART header, button, two LEDs for firmware, two that need none (3V3, PD contract) |
@@ -61,73 +61,78 @@ TI's efficiency curve (SLVSDG6C figure 7-2, read from the picture) gives 1.25 W 
 | The rest: 0.30 W + 0.034 W per volt of input | 0.72 W | 1.13 W | 0.61 W |
 | Sum | 1.25 W | 1.57 W | **1.20 W** (92.6 %) |
 
-Less 0.25 W assumed for TI's inductor, that is **0.95 W in U201**. Board: U201 0.95, L201 0.30, U302 0.225, R301 0.09, U401 0.036, R101 0.032 and
-copper 0.075 = 1.71 W, 89.8 % (EFF-001 asks 89 %). Input at 3 A: 1.88 A at 9 V, 1.98 A at 8.55 V, so a 9 V 2 A charger has almost no margin.
-U201's junction: 110 C with the budget's 90 K/W; TI gives 57.2 K/W on its EVM (79 C) and 118.9 K/W on the JEDEC board (138 C, too hot). The
-copper decides it.
+Less 0.25 W assumed for TI's inductor, that is **0.95 W in U201**. Board: U201 0.95, L201 0.30, U302 0.225, R301 0.09, U401 0.036, U101 0.11 and
+copper 0.075 (budget) = 1.79 W, 89.4 % (EFF-001 asks 89 %). Input at 3 A: 1.88 A at 9 V, 1.98 A at 8.55 V, so a 9 V 2 A charger has almost no margin.
+TI gives 57.2 K/W for U201 on its EVM (79 C at the junction) and 118.9 K/W on the JEDEC board (138 C, too hot). The copper decides it.
 
-## What was run on this circuit, and the result
+**On this layout** (`tools/copper/thermal.py`, bare board, still air, 25 C, +-19 %; board mean 27 K; `layout/die.py` prints the table):
+
+| U201's 0.95 W shared as | GND | SW | VIN | FB | EN (open) | BOOT |
+|---|---|---|---|---|---|---|
+| a sixth into each pin: the kit's default, and what the grade reports | 45 K | 56 K | 45 K | 71 K | **94 K** | 64 K |
+| a third each into GND, SW and VIN | 53 K | **70 K** | 54 K | 35 K | 38 K | 38 K |
+| one die that joins all pins, leads without resistance | **52 K** | 52 K | 52 K | 52 K | 52 K | 52 K |
+
+The budget is 60 K. The default reading misses it by half, but at a pin without copper that it forces a sixth of the heat into. The last row is the best
+case. The real figure lies between them and only a measurement settles it. With 52 K at the pins and TI's 35 K/W from junction to board the junction comes to 110 C
+at 25 C ambient (125 C allowed). U302 36 K, L201 39 K, R301 33 K.
+
+## Layout (`layout/`)
+
+58 x 36 mm, 4 layers (JLC04161H-7628, 1 oz outside, 0.5 oz inside), all parts on top. `layout/rebuild.sh <run>` makes the board again from its text files.
+
+- Power runs one way, left to right: J101, D101, C201 / C202 / U201, L201, C204 / C205, R301, U302, J301. C202 spans U201's VIN and GND pins, SW passes
+  between its pads. GND of U201 has 21 vias of its own, VIN 12 into a patch on In2.
+- R302 and R303 take the inner edges of R301's pads with their own tracks. TH301 sits on the ground copper that cools U201.
+- J101 stands 1.01 mm further out than before (x = 103.19), J301's wire entry is flush with the edge (x = 153.4). Outline and holes did not change.
+- 129 vias, none in or closer than 0.1 mm to a pad of up to 3 mm2; five in U101's thermal pad. Hand-soldered ground and 3V3 pins have thermal relief.
+
+## What was run, and the result
 
 | Stage | Result |
 |---|---|
-| Circuit as code, intent gate (`SYMBOL_DIRS=... ./build.sh`) | 72 parts, 39 nets, no findings; 4 waivers (CH224K VBUS pin; C206 on the feedback node; D301 working voltage; D301 clamp against U302) |
+| Circuit as code, intent gate (`SYMBOL_DIRS=... ./build.sh`) | 72 parts, 39 nets, no findings; 3 waivers (C206 on the feedback node; D301 working voltage; D301 clamp against U302) |
 | Drawn sheets | KiCad's netlist of the sheets equals the code netlist, 0 differences; `out/sheets/pdtap.pdf` |
 | ERC | 5 errors, all "power pin not driven" (the drawer puts no power flags on the sheets) |
 | Requirements (`--draft`) | pass; 19 assumed answers still unsigned |
-| Sourcing | FAIL on one line: CH224K, not in stock. J301, J401 and J402 have no code and are hand-fitted |
-| Order code against part (`second_source.py`) | 56 codes, 0 mismatched, CH224K not in the snapshot |
-| Simulation | pass (tolerances, rise time, inrush) |
-| schcheck | 0 findings |
+| Sourcing | pass, 0 FAIL, 18 warnings (snapshot of 2026-12-26). J301, J401 and J402 have no code and are hand-fitted |
+| Order code against part (`second_source.py`) | 56 codes, 0 mismatched |
+| Simulation; schcheck | pass (tolerances, rise time, inrush); 0 findings |
 | Bring-up plan (`bringup/plan.md`) | regenerated, gate pass; nothing measured |
+| KiCad DRC, zones refilled | 0 errors, 0 unconnected |
+| Layout grade (`layout.sh grade --hot`) | gate pass; hot loop 0.70 nH (limit 3.75); copper loss 0.052 W (budget 0.075); 9 of 9 soft rules; no hard rules are declared |
+| Thermal budget 60 K | **not met by the default reading, 94 K** (see Heat) |
+| `tools/review/usecheck.py` | pass, 0 fail, 1 warning (nets without a probe point) |
+| Fab package (`tools/fab/make_fab.sh`) | board gate pass, gerber DFM pass with 13 warnings; `fab/` holds order notes, BOM and CPL. 13 rotations to check in the preview |
 
-## Changes 2026-12-27 after review
+## Changes 2026-12-27 and 28 after review
 
 | Finding | What was done |
 |---|---|
-| C1 20 V request | 9 V: R103 = 6.8k, the same value on the CH224K and CH224A. VBUS 2 A; its 21 V ceiling stays, so the 12, 15 and 20 V options stay legal |
+| C1 20 V request | 9 V: R103 = 6.8k. VBUS 2 A; its 21 V ceiling stays, so the 12, 15 and 20 V options stay legal |
 | C2 no feed-forward capacitor | C206, 75 pF C0G across R201 (TI table 7-2) |
 | C3 no real soft start | TPS22965 load switch for Q301, Q302, R305, R306 and C308; numbers above |
-| C4 PD chip | **Not changed: the owner decides.** U101, R101, R102 and C102 are as they were |
+| C4 PD chip | CH224A (owner's choice, 2026-12-28): the CH224K has no stock. Pin 1 is VHV on VBUS: R101 = R102 = 0 ohm, C102 1 uF 50 V 0805, own limits file, waiver on the VBUS pin dropped. To fit a CH224K instead: R101 = 1k, R102 = 10k, 9 V only |
 | C5 heat too low | From TI's curve at 9 V in, above. EFF-001 is 89 % at 9 V (was 91 % at 20 V). L201 is MWSA1004S-100MT |
 | C6 no light, no test points | D403 on 3V3, D404 on PD_OK_N, nine test points |
-| C7 CFG1 limit | 8 V, with CC1 and CC2 (V2.1 section 8.1.3) |
+| C7 CFG1 limit | 3.8 V on the CH224A |
+| J101 1 mm too deep; overlapping references; vias in pads; 6-layer stack | New layout, above |
 | Order codes | C403 16 V part, R202, TH301, L201 and SW401 have real codes. SW401 is the B3U-1000P without the locating boss: same pads, no peg hole |
 | Limits | TPS54302, TPS22965, AP2112 (VIN), INA180 and STM32G030 now quote the PDF with its page |
 | 5 V tolerance | The stated +-2 % was narrower than the parts: +-4.5 % (4.86 to 5.30 V) is their worst case |
 
-## For the next layout
-
-- L201's body is 11 x 10 mm (pads 13.6 mm across), against 7.3 x 6.6 mm: place it first.
-- U201 needs GND and VIN copper with vias comparable to TI's EVM: the old layout reached 76 K rise in the review, against a 60 K budget.
-- Place C309 and C308 at U302, C206 at U201.FB, away from SW. `labels.json` holds the texts.
-- `tools/layout/boards/pdtap` (template, `place_rules.json`, `grade_pairs.json`) still names Q301 and has the old parts.
-- J101 sits 1 mm too deep (`mech.json`, x = 104.2): the review asks for the maker's drawing first.
-
-## The older board (`layout/`, `fab/`), for the record
-
-Made 2026-12-10 to 12-26 from the first circuit; none of these results hold for the circuit above.
-
-| Stage | Command | Result |
-|---|---|---|
-| First board | `tools/import/netlist_to_board.py` + `place/park.py` | 5 fixed parts and 4 holes placed, 55 parts parked; pin/pad check clean |
-| Placement | `layout.sh moves`, `place` (pack `tools/layout/boards/pdtap`) | check 0 FAIL, 3 WARN; 0 DRC errors |
-| Route, cleanup | `layout.sh route`, `clean` | 0 unconnected, 0 DRC errors |
-| Grade | `layout.sh grade --hot --no-coup` | gate pass; hot loop 0.69 nH (limit 3.75), first capacitor 0.27 nH |
-| Fab files | `tools/fab/make_fab.sh` | pre-fab gate pass; gerbers, BOM, CPL, order notes in `fab/` |
-
-It uses a 6-layer, 2 oz stack copied from Monolith; this board would be a 4-layer board. Its silkscreen references overlap, power pads have vias
-in them, and its CPL rotations are unchecked.
+The first board (6 layers, 20 V, P-FET switch, 2026-12-10 to 26) and its fab files are in the git history.
 
 ## Open items before anyone builds this
 
-1. **PD chip.** CH224K has no stock; the CH224A needs R101 = R102 = 0 ohm, C102 at 50 V and its own limits file. Owner's decision. If the CH224K
-   stays: the values of R101 and R102 are not confirmed against the drawing in the data sheet.
-2. **CH224K pin limits** come from web copies. PG's sink current is unverified: here 1.0 to 1.6 mA (R104 plus D404). What the chip does when the charger
-   does not list 9 V is not stated either.
+1. **CH224A, read as text only** (WCH V2.1 through a web fetch; no drawings): not found are PG's sink current limit (here 1.0 to 1.6 mA, R104 plus D404),
+   what it does when the charger does not list 9 V, whether DP and DM should be tied for PD only (they are, as on the CH224K), which supply figure
+   applies (1.8 or 12 mA; 12 is budgeted), and the size of the exposed pad (KiCad's CH224K footprint is used). Look at the drawing before ordering.
+2. **U201's temperature**: see Heat. Measure it at 9 V in, 3 A out before trusting 3 A for long. J101's position comes from public footprints, not the maker's drawing.
 3. **D301 does not protect U302.** The SMAJ5.0A clamps from 6.4 V up, 9.2 V at full surge; U302's output pin stands 6 V. Do not hot-plug motors, relays or
    long cables on J301. The old P-FET stood 20 V.
 4. **U302 in a hard short** and in a start into full load: see "Output switch". Unverified until tested.
 5. L201's ratings are catalogue values; Sunlord's own sheet was not read. The 0.25 W for TI's inductor is assumed.
 6. U302's symbol is made here from TI's pin table. The KiCad footprint's name and thermal pad (DSG0008A, 0.9 x 1.6 mm) agree with TI's drawing; its other
    pads were not measured against it.
-7. No second schematic review of the changed circuit, no firmware, nothing tested on hardware.
+7. No second schematic review of the changed circuit; the layout pictures were looked at only by the agent that drew them; no firmware, nothing tested on hardware.

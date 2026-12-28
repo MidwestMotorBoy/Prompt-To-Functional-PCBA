@@ -1,5 +1,5 @@
 {
- "_doc": "Bring-up facts for PD Tap that the netlist cannot carry: what VBUS is with each kind of source, what the CH224K (resistor-strapped to 9 V, no firmware) asks for, where a current-limited bench supply can go in, what the blank STM32 does, and the functional checks. Written 2026-12-26, rewritten 2026-12-27 for the changed circuit (9 V contract, TPS22965 load switch, test points) from the design files, the TPS54302 and TPS22965 PDFs and web copies of the others; nothing here has been tried on hardware. 'UNVERIFIED from memory' marks every fact not read from a datasheet page. Keys the tool does not read (by_state, entry, _note) are kept as notes for the person at the bench.",
+ "_doc": "Bring-up facts for PD Tap that the netlist cannot carry: what VBUS is with each kind of source, what the CH224A (resistor-strapped to 9 V, no firmware) asks for, where a current-limited bench supply can go in, what the blank STM32 does, and the functional checks. Written 2026-12-26, rewritten 2026-12-27 and 2026-12-28 (CH224A) for the changed circuit (9 V contract, TPS22965 load switch, test points) from the design files, the TPS54302 and TPS22965 PDFs and web copies of the others; nothing here has been tried on hardware. 'UNVERIFIED from memory' marks every fact not read from a datasheet page. Keys the tool does not read (by_state, entry, _note) are kept as notes for the person at the bench.",
  "sources": [
   {
    "id": "usb5",
@@ -9,7 +9,7 @@
    "v": 5.0,
    "connector": "J101",
    "i_first_a": 0.05,
-   "why": "A computer port, a plain 5 V charger or any USB-A to C cable. A source that speaks no PD only ever gives vSafe5V (4.75 to 5.5 V at the source, USB Type-C spec; UNVERIFIED from memory), so this is the most current-limited and lowest-voltage first power. The CH224K gets no Source_Capabilities, VBUS stays 5 V and PG stays released. The TPS54302 UVLO rises at 3.8/4.1/4.4 V (SLVSDG6C 5.5), so the buck starts and runs at up to 100 % duty (6.3.10) with 5 V a little under VBUS, enough for the 3.3 V LDO and the MCU: the board can be programmed in this state, and D403 (yellow) lights without firmware. Expected draw about 6 to 14 mA (CH224K shunt 1.7 mA through R101, D403 1.4 mA, blank STM32 running its bootloader a few mA, dividers 0.3 mA; IC currents UNVERIFIED from memory), so the idle window is capped at 40 mA."
+   "why": "A computer port, a plain 5 V charger or any USB-A to C cable. A source that speaks no PD only ever gives vSafe5V (4.75 to 5.5 V at the source, USB Type-C spec; UNVERIFIED from memory), so this is the most current-limited and lowest-voltage first power. The CH224A gets no Source_Capabilities, VBUS stays 5 V and PG stays released. The TPS54302 UVLO rises at 3.8/4.1/4.4 V (SLVSDG6C 5.5), so the buck starts and runs at up to 100 % duty (6.3.10) with 5 V a little under VBUS, enough for the 3.3 V LDO and the MCU: the board can be programmed in this state, and D403 (yellow) lights without firmware. Expected draw about 6 to 24 mA (CH224A 2 to 12 mA, D403 1.4 mA, blank STM32 running its bootloader a few mA, dividers 0.3 mA; IC currents UNVERIFIED from memory), so the idle window is capped at 40 mA."
   },
   {
    "id": "bench9",
@@ -21,7 +21,7 @@
    "i_first_a": 0.1,
    "ovp_v": 10.0,
    "entry": "TP3 is VBUS, TP1 and TP2 are GND. A 1 mm pad and a thin wire are fine for this stage's 100 mA; for the load tests feed J101 (breakout plug or charger), not a test pad.",
-   "why": "The first full-voltage stage. A PD charger gives 2 A or more and the board has no fuse, so U201, D101 and the input capacitors should see 9 V first from a supply limited to 100 mA. With CC open the CH224K is powered through R101 but has no partner, which is harmless. OVP 10 V: above the contract's 9.45 V, far under every rating (VBUS is declared to 21 V for the 12, 15 and 20 V options of R103). Expected draw about 10 mA: (9 - 3.3) V / R101 1k = 5.7 mA into the CH224K's shunt regulator (CH224DS1 section 7, 0 to 30 mA), plus about 3 to 5 mA for the 5 V side referred to 9 V."
+   "why": "The first full-voltage stage. A PD charger gives 2 A or more and the board has no fuse, so U201, D101 and the input capacitors should see 9 V first from a supply limited to 100 mA. With CC open the CH224A is powered but has no partner, which is harmless. OVP 10 V: above the contract's 9.45 V, far under every rating (VBUS is declared to 21 V for the 12, 15 and 20 V options of R103). Expected draw 5 to 17 mA: 2 to 12 mA into the CH224A (V2.1 text shows 1.8 and 12 mA, columns not legible), plus about 3 to 5 mA for the 5 V side referred to 9 V."
   }
  ],
  "rails": {
@@ -69,7 +69,7 @@
    "how": "SWD on J401 (pin 1 3V3 = VTref only, 2 SWCLK, 3 GND, 4 SWDIO, 5 NRST) with the board powered from the 5 V port; probe set to sense, not supply, the target voltage. ST-LINK or any CMSIS-DAP probe, connect under reset if the first attach fails. SWCLK shares the pin with BOOT0 (PA14-BOOT0, pin 19): keep the probe's SWCLK idle low or disconnected at power-up. A blank STM32G0 fails its empty-flash check and runs the ROM bootloader (USART1 PA9/PA10, USART2 PA2/PA3, I2C; AN2606, UNVERIFIED from memory), which does not drive PA6 (OUT_EN).",
    "ok": "the probe reads the Cortex-M0+ IDCODE 0x0BC11477 and device ID 0x466 (STM32G03x/G04x; both UNVERIFIED from memory), flash writes and verifies; after reset the firmware's heartbeat shows on D401",
    "idle_max_a": 0.03,
-   "why": "STM32G030F6P6 has SWD on PA13/PA14 by default after reset (DS12991; UNVERIFIED from memory). 30 mA at 5 V in: MCU at 16 MHz about 2 mA, D403 1.4 mA, two firmware LEDs through 1k at most 2.7 mA, CH224K 1.7 mA, INA180 0.26 mA maximum (SBOS741 features), dividers 0.3 mA: well under 15 mA expected"
+   "why": "STM32G030F6P6 has SWD on PA13/PA14 by default after reset (DS12991; UNVERIFIED from memory). 30 mA at 5 V in: MCU at 16 MHz about 2 mA, D403 1.4 mA, two firmware LEDs through 1k at most 2.7 mA, CH224A 2 to 12 mA, INA180 0.26 mA maximum (SBOS741 features), dividers 0.3 mA: under 20 mA expected"
   }
  },
  "states": [
@@ -81,12 +81,12 @@
    },
    "firmware": "blank",
    "setup": "On the 5 V port, blank firmware, DMM only. The tool places this after both S2 stages; do it straight after S2USB5, before the bench supply stage, or go back to the 5 V port (which is also where S3 programs the board).",
-   "note": "No PD partner: the CH224K only presents Rd on CC and VBUS stays 5 V. The buck runs at up to 100 % duty.",
+   "note": "No PD partner: the CH224A only presents Rd on CC and VBUS stays 5 V. The buck runs at up to 100 % duty.",
    "stop_if": [
     "VBUS at the board below 4.4 V",
-    "PD_VDD above 3.6 V"
+    "PD_VHV more than 0.1 V under VBUS (R101 open)"
    ],
-   "why": "vSafe5V and the Rp/Rd levels are from the USB Type-C specification (UNVERIFIED from memory); CH224K figures from CH224DS1 p.6-7",
+   "why": "vSafe5V and the Rp/Rd levels are from the USB Type-C specification (UNVERIFIED from memory); CH224A figures from CH224DS1 V2.1, read as text",
    "checks": [
     {
      "id": "V.VBUS",
@@ -103,18 +103,18 @@
      "feeds": "which sources the board runs from; firmware's 'no PD' detection threshold on VIN_SNS"
     },
     {
-     "id": "V.PD_VDD",
+     "id": "V.PD_VHV",
      "kind": "v",
-     "what": "PD_VDD (U101 pin 1, C102) at 5 V in",
+     "what": "PD_VHV (U101 pin 1, C102) at 5 V in",
      "measure": "DMM DC volts",
      "expect": {
-      "value": 3.3,
-      "min": 3.0,
-      "max": 3.4,
+      "value": 5.0,
+      "min": 4.4,
+      "max": 5.5,
       "unit": "V"
      },
-     "basis": "shunt regulator 3.24/3.3/3.36 V (CH224DS1 p.7); R101 1k passes only (5 - 3.3) V / 1k = 1.7 mA here, so a reading under 3.24 V means the CH224K needs more than that at 5 V (its operating current was not found in the datasheet: UNVERIFIED). Power-on reset is 2.2/2.4/2.6 V (p.7)",
-     "feeds": "R101 value: low enough to run the CH224K at 5 V"
+     "basis": "equal to VBUS: R101 is 0 ohm. The CH224A's VHV works from 3.3 to 30 V (CH224DS1 V2.1, read as text)",
+     "feeds": "R101 soldering"
     },
     {
      "id": "V.CC",
@@ -126,8 +126,8 @@
       "max": 2.04,
       "unit": "V"
      },
-     "basis": "the CH224K's Rd (5.1k) against the source's Rp: about 0.41 V for default USB power (A to C cable, 56k to 5 V), 0.92 V for 1.5 A, 1.68 V for 3 A (Type-C spec, UNVERIFIED from memory). 0 V on both means no Rd (U101 not working); near 5 V means Rd is missing",
-     "feeds": "CH224K soldering and both plug orientations of J101"
+     "basis": "the CH224A's Rd (5.1k) against the source's Rp: about 0.41 V for default USB power (A to C cable, 56k to 5 V), 0.92 V for 1.5 A, 1.68 V for 3 A (Type-C spec, UNVERIFIED from memory). 0 V on both means no Rd (U101 not working); near 5 V means Rd is missing",
+     "feeds": "CH224A soldering and both plug orientations of J101"
     },
     {
      "id": "I.idle5",
@@ -140,7 +140,7 @@
       "max": 0.03,
       "unit": "A"
      },
-     "basis": "CH224K 1.7 mA through R101, D403 1.4 mA, MCU about 2 mA at 16 MHz, firmware LEDs up to 2.7 mA if lit, INA180 0.26 mA max, dividers 0.3 mA (IC currents UNVERIFIED from memory)",
+     "basis": "CH224A 2 to 12 mA, D403 1.4 mA, MCU about 2 mA at 16 MHz, firmware LEDs up to 2.7 mA if lit, INA180 0.26 mA max, dividers 0.3 mA (IC currents UNVERIFIED from memory)",
      "feeds": "standby power on a 5 V port"
     },
     {
@@ -166,7 +166,7 @@
      "expect": {
       "ok": "D403 (yellow, 3V3) lit with 0.9 to 1.7 V across R405; D404 (green, PD OK) dark; D401 and D402 dark"
      },
-     "basis": "R405 1k from 3V3: (3.3 V - 1.6 to 2.6 V) / 1k. D404 returns to PD_OK_N, which R104 holds at 3.3 V while the CH224K's PG is released",
+     "basis": "R405 1k from 3V3: (3.3 V - 1.6 to 2.6 V) / 1k. D404 returns to PD_OK_N, which R104 holds at 3.3 V while the CH224A's PG is released",
      "feeds": "tells a dead buck (nothing lit) from a missing contract (yellow only)"
     }
    ],
@@ -187,9 +187,9 @@
    },
    "firmware": "programmed",
    "setup": "Programmed board, nothing on J301, firmware holding OUT_EN low. Plug a PD charger that lists 9 V at 2 A or more into J101 through a USB power meter that passes CC (a meter that breaks CC gives 5 V only). Scope or DMM on VBUS (TP3), DMM on PD_OK_N (TP7).",
-   "note": "Third power source, only after the bench9 stage passed. The CH224K negotiates on its own, with blank or programmed firmware; the MCU only reads PD_OK_N and VIN_SNS. VBUS is 5 V first, then 9 V. A charger has no current limit to set.",
+   "note": "Third power source, only after the bench9 stage passed. The CH224A negotiates on its own, with blank or programmed firmware; the MCU only reads PD_OK_N and VIN_SNS. VBUS is 5 V first, then 9 V. A charger has no current limit to set.",
    "stop_if": [
-    "the meter shows more than 9.9 V: R103 is open or wrong (open = 20 V request)",
+    "the meter shows more than 9.9 V: R103 is wrong (120k = 20 V request; open is not defined)",
     "the meter shows more than 60 mA with the output off",
     "U101 too hot to touch",
     "VBUS cycles between 5 V and 9 V (contract being dropped and remade)"
@@ -206,7 +206,7 @@
       "max": 9.45,
       "unit": "V"
      },
-     "basis": "R103 6.8k = 9 V request (CH224DS1 5.2.1 p.3); PD fixed-supply tolerance +-5 % (UNVERIFIED from memory). 20 V here means R103 is open",
+     "basis": "R103 6.8k = 9 V request (CH224DS1 5.2.1 p.3); PD fixed-supply tolerance +-5 % (UNVERIFIED from memory). 12 V or more here means R103 is wrong or open",
      "feeds": "PD strapping (R103); whether the input parts see what they were chosen for"
     },
     {
@@ -245,45 +245,44 @@
      "feeds": "whether D404 is bright enough at about 0.7 mA; R406 value"
     },
     {
-     "id": "V.PD_VDD",
+     "id": "V.PD_VHV",
      "kind": "v",
-     "what": "PD_VDD (U101 pin 1, C102) at 9 V",
+     "what": "PD_VHV (U101 pin 1, C102) at 9 V in",
      "measure": "DMM DC volts",
      "expect": {
-      "value": 3.3,
-      "min": 3.2,
-      "max": 3.4,
+      "value": 9.0,
+      "min": 8.5,
+      "max": 9.5,
       "unit": "V"
      },
-     "basis": "CH224K internal shunt regulator 3.24/3.3/3.36 V (CH224DS1 section 7 p.7); absolute maximum of the pin 3.6 V (p.6)",
-     "feeds": "R101 value (open item 1 of the design README)"
+     "basis": "equal to VBUS: R101 is 0 ohm. The CH224A's VHV works from 3.3 to 30 V (CH224DS1 V2.1, read as text)",
+     "feeds": "R101 soldering"
     },
     {
-     "id": "I.R101",
+     "id": "I.U101",
      "kind": "v",
-     "what": "voltage across R101 (VBUS to PD_VDD) at 9 V: 5.7 V means 5.7 mA and 0.03 W",
+     "what": "voltage across R101 (VBUS to PD_VHV) at 9 V: 0 V",
      "measure": "DMM across R101",
      "expect": {
-      "value": 5.7,
-      "min": 5.2,
-      "max": 6.2,
+      "max": 0.02,
       "unit": "V"
      },
-     "basis": "(9 - 3.3) V across 1k, 0.03 W in a 1206 rated 0.75 W; 5.7 mA is inside the CH224K shunt's 0 to 30 mA (p.7). With the 20 V option it would be 16.7 mA and 0.28 W",
-     "feeds": "R101 value (README open item 1)"
+     "basis": "0 ohm (at most 50 mohm) at 2 to 12 mA. A voltage here means R101 is a 1k (CH224K value) or a bad joint",
+     "feeds": "R101 value and joint"
     },
     {
      "id": "V.PD_VBUS_DET",
      "kind": "v",
-     "what": "PD_VBUS_DET (U101 pin 8, behind R102 10k) at 9 V",
+     "what": "PD_VBUS_DET (U101 pin 8, behind R102, 0 ohm) at 9 V",
      "measure": "DMM DC volts, 10 Mohm",
      "expect": {
       "value": 9.0,
+      "min": 8.5,
       "max": 9.5,
       "unit": "V"
      },
-     "basis": "absolute maximum of the CH224K VBUS detect pin is 13.5 V (CH224DS1 p.6), so 9 V is inside it even if the pin does not clamp. If the reading is well under VBUS the pin clamps or draws current: record it",
-     "feeds": "R102 value, and whether the 20 V option is allowed (waiver 'absmax: U101.VBUS' in top.py)"
+     "basis": "the CH224A's VBUS pin must be shorted to VHV (CH224DS1 V2.1, 7.2.1) and stands 32 V, so it reads VBUS",
+     "feeds": "R102 joint"
     },
     {
      "id": "I.idle9",
@@ -292,11 +291,11 @@
      "measure": "USB power meter",
      "expect": {
       "value": 0.011,
-      "min": 0.007,
+      "min": 0.006,
       "max": 0.025,
       "unit": "A"
      },
-     "basis": "5.7 mA through R101 plus about 3 to 8 mA for the 5 V side referred to 9 V (IC currents UNVERIFIED from memory)",
+     "basis": "2 to 12 mA into the CH224A plus about 3 to 8 mA for the 5 V side referred to 9 V (IC currents UNVERIFIED from memory)",
      "feeds": "standby power"
     },
     {
@@ -307,7 +306,7 @@
      "expect": {
       "ok": "VBUS stays at 9 V, PD_OK_N stays low, D404 stays lit, 5V_OUT stays off"
      },
-     "basis": "the CH224K is strapped by resistors and has no connection to the MCU except PG",
+     "basis": "the CH224A is strapped by resistors and has no connection to the MCU except PG",
      "feeds": "firmware sequencing after a watchdog reset"
     },
     {
@@ -320,11 +319,11 @@
       "max": 5.5,
       "unit": "V"
      },
-     "basis": "UNVERIFIED: the CH224K datasheet does not say what it does when its request is not listed; 5 V is expected from a charger that offers nothing else. Record both values, D404 too",
+     "basis": "UNVERIFIED: the CH224A datasheet does not say what it does when its request is not listed; 5 V is expected from a charger that offers nothing else. Record both values, D404 too",
      "feeds": "firmware rule for enabling the output (minimum VIN and PD_OK_N), and what the product tells the user about small chargers"
     }
    ],
-   "why": "A charger that lists 9 V at 2 A or more (sold as 20 W). R103 6.8k on CFG1 asks for 9 V: CH224DS1 section 5.2.1, p.3: CFG1 to GND 6.8k = 9 V, 24k = 12 V, 56k = 15 V, NC = 20 V. CFG2/CFG3 are open as the single-resistor mode needs. The charger starts at 5 V, the CH224K (powered through R101) requests the 9 V PDO and VBUS steps to 9 V +-5 % (PD spec vSrcNew; UNVERIFIED from memory), then PG pulls PD_OK_N low (p.2: open drain, 'Power Good by default, active low'). No current limit exists in this stage: do it only after the bench9 stage passed, through a USB power meter, with nothing on J301."
+   "why": "A charger that lists 9 V at 2 A or more (sold as 20 W). R103 6.8k on CFG1 asks for 9 V: CH224DS1 section 5.2.1, p.3: CFG1 to GND 6.8k = 9 V, 24k = 12 V, 56k = 15 V, 120k = 20 V (CH224A). CFG2/CFG3 are open, as the single-resistor mode needs. The charger starts at 5 V, the CH224A (powered from VBUS through R101, 0 ohm) requests the 9 V PDO and VBUS steps to 9 V +-5 % (PD spec vSrcNew; UNVERIFIED from memory), then PG pulls PD_OK_N low (p.2: open drain, 'Power Good by default, active low'). No current limit exists in this stage: do it only after the bench9 stage passed, through a USB power meter, with nothing on J301."
   },
   {
    "id": "out_on",
@@ -458,7 +457,7 @@
       "max": 2.0,
       "unit": "A"
      },
-     "basis": "15.07 W out and 1.71 W of losses (U201 0.95, L201 0.30, U302 0.225, R301 0.09, U401 0.036, R101 0.032, copper 0.075), over 9 V. U201's share comes from TI's curves at 12 and 24 V, not from a curve at 9 V",
+     "basis": "15.07 W out and 1.79 W of losses (U201 0.95, L201 0.30, U302 0.225, R301 0.09, U401 0.036, U101 0.11, copper 0.075), over 9 V. U201's share comes from TI's curves at 12 and 24 V, not from a curve at 9 V",
      "feeds": "efficiency (EFF-001: 89 % or better) and the heat figures in top.py; minimum charger rating"
     },
     {
@@ -769,7 +768,7 @@
   },
   {
    "rule": "Check that R103 is fitted and reads 6.8k (board unpowered) before the first PD charger",
-   "why": "with R103 open the CH224K asks for 20 V. The parts are rated for it, but R101 then takes 0.28 W, the U101 VBUS detect pin stands on an open waiver (13.5 V limit), and the plan's windows are for 9 V"
+   "why": "the datasheet does not say what the CH224A asks for with CFG1 open, and a 210k resistor would ask for 28 V, above every input part's rating (D101 22 V working, the buck 28 V). The plan's windows are for 9 V"
   },
   {
    "rule": "Use a USB power meter that passes CC; with a meter or cable that does not pass CC the board only ever sees 5 V",
@@ -788,10 +787,8 @@
    "why": "U302's VOUT pin stands 6 V (SLVSBJ0F 7.1) and D301 only clamps from 6.4 V up (9.2 V at full surge): nothing on the board holds an inductive kick under the pin's rating (open waiver 'clamp: D301' in top.py)"
   }
  ],
- "_sources_note": "Third in the order, after usb5 and bench9, is a PD charger with a 9 V PDO. It is written as the state 'pd9_contract' and not as a third source, because a source stage lists every pulled-up net at its pull-up voltage and would expect PD_OK_N at 3.3 V, when the CH224K's PG pin pulls it low once the contract is made (still so in round 2: the same row appears in every hint state and is left out with skip_checks).",
- "ceiling_waive": {
-  "U101.VDD": "CH224K VDD is fed from VBUS through R101 1k by design: the part's internal shunt holds VDD near 3.3 V and R101 limits the current (CH224K datasheet application circuit, read through a web copy by the pdtap hints agent; R101 takes 0.03 W at 9 V)"
- },
+ "_sources_note": "Third in the order, after usb5 and bench9, is a PD charger with a 9 V PDO. It is written as the state 'pd9_contract' and not as a third source, because a source stage lists every pulled-up net at its pull-up voltage and would expect PD_OK_N at 3.3 V, when the CH224A's PG pin pulls it low once the contract is made (still so in round 2: the same row appears in every hint state and is left out with skip_checks).",
+ "ceiling_waive": {},
  "skip_checks": {
   "S2USB5.V.NTC": "the tool takes the thermistor as a fixed 10k (1.65 V +-5 %), which only holds between about 23 and 27 C, and is wrong on a board warmed by load; S4A.V.NTC.room (room temperature, wide window) and S4D.V.NTC.hot replace it",
   "S2BENCH9.V.NTC": "the tool takes the thermistor as a fixed 10k (1.65 V +-5 %), which only holds between about 23 and 27 C, and is wrong on a board warmed by load; S4A.V.NTC.room (room temperature, wide window) and S4D.V.NTC.hot replace it",

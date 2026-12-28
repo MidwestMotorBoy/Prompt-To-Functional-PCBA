@@ -3,6 +3,20 @@
   "C203": 5.5,
   "C301": 0.1
  },
+ "copper": {
+  "terminals": {
+   "5V_OUT": [
+    "U302.7",
+    "U302.8",
+    "J301.1"
+   ],
+   "5V_SW": [
+    "R301.2",
+    "U302.1",
+    "U302.2"
+   ]
+  }
+ },
  "draw": {
   "U201": {
    "boot": "C203",
@@ -59,6 +73,10 @@
   "R301": {
    "w": 0.09,
    "why": "10 mohm at 3 A"
+  },
+  "U101": {
+   "w": 0.11,
+   "why": "12 mA (the larger of the two supply figures in the datasheet text, columns not legible) x 9 V; the chip may lose 0.3 W"
   },
   "U201": {
    "w": 0.95,
@@ -119,10 +137,10 @@
    "max_v": 3.6
   },
   "CC1": {
-   "max_v": 8
+   "max_v": 5.5
   },
   "CC2": {
-   "max_v": 8
+   "max_v": 5.5
   },
   "FB": {
    "max_v": 1
@@ -173,10 +191,16 @@
    "max_v": 3.6
   },
   "PD_VBUS_DET": {
-   "max_v": 21
+   "current_a": 0.02,
+   "kind": "power",
+   "max_v": 21,
+   "normal_v": 9
   },
-  "PD_VDD": {
-   "max_v": 3.6
+  "PD_VHV": {
+   "current_a": 0.02,
+   "kind": "power",
+   "max_v": 21,
+   "normal_v": 9
   },
   "SCL": {
    "max_v": 3.6
@@ -247,7 +271,7 @@
   "U101.VBUS": [
    "8"
   ],
-  "U101.VDD": [
+  "U101.VHV": [
    "1"
   ],
   "U201.BOOT": [
@@ -290,7 +314,7 @@
  },
  "serves": {
   "C101": "J101.VBUS",
-  "C102": "U101.VDD",
+  "C102": "U101.VHV",
   "C201": "U201.VIN",
   "C202": "U201.VIN",
   "C203": "U201.BOOT",
@@ -307,7 +331,7 @@
   "C403": "U402.VDD",
   "C404": "U402.VDD",
   "C405": "U402.NRST",
-  "R101": "U101.VDD",
+  "R101": "U101.VHV",
   "R102": "U101.VBUS",
   "R103": "U101.CFG1",
   "R104": "U101.PG",
@@ -315,7 +339,6 @@
   "R202": "U201.FB"
  },
  "waive": {
-  "absmax: U101.VBUS": "the datasheet asks for a series resistor from this detect pin to VBUS (R102) and the part is made to request 20 V, so the pin clamps and R102 limits the current. OPEN: R102's value is not confirmed against the datasheet drawing; confirm before fabrication",
   "clamp: D301 (SMAJ5.0A)": "OPEN: no 5 V TVS clamps below U302's 6 V absolute maximum. D301 takes the energy of a surge at the terminal; C304 and, through U302's body diode, C204, C205 and C309 slow it. An inductive or hot-plugged load is not covered",
   "exclusive: Buck 5V/5V: the node at U201.FB also carries C206": "C206 is TI's feed-forward capacitor across R201; no direct current flows in it",
   "standoff: D301 (SMAJ5.0A)": "the rail is 5.08 V nominal, 5.30 V at most with VFB and 1 % resistor tolerance, under the 6.4 V minimum breakdown; it costs leakage (up to 0.8 mA at 5.0 V), not a clamp. max_v 5.5 V is the declared ceiling, not a working voltage"

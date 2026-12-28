@@ -1,28 +1,230 @@
-{"_doc": "For the next layout of pdtap (circuit of 2026-12-27, not placed yet): all texts sit beside their part, none at a fixed point. Run tools/fab/labels.py on the cleaned board and add points or other sides where it says NO ROOM.",
+{
+ "_doc": "Printed texts of designs/pdtap/layout (placement of 2026-12-28), placed by tools/fab/labels.py and checked by tools/fab/refcheck.py. 'of' names the part a text belongs to.",
  "text": [
-  {"t": "USB-C PD IN", "by": "J101", "side": "top", "size": 1.0, "angle": 0},
-  {"t": "9V 2A CHARGER", "by": "J101", "side": "bottom", "size": 0.8, "angle": 0},
-  {"t": "5V OUT 3A MAX", "by": "J301", "side": "top", "size": 1.0, "angle": 0},
-  {"t": "SWD 3V3", "by": "J401", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "I2C UART 3V3", "by": "J402", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "3V3 ON", "by": "D403", "side": "bottom", "size": 0.8, "angle": 0},
-  {"t": "PD OK", "by": "D404", "side": "bottom", "size": 0.8, "angle": 0},
-  {"t": "LED G", "by": "D401", "side": "bottom", "size": 0.8, "angle": 0},
-  {"t": "LED R", "by": "D402", "side": "bottom", "size": 0.8, "angle": 0},
-  {"t": "BUTTON", "by": "SW401", "side": "bottom", "size": 0.8, "angle": 0},
-  {"t": "GND", "by": "TP1", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "GND", "by": "TP2", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "VBUS", "by": "TP3", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "5V", "by": "TP4", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "5VOUT", "by": "TP5", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "3V3", "by": "TP6", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "PDOK_N", "by": "TP7", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "ISENSE", "by": "TP8", "side": "right", "size": 0.8, "angle": 0},
-  {"t": "OUT_EN", "by": "TP9", "side": "right", "size": 0.8, "angle": 0}
+  {
+   "t": "USB-C",
+   "at": [
+    103.4,
+    108.6
+   ],
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "PD 9V 2A",
+   "at": [
+    103.4,
+    110.2
+   ],
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "5V OUT",
+   "at": [
+    152.6,
+    107.8
+   ],
+   "size": 1.0,
+   "angle": 0
+  },
+  {
+   "t": "3A MAX",
+   "at": [
+    152.6,
+    109.4
+   ],
+   "size": 1.0,
+   "angle": 0
+  },
+  {
+   "t": "3V3 ON",
+   "at": [
+    104.7,
+    124.4
+   ],
+   "of": "D403",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "PD OK",
+   "at": [
+    105.1,
+    126.0
+   ],
+   "of": "D404",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "LED G",
+   "at": [
+    105.1,
+    127.6
+   ],
+   "of": "D401",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "LED R",
+   "at": [
+    105.1,
+    129.2
+   ],
+   "of": "D402",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "PD TAP 2026-12",
+   "at": [
+    140.5,
+    103.0
+   ],
+   "size": 1.2,
+   "angle": 0
+  },
+  {
+   "t": "SWD",
+   "at": [
+    105.7,
+    134.7
+   ],
+   "of": "J401",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "I2C UART 3V3",
+   "by": "J402",
+   "side": "right",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "BUTTON",
+   "by": "SW401",
+   "side": "bottom",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "GND",
+   "by": "TP1",
+   "side": "right",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "GND",
+   "by": "TP2",
+   "side": "right",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "VBUS",
+   "by": "TP3",
+   "side": "right",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "5V",
+   "by": "TP4",
+   "side": "right",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "5VOUT",
+   "by": "TP5",
+   "side": "right",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "3V3",
+   "by": "TP6",
+   "side": "right",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "PDOK_N",
+   "by": "TP7",
+   "side": "top",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "ISENSE",
+   "by": "TP8",
+   "side": "right",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "OUT_EN",
+   "by": "TP9",
+   "side": "right",
+   "size": 0.8,
+   "angle": 0
+  },
+  {
+   "t": "+5V",
+   "at": [
+    156.6,
+    125.2
+   ],
+   "size": 0.8,
+   "angle": 90
+  },
+  {
+   "t": "GND",
+   "at": [
+    153.4,
+    111.6
+   ],
+   "size": 0.8,
+   "angle": 0
+  }
  ],
  "pins": {
-  "J301": {"names": {"1": "+5V", "2": "GND"}, "side": "left", "size": 1.0},
-  "J401": {"names": {"1": "3V3", "2": "CLK", "3": "GND", "4": "DIO", "5": "RST"}, "side": "top", "size": 0.8},
-  "J402": {"names": {"1": "GND", "2": "3V3", "3": "SDA", "4": "SCL", "5": "TX", "6": "RX"}, "side": "top", "size": 0.8}
+  "J301": {
+   "names": {
+    "1": "+5V",
+    "2": "GND"
+   },
+   "side": "left",
+   "size": 1.0,
+   "layer": "B"
+  },
+  "J401": {
+   "names": {
+    "1": "3V",
+    "2": "CK",
+    "3": "GND",
+    "4": "DIO",
+    "5": "RST"
+   },
+   "side": "top",
+   "size": 0.8
+  },
+  "J402": {
+   "names": {
+    "1": "GND",
+    "2": "3V",
+    "3": "SDA",
+    "4": "SCL",
+    "5": "TX",
+    "6": "RX"
+   },
+   "side": "top",
+   "size": 0.8
+  }
  },
- "refs": true}
+ "refs": true
+}

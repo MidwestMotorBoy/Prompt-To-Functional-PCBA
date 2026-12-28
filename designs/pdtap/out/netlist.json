@@ -15,14 +15,14 @@
   "C102": {
    "block": "PD Input",
    "fields": {
-    "LCSC": "C15849",
-    "MPN": "CL10A105KB8NNNC"
+    "LCSC": "C28323",
+    "MPN": "CL21B105KBFNNNE"
    },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
    "order": 5,
-   "section": "CH224K PD sink controller",
-   "value": "1u 25V"
+   "section": "CH224A PD sink controller",
+   "value": "1u 50V"
   },
   "C201": {
    "block": "Buck 5V",
@@ -402,40 +402,40 @@
   "R101": {
    "block": "PD Input",
    "fields": {
-    "LCSC": "C844867",
-    "MPN": "CRCW12061K00FKEAHP",
-    "Notes": "VDD feed from VBUS; value from WCH reference drawings, not confirmed against the PDF. At 9 V into the 3.3 V VDD clamp it takes (9 - 3.3)^2 / 1k = 0.03 W; with the 20 V option 0.28 W (0.31 W at 21 V), so it stays a 1206 rated 0.75 W, not an 0603's 0.1 W"
+    "LCSC": "C21189",
+    "MPN": "0603WAF0000T5E",
+    "Notes": "0 ohm for the CH224A: VHV sits on VBUS and draws some 2 to 12 mA. Kept as a part so that a CH224K can be fitted with 1k here (9 V only, 0.03 W)"
    },
-   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 4,
-   "section": "CH224K PD sink controller",
-   "value": "1k"
+   "section": "CH224A PD sink controller",
+   "value": "0R"
   },
   "R102": {
    "block": "PD Input",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E",
-    "Notes": "series resistor the datasheet asks for on the VBUS detect pin; value not confirmed against the PDF"
+    "LCSC": "C21189",
+    "MPN": "0603WAF0000T5E",
+    "Notes": "0 ohm for the CH224A: its VBUS pin must be shorted to VHV. 10k if a CH224K is fitted"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 6,
-   "section": "CH224K PD sink controller",
-   "value": "10k"
+   "section": "CH224A PD sink controller",
+   "value": "0R"
   },
   "R103": {
    "block": "PD Input",
    "fields": {
     "LCSC": "C23212",
     "MPN": "0603WAF6801T5E",
-    "Notes": "6.8k = 9 V request, the same on the CH224K and the CH224A. Options: 24k = 12 V, 56k = 15 V (CH224K 5.2.1). Not fitted = 20 V, the first version of this board, on the CH224K only: it needs a charger that lists 20 V, which is guaranteed only from 45 W"
+    "Notes": "6.8k = 9 V request. CH224A options (V2.1 section 5.2.1): 24k = 12 V, 56k = 15 V, 120k = 20 V; 210k = 28 V is NOT allowed on this board. Do not leave it open: the datasheet does not say what the CH224A then asks for"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 7,
-   "section": "CH224K PD sink controller",
+   "section": "CH224A PD sink controller",
    "value": "6.8k 1%"
   },
   "R104": {
@@ -447,7 +447,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 8,
-   "section": "CH224K PD sink controller",
+   "section": "CH224A PD sink controller",
    "value": "10k"
   },
   "R201": {
@@ -659,7 +659,7 @@
    "fields": {
     "LCSC": "C21190",
     "MPN": "0603WAF1001T5E",
-    "Notes": "with D404 about 0.7 mA (Vf 2.6 V assumed at this current), 1.3 mA at Vf 2.0 V; with R104 U101.PG sinks 1.0 to 1.6 mA. The pin's sink limit is UNVERIFIED: not found in the CH224K data sheet copies read"
+    "Notes": "with D404 about 0.7 mA (Vf 2.6 V assumed at this current), 1.3 mA at Vf 2.0 V; with R104 U101.PG sinks 1.0 to 1.6 mA. The pin's sink limit is UNVERIFIED: not found in the CH224 datasheet text"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
@@ -813,14 +813,15 @@
   "U101": {
    "block": "PD Input",
    "fields": {
-    "LCSC": "C970725",
-    "MPN": "CH224K"
+    "LCSC": "C42459160",
+    "MPN": "CH224A",
+    "Notes": "exposed pad size taken from KiCad's CH224K footprint; the drawing in the datasheet is a picture and was not read"
    },
    "footprint": "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm",
-   "lib": "Interface_USB:CH224K",
+   "lib": "pdtap:CH224A",
    "order": 3,
-   "section": "CH224K PD sink controller",
-   "value": "CH224K"
+   "section": "CH224A PD sink controller",
+   "value": "CH224A"
   },
   "U201": {
    "block": "Buck 5V",
@@ -1556,7 +1557,7 @@
     "8"
    ]
   ],
-  "PD_VDD": [
+  "PD_VHV": [
    [
     "C102",
     "1"
