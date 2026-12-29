@@ -19,3 +19,5 @@ Needs pyamg, numpy, scipy, shapely, gmsh (`apt-get install libglu1-mesa libxrend
 The outline and slots come from the core's data sheet cut-out drawing. Example: `designs/planarbuck`.
 
 **Always run on a finished board:** `copper_items.py` (KiCad's python), then `short_check.py`. KiCad's rule check does not see a pour that bridges two turns of a net-tie winding; this does. Both example boards' `make_board.sh` call it.
+
+**Before choosing a board winding at all**, read `payoff/README.md`: when it beats a bought inductor or transformer, and when it does not.
