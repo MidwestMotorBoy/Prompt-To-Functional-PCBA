@@ -14,6 +14,7 @@ commands. Start with `layout-flow`.
 | `layout-placement-team` | for the coordinating agent of a board worth more than an hour of placement: independent placers, blind pairwise judging, a merge by a lead engineer |
 | `layout-power-and-routing` | power copper plan and hand overrides, Kelvin taps, routing, closing, cleanup |
 | `layout-verify-and-grade` | the gate, the 100-point rubric, the picture review by a reviewer that did not lay the board out, solver caveats |
+| `planar-magnetics` | inductors and transformers wound in the board's copper around a bought ferrite core: core, turns, gap, winding from a JSON spec, inductance, loss and heat (`tools/planar`), shorted-turn proof on the finished board |
 | `bringup-stage` | after the schematic gate: the bring-up plan from `tools/bringup` (safe supply limits, power states, staged checks, hazards), board hints, and recording bench readings against the predictions |
 
 To use them as Claude skills, copy or link the five folders into `.claude/skills/`. The older Battery-Bank skills in

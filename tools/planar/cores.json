@@ -70,6 +70,15 @@
     2.5
    ],
    "r_max": 0.75
+  },
+  "loss_fit": {
+   "kW_m3": 130,
+   "f": 1000000.0,
+   "B": 0.03,
+   "a": 2.98,
+   "b": 2.5,
+   "max_over_typ": 2.3,
+   "note": "fit through the maker's two typical points, exponent of B assumed; use between 1 and 3 MHz"
   }
  },
  "E22/PLT22-3C95": {
@@ -179,6 +188,15 @@
     2.8
    ],
    "r_max": 0.8
+  },
+  "loss_fit": {
+   "kW_m3": 290,
+   "f": 100000.0,
+   "B": 0.2,
+   "a": 1.45,
+   "b": 2.6,
+   "max_over_typ": 2.0,
+   "note": "typical at 100 C; the point is the maker's, the exponents are assumed; use between 50 and 400 kHz"
   }
  }
 }

@@ -1,4 +1,7 @@
-# tools/planar: inductors made of board copper around bought cores
+# tools/planar: inductors and transformers made of board copper around bought cores
+
+**Start with `wind.py`**: draws, checks and solves any winding set on a rectangular-leg E core from one JSON spec (format in its header). How to design with it: `skills/planar-magnetics`.
+`inductor.py`, `design.py` and `winding6.py` are the fixed generators of the two example boards.
 
 - `cores.json`: cores that can be bought, with maker's data, stock and price. Add a core here first.
 - `inductor.py footprint <core> <out.kicad_mod>`: 3-turn winding on 4 layers as a KiCad net-tie footprint with the routed slots; stops if a turn is a closed ring or a via touches a wrong turn. `resistance` solves its DC ohms.
