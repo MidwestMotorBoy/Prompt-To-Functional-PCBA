@@ -1,11 +1,11 @@
 {
  "board": "hvboost",
- "generated": "2026-12-27T15:37:45Z",
+ "generated": "2026-12-29T18:43:49Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "ceab4614da18",
   "constraints": "154b979b4c7d",
-  "hints": "af2d66d298c5",
+  "hints": "a7beebcb4acd",
   "limits": "3b6fa0b38dd1"
  },
  "grade": null,
@@ -2500,7 +2500,7 @@
     "unit": "V"
    },
    "basis": "capacitors and terminal block are 250 V parts; D202 clamps dynamically higher than its 1 mA figure (VC 292 V at 1.4 A, SMAJ sheet p.21, far above the uA here). Stop above 230 V",
-   "feeds": "the 225 V fault figure every HV rating and the 1.25 mm spacing rule rest on",
+   "feeds": "the 225 V fault figure every HV rating and the 1.0 mm spacing rule rest on",
    "net": "HV",
    "hazardous": true
   },
@@ -2762,7 +2762,7 @@
   },
   {
    "rule": "HV_SW and SW_SRC: attach the probe with the power off (soldered test loop, probe-tip adapter or a spring tip held in a probe positioner) and take the hand away. This replaces the generic 'spring-tip' rule above: a hand-held spring tip on a 172 V node is not acceptable",
-   "why": "172 V swing in 20 ns, 1.25 mm from other copper; a slip shorts HV_SW to its neighbours"
+   "why": "172 V swing in 20 ns, 1.0 mm from other copper; a slip shorts HV_SW to its neighbours"
   },
   {
    "rule": "all clips, loads and rework go on with the power off and HV under 5 V; while HV is on: one hand, nothing adjusted, nothing touched, no metal jewellery, board fixed on an insulating surface with clear space around it",
@@ -2891,7 +2891,7 @@
   "status LED resistor value; firmware",
   "stop and find the short if it does",
   "the 10 s wait in the discharge rule",
-  "the 225 V fault figure every HV rating and the 1.25 mm spacing rule rest on",
+  "the 225 V fault figure every HV rating and the 1.0 mm spacing rule rest on",
   "thermal derating and copper area; calibrates the thermal model",
   "wait time in the safety rules; bleeder value",
   "what the 'high voltage present' LED can and cannot tell: a dark D204 is not proof of a discharged output",

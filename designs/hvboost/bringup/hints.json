@@ -795,7 +795,7 @@
       "unit": "V"
      },
      "basis": "capacitors and terminal block are 250 V parts; D202 clamps dynamically higher than its 1 mA figure (VC 292 V at 1.4 A, SMAJ sheet p.21, far above the uA here). Stop above 230 V",
-     "feeds": "the 225 V fault figure every HV rating and the 1.25 mm spacing rule rest on",
+     "feeds": "the 225 V fault figure every HV rating and the 1.0 mm spacing rule rest on",
      "hazardous": true,
      "net": "HV"
     },
@@ -940,7 +940,7 @@
   },
   {
    "rule": "HV_SW and SW_SRC: attach the probe with the power off (soldered test loop, probe-tip adapter or a spring tip held in a probe positioner) and take the hand away. This replaces the generic 'spring-tip' rule above: a hand-held spring tip on a 172 V node is not acceptable",
-   "why": "172 V swing in 20 ns, 1.25 mm from other copper; a slip shorts HV_SW to its neighbours"
+   "why": "172 V swing in 20 ns, 1.0 mm from other copper; a slip shorts HV_SW to its neighbours"
   },
   {
    "rule": "all clips, loads and rework go on with the power off and HV under 5 V; while HV is on: one hand, nothing adjusted, nothing touched, no metal jewellery, board fixed on an insulating surface with clear space around it",
