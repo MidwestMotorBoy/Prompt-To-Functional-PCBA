@@ -24,6 +24,18 @@
 
 Highest rectifier voltage 486 V (650 V parts). Output short: choke peak 20.3 A at 400 V (saturation 23 A for -30 %).
 
+## Why two rectifiers and a range switch
+
+Asked by the owner on 2026-12-29. `sim/rectifier_options.py`; LCSC list prices, no heatsinks or assembly. The 1200 V diode's hot drop is an estimate.
+
+| Option | Parts | Total loss 100 V 10 A | 200 V 5 A | 400 V 2.5 A |
+|---|---|---|---|---|
+| plain bridge, 1200 V diodes | $21 | 142 W | 87 W | 75 W |
+| split with range switch (used) | $39 | 98 W | 99 W | 80 W |
+| split, Q502 and Q503 as diodes | $30 | 106 W | 99 W | 80 W |
+
+The gain is in the primary: half the current in transistors and transformer copper under 175 V. Mostly over 175 V the plain bridge is the better choice; the owner has been asked.
+
 ## Insulation, assumed (the owner has not chosen a class)
 
 - Reinforced between mains and output, and between output and USB. Output floats up to 400 V from earth. Class I (earthed), overvoltage category II, pollution degree 2.
