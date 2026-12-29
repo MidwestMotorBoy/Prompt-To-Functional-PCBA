@@ -22,27 +22,29 @@ The gap is one layer of 0.127 mm (5 mil) Kapton film without adhesive between E 
 
 ## Inductance
 
-| | Value | From |
+| | Ideal winding (sim/inductance.py) | Copper as drawn on the finished board (tools/planar/drawn.sh) |
 |---|---|---|
-| Transformer magnetising inductance | 7.25 uH (7.0 used in the simulation) | sim/inductance.py, 3-D field model |
-| Leakage, primary to either secondary | 46 nH | same |
-| Leakage, secondary to secondary | 12 nH | same |
-| Resonant inductor | 1.81 uH | same |
-| Resistance at 80 C | primary 31.4, each secondary 8.8, inductor 2.6 mohm | tools/planar/winding6.py |
+| Transformer magnetising inductance | 7.25 uH | 7.25 uH |
+| Leakage, primary to either secondary, seen from the primary | 46 nH | 110 nH |
+| Leakage, secondary to secondary | 12 nH | 37 nH |
+| Resonant inductor | 1.81 uH | 1.82 uH |
+| Resistance at 80 C: primary, each secondary, inductor | 31.4, 8.8, 2.6 mohm | 31.2, 8.6, 2.7 mohm |
 
-Check of the field model: it gives the maker's AL for five gapped E22 cores within +2 to +8 %, always high. The film thickness matters more: it is the whole gap.
+The drawn copper has more leakage because the ideal model leaves out the terminals and the steps between layers. The simulation uses 1.93 uH in series (inductor plus leakage) and 7.0 uH magnetising.
+The ideal model gives the maker's AL for five gapped E22 cores within +2 to +8 %. The drawn-copper solve agrees within 2 % with a second method (a Neumann sum in air, no core). The film thickness matters more than either: it is the whole gap.
+The first version of this board, with the shorted turn, reads 0.005 uH and 0.34 turns in the same solve.
 
 ## Operation at 10 A (sim/operating.py, closed loop)
 
 | Input | Frequency | Loss | Efficiency | Ripple |
 |---|---|---|---|---|
-| 42 V | 151 kHz | 6.8 W | 94.6 % | 132 mVpp |
-| 48 V | 179 kHz | 6.3 W | 95.0 % | 82 mVpp |
-| 56 V | 222 kHz | 6.7 W | 94.7 % | 53 mVpp |
+| 42 V | 149 kHz | 6.8 W | 94.6 % | 132 mVpp |
+| 48 V | 176 kHz | 6.3 W | 95.0 % | 84 mVpp |
+| 56 V | 217 kHz | 6.7 W | 94.7 % | 56 mVpp |
 
 The bridge switches at zero voltage at every point tried. At 42 V the transformer loses 3.1 W in copper and 0.2 W in the core, the inductor 0.6 and 0.3 W. Core loss is the typical curve; the maker's limit is about twice that.
-Loop: phase margin 76 degrees or more and gain margin 16 dB or more at the corners tried (42 to 56 V, 1 to 10 A, opto gain 0.9 to 2.4). A 5 to 10 A step moves the output by 0.21 to 0.37 V peak to peak, ripple included.
-Primary switching loop: 0.79 nH (one grid position). The rectifier loops did not fit in this machine's memory and are not solved.
+Loop: phase margin 74 degrees or more and gain margin 15 dB or more at the corners tried (42 to 56 V, 1 to 10 A, opto gain 0.9 to 2.4). A 5 to 10 A step moves the output by 0.21 to 0.35 V peak to peak, ripple included.
+Primary switching loop: 0.79 nH, solved on the board with the short fixed, two grid positions. The rectifier loops did not fit in this machine's memory and are not solved.
 
 ## Heat at 10 A, 25 C still air (tools/planar/heat3d.py: every copper layer, every via, both cores)
 
@@ -73,10 +75,10 @@ other end of turn 1 on the top layer (`layout/pics/short-fixed.png`); the LX pou
 3. The core cut-outs follow the E22 sheet read as text, not its drawing. Check the fit with a 1:1 print and a real core. Terminal blocks: Phoenix footprint, WJ500V part of the same pitch.
 4. Plates and clamps stand about 3 mm below the board, so use standoffs. All soldered parts are on top.
 5. Below about 0.5 A at 56 V the converter runs at its top frequency and the simulation had not settled. Check light load.
-6. Snubbers are a first guess. 2 oz on inner layers costs more; with 1 oz inside, transformer copper loss rises from 3.1 to about 4.4 W.
+6. Snubbers are a first guess, made before the 37 nH between the secondaries was known. Look at the drain ringing first. 2 oz on inner layers costs more; with 1 oz inside, transformer copper loss rises from 3.1 to about 4.4 W.
 7. T1 and L1 show as "FAIL" in the sourcing report because their cores have no LCSC number. That is expected: they are bought separately and fitted by hand.
 8. 48 V side and 12 V side copper: 3 mm apart on every layer, except at C36 (1.8 mm between its own pads) and inside the transformer (0.1 mm of prepreg between primary and secondary layers).
 
 ## Rebuild
 
-`SYMBOL_DIRS=<KiCad symbols> ./build.sh`, `python3 sim/inductance.py`, `python3 sim/operating.py`, `layout/make_board.sh`, `layout/heat.sh`, then `tools/fab/make_fab.sh`.
+`SYMBOL_DIRS=<KiCad symbols> ./build.sh`, `python3 sim/inductance.py`, `python3 sim/operating.py`, `layout/make_board.sh`, `layout/heat.sh`, `tools/planar/drawn.sh layout/planarllc.kicad_pcb layout/drawn_job.json`, then `tools/fab/make_fab.sh`.
