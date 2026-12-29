@@ -1,7 +1,7 @@
 # planarllc: isolated 48 V to 12 V converter with its transformer in the board copper
 
 42 to 56 V in, 12 V at 10 A out (120 W). Half-bridge LLC at 150 to 230 kHz with a synchronous rectifier. The transformer (4 turns to 2 + 2) and the
-resonant inductor (2 turns) are both board copper around bought Ferroxcube E22 cores. 100 x 57 mm, 6 layers, 2 oz on every layer, 89 parts on top.
+resonant inductor (2 turns) are both board copper around bought Ferroxcube E22 cores. 100 x 57 mm, 6 layers, 2 oz on every layer, 92 parts on top.
 **Nothing has been ordered, built or measured.** Every number below is calculated.
 
 **Assumptions made by Claude** (Logan's request named none): the topology, 42 to 56 V in, 12 V 10 A out, still air at 25 C, and functional insulation only.
@@ -43,8 +43,22 @@ The first version of this board, with the shorted turn, reads 0.005 uH and 0.34 
 | 56 V | 217 kHz | 6.7 W | 94.7 % | 56 mVpp |
 
 The bridge switches at zero voltage at every point tried. At 42 V the transformer loses 3.1 W in copper and 0.2 W in the core, the inductor 0.6 and 0.3 W. Core loss is the typical curve; the maker's limit is about twice that.
-Loop: phase margin 74 degrees or more and gain margin 15 dB or more at the corners tried (42 to 56 V, 1 to 10 A, opto gain 0.9 to 2.4). A 5 to 10 A step moves the output by 0.21 to 0.35 V peak to peak, ripple included.
+Loop: phase margin 72 degrees or more and gain margin 15 dB or more at the corners tried (42 to 56 V, 1 to 10 A, opto gain 0.9 to 2.4). A 5 to 10 A step moves the output by 0.19 to 0.34 V peak to peak, ripple included.
 Primary switching loop: 0.79 nH, solved on the board with the short fixed, two grid positions. The rectifier loops did not fit in this machine's memory and are not solved.
+
+## Cold start (sim/start.py, 13 corners, 42 to 56 V)
+
+| | First version | This version | Limit |
+|---|---|---|---|
+| Highest output during start | 12.95 V | 12.47 V | over-voltage trip, 13 V at the lowest (was about 12.5 V) |
+| Peak tank current | 48 to 88 A | 19 to 31 A | about 33 A, where L1's core saturates hot |
+| Resonant capacitor | 110 to 199 V | 54 to 77 V | 100 V rating |
+| Over-current pin | up to 2.1 V | up to 0.85 V | stops at 0.9 to 1.1 V, latches off at 1.8 to 2.2 V |
+
+The first version would most likely have tripped its own protection at power-up. An earlier model hid the current surge because it fed the opto LED from a fixed 12 V; on the board the LED is fed from the output, which starts at zero.
+The UCC25600 then starts at only 224 kHz, too close to the 181 kHz resonance for an empty output capacitor. Fixes: Q5 with R28 and R29 raises the first frequency to about 335 kHz and fades out as the soft-start pin passes 2.5 V;
+C8 went from 47 to 470 nF (about 0.3 s soft start); D4 went from 12 to 13 V, so the over-voltage trip lies between about 13 and 15.4 V.
+Not known: whether the controller's burst mode (above 300 to 400 kHz) also acts during soft start. If it does, it delays the start until the frequency has come down. L1's saturation is not in the simulation. Watch the tank current on the first power-up.
 
 ## Heat at 10 A, 25 C still air (tools/planar/heat3d.py: every copper layer, every via, both cores)
 
@@ -70,6 +84,7 @@ other end of turn 1 on the top layer (`layout/pics/short-fixed.png`); the LX pou
 
 ## Open
 
+- Q5's data sheet could not be opened here. The pins follow the standard BC847BPDW1 order; check them against LRC's sheet before ordering.
 1. Measure both inductances on the first board before applying power; trim with film thickness.
 2. Unread: Infineon and Lite-On sheets (blocked here). FET and opto numbers come from the JLC parts table; the opto's bandwidth (30 kHz), the FETs' 6 ns turn-off overlap and the core-loss exponents are assumed.
 3. The core cut-outs follow the E22 sheet read as text, not its drawing. Check the fit with a 1:1 print and a real core. Terminal blocks: Phoenix footprint, WJ500V part of the same pitch.
@@ -81,4 +96,4 @@ other end of turn 1 on the top layer (`layout/pics/short-fixed.png`); the LX pou
 
 ## Rebuild
 
-`SYMBOL_DIRS=<KiCad symbols> ./build.sh`, `python3 sim/inductance.py`, `python3 sim/operating.py`, `layout/make_board.sh`, `layout/heat.sh`, `tools/planar/drawn.sh layout/planarllc.kicad_pcb layout/drawn_job.json`, then `tools/fab/make_fab.sh`.
+`SYMBOL_DIRS=<KiCad symbols> ./build.sh`, `python3 sim/inductance.py`, `python3 sim/operating.py`, `python3 sim/start.py`, `layout/make_board.sh`, `layout/heat.sh`, `tools/planar/drawn.sh layout/planarllc.kicad_pcb layout/drawn_job.json`, then `tools/fab/make_fab.sh`.

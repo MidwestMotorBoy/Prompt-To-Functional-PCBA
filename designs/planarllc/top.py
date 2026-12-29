@@ -9,12 +9,12 @@ pg, gnd, vin_c, vin, v12 = Net("PGND"), Net("GND"), Net("VIN_CONN"), Net("VIN"),
 volts(0, pg, gnd)
 declare(vin_c, kind="power", current_a=3.1, max_v=64, normal_v=56)      # 120 W / 0.93 / 42 V; the TVS starts to conduct at 64 V
 declare(vin, kind="power", current_a=3.1, max_v=64, normal_v=56)
-declare(v12, kind="power", current_a=10.0, max_v=15, normal_v=12.05)    # OVP trips at 12.5 to 14.5 V
+declare(v12, kind="power", current_a=10.0, max_v=15.5, normal_v=12.05)  # OVP trips between about 13 and 15.4 V
 SO8, FET, OPTO = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "Package_TO_SOT_SMD:TDSON-8-1", "Package_DIP:SMDIP-4_W9.53mm"
 TERM = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 rr = {"10R": "C22859 0603WAF100JT5E", "100R": "C22775 0603WAF1000T5E", "220R": "C22962 0603WAF2200T5E", "820R": "C23253 0603WAF8200T5E", "1k": "C21190 0603WAF1001T5E", "1.2k": "C22765 0603WAF1201T5E", "1.54k": "C22842 0603WAF1541T5E",
-      "2.2k": "C4190 0603WAF2201T5E", "6.8k": "C23212 0603WAF6801T5E", "7.5k": "C23234 0603WAF7501T5E", "10k": "C25804 0603WAF1002T5E", "13k": "C22797 0603WAF1302T5E", "38.3k": "C23034 0603WAF3832T5E", "64.9k": "C14891 0603WAF6492T5E", "110k": "C25805 0603WAF1103T5E", "300k": "C23024 0603WAF3003T5E"}
-cc = {"100n 100V": "C15725 CL10B104KC8NNNC", "100n 50V": "C14663 CC0603KRX7R9BB104", "1u 50V": "C15849 CL10A105KB8NNNC", "2.2u 25V": "C57895 CL10A225KA8NNNC", "4.7n 100V": "C327158 AC0603KRX7R0BB472", "68n 50V": "C31658 CL10B683KB8NNNC", "47n 50V": "C1622 CL10B473KB8NNNC", "10n 50V": "C1589 CL10B103KB8NNNC",
+      "2.2k": "C4190 0603WAF2201T5E", "6.8k": "C23212 0603WAF6801T5E", "7.5k": "C23234 0603WAF7501T5E", "10k": "C25804 0603WAF1002T5E", "22k": "C31850 0603WAF2202T5E", "13k": "C22797 0603WAF1302T5E", "38.3k": "C23034 0603WAF3832T5E", "64.9k": "C14891 0603WAF6492T5E", "110k": "C25805 0603WAF1103T5E", "300k": "C23024 0603WAF3003T5E"}
+cc = {"100n 100V": "C15725 CL10B104KC8NNNC", "100n 50V": "C14663 CC0603KRX7R9BB104", "1u 50V": "C15849 CL10A105KB8NNNC", "2.2u 25V": "C57895 CL10A225KA8NNNC", "4.7n 100V": "C327158 AC0603KRX7R0BB472", "68n 50V": "C31658 CL10B683KB8NNNC", "470n 25V": "C1623 CL10B474KA8NNNC", "10n 50V": "C1589 CL10B103KB8NNNC",
       "1n C0G 50V": "C163508 CL10C102JB8NNNC", "150p C0G 50V": "C37298 CL10C151JB8NNNC"}
 def r(ref, v, a, b, **k): l, m = rr[v].split(); return R(ref, v, "0603", a, b, LCSC=l, MPN=m, **k)
 def c(ref, v, a, b, **k): l, m = cc[v].split(); return C(ref, v, "0603", a, b, LCSC=l, MPN=m, **k)
@@ -47,8 +47,11 @@ with block("Half bridge and resonant tank"):
     u1["DT"] += dt; u1["RT"] += rt; u1["OC"] += oc; u1["SS"] += ss; u1["GD1"] += gd1; u1["GD2"] += gd2; u1["GND"] += pg; u1["VCC"] += vcc
     c("C7", "1u 50V", vcc, pg, serves="U1.VCC"); r("R6", "7.5k", dt, pg, serves="U1.DT", Notes="200 ns dead time")
     r("R7", "1.54k", rt, pg, serves="U1.RT", Notes="lowest frequency 130 kHz"); r("R8", "820R", rt, ropto, serves="U1.RT", Notes="limits the highest frequency to about 330 kHz")
-    c("C8", "47n 50V", ss, pg, serves="U1.SS", Notes="26 ms soft start")
-    volts(5, dt, rt, ss, ropto); volts(5, oc); volts(12.6, gd1, gd2)
+    c("C8", "470n 25V", ss, pg, serves="U1.SS", Notes="about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip")
+    q5 = part("Transistor_BJT", "BC847BPDW1", "Q5", "BC847BPDW1", "Package_TO_SOT_SMD:SOT-363_SC-70-6", LCSC="C164103", MPN="LBC847BPDW1T1G", Notes="start-up helper: raises the first switching frequency from 224 to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 65 A")
+    ssf, rth = Net("SS_F"), Net("RT_H"); q5["C1"] += vcc; q5["B1"] += ss; q5["E1"] += ssf; q5["B2"] += ssf; q5["E2"] += rth; q5["C2"] += pg
+    r("R28", "820R", rt, rth, serves="U1.RT", Notes="keeps the RT pin below its 5 mA limit"); r("R29", "22k", ssf, pg)
+    volts(5, dt, rt, ss, ropto, ssf, rth); volts(5, oc); volts(12.6, gd1, gd2)
     section("Driver and half bridge")
     u2 = part("planarllc", "UCC27201A", "U2", "UCC27201ADR", SO8, LCSC="C913823", MPN="UCC27201ADR")
     sw = declare(Net("SW"), kind="switching", current_a=7.1, swing_v=56, edge_ns=60, max_v=64, normal_v=56); hb, ho, lo, gh, gl = (Net(n) for n in ("HB", "HO", "LO", "GH", "GL"))
@@ -104,11 +107,11 @@ with block("Feedback and over-voltage"):
     u6 = part("Reference_Voltage", "TL431DBZ", "U6", "TL431AIDBZR", "Package_TO_SOT_SMD:SOT-23", LCSC="C23892", MPN="TL431AIDBZR"); u6["K"] += k; u6["REF"] += ref_; u6["A"] += gnd
     r("R22", "38.3k", vs, ref_, serves="U6.REF"); r("R23", "10k", ref_, gnd, serves="U6.REF"); r("R24", "1k", vs, ff); c("C33", "1n C0G 50V", ff, ref_, serves="U6.REF")
     r("R25", "6.8k", ref_, cm, serves="U6.REF"); c("C34", "10n 50V", cm, k); c("C35", "150p C0G 50V", ref_, k)
-    volts(15, vs, vled, la, k, ff, cm); volts(2.6, ref_)
+    volts(15.5, vs, vled, la, k, ff, cm); volts(2.6, ref_)
     expect("12V", "VREF * (1 + Rtop / Rbot)", 12.05, 0.02, "V", at="U6.REF", VREF="TL431.VREF", Rtop="R22", Rbot="R23")
     waive("exclusive: Feedback and over-voltage/12V", "R25, C33 and C35 are the type 3 compensation; they carry no direct current")
     section("Over-voltage latch")
-    z = part("Device", "D_Zener", "D4", "BZT52C12", "Diode_SMD:D_SOD-123", LCSC="C173429", MPN="BZT52C12"); za, ol, oe = Net("OVP_Z"), Net("OVP_LED"), Net("OVP_E"); z["K"] += v12; z["A"] += za; r("R26", "220R", za, ol)
+    z = part("Device", "D_Zener", "D4", "BZT52C13", "Diode_SMD:D_SOD-123", LCSC="C173428", MPN="BZT52C13"); za, ol, oe = Net("OVP_Z"), Net("OVP_LED"), Net("OVP_E"); z["K"] += v12; z["A"] += za; r("R26", "220R", za, ol)
     o2 = part("Isolator", "LTV-817S", "U7", "LTV-817S-TA1-B", OPTO, LCSC="C109226", MPN="LTV-817S-TA1-B", Notes="pulls OC above 2 V: the converter stays off until the input is removed"); o2[1] += ol; o2[2] += gnd; o2[4] += vcc; o2[3] += oe
     r("R27", "1k", oe, oc, serves="U1.OC"); volts(3, za, ol); volts(12.6, oe)
     section("Noise return between the two sides, and test points")
