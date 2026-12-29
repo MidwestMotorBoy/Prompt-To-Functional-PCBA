@@ -16,14 +16,18 @@ SIG = 5.8e7 / (1 + 0.00393 * 60)                     # copper at 80 C
 def mesh(core, layers, xin, xout, hc, h0=0.35, gapped=True):
     """layers: list of (z_bottom, thickness), z measured from the plate's face, all mm. Core tags: 1 ferrite, 2 air, 10+ copper."""
     gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); o = gmsh.model.occ
-    W, H = 22.0, 16.0
+    W, H = max(22.0, 2 * core["outer"]), 16.0
     a, b, c, wh = core["leg"] / 2, core["inner"] / 2, core["outer"] / 2, core["window_h"]
     air = o.addRectangle(0, -H, 0, W, 2 * H + 3)
-    if gapped:
+    if gapped and core.get("spacer"): fe = [o.addRectangle(0, -core["plate"], 0, c, core["plate"])]
+    elif gapped:
         fe = [o.addRectangle(0, -core["plate"], 0, c, core["plate"]), o.addRectangle(0, wh, 0, c, core["back"]),
               o.addRectangle(b, 0, 0, c - b, wh), o.addRectangle(0, core["gap"], 0, a, wh - core["gap"])]
     else: fe = []
-    cu = [o.addRectangle(xin, z, 0, xout - xin, t) for z, t in layers]
+    layers = [(*l, xin, xout) if len(l) == 2 else l for l in layers]; sp = core.get("spacer", 0.0)
+    if gapped and sp:                                    # film under all legs: lift the whole E half
+        fe = [fe[0]] + [o.addRectangle(0, sp + wh, 0, c, core["back"]), o.addRectangle(b, sp, 0, c - b, wh), o.addRectangle(0, sp + core.get("gap", 0), 0, a, wh - core.get("gap", 0))]
+    cu = [o.addRectangle(x0, z, 0, x1 - x0, t) for z, t, x0, x1 in layers]
     _, m = o.fragment([(2, air)], [(2, t) for t in fe + cu]); o.synchronize()
     cu_s = [{t for _, t in m[1 + len(fe) + i]} for i in range(len(cu))]
     fe_s = {t for i in range(len(fe)) for _, t in m[1 + i]}
@@ -32,13 +36,13 @@ def mesh(core, layers, xin, xout, hc, h0=0.35, gapped=True):
     if fe_s: gmsh.model.addPhysicalGroup(2, sorted(fe_s), 1)
     for i, s in enumerate(cu_s): gmsh.model.addPhysicalGroup(2, sorted(s), 10 + i)
     ids = []
-    for i, (z, t) in enumerate(layers):
+    for i, (z, t, x0, x1) in enumerate(layers):
         f = gmsh.model.mesh.field.add("Box"); ids.append(f); e = 2 * hc
-        for k, v in dict(VIn=hc, VOut=h0 * 4, XMin=xin - e, XMax=xout + e, YMin=z - e, YMax=z + t + e, Thickness=6).items(): gmsh.model.mesh.field.setNumber(f, k, v)
+        for k, v in dict(VIn=hc, VOut=h0 * 4, XMin=x0 - e, XMax=x1 + e, YMin=z - e, YMax=z + t + e, Thickness=6).items(): gmsh.model.mesh.field.setNumber(f, k, v)
     f = gmsh.model.mesh.field.add("Box"); ids.append(f)
-    for k, v in dict(VIn=0.05, VOut=h0 * 4, XMin=a - .3, XMax=a + .3, YMin=-.05, YMax=core["gap"] + .1, Thickness=6).items(): gmsh.model.mesh.field.setNumber(f, k, v)
+    for k, v in dict(VIn=0.05, VOut=h0 * 4, XMin=a - .3, XMax=a + .3, YMin=-.05, YMax=core.get("gap", 0) + sp + .1, Thickness=6).items(): gmsh.model.mesh.field.setNumber(f, k, v)
     f = gmsh.model.mesh.field.add("Box"); ids.append(f)
-    for k, v in dict(VIn=h0, VOut=h0 * 4, XMin=0, XMax=c, YMin=-1.5, YMax=3.5, Thickness=10).items(): gmsh.model.mesh.field.setNumber(f, k, v)
+    for k, v in dict(VIn=h0, VOut=h0 * 4, XMin=0, XMax=c, YMin=-1.5, YMax=wh + 1.5, Thickness=10).items(): gmsh.model.mesh.field.setNumber(f, k, v)
     f = gmsh.model.mesh.field.add("Min"); gmsh.model.mesh.field.setNumbers(f, "FieldsList", ids); gmsh.model.mesh.field.setAsBackgroundMesh(f)
     for k in ("MeshSizeExtendFromBoundary", "MeshSizeFromPoints", "MeshSizeFromCurvature"): gmsh.option.setNumber("Mesh." + k, 0)
     gmsh.model.mesh.generate(2)
@@ -54,7 +58,25 @@ def mesh(core, layers, xin, xout, hc, h0=0.35, gapped=True):
 
 def solve(m, reg, turns, freq, mur=900.0, dirichlet_core=True):
     """turns: list of lists of layer numbers; layers in one list are in parallel. Returns (L per m, R per m, per-layer current)."""
-    ncu = sum(len(t) for t in turns); w = 2 * np.pi * freq
+    Y = admittance(m, reg, freq, mur); w = 2 * np.pi * freq; ncu = len(Y)
+    # one unknown voltage per turn; 1 A per turn
+    C = np.zeros((ncu, len(turns)))
+    for k, t in enumerate(turns): C[t, k] = 1
+    v = np.linalg.solve(C.T @ Y @ C, np.ones(len(turns))); I = Y @ C @ v; Z = v.sum()      # ohm per m of the half window
+    return Z.imag / w, Z.real, I
+
+
+def windings(Y, groups):
+    """Impedance matrix per metre of several windings. groups[w] = list of turns, each a list of conductors in parallel;
+    the turns of one winding are in series. A winding that carries no current is left open but its copper still has eddy currents."""
+    t = [(w, c) for w, g in enumerate(groups) for c in g]; C = np.zeros((len(Y), len(t))); S = np.zeros((len(t), len(groups)))
+    for k, (w, c) in enumerate(t): C[c, k] = 1; S[k, w] = 1
+    Zt = np.linalg.inv(C.T @ Y @ C); return S.T @ Zt @ S
+
+
+def admittance(m, reg, freq, mur=900.0):
+    """Current in each conductor for one volt per metre on each other one."""
+    ncu = int(reg.max()) - 9; w = 2 * np.pi * freq
     B = sk.Basis(m, sk.ElementTriP2()); D = B.with_element(sk.ElementTriP0())
     nu = np.where(reg == 1, 1 / (MU0 * mur), 1 / MU0); sg = np.where(reg >= 10, SIG, 0.0)
     K = sk.asm(sk.BilinearForm(lambda u, v, p: p["nu"] * dot(grad(u), grad(v))), B, nu=D.interpolate(nu))
@@ -67,12 +89,7 @@ def solve(m, reg, turns, freq, mur=900.0, dirichlet_core=True):
     S = (K + 1j * w * M).tocsr()[free][:, free].tocsc()
     lu = splu(S); X = np.stack([lu.solve(f[free].astype(complex)) for f in F], 1)      # A for unit volt/m on each layer
     # current in layer i for unit voltage gradient on layer j: I = sigma*(V*area - jw * int A)
-    Y = np.diag([SIG * a for a in area]).astype(complex) - 1j * w * np.stack([[f[free] @ X[:, j] for j in range(ncu)] for f in F])
-    # one unknown voltage per turn; 1 A per turn
-    C = np.zeros((ncu, len(turns)))
-    for k, t in enumerate(turns): C[t, k] = 1
-    v = np.linalg.solve(C.T @ Y @ C, np.ones(len(turns))); I = Y @ C @ v; Z = v.sum()      # ohm per m of the half window
-    return Z.imag / w, Z.real, I
+    return np.diag([SIG * a for a in area]).astype(complex) - 1j * w * np.stack([[f[free] @ X[:, j] for j in range(ncu)] for f in F])
 
 
 def foil_check():

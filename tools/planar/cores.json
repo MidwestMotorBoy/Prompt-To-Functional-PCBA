@@ -2,14 +2,183 @@
  "_doc": "Planar ferrite cores that can be bought. Dimensions mm, areas mm2, volume mm3, AL nH per turn squared, gap mm. Every row names where it was read. Stock and price are a snapshot, recheck before buying.",
  "E14/PLT14-3F4-A100": {
   "parts": [
-   {"mpn": "E14/3.5/5/R-3F4-A100-P", "what": "gapped E half", "stock": 7850, "seller": "Farnell 2103335 / Newark 24W5149", "price": "1.12 USD at 10 (sold in tens)", "read": "2026-12-29"},
-   {"mpn": "PLT14/5/1.5/S-3F4", "what": "plate with clamp slot", "stock": 7620, "seller": "element14 3055991 / Newark 68C5582", "price": "1.05 USD at 10 (sold in tens)", "read": "2026-12-29"},
-   {"mpn": "CLM-E14/PLT14", "what": "steel clamp", "stock": 3865, "seller": "DigiKey 1779-1290-ND / Farnell 926486", "price": "0.50 USD at 1", "read": "2026-12-29"}],
+   {
+    "mpn": "E14/3.5/5/R-3F4-A100-P",
+    "what": "gapped E half",
+    "stock": 7850,
+    "seller": "Farnell 2103335 / Newark 24W5149",
+    "price": "1.12 USD at 10 (sold in tens)",
+    "read": "2026-12-29"
+   },
+   {
+    "mpn": "PLT14/5/1.5/S-3F4",
+    "what": "plate with clamp slot",
+    "stock": 7620,
+    "seller": "element14 3055991 / Newark 68C5582",
+    "price": "1.05 USD at 10 (sold in tens)",
+    "read": "2026-12-29"
+   },
+   {
+    "mpn": "CLM-E14/PLT14",
+    "what": "steel clamp",
+    "stock": 3865,
+    "seller": "DigiKey 1779-1290-ND / Farnell 926486",
+    "price": "0.50 USD at 1",
+    "read": "2026-12-29"
+   }
+  ],
   "source": "Ferroxcube E14/3.5/5/R data sheet (CERN copy)",
-  "AL": 100, "AL_tol": 0.05, "gap": 0.3, "Ae": 14.2, "Amin": 10.9, "le": 16.4, "Ve": 230,
-  "Bmax_T": 0.35, "Bmax_note": "3F4: about 350 mT at 100 C, 1200 A/m",
-  "loss_ref": [{"f": 1e6, "B": 0.030, "typ_kW_m3": 130, "max_W_set": 0.07}, {"f": 3e6, "B": 0.010, "typ_kW_m3": 220, "max_W_set": 0.11}],
-  "leg": 3.0, "inner": 11.0, "outer": 14.0, "depth": 5.0, "window_h": 2.0, "back": 1.5, "plate": 1.5,
-  "cutout": {"centre": [3.2, 5.3], "inner_max": 10.6, "outer_min": 14.5, "clamp_min": [17.5, 2.5], "r_max": 0.75}
+  "AL": 100,
+  "AL_tol": 0.05,
+  "gap": 0.3,
+  "Ae": 14.2,
+  "Amin": 10.9,
+  "le": 16.4,
+  "Ve": 230,
+  "Bmax_T": 0.35,
+  "Bmax_note": "3F4: about 350 mT at 100 C, 1200 A/m",
+  "loss_ref": [
+   {
+    "f": 1000000.0,
+    "B": 0.03,
+    "typ_kW_m3": 130,
+    "max_W_set": 0.07
+   },
+   {
+    "f": 3000000.0,
+    "B": 0.01,
+    "typ_kW_m3": 220,
+    "max_W_set": 0.11
+   }
+  ],
+  "leg": 3.0,
+  "inner": 11.0,
+  "outer": 14.0,
+  "depth": 5.0,
+  "window_h": 2.0,
+  "back": 1.5,
+  "plate": 1.5,
+  "cutout": {
+   "centre": [
+    3.2,
+    5.3
+   ],
+   "inner_max": 10.6,
+   "outer_min": 14.5,
+   "clamp_min": [
+    17.5,
+    2.5
+   ],
+   "r_max": 0.75
+  }
+ },
+ "E22/PLT22-3C95": {
+  "parts": [
+   {
+    "mpn": "E22/6/16/R-3C95",
+    "what": "E half, no gap",
+    "stock": 2208,
+    "seller": "DigiKey 1779-1015-ND",
+    "price": "3.19 CAD at 1, 2.22 at 10",
+    "read": "2026-12-29"
+   },
+   {
+    "mpn": "PLT22/16/2.5/S-3C95",
+    "what": "plate with clamp slot",
+    "stock": 1862,
+    "seller": "DigiKey 1779-1147-ND",
+    "price": "28.50 ZAR at 1, 19.76 at 10",
+    "read": "2026-12-29"
+   },
+   {
+    "mpn": "CLM-E22/PLT22",
+    "what": "steel clamp",
+    "stock": 163044,
+    "seller": "DigiKey CLM-E22-PLT22 / Farnell 926541 (5852)",
+    "price": "0.48 EUR at 1",
+    "read": "2026-12-29"
+   }
+  ],
+  "source": "Ferroxcube E22/6/16/R + PLT22/16/2.5/S data sheet (dtsheet.com copy, read as text; cut-out numbers matched to features by the pattern of the E14 sheet) and the 3C95 material sheet (CERN copy)",
+  "AL_ungapped": 7360,
+  "Ae": 78.5,
+  "Amin": 72.6,
+  "le": 26.1,
+  "Ve": 2100,
+  "Bmax_T": 0.41,
+  "Bmax_note": "3C95: about 410 mT at 100 C, 1200 A/m",
+  "loss_max_W": [
+   {
+    "f": 100000.0,
+    "B": 0.2,
+    "W": 1.24
+   },
+   {
+    "f": 500000.0,
+    "B": 0.1,
+    "W": 1.18
+   }
+  ],
+  "loss_typ_kW_m3": [
+   {
+    "f": 100000.0,
+    "B": 0.2,
+    "T": 25,
+    "v": 350
+   },
+   {
+    "f": 100000.0,
+    "B": 0.2,
+    "T": 100,
+    "v": 290
+   }
+  ],
+  "maker_gapped": [
+   [
+    0.95,
+    160,
+    3
+   ],
+   [
+    0.55,
+    250,
+    3
+   ],
+   [
+    0.4,
+    315,
+    3
+   ],
+   [
+    0.28,
+    400,
+    5
+   ],
+   [
+    0.16,
+    630,
+    8
+   ]
+  ],
+  "leg": 5.0,
+  "inner": 16.8,
+  "outer": 21.8,
+  "depth": 15.8,
+  "window_h": 3.2,
+  "back": 2.5,
+  "plate": 2.5,
+  "cutout": {
+   "centre": [
+    5.25,
+    16.3
+   ],
+   "inner_max": 16.2,
+   "outer_min": 22.4,
+   "clamp_min": [
+    25.8,
+    2.8
+   ],
+   "r_max": 0.8
+  }
  }
 }

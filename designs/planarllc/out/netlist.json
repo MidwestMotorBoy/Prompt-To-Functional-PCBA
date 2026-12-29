@@ -1,0 +1,2056 @@
+{
+ "comps": {
+  "C1": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C46550424",
+    "MPN": "JVJ80V100M10X10",
+    "Notes": "damps the supply lead against the ceramics"
+   },
+   "footprint": "Capacitor_SMD:CP_Elec_10x10.5",
+   "lib": "Device:C_Polarized",
+   "order": 3,
+   "section": "Input 42 to 56 V",
+   "value": "100u 80V"
+  },
+  "C10": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 24,
+   "section": "Driver and half bridge",
+   "value": "100n 50V"
+  },
+  "C11": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C381466",
+    "MPN": "FS32X475K101EGG"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 29,
+   "section": "Driver and half bridge",
+   "value": "4.7u 100V"
+  },
+  "C12": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C381466",
+    "MPN": "FS32X475K101EGG"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 30,
+   "section": "Driver and half bridge",
+   "value": "4.7u 100V"
+  },
+  "C13": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C381466",
+    "MPN": "FS32X475K101EGG"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 31,
+   "section": "Driver and half bridge",
+   "value": "4.7u 100V"
+  },
+  "C14": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C381466",
+    "MPN": "FS32X475K101EGG"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 32,
+   "section": "Driver and half bridge",
+   "value": "4.7u 100V"
+  },
+  "C15": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C405303",
+    "MPN": "GRM31C5C2A104JA01L",
+    "Notes": "resonant capacitor: C0G only"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 35,
+   "section": "Resonant tank in the board copper",
+   "value": "100n C0G 100V"
+  },
+  "C16": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C405303",
+    "MPN": "GRM31C5C2A104JA01L",
+    "Notes": "resonant capacitor: C0G only"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 36,
+   "section": "Resonant tank in the board copper",
+   "value": "100n C0G 100V"
+  },
+  "C17": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C405303",
+    "MPN": "GRM31C5C2A104JA01L",
+    "Notes": "resonant capacitor: C0G only"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 37,
+   "section": "Resonant tank in the board copper",
+   "value": "100n C0G 100V"
+  },
+  "C18": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C405303",
+    "MPN": "GRM31C5C2A104JA01L",
+    "Notes": "resonant capacitor: C0G only"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 38,
+   "section": "Resonant tank in the board copper",
+   "value": "100n C0G 100V"
+  },
+  "C19": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C327158",
+    "MPN": "AC0603KRX7R0BB472"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 39,
+   "section": "Over-current sense on the resonant capacitor",
+   "value": "4.7n 100V"
+  },
+  "C2": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C577211",
+    "MPN": "CC1206KKX7R0BB225"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 5,
+   "section": "12 V bias for the primary side",
+   "value": "2.2u 100V"
+  },
+  "C20": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C31658",
+    "MPN": "CL10B683KB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 43,
+   "section": "Over-current sense on the resonant capacitor",
+   "value": "68n 50V"
+  },
+  "C21": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 45,
+   "section": "Synchronous rectifier",
+   "value": "1u 50V"
+  },
+  "C22": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C57895",
+    "MPN": "CL10A225KA8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 46,
+   "section": "Synchronous rectifier",
+   "value": "2.2u 25V"
+  },
+  "C23": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C163508",
+    "MPN": "CL10C102JB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 52,
+   "section": "Synchronous rectifier",
+   "value": "1n C0G 50V"
+  },
+  "C24": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C163508",
+    "MPN": "CL10C102JB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 54,
+   "section": "Synchronous rectifier",
+   "value": "1n C0G 50V"
+  },
+  "C25": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C309062",
+    "MPN": "CL32B226KAJNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 55,
+   "section": "Output",
+   "value": "22u 25V"
+  },
+  "C26": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C309062",
+    "MPN": "CL32B226KAJNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 56,
+   "section": "Output",
+   "value": "22u 25V"
+  },
+  "C27": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C309062",
+    "MPN": "CL32B226KAJNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 57,
+   "section": "Output",
+   "value": "22u 25V"
+  },
+  "C28": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C309062",
+    "MPN": "CL32B226KAJNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 58,
+   "section": "Output",
+   "value": "22u 25V"
+  },
+  "C29": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C309062",
+    "MPN": "CL32B226KAJNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 59,
+   "section": "Output",
+   "value": "22u 25V"
+  },
+  "C3": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C15725",
+    "MPN": "CL10B104KC8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 6,
+   "section": "12 V bias for the primary side",
+   "value": "100n 100V"
+  },
+  "C30": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C309062",
+    "MPN": "CL32B226KAJNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1210_3225Metric",
+   "lib": "Device:C",
+   "order": 60,
+   "section": "Output",
+   "value": "22u 25V"
+  },
+  "C31": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C46550462",
+    "MPN": "MA16V470M8X10",
+    "Notes": "polymer, 18 mohm"
+   },
+   "footprint": "Capacitor_SMD:CP_Elec_8x10",
+   "lib": "Device:C_Polarized",
+   "order": 61,
+   "section": "Output",
+   "value": "470u 16V"
+  },
+  "C32": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C15850",
+    "MPN": "CL21A106KAYNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "order": 67,
+   "section": "Regulation, type 3",
+   "value": "10u 25V"
+  },
+  "C33": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C163508",
+    "MPN": "CL10C102JB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 75,
+   "section": "Regulation, type 3",
+   "value": "1n C0G 50V"
+  },
+  "C34": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C1589",
+    "MPN": "CL10B103KB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 77,
+   "section": "Regulation, type 3",
+   "value": "10n 50V"
+  },
+  "C35": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C37298",
+    "MPN": "CL10C151JB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 78,
+   "section": "Regulation, type 3",
+   "value": "150p C0G 50V"
+  },
+  "C36": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C41018",
+    "MPN": "1206B222K202NT"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 83,
+   "section": "Noise return between the two sides, and test points",
+   "value": "2.2n 2kV"
+  },
+  "C4": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 10,
+   "section": "12 V bias for the primary side",
+   "value": "100n 50V"
+  },
+  "C5": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C15850",
+    "MPN": "CL21A106KAYNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "order": 12,
+   "section": "12 V bias for the primary side",
+   "value": "10u 25V"
+  },
+  "C6": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C15850",
+    "MPN": "CL21A106KAYNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "order": 13,
+   "section": "12 V bias for the primary side",
+   "value": "10u 25V"
+  },
+  "C7": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 17,
+   "section": "LLC controller",
+   "value": "1u 50V"
+  },
+  "C8": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C1622",
+    "MPN": "CL10B473KB8NNNC",
+    "Notes": "26 ms soft start"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 21,
+   "section": "LLC controller",
+   "value": "47n 50V"
+  },
+  "C9": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 23,
+   "section": "Driver and half bridge",
+   "value": "1u 50V"
+  },
+  "D1": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C135085",
+    "MPN": "SMBJ58A-13-F",
+    "Notes": "pin 1 is the cathode end; also conducts and blows F1 if the input is reversed"
+   },
+   "footprint": "Diode_SMD:D_SMB",
+   "lib": "Device:D_TVS",
+   "order": 2,
+   "section": "Input 42 to 56 V",
+   "value": "SMBJ58A"
+  },
+  "D2": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C2500",
+    "MPN": "BAV99,215",
+    "Notes": "pin 1 anode, pin 2 cathode, pin 3 the joint"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Diode:BAV99",
+   "order": 41,
+   "section": "Over-current sense on the resonant capacitor",
+   "value": "BAV99"
+  },
+  "D3": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C2286",
+    "MPN": "KT-0603R"
+   },
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "order": 64,
+   "section": "Output",
+   "value": "red"
+  },
+  "D4": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C173429",
+    "MPN": "BZT52C12"
+   },
+   "footprint": "Diode_SMD:D_SOD-123",
+   "lib": "Device:D_Zener",
+   "order": 79,
+   "section": "Over-voltage latch",
+   "value": "BZT52C12"
+  },
+  "F1": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C48467",
+    "MPN": "0451005.MRL"
+   },
+   "footprint": "Fuse:Fuse_Littelfuse-NANO2-451_453",
+   "lib": "Device:Fuse",
+   "order": 1,
+   "section": "Input 42 to 56 V",
+   "value": "5A 125V"
+  },
+  "J1": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C8465",
+    "MPN": "WJ500V-5.08-2P"
+   },
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+   "lib": "Connector:Screw_Terminal_01x02",
+   "order": 0,
+   "section": "Input 42 to 56 V",
+   "value": "42-56V IN"
+  },
+  "J2": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C8465",
+    "MPN": "WJ500V-5.08-2P"
+   },
+   "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+   "lib": "Connector:Screw_Terminal_01x02",
+   "order": 62,
+   "section": "Output",
+   "value": "12V 10A OUT"
+  },
+  "L1": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "MPN": "E22/6/16/R-3C95 + PLT22/16/2.5/S-3C95 + CLM-E22/PLT22",
+    "Notes": "two turns of board copper; 0.127 mm Kapton under all three legs of the core"
+   },
+   "footprint": "planarllc:L_PCB_E22_2T",
+   "lib": "planarllc:L_PCB2",
+   "order": 33,
+   "section": "Resonant tank in the board copper",
+   "value": "1.8uH 2T"
+  },
+  "L2": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C36414",
+    "MPN": "SWPA6045S470MT"
+   },
+   "footprint": "Inductor_SMD:L_Sunlord_SWPA6045S",
+   "lib": "Device:L",
+   "order": 11,
+   "section": "12 V bias for the primary side",
+   "value": "47uH 1.2A"
+  },
+  "Q1": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C534364",
+    "MPN": "BSC070N10NS5"
+   },
+   "footprint": "Package_TO_SOT_SMD:TDSON-8-1",
+   "lib": "Transistor_FET:BSC070N10NS5",
+   "order": 27,
+   "section": "Driver and half bridge",
+   "value": "BSC070N10NS5"
+  },
+  "Q2": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C534364",
+    "MPN": "BSC070N10NS5"
+   },
+   "footprint": "Package_TO_SOT_SMD:TDSON-8-1",
+   "lib": "Transistor_FET:BSC070N10NS5",
+   "order": 28,
+   "section": "Driver and half bridge",
+   "value": "BSC070N10NS5"
+  },
+  "Q3": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C3039672",
+    "MPN": "BSC026N04LS",
+    "Notes": "45 nC gate charge: two of them take 22 mA at 222 kHz from U4, whose regulator is only sure to give 41 mA"
+   },
+   "footprint": "Package_TO_SOT_SMD:TDSON-8-1",
+   "lib": "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated",
+   "order": 49,
+   "section": "Synchronous rectifier",
+   "value": "BSC026N04LS"
+  },
+  "Q4": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C3039672",
+    "MPN": "BSC026N04LS",
+    "Notes": "45 nC gate charge: two of them take 22 mA at 222 kHz from U4, whose regulator is only sure to give 41 mA"
+   },
+   "footprint": "Package_TO_SOT_SMD:TDSON-8-1",
+   "lib": "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated",
+   "order": 50,
+   "section": "Synchronous rectifier",
+   "value": "BSC026N04LS"
+  },
+  "R1": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C23024",
+    "MPN": "0603WAF3003T5E",
+    "Notes": "with R2: starts at 38.8 V, stops at 34 V"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 7,
+   "section": "12 V bias for the primary side",
+   "value": "300k"
+  },
+  "R10": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C17675",
+    "MPN": "0805W8F470KT5E"
+   },
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "lib": "Device:R",
+   "order": 26,
+   "section": "Driver and half bridge",
+   "value": "4.7R"
+  },
+  "R11": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C22797",
+    "MPN": "0603WAF1302T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 40,
+   "section": "Over-current sense on the resonant capacitor",
+   "value": "13k"
+  },
+  "R12": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C22765",
+    "MPN": "0603WAF1201T5E",
+    "Notes": "trips at about 35 V peak on the resonant capacitor, 1.3 times full load at 42 V"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 42,
+   "section": "Over-current sense on the resonant capacitor",
+   "value": "1.2k"
+  },
+  "R13": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C17675",
+    "MPN": "0805W8F470KT5E"
+   },
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "lib": "Device:R",
+   "order": 47,
+   "section": "Synchronous rectifier",
+   "value": "4.7R"
+  },
+  "R14": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C17675",
+    "MPN": "0805W8F470KT5E"
+   },
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "lib": "Device:R",
+   "order": 48,
+   "section": "Synchronous rectifier",
+   "value": "4.7R"
+  },
+  "R15": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C17947",
+    "MPN": "1206W4F220KT5E",
+    "Notes": "snubber; change after looking at the ringing"
+   },
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "order": 51,
+   "section": "Synchronous rectifier",
+   "value": "2.2R"
+  },
+  "R16": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C17947",
+    "MPN": "1206W4F220KT5E",
+    "Notes": "snubber; change after looking at the ringing"
+   },
+   "footprint": "Resistor_SMD:R_1206_3216Metric",
+   "lib": "Device:R",
+   "order": 53,
+   "section": "Synchronous rectifier",
+   "value": "2.2R"
+  },
+  "R17": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C4190",
+    "MPN": "0603WAF2201T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 63,
+   "section": "Output",
+   "value": "2.2k"
+  },
+  "R18": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C22859",
+    "MPN": "0603WAF100JT5E",
+    "Notes": "injection resistor for a loop measurement: TP3 and TP4"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 65,
+   "section": "Regulation, type 3",
+   "value": "10R"
+  },
+  "R19": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C22775",
+    "MPN": "0603WAF1000T5E",
+    "Notes": "with C32 removes the direct path from the output into the opto-coupler"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 66,
+   "section": "Regulation, type 3",
+   "value": "100R"
+  },
+  "R2": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 8,
+   "section": "12 V bias for the primary side",
+   "value": "10k"
+  },
+  "R20": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C4190",
+    "MPN": "0603WAF2201T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 68,
+   "section": "Regulation, type 3",
+   "value": "2.2k"
+  },
+  "R21": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E",
+    "Notes": "feeds the TL431 its minimum current"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 69,
+   "section": "Regulation, type 3",
+   "value": "1k"
+  },
+  "R22": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C23034",
+    "MPN": "0603WAF3832T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 72,
+   "section": "Regulation, type 3",
+   "value": "38.3k"
+  },
+  "R23": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 73,
+   "section": "Regulation, type 3",
+   "value": "10k"
+  },
+  "R24": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 74,
+   "section": "Regulation, type 3",
+   "value": "1k"
+  },
+  "R25": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C23212",
+    "MPN": "0603WAF6801T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 76,
+   "section": "Regulation, type 3",
+   "value": "6.8k"
+  },
+  "R26": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C22962",
+    "MPN": "0603WAF2200T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 80,
+   "section": "Over-voltage latch",
+   "value": "220R"
+  },
+  "R27": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C21190",
+    "MPN": "0603WAF1001T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 82,
+   "section": "Over-voltage latch",
+   "value": "1k"
+  },
+  "R3": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C14891",
+    "MPN": "0603WAF6492T5E",
+    "Notes": "400 kHz"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 9,
+   "section": "12 V bias for the primary side",
+   "value": "64.9k"
+  },
+  "R4": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C25805",
+    "MPN": "0603WAF1103T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 14,
+   "section": "12 V bias for the primary side",
+   "value": "110k"
+  },
+  "R5": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 15,
+   "section": "12 V bias for the primary side",
+   "value": "10k"
+  },
+  "R6": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C23234",
+    "MPN": "0603WAF7501T5E",
+    "Notes": "200 ns dead time"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 18,
+   "section": "LLC controller",
+   "value": "7.5k"
+  },
+  "R7": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C22842",
+    "MPN": "0603WAF1541T5E",
+    "Notes": "lowest frequency 130 kHz"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 19,
+   "section": "LLC controller",
+   "value": "1.54k"
+  },
+  "R8": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C23253",
+    "MPN": "0603WAF8200T5E",
+    "Notes": "limits the highest frequency to about 330 kHz"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 20,
+   "section": "LLC controller",
+   "value": "820R"
+  },
+  "R9": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C17675",
+    "MPN": "0805W8F470KT5E"
+   },
+   "footprint": "Resistor_SMD:R_0805_2012Metric",
+   "lib": "Device:R",
+   "order": 25,
+   "section": "Driver and half bridge",
+   "value": "4.7R"
+  },
+  "T1": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "MPN": "E22/6/16/R-3C95 + PLT22/16/2.5/S-3C95 + CLM-E22/PLT22",
+    "Notes": "board copper; 0.127 mm Kapton under all three legs of the core; functional insulation only"
+   },
+   "footprint": "planarllc:T_PCB_E22_4T_2x2T",
+   "lib": "planarllc:T_PCB",
+   "order": 34,
+   "section": "Resonant tank in the board copper",
+   "value": "4T:2T+2T Lp 7uH"
+  },
+  "TP1": {
+   "block": "Feedback and over-voltage",
+   "fields": {},
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 84,
+   "section": "Noise return between the two sides, and test points",
+   "value": "SW"
+  },
+  "TP2": {
+   "block": "Feedback and over-voltage",
+   "fields": {},
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 85,
+   "section": "Noise return between the two sides, and test points",
+   "value": "SS"
+  },
+  "TP3": {
+   "block": "Feedback and over-voltage",
+   "fields": {},
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 86,
+   "section": "Noise return between the two sides, and test points",
+   "value": "12V"
+  },
+  "TP4": {
+   "block": "Feedback and over-voltage",
+   "fields": {},
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 87,
+   "section": "Noise return between the two sides, and test points",
+   "value": "VSENSE"
+  },
+  "TP5": {
+   "block": "Feedback and over-voltage",
+   "fields": {},
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 88,
+   "section": "Noise return between the two sides, and test points",
+   "value": "CR"
+  },
+  "U1": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C130223",
+    "MPN": "UCC25600DR"
+   },
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "lib": "Regulator_Controller:UCC25600",
+   "order": 16,
+   "section": "LLC controller",
+   "value": "UCC25600DR"
+  },
+  "U2": {
+   "block": "Half bridge and resonant tank",
+   "fields": {
+    "LCSC": "C913823",
+    "MPN": "UCC27201ADR"
+   },
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "lib": "planarllc:UCC27201A",
+   "order": 22,
+   "section": "Driver and half bridge",
+   "value": "UCC27201ADR"
+  },
+  "U3": {
+   "block": "48 V input and bias",
+   "fields": {
+    "LCSC": "C5219310",
+    "MPN": "LMR38010SDDAR"
+   },
+   "footprint": "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias",
+   "lib": "planarllc:LMR38010",
+   "order": 4,
+   "section": "12 V bias for the primary side",
+   "value": "LMR38010SDDAR"
+  },
+  "U4": {
+   "block": "Rectifier and output",
+   "fields": {
+    "LCSC": "C2862446",
+    "MPN": "UCC24624DR"
+   },
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "lib": "planarllc:UCC24624",
+   "order": 44,
+   "section": "Synchronous rectifier",
+   "value": "UCC24624DR"
+  },
+  "U5": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C109226",
+    "MPN": "LTV-817S-TA1-B"
+   },
+   "footprint": "Package_DIP:SMDIP-4_W9.53mm",
+   "lib": "Isolator:LTV-817S",
+   "order": 70,
+   "section": "Regulation, type 3",
+   "value": "LTV-817S-TA1-B"
+  },
+  "U6": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C23892",
+    "MPN": "TL431AIDBZR"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Reference_Voltage:TL431DBZ",
+   "order": 71,
+   "section": "Regulation, type 3",
+   "value": "TL431AIDBZR"
+  },
+  "U7": {
+   "block": "Feedback and over-voltage",
+   "fields": {
+    "LCSC": "C109226",
+    "MPN": "LTV-817S-TA1-B",
+    "Notes": "pulls OC above 2 V: the converter stays off until the input is removed"
+   },
+   "footprint": "Package_DIP:SMDIP-4_W9.53mm",
+   "lib": "Isolator:LTV-817S",
+   "order": 81,
+   "section": "Over-voltage latch",
+   "value": "LTV-817S-TA1-B"
+  }
+ },
+ "nc": [
+  [
+   "U3",
+   "6"
+  ]
+ ],
+ "nets": {
+  "12V": [
+   [
+    "C21",
+    "1"
+   ],
+   [
+    "C25",
+    "1"
+   ],
+   [
+    "C26",
+    "1"
+   ],
+   [
+    "C27",
+    "1"
+   ],
+   [
+    "C28",
+    "1"
+   ],
+   [
+    "C29",
+    "1"
+   ],
+   [
+    "C30",
+    "1"
+   ],
+   [
+    "C31",
+    "1"
+   ],
+   [
+    "D4",
+    "1"
+   ],
+   [
+    "J2",
+    "1"
+   ],
+   [
+    "R17",
+    "1"
+   ],
+   [
+    "R18",
+    "1"
+   ],
+   [
+    "T1",
+    "4"
+   ],
+   [
+    "TP3",
+    "1"
+   ],
+   [
+    "U4",
+    "7"
+   ]
+  ],
+  "BOOT_BIAS": [
+   [
+    "C4",
+    "1"
+   ],
+   [
+    "U3",
+    "7"
+   ]
+  ],
+  "COMP": [
+   [
+    "C34",
+    "1"
+   ],
+   [
+    "R25",
+    "2"
+   ]
+  ],
+  "CR": [
+   [
+    "C15",
+    "1"
+   ],
+   [
+    "C16",
+    "1"
+   ],
+   [
+    "C17",
+    "1"
+   ],
+   [
+    "C18",
+    "1"
+   ],
+   [
+    "C19",
+    "1"
+   ],
+   [
+    "T1",
+    "2"
+   ],
+   [
+    "TP5",
+    "1"
+   ]
+  ],
+  "DT": [
+   [
+    "R6",
+    "1"
+   ],
+   [
+    "U1",
+    "1"
+   ]
+  ],
+  "EN_BIAS": [
+   [
+    "R1",
+    "2"
+   ],
+   [
+    "R2",
+    "1"
+   ],
+   [
+    "U3",
+    "2"
+   ]
+  ],
+  "FB_BIAS": [
+   [
+    "R4",
+    "2"
+   ],
+   [
+    "R5",
+    "1"
+   ],
+   [
+    "U3",
+    "5"
+   ]
+  ],
+  "FF": [
+   [
+    "C33",
+    "1"
+   ],
+   [
+    "R24",
+    "2"
+   ]
+  ],
+  "G3": [
+   [
+    "Q3",
+    "4"
+   ],
+   [
+    "R13",
+    "2"
+   ]
+  ],
+  "G4": [
+   [
+    "Q4",
+    "4"
+   ],
+   [
+    "R14",
+    "2"
+   ]
+  ],
+  "GD1": [
+   [
+    "U1",
+    "8"
+   ],
+   [
+    "U2",
+    "5"
+   ]
+  ],
+  "GD2": [
+   [
+    "U1",
+    "5"
+   ],
+   [
+    "U2",
+    "6"
+   ]
+  ],
+  "GH": [
+   [
+    "Q1",
+    "4"
+   ],
+   [
+    "R9",
+    "2"
+   ]
+  ],
+  "GL": [
+   [
+    "Q2",
+    "4"
+   ],
+   [
+    "R10",
+    "2"
+   ]
+  ],
+  "GND": [
+   [
+    "C21",
+    "2"
+   ],
+   [
+    "C22",
+    "2"
+   ],
+   [
+    "C23",
+    "2"
+   ],
+   [
+    "C24",
+    "2"
+   ],
+   [
+    "C25",
+    "2"
+   ],
+   [
+    "C26",
+    "2"
+   ],
+   [
+    "C27",
+    "2"
+   ],
+   [
+    "C28",
+    "2"
+   ],
+   [
+    "C29",
+    "2"
+   ],
+   [
+    "C30",
+    "2"
+   ],
+   [
+    "C31",
+    "2"
+   ],
+   [
+    "C32",
+    "2"
+   ],
+   [
+    "C36",
+    "2"
+   ],
+   [
+    "D3",
+    "1"
+   ],
+   [
+    "J2",
+    "2"
+   ],
+   [
+    "Q3",
+    "1"
+   ],
+   [
+    "Q3",
+    "2"
+   ],
+   [
+    "Q3",
+    "3"
+   ],
+   [
+    "Q4",
+    "1"
+   ],
+   [
+    "Q4",
+    "2"
+   ],
+   [
+    "Q4",
+    "3"
+   ],
+   [
+    "R23",
+    "2"
+   ],
+   [
+    "U4",
+    "2"
+   ],
+   [
+    "U4",
+    "5"
+   ],
+   [
+    "U6",
+    "3"
+   ],
+   [
+    "U7",
+    "2"
+   ]
+  ],
+  "HB": [
+   [
+    "C10",
+    "1"
+   ],
+   [
+    "U2",
+    "2"
+   ]
+  ],
+  "HO": [
+   [
+    "R9",
+    "1"
+   ],
+   [
+    "U2",
+    "3"
+   ]
+  ],
+  "LED_A": [
+   [
+    "D3",
+    "2"
+   ],
+   [
+    "R17",
+    "2"
+   ]
+  ],
+  "LO": [
+   [
+    "R10",
+    "1"
+   ],
+   [
+    "U2",
+    "8"
+   ]
+  ],
+  "LX": [
+   [
+    "L1",
+    "2"
+   ],
+   [
+    "T1",
+    "1"
+   ]
+  ],
+  "OC": [
+   [
+    "C20",
+    "1"
+   ],
+   [
+    "D2",
+    "2"
+   ],
+   [
+    "R12",
+    "1"
+   ],
+   [
+    "R27",
+    "2"
+   ],
+   [
+    "U1",
+    "3"
+   ]
+  ],
+  "OC_A": [
+   [
+    "D2",
+    "3"
+   ],
+   [
+    "R11",
+    "2"
+   ]
+  ],
+  "OC_S": [
+   [
+    "C19",
+    "2"
+   ],
+   [
+    "R11",
+    "1"
+   ]
+  ],
+  "OPTO_A": [
+   [
+    "R20",
+    "2"
+   ],
+   [
+    "R21",
+    "1"
+   ],
+   [
+    "U5",
+    "1"
+   ]
+  ],
+  "OVP_E": [
+   [
+    "R27",
+    "1"
+   ],
+   [
+    "U7",
+    "3"
+   ]
+  ],
+  "OVP_LED": [
+   [
+    "R26",
+    "2"
+   ],
+   [
+    "U7",
+    "1"
+   ]
+  ],
+  "OVP_Z": [
+   [
+    "D4",
+    "2"
+   ],
+   [
+    "R26",
+    "1"
+   ]
+  ],
+  "PGND": [
+   [
+    "C1",
+    "2"
+   ],
+   [
+    "C11",
+    "2"
+   ],
+   [
+    "C12",
+    "2"
+   ],
+   [
+    "C13",
+    "2"
+   ],
+   [
+    "C14",
+    "2"
+   ],
+   [
+    "C15",
+    "2"
+   ],
+   [
+    "C16",
+    "2"
+   ],
+   [
+    "C17",
+    "2"
+   ],
+   [
+    "C18",
+    "2"
+   ],
+   [
+    "C2",
+    "2"
+   ],
+   [
+    "C20",
+    "2"
+   ],
+   [
+    "C3",
+    "2"
+   ],
+   [
+    "C36",
+    "1"
+   ],
+   [
+    "C5",
+    "2"
+   ],
+   [
+    "C6",
+    "2"
+   ],
+   [
+    "C7",
+    "2"
+   ],
+   [
+    "C8",
+    "2"
+   ],
+   [
+    "C9",
+    "2"
+   ],
+   [
+    "D1",
+    "2"
+   ],
+   [
+    "D2",
+    "1"
+   ],
+   [
+    "J1",
+    "2"
+   ],
+   [
+    "Q2",
+    "1"
+   ],
+   [
+    "Q2",
+    "2"
+   ],
+   [
+    "Q2",
+    "3"
+   ],
+   [
+    "R12",
+    "2"
+   ],
+   [
+    "R2",
+    "2"
+   ],
+   [
+    "R3",
+    "2"
+   ],
+   [
+    "R5",
+    "2"
+   ],
+   [
+    "R6",
+    "2"
+   ],
+   [
+    "R7",
+    "2"
+   ],
+   [
+    "U1",
+    "6"
+   ],
+   [
+    "U2",
+    "7"
+   ],
+   [
+    "U3",
+    "1"
+   ],
+   [
+    "U3",
+    "9"
+   ],
+   [
+    "U5",
+    "3"
+   ]
+  ],
+  "REG": [
+   [
+    "C22",
+    "1"
+   ],
+   [
+    "U4",
+    "3"
+   ]
+  ],
+  "RT": [
+   [
+    "R7",
+    "1"
+   ],
+   [
+    "R8",
+    "1"
+   ],
+   [
+    "U1",
+    "2"
+   ]
+  ],
+  "RT_BIAS": [
+   [
+    "R3",
+    "1"
+   ],
+   [
+    "U3",
+    "4"
+   ]
+  ],
+  "RT_OPTO": [
+   [
+    "R8",
+    "2"
+   ],
+   [
+    "U5",
+    "4"
+   ]
+  ],
+  "SNUB1": [
+   [
+    "C23",
+    "1"
+   ],
+   [
+    "R15",
+    "2"
+   ]
+  ],
+  "SNUB2": [
+   [
+    "C24",
+    "1"
+   ],
+   [
+    "R16",
+    "2"
+   ]
+  ],
+  "SR1_D": [
+   [
+    "Q3",
+    "5"
+   ],
+   [
+    "R15",
+    "1"
+   ],
+   [
+    "T1",
+    "3"
+   ],
+   [
+    "U4",
+    "4"
+   ]
+  ],
+  "SR2_D": [
+   [
+    "Q4",
+    "5"
+   ],
+   [
+    "R16",
+    "1"
+   ],
+   [
+    "T1",
+    "5"
+   ],
+   [
+    "U4",
+    "6"
+   ]
+  ],
+  "SS": [
+   [
+    "C8",
+    "1"
+   ],
+   [
+    "TP2",
+    "1"
+   ],
+   [
+    "U1",
+    "4"
+   ]
+  ],
+  "SW": [
+   [
+    "C10",
+    "2"
+   ],
+   [
+    "L1",
+    "1"
+   ],
+   [
+    "Q1",
+    "1"
+   ],
+   [
+    "Q1",
+    "2"
+   ],
+   [
+    "Q1",
+    "3"
+   ],
+   [
+    "Q2",
+    "5"
+   ],
+   [
+    "TP1",
+    "1"
+   ],
+   [
+    "U2",
+    "4"
+   ]
+  ],
+  "SW_BIAS": [
+   [
+    "C4",
+    "2"
+   ],
+   [
+    "L2",
+    "1"
+   ],
+   [
+    "U3",
+    "8"
+   ]
+  ],
+  "TL_K": [
+   [
+    "C34",
+    "2"
+   ],
+   [
+    "C35",
+    "2"
+   ],
+   [
+    "R21",
+    "2"
+   ],
+   [
+    "U5",
+    "2"
+   ],
+   [
+    "U6",
+    "1"
+   ]
+  ],
+  "TL_REF": [
+   [
+    "C33",
+    "2"
+   ],
+   [
+    "C35",
+    "1"
+   ],
+   [
+    "R22",
+    "2"
+   ],
+   [
+    "R23",
+    "1"
+   ],
+   [
+    "R25",
+    "1"
+   ],
+   [
+    "U6",
+    "2"
+   ]
+  ],
+  "VCC": [
+   [
+    "C5",
+    "1"
+   ],
+   [
+    "C6",
+    "1"
+   ],
+   [
+    "C7",
+    "1"
+   ],
+   [
+    "C9",
+    "1"
+   ],
+   [
+    "L2",
+    "2"
+   ],
+   [
+    "R4",
+    "1"
+   ],
+   [
+    "U1",
+    "7"
+   ],
+   [
+    "U2",
+    "1"
+   ],
+   [
+    "U7",
+    "4"
+   ]
+  ],
+  "VG1": [
+   [
+    "R13",
+    "1"
+   ],
+   [
+    "U4",
+    "1"
+   ]
+  ],
+  "VG2": [
+   [
+    "R14",
+    "1"
+   ],
+   [
+    "U4",
+    "8"
+   ]
+  ],
+  "VIN": [
+   [
+    "C1",
+    "1"
+   ],
+   [
+    "C11",
+    "1"
+   ],
+   [
+    "C12",
+    "1"
+   ],
+   [
+    "C13",
+    "1"
+   ],
+   [
+    "C14",
+    "1"
+   ],
+   [
+    "C2",
+    "1"
+   ],
+   [
+    "C3",
+    "1"
+   ],
+   [
+    "D1",
+    "1"
+   ],
+   [
+    "F1",
+    "2"
+   ],
+   [
+    "Q1",
+    "5"
+   ],
+   [
+    "R1",
+    "1"
+   ],
+   [
+    "U3",
+    "3"
+   ]
+  ],
+  "VIN_CONN": [
+   [
+    "F1",
+    "1"
+   ],
+   [
+    "J1",
+    "1"
+   ]
+  ],
+  "VSENSE": [
+   [
+    "R18",
+    "2"
+   ],
+   [
+    "R19",
+    "1"
+   ],
+   [
+    "R22",
+    "1"
+   ],
+   [
+    "R24",
+    "1"
+   ],
+   [
+    "TP4",
+    "1"
+   ]
+  ],
+  "V_LED": [
+   [
+    "C32",
+    "1"
+   ],
+   [
+    "R19",
+    "2"
+   ],
+   [
+    "R20",
+    "1"
+   ]
+  ]
+ }
+}

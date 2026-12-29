@@ -1,0 +1,38 @@
+{
+ "part": "TL431",
+ "pdf": "https://www.ti.com/lit/ds/symlink/tl431.pdf",
+ "abs_max": [
+  {
+   "pins": [
+    "K"
+   ],
+   "max_v": 37,
+   "page": 0,
+   "quote": "Cathode voltage 37 V (absolute), 36 V recommended"
+  },
+  {
+   "pins": [
+    "REF"
+   ],
+   "max_v": 37,
+   "page": 0,
+   "quote": "UNVERIFIED: reference pin sits at 2.5 V"
+  }
+ ],
+ "no_limit": [
+  {
+   "pins": [
+    "A"
+   ],
+   "why": "reference terminal"
+  }
+ ],
+ "facts": {
+  "VREF": {
+   "value": 2.495,
+   "unit": "V",
+   "page": 5,
+   "quote": "Vref 2440 2495 2550 mV at 10 mA"
+  }
+ }
+}
