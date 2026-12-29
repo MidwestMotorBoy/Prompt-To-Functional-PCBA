@@ -86,7 +86,7 @@ other end of turn 1 on the top layer (`layout/pics/short-fixed.png`); the LX pou
 
 - Q5's data sheet could not be opened here. The pins follow the standard BC847BPDW1 order; check them against LRC's sheet before ordering.
 1. Measure both inductances on the first board before applying power; trim with film thickness.
-2. Unread: Infineon and Lite-On sheets (blocked here). FET and opto numbers come from the JLC parts table; the opto's bandwidth (30 kHz), the FETs' 6 ns turn-off overlap and the core-loss exponents are assumed.
+2. Unread: Infineon and Lite-On sheets (blocked here). FET and opto numbers come from the JLC parts table; the opto's bandwidth (30 kHz), the FETs' 6 ns turn-off overlap and the core-loss exponents are assumed. The frequency exponent (1.45) is probably low: a sister grade, 3C96, suggests about 1.9, which would add 20 to 40 % to the core loss, or 0.1 to 0.2 W in all. The heat check at twice the core loss (3 C hotter) covers that. The solver also reads thin-gap inductance a few % high because it uses a flat permeability of 3000; PR 48 has a better value.
 3. The core cut-outs follow the E22 sheet read as text, not its drawing. Check the fit with a 1:1 print and a real core. Terminal blocks: Phoenix footprint, WJ500V part of the same pitch.
 4. Plates and clamps stand about 3 mm below the board, so use standoffs. All soldered parts are on top.
 5. Below about 0.5 A at 56 V the converter runs at its top frequency and the simulation had not settled. Check light load.
