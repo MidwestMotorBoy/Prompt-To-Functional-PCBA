@@ -1,0 +1,112 @@
+{
+ "name": "T_ACF",
+ "what": "4 : 3 + bias 3, active clamp forward 36-75 V to 12 V 7 A, 300 kHz",
+ "core": "E22/PLT22-3C95",
+ "spacer": 0.025,
+ "temp": 100,
+ "cu": [
+  0.07,
+  0.07,
+  0.07,
+  0.07,
+  0.07,
+  0.07
+ ],
+ "dielectric": [
+  0.104,
+  0.434,
+  0.104,
+  0.434,
+  0.104
+ ],
+ "windings": {
+  "P": {
+   "end": "+y",
+   "sections": [
+    {
+     "layers": [
+      "In2.Cu"
+     ],
+     "turns": 2
+    },
+    {
+     "layers": [
+      "In3.Cu"
+     ],
+     "turns": 2
+    }
+   ],
+   "pins": [
+    "1",
+    null,
+    "2"
+   ]
+  },
+  "S": {
+   "end": "-y",
+   "sections": [
+    {
+     "layers": [
+      "In1.Cu"
+     ],
+     "turns": 1
+    },
+    {
+     "layers": [
+      "In4.Cu"
+     ],
+     "turns": 1
+    },
+    {
+     "layers": [
+      "F.Cu",
+      "B.Cu"
+     ],
+     "turns": 1
+    }
+   ],
+   "pins": [
+    "3",
+    null,
+    null,
+    "4"
+   ]
+  },
+  "BIAS": {
+   "with": "P",
+   "width": 0.25,
+   "pins": [
+    "5",
+    "6"
+   ]
+  }
+ },
+ "insulation": [
+  {
+   "between": [
+    "P",
+    "S"
+   ],
+   "copper_mm": 0.5,
+   "layer_mm": 0.1
+  },
+  {
+   "between": [
+    "BIAS",
+    "S"
+   ],
+   "copper_mm": 0.5,
+   "layer_mm": 0.1
+  },
+  {
+   "between": [
+    "P",
+    "BIAS"
+   ],
+   "copper_mm": 0.3
+  }
+ ],
+ "rules": {
+  "inner_cols": 4
+ }
+}

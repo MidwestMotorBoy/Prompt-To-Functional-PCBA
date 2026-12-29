@@ -41,8 +41,9 @@ Work out the worst point for copper (lowest input, full load) and the worst for 
    3C95-type ferrite, 0.1 T at 500 kHz, 0.05 T above 1 MHz with 3F4. Too few turns heats the core, too many heats the copper. In a flyback or buck choke step 2 usually decides instead.
    The output winding sets the volts per turn, and every other winding is a whole multiple of it: with 5 V per turn a 12 V bias comes out as 10 or 15.
 2. Peak flux: `B = L x Ipeak / (N x Amin)`, under 80 % of `Bmax_T` (already the 100 C value), at the current limit and not only at full load. `Bmax_T` is at 1200 A/m; many sets are guaranteed for only 0.32 to 0.33 T at 250 A/m, so treat 0.33 T as the wall.
-   Set the limit so that its lowest value is still 10 % above the full-load peak. Hard-switched bridges: also check one full pulse from zero flux at highest input (start-up)
-   and leave room for a DC offset. The gap is chosen for that offset, not for an inductance; or use a series capacitor or peak-current control.
+   Set the limit so that its lowest value is still 10 % above the full-load peak. Forward and bridge types carry mostly load current, which makes no flux: there, check one
+   full pulse of the largest duty from zero flux at highest input (`dmax` in the operating point). It often saturates; then the controller needs a volt-second limit or soft start (`vs_max`), and
+   that goes in the report as a requirement. Their gap is chosen for the DC offset to be tolerated, not for an inductance; a series capacitor or peak-current control helps.
 3. Window: whole board thickness + 0.03 mm mask + tolerance must go into `window_h`. `wind.py` refuses if it does not.
 4. Gap: `gap = u0 x N^2 x Ae / L - le / u_i` as a start, then adjust to what `solve` reports. A film under all three legs
    counts double (two gaps in series) against a gap ground in the centre leg only. Standard film is 0.025, 0.05, 0.075, 0.127 mm.
@@ -69,18 +70,19 @@ Rules that decide how good it is:
 
 - **One layer holds one section.** Parallel layers are one section with several layers in its list, joined only at the tabs.
 - **A bias winding** of little current needs no layer of its own: `"BIAS": {"with": "P", "width": 0.25, "pins": ["5", "6"]}` runs beside the turns of P, which must be one spiral
-  pair. It gets one turn fewer than P (3 beside 2 + 2). Spacing to P comes from an `insulation` entry, otherwise 0.25 mm.
+  pair. It gets one turn fewer than P (3 beside 2 + 2). Spacing to P comes from an `insulation` entry, otherwise 0.25 mm. **Every other winding must then have one turn per layer**,
+  and P at most about 2 or 3 turns a layer. How to rectify it over a wide input range: `references/waveforms.md`.
 - **One spiral pair in series per winding.** Four layers of 2 turns in series cannot be drawn: use 4 + 4 on two layers, doubled in parallel.
 - **One turn per layer** starts and ends outside the core: easiest, lowest resistance, use it for the high-current winding.
 - **Two or more turns per layer** end inside, next to the centre leg, so spirals come in pairs: in on one layer, out on another.
-  An odd count is a pair of different sizes (2 in, 1 out = 3).
+  An odd count is a pair of different sizes: 2 in, then 1 out = 3. `"to": "in"` lets a single turn end inside.
 - **Interleave**: primary and secondary layers next to each other (P S S P, or P S P S). It cuts leakage and AC loss, and raises the
   capacitance between windings, which carries switching noise across the barrier. `solve` prints both; choose knowingly.
 - **Put parallel layers of one winding in like positions** (mirror-image places in the stack). If one lies nearer the other winding it takes
   most of the high-frequency current. `solve` prints the share each layer takes when one winding feeds another; far from equal means you paid for copper that idles.
 - **Primary terminals on one end, secondary on the other.** The ferrite counts as a conductor that both windings sit next to.
 - **Copper thickness**: at 200 kHz 2 oz (0.07 mm) is well below skin depth (0.15 mm). Above 1 MHz more thickness buys little AC resistance. Inner layers are usually 1 oz or thinner unless you pay for more: put the real values in `cu`.
-- **Via current**: about 1 A per 0.3 mm via as a start. `check` prints the count at every joint. Inside joints have the fewest.
+- **Via current**: about 1 A per 0.3 mm via as a start. `check` prints the count at every joint. Inside joints have the fewest: `"rules": {"inner_cols": 4}` gives more, `2` gives wider turns.
 
 ## 4. Check, look, solve
 
@@ -97,24 +99,28 @@ closed on itself, white vias only where layers must join.
 
 - `op.json` names the converter, one line per point; waveforms are made from the solved inductance, so the same file fits every candidate:
   `{"points": [{"name": "18 V", "topology": "flyback", "f": 250e3, "vin": 18, "vout": 5.1, "iout": 5, "bias": ["BIAS", 0.05], "ilim": 5.3}, {"name": "32 V", ...}]}`.
+  Ready pairs of spec and operating points: `tools/planar/examples`.
   Buck, boost, flyback, forward, bridge and llc are known; give both ends of the input range, because the worst point for core loss is often high input. `vout` includes the drops.
   Any other converter: enter waveforms by hand, `references/waveforms.md`. **Never ignore a warning** about flux or volts that disagree.
 - `Rac_over_Rdc_as_transformer` is the number that counts for a transformer. `..._alone` is for an inductor, where the ratio can be 20 or
   more at 2 MHz and still not matter if the ripple is small: loss = Idc^2 x Rdc + sum of harmonics.
-- **Leakage from `solve` is the turns alone and far too low.** The tabs, vias and layer steps add several times as much: on three finished boards 46 became 110 nH, 40 became 189 and 89 became 434.
-  Allow 2.5 to 5 times, most with a one-turn secondary, for the first snubber or clamp estimate, then use `drawn.sh` on the board (section 5).
+- **Leakage from `solve` is the turns alone and far too low.** The tabs, vias and layer steps add several times as much: on three finished boards 46 became 110 nH, 40 became 189, 89 became 434, 76 became 123.
+  Allow 1.6 to 5 times, most with tight interleaving and a one-turn secondary, for the first snubber or clamp estimate, then use `drawn.sh` on the board (section 5).
 - `core_W_limit` is the maker's guaranteed limit, about twice typical. `heat` uses it at the worst point; so should you.
 - `heat` is a bare board with nothing but the winding: it reads high. planarllc's transformer gave 113 C this way at 42 V with typical core loss, and 87 C on its real
   board with pours. Under about 110 C is a good sign; over 130 C change the design. Plan for under 100 C on ordinary FR4 on the real board, at the highest ambient.
 
-How far to trust them: inductance 0 to +9 % against the maker for the gapped E18 cores and similar for E22, worst at small gaps; film of 0.05 mm or less makes 5 um at a joint count for 10 % of L; resistance follows the drawn copper but
+How far to trust them: inductance within 6 % of the maker for nine gapped E18 and E22 cores, high at small gaps; `drawn.sh` reads up to 8 % higher than `solve` with thin film; film of 0.05 mm or less makes 5 um at a joint count for 10 % of L; resistance follows the drawn copper but
 assumes nominal plating; core loss exponents for 3C95 are taken from a sister grade; temperature good to about 20 %.
 
 ## 5. On the board
 
+**First a coupon:** `python3 coupon.py spec.json out_folder` (1 to 2 min) makes a small checked KiCad board of the part alone: pours, stack-up, project file, rules, KiCad's rule check,
+shorted-turn and as-drawn checks, picture. It gives the real leakage before the converter board exists, and its `.kicad_pro` and `.kicad_dru` are the ones to copy from. Then, on the converter board:
+
 1. `python3 wind.py footprint spec.json <board>.pretty/<name>.kicad_mod`. Pads on both outer sides carry the pin numbers of the spec. The symbol needs exactly those
    pins; pads named J1, J2 are inner joints and get no net. Put the rule it prints into the board's `.kicad_dru`, or each inner joint gives false hole errors. The winding is a net-tie footprint: KiCad's rule check cannot see a short in it.
-2. Pour from the pads outwards, never beside or past them. The switching pour of planarllc ran 0.3 mm past its tab, bridged the slit to the next turn, and
+2. Pour from the pads straight outwards, never beside or past them; the footprint's keep-out opens only that way. KiCad's y axis points down, so the board shows `wind.py`'s picture upside down. The switching pour of planarllc ran 0.3 mm past its tab, bridged the slit to the next turn, and
    shorted it. KiCad passed; the owner saw it in the picture.
 3. After every change of copper run on the finished board, and make the board script stop on failure:
    `python3 wind.py job spec.json job.json --part=T1` once, then `./drawn.sh board.kicad_pcb job.json` (1 to 2 min a part, 2 GB, needs Docker). It looks for shorted turns, works out turns,
@@ -128,8 +134,8 @@ assumes nominal plating; core loss exponents for 3C95 are taken from a sister gr
 
 ## 6. Isolation
 
-State the class. "Functional" means it is not a safety barrier and must not be fed from mains or touched. For anything else take the distances from
-`tools/spacing` (IEC 60664-1, the owner's choice) and put them in `insulation`: `copper_mm` between copper on one layer, vias included, and `layer_mm` through the
+State the class. "Functional" means it is not a safety barrier and must not be fed from mains or touched. For functional distances over 30 V see
+`tools/spacing` (IEC 60664-1, the owner's choice; values provisional). It refuses basic and reinforced insulation: take those from the standard itself and have the owner confirm. Put the distances in `insulation`: `copper_mm` between copper on one layer, vias included, and `layer_mm` through the
 laminate. The core is a conductor: the way from primary to core plus core to secondary counts. `check` prints `to_core_mm` for each winding (0.03 for one on an outer layer: only solder mask); a `core_mm` in the `insulation` entry makes the sum a requirement.
 Bias to primary carries the full primary voltage at the far end of the winding: give it an entry too. Safety standards also ask for a
 minimum thickness or number of laminate layers for reinforced insulation; read the one that applies.

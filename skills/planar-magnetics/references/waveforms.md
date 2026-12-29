@@ -23,3 +23,14 @@ Core loss follows dB/dt: flux that moves only in part of the period costs more (
 
 Leakage: in hard-switched parts the energy 1/2 Llk I^2 f goes into the clamp or snubber: compute it and add it to the loss budget. The figure from `solve` holds only the turns;
 take the one from `drawn.sh`. The board's loop from the tabs to the switches adds some nH and, on a 1-turn secondary, can be larger than the winding's own.
+
+## A bias winding over a wide input range
+
+| Rectifier | Voltage on the winding (Nb turns) | Over a 2 : 1 input |
+|---|---|---|
+| Flyback, off-time | Vout x Nb/Ns | constant; rises with leakage spikes and light output load |
+| Forward, on-time peak | Vin x Nb/Np | follows the input, 2 : 1 |
+| Forward, off-time peak | Vin D/(1-D) x Nb/Np | falls as input rises |
+| Forward, on-time through a choke and freewheel diode | Vout x Nb/Ns | constant while the choke current flows; add a clamp for light load |
+
+All vanish when the output is off: the controller needs a start-up supply.

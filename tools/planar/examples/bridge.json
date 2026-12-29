@@ -1,0 +1,90 @@
+{
+ "name": "T_FB48_3V3",
+ "what": "8 : 1 + 1 centre tap, 48 V full bridge to 3.3 V 20 A, 250 kHz",
+ "core": "E18/PLT18-3C95",
+ "spacer": 0.025,
+ "temp": 90,
+ "cu": [
+  0.07,
+  0.07,
+  0.07,
+  0.07,
+  0.07,
+  0.07,
+  0.07,
+  0.07
+ ],
+ "dielectric": [
+  0.1486,
+  0.1486,
+  0.1486,
+  0.1486,
+  0.1486,
+  0.1486,
+  0.1486
+ ],
+ "windings": {
+  "P": {
+   "end": "+y",
+   "sections": [
+    {
+     "layers": [
+      "F.Cu",
+      "B.Cu"
+     ],
+     "turns": 4
+    },
+    {
+     "layers": [
+      "In3.Cu",
+      "In4.Cu"
+     ],
+     "turns": 4
+    }
+   ],
+   "pins": [
+    "1",
+    null,
+    "2"
+   ]
+  },
+  "S": {
+   "end": "-y",
+   "sections": [
+    {
+     "layers": [
+      "In1.Cu",
+      "In6.Cu"
+     ],
+     "turns": 1
+    },
+    {
+     "layers": [
+      "In2.Cu",
+      "In5.Cu"
+     ],
+     "turns": 1
+    }
+   ],
+   "pins": [
+    "3",
+    "4",
+    "5"
+   ]
+  }
+ },
+ "insulation": [
+  {
+   "between": [
+    "P",
+    "S"
+   ],
+   "copper_mm": 0.5,
+   "layer_mm": 0.1
+  }
+ ],
+ "rules": {
+  "inner_cols": 4,
+  "end": 4.4
+ }
+}

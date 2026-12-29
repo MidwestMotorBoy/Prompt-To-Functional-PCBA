@@ -28,6 +28,8 @@ It exits 1 when the board is more than 15 % off what the job says was designed, 
 Accuracy: within 2 % of `drawn_check.py` (a Neumann sum over the same currents in air, no core) and of the sheet solver's resistance; +2 to +8 % against the maker's AL on E22; -10 % on the E14, whose gap length is an estimate. Leakage from it includes the terminals; `box3d.py` alone does not and read 46 nH where the drawn copper has 110.
 Not in it: skin and proximity loss (`window.py`), and gaps under about 0.1 mm (`short_check.py`). `wind.py job` writes the job file from a winding spec.
 
+`coupon.py <spec.json> <folder>`: a small checked KiCad board of one `wind.py` part, with settings and rules to copy. `examples/`: three specs with operating points.
+
 `look.py`: every copper layer of the finished board round its windings, as one picture.
 
 **Before choosing a board winding at all**, read `payoff/README.md`: when it beats a bought inductor or transformer, and when it does not.

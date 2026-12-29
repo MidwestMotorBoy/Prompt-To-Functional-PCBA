@@ -26,9 +26,11 @@ widened slit of winding P (which must be one spiral pair, n1 in and n2 out) and 
 
 Operating point, the short way: the converter in one line per point, waveforms are made from the solved inductance.
 {"points": [{"name": "18 V", "topology": "flyback", "f": 250e3, "vin": 18, "vout": 5.05, "iout": 5, "bias": ["BIAS", 0.05], "ilim": 5.3}, ...]}
-  vout includes rectifier and wiring drops; ilim: highest primary current the controller ever allows, checked for flux. "pri", "sec" name the
-  windings if they are not the first and the next. topology: buck, boost (one winding), flyback, forward (active clamp), bridge (hard switched: full, half with vin =
-  half the bus, push-pull; "sec" two names for a centre tap), llc (at resonance; give no vin). "ripple": output choke's peak to peak share of iout, 0.25.
+  vout includes rectifier and wiring drops. "pri", "sec" name the windings if they are not the first and the next. "ripple": output choke's peak to
+  peak share of iout, 0.25. topology: buck, boost (one winding), flyback, forward (active clamp), bridge (hard switched: full, half with vin = half the
+  bus, push-pull; "sec" two names for a centre tap), llc (at resonance; give no vin). "bias": flyback (flat, off-time) and forward (on-time through a choke).
+  Worst flux: "ilim", the highest primary current the controller ever allows (buck, boost, flyback); "dmax", the largest duty (total for a bridge), one full
+  pulse from zero flux; or "vs_max", the controller's volt-second limit in V s.
 The long way: {"f": Hz, "currents": {"P": [[t/T, A], ...], "S.3-4": [...]}, "volts": {"P": [[t/T, V], ...]}}, joined by straight lines over one period,
 currents positive INTO the first pin. A secondary that delivers power has the opposite sign to the primary, except in a flyback, where both
 are positive. "Vs_pp": {"P": volt-seconds peak to peak} may stand in for volts. A winding with taps is named "S.3-4" from pin to pin; "check" prints the names."""
@@ -220,8 +222,8 @@ class Wind:
             for i, a in enumerate(it):
                 for b in it[i + 1:]:
                     if a[3] and a[3] == b[3]: continue
-                    need = s.apart(a[1], b[1]); d = a[2].distance(b[2])
-                    if d < need - .002: bad.append("%s: %s is %.3f mm from %s, needs %.2f" % (l, a[0], d, b[0], need))
+                    need = s.apart(a[1], b[1]); d = a[2].distance(b[2]); h = [x for x in (a, b) if x[1] in s.host.values()]
+                    if d < need - .002: bad.append("%s: %s is %.3f mm from %s, needs %.2f" % (l, a[0], d, b[0], need) + (". The bias turn runs next to the leg: every winding but its host must have one turn per layer" if h and any(x[3] and s.nodes[x[3]]["inside"] and x[1] != h[0][1] and x[1] not in s.host for x in (a, b)) else ""))
             for a in it:
                 d = min(a[2].distance(z) for z in s.slots)
                 if d < s.edge - .002: bad.append("%s: %s is %.3f mm from a cut-out" % (l, a[0], d))
@@ -341,8 +343,8 @@ class Wind:
 
     def wave(s, p, L):
         """currents and volts of a converter at one point, from its few numbers and the solved inductance"""
-        n = list(s.el); k = p["topology"]; f = p["f"]; T = 1 / f; e = .002; t = s.turns; P = p.get("pri", n[0]); i = n.index(P); Lm = L[i, i] * 1e-6; N = t[P]; Io = p["iout"]; Vo = p["vout"]; r = p.get("ripple", .25) * Io / 2; info = {}
-        S = p.get("sec") or [x for x in n if x != P and s.el[x]["w"] == s.el[next(y for y in n if y != P)]["w"]] if len(n) > 1 else []; S = [S] if isinstance(S, str) else S
+        n = list(s.el); k = p["topology"]; f = p["f"]; T = 1 / f; e = .002; t = s.turns; P = p.get("pri", next((x for x in n if s.el[x]["w"] not in s.host.values()))); i = n.index(P); Lm = L[i, i] * 1e-6; N = t[P]; Io = p["iout"]; Vo = p["vout"]; r = p.get("ripple", .25) * Io / 2; info = {}
+        S = p.get("sec") or [x for x in n if x != P and s.el[x]["w"] == s.el[next(y for y in n if y != P and s.el[y]["w"] not in s.host.values())]["w"]] if len(n) > 1 and k not in ("buck", "boost") else []; S = [S] if isinstance(S, str) else S
         for x in [P] + S:
             if x not in n: raise Bad("no winding %s; there are %s" % (x, ", ".join(n)))
         if k in ("buck", "boost"):
@@ -354,6 +356,7 @@ class Wind:
         elif k == "forward":
             q = N / t[S[0]]; D = q * Vo / p["vin"]; d = p["vin"] * D * T / Lm / 2; info = dict(D=D, I_mag_pk=d, I_pk=(Io + r) / q + d); b = -p["vin"] * D / (1 - D)
             c = {P: [[0, (Io - r) / q - d], [D - e, (Io + r) / q + d], [D, d], [1 - e, -d]], S[0]: [[0, -(Io - r)], [D - e, -(Io + r)], [D, 0], [1 - e, 0]]}; v = [[0, p["vin"]], [D - 1e-6, p["vin"]], [D, b], [1 - 1e-6, b]]
+            if "bias" in p: B, ib = p["bias"]; x = ib * t[B] / N; c[B] = [[0, -ib], [D - e, -ib], [D, 0], [1 - e, 0]]; c[P][0][1] += x; c[P][1][1] += x      # rectified on-time through a choke
         elif k == "bridge":
             q = N / t[S[0]]; D = q * Vo / p["vin"]; h = D / 2; d = p["vin"] * h * T / Lm / 2; lo, hi = Io - r, Io + r; w = q * d; info = dict(D_total=D, I_mag_pk=d, I_pk=hi / q + d)
             c = {P: [[0, lo / q - d], [h, hi / q + d], [h + e, 0], [.5 - e, 0], [.5, d - lo / q], [.5 + h, -hi / q - d], [.5 + h + e, 0], [1 - e, 0]]}; v = [[0, p["vin"]], [h, p["vin"]], [h + 1e-6, 0], [.5 - 1e-6, 0], [.5, -p["vin"]], [.5 + h, -p["vin"]], [.5 + h + 1e-6, 0], [1 - 1e-6, 0]]
@@ -365,9 +368,23 @@ class Wind:
             q = N / t[S[0]]; d = q * Vo * T / 4 / Lm; x = np.arange(200) / 200; y = np.sin(2 * np.pi * x) * np.pi / 2 * Io; m = d * np.where(x < .5, 4 * x - 1, 3 - 4 * x); info = dict(I_mag_pk=d, D_total=1.); z = lambda a: [[float(u), float(b)] for u, b in zip(x, a)]
             c = {P: z(y / q + m)}; c.update({S[0]: z(-np.maximum(y, 0)), S[1]: z(np.maximum(-y, 0))} if len(S) == 2 else {S[0]: z(-y)}); v = [[0, q * Vo], [.5 - 1e-6, q * Vo], [.5, -q * Vo], [1 - 1e-6, -q * Vo]]
         else: raise Bad("topology is buck, boost, flyback, forward, bridge or llc")
+        if "bias" in p and k not in ("flyback", "forward"): raise Bad("bias is known for flyback and forward only; give its current by hand")
+        lim = {}
+        if k in ("buck", "boost", "flyback"): lim = {"ilim_Vs": Lm * p["ilim"]} if "ilim" in p else {}
+        elif "ilim" in p: raise Bad("ilim says nothing about flux in a %s, the current is mostly load. Give dmax (largest duty) or vs_max (volt-second limit) instead" % k)
+        if "vs_max" in p: lim = {"vs_max": p["vs_max"]}
+        elif "dmax" in p: lim = {"one full pulse of dmax": p["vin"] * p["dmax"] * T / (2 if k == "bridge" else 1)}
         info = {a: round(float(b), 3) for a, b in info.items()}
         if not 0 < info.get("D", info.get("D_total", .5)) <= 1: raise Bad("%s: duty comes out as %s: turns ratio cannot make this voltage" % (p.get("name", k), info))
-        return dict(name=p.get("name", k), f=f, currents=c, volts={P: v}, info=info, ilim={P: p["ilim"]} if "ilim" in p else {})
+        return dict(name=p.get("name", k), f=f, currents=c, volts={P: v}, info=info, limit={P: lim} if lim else {})
+
+    def crowded(s, I):
+        """vias of inside joints that carry too much; I: rms amps per electrical winding"""
+        o = []
+        for n, v in s.nodes.items():
+            i = max([I[k] for k, e in s.el.items() if e["w"] == v["w"]] + [0])
+            if v["inside"] and i / len(v["vias"]) > 1.5: o.append("inside joint %s: %.1f A rms through %d vias; raise rules.inner_cols" % (n, i, len(v["vias"])))
+        return o
 
     def loss(s, op, L=None, nh=15, w=None):
         from concurrent.futures import ThreadPoolExecutor
@@ -395,9 +412,11 @@ class Wind:
         slope = abs(np.diff(Bw, append=Bw[:1])) * N if dB else th * 0; shape = float(ki * np.mean(slope ** a) * dB ** (b - a) / (dB / 2) ** b) if dB else 1.; core_w = sine * shape
         Bp = float(abs(B).max()) * c["Ae"] / c["Amin"]; pc = pdc + float(per.sum())
         o = dict(name=op.get("name", ""), f_kHz=f / 1e3, **op.get("info", {}), Irms={k: round(float(np.sqrt(np.mean(I[j] ** 2))), 3) for j, k in enumerate(n)}, copper_W=round(pc, 3), copper_if_all_dc_W=round(float(np.sum(np.mean(I ** 2, 1) * R)), 3), copper_W_by_winding={k: round(float(H[j, 0].real ** 2 * R[j] + per[j]), 3) for j, k in enumerate(n)}, core_W_typ=round(core_w, 3), core_W_limit=round(core_w * q["max_over_typ"], 3), core_shape_factor=round(shape, 2), dB_mTpp=round(dB * 1e3, 1), dB_from_currents_mTpp=round(dBi * 1e3, 1), B_peak_mT=round(Bp * 1e3, 1), B_max_mT_100C=c["Bmax_T"] * 1e3)
-        for k, x in op.get("ilim", {}).items():
-            Bl = L[n.index(k), n.index(k)] * x / (s.turns[k] * c["Amin"]); o["B_at_limit_mT"] = round(float(Bl) * 1e3, 1)
-            if Bl > .8 * c["Bmax_T"]: warn.append("at the current limit the flux is over 80 % of what the ferrite holds at 100 C")
+        for k, d in op.get("limit", {}).items():
+            for m, vs in d.items():
+                Bl = vs / (s.turns[k] * c["Amin"] * 1e-6); o["B_at_limit_mT"] = round(float(Bl) * 1e3, 1)
+                if Bl > .8 * c["Bmax_T"]: warn.append("%s takes the flux to %.0f mT, over 80 %% of what the ferrite holds at 100 C" % ({"ilim_Vs": "the current limit", "vs_max": "the volt-second limit"}.get(m, m + " from zero flux"), Bl * 1e3))
+        warn += s.crowded(o["Irms"])
         o["total_W_typ"], o["total_W_limit"] = round(pc + core_w, 3), round(pc + core_w * q["max_over_typ"], 3); o["warnings"] = warn
         if Bp > .8 * c["Bmax_T"]: warn.append("peak flux is over 80 % of what the ferrite holds at 100 C")
         if o.get("I_valley", 0) < 0: warn.append("primary current goes negative: true only with a synchronous rectifier that stays on")
@@ -466,7 +485,7 @@ if __name__ == "__main__":
     if not A or A[0] in ("help", "-h"): print(__doc__); sys.exit()
     Wind.quick = "--quick" in sys.argv
     if A[0] == "coretest":
-        c = core(A[1]); W0 = lambda g: Wind(dict(core=A[1], leg_gap=g, cu=[.07, .07], dielectric=[min(1.46, c["window_h"] - .3)], windings=dict(P=dict(end="-y", sections=[dict(layers=["F.Cu"], turns=1)], pins=["1", "2"])))); bad = 0
+        c = core(A[1]); W0 = lambda g: Wind(dict(core=A[1], leg_gap=g, cu=[.07, .07], dielectric=[c["window_h"] - .5], windings=dict(P=dict(end="-y", sections=[dict(layers=["F.Cu", "B.Cu"], turns=1)], pins=["1", "2"])))); bad = 0
         for g, al, tol in c["maker_gapped"]: x = W0(g).inductance()[0, 0] * 1e3; bad += abs(x / al - 1) > .1; print("gap %.2f mm: model AL %.0f nH, maker %d +-%d %% (%+.1f %%)" % (g, x, al, tol, 100 * (x / al - 1)), flush=True)
         print("core test:", "FAIL: over 10 % off, look for a misread dimension" if bad else "pass"); sys.exit(bool(bad))
     W = Wind(LLC if A[0] == "selftest" else A[1]); bad, info = W.check()
