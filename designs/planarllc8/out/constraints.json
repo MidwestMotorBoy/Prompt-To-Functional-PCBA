@@ -1,0 +1,451 @@
+{
+ "across": {
+  "C10": 12.6,
+  "C4": 5.5,
+  "Q1.G": 12.6,
+  "Q2.G": 12.6,
+  "Q3.G": 11.5,
+  "Q4.G": 11.5
+ },
+ "draw": {},
+ "expect": {
+  "48 V input and bias/VCC": {
+   "at": "U3.FB",
+   "bind": {
+    "Rbot": "R5",
+    "Rtop": "R4",
+    "VFB": "LMR38010.VFB"
+   },
+   "expr": "VFB * (1 + Rtop / Rbot)",
+   "target": 12.0,
+   "tol": 0.02,
+   "unit": "V"
+  },
+  "Feedback and over-voltage/12V": {
+   "at": "U6.REF",
+   "bind": {
+    "Rbot": "R23",
+    "Rtop": "R22",
+    "VREF": "TL431.VREF"
+   },
+   "expr": "VREF * (1 + Rtop / Rbot)",
+   "target": 12.05,
+   "tol": 0.02,
+   "unit": "V"
+  }
+ },
+ "heat": {
+  "L1": {
+   "w": 0.8,
+   "why": "sim/operating.json: 0.4 W copper, 0.35 W core"
+  },
+  "Q1": {
+   "w": 0.56,
+   "why": "sim/operating.json, worst case 56 V in, 10 A"
+  },
+  "Q2": {
+   "w": 0.56,
+   "why": "sim/operating.json, worst case 56 V in, 10 A"
+  },
+  "Q3": {
+   "w": 0.3,
+   "why": "sim/operating.json at 56 V, 10 A"
+  },
+  "Q4": {
+   "w": 0.3,
+   "why": "sim/operating.json at 56 V, 10 A"
+  },
+  "T1": {
+   "w": 2.4,
+   "why": "sim/operating.json at 42 V, 10 A: 2.1 W copper, 0.15 W core typical, rounded up"
+  }
+ },
+ "hot_loops": {
+  "HL_P": {
+   "caps": [
+    "C11",
+    "C12",
+    "C13",
+    "C14"
+   ],
+   "ret": "PGND",
+   "supply": "VIN",
+   "switch_pins": [
+    "Q1.D",
+    "Q1.S",
+    "Q2.D",
+    "Q2.S"
+   ]
+  },
+  "HL_S1": {
+   "caps": [
+    "C25",
+    "C26",
+    "C27"
+   ],
+   "ret": "GND",
+   "supply": "12V",
+   "switch_pins": [
+    "T1.CT",
+    "T1.D1",
+    "Q3.D",
+    "Q3.S"
+   ]
+  },
+  "HL_S2": {
+   "caps": [
+    "C28",
+    "C29",
+    "C30"
+   ],
+   "ret": "GND",
+   "supply": "12V",
+   "switch_pins": [
+    "T1.CT",
+    "T1.D2",
+    "Q4.D",
+    "Q4.S"
+   ]
+  }
+ },
+ "kelvin": {},
+ "near_mm": {},
+ "nets": {
+  "12V": {
+   "current_a": 10.0,
+   "kind": "power",
+   "max_v": 15.9,
+   "normal_v": 12.05
+  },
+  "BOOT_BIAS": {
+   "max_v": 69.5
+  },
+  "COMP": {
+   "max_v": 15.9
+  },
+  "CR": {
+   "current_a": 7.1,
+   "kind": "power",
+   "max_v": 64
+  },
+  "DT": {
+   "max_v": 5
+  },
+  "EN_BIAS": {
+   "max_v": 3
+  },
+  "FB_BIAS": {
+   "max_v": 1.1
+  },
+  "FF": {
+   "max_v": 15.9
+  },
+  "G3": {
+   "max_v": 11.5
+  },
+  "G4": {
+   "max_v": 11.5
+  },
+  "GD1": {
+   "max_v": 12.6
+  },
+  "GD2": {
+   "max_v": 12.6
+  },
+  "GH": {
+   "max_v": 76.6
+  },
+  "GL": {
+   "max_v": 12.6
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "HB": {
+   "max_v": 76.6
+  },
+  "HO": {
+   "max_v": 76.6
+  },
+  "LED_A": {
+   "max_v": 3
+  },
+  "LO": {
+   "max_v": 12.6
+  },
+  "LX": {
+   "current_a": 7.1,
+   "kind": "power",
+   "max_v": 100
+  },
+  "OC": {
+   "max_v": 5
+  },
+  "OC_A": {
+   "max_v": 6
+  },
+  "OC_S": {
+   "max_v": 40
+  },
+  "OPTO_A": {
+   "max_v": 15.9
+  },
+  "OVP_E": {
+   "max_v": 12.6
+  },
+  "OVP_LED": {
+   "max_v": 3
+  },
+  "OVP_Z": {
+   "max_v": 3
+  },
+  "PGND": {
+   "max_v": 0
+  },
+  "REG": {
+   "max_v": 11.5
+  },
+  "RT": {
+   "max_v": 5
+  },
+  "RT_BIAS": {
+   "max_v": 5.5
+  },
+  "RT_OPTO": {
+   "max_v": 5
+  },
+  "SNUB1": {
+   "max_v": 32
+  },
+  "SNUB2": {
+   "max_v": 32
+  },
+  "SR1_D": {
+   "current_a": 8.8,
+   "edge_ns": 50,
+   "kind": "switching",
+   "max_v": 32,
+   "normal_v": 25,
+   "swing_v": 26
+  },
+  "SR2_D": {
+   "current_a": 8.8,
+   "edge_ns": 50,
+   "kind": "switching",
+   "max_v": 32,
+   "normal_v": 25,
+   "swing_v": 26
+  },
+  "SS": {
+   "max_v": 5
+  },
+  "SW": {
+   "current_a": 7.1,
+   "edge_ns": 60,
+   "kind": "switching",
+   "max_v": 64,
+   "normal_v": 56,
+   "swing_v": 56
+  },
+  "SW_BIAS": {
+   "current_a": 0.3,
+   "edge_ns": 5,
+   "kind": "switching",
+   "max_v": 64,
+   "normal_v": 56,
+   "swing_v": 56
+  },
+  "TL_K": {
+   "max_v": 15.9
+  },
+  "TL_REF": {
+   "max_v": 2.6
+  },
+  "VCC": {
+   "current_a": 0.1,
+   "kind": "power",
+   "max_v": 12.6
+  },
+  "VG1": {
+   "max_v": 11.5
+  },
+  "VG2": {
+   "max_v": 11.5
+  },
+  "VIN": {
+   "current_a": 3.1,
+   "kind": "power",
+   "max_v": 64,
+   "normal_v": 56
+  },
+  "VIN_CONN": {
+   "current_a": 3.1,
+   "kind": "power",
+   "max_v": 64,
+   "normal_v": 56
+  },
+  "VSENSE": {
+   "max_v": 15.9
+  },
+  "V_LED": {
+   "max_v": 15.9
+  }
+ },
+ "pin_pads": {
+  "L2.2": [
+   "2"
+  ],
+  "Q1.D": [
+   "5"
+  ],
+  "Q1.G": [
+   "4"
+  ],
+  "Q1.S": [
+   "1",
+   "2",
+   "3"
+  ],
+  "Q2.D": [
+   "5"
+  ],
+  "Q2.G": [
+   "4"
+  ],
+  "Q2.S": [
+   "1",
+   "2",
+   "3"
+  ],
+  "Q3.D": [
+   "5"
+  ],
+  "Q3.G": [
+   "4"
+  ],
+  "Q3.S": [
+   "1",
+   "2",
+   "3"
+  ],
+  "Q4.D": [
+   "5"
+  ],
+  "Q4.G": [
+   "4"
+  ],
+  "Q4.S": [
+   "1",
+   "2",
+   "3"
+  ],
+  "T1.CT": [
+   "4"
+  ],
+  "T1.D1": [
+   "3"
+  ],
+  "T1.D2": [
+   "5"
+  ],
+  "T1.P2": [
+   "2"
+  ],
+  "U1.DT": [
+   "1"
+  ],
+  "U1.OC": [
+   "3"
+  ],
+  "U1.RT": [
+   "2"
+  ],
+  "U1.SS": [
+   "4"
+  ],
+  "U1.VCC": [
+   "7"
+  ],
+  "U2.HB": [
+   "2"
+  ],
+  "U2.VDD": [
+   "1"
+  ],
+  "U3.BOOT": [
+   "7"
+  ],
+  "U3.EN": [
+   "2"
+  ],
+  "U3.FB": [
+   "5"
+  ],
+  "U3.RT/SYNC": [
+   "4"
+  ],
+  "U3.VIN": [
+   "3"
+  ],
+  "U4.REG": [
+   "3"
+  ],
+  "U4.VDD": [
+   "7"
+  ],
+  "U6.REF": [
+   "2"
+  ]
+ },
+ "serves": {
+  "C10": "U2.HB",
+  "C11": "Q1.D",
+  "C12": "Q1.D",
+  "C13": "Q1.D",
+  "C14": "Q1.D",
+  "C15": "T1.P2",
+  "C16": "T1.P2",
+  "C17": "T1.P2",
+  "C18": "T1.P2",
+  "C2": "U3.VIN",
+  "C20": "U1.OC",
+  "C21": "U4.VDD",
+  "C22": "U4.REG",
+  "C25": "T1.CT",
+  "C26": "T1.CT",
+  "C27": "T1.CT",
+  "C28": "T1.CT",
+  "C29": "T1.CT",
+  "C3": "U3.VIN",
+  "C30": "T1.CT",
+  "C33": "U6.REF",
+  "C38": "T1.P2",
+  "C39": "T1.P2",
+  "C4": "U3.BOOT",
+  "C5": "L2.2",
+  "C6": "L2.2",
+  "C7": "U1.VCC",
+  "C8": "U1.SS",
+  "C9": "U2.VDD",
+  "R1": "U3.EN",
+  "R10": "Q2.G",
+  "R12": "U1.OC",
+  "R13": "Q3.G",
+  "R14": "Q4.G",
+  "R2": "U3.EN",
+  "R22": "U6.REF",
+  "R23": "U6.REF",
+  "R25": "U6.REF",
+  "R27": "U1.OC",
+  "R3": "U3.RT/SYNC",
+  "R4": "U3.FB",
+  "R5": "U3.FB",
+  "R6": "U1.DT",
+  "R7": "U1.RT",
+  "R8": "U1.RT",
+  "R9": "Q1.G"
+ },
+ "waive": {
+  "exclusive: Feedback and over-voltage/12V": "R25, C33 and C35 are the type 3 compensation; they carry no direct current"
+ }
+}
