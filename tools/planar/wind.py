@@ -8,6 +8,7 @@ python3 wind.py loss   spec.json op.json [out.json]   copper and core watts, pea
 python3 wind.py heat   spec.json op.json [--board=60x50] [--h=13.7] [--ta=25]    first temperature, on a bare board of that size
 python3 wind.py coretest <core key>                   the 3-D model against the maker's AL for his gapped versions of this core
    heat uses the maker's core loss limit; --core=typ for typical. Add --quick to solve, loss or heat for coarse grids while comparing candidates
+python3 wind.py job    spec.json job.json --part=T1   job for drawn.sh, which works out the same part from the finished board's copper
 python3 wind.py selftest                              rebuilds the planarllc transformer and compares it with its own numbers
 
 Spec (mm; layer names F.Cu In1.Cu ... B.Cu, top to bottom):
@@ -402,6 +403,10 @@ class Wind:
         if o.get("I_valley", 0) < 0: warn.append("primary current goes negative: true only with a synchronous rectifier that stays on")
         return o
 
+    def job(s, part):
+        """job file of drawn.py for this part on a finished board, with what it was designed for"""
+        L = s.inductance(); return [dict(part=part, core=s.spec["core"], spacer=s.spacer, leg_gap=s.leg_gap, lift=.03, cu=s.cu, dielectric=s.spec["dielectric"], ports={k: list(e["pins"]) for k, e in s.el.items()}, expect={k: dict(turns=s.turns[k], L_uH=round(float(L[i, i]), 4), R_mohm=round(s.resistance(e["pins"]) * 1e3, 3)) for i, (k, e) in enumerate(s.el.items())})]
+
     def picture(s, png):
         import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
         ws = list(s.spec["windings"]); col = dict(zip(ws, ("#c8702a", "#2f78b4", "#3d9970", "#8a6bb0", "#b0506a"))); nc = min(6, len(s.LAYERS)); nr = -(-len(s.LAYERS) // nc); fig, ax = plt.subplots(nr, nc, figsize=(3.1 * nc, 4.9 * nr), constrained_layout=True, squeeze=False); b = s.outline()
@@ -475,6 +480,7 @@ if __name__ == "__main__":
     if bad: raise Bad("fix the winding first")
     op = json.load(open(A[2])) if A[0] in ("loss", "heat") else None; out = None
     if A[0] == "footprint": n = os.path.basename(A[2]).replace(".kicad_mod", ""); os.makedirs(os.path.dirname(os.path.abspath(A[2])), exist_ok=True); open(A[2], "w").write(W.footprint(n)); print(A[2], "\nPut this in the board's .kicad_dru, or every inside joint gives false hole clearance errors (T1: this part's reference):\n" + DRU)
+    elif A[0] == "job": json.dump(W.job(K.get("part", "T1")), open(A[2], "w"), indent=1); print(A[2])
     elif A[0] == "solve": out = W.solve(); dst = A[2:3]
     elif A[0] == "loss": out = W.loss(op); dst = A[3:4]
     elif A[0] == "heat": l, r = W.heat(op, tuple(float(x) for x in K.get("board", "60x50").split("x")), float(K.get("h", 13.7)), float(K.get("ta", 25)), K.get("core", "limit")); out = dict(loss=l, temperature_C=r); dst = A[3:4]
