@@ -10,8 +10,10 @@ import windings as D
 from loop import sim, EXE
 from window import mesh, admittance, windings
 CU, UP = .07, 80.0
-TANK = dict(lm=11.2e-6, lr=1.81e-6, cr=0.6e-6)      # overwritten from inductance.json when that exists
-if os.path.exists(os.path.join(H, "inductance.json")): _i = json.load(open(os.path.join(H, "inductance.json"))); TANK.update(lm=_i["Lp_uH"] * 1e-6, lr=(_i["L_inductor_uH"] + _i["leak_P_S1_nH"] * 1e-3) * 1e-6)
+LEAK = 114.5      # nH, primary with either secondary shorted, from the same solve
+TANK = dict(lm=11.2e-6, lr=1.81e-6, cr=0.6e-6)      # overwritten from the drawn copper below
+_d = {p["part"]: p for p in json.load(open(os.path.join(H, "../layout/drawn.json")))}      # tools/planar/drawn.sh: the finished copper, terminals and barrels included
+TANK.update(lm=_d["T1"]["L_uH"][0][0] * 1e-6, lr=(_d["L1"]["L_uH"][0][0] + LEAK * 1e-3) * 1e-6)
 CTRL = dict(r2=2200, r1=620, css=100e-9, cb=940e-6, rcb=.009)
 RON, QGP, QGS = (7.0e-3, 2.6e-3), (38e-9, 42e-9), 50e-9
 film = lambda c: D.SPACER["T" if c is D.CT else "L"]
@@ -74,7 +76,7 @@ def reference():
     keep = W.LAYERS; W.LAYERS = ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"); W.XE = 9.5; sp = iu.spec_from_file_location("ref", os.path.join(H, "../../planarllc/sim/operating.py")); r = iu.module_from_spec(sp); sp.loader.exec_module(r)
     P = W.parts(D.CL); R = [W.resistance(P["T"], x, temp=UP) for x in (("1", "2"), ("3", "4"), ("4", "5"))] + [W.resistance(P["L"], ("1", "2"), temp=UP)]; W.LAYERS = keep; t, l = r.windows()
     with ThreadPoolExecutor(4) as p: z = list(p.map(lambda a: windings(admittance(a[0][0], a[0][1], a[1]), a[0][2]).real, [(w, f) for w in (t, l) for f in F]))
-    return Z(z[:6], R[:3]), Z(z[6:], R[3:]), dict(lm=7.0e-6, lr=1.86e-6, cr=.4e-6), (D.CL, D.CL, 1.81e-6), {}
+    return Z(z[:6], R[:3]), Z(z[6:], R[3:]), dict(lm=7.0e-6, lr=1.93e-6, cr=.4e-6), (D.CL, D.CL, 1.81e-6), {}
 
 if __name__ == "__main__":
     if "reference" in sys.argv: T, L, tank, cs, ctrl = reference(); R = [*np.diag(T(1.)), L(1.)[0, 0]]
@@ -82,7 +84,7 @@ if __name__ == "__main__":
         P = D.parts(); J = [("T", ("1", "2")), ("T", ("3", "4")), ("T", ("4", "5")), ("L", ("1", "2"))]
         with ProcessPoolExecutor(4) as p: z = list(p.map(solve, [(w, f) for w in "TL" for f in F]))
         R = [D.resistance(P[k], x, (CU,) * 8, UP) for k, x in J]
-        T, L = Z(z[:6], R[:3]), Z(z[6:], R[3:]); tank, ctrl = TANK, CTRL; cs = (D.CT, D.CL, json.load(open(os.path.join(H, "inductance.json")))["L_inductor_uH"] * 1e-6)
+        T, L = Z(z[:6], R[:3]), Z(z[6:], R[3:]); tank, ctrl = TANK, CTRL; cs = (D.CT, D.CL, _d["L1"]["L_uH"][0][0] * 1e-6)
     with ThreadPoolExecutor(4) as p: out = list(p.map(lambda a: point(*a, T, L, tank, cs, ctrl), POINTS))
     print("mohm at 80 C:", np.round(np.array(R) * 1e3, 2), {k: "%.3g" % v for k, v in tank.items()}); print(table(out)); o = dict(R_80C_mohm=dict(zip(("primary", "sec1", "sec2", "inductor"), [r * 1e3 for r in R])), tank=tank, points=out)
     if "reference" in sys.argv: json.dump(o, open(os.path.join(H, "reference.json"), "w"), indent=1, default=float); sys.exit()

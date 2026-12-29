@@ -16,10 +16,10 @@ As in the reference, Claude chose the topology and the ratings, and the insulati
 | 48 V, 10 A | 6.4 W | 4.7 W | 95.0 % | 96.3 % | 96.0 % |
 | 56 V, 10 A | 6.9 W | 5.1 W | 94.6 % | 95.9 % | 95.6 % |
 | 48 V, 5 A | 3.3 W | 2.3 W | 94.8 % | 96.3 % | 96.0 % |
-| 48 V, 2.5 A | 2.5 W | 1.7 W | 92.3 % | 94.5 % | 94.0 % |
+| 48 V, 2.5 A | 2.5 W | 1.8 W | 92.3 % | 94.5 % | 94.0 % |
 | 48 V, 1 A | 2.1 W | 1.5 W | 84.9 % | 88.8 % | 87.8 % |
 
-Where the 48 V, 10 A watts go, before and now: transformer copper 2.60 and 1.66, transformer core 0.31 and 0.21, inductor 0.89 and 0.61, bridge FETs 0.76 and 0.61, rectifier FETs 0.78 and 0.70, the rest 1.05 and 0.90.
+Where the 48 V, 10 A watts go, before and now: transformer copper 2.62 and 1.67, transformer core 0.31 and 0.21, inductor 0.89 and 0.61, bridge FETs 0.77 and 0.61, rectifier FETs 0.77 and 0.69, the rest 1.04 and 0.89.
 Copper is taken at 80 C, and the board runs cooler than that. The fuse and the terminal blocks are not in either sum.
 
 ## What was tried (transformer copper plus core, 48 V, 10 A, 177 kHz, 2 oz)
@@ -49,18 +49,22 @@ These come from quick studies with `tools/planar/window.py`; only the chosen ver
 Kapton film under all legs: **0.127 mm (5 mil) under T1, 0.102 mm (4 mil, two layers of 2 mil) under L1.** Swapping them is an easy mistake; the board says which is which.
 T1 has no clamp in stock: hold it with tape or a drop of epoxy on the outer legs.
 
-| | Value | From |
+| | Ideal winding (sim/inductance.py) | Copper as drawn (tools/planar/drawn.sh) |
 |---|---|---|
-| T1 magnetising inductance | 11.7 uH | sim/inductance.py, 3-D field model |
-| T1 leakage, primary to either secondary; between secondaries | 24 nH; 4 nH | same |
-| L1 | 2.18 uH | same |
-| DC resistance at 80 C | primary 13.2, secondaries 7.2 and 7.3, inductor 2.0 mohm (reference 31.4, 8.8, 8.9, 2.6) | windings.py |
+| T1 magnetising inductance | 11.68 uH | 11.67 uH |
+| T1 leakage, primary to either secondary, seen from the primary | 24 nH | 114 nH |
+| T1 leakage, secondary to secondary | 4 nH | 37 nH |
+| L1 | 2.18 uH | 2.19 uH |
+| DC resistance at 80 C: primary, secondaries, inductor | 13.2, 7.2 and 7.3, 2.0 mohm | 13.1, 7.1, 2.0 mohm |
+
+The drawn copper includes the terminals and vias, which the ideal model leaves out, and they dominate the leakage: about the same as the reference (110 and 37 nH) in spite of the better layered winding.
+The simulation uses the drawn values: 2.31 uH in series, 11.67 uH magnetising. The film is the whole gap, so its thickness matters more than either model.
 
 ## Circuit changes
 
-- Resonant capacitor 0.6 uF (six 100 nF), so full load runs at 105 to 175 kHz. R7 2.2k, R8 620R.
+- Resonant capacitor 0.6 uF (six 100 nF), so full load runs at 104 to 170 kHz. R7 2.2k, R8 620R.
 - Over-current trip R11 12k: about 13 A out at 42 V.
-- Second 470 uF output capacitor. Ripple 142, 86, 54 mVpp at 42, 48, 56 V. A 5 to 10 A step moves the output 0.31, 0.21, 0.41 V peak to peak.
+- Second 470 uF output capacitor. Ripple 141, 87, 55 mVpp at 42, 48, 56 V. A 5 to 10 A step moves the output 0.31, 0.22, 0.39 V peak to peak.
 - Loop, at 42, 48, 56 V with 10 A and 42 V with 1 A: phase margin 80 degrees or more, gain margin 21 dB or more. At 56 V and 1 A no crossover was found above 300 Hz, so the margin there is unknown.
 - Bridge at zero voltage at every point tried. At 56 V it regulates by frequency down to 0.5 A; at 0.05 A it relies on the UCC25600's burst mode.
 - **Start-up, which matters for the reference too:** with 47 nF soft start the reference peaks at 13.0 V when starting at 42 V and full load, and its over-voltage latch trips anywhere from 12.5 to 14.5 V, so it could latch off at start.
@@ -80,7 +84,7 @@ Less loss accounts for part of it, a board and core with more surface for the re
 
 ## Checks
 
-- Shorted turns (`tools/planar/short_check.py`): pass. Every layer also looked at by eye around the winding terminals.
+- Shorted turns (`tools/planar/short_check.py`) and turns, inductance and resistance from the finished copper (`drawn.sh`): pass, no closed rings. Every layer also looked at by eye around the winding terminals.
 - KiCad: 0 errors, 0 open. Netlist equal to the code. Intent gate: no findings.
 - Pours between the parts, solved as drawn (`sim/board_copper.py`): 0.13 to 0.17 W at 10 A; the loss table assumes 0.20 to 0.23 W.
 - Fab files and offline gerber check: pass, but with the 6-layer 2 oz rule set; there is none for 8 layers yet.
@@ -90,10 +94,10 @@ Less loss accounts for part of it, a board and core with more surface for the re
 1. The stack-up is assumed: 1.6 mm, 0.149 mm between layers. [JLCPCB lists 2 oz inner copper](https://jlcpcb.com/capabilities/pcb-capabilities) but says it [depends on layer count and thickness](https://jlcpcb.com/help/article/jlcpcb-copper-weight). Ask before ordering. A different spacing changes leakage and loss a little, the inductances hardly.
 2. The E32 sheet gives no board cut-out. Ours is the largest core plus about 0.15 mm a side: check with a 1:1 print and a real core.
 3. Measure both inductances before applying power, and trim with film thickness.
-4. Guesses in the loss model, the same for both boards: 6 ns turn-off overlap, 175 ns of body diode a cycle, snubber values. The difference between the boards is firmer than either number.
+4. Guesses in the loss model, the same for both boards: 6 ns turn-off overlap, 175 ns of body diode a cycle, snubber values (chosen before the 37 nH between the secondaries was known: look at the drain ringing first). The difference between the boards is firmer than either number.
 5. Switching loops were not solved for this layout. The bridge placement is the reference's, moved.
 6. Stock was not run through the sourcing gate here.
 
 ## Rebuild
 
-`SYMBOL_DIRS=<KiCad symbols> ./build.sh`, `python3 windings.py footprints planarllc8.pretty`, `python3 sim/inductance.py` (3 min), `python3 sim/operating.py`, `layout/make_board.sh`, `layout/heat.sh`, then `tools/fab/make_fab.sh`.
+`SYMBOL_DIRS=<KiCad symbols> ./build.sh`, `python3 windings.py footprints planarllc8.pretty`, `python3 sim/inductance.py` (3 min), `layout/make_board.sh`, `../../tools/planar/drawn.sh layout/planarllc8.kicad_pcb layout/drawn_job.json --json=layout/drawn.json`, `python3 sim/operating.py`, `layout/heat.sh`, then `tools/fab/make_fab.sh`.
