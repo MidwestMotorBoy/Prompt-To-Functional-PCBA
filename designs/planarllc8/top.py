@@ -13,8 +13,8 @@ declare(v12, kind="power", current_a=10.0, max_v=15.9, normal_v=12.05)    # OVP 
 SO8, FET, OPTO = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "Package_TO_SOT_SMD:TDSON-8-1", "Package_DIP:SMDIP-4_W9.53mm"
 TERM = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 rr = {"10R": "C22859 0603WAF100JT5E", "100R": "C22775 0603WAF1000T5E", "220R": "C22962 0603WAF2200T5E", "820R": "C23253 0603WAF8200T5E", "1k": "C21190 0603WAF1001T5E", "1.2k": "C22765 0603WAF1201T5E", "620R": "C23220 0603WAF6200T5E", "12k": "C22790 0603WAF1202T5E",
-      "2.2k": "C4190 0603WAF2201T5E", "6.8k": "C23212 0603WAF6801T5E", "7.5k": "C23234 0603WAF7501T5E", "10k": "C25804 0603WAF1002T5E", "13k": "C22797 0603WAF1302T5E", "38.3k": "C23034 0603WAF3832T5E", "64.9k": "C14891 0603WAF6492T5E", "110k": "C25805 0603WAF1103T5E", "300k": "C23024 0603WAF3003T5E"}
-cc = {"100n 100V": "C15725 CL10B104KC8NNNC", "100n 50V": "C14663 CC0603KRX7R9BB104", "1u 50V": "C15849 CL10A105KB8NNNC", "2.2u 25V": "C57895 CL10A225KA8NNNC", "4.7n 100V": "C327158 AC0603KRX7R0BB472", "68n 50V": "C31658 CL10B683KB8NNNC", "47n 50V": "C1622 CL10B473KB8NNNC", "10n 50V": "C1589 CL10B103KB8NNNC",
+      "2.2k": "C4190 0603WAF2201T5E", "6.8k": "C23212 0603WAF6801T5E", "7.5k": "C23234 0603WAF7501T5E", "10k": "C25804 0603WAF1002T5E", "22k": "C31850 0603WAF2202T5E", "13k": "C22797 0603WAF1302T5E", "38.3k": "C23034 0603WAF3832T5E", "64.9k": "C14891 0603WAF6492T5E", "110k": "C25805 0603WAF1103T5E", "300k": "C23024 0603WAF3003T5E"}
+cc = {"100n 100V": "C15725 CL10B104KC8NNNC", "100n 50V": "C14663 CC0603KRX7R9BB104", "1u 50V": "C15849 CL10A105KB8NNNC", "2.2u 25V": "C57895 CL10A225KA8NNNC", "4.7n 100V": "C327158 AC0603KRX7R0BB472", "470n 25V": "C1623 CL10B474KA8NNNC", "68n 50V": "C31658 CL10B683KB8NNNC", "47n 50V": "C1622 CL10B473KB8NNNC", "10n 50V": "C1589 CL10B103KB8NNNC",
       "1n C0G 50V": "C163508 CL10C102JB8NNNC", "150p C0G 50V": "C37298 CL10C151JB8NNNC"}
 def r(ref, v, a, b, **k): l, m = rr[v].split(); return R(ref, v, "0603", a, b, LCSC=l, MPN=m, **k)
 def c(ref, v, a, b, **k): l, m = cc[v].split(); return C(ref, v, "0603", a, b, LCSC=l, MPN=m, **k)
@@ -47,8 +47,11 @@ with block("Half bridge and resonant tank"):
     u1["DT"] += dt; u1["RT"] += rt; u1["OC"] += oc; u1["SS"] += ss; u1["GD1"] += gd1; u1["GD2"] += gd2; u1["GND"] += pg; u1["VCC"] += vcc
     c("C7", "1u 50V", vcc, pg, serves="U1.VCC"); r("R6", "7.5k", dt, pg, serves="U1.DT", Notes="200 ns dead time")
     r("R7", "2.2k", rt, pg, serves="U1.RT", Notes="lowest frequency 92 kHz"); r("R8", "620R", rt, ropto, serves="U1.RT", Notes="lets the loop ask for about 360 kHz, where the chip starts skipping (350 typical), and keeps RT under its 5 mA limit")
-    c("C8", "100n 50V", ss, pg, serves="U1.SS", Notes="56 ms soft start: keeps the start-up overshoot under 12.8 V")
-    volts(5, dt, rt, ss, ropto); volts(5, oc); volts(12.6, gd1, gd2)
+    c("C8", "470n 25V", ss, pg, serves="U1.SS", Notes="about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip")
+    q5 = part("Transistor_BJT", "BC847BPDW1", "Q5", "BC847BPDW1", "Package_TO_SOT_SMD:SOT-363_SC-70-6", LCSC="C164103", MPN="LBC847BPDW1T1G", Notes="start-up helper: raises the first switching frequency to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 53 A and saturate L1")
+    ssf, rth = Net("SS_F"), Net("RT_H"); q5["C1"] += vcc; q5["B1"] += ss; q5["E1"] += ssf; q5["B2"] += ssf; q5["E2"] += rth; q5["C2"] += pg
+    r("R28", "620R", rt, rth, serves="U1.RT", Notes="with R7 takes 4.2 mA from the RT pin at start; its limit is 5 mA"); r("R29", "22k", ssf, pg)
+    volts(5, dt, rt, ss, ropto, ssf, rth); volts(5, oc); volts(12.6, gd1, gd2)
     section("Driver and half bridge")
     u2 = part("planarllc", "UCC27201A", "U2", "UCC27201ADR", SO8, LCSC="C913823", MPN="UCC27201ADR")
     sw = declare(Net("SW"), kind="switching", current_a=7.1, swing_v=56, edge_ns=60, max_v=64, normal_v=56); hb, ho, lo, gh, gl = (Net(n) for n in ("HB", "HO", "LO", "GH", "GL"))
@@ -70,9 +73,9 @@ with block("Half bridge and resonant tank"):
     for ref in ("C15", "C16", "C17", "C18", "C38", "C39"): C(ref, "100n C0G 100V", "1206", cr, pg, serves="T1.P2", LCSC="C405303", MPN="GRM31C5C2A104JA01L", Notes="resonant capacitor: C0G only")
     heat("T1", 2.4, "sim/operating.json at 42 V, 10 A: 2.1 W copper, 0.15 W core typical, rounded up"); heat("L1", 0.8, "sim/operating.json: 0.4 W copper, 0.35 W core")
     section("Over-current sense on the resonant capacitor")
-    ocs, oca = Net("OC_S"), Net("OC_A"); c("C19", "4.7n 100V", cr, ocs); r("R11", "12k", ocs, oca)
+    ocs, oca = Net("OC_S"), Net("OC_A"); c("C19", "4.7n 100V", cr, ocs); r("R11", "13k", ocs, oca)
     dd = part("Diode", "BAV99", "D2", "BAV99", "Package_TO_SOT_SMD:SOT-23", LCSC="C2500", MPN="BAV99,215", Notes="pin 1 anode, pin 2 cathode, pin 3 the joint"); dd[1] += pg; dd[2] += oc; dd[3] += oca
-    r("R12", "1.2k", oc, pg, serves="U1.OC", Notes="trips at about 32 V peak on the resonant capacitor, 1.3 times full load at 42 V"); c("C20", "68n 50V", oc, pg, serves="U1.OC")
+    r("R12", "1.2k", oc, pg, serves="U1.OC", Notes="trips at about 1.3 times full load at 42 V, 1.15 times with the lowest threshold"); c("C20", "68n 50V", oc, pg, serves="U1.OC")
     volts(40, ocs); volts(6, oca)
 
 with block("Rectifier and output"):

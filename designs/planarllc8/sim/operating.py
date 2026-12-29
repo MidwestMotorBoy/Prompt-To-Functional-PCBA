@@ -14,7 +14,7 @@ LEAK = 114.5      # nH, primary with either secondary shorted, from the same sol
 TANK = dict(lm=11.2e-6, lr=1.81e-6, cr=0.6e-6)      # overwritten from the drawn copper below
 _d = {p["part"]: p for p in json.load(open(os.path.join(H, "../layout/drawn.json")))}      # tools/planar/drawn.sh: the finished copper, terminals and barrels included
 TANK.update(lm=_d["T1"]["L_uH"][0][0] * 1e-6, lr=(_d["L1"]["L_uH"][0][0] + LEAK * 1e-3) * 1e-6)
-CTRL = dict(r2=2200, r1=620, css=100e-9, cb=940e-6, rcb=.009)
+CTRL = dict(r2=2200, r1=620, css=470e-9, rse=620, r11=13e3, cb=940e-6, rcb=.009)
 RON, QGP, QGS = (7.0e-3, 2.6e-3), (38e-9, 42e-9), 50e-9
 film = lambda c: D.SPACER["T" if c is D.CT else "L"]
 cores = lambda c: dict(c, spacer=film(c), gap=0)

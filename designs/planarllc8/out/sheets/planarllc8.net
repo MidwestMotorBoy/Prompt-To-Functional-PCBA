@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/planarllc8.kicad_sch")
-		(date "2026-12-29T22:33:43")
+		(date "2026-12-29T23:05:01")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -1407,15 +1407,15 @@
 		)
 		(comp
 			(ref "C8")
-			(value "100n 50V")
+			(value "470n 25V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1623")
 				(field
-					(name "MPN") "CC0603KRX7R9BB104")
+					(name "MPN") "CL10B474KA8NNNC")
 				(field
-					(name "Notes") "56 ms soft start: keeps the start-up overshoot under 12.8 V")
+					(name "Notes") "about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -1432,15 +1432,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1623")
 			)
 			(property
 				(name "MPN")
-				(value "CC0603KRX7R9BB104")
+				(value "CL10B474KA8NNNC")
 			)
 			(property
 				(name "Notes")
-				(value "56 ms soft start: keeps the start-up overshoot under 12.8 V")
+				(value "about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip")
 			)
 			(property
 				(name "Sheetname")
@@ -2721,6 +2721,95 @@
 			)
 		)
 		(comp
+			(ref "Q5")
+			(value "BC847BPDW1")
+			(footprint "Package_TO_SOT_SMD:SOT-363_SC-70-6")
+			(fields
+				(field
+					(name "LCSC") "C164103")
+				(field
+					(name "MPN") "LBC847BPDW1T1G")
+				(field
+					(name "Notes") "start-up helper: raises the first switching frequency to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 53 A and saturate L1")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_BJT")
+				(part "BC847BPDW1")
+				(description "100mA IC, 45V Vce, Dual NPN/PNP Transistors, SOT-363")
+			)
+			(property
+				(name "LCSC")
+				(value "C164103")
+			)
+			(property
+				(name "MPN")
+				(value "LBC847BPDW1T1G")
+			)
+			(property
+				(name "Notes")
+				(value "start-up helper: raises the first switching frequency to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 53 A and saturate L1")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN/PNP Transistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?363*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "075eb782-3ed1-5315-b9d1-3dc49f765952" "01a09d35-dfb1-5ed6-99cb-d66483c1d524")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R6")
 			(value "7.5k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
@@ -3070,13 +3159,13 @@
 		)
 		(comp
 			(ref "R11")
-			(value "12k")
+			(value "13k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C22790")
+					(name "LCSC") "C22797")
 				(field
-					(name "MPN") "0603WAF1202T5E")
+					(name "MPN") "0603WAF1302T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3093,11 +3182,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22790")
+				(value "C22797")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF1202T5E")
+				(value "0603WAF1302T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -3144,7 +3233,7 @@
 				(field
 					(name "MPN") "0603WAF1201T5E")
 				(field
-					(name "Notes") "trips at about 32 V peak on the resonant capacitor, 1.3 times full load at 42 V")
+					(name "Notes") "trips at about 1.3 times full load at 42 V, 1.15 times with the lowest threshold")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -3169,7 +3258,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "trips at about 32 V peak on the resonant capacitor, 1.3 times full load at 42 V")
+				(value "trips at about 1.3 times full load at 42 V, 1.15 times with the lowest threshold")
 			)
 			(property
 				(name "Sheetname")
@@ -3192,6 +3281,144 @@
 				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
 			)
 			(tstamps "78a6a26e-86bf-5281-9791-2bcf6a046a3d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R28")
+			(value "620R")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23220")
+				(field
+					(name "MPN") "0603WAF6200T5E")
+				(field
+					(name "Notes") "with R7 takes 4.2 mA from the RT pin at start; its limit is 5 mA")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23220")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF6200T5E")
+			)
+			(property
+				(name "Notes")
+				(value "with R7 takes 4.2 mA from the RT pin at start; its limit is 5 mA")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "e54cf8c5-a01c-5d13-82ad-90428d6a6a6a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R29")
+			(value "22k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C31850")
+				(field
+					(name "MPN") "0603WAF2202T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C31850")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2202T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "b623585d-8d67-5eb6-945f-fd22ea12301f")
 			(units
 				(unit
 					(name "A")
@@ -7025,6 +7252,59 @@
 			)
 		)
 		(libpart
+			(lib "Transistor_BJT")
+			(part "BC847BPDW1")
+			(description "100mA IC, 45V Vce, Dual NPN/PNP Transistors, SOT-363")
+			(docs "http://www.onsemi.com/pub_link/Collateral/BC846BPDW1T1-D.PDF")
+			(footprints
+				(fp "SOT?363*")
+			)
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "BC847BPDW1")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet") "http://www.onsemi.com/pub_link/Collateral/BC846BPDW1T1-D.PDF")
+				(field
+					(name "Description") "100mA IC, 45V Vce, Dual NPN/PNP Transistors, SOT-363")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "E1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "B1")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "C2")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "E2")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "B2")
+					(type "input")
+				)
+				(pin
+					(num "6")
+					(name "C1")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
 			(lib "Transistor_FET")
 			(part "BSC070N10NS5")
 			(description "80A Id, 100V Vds, OptiMOS N-Channel Power MOSFET, 7.0mOhm Ron, Qg (typ) 30.0nC, PG-TDSON-8")
@@ -7764,6 +8044,11 @@
 			(name "/Half bridge and resonant tank/RT")
 			(class "Default")
 			(node
+				(ref "R28")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R7")
 				(pin "1")
 				(pintype "passive")
@@ -7782,6 +8067,44 @@
 		)
 		(net
 			(code "21")
+			(name "/Half bridge and resonant tank/RT_H")
+			(class "Default")
+			(node
+				(ref "Q5")
+				(pin "4")
+				(pinfunction "E2_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "R28")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "22")
+			(name "/Half bridge and resonant tank/SS_F")
+			(class "Default")
+			(node
+				(ref "Q5")
+				(pin "1")
+				(pinfunction "E1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q5")
+				(pin "5")
+				(pinfunction "B2_5")
+				(pintype "input")
+			)
+			(node
+				(ref "R29")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "23")
 			(name "/Rectifier and output/LED_A")
 			(class "Default")
 			(node
@@ -7797,7 +8120,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "24")
 			(name "/Rectifier and output/SNUB1")
 			(class "Default")
 			(node
@@ -7812,7 +8135,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "25")
 			(name "/Rectifier and output/SNUB2")
 			(class "Default")
 			(node
@@ -7827,7 +8150,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "26")
 			(name "/Rectifier and output/VG1")
 			(class "Default")
 			(node
@@ -7843,7 +8166,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "27")
 			(name "/Rectifier and output/VG2")
 			(class "Default")
 			(node
@@ -7859,7 +8182,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "28")
 			(name "12V")
 			(class "Default")
 			(node
@@ -7949,7 +8272,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "29")
 			(name "CR")
 			(class "Default")
 			(node
@@ -8001,7 +8324,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "30")
 			(name "GND")
 			(class "Default")
 			(node
@@ -8152,7 +8475,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "31")
 			(name "Net-(Q1-G)")
 			(class "Default")
 			(node
@@ -8168,7 +8491,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "32")
 			(name "Net-(Q2-G)")
 			(class "Default")
 			(node
@@ -8184,7 +8507,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "33")
 			(name "Net-(Q3-G)")
 			(class "Default")
 			(node
@@ -8200,7 +8523,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "34")
 			(name "Net-(Q4-G)")
 			(class "Default")
 			(node
@@ -8216,7 +8539,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "35")
 			(name "Net-(R26-Pad2)")
 			(class "Default")
 			(node
@@ -8231,7 +8554,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "36")
 			(name "Net-(R27-Pad1)")
 			(class "Default")
 			(node
@@ -8246,7 +8569,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "37")
 			(name "Net-(U1-DT)")
 			(class "Default")
 			(node
@@ -8262,7 +8585,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "38")
 			(name "Net-(U2-HB)")
 			(class "Default")
 			(node
@@ -8278,7 +8601,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "39")
 			(name "Net-(U3-BOOT)")
 			(class "Default")
 			(node
@@ -8294,7 +8617,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "40")
 			(name "Net-(U3-RT{slash}SYNC)")
 			(class "Default")
 			(node
@@ -8310,7 +8633,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "41")
 			(name "Net-(U4-REG)")
 			(class "Default")
 			(node
@@ -8326,7 +8649,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "42")
 			(name "OC")
 			(class "Default")
 			(node
@@ -8358,7 +8681,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "43")
 			(name "PGND")
 			(class "Default")
 			(node
@@ -8498,12 +8821,23 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "Q5")
+				(pin "3")
+				(pinfunction "C2_3")
+				(pintype "passive")
+			)
+			(node
 				(ref "R12")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
 				(ref "R2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R29")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -8558,7 +8892,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "44")
 			(name "RT_OPTO")
 			(class "Default")
 			(node
@@ -8573,7 +8907,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "45")
 			(name "SR1_D")
 			(class "Default")
 			(node
@@ -8601,7 +8935,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "46")
 			(name "SR2_D")
 			(class "Default")
 			(node
@@ -8629,13 +8963,19 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "47")
 			(name "SS")
 			(class "Default")
 			(node
 				(ref "C8")
 				(pin "1")
 				(pintype "passive")
+			)
+			(node
+				(ref "Q5")
+				(pin "2")
+				(pinfunction "B1_2")
+				(pintype "input")
 			)
 			(node
 				(ref "TP2")
@@ -8651,7 +8991,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "48")
 			(name "SW")
 			(class "Default")
 			(node
@@ -8703,7 +9043,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "49")
 			(name "VCC")
 			(class "Default")
 			(node
@@ -8733,6 +9073,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "Q5")
+				(pin "6")
+				(pinfunction "C1_6")
+				(pintype "passive")
+			)
+			(node
 				(ref "R4")
 				(pin "1")
 				(pintype "passive")
@@ -8756,7 +9102,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "50")
 			(name "VIN")
 			(class "Default")
 			(node
@@ -8824,7 +9170,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "51")
 			(name "unconnected-(U3-PG-Pad6)")
 			(class "Default")
 			(node

@@ -1,7 +1,7 @@
 # planarllc8: the 48 V to 12 V planar converter, made for lower loss
 
 42 to 56 V in, 12 V at 10 A out (120 W). A second version of `designs/planarllc`, which stays as the reference. **96.3 % at 48 V and 10 A by the same loss model that gives the reference 95.0 %.**
-109 x 66 mm, 8 layers, 2 oz on every layer, 92 parts, all on top. **Nothing has been ordered, built or measured.** Every number below is calculated.
+109 x 66 mm, 8 layers, 2 oz on every layer, 95 parts, all on top. **Nothing has been ordered, built or measured.** Every number below is calculated.
 
 As in the reference, Claude chose the topology and the ratings, and the insulation is functional only: do not feed it from the mains side of anything.
 
@@ -63,12 +63,25 @@ The simulation uses the drawn values: 2.31 uH in series, 11.67 uH magnetising. T
 ## Circuit changes
 
 - Resonant capacitor 0.6 uF (six 100 nF), so full load runs at 104 to 170 kHz. R7 2.2k, R8 620R.
-- Over-current trip R11 12k: about 13 A out at 42 V.
-- Second 470 uF output capacitor. Ripple 141, 87, 55 mVpp at 42, 48, 56 V. A 5 to 10 A step moves the output 0.31, 0.22, 0.39 V peak to peak.
-- Loop, at 42, 48, 56 V with 10 A and 42 V with 1 A: phase margin 80 degrees or more, gain margin 21 dB or more. At 56 V and 1 A no crossover was found above 300 Hz, so the margin there is unknown.
+- Over-current trip R11 13k: about 13 A out at 42 V, 11 to 12 A with the chip's lowest threshold.
+- Second 470 uF output capacitor. Ripple 141, 87, 55 mVpp at 42, 48, 56 V. A 5 to 10 A step moves the output 0.33, 0.22, 0.39 V peak to peak.
+- Loop, at 42, 48, 56 V with 10 A and at 42 and 56 V with 1 A: phase margin 70 degrees or more, gain margin 21 dB or more.
 - Bridge at zero voltage at every point tried. At 56 V it regulates by frequency down to 0.5 A; at 0.05 A it relies on the UCC25600's burst mode.
-- **Start-up, which matters for the reference too:** with 47 nF soft start the reference peaks at 13.0 V when starting at 42 V and full load, and its over-voltage latch trips anywhere from 12.5 to 14.5 V, so it could latch off at start.
-  Here soft start is 100 nF (peak 12.8 V) and the zener 13 V (trips at 13.5 V or more). `designs/planarllc` has not been changed.
+- Over-voltage zener 13 V instead of 12 V.
+
+## Cold start (sim/start.py, 13 corners, 42 to 56 V)
+
+| | First version of this board | Now | Limit |
+|---|---|---|---|
+| Peak tank current | 40 to 65 A | 17 to 26 A | about 28 A, where L1's core saturates hot |
+| Resonant capacitor | 79 to 132 V | 42 to 60 V | 100 V rating |
+| Over-current pin | up to 1.57 V | up to 0.79 V | stops at 0.9 to 1.1 V |
+| Highest output | 12.8 V | 12.5 V | over-voltage trip, 13 V at the lowest |
+
+**Files of the first version (92 parts, no Q5) must not be used:** it would most likely have tripped its protection at power-up. The model then fed the opto LED from a fixed 12 V; on the board the LED is fed from the output, which starts at zero.
+The fault was found on `designs/planarllc`, and the fix is the same: Q5 with R28 (620R here) and R29 raises the first frequency to about 335 kHz and fades out as the soft-start pin passes 2.5 V, and C8 is 470 nF (about 0.3 s).
+R28 cannot be much lower: the RT pin gives 4.2 mA and its limit is 5 mA.
+Not known: whether the chip's burst mode (above 300 to 400 kHz) also acts during soft start; if so the start is delayed. L1's saturation is not in the simulation, and the margin to it is only about 6 % at the worst corner. Watch the tank current at the first power-up.
 
 ## Heat at 10 A, 25 C still air (tools/planar/heat3d.py)
 
@@ -97,7 +110,8 @@ Less loss accounts for part of it, a board and core with more surface for the re
 4. Guesses in the loss model, the same for both boards: 6 ns turn-off overlap, 175 ns of body diode a cycle, snubber values (chosen before the 37 nH between the secondaries was known: look at the drain ringing first). The difference between the boards is firmer than either number.
 5. Switching loops were not solved for this layout. The bridge placement is the reference's, moved.
 6. Stock was not run through the sourcing gate here.
+7. Q5's data sheet was not read. Its pins follow the usual BC847BPDW1 order: check them against LRC's sheet before ordering.
 
 ## Rebuild
 
-`SYMBOL_DIRS=<KiCad symbols> ./build.sh`, `python3 windings.py footprints planarllc8.pretty`, `python3 sim/inductance.py` (3 min), `layout/make_board.sh`, `../../tools/planar/drawn.sh layout/planarllc8.kicad_pcb layout/drawn_job.json --json=layout/drawn.json`, `python3 sim/operating.py`, `layout/heat.sh`, then `tools/fab/make_fab.sh`.
+`SYMBOL_DIRS=<KiCad symbols> ./build.sh`, `python3 windings.py footprints planarllc8.pretty`, `python3 sim/inductance.py` (3 min), `layout/make_board.sh`, `../../tools/planar/drawn.sh layout/planarllc8.kicad_pcb layout/drawn_job.json --json=layout/drawn.json`, `python3 sim/operating.py`, `python3 sim/start.py`, `layout/heat.sh`, then `tools/fab/make_fab.sh`.

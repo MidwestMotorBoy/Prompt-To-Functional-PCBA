@@ -364,22 +364,22 @@
    }
   },
   "C8": {
-   "value": "100n 50V",
+   "value": "470n 25V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "sheet": "/Half bridge and resonant tank/",
    "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104",
-    "Notes": "56 ms soft start: keeps the start-up overshoot under 12.8 V",
+    "LCSC": "C1623",
+    "MPN": "CL10B474KA8NNNC",
+    "Notes": "about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104",
-    "Notes": "56 ms soft start: keeps the start-up overshoot under 12.8 V",
+    "LCSC": "C1623",
+    "MPN": "CL10B474KA8NNNC",
+    "Notes": "about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip",
     "Sheetname": "Half bridge and resonant tank",
     "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -776,6 +776,29 @@
     "ki_fp_filters": "TDSON*"
    }
   },
+  "Q5": {
+   "value": "BC847BPDW1",
+   "footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+   "lib": "Transistor_BJT:BC847BPDW1",
+   "sheet": "/Half bridge and resonant tank/",
+   "fields": {
+    "LCSC": "C164103",
+    "MPN": "LBC847BPDW1T1G",
+    "Notes": "start-up helper: raises the first switching frequency to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 53 A and saturate L1",
+    "Footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C164103",
+    "MPN": "LBC847BPDW1T1G",
+    "Notes": "start-up helper: raises the first switching frequency to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 53 A and saturate L1",
+    "Sheetname": "Half bridge and resonant tank",
+    "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
+    "ki_keywords": "NPN/PNP Transistor",
+    "ki_fp_filters": "SOT?363*"
+   }
+  },
   "R6": {
    "value": "7.5k",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -888,20 +911,20 @@
    }
   },
   "R11": {
-   "value": "12k",
+   "value": "13k",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/Half bridge and resonant tank/",
    "fields": {
-    "LCSC": "C22790",
-    "MPN": "0603WAF1202T5E",
+    "LCSC": "C22797",
+    "MPN": "0603WAF1302T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22790",
-    "MPN": "0603WAF1202T5E",
+    "LCSC": "C22797",
+    "MPN": "0603WAF1302T5E",
     "Sheetname": "Half bridge and resonant tank",
     "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -916,7 +939,7 @@
    "fields": {
     "LCSC": "C22765",
     "MPN": "0603WAF1201T5E",
-    "Notes": "trips at about 32 V peak on the resonant capacitor, 1.3 times full load at 42 V",
+    "Notes": "trips at about 1.3 times full load at 42 V, 1.15 times with the lowest threshold",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
@@ -924,7 +947,51 @@
    "props": {
     "LCSC": "C22765",
     "MPN": "0603WAF1201T5E",
-    "Notes": "trips at about 32 V peak on the resonant capacitor, 1.3 times full load at 42 V",
+    "Notes": "trips at about 1.3 times full load at 42 V, 1.15 times with the lowest threshold",
+    "Sheetname": "Half bridge and resonant tank",
+    "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R28": {
+   "value": "620R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Half bridge and resonant tank/",
+   "fields": {
+    "LCSC": "C23220",
+    "MPN": "0603WAF6200T5E",
+    "Notes": "with R7 takes 4.2 mA from the RT pin at start; its limit is 5 mA",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C23220",
+    "MPN": "0603WAF6200T5E",
+    "Notes": "with R7 takes 4.2 mA from the RT pin at start; its limit is 5 mA",
+    "Sheetname": "Half bridge and resonant tank",
+    "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R29": {
+   "value": "22k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Half bridge and resonant tank/",
+   "fields": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
     "Sheetname": "Half bridge and resonant tank",
     "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -2259,6 +2326,11 @@
   ],
   "/Half bridge and resonant tank/RT": [
    [
+    "R28",
+    "1",
+    ""
+   ],
+   [
     "R7",
     "1",
     ""
@@ -2272,6 +2344,35 @@
     "U1",
     "2",
     "RT_2"
+   ]
+  ],
+  "/Half bridge and resonant tank/RT_H": [
+   [
+    "Q5",
+    "4",
+    "E2_4"
+   ],
+   [
+    "R28",
+    "2",
+    ""
+   ]
+  ],
+  "/Half bridge and resonant tank/SS_F": [
+   [
+    "Q5",
+    "1",
+    "E1_1"
+   ],
+   [
+    "Q5",
+    "5",
+    "B2_5"
+   ],
+   [
+    "R29",
+    "1",
+    ""
    ]
   ],
   "/Rectifier and output/LED_A": [
@@ -2891,12 +2992,22 @@
     "S_3"
    ],
    [
+    "Q5",
+    "3",
+    "C2_3"
+   ],
+   [
     "R12",
     "2",
     ""
    ],
    [
     "R2",
+    "2",
+    ""
+   ],
+   [
+    "R29",
     "2",
     ""
    ],
@@ -3009,6 +3120,11 @@
     ""
    ],
    [
+    "Q5",
+    "2",
+    "B1_2"
+   ],
+   [
     "TP2",
     "1",
     "1_1"
@@ -3086,6 +3202,11 @@
     "L2",
     "2",
     "2_2"
+   ],
+   [
+    "Q5",
+    "6",
+    "C1_6"
    ],
    [
     "R4",
