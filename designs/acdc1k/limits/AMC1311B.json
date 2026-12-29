@@ -1,0 +1,46 @@
+{
+ "part": "AMC1311B",
+ "pdf": "SBAS786 (TI)",
+ "abs_max": [
+  {
+   "pins": [
+    "VDD1",
+    "VDD2"
+   ],
+   "max_v": 6.5,
+   "page": 6,
+   "quote": "VDD1 to GND1, VDD2 to GND2 -0.3 6.5"
+  },
+  {
+   "pins": [
+    "IN",
+    "SHTDN"
+   ],
+   "max_v": 0.5,
+   "page": 6,
+   "quote": "IN GND1 - 6 VDD1 + 0.5; SHTDN VDD1 + 0.5",
+   "follows": "VDD1"
+  },
+  {
+   "pins": [
+    "OUTP",
+    "OUTN"
+   ],
+   "max_v": 0.5,
+   "page": 6,
+   "quote": "OUTP, OUTN VDD2 + 0.5",
+   "follows": "VDD2"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VDD1",
+    "VDD2"
+   ],
+   "max_v": 5.5,
+   "page": 6,
+   "quote": "Recommended VDD1, VDD2 up to 5.5 V"
+  }
+ ]
+}

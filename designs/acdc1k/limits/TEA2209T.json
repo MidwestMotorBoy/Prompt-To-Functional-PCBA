@@ -1,0 +1,52 @@
+{
+ "part": "TEA2209T",
+ "pdf": "NXP TEA2209T, read through a web page reader 2026-12-29",
+ "abs_max": [
+  {
+   "pins": [
+    "VR"
+   ],
+   "max_v": 440,
+   "page": 5,
+   "quote": "VR 0 to 440 V operating, 700 V transient"
+  },
+  {
+   "pins": [
+    "L",
+    "R"
+   ],
+   "max_v": 440,
+   "page": 5,
+   "quote": "L, R -5 to 440 V operating"
+  },
+  {
+   "pins": [
+    "VCCHL",
+    "GATEHL",
+    "VCCHR",
+    "GATEHR"
+   ],
+   "max_v": 440,
+   "page": 5,
+   "quote": "0 to 440 V operating"
+  },
+  {
+   "pins": [
+    "VCC",
+    "GATELL",
+    "GATELR"
+   ],
+   "max_v": 14,
+   "page": 5,
+   "quote": "VCC, GATELL, GATELR 0 to 14 V"
+  }
+ ],
+ "no_limit": [
+  {
+   "pins": [
+    "GND"
+   ],
+   "why": "ground pin, on the bridge minus node ahead of the 15 mohm shunt"
+  }
+ ]
+}

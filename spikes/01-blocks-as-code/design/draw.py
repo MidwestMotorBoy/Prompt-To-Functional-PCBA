@@ -1059,6 +1059,12 @@ def overview_page(ov, sheet_uuid, files, root_uuid, project):
     if ov.get("notes"): text(bullets(ov["notes"], 150), X0, ytop, 2.4)
     return out
 
+def root_paper(ov):
+    """A3 for the block diagram, or a page as wide and as high as its grid of boxes needs."""
+    if not ov: return q("A4")
+    w = 22.86 * 2 + (max(v[0] for v in ov["sheets"].values()) + 1) * 99.06; h = 38.1 + (max(v[1] for v in ov["sheets"].values()) + 1) * 53.34 + 30 + 9 * len(ov.get("notes", []))
+    return q("A3") if w <= 425 and h <= 300 else f'"User" {max(420, math.ceil(w))} {max(297, math.ceil(h))}'
+
 def main(build, out, project):
     d = json.load(open(f"{build}/netlist.json"))
     cons = json.load(open(f"{build}/constraints.json"))
@@ -1070,7 +1076,7 @@ def main(build, out, project):
     for r in order:
         b = comps[r]["block"]
         if b not in blocks: blocks.append(b)
-    root = [f'(kicad_sch (version {VERSION}) (generator "p2p_draw") (generator_version "10.0") (uuid {q(root_uuid)}) (paper {q("A3" if cons.get("overview") else "A4")}) '
+    root = [f'(kicad_sch (version {VERSION}) (generator "p2p_draw") (generator_version "10.0") (uuid {q(root_uuid)}) (paper {root_paper(cons.get("overview"))}) '
             f'(title_block (title {q(project)}) (comment 1 "Generated from code. Do not edit: change the source and rebuild.")) (lib_symbols)']
     keep = os.environ.get("DRAW_KEEP")            # keep a person's edits: "1" = the sheets already in <out dir>, or a folder
     prev = (out if keep == "1" else keep) if keep else None

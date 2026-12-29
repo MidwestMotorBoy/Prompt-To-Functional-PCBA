@@ -1,0 +1,128 @@
+{
+ "about": "Functional spacing inside each side of the isolation barrier, IEC 60664-1 (tool of PR 44). Reinforced insulation across the barrier (mains to output, output to USB) is NOT made by this tool: it is 8 mm in air and along the surface, held by the DRC rules of the layout pack and by slots under the isolators. Values provisional.",
+ "policy": {
+  "standard": "IEC 60664-1",
+  "insulation": "functional",
+  "pollution_degree": 2,
+  "material_group": "IIIa",
+  "inner": "PD1",
+  "altitude_m": 2000,
+  "edge": "outer",
+  "freq_hz": 150000
+ },
+ "lv_max_v": 30,
+ "domains": [
+  {
+   "name": "MAINS",
+   "v_peak": 440,
+   "v_rms": 170,
+   "nets": [
+    "AB_BOOT_L",
+    "AB_BOOT_R",
+    "AB_GHL",
+    "AB_GHR",
+    "L_1",
+    "L_2",
+    "L_3",
+    "L_BIAS",
+    "L_F",
+    "L_IN",
+    "N",
+    "N_1",
+    "N_2",
+    "VRECT",
+    "X_MID"
+   ],
+   "impulse_v": 1500
+  },
+  {
+   "name": "PRI",
+   "v_peak": 480,
+   "v_rms": 430,
+   "nets": [
+    "BFB_1",
+    "BFB_2",
+    "BLD_1",
+    "BLD_2",
+    "BMON_1",
+    "BMON_2",
+    "BOOT_A",
+    "BOOT_C",
+    "BOV_1",
+    "BOV_2",
+    "BUS",
+    "BUS_BR",
+    "BUS_DA",
+    "BUS_DC",
+    "GH_A",
+    "GH_C",
+    "GOFF301",
+    "GOFF303",
+    "LEG_A",
+    "LEG_C",
+    "OH_A",
+    "OH_C",
+    "PFC_SW"
+   ]
+  },
+  {
+   "name": "CT",
+   "v_peak": 50,
+   "v_rms": 50,
+   "nets": [
+    "CT_A"
+   ]
+  },
+  {
+   "name": "OUT",
+   "v_peak": 480,
+   "v_rms": 425,
+   "nets": [
+    "CLR_B",
+    "OBL_1",
+    "OBL_2",
+    "ODIV_1",
+    "ODIV_2",
+    "VDIV_1",
+    "VDIV_2",
+    "VOUT"
+   ]
+  },
+  {
+   "name": "RECT_LOW",
+   "v_peak": 550,
+   "v_rms": 425,
+   "nets": [
+    "BOOT_MID",
+    "BOOT_UP",
+    "CLAMP_B",
+    "GR_MID",
+    "GR_UP",
+    "OR_MID",
+    "OR_UP",
+    "RECT_MID_A",
+    "RECT_MID_B",
+    "SEC_B1",
+    "SEC_B2"
+   ]
+  },
+  {
+   "name": "RECT_HIGH",
+   "v_peak": 1000,
+   "v_rms": 500,
+   "nets": [
+    "CLAMP_A",
+    "CLR_A",
+    "RECT_P",
+    "SEC_A1",
+    "SEC_A2"
+   ]
+  }
+ ],
+ "waivers": {},
+ "signoff": {
+  "by": null,
+  "date": null,
+  "rows": "no row has been checked against the standard itself"
+ }
+}
