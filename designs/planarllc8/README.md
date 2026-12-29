@@ -12,7 +12,7 @@ As in the reference, Claude chose the topology and the ratings, and the insulati
 
 | Input, output | Loss before | Loss now | Efficiency before | Efficiency now | Now, core loss at the maker's limit |
 |---|---|---|---|---|---|
-| 42 V, 10 A | 6.8 W | 5.3 W | 94.6 % | 95.8 % | 95.6 % |
+| 42 V, 10 A | 6.8 W | 5.2 W | 94.6 % | 95.8 % | 95.6 % |
 | 48 V, 10 A | 6.4 W | 4.7 W | 95.0 % | 96.3 % | 96.0 % |
 | 56 V, 10 A | 6.9 W | 5.1 W | 94.6 % | 95.9 % | 95.6 % |
 | 48 V, 5 A | 3.3 W | 2.3 W | 94.8 % | 96.3 % | 96.0 % |
