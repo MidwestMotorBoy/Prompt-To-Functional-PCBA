@@ -3,7 +3,7 @@
 Order size 5 boards. Catalogue snapshot 2026-12-29T12:04 (pcbparts-mcp f5f2420, basic list 2026-12-29). Live checks override the snapshot when newer.
 Nothing here was ordered or quoted; the fee lines are an estimate from JLC's published fee sheet.
 
-58 lines: 2 FAIL, 30 warn.
+60 lines: 2 FAIL, 31 warn.
 
 ## Must fix before ordering
 
@@ -27,12 +27,13 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 - **C35** 150p C0G 50V, C_0603_1608Metric, C37298 (extended, 37303 in stock): extended part ($3.07 loading fee on Economic)
 - **C36** 2.2n 2kV, C_1206_3216Metric, C41018 (extended, 91082 in stock): extended part ($3.07 loading fee on Economic)
 - **D1** SMBJ58A, D_SMB, C135085 (extended, 29311 in stock): extended part ($3.07 loading fee on Economic)
-- **D4** BZT52C12, D_SOD-123, C173429 (extended, 261685 in stock): extended part ($3.07 loading fee on Economic)
+- **D4** BZT52C13, D_SOD-123, C173428 (extended, 60841 in stock): extended part ($3.07 loading fee on Economic)
 - **F1** 5A 125V, Fuse_Littelfuse-NANO2-451_453, C48467 (extended, 32848 in stock): extended part ($3.07 loading fee on Economic)
 - **J1,J2** 42-56V IN, TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal, C8465 (extended, 237321 in stock): extended part ($3.07 loading fee on Economic)
 - **L2** 47uH 1.2A, L_Sunlord_SWPA6045S, C36414 (extended, 12924 in stock): extended part ($3.07 loading fee on Economic)
 - **Q1,Q2** BSC070N10NS5, TDSON-8-1, C534364 (extended, 20921 in stock): extended part ($3.07 loading fee on Economic)
 - **Q3,Q4** BSC026N04LS, TDSON-8-1, C3039672 (extended, 9473 in stock): extended part ($3.07 loading fee on Economic)
+- **Q5** BC847BPDW1, SOT-363_SC-70-6, C164103 (extended, 95797 in stock): extended part ($3.07 loading fee on Economic)
 - **R15,R16** 2.2R, R_1206_3216Metric, C17947 (extended, 46978 in stock): sold out at JLC 1 time(s) since 2026-08-31, last on 2026-09-16; extended part ($3.07 loading fee on Economic)
 - **R22** 38.3k, R_0603_1608Metric, C23034 (extended, 53180 in stock): extended part ($3.07 loading fee on Economic)
 - **R3** 64.9k, R_0603_1608Metric, C14891 (extended, 134038 in stock): extended part ($3.07 loading fee on Economic)
@@ -50,14 +51,14 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 |---|---|---|
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
-| loading | $89.03 | $76.50 |
-| joints | $1.62 | $1.62 |
+| loading | $92.10 | $79.56 |
+| joints | $1.70 | $1.70 |
 | hand solder | $3.91 | $3.91 |
-| parts | $70.71 | $70.71 |
-| total | $174.98 | $186.51 |
-| per board | $35.00 | $37.30 |
+| parts | $71.01 | $71.01 |
+| total | $178.43 | $189.95 |
+| per board | $35.69 | $37.99 |
 
-50 SMT lines (29 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1015 SMT joints, 1 through-hole lines.
+52 SMT lines (30 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1065 SMT joints, 1 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
@@ -81,17 +82,18 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | C34 | 10n 50V | C1589 | extended | 995988 | 15 | warn |
 | C35 | 150p C0G 50V | C37298 | extended | 37303 | 15 | warn |
 | C36 | 2.2n 2kV | C41018 | extended | 91082 | 15 | warn |
-| C8 | 47n 50V | C1622 | basic | 1341998 | 15 | ok |
+| C8 | 470n 25V | C1623 | basic | 667831 | 15 | ok |
 | D1 | SMBJ58A | C135085 | extended | 29311 | 7 | warn |
 | D2 | BAV99 | C2500 | basic | 6914292 | 10 | ok |
 | D3 | red | C2286 | basic | 8634454 | 15 | ok |
-| D4 | BZT52C12 | C173429 | extended | 261685 | 7 | warn |
+| D4 | BZT52C13 | C173428 | extended | 60841 | 7 | warn |
 | F1 | 5A 125V | C48467 | extended | 32848 | 7 | warn |
 | J1,J2 | 42-56V IN | C8465 | extended | 237321 | 12 | warn |
 | L1 | 1.8uH 2T | - | - | - | - | FAIL |
 | L2 | 47uH 1.2A | C36414 | extended | 12924 | 7 | warn |
 | Q1,Q2 | BSC070N10NS5 | C534364 | extended | 20921 | 12 | warn |
 | Q3,Q4 | BSC026N04LS | C3039672 | extended | 9473 | 12 | warn |
+| Q5 | BC847BPDW1 | C164103 | extended | 95797 | 7 | warn |
 | R1 | 300k | C23024 | basic | 565153 | 15 | ok |
 | R10,R13,R14,R9 | 4.7R | C17675 | basic | 216901 | 30 | ok |
 | R11 | 13k | C22797 | basic | 515515 | 15 | ok |
@@ -105,11 +107,12 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | R22 | 38.3k | C23034 | extended | 53180 | 15 | warn |
 | R25 | 6.8k | C23212 | basic | 1165910 | 15 | ok |
 | R26 | 220R | C22962 | basic | 2636886 | 15 | ok |
+| R28,R8 | 820R | C23253 | basic | 536172 | 20 | ok |
+| R29 | 22k | C31850 | basic | 2635058 | 15 | ok |
 | R3 | 64.9k | C14891 | extended | 134038 | 15 | warn |
 | R4 | 110k | C25805 | preferred | 188604 | 15 | ok |
 | R6 | 7.5k | C23234 | basic | 753990 | 15 | ok |
 | R7 | 1.54k | C22842 | extended | 12408 | 15 | warn |
-| R8 | 820R | C23253 | basic | 536172 | 15 | ok |
 | T1 | 4T:2T+2T Lp 7uH | - | - | - | - | FAIL |
 | TP1 | SW | - | - | - | - | no part |
 | TP2 | SS | - | - | - | - | no part |
