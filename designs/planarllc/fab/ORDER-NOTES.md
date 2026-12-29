@@ -1,6 +1,6 @@
 # Order notes: planarllc
 
-Made 2026-12-29 by tools/fab/make_fab.sh from board file planarllc.kicad_pcb, sha256 92ff9d211f7bb6c1.
+Made 2026-12-29 by tools/fab/make_fab.sh from board file planarllc.kicad_pcb, sha256 03bb7c6eb74e9729.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -72,11 +72,18 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_6l_2oz`. Positions are KiCad boa
 | silk | pass |
 
 Board 100.00 x 57.20 mm, 6 copper layers, 458 holes, smallest drill 0.30 mm.
-Large pads, paste cover: C1.1, net VIN 10.9 mm2 100 %; C1.2, net PGND 10.9 mm2 100 %; Q4.5, net SR2_D 20.1 mm2 50 %; Q2.5, net SW 20.1 mm2 50 %; F1.1, net VIN_CONN 6.2 mm2 100 %; F1.2, net VIN 6.2 mm2 100 %, 4 via(s); T1.1, net LX 10.1 mm2 0 %; T1.2, net CR 10.1 mm2 0 %, 8 via(s); T1.3, net SR1_D 12.6 mm2 0 %, 12 via(s); T1.4, net 12V 14.4 mm2 0 %, 12 via(s); T1.5, net SR2_D 12.6 mm2 0 %, 12 via(s); D1.1, net VIN 5.7 mm2 100 %; D1.2, net PGND 5.7 mm2 100 %; C31.1, net 12V 8.7 mm2 100 %; C31.2, net GND 8.7 mm2 100 %; L2.1, net SW_BIAS 9.6 mm2 100 %; L2.2, net VCC 9.6 mm2 100 %; L1.1, net SW 19.8 mm2 0 %, 21 via(s); L1.2, net LX 19.8 mm2 0 %, 21 via(s); Q1.5, net VIN 20.1 mm2 50 %; Q3.5, net SR1_D 20.1 mm2 50 %; U3.9, net PGND 14.4 mm2 56 %, 8 via(s); T1.2, net CR 10.1 mm2 0 %, 8 via(s); T1.3, net SR1_D 12.6 mm2 0 %, 12 via(s); T1.4, net 12V 14.4 mm2 0 %, 12 via(s); T1.5, net SR2_D 12.6 mm2 0 %, 12 via(s); L1.2, net LX 19.8 mm2 0 %, 21 via(s); U3.9, net PGND 14.4 mm2 0 %, 8 via(s).
+Large pads, paste cover: D1.1, net VIN 5.7 mm2 100 %; D1.2, net PGND 5.7 mm2 100 %; U3.9, net PGND 14.4 mm2 56 %, 8 via(s); Q2.5, net SW 20.1 mm2 50 %; F1.1, net VIN_CONN 6.2 mm2 100 %; F1.2, net VIN 6.2 mm2 100 %, 4 via(s); Q3.5, net SR1_D 20.1 mm2 50 %; L2.1, net SW_BIAS 9.6 mm2 100 %; L2.2, net VCC 9.6 mm2 100 %; Q4.5, net SR2_D 20.1 mm2 50 %; Q1.5, net VIN 20.1 mm2 50 %; L1.1, net SW 19.8 mm2 0 %, 21 via(s); L1.2, net LX 19.8 mm2 0 %, 21 via(s); C31.1, net 12V 8.7 mm2 100 %; C31.2, net GND 8.7 mm2 100 %; C1.1, net VIN 10.9 mm2 100 %; C1.2, net PGND 10.9 mm2 100 %; T1.1, net LX 10.1 mm2 0 %; T1.2, net CR 10.1 mm2 0 %, 8 via(s); T1.3, net SR1_D 12.6 mm2 0 %, 12 via(s); T1.4, net 12V 14.4 mm2 0 %, 12 via(s); T1.5, net SR2_D 12.6 mm2 0 %, 12 via(s); U3.9, net PGND 14.4 mm2 0 %, 8 via(s); L1.2, net LX 19.8 mm2 0 %, 21 via(s); T1.2, net CR 10.1 mm2 0 %, 8 via(s); T1.3, net SR1_D 12.6 mm2 0 %, 12 via(s); T1.4, net 12V 14.4 mm2 0 %, 12 via(s); T1.5, net SR2_D 12.6 mm2 0 %, 12 via(s).
 
 - warn extents (top silk): top silk: 0.18 mm2 outside the board, 0.19 mm past the edge (J1) at (95.60, 74.00)
 - warn paste (top paste): SMD pad with no paste (TP4.1, net VSENSE, 0.78 mm2): check it is a test pad or meant to be bare at (182.00, 87.50)
+- warn paste (top paste): SMD pad with no paste (TP1.1, net SW, 0.78 mm2): check it is a test pad or meant to be bare at (117.90, 95.10)
+- warn paste (top paste): SMD pad with no paste (TP3.1, net 12V, 0.78 mm2): check it is a test pad or meant to be bare at (187.60, 87.50)
 - warn paste (top paste): F1.2, net VIN: 100 % paste over a 6.2 mm2 pad with 4 open via(s), solder wicks down them: windowpane the paste between the vias at (112.86, 72.50)
+- warn paste (top paste): SMD pad with no paste (TP2.1, net SS, 0.78 mm2): check it is a test pad or meant to be bare at (149.00, 84.60)
+- warn paste (top paste): SMD pad with no paste (L1.1, net SW, 19.84 mm2): check it is a test pad or meant to be bare at (127.10, 103.60)
+- warn paste (top paste): L1.1, net SW: only 0 % paste on a 19.8 mm2 pad with vias: the part may float at (127.10, 103.60)
+- warn paste (top paste): SMD pad with no paste (L1.2, net LX, 19.84 mm2): check it is a test pad or meant to be bare at (127.10, 116.40)
+- warn paste (top paste): L1.2, net LX: only 0 % paste on a 19.8 mm2 pad with vias: the part may float at (127.10, 116.40)
 - warn paste (top paste): SMD pad with no paste (T1.1, net LX, 10.13 mm2): check it is a test pad or meant to be bare at (133.95, 116.97)
 - warn paste (top paste): SMD pad with no paste (T1.2, net CR, 10.13 mm2): check it is a test pad or meant to be bare at (133.95, 103.03)
 - warn paste (top paste): T1.2, net CR: only 0 % paste on a 10.1 mm2 pad with vias: the part may float at (133.95, 103.03)
@@ -87,13 +94,10 @@ Large pads, paste cover: C1.1, net VIN 10.9 mm2 100 %; C1.2, net PGND 10.9 mm2 1
 - warn paste (top paste): SMD pad with no paste (T1.5, net SR2_D, 12.60 mm2): check it is a test pad or meant to be bare at (166.20, 117.75)
 - warn paste (top paste): T1.5, net SR2_D: only 0 % paste on a 12.6 mm2 pad with vias: the part may float at (166.20, 117.75)
 - warn paste (top paste): SMD pad with no paste (TP5.1, net CR, 0.78 mm2): check it is a test pad or meant to be bare at (141.40, 93.40)
-- warn paste (top paste): SMD pad with no paste (TP1.1, net SW, 0.78 mm2): check it is a test pad or meant to be bare at (117.90, 95.10)
-- warn paste (top paste): SMD pad with no paste (L1.1, net SW, 19.84 mm2): check it is a test pad or meant to be bare at (127.10, 103.60)
-- warn paste (top paste): L1.1, net SW: only 0 % paste on a 19.8 mm2 pad with vias: the part may float at (127.10, 103.60)
-- warn paste (top paste): SMD pad with no paste (L1.2, net LX, 19.84 mm2): check it is a test pad or meant to be bare at (127.10, 116.40)
-- warn paste (top paste): L1.2, net LX: only 0 % paste on a 19.8 mm2 pad with vias: the part may float at (127.10, 116.40)
-- warn paste (top paste): SMD pad with no paste (TP2.1, net SS, 0.78 mm2): check it is a test pad or meant to be bare at (149.00, 84.60)
-- warn paste (top paste): SMD pad with no paste (TP3.1, net 12V, 0.78 mm2): check it is a test pad or meant to be bare at (187.60, 87.50)
+- warn paste (bottom paste): SMD pad with no paste (U3.9, net PGND, 14.45 mm2): check it is a test pad or meant to be bare at (107.00, 88.00)
+- warn paste (bottom paste): U3.9, net PGND: only 0 % paste on a 14.5 mm2 pad with vias: the part may float at (107.00, 88.00)
+- warn paste (bottom paste): SMD pad with no paste (L1.2, net LX, 19.84 mm2): check it is a test pad or meant to be bare at (127.10, 116.40)
+- warn paste (bottom paste): L1.2, net LX: only 0 % paste on a 19.8 mm2 pad with vias: the part may float at (127.10, 116.40)
 - warn paste (bottom paste): SMD pad with no paste (T1.2, net CR, 10.13 mm2): check it is a test pad or meant to be bare at (133.95, 103.03)
 - warn paste (bottom paste): T1.2, net CR: only 0 % paste on a 10.1 mm2 pad with vias: the part may float at (133.95, 103.03)
 - warn paste (bottom paste): SMD pad with no paste (T1.3, net SR1_D, 12.60 mm2): check it is a test pad or meant to be bare at (166.20, 102.25)
@@ -102,7 +106,3 @@ Large pads, paste cover: C1.1, net VIN 10.9 mm2 100 %; C1.2, net PGND 10.9 mm2 1
 - warn paste (bottom paste): T1.4, net 12V: only 0 % paste on a 14.4 mm2 pad with vias: the part may float at (166.20, 110.00)
 - warn paste (bottom paste): SMD pad with no paste (T1.5, net SR2_D, 12.60 mm2): check it is a test pad or meant to be bare at (166.20, 117.75)
 - warn paste (bottom paste): T1.5, net SR2_D: only 0 % paste on a 12.6 mm2 pad with vias: the part may float at (166.20, 117.75)
-- warn paste (bottom paste): SMD pad with no paste (L1.2, net LX, 19.84 mm2): check it is a test pad or meant to be bare at (127.10, 116.40)
-- warn paste (bottom paste): L1.2, net LX: only 0 % paste on a 19.8 mm2 pad with vias: the part may float at (127.10, 116.40)
-- warn paste (bottom paste): SMD pad with no paste (U3.9, net PGND, 14.45 mm2): check it is a test pad or meant to be bare at (107.00, 88.00)
-- warn paste (bottom paste): U3.9, net PGND: only 0 % paste on a 14.5 mm2 pad with vias: the part may float at (107.00, 88.00)

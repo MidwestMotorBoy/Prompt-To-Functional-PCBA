@@ -22,22 +22,22 @@
   "min_drill": 0.3,
   "large_pads": [
    {
-    "pad": "C1.1, net VIN",
-    "mm2": 10.95,
+    "pad": "D1.1, net VIN",
+    "mm2": 5.7,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "C1.2, net PGND",
-    "mm2": 10.95,
+    "pad": "D1.2, net PGND",
+    "mm2": 5.7,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "Q4.5, net SR2_D",
-    "mm2": 20.07,
-    "paste": 0.5,
-    "vias": 0
+    "pad": "U3.9, net PGND",
+    "mm2": 14.45,
+    "paste": 0.56,
+    "vias": 8
    },
    {
     "pad": "Q2.5, net SW",
@@ -56,6 +56,72 @@
     "mm2": 6.17,
     "paste": 1.0,
     "vias": 4
+   },
+   {
+    "pad": "Q3.5, net SR1_D",
+    "mm2": 20.07,
+    "paste": 0.5,
+    "vias": 0
+   },
+   {
+    "pad": "L2.1, net SW_BIAS",
+    "mm2": 9.64,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "L2.2, net VCC",
+    "mm2": 9.64,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "Q4.5, net SR2_D",
+    "mm2": 20.07,
+    "paste": 0.5,
+    "vias": 0
+   },
+   {
+    "pad": "Q1.5, net VIN",
+    "mm2": 20.07,
+    "paste": 0.5,
+    "vias": 0
+   },
+   {
+    "pad": "L1.1, net SW",
+    "mm2": 19.84,
+    "paste": 0.0,
+    "vias": 21
+   },
+   {
+    "pad": "L1.2, net LX",
+    "mm2": 19.84,
+    "paste": 0.0,
+    "vias": 21
+   },
+   {
+    "pad": "C31.1, net 12V",
+    "mm2": 8.7,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C31.2, net GND",
+    "mm2": 8.7,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C1.1, net VIN",
+    "mm2": 10.95,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C1.2, net PGND",
+    "mm2": 10.95,
+    "paste": 1.0,
+    "vias": 0
    },
    {
     "pad": "T1.1, net LX",
@@ -88,70 +154,16 @@
     "vias": 12
    },
    {
-    "pad": "D1.1, net VIN",
-    "mm2": 5.7,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "D1.2, net PGND",
-    "mm2": 5.7,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "C31.1, net 12V",
-    "mm2": 8.7,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "C31.2, net GND",
-    "mm2": 8.7,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "L2.1, net SW_BIAS",
-    "mm2": 9.64,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "L2.2, net VCC",
-    "mm2": 9.64,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "L1.1, net SW",
-    "mm2": 19.84,
+    "pad": "U3.9, net PGND",
+    "mm2": 14.45,
     "paste": 0.0,
-    "vias": 21
+    "vias": 8
    },
    {
     "pad": "L1.2, net LX",
     "mm2": 19.84,
     "paste": 0.0,
     "vias": 21
-   },
-   {
-    "pad": "Q1.5, net VIN",
-    "mm2": 20.07,
-    "paste": 0.5,
-    "vias": 0
-   },
-   {
-    "pad": "Q3.5, net SR1_D",
-    "mm2": 20.07,
-    "paste": 0.5,
-    "vias": 0
-   },
-   {
-    "pad": "U3.9, net PGND",
-    "mm2": 14.45,
-    "paste": 0.56,
-    "vias": 8
    },
    {
     "pad": "T1.2, net CR",
@@ -176,18 +188,6 @@
     "mm2": 12.6,
     "paste": 0.0,
     "vias": 12
-   },
-   {
-    "pad": "L1.2, net LX",
-    "mm2": 19.84,
-    "paste": 0.0,
-    "vias": 21
-   },
-   {
-    "pad": "U3.9, net PGND",
-    "mm2": 14.45,
-    "paste": 0.0,
-    "vias": 8
    }
   ]
  },
@@ -216,10 +216,80 @@
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
+   "what": "SMD pad with no paste (TP1.1, net SW, 0.78 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    117.9,
+    95.1
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP3.1, net 12V, 0.78 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    187.6,
+    87.5
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
    "what": "F1.2, net VIN: 100 % paste over a 6.2 mm2 pad with 4 open via(s), solder wicks down them: windowpane the paste between the vias",
    "at": [
     112.855,
     72.5
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP2.1, net SS, 0.78 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    149.0,
+    84.6
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (L1.1, net SW, 19.84 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    127.1,
+    103.6
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "L1.1, net SW: only 0 % paste on a 19.8 mm2 pad with vias: the part may float",
+   "at": [
+    127.1,
+    103.6
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (L1.2, net LX, 19.84 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    127.1,
+    116.4
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "L1.2, net LX: only 0 % paste on a 19.8 mm2 pad with vias: the part may float",
+   "at": [
+    127.1,
+    116.4
    ]
   },
   {
@@ -325,37 +395,27 @@
   {
    "check": "paste",
    "severity": "warn",
-   "layer": "top paste",
-   "what": "SMD pad with no paste (TP1.1, net SW, 0.78 mm2): check it is a test pad or meant to be bare",
+   "layer": "bottom paste",
+   "what": "SMD pad with no paste (U3.9, net PGND, 14.45 mm2): check it is a test pad or meant to be bare",
    "at": [
-    117.9,
-    95.1
+    107.0,
+    88.0
    ]
   },
   {
    "check": "paste",
    "severity": "warn",
-   "layer": "top paste",
-   "what": "SMD pad with no paste (L1.1, net SW, 19.84 mm2): check it is a test pad or meant to be bare",
+   "layer": "bottom paste",
+   "what": "U3.9, net PGND: only 0 % paste on a 14.5 mm2 pad with vias: the part may float",
    "at": [
-    127.1,
-    103.6
+    107.0,
+    88.0
    ]
   },
   {
    "check": "paste",
    "severity": "warn",
-   "layer": "top paste",
-   "what": "L1.1, net SW: only 0 % paste on a 19.8 mm2 pad with vias: the part may float",
-   "at": [
-    127.1,
-    103.6
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "top paste",
+   "layer": "bottom paste",
    "what": "SMD pad with no paste (L1.2, net LX, 19.84 mm2): check it is a test pad or meant to be bare",
    "at": [
     127.1,
@@ -365,31 +425,11 @@
   {
    "check": "paste",
    "severity": "warn",
-   "layer": "top paste",
+   "layer": "bottom paste",
    "what": "L1.2, net LX: only 0 % paste on a 19.8 mm2 pad with vias: the part may float",
    "at": [
     127.1,
     116.4
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "top paste",
-   "what": "SMD pad with no paste (TP2.1, net SS, 0.78 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    149.0,
-    84.6
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "top paste",
-   "what": "SMD pad with no paste (TP3.1, net 12V, 0.78 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    187.6,
-    87.5
    ]
   },
   {
@@ -470,46 +510,6 @@
    "at": [
     166.2,
     117.75
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "bottom paste",
-   "what": "SMD pad with no paste (L1.2, net LX, 19.84 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    127.1,
-    116.4
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "bottom paste",
-   "what": "L1.2, net LX: only 0 % paste on a 19.8 mm2 pad with vias: the part may float",
-   "at": [
-    127.1,
-    116.4
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "bottom paste",
-   "what": "SMD pad with no paste (U3.9, net PGND, 14.45 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    107.0,
-    88.0
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "bottom paste",
-   "what": "U3.9, net PGND: only 0 % paste on a 14.5 mm2 pad with vias: the part may float",
-   "at": [
-    107.0,
-    88.0
    ]
   }
  ]

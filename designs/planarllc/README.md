@@ -62,6 +62,10 @@ Changed because of these sums:
 - Snubber resistors 0805 to 1206 (0.13 W each at 56 V, the 0805 is rated 0.125 W). Gate resistors 0603 to 0805.
 - Copper on the bottom layer, tied by vias, under the rectifiers.
 
+**Shorted turn, found by Logan 2026-12-29 and fixed:** in the first version the SW pour ran 0.3 mm past the inductor's terminal and bridged the slit to the
+other end of turn 1 on the top layer (`layout/pics/short-fixed.png`); the LX pour was 0.05 mm from it on three layers. KiCad cannot see this, because the winding is a net-tie footprint.
+`tools/planar/short_check.py` now looks for it on the finished copper and `make_board.sh` stops on it. Files made before that fix must not be used.
+
 ## Open
 
 1. Measure both inductances on the first board before applying power; trim with film thickness.
