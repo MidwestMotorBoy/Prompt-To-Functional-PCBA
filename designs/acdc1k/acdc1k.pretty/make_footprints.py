@@ -20,5 +20,6 @@ for x, y in G["holes"]: it.append(hole(x, -y, 3.2))
 x0, y0, x1, y1 = G["out"]
 it += [f'(fp_rect (start {x0} {-y1}) (end {x1} {-y0}) (stroke (width {w}) (type solid)) (fill no) (layer "{l}") {uid()})' for w, l in ((.1, "F.Fab"), (.05, "F.CrtYd"), (.15, "F.SilkS"))] + [text("PRIMARY", 0, 95), text("SECONDARY", 0, -66)]
 fp("MagneticsBoard_ELP64", "Transformer board, standing on four 2x4 pin headers; core plate drops into a cut-out of the main board", it, 103)
-it = [pad(1, -12, 0, 4, 2.2, "rect"), pad(2, 12, 0, 4, 2.2), hole(0, 0, 4.3), rect(27, 14, "F.Fab", .1), rect(27.25, 14.25, "F.CrtYd", .05), rect(27, 14, "F.SilkS", .15)]
-fp("L_Wuerth_WE-TORPFC_T37", "Wuerth WE-TORPFC size T37, 760801403 and 760800101, standing; PROVISIONAL hole pattern", it, -16)
+BODY = 30.5   # half side reserved for the choke, ESTIMATED: DigiKey lists 60 mm diameter for the largest of the family
+it = [pad(1, -12, 0, 4, 2.2, "rect"), pad(2, 12, 0, 4, 2.2), hole(0, 0, 4.3), rect(BODY, BODY, "F.Fab", .1), rect(BODY + .25, BODY + .25, "F.CrtYd", .05), rect(BODY, BODY, "F.SilkS", .15)]
+fp("L_Wuerth_WE-TORPFC_T37", "Wuerth WE-TORPFC size T37, 760801403 and 760800101, standing; PROVISIONAL hole pattern and body", it, -32)
