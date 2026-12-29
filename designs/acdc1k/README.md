@@ -1,6 +1,6 @@
 # acdc1k: 1000 W isolated supply, 120 V AC in, 0 to 400 V DC out
 
-10 A up to 100 V, 1000 W above. Asked for by the owner on 2026-12-29: 120 V outlet, no hand winding, low losses.
+5 A up to 200 V, 1000 W above. Asked for by the owner on 2026-12-29: 120 V outlet, no hand winding, low losses. The owner chose the 5 A limit the same day.
 **Nothing has been built or ordered. This board has lethal voltages on both sides. Every number below is calculated.**
 
 | Stage | What | Main parts |
@@ -8,8 +8,8 @@
 | Input | fuse, two-stage filter, inrush limiter with relay, active bridge | TEA2209T, 4 x IPW60R024CFD7 |
 | Power factor | 65 kHz boost to 390 V | UCC28180, C3M0045065D, Wuerth 760801403 |
 | Bridge | 150 kHz phase-shifted full bridge, peak current mode | UCC28951, 2 x UCC21520, 4 x C3M0045065D |
-| Transformer | 8 : 5 + 5 turns in the copper of its own 8-layer 2 oz board, bought ferrite | TDK E64 core set, E32 core for the 4 uH inductor |
-| Rectifier | two 650 V bridges, in parallel under about 175 V, in series above | 8 x IDH08G65C6, Q501 to Q503 |
+| Transformer | 8 : 10 turns (two halves of 5) in the copper of its own 8-layer 2 oz board, bought ferrite | TDK E64 core set, E32 core for the 4 uH inductor |
+| Rectifier | one bridge of 1200 V silicon carbide diodes, clamp, 255 uH choke | 4 x IDH10G120C5, Wuerth 760800101 |
 | Control | analog voltage and current loops on the output side, demand crosses in an isolated amplifier | TLV9064, AMC1311B, STM32G071 |
 
 `docs/power_path.pdf` is the main current path on one page. `out/sheets/acdc1k.pdf` has every part.
@@ -18,23 +18,26 @@
 
 | Output | Lost | Efficiency |
 |---|---|---|
-| 100 V, 10 A | 98 W | 91.1 % |
-| 200 V, 5 A | 99 W | 91 % |
-| 400 V, 2.5 A | 80 W | 92.6 % |
+| 100 V, 5 A | 60 W | 89.2 % |
+| 200 V, 5 A | 84 W | 92.3 % |
+| 300 V, 3.3 A | 73 W | 93.2 % |
+| 400 V, 2.5 A | 71 W | 93.4 % |
 
-Highest rectifier voltage 486 V (650 V parts). Output short: choke peak 20.3 A at 400 V (saturation 23 A for -30 %).
+Highest rectifier voltage 892 V (1200 V parts). Output short at 400 V: choke peak 9.3 A (10.5 A for -30 % inductance). Closed-loop runs: `sim/run_system.sh`.
 
-## Why two rectifiers and a range switch
+## How the current limit was chosen
 
-Asked by the owner on 2026-12-29. `sim/rectifier_options.py`; LCSC list prices, no heatsinks or assembly. The 1200 V diode's hot drop is an estimate.
+The first version gave 10 A with two 650 V bridges and a range switch (parallel under 175 V, series above). It is in commit 133a4a5 with `sim/rectifier_options.py` and `sim/current_tiers.py`, which made this table. Losses in it are before the later clamp change.
 
-| Option | Parts | Total loss 100 V 10 A | 200 V 5 A | 400 V 2.5 A |
-|---|---|---|---|---|
-| plain bridge, 1200 V diodes | $21 | 142 W | 87 W | 75 W |
-| split with range switch (used) | $39 | 98 W | 99 W | 80 W |
-| split, Q502 and Q503 as diodes | $30 | 106 W | 99 W | 80 W |
+| Maximum current | Full 1000 W from | Parts cost against the 10 A split design | Worst loss |
+|---|---|---|---|
+| 10 A, split bridges | 100 V | 0 | 99 W |
+| 10 A, one bridge | 100 V | -$18 | 143 W |
+| 7 A | 150 V | -$36 | 101 W |
+| **5 A (chosen)** | 200 V | -$36 as built | 87 W |
+| 2.5 A | 400 V | about -$48 | 75 W |
 
-The gain is in the primary: half the current in transistors and transformer copper under 175 V. Mostly over 175 V the plain bridge is the better choice; the owner has been asked.
+Cheaper bridge transistors (another $5) were dropped: Infineon IMZA65R048M1H and Bestirpower BCW65N45 are rated for an 18 V gate; the drivers here give 15 V, which C3M0045065D is made for.
 
 ## Insulation, assumed (the owner has not chosen a class)
 
@@ -45,18 +48,19 @@ The gain is in the primary: half the current in transistors and transformer copp
 
 ## Found in the schematic review, 2026-12-29
 
-1. **Current sense ringing (fixed).** 400 nF behind T301 rang against the wiring: the sensed peak could read 15 to 38 A for a 10 A bridge (`sim/ct_ring.py`). Now 10 nF per leg direct, plus 100 nF through 4.7 ohm. Error after 0.5 us at most 0.3 A.
+1. **Current sense ringing (fixed).** 400 nF behind T301 rang against the wiring: the sensed peak could read 15 to 38 A for the 10 A bridge of that time (`sim/ct_ring.py`). Now 10 nF per leg direct, plus 100 nF through 4.7 ohm. Error after 0.5 us at most 0.3 A.
 2. **Swapped plugs (fixed).** The live thermostat (J401) and the output-side sensor (J701) had the same 2-pin plug. J701 has three pins now.
 3. schcheck: 72 lines, all read, no fault. It opens divider legs one at a time and does not know isolators; bootstrap supplies count as "no capacitor of its own".
 
 ## Open
 
-- Not at LCSC: 760801403 (2), TEA2209T, the ferrite set. DigiKey or Mouser, fitted by hand.
-- The hole pattern of 760801403 is provisional: the maker's drawing has not been read.
+- Not at LCSC: 760801403, 760800101, TEA2209T, the ferrite set. DigiKey or Mouser, fitted by hand.
+- The hole pattern of both chokes is provisional: the maker's drawing has not been read.
+- IDH10G120C5: 24 in stock at LCSC on the snapshot, five boards need 20.
 - T301's dot polarity is not confirmed: check at low voltage first.
 - Limits marked UNVERIFIED in `limits/` (`grep -l UNVERIFIED limits/*`), among them both power transistors.
 - Transformer board: 0.4 mm insulation layers with 2 oz inner copper must be confirmed with the board maker.
-- Firmware is not written: set points, 1000 W limit, range switch at 185 V up and 165 V down.
-- `sim/plots.py` still draws the design from before the loss work.
+- Firmware is not written: set points, 1000 W limit.
+- `sim/plots.py` still draws the design from before the loss work and the 5 A choice.
 
 Build: `SYMBOL_DIRS=<KiCad symbols> SPACING=<PR 44>/tools/spacing/spacing.py bash build.sh`

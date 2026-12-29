@@ -1,6 +1,6 @@
 """make_footprints.py: the magnetics. Run from this folder.
-MagneticsBoard_ELP64: outline and pins of the separate transformer board (xfmr board), PROVISIONAL until that board is laid out.
-L_Wuerth_WE-TORPFC_T37: PROVISIONAL body and holes; the hole pattern is only in the drawing of the 760801403 data sheet, not yet read."""
+MagneticsBoard_ELP64: outline and pins of the separate transformer board (xfmr board), positions from xfmr/geom.json (y down here).
+L_Wuerth_WE-TORPFC_T37: PROVISIONAL body and holes; the hole pattern is only in the drawing of the 760801403 and 760800101 data sheets, not yet read."""
 import math
 F = lambda s=1: f'(effects (font (size {s} {s}) (thickness 0.15)))'
 U = iter(range(1, 10 ** 6)); uid = lambda: '(uuid "00000000-0000-4000-8000-%012d")' % next(U)
@@ -13,10 +13,12 @@ rect = lambda x, y, layer, w: f'(fp_rect (start {-x} {-y}) (end {x} {y}) (stroke
 circ = lambda r, layer, w: f'(fp_circle (center 0 0) (end {r} 0) (stroke (width {w}) (type solid)) (fill no) (layer "{layer}") {uid()})'
 text = lambda s, x, y, z=1, layer="F.SilkS": f'(fp_text user "{s}" (at {x:g} {y:g} 0) (layer "{layer}") {uid()} {F(z)})'
 it = []
-n = iter(range(1, 41))
-for x, y, c in ((-18, -84, 4), (18, -84, 4), (-26, 70, 3), (-9, 70, 3), (9, 70, 3), (26, 70, 3)):
-    it += [pad(next(n), x + 2.54 * (i % c - (c - 1) / 2), y - 1.27 + 2.54 * (i // c), 1.9, 1.1, "rect" if i == 0 else "circle") for i in range(2 * c)]
-it += [f'(fp_rect (start -36 -90) (end 36 76) (stroke (width {w}) (type solid)) (fill no) (layer "{l}") {uid()})' for w, l in ((.1, "F.Fab"), (.05, "F.CrtYd"), (.15, "F.SilkS"))] + [text("PRIMARY", 0, -84), text("SECONDARY", 0, 64)]
-fp("MagneticsBoard_ELP64", "Transformer board, standing on four 2x4 pin headers; core plate drops into a cut-out of the main board", it, -92)
+import json, os
+G = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "xfmr", "geom.json"))); first = set()
+for name, num, net, x, y in G["pins"]: it.append(pad(num, x, -y, 1.9, 1.1, "circle" if name in first else "rect")); first.add(name)
+for x, y in G["holes"]: it.append(hole(x, -y, 3.2))
+x0, y0, x1, y1 = G["out"]
+it += [f'(fp_rect (start {x0} {-y1}) (end {x1} {-y0}) (stroke (width {w}) (type solid)) (fill no) (layer "{l}") {uid()})' for w, l in ((.1, "F.Fab"), (.05, "F.CrtYd"), (.15, "F.SilkS"))] + [text("PRIMARY", 0, 95), text("SECONDARY", 0, -66)]
+fp("MagneticsBoard_ELP64", "Transformer board, standing on four 2x4 pin headers; core plate drops into a cut-out of the main board", it, 103)
 it = [pad(1, -12, 0, 4, 2.2, "rect"), pad(2, 12, 0, 4, 2.2), hole(0, 0, 4.3), rect(27, 14, "F.Fab", .1), rect(27.25, 14.25, "F.CrtYd", .05), rect(27, 14, "F.SilkS", .15)]
-fp("L_Wuerth_WE-TORPFC_T37", "Wuerth WE-TORPFC size T37, 760801403, standing; PROVISIONAL hole pattern", it, -16)
+fp("L_Wuerth_WE-TORPFC_T37", "Wuerth WE-TORPFC size T37, 760801403 and 760800101, standing; PROVISIONAL hole pattern", it, -16)

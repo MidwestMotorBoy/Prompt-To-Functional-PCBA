@@ -1,6 +1,6 @@
-"""acdc1k: 120 V AC in, 0 to 400 V DC out, 10 A or 1000 W whichever is lower, output isolated from the mains.
+"""acdc1k: 120 V AC in, 0 to 400 V DC out, 5 A or 1000 W whichever is lower, output isolated from the mains.
 UCC28180 power factor stage to a 390 V bus, UCC28951 phase-shifted full bridge at 150 kHz, transformer 8:10 in the copper of its own small board (nothing is wound by hand),
-two silicon carbide rectifier bridges that a range switch puts in parallel (below about 175 V) or in series. Voltage and current loops are analog on the output side; their demand crosses the barrier in an
+one bridge of 1200 V silicon carbide diodes. Voltage and current loops are analog on the output side; their demand crosses the barrier in an
 AMC1311B. Values come from sim/sizing.py, sim/psfb_wave.py and sim/system.c.
 Three grounds: PGND = bus minus (live mains side), GND = output minus (floats up to 400 V from earth), UGND = USB (touchable)."""
 import json, os, sys
@@ -14,7 +14,7 @@ def film(ref, v, fp, a, b, l, m, serves=None, **k): return C(ref, v, "Capacitor_
 def N(*names): return [Net(n) for n in names]
 def fet(ref, d, s, g, w, why, sym=("Transistor_FET", "C3M0065090D"), mpn="C3M0045065D", lcsc="C5713515"):
     q = part(*sym, ref, mpn, "Package_TO_SOT_THT:TO-247-3_Vertical", LCSC=lcsc, MPN=mpn, Notes="on the earthed heatsink with an insulating pad"); q["D"] += d; q["S"] += s; q["G"] += g; heat(ref, w, why); return q
-def sic(ref, k, a, w, why): return_ = part("Device", "D_Schottky", ref, "IDH08G65C6", "Package_TO_SOT_THT:TO-220-2_Vertical", LCSC="C535867", MPN="IDH08G65C6XKSA1", Notes="650 V silicon carbide, 1.25 V at 8 A, insulating pad"); return_["K"] += k; return_["A"] += a; heat(ref, w, why); return return_
+def sic(ref, k, a, w, why): return_ = part("Device", "D_Schottky", ref, "IDH10G120C5", "Package_TO_SOT_THT:TO-220-2_Vertical", LCSC="C535871", MPN="IDH10G120C5XKSA1", Notes="1200 V silicon carbide, 1.5 V at 10 A, insulating pad"); return_["K"] += k; return_["A"] += a; heat(ref, w, why); return return_
 NMOS = ("Transistor_FET", "Q_NMOS_GDS")
 def schottky(ref, k, a): d = part("Device", "D_Schottky", ref, "1N5819WS", "Diode_SMD:D_SOD-323", LCSC="C191023", MPN="1N5819WS"); d["K"] += k; d["A"] += a; return d
 def sig(ref, k, a): d = part("Device", "D", ref, "1N4148WS", "Diode_SMD:D_SOD-323", LCSC="C2128", MPN="1N4148WS"); d["K"] += k; d["A"] += a; return d
@@ -28,8 +28,8 @@ Y1, Y1L, Y1M = "C_Disc_D9.0mm_W5.0mm_P10.00mm", "C144389", "CD45-E2GA222M-NKA"
 Y1 = "C_Disc_D10.5mm_W5.0mm_P10.00mm"
 
 pe, pg, gnd, ug = N("PE", "PGND", "GND", "UGND"); volts(0, pe, pg, gnd, ug)
-declare(pg, kind="power", current_a=12.6); declare(gnd, kind="power", current_a=10); declare(pe, kind="power", current_a=15)
-bus, vout = N("BUS", "VOUT"); declare(bus, kind="power", current_a=12.6, max_v=446, normal_v=392); declare(vout, kind="power", current_a=10, max_v=435, normal_v=400)
+declare(pg, kind="power", current_a=12.6); declare(gnd, kind="power", current_a=5); declare(pe, kind="power", current_a=15)
+bus, vout = N("BUS", "VOUT"); declare(bus, kind="power", current_a=12.6, max_v=446, normal_v=392); declare(vout, kind="power", current_a=5, max_v=435, normal_v=400)
 v15p, v5p, v15s, v5s, v3 = N("15VP", "5VP", "15VS", "5VS", "3V3")
 declare(v15p, kind="power", current_a=0.3, max_v=16, normal_v=15.4); declare(v5p, kind="power", current_a=0.05, max_v=5.3, normal_v=5.2); declare(v15s, kind="power", current_a=0.67, max_v=16, normal_v=15.4)
 declare(v5s, kind="power", current_a=0.2, max_v=5.3, normal_v=5.2); declare(v3, kind="power", current_a=0.1, max_v=3.5, normal_v=3.37)
@@ -38,7 +38,7 @@ demand, trip = N("DEMAND", "OVP_TRIP"); volts(3, demand); volts(5.3, trip); decl
 run_s, busok_s, tx_s, rx_s = N("RUN_S", "BUS_OK_S", "UART_TX", "UART_RX"); volts(3.5, run_s, busok_s, tx_s, rx_s)
 oa, ob, oc, od = N("DRV_A", "DRV_B", "DRV_C", "DRV_D"); [declare(n, kind="switching", swing_v=15, edge_ns=20, max_v=16, normal_v=15.4) for n in (oa, ob, oc, od)]
 cs_hi, off = N("CT_SENSE", "BRIDGE_OFF"); declare(cs_hi, kind="sensitive", max_v=5); volts(5.3, off)
-vdiv, isn, isp = N("VOUT_DIV", "RECT_N", "ISENSE_OUT"); volts(2.5, vdiv); volts(1, isn); declare(isn, kind="power", current_a=10); volts(5.3, isp); declare(vdiv, kind="sensitive"); declare(isp, kind="sensitive")
+vdiv, isn, isp = N("VOUT_DIV", "RECT_N", "ISENSE_OUT"); volts(2.5, vdiv); volts(1, isn); declare(isn, kind="power", current_a=5); volts(5.3, isp); declare(vdiv, kind="sensitive"); declare(isp, kind="sensitive")
 vrect, rneg = N("VRECT", "LINE_NEG"); declare(vrect, kind="power", current_a=12, max_v=395, normal_v=187); declare(rneg, kind="power", current_a=12, max_v=1)
 
 with block("AC Input"):
@@ -119,11 +119,11 @@ with block("Isolated Bridge"):
     bb = declare(Net("BUS_BR"), kind="power", current_a=12.6, max_v=446, normal_v=392)
     pa, pb = (declare(Net(x), kind="switching", current_a=12.6, swing_v=390, edge_ns=20, max_v=446, normal_v=392) for x in ("LEG_A", "LEG_C"))
     section("Bus feed and current sensing")
-    note("All bridge current passes T301 (1 to 100), so R301 shows 0.1 V per ampere. D301 lets only forward pulses through; D302 catches the reverse pulse at each commutation.", "Check T301's polarity at low voltage first: reversed, the current limit sees nothing.")
+    note("All bridge current passes T301 (1 to 100), so R301 shows 0.15 V per ampere. D301 lets only forward pulses through; D302 catches the reverse pulse at each commutation.", "Check T301's polarity at low voltage first: reversed, the current limit sees nothing.")
     ct = part("acdc1k", "PA1005", "T301", "1:100 20A", "Transformer_SMD:Transformer_CurrentSense_8.4x7.2mm", LCSC="C428625", MPN="PA1005.100NL"); cta = Net("CT_A"); volts(33, cta)
     ct["P1"] += bus; ct["P2"] += bb; ct["S1"] += cta; ct["S2"] += pg; ct["NC"] += NC
     d = part("Device", "D_TVS", "D302", "SMBJ20CA", "Diode_SMD:D_SMB", LCSC="C78414", MPN="SMBJ20CA"); d[1] += cta; d[2] += pg
-    r("R302", "4.7k", cta, pg, Notes="resets the core between pulses"); sig("D301", cs_hi, cta); r("R301", "10R", cs_hi, pg, "1206")
+    r("R302", "4.7k", cta, pg, Notes="resets the core between pulses"); sig("D301", cs_hi, cta); r("R301", "15R", cs_hi, pg, "1206")
     film("C301", "10u 500V", "C_Rect_L31.5mm_W15.0mm_P27.50mm_MKS4", bus, pg, "C2979674", "C3D2H106KB00C00", serves="T301.P1")
     section("Leg A and leg C")
     note("U301 and U302 switch one leg each. Their dead-time pins (51 ns) stop both transistors of a leg from ever being on together, whatever the controller does.", "High sides are fed by bootstrap: D303 and C304, D304 and C308.", "Behind T301 only 10 nF per leg sits directly on BUS_BR. R307 with C312, and R308 with C314, damp it: 400 nF without them would ring against T301 and upset the current limit.")
@@ -138,14 +138,14 @@ with block("Isolated Bridge"):
         C(f"C{311 + 2 * i}", "10n 1kV", "Capacitor_SMD:C_1206_3216Metric", bb, pg, serves=f"Q{qh}.D", LCSC="C107192", MPN="CC1206KKX7RCBB103"); hot_loop(f"HL_{x}", bb, pg, [f"Q{qh}.D", f"Q{qh}.S", f"Q{ql}.D", f"Q{ql}.S"], [f"C{311 + 2 * i}"])
         dn = Net(f"BUS_D{x}"); volts(446, dn, normal=392); C(f"C{312 + 2 * i}", "100n 1kV", C1812, dn, pg, serves=f"R{307 + i}.2", **kv); two("Device", "R", f"R{307 + i}", "4.7R 2W", "Resistor_SMD:R_2512_6332Metric", bb, dn, "C7468231", "FRP2512F4R70TS", serves=f"Q{qh}.D"); heat(f"R{307 + i}", 1.3, "sim/ct_ring.py, 80 nH in the T301 path")
     section("Transformer")
-    note("T302 is a separate 8-layer board: 8 turns in, two times 5 turns out, all board copper, with a ferrite core clamped on. The output turns are buried inside it: that is the main barrier between mains and output.", "A 4 uH inductor on the same board sits in series with P1. It lets the transistors switch softly and slows the rectifier edges.")
-    sa, sb = (declare(Net(x), kind="switching", current_a=5, swing_v=490, edge_ns=50, max_v=1000, normal_v=910) for x in ("SEC_A1", "SEC_A2")); sc, sd = (declare(Net(x), kind="switching", current_a=5, swing_v=245, edge_ns=50, max_v=510, normal_v=455) for x in ("SEC_B1", "SEC_B2"))
-    t = part("acdc1k", "T_PLANAR", "T302", "8T:5T+5T board", "acdc1k:MagneticsBoard_ELP64", MPN="acdc1k transformer board", Notes="own 8-layer 2 oz board; cores TDK B66295G0000X187 + B66295K0000X187 and E32/6/20 + PLT32/20/3.2, 3C95; at least 0.4 mm solid insulation between L2-L3 and L6-L7"); t["P1"] += pa; t["P2"] += pb; t["S1"] += sa; t["S2"] += sb; t["S3"] += sc; t["S4"] += sd; heat("T302", 14.7, "sim/sizing.json at 400 V, core 13 W", pads=[1])
+    note("T302 is a separate 8-layer board: 8 turns in, 10 turns out in two halves of 5, all board copper, with a ferrite core clamped on. The output turns are buried inside it: that is the main barrier between mains and output.", "A 4 uH inductor on the same board sits in series with P1. It lets the transistors switch softly and slows the rectifier edges.")
+    sa, sb, sm = (declare(Net(x), kind="switching", current_a=5, swing_v=v_, edge_ns=50, max_v=1000, normal_v=900) for x, v_ in (("SEC_1", 900), ("SEC_2", 900), ("SEC_MID", 450)))
+    t = part("acdc1k", "T_PLANAR", "T302", "8T:5T+5T board", "acdc1k:MagneticsBoard_ELP64", MPN="acdc1k transformer board", Notes="own 8-layer 2 oz board; cores TDK B66295G0000X187 + B66295K0000X187 and E32/6/20 + PLT32/20/3.2, 3C95; at least 0.4 mm solid insulation between L2-L3 and L6-L7"); t["P1"] += pa; t["P2"] += pb; t["S1"] += sa; t["S2"] += sm; t["S3"] += sm; t["S4"] += sb; heat("T302", 14.6, "sim/sizing.json at 400 V, core 13 W", pads=[1])
 
 with block("Primary Control"):
     note("Runs the bridge from the demand voltage that arrives through the isolated amplifier, and decides when it is safe to start.")
     section("UCC28951 phase-shift controller")
-    note("Peak current mode: a higher demand lets more current through each pulse. R301 reaching 2 V is a hard limit, about 18 A in the transformer's primary.", "Unused: its synchronous rectifier outputs (OUTE, OUTF).")
+    note("Peak current mode: a higher demand lets more current through each pulse. R301 reaching 2 V is a hard limit, about 12 A in the transformer's primary.", "Unused: its synchronous rectifier outputs (OUTE, OUTF).")
     u = part("acdc1k", "UCC28951", "U401", "UCC28951PWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", LCSC="C1849524", MPN="UCC28951PWR")
     vr, ep, en_, cm, ss, cs, ad, dab, dcd, def_, tm, rt, rs = N("VREF_P", "EA_P", "EA_N", "COMP", "SS", "CS", "ADEL", "DELAB", "DELCD", "DELEF", "TMIN", "RT", "RSUM"); volts(5.3, vr, ep, en_, cm, ss, cs, ad, dab, dcd, def_, tm, rt, rs); [declare(x, kind="sensitive") for x in (ep, en_, cm, cs, rt, rs, dab, dcd, tm)]
     u["VDD"] += v15p; u["GND"] += pg; u["VREF"] += vr; u["EA+"] += ep; u["EA-"] += en_; u["COMP"] += cm; u["SS/EN"] += ss; u["CS"] += cs; u["ADEL"] += ad; u["ADELEF"] += pg; u["DCM"] += pg
@@ -188,40 +188,26 @@ with block("Primary Control"):
 
 with block("Rectifier and Output"):
     note("From here on everything is on the isolated side. GND is the output's minus terminal; it may float up to 400 V from earth.")
-    section("Two rectifier bridges with clamps")
-    note("Each half winding has its own bridge, so each diode sees at most about 490 V.", "D505 with C501, and D514 with C502, catch the ringing at every edge. R501 to R504 pass most of that energy on to the output.")
-    rp = declare(Net("RECT_P"), kind="switching", current_a=10, swing_v=910, edge_ns=50, max_v=1000, normal_v=910); ran, rbp = (declare(Net(x), kind="switching", current_a=5, swing_v=455, edge_ns=50, max_v=510, normal_v=455) for x in ("RECT_MID_A", "RECT_MID_B"))
-    for ref, k_, a_ in (("D501", rp, sa), ("D502", rp, sb), ("D503", sa, ran), ("D504", sb, ran), ("D510", rbp, sc), ("D511", rbp, sd), ("D512", sc, isn), ("D513", sd, isn)): sic(ref, k_, a_, 2.8, "sim/sizing.json: 5 A bridge, 1.13 V each half the time")
-    ca, cb, m1, m2 = N("CLAMP_A", "CLAMP_B", "CLR_A", "CLR_B"); volts(1000, ca, normal=910); volts(510, cb, normal=455); volts(720, m1, normal=655); volts(475, m2, normal=430)
-    for d_, c_, top_, cl, bot in (("D505", "C501", rp, ca, ran), ("D514", "C502", rbp, cb, isn)): two("Device", "D", d_, "STTH112U 1200V", "Diode_SMD:D_SMB", cl, top_, "C56792", "STTH112U"); film(c_, "22n 1.6kV", "C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3", cl, bot, "C328908", "C823C223J60C000", serves=d_ + ".K")
-    for ref, a, b in (("R501", ca, m1), ("R502", m1, vout), ("R503", cb, m2), ("R504", m2, vout)): two("Device", "R", ref, "10k 5W", "Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P25.40mm_Horizontal", a, b, "C122025", "MOF5WS-10KΩ±5% T"); heat(ref, 2.9, "5.7 W in two, sim/psfb_wave.json at 185 V 5.4 A")
-    section("Range switch")
-    note("Below about 175 V Q502 and Q503 put the two bridges in parallel: 10 A from two times 5 A, and half the current in everything ahead of the transformer.", "Above it Q501 alone puts them in series for up to 400 V. RANGE high = series.", "U502 and U503 keep Q501 off for 0.5 us before and after the other two are on. With no drive at all the body diodes give the parallel range, which is the safe one.")
-    gm, gu, gl = N("GR_MID", "GR_UP", "GR_LOW"); fet("Q501", rbp, ran, gm, 1.5, "5 A in 60 mohm"); fet("Q502", rp, rbp, gu, 1.5, "5 A in 60 mohm"); fet("Q503", ran, isn, gl, 1.5, "5 A in 60 mohm"); across(16, "Q501.G", "Q502.G", "Q503.G")
-    rng, rngn = N("RANGE", "RANGE_N"); volts(3.5, rng); volts(5.3, rngn); nfet("Q504", rngn, rng, gnd); r("R514", "10k", rng, gnd); r("R515", "10k", v5s, rngn)
-    om, ou, ol, bm, bu, bmr, bur, t1, t2 = N("OR_MID", "OR_UP", "OR_LOW", "BOOT_MID", "BOOT_UP", "BOOT_RM", "BOOT_RU", "DT_R1", "DT_R2"); volts(526, gm, gu, om, ou, bm, bu, normal=471); volts(16, gl, ol, bmr, bur); volts(5, t1, t2); [declare(x, kind="switching", swing_v=455, edge_ns=50) for x in (gm, gu, om, ou, bm, bu)]
-    for u_, a_, b_ in (("U502", (bm, ran, om), (bu, rbp, ou)), ("U503", None, (v15s, isn, ol))):
-        u = part("Driver_FET", "UCC21520DW", u_, "UCC21520DWR", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm", LCSC="C601651", MPN="UCC21520DWR"); u["INA"] += rng; u["INB"] += rngn; u["VCCI"] += v5s; u["GND"] += gnd; u["DIS"] += gnd; u["DT"] += (t1 if a_ else t2); u["NC"] += NC
-        if a_: u["VDDA"] += a_[0]; u["VSSA"] += a_[1]; u["OUTA"] += a_[2]
-        else: u["VDDA"] += v15s; u["VSSA"] += isn; u["OUTA"] += NC
-        u["VDDB"] += b_[0]; u["VSSB"] += b_[1]; u["OUTB"] += b_[2]
-    r("R516", "51k", t1, gnd, serves="U502.DT", Notes="0.5 us"); r("R517", "51k", t2, gnd, serves="U503.DT", Notes="0.5 us"); c("C511", "2.2n 50V", t1, gnd, serves="U502.DT"); c("C512", "2.2n 50V", t2, gnd, serves="U503.DT"); c("C513", "100n 50V", v5s, gnd, serves="U502.VCCI"); c("C514", "100n 50V", v5s, gnd, serves="U503.VCCI")
-    c("C515", "4.7u 25V", bm, ran, "0805", serves="U502.VDDA"); c("C516", "4.7u 25V", bu, rbp, "0805", serves="U502.VDDB"); c("C517", "1u 50V", v15s, isn, "0805", serves="U503.VDDB"); across(16, "C515", "C516")
-    for d_, r_, k_, m_ in (("D515", "R518", bm, bmr), ("D516", "R519", bu, bur)): two("Device", "D", d_, "ES1J", "Diode_SMD:D_SMA", k_, m_, "C412438", "ES1J"); r(r_, "4.7R", v15s, m_, "0805")
-    for r_, rd, q_, o_, g_, s_ in (("R520", "R521", "Q501", om, gm, ran), ("R522", "R523", "Q502", ou, gu, rbp), ("R524", "R525", "Q503", ol, gl, isn)): r(r_, "10R", o_, g_, "0805", serves=q_ + ".G"); r(rd, "10k", g_, s_, serves=q_ + ".G")
+    section("Rectifier bridge with clamp")
+    note("One bridge of 1200 V diodes. The ringing at every edge peaks near 890 V.", "D505 with C501 catches that ringing. R501 to R503 pass most of the energy on to the output.")
+    rp = declare(Net("RECT_P"), kind="switching", current_a=5, swing_v=900, edge_ns=50, max_v=1000, normal_v=900)
+    for ref, k_, a_ in (("D501", rp, sa), ("D502", rp, sb), ("D503", sa, isn), ("D504", sb, isn)): sic(ref, k_, a_, 3.3, "sim/sizing.json at 5 A: 1.3 V half the time")
+    ca, m1, m2 = N("CLAMP", "CLR_1", "CLR_2"); volts(1000, ca, normal=900); volts(815, m1, normal=735); volts(625, m2, normal=570)
+    two("Device", "D", "D505", "STTH112U 1200V", "Diode_SMD:D_SMB", ca, rp, "C56792", "STTH112U"); film("C501", "22n 1.6kV", "C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3", ca, isn, "C328908", "C823C223J60C000", serves="D505.K")
+    for ref, a, b in (("R501", ca, m1), ("R502", m1, m2), ("R503", m2, vout)): two("Device", "R", ref, "33k 5W", "Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P25.40mm_Horizontal", a, b, "C122037", "MOF5WS-33KΩ±5% T"); heat(ref, 1.7, "5.1 W in three, sim/psfb_wave.json at 100 V 5 A")
     section("Output filter")
     note("L501 smooths the pulses into DC. The output capacitors are only 200 uF, so a short circuit dumps little energy (16 J at 400 V).")
-    l = part("Device", "L_Iron", "L501", "355uH 12A", "acdc1k:L_Wuerth_WE-TORPFC_T37", MPN="760801403", Notes="Wuerth WE-TORPFC, not at LCSC: DigiKey; 35 mohm, 23 A for -30 %"); l[1] += rp; l[2] += vout; heat("L501", 7.5, "sim/sizing.json at 100 V 10 A", pads=[1])
+    l = part("Device", "L_Iron", "L501", "255uH 11A", "acdc1k:L_Wuerth_WE-TORPFC_T37", MPN="760800101", Notes="Wuerth WE-TORPFC, not stocked at LCSC: DigiKey; 36 mohm, 10.5 A for -30 %"); l[1] += rp; l[2] += vout; heat("L501", 7.8, "sim/sizing.json at 200 V 5 A", pads=[1])
     for ref in ("C503", "C504"): q = part("Device", "C_Polarized", ref, "100u 450V", "Capacitor_THT:CP_Radial_D18.0mm_P7.50mm", LCSC="C365684", MPN="450BXW100MEFR18X30"); q[1] += vout; q[2] += gnd
     film("C505", "4.7u 630V", "C_Rect_L31.5mm_W11.0mm_P27.50mm_MKS4", vout, gnd, "C2763987", "CFC2J475JP1I3300J100"); C("C506", "100n 1kV", C1812, vout, gnd, **kv)
     section("Current shunt and amplifier")
-    note("All output current returns through R506. U501 makes 0.2 V per ampere: 2.0 V at 10 A.")
-    two("Device", "R", "R506", "0.004R 3W", "Resistor_SMD:R_2512_6332Metric", gnd, isn, "C2091033", "WSLP25124L000FEA"); heat("R506", 0.4, "10 A in 4 mohm"); kp, kn = N("SH_P", "SH_N"); volts(1, kp, kn); r("R507", "10R", gnd, kp, "0805", serves="U501.+"); r("R508", "10R", isn, kn, "0805", serves="U501.-")
+    note("All output current returns through R506. U501 makes 0.4 V per ampere: 2.0 V at 5 A.")
+    two("Device", "R", "R506", "0.008R 3W", "Resistor_SMD:R_2512_6332Metric", gnd, isn, "C2904240", "HoJLR2512-3W-8mR-1%"); heat("R506", 0.2, "5 A in 8 mohm"); kp, kn = N("SH_P", "SH_N"); volts(1, kp, kn); r("R507", "10R", gnd, kp, "0805", serves="U501.+"); r("R508", "10R", isn, kn, "0805", serves="U501.-")
     c("C507", "10n 50V", kp, kn, serves="U501.+")
     u = part("Amplifier_Current", "INA180A2", "U501", "INA180A2", "Package_TO_SOT_SMD:SOT-23-5", LCSC="C2059691", MPN="INA180A2QDBVRQ1"); u["+"] += kp; u["-"] += kn; u["V+"] += v5s; u["GND"] += gnd; u[1] += isp; c("C508", "100n 50V", v5s, gnd, serves="U501.V+"); kelvin("K_OUT", "R506", gnd, isn)
     section("Output terminal and protection")
     note("D506 protects the output if a battery or motor is connected backwards for a moment. R509 to R511 drain the output when nothing else does; D507 glows while it holds a dangerous voltage.")
-    j = part("Connector", "Screw_Terminal_01x02", "J501", "DC OUT 0-400V 10A + -", "TerminalBlock_Ningbo-Kagnex:TerminalBlock_Ningbo-Kagnex_HB9500_1x02_P9.5mm", LCSC="C60785", MPN="HB9500-9.5-02P-13-00A"); j[1] += vout; j[2] += gnd
+    j = part("Connector", "Screw_Terminal_01x02", "J501", "DC OUT 0-400V 5A + -", "TerminalBlock_Ningbo-Kagnex:TerminalBlock_Ningbo-Kagnex_HB9500_1x02_P9.5mm", LCSC="C60785", MPN="HB9500-9.5-02P-13-00A"); j[1] += vout; j[2] += gnd
     two("Diode", "1N5408", "D506", "1N5408", "Diode_THT:D_DO-201AD_P15.24mm_Horizontal", vout, gnd, "C2460", "1N5408")
     b1, b2, b3 = N("OBL_1", "OBL_2", "OBL_3"); volts(290, b1, normal=267); volts(147, b2, normal=135); volts(3, b3)
     for ref, a, b in (("R509", vout, b1), ("R510", b1, b2), ("R511", b2, b3)): two("Device", "R", ref, "33k 1W", "Resistor_SMD:R_2512_6332Metric", a, b, "C30706", "25121WF3302T4E"); heat(ref, 0.53, "133 V in 33 k")
@@ -240,12 +226,12 @@ with block("Output Control"):
     section("Voltage loop, current loop, lowest wins")
     note("D601 joins both amplifiers: only the lower one can pull DEMAND down. The capacitors feed back from DEMAND itself, so the idle loop is ready to take over without a jump.")
     r("R605", "10k", vs, vna, serves="U601.6"); u[5] += vset; u[6] += vna; u[7] += vo_; r("R606", "330k", vna, vz, serves="U601.6"); c("C603", "1.5n 50V", vz, demand); c("C604", "22p 50V", vna, demand, serves="U601.6")
-    r("R607", "10k", isp, ina, serves="U601.9"); u[10] += iset; u[9] += ina; u[8] += co_; r("R608", "2.2k", ina, iz, serves="U601.9"); c("C605", "2.2n 50V", iz, demand)
+    r("R607", "20k", isp, ina, serves="U601.9"); u[10] += iset; u[9] += ina; u[8] += co_; r("R608", "2.2k", ina, iz, serves="U601.9"); c("C605", "2.2n 50V", iz, demand)
     u[12] += gnd; u[13] += vnb; u[14] += vnb
     d = part("Diode", "BAT54A", "D601", "BAT54A", "Package_TO_SOT_SMD:SOT-23", LCSC="C130910", MPN="BAT54A,215"); d[1] += vo_; d[2] += co_; d[3] += demand
     r25 = Net("REF25_OVP"); volts(2.6, r25); r("R609", "5.1k", r25, demand)
     section("Set points")
-    note("The controller's two DAC outputs, 0 to 2.5 V: 200 V per volt, 5 A per volt. With blank firmware R612 and R613 hold both at zero.")
+    note("The controller's two DAC outputs, 0 to 2.5 V: 200 V per volt, 2.5 A per volt. With blank firmware R612 and R613 hold both at zero.")
     da, di = N("DAC_V", "DAC_I"); volts(3.5, da, di); r("R610", "1k", da, vset); r("R611", "1k", di, iset); r("R612", "100k", vset, gnd); r("R613", "100k", iset, gnd); c("C606", "100n 50V", vset, gnd); c("C607", "100n 50V", iset, gnd)
     section("Independent over-voltage trip, 425 V")
     note("Own divider, own reference, own comparator. It stops the converter two ways: OVP_TRIP shuts the isolated amplifier, OVP_N drops RUN.", "D602 pulls the threshold down after a trip, so it stays tripped until the output is below about 60 V.")
@@ -274,7 +260,7 @@ with block("Controller and USB"):
     note("With blank firmware RUN stays low and both set points stay at zero: no output.", "VREF+ comes from U702, 2.5 V within 0.2 %, so the set points do not follow the 3.3 V rail.")
     u = part("MCU_ST_STM32G0", "STM32G081CBTx", "U701", "STM32G071C8T6", "Package_QFP:LQFP-48_7x7mm_P0.5mm", LCSC="C529341", MPN="STM32G071C8T6", Notes="drawn with the pin-identical STM32G081 symbol")
     vrf, vmon, imon, ntc, sda, scl, ea, eb, btn, rst, dio, clk, lg, lr = N("REF25_ADC", "ADC_V", "ADC_I", "HEATSINK_T", "SDA", "SCL", "ENC_A", "ENC_B", "BUTTON", "NRST", "SWDIO", "SWCLK", "LED_RUN", "LED_FAULT"); volts(3.5, vmon, imon, ntc, sda, scl, ea, eb, btn, rst, dio, clk, lg, lr); volts(2.6, vrf)
-    m = {"4": v3, "5": vrf, "6": v3, "7": gnd, "10": rst, "11": vmon, "12": imon, "13": ntc, "15": da, "16": di, "17": fp, "18": tach, "19": mrun, "20": busok_s, "21": ovn, "22": ea, "23": eb, "24": btn, "29": tx_s, "32": rx_s, "35": dio, "36": clk, "42": lg, "43": lr, "44": rng, "45": scl, "46": sda}
+    m = {"4": v3, "5": vrf, "6": v3, "7": gnd, "10": rst, "11": vmon, "12": imon, "13": ntc, "15": da, "16": di, "17": fp, "18": tach, "19": mrun, "20": busok_s, "21": ovn, "22": ea, "23": eb, "24": btn, "29": tx_s, "32": rx_s, "35": dio, "36": clk, "42": lg, "43": lr, "45": scl, "46": sda}
     for p in u.pins: u[p["num"]] += m.get(p["num"], NC)
     c("C701", "100n 50V", v3, gnd, serves="U701.VDD"); c("C702", "4.7u 25V", v3, gnd, "0805", serves="U701.VDD"); c("C703", "1u 25V", vrf, gnd, serves="U701.VREF+"); c("C704", "100n 50V", rst, gnd, serves="U701.10")
     u = part("Reference_Voltage", "REF3025", "U702", "REF3025AIDBZR", "Package_TO_SOT_SMD:SOT-23", LCSC="C11334", MPN="REF3025AIDBZR"); u["IN"] += v3; u["OUT"] += vrf; u["GND"] += gnd; c("C705", "1u 25V", v3, gnd, serves="U702.IN")
@@ -297,22 +283,21 @@ with block("Controller and USB"):
     c("C710", "100n 50V", vbf, ug, serves="U704.VCC"); c("C711", "4.7u 25V", vbf, ug, "0805", serves="U704.VCC"); c("C712", "100n 50V", v33u, ug, serves="U704.V3")
     u = part("Isolator", "ISO7721DWV", "U703", "ISO7721FDWV", "Package_SO:SOIC-8_7.5x5.85mm_P1.27mm", LCSC="C5216479", MPN="ISO7721FDWV"); u["VCC1"] += vbf; u["GND1"] += ug; u["INB"] += txd; u["OUTB"] += rx_s; u["INA"] += tx_s; u["OUTA"] += rxd; u["VCC2"] += v3; u["GND2"] += gnd; c("C713", "100n 50V", vbf, ug, serves="U703.VCC1"); c("C714", "100n 50V", v3, gnd, serves="U703.VCC2")
 
-across(510, "Q501.D", "Q502.D", "Q503.D"); across(16, "U301.VDDA", "U301.OUTA", "U302.VDDA", "U302.OUTA", "U502.VDDA", "U502.OUTA", "U502.VDDB", "U502.OUTB")
+across(16, "U301.VDDA", "U301.OUTA", "U302.VDDA", "U302.OUTA")
 for p_ in ("U301.9 (VSSB)", "U302.9 (VSSB)", "U402.4 (GND1)", "U402.5 (GND2)", "U403.4 (GND1)", "U403.5 (GND2)", "U404.12 (V-)", "U601.11 (V-)", "U603.4 (V-)", "U703.4 (GND1)", "U703.5 (GND2)"): waive("ground: supply pin " + p_, "a ground pin of the part under another name")
 waive("ground: U101.7", "the bridge controller's ground is the bridge minus node, 15 mohm from PGND")
 waive("exclusive: Output Control/OVP", "C608 only filters"); waive("exclusive: Power Factor Stage/BUS", "C214 filters; U404 pulls the node low through open collectors to stop the stage"); waive("exclusive: Primary Control/BUS_OV", "C420 only filters")
 
-overview("1000 W isolated supply: 120 V AC in, 0 to 400 V DC out, 10 A or 1000 W", {
+overview("1000 W isolated supply: 120 V AC in, 0 to 400 V DC out, 5 A or 1000 W", {
     "120 V outlet": (0, 0, "15 A circuit, earthed plug"), "AC Input": (1, 0, "Fuse, filter, inrush limiter, active bridge, bias supplies"), "Power Factor Stage": (2, 0, "Boost converter: sine-wave line current, 390 V bus"),
-    "Isolated Bridge": (3, 0, "Four transistors at 150 kHz and the transformer"), "Primary Control": (3, 1, "Phase-shift controller, start order, signals across the barrier"), "Rectifier and Output": (4, 0, "Two rectifiers, range switch, output filter, shunt"),
+    "Isolated Bridge": (3, 0, "Four transistors at 150 kHz and the transformer"), "Primary Control": (3, 1, "Phase-shift controller, start order, signals across the barrier"), "Rectifier and Output": (4, 0, "Rectifier, clamp, output filter, shunt"),
     "Output Control": (4, 1, "Voltage and current loops, over-voltage trip, fan"), "Controller and USB": (4, 2, "Set points, 1000 W limit, isolated USB"), "Load": (5, 0, "0 to 400 V, floats from earth"), "Computer": (5, 2, "USB-C")},
     [("120 V outlet", "AC Input", "120 V"), ("AC Input", "Power Factor Stage", "rectified line"), ("Power Factor Stage", "Isolated Bridge", "390 V bus"), ("Isolated Bridge", "Rectifier and Output", "transformer, ISOLATED"), ("Rectifier and Output", "Load", "0 to 400 V"),
      ("Primary Control", "Isolated Bridge", "DRV_A to DRV_D"), ("Output Control", "Primary Control", "DEMAND, RUN, ISOLATED"), ("Rectifier and Output", "Output Control", "voltage and current"), ("Controller and USB", "Output Control", "VSET, ISET, RUN"), ("Controller and USB", "Computer", "USB, ISOLATED")],
     ["DANGER: AC Input, Power Factor Stage, Isolated Bridge and Primary Control are live mains. The bus holds 390 V for minutes after unplugging.",
      "Three grounds that must never be joined: PGND = live side, GND = output minus, UGND = USB. PE = earth, on the heatsinks only.",
      "Where the barrier is crossed: T302, PS102, U402, U403 and C414 between mains and output; U703 between output and USB.",
-     "Below about 175 V out the two rectifiers work in parallel, above it in series (RANGE).",
-     "The output limit is 10 A up to 100 V and 1000 W above it. The analog loop holds the set current; the controller lowers it as the voltage rises.",
+     "The output limit is 5 A up to 200 V and 1000 W above it. The analog loop holds the set current; the controller lowers it as the voltage rises.",
      "Part numbers: 1xx AC Input, 2xx Power Factor Stage, 3xx Isolated Bridge, 4xx Primary Control, 5xx Rectifier and Output, 6xx Output Control, 7xx Controller and USB."])
 
 if __name__ == "__main__":

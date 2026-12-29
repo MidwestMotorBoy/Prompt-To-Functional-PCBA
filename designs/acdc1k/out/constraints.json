@@ -4,8 +4,6 @@
   "C112": 13,
   "C304": 16,
   "C308": 16,
-  "C515": 16,
-  "C516": 16,
   "Q101.G": 13,
   "Q102.G": 13,
   "Q103.G": 13,
@@ -16,20 +14,10 @@
   "Q303.G": 16,
   "Q304.G": 16,
   "Q401.G": 16,
-  "Q501.D": 510,
-  "Q501.G": 16,
-  "Q502.D": 510,
-  "Q502.G": 16,
-  "Q503.D": 510,
-  "Q503.G": 16,
   "U301.OUTA": 16,
   "U301.VDDA": 16,
   "U302.OUTA": 16,
-  "U302.VDDA": 16,
-  "U502.OUTA": 16,
-  "U502.OUTB": 16,
-  "U502.VDDA": 16,
-  "U502.VDDB": 16
+  "U302.VDDA": 16
  },
  "draw": {},
  "expect": {
@@ -105,36 +93,20 @@
    "why": "sim/sizing.json"
   },
   "D501": {
-   "w": 2.8,
-   "why": "sim/sizing.json: 5 A bridge, 1.13 V each half the time"
+   "w": 3.3,
+   "why": "sim/sizing.json at 5 A: 1.3 V half the time"
   },
   "D502": {
-   "w": 2.8,
-   "why": "sim/sizing.json: 5 A bridge, 1.13 V each half the time"
+   "w": 3.3,
+   "why": "sim/sizing.json at 5 A: 1.3 V half the time"
   },
   "D503": {
-   "w": 2.8,
-   "why": "sim/sizing.json: 5 A bridge, 1.13 V each half the time"
+   "w": 3.3,
+   "why": "sim/sizing.json at 5 A: 1.3 V half the time"
   },
   "D504": {
-   "w": 2.8,
-   "why": "sim/sizing.json: 5 A bridge, 1.13 V each half the time"
-  },
-  "D510": {
-   "w": 2.8,
-   "why": "sim/sizing.json: 5 A bridge, 1.13 V each half the time"
-  },
-  "D511": {
-   "w": 2.8,
-   "why": "sim/sizing.json: 5 A bridge, 1.13 V each half the time"
-  },
-  "D512": {
-   "w": 2.8,
-   "why": "sim/sizing.json: 5 A bridge, 1.13 V each half the time"
-  },
-  "D513": {
-   "w": 2.8,
-   "why": "sim/sizing.json: 5 A bridge, 1.13 V each half the time"
+   "w": 3.3,
+   "why": "sim/sizing.json at 5 A: 1.3 V half the time"
   },
   "L101": {
    "w": 2.0,
@@ -155,8 +127,8 @@
    "pads": [
     "1"
    ],
-   "w": 7.5,
-   "why": "sim/sizing.json at 100 V 10 A"
+   "w": 7.8,
+   "why": "sim/sizing.json at 200 V 5 A"
   },
   "Q101": {
    "w": 2.1,
@@ -194,18 +166,6 @@
    "w": 2.8,
    "why": "sim/sizing.json at 200 V 5 A"
   },
-  "Q501": {
-   "w": 1.5,
-   "why": "5 A in 60 mohm"
-  },
-  "Q502": {
-   "w": 1.5,
-   "why": "5 A in 60 mohm"
-  },
-  "Q503": {
-   "w": 1.5,
-   "why": "5 A in 60 mohm"
-  },
   "R201": {
    "w": 0.65,
    "why": "11 A in 5 mohm"
@@ -239,24 +199,20 @@
    "why": "sim/ct_ring.py, 80 nH in the T301 path"
   },
   "R501": {
-   "w": 2.9,
-   "why": "5.7 W in two, sim/psfb_wave.json at 185 V 5.4 A"
+   "w": 1.7,
+   "why": "5.1 W in three, sim/psfb_wave.json at 100 V 5 A"
   },
   "R502": {
-   "w": 2.9,
-   "why": "5.7 W in two, sim/psfb_wave.json at 185 V 5.4 A"
+   "w": 1.7,
+   "why": "5.1 W in three, sim/psfb_wave.json at 100 V 5 A"
   },
   "R503": {
-   "w": 2.9,
-   "why": "5.7 W in two, sim/psfb_wave.json at 185 V 5.4 A"
-  },
-  "R504": {
-   "w": 2.9,
-   "why": "5.7 W in two, sim/psfb_wave.json at 185 V 5.4 A"
+   "w": 1.7,
+   "why": "5.1 W in three, sim/psfb_wave.json at 100 V 5 A"
   },
   "R506": {
-   "w": 0.4,
-   "why": "10 A in 4 mohm"
+   "w": 0.2,
+   "why": "5 A in 8 mohm"
   },
   "R509": {
    "w": 0.53,
@@ -274,7 +230,7 @@
    "pads": [
     "1"
    ],
-   "w": 14.7,
+   "w": 14.6,
    "why": "sim/sizing.json at 400 V, core 13 W"
   },
   "U407": {
@@ -460,31 +416,11 @@
    "normal_v": 407,
    "swing_v": 390
   },
-  "BOOT_MID": {
-   "edge_ns": 50,
-   "kind": "switching",
-   "max_v": 526,
-   "normal_v": 471,
-   "swing_v": 455
-  },
   "BOOT_RA": {
    "max_v": 16
   },
   "BOOT_RC": {
    "max_v": 16
-  },
-  "BOOT_RM": {
-   "max_v": 16
-  },
-  "BOOT_RU": {
-   "max_v": 16
-  },
-  "BOOT_UP": {
-   "edge_ns": 50,
-   "kind": "switching",
-   "max_v": 526,
-   "normal_v": 471,
-   "swing_v": 455
   },
   "BOV_1": {
    "max_v": 300,
@@ -548,21 +484,17 @@
   "CC_Z": {
    "max_v": 5.3
   },
-  "CLAMP_A": {
+  "CLAMP": {
    "max_v": 1000,
-   "normal_v": 910
+   "normal_v": 900
   },
-  "CLAMP_B": {
-   "max_v": 510,
-   "normal_v": 455
+  "CLR_1": {
+   "max_v": 815,
+   "normal_v": 735
   },
-  "CLR_A": {
-   "max_v": 720,
-   "normal_v": 655
-  },
-  "CLR_B": {
-   "max_v": 475,
-   "normal_v": 430
+  "CLR_2": {
+   "max_v": 625,
+   "normal_v": 570
   },
   "COMP": {
    "kind": "sensitive",
@@ -656,12 +588,6 @@
   "DT_C": {
    "max_v": 5
   },
-  "DT_R1": {
-   "max_v": 5
-  },
-  "DT_R2": {
-   "max_v": 5
-  },
   "EA_N": {
    "kind": "sensitive",
    "max_v": 5.3
@@ -712,7 +638,7 @@
    "swing_v": 15
   },
   "GND": {
-   "current_a": 10,
+   "current_a": 5,
    "kind": "power",
    "max_v": 0
   },
@@ -732,23 +658,6 @@
   },
   "GOFF304": {
    "max_v": 16
-  },
-  "GR_LOW": {
-   "max_v": 16
-  },
-  "GR_MID": {
-   "edge_ns": 50,
-   "kind": "switching",
-   "max_v": 526,
-   "normal_v": 471,
-   "swing_v": 455
-  },
-  "GR_UP": {
-   "edge_ns": 50,
-   "kind": "switching",
-   "max_v": 526,
-   "normal_v": 471,
-   "swing_v": 455
   },
   "HEATSINK_T": {
    "max_v": 3.5
@@ -899,23 +808,6 @@
    "max_v": 16,
    "swing_v": 15
   },
-  "OR_LOW": {
-   "max_v": 16
-  },
-  "OR_MID": {
-   "edge_ns": 50,
-   "kind": "switching",
-   "max_v": 526,
-   "normal_v": 471,
-   "swing_v": 455
-  },
-  "OR_UP": {
-   "edge_ns": 50,
-   "kind": "switching",
-   "max_v": 526,
-   "normal_v": 471,
-   "swing_v": 455
-  },
   "OVP_N": {
    "max_v": 3.5
   },
@@ -982,40 +874,18 @@
    "kind": "power",
    "max_v": 0
   },
-  "RANGE": {
-   "max_v": 3.5
-  },
-  "RANGE_N": {
-   "max_v": 5.3
-  },
-  "RECT_MID_A": {
-   "current_a": 5,
-   "edge_ns": 50,
-   "kind": "switching",
-   "max_v": 510,
-   "normal_v": 455,
-   "swing_v": 455
-  },
-  "RECT_MID_B": {
-   "current_a": 5,
-   "edge_ns": 50,
-   "kind": "switching",
-   "max_v": 510,
-   "normal_v": 455,
-   "swing_v": 455
-  },
   "RECT_N": {
-   "current_a": 10,
+   "current_a": 5,
    "kind": "power",
    "max_v": 1
   },
   "RECT_P": {
-   "current_a": 10,
+   "current_a": 5,
    "edge_ns": 50,
    "kind": "switching",
    "max_v": 1000,
-   "normal_v": 910,
-   "swing_v": 910
+   "normal_v": 900,
+   "swing_v": 900
   },
   "REF25_ADC": {
    "max_v": 2.6
@@ -1055,37 +925,29 @@
   "SDA": {
    "max_v": 3.5
   },
-  "SEC_A1": {
+  "SEC_1": {
    "current_a": 5,
    "edge_ns": 50,
    "kind": "switching",
    "max_v": 1000,
-   "normal_v": 910,
-   "swing_v": 490
+   "normal_v": 900,
+   "swing_v": 900
   },
-  "SEC_A2": {
+  "SEC_2": {
    "current_a": 5,
    "edge_ns": 50,
    "kind": "switching",
    "max_v": 1000,
-   "normal_v": 910,
-   "swing_v": 490
+   "normal_v": 900,
+   "swing_v": 900
   },
-  "SEC_B1": {
+  "SEC_MID": {
    "current_a": 5,
    "edge_ns": 50,
    "kind": "switching",
-   "max_v": 510,
-   "normal_v": 455,
-   "swing_v": 245
-  },
-  "SEC_B2": {
-   "current_a": 5,
-   "edge_ns": 50,
-   "kind": "switching",
-   "max_v": 510,
-   "normal_v": 455,
-   "swing_v": 245
+   "max_v": 1000,
+   "normal_v": 900,
+   "swing_v": 450
   },
   "SHP_1": {
    "current_a": 12,
@@ -1174,7 +1036,7 @@
    "normal_v": 135
   },
   "VOUT": {
-   "current_a": 10,
+   "current_a": 5,
    "kind": "power",
    "max_v": 435,
    "normal_v": 400
@@ -1244,7 +1106,7 @@
    "Four transistors turn the 390 V bus into a 150 kHz square wave for transformer T302. Both legs always run at 50 %; the time they overlap sets the power."
   ],
   "Isolated Bridge|Bus feed and current sensing": [
-   "All bridge current passes T301 (1 to 100), so R301 shows 0.1 V per ampere. D301 lets only forward pulses through; D302 catches the reverse pulse at each commutation.",
+   "All bridge current passes T301 (1 to 100), so R301 shows 0.15 V per ampere. D301 lets only forward pulses through; D302 catches the reverse pulse at each commutation.",
    "Check T301's polarity at low voltage first: reversed, the current limit sees nothing."
   ],
   "Isolated Bridge|Leg A and leg C": [
@@ -1253,7 +1115,7 @@
    "Behind T301 only 10 nF per leg sits directly on BUS_BR. R307 with C312, and R308 with C314, damp it: 400 nF without them would ring against T301 and upset the current limit."
   ],
   "Isolated Bridge|Transformer": [
-   "T302 is a separate 8-layer board: 8 turns in, two times 5 turns out, all board copper, with a ferrite core clamped on. The output turns are buried inside it: that is the main barrier between mains and output.",
+   "T302 is a separate 8-layer board: 8 turns in, 10 turns out in two halves of 5, all board copper, with a ferrite core clamped on. The output turns are buried inside it: that is the main barrier between mains and output.",
    "A 4 uH inductor on the same board sits in series with P1. It lets the transistors switch softly and slows the rectifier edges."
   ],
   "Output Control|": [
@@ -1264,7 +1126,7 @@
    "D602 pulls the threshold down after a trip, so it stays tripped until the output is below about 60 V."
   ],
   "Output Control|Set points": [
-   "The controller's two DAC outputs, 0 to 2.5 V: 200 V per volt, 5 A per volt. With blank firmware R612 and R613 hold both at zero."
+   "The controller's two DAC outputs, 0 to 2.5 V: 200 V per volt, 2.5 A per volt. With blank firmware R612 and R613 hold both at zero."
   ],
   "Output Control|Supplies and fan": [
    "15 V to 12 V for the fan, to 5 V for the analog parts, to 3.3 V for the logic. The fan runs at full speed until the controller slows it."
@@ -1310,14 +1172,14 @@
    "The heatsink thermostat (opens when hot) feeds the timer: too hot, or unplugged, and the power factor stage stops."
   ],
   "Primary Control|UCC28951 phase-shift controller": [
-   "Peak current mode: a higher demand lets more current through each pulse. R301 reaching 2 V is a hard limit, about 18 A in the transformer's primary.",
+   "Peak current mode: a higher demand lets more current through each pulse. R301 reaching 2 V is a hard limit, about 12 A in the transformer's primary.",
    "Unused: its synchronous rectifier outputs (OUTE, OUTF)."
   ],
   "Rectifier and Output|": [
    "From here on everything is on the isolated side. GND is the output's minus terminal; it may float up to 400 V from earth."
   ],
   "Rectifier and Output|Current shunt and amplifier": [
-   "All output current returns through R506. U501 makes 0.2 V per ampere: 2.0 V at 10 A."
+   "All output current returns through R506. U501 makes 0.4 V per ampere: 2.0 V at 5 A."
   ],
   "Rectifier and Output|Output filter": [
    "L501 smooths the pulses into DC. The output capacitors are only 200 uF, so a short circuit dumps little energy (16 J at 400 V)."
@@ -1325,14 +1187,9 @@
   "Rectifier and Output|Output terminal and protection": [
    "D506 protects the output if a battery or motor is connected backwards for a moment. R509 to R511 drain the output when nothing else does; D507 glows while it holds a dangerous voltage."
   ],
-  "Rectifier and Output|Range switch": [
-   "Below about 175 V Q502 and Q503 put the two bridges in parallel: 10 A from two times 5 A, and half the current in everything ahead of the transformer.",
-   "Above it Q501 alone puts them in series for up to 400 V. RANGE high = series.",
-   "U502 and U503 keep Q501 off for 0.5 us before and after the other two are on. With no drive at all the body diodes give the parallel range, which is the safe one."
-  ],
-  "Rectifier and Output|Two rectifier bridges with clamps": [
-   "Each half winding has its own bridge, so each diode sees at most about 490 V.",
-   "D505 with C501, and D514 with C502, catch the ringing at every edge. R501 to R504 pass most of that energy on to the output."
+  "Rectifier and Output|Rectifier bridge with clamp": [
+   "One bridge of 1200 V diodes. The ringing at every edge peaks near 890 V.",
+   "D505 with C501 catches that ringing. R501 to R503 pass most of the energy on to the output."
   ]
  },
  "overview": {
@@ -1392,8 +1249,7 @@
    "DANGER: AC Input, Power Factor Stage, Isolated Bridge and Primary Control are live mains. The bus holds 390 V for minutes after unplugging.",
    "Three grounds that must never be joined: PGND = live side, GND = output minus, UGND = USB. PE = earth, on the heatsinks only.",
    "Where the barrier is crossed: T302, PS102, U402, U403 and C414 between mains and output; U703 between output and USB.",
-   "Below about 175 V out the two rectifiers work in parallel, above it in series (RANGE).",
-   "The output limit is 10 A up to 100 V and 1000 W above it. The analog loop holds the set current; the controller lowers it as the voltage rises.",
+   "The output limit is 5 A up to 200 V and 1000 W above it. The analog loop holds the set current; the controller lowers it as the voltage rises.",
    "Part numbers: 1xx AC Input, 2xx Power Factor Stage, 3xx Isolated Bridge, 4xx Primary Control, 5xx Rectifier and Output, 6xx Output Control, 7xx Controller and USB."
   ],
   "sheets": {
@@ -1445,10 +1301,10 @@
    "Rectifier and Output": [
     4,
     0,
-    "Two rectifiers, range switch, output filter, shunt"
+    "Rectifier, clamp, output filter, shunt"
    ]
   },
-  "title": "1000 W isolated supply: 120 V AC in, 0 to 400 V DC out, 10 A or 1000 W"
+  "title": "1000 W isolated supply: 120 V AC in, 0 to 400 V DC out, 5 A or 1000 W"
  },
  "pin_pads": {
   "D202.A": [
@@ -1458,9 +1314,6 @@
    "1"
   ],
   "D505.K": [
-   "1"
-  ],
-  "D514.K": [
    "1"
   ],
   "PS101.+Vo": [
@@ -1513,15 +1366,6 @@
   ],
   "Q304.S": [
    "3"
-  ],
-  "Q501.G": [
-   "1"
-  ],
-  "Q502.G": [
-   "1"
-  ],
-  "Q503.G": [
-   "1"
   ],
   "R307.2": [
    "2"
@@ -1660,29 +1504,6 @@
   "U501.V+": [
    "5"
   ],
-  "U502.DT": [
-   "6"
-  ],
-  "U502.VCCI": [
-   "3",
-   "8"
-  ],
-  "U502.VDDA": [
-   "16"
-  ],
-  "U502.VDDB": [
-   "11"
-  ],
-  "U503.DT": [
-   "6"
-  ],
-  "U503.VCCI": [
-   "3",
-   "8"
-  ],
-  "U503.VDDB": [
-   "11"
-  ],
   "U601.6": [
    "6"
   ],
@@ -1792,16 +1613,8 @@
   "C422": "U407.IN",
   "C423": "U407.OUT",
   "C501": "D505.K",
-  "C502": "D514.K",
   "C507": "U501.+",
   "C508": "U501.V+",
-  "C511": "U502.DT",
-  "C512": "U503.DT",
-  "C513": "U502.VCCI",
-  "C514": "U503.VCCI",
-  "C515": "U502.VDDA",
-  "C516": "U502.VDDB",
-  "C517": "U503.VDDB",
   "C602": "U601.V+",
   "C604": "U601.6",
   "C610": "U603.V+",
@@ -1856,14 +1669,6 @@
   "R414": "U402.IN",
   "R507": "U501.+",
   "R508": "U501.-",
-  "R516": "U502.DT",
-  "R517": "U503.DT",
-  "R520": "Q501.G",
-  "R521": "Q501.G",
-  "R522": "Q502.G",
-  "R523": "Q502.G",
-  "R524": "Q503.G",
-  "R525": "Q503.G",
   "R605": "U601.6",
   "R606": "U601.6",
   "R607": "U601.9",
