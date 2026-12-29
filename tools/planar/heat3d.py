@@ -3,6 +3,7 @@ ferrite with its film and air gaps, convection and radiation from every outside 
 
 python3 heat3d.py <copper.json from copper_dump.py> <job.json> [--h=13.7] [--ta=25] [--cell=0.4] [--png=out.png] [--json=out.json]
 job: {"core": key in cores.json, "spacer": mm, "cu": [mm per layer], "dielectric": [mm between layers], "lift": mm of mask and air between board and E half,
+      "windings": optional path of a Python file with its own parts() and resistance(), for boards that are not the 6-layer pair of winding6.py; a core may carry its own "core" and "spacer",
       "cores": [{"ref","x","y","angle","kind": "T" or "L" (winding6.py) or "spec": wind.py spec file,"core_W","turns": [[pad, pad, watt], ...]}], "spots": {"REF" or "REF.pad": watt}, "spread": watt over all copper}
 h: W/m2K for convection plus radiation. 13.7 is what matched makers' still-air test boards in tools/copper (lying free, open air).
 Parts other than the cores are heat on their pads; their own surface does not cool. The heat inside a turn follows the solved direct current."""
@@ -11,11 +12,14 @@ import numpy as np, shapely
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 import box3d
-from winding6 import core, parts, resistance
+import winding6
+from winding6 import core
 K = dict(cu=385.0, fr4_xy=0.70, fr4_z=0.35, ferrite=4.0, film=0.16, air=0.027, lift=0.10)
 
 
 def run(cu, job, h=13.7, ta=25.0, cell=0.4, quiet=False):
+    wm = winding6
+    if job.get("windings"): import importlib.util as iu; m = iu.spec_from_file_location("board_windings", job["windings"]); wm = iu.module_from_spec(m); m.loader.exec_module(wm)
     c = core(job["core"]); poly = lambda ps: shapely.make_valid(unary_union([Polygon(p[0], p[1:]) for p in ps])); out = poly(cu["outline"]); x0, y0, x1, y1 = out.bounds
     fine = 4; nx, ny = int(round((x1 - x0) / cell)), int(round((y1 - y0) / cell)); X, Y = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
     xf = x0 + (np.arange(nx * fine) + .5) * (x1 - x0) / nx / fine; yf = y0 + (np.arange(ny * fine) + .5) * (y1 - y0) / ny / fine; gx, gy = np.meshgrid(xf, yf, indexing="ij")
@@ -25,7 +29,9 @@ def run(cu, job, h=13.7, ta=25.0, cell=0.4, quiet=False):
     for i, a in enumerate(t):
         bands.append(("cu", i, z - a, z)); z -= a
         if i < len(d): n = 1 if d[i] < .2 else 2; bands += [("fr4", i, z - (j + 1) * d[i] / n, z - j * d[i] / n) for j in range(n)]; z -= d[i]
-    low = z; Z = sorted({-c["plate"], -c["plate"] / 2, 0, sp, (sp + low) / 2, low, sp + wh, sp + wh + c["back"] / 2, sp + wh + c["back"]} | {q for b in bands for q in b[2:]}); Z = np.array([q for i, q in enumerate(Z) if i == 0 or q - Z[i - 1] > 1e-6]); mz = (Z[1:] + Z[:-1]) / 2; nz = len(mz)
+    low = z; Z = {q for b in bands for q in b[2:]} | {(sp + low) / 2, low}; own = []      # every core hangs with its back `lift` above the board, whatever its window height
+    for m in job["cores"]: c1 = core(m.get("core", job["core"])); s1 = m.get("spacer", job["spacer"]); w1 = c1["window_h"]; z0 = sp + wh - s1 - w1; own.append((c1, s1, w1, z0)); Z |= {round(z0 + q, 6) for q in (-c1["plate"], -c1["plate"] / 2, 0, s1, s1 + w1, s1 + w1 + c1["back"] / 2, s1 + w1 + c1["back"])}
+    Z = sorted(Z); Z = np.array([q for i, q in enumerate(Z) if i == 0 or q - Z[i - 1] > 1e-6]); mz = (Z[1:] + Z[:-1]) / 2; nz = len(mz)
     kx = np.zeros((nx, ny, nz)); ky, kz = kx.copy(), kx.copy(); q = kx.copy(); solid = np.zeros(kx.shape, bool); dx, dy = (x1 - x0) / nx, (y1 - y0) / ny
     barrel = np.zeros((nx, ny))
     for hx, hy, dr in cu["holes"]: barrel[min(nx - 1, int((hx - x0) / dx)), min(ny - 1, int((hy - y0) / dy))] += np.pi * (dr + .018) * .018 / dx / dy
@@ -38,24 +44,24 @@ def run(cu, job, h=13.7, ta=25.0, cell=0.4, quiet=False):
         else: kx[:, :, k] = ky[:, :, k] = K["fr4_xy"]; kz[:, :, k] = K["fr4_z"] + barrel * K["cu"]
     q *= job.get("spread", 0) / max(q.sum(), 1e-30) if job.get("spread") else 0
     mx, my = (X[1:] + X[:-1]) / 2, (Y[1:] + Y[:-1]) / 2; cx, cy = np.meshgrid(mx, my, indexing="ij"); ferr = np.zeros(kx.shape, bool); inner = np.zeros(kx.shape, bool)
-    P = parts(c) if any("spec" not in m for m in job["cores"]) else None; total = q.sum(); probe = {}
-    for m in job["cores"]:
-        a = np.radians(m["angle"]); ux = (cx - m["x"]) * np.cos(a) - (cy - m["y"]) * np.sin(a); uy = (cx - m["x"]) * np.sin(a) + (cy - m["y"]) * np.cos(a)      # back into the footprint's own frame
+    P = wm.parts(c) if any("spec" not in m for m in job["cores"]) else None; total = q.sum(); probe = {}
+    for m, (c, sp, wh, z0) in zip(job["cores"], own):
+        zz = mz - z0; a = np.radians(m["angle"]); ux = (cx - m["x"]) * np.cos(a) - (cy - m["y"]) * np.sin(a); uy = (cx - m["x"]) * np.sin(a) + (cy - m["y"]) * np.cos(a)      # back into the footprint's own frame
         foot = (abs(ux) < c["outer"] / 2) & (abs(uy) < c["depth"] / 2); leg = foot & ((abs(ux) < c["leg"] / 2) | (abs(ux) > c["inner"] / 2)); me = np.zeros(kx.shape, bool)
         for k in range(nz):
-            if mz[k] < 0 or mz[k] > sp + wh: s = foot; kf = K["ferrite"]
-            elif mz[k] < sp: s = leg; kf = K["film"]
+            if zz[k] < 0 or zz[k] > sp + wh: s = foot; s = s if -c["plate"] < zz[k] < sp + wh + c["back"] else np.zeros_like(foot); kf = K["ferrite"]
+            elif zz[k] < sp: s = leg; kf = K["film"]
             else: s = leg; kf = K["ferrite"]
             for g in (kx, ky, kz): g[:, :, k][s] = kf
             solid[:, :, k] |= s; q[:, :, k][s] = 0
             if kf == K["ferrite"]: me[:, :, k] = s
-            gap = foot & ~solid[:, :, k]; inner[:, :, k] |= gap
-            for g in (kx, ky, kz): g[:, :, k][gap] = K["air"] if not (top - 1e-6 < mz[k] < sp + wh) else K["lift"]
+            gap = foot & ~solid[:, :, k] & (0 < zz[k] < sp + wh); inner[:, :, k] |= gap
+            for g in (kx, ky, kz): g[:, :, k][gap] = K["air"] if not (top - 1e-6 < mz[k]) else K["lift"]
         v = np.array([vol(k) for k in range(nz)])[None, None, :] * me; q += m["core_W"] * v / v.sum(); ferr |= me; total += m["core_W"]; probe[m["ref"] + " core"] = me
         w = np.zeros(kx.shape, bool)
         for a1, b1, watt in m["turns"]:
             if "spec" in m: from wind import Wind; _, xs, ys, pw = Wind(m["spec"]).resistance((a1, b1), power=True)      # a wind.py spec, or the path of one
-            else: _, xs, ys, pw = resistance(P[m["kind"]], (a1, b1), cu=t, power=True)
+            else: _, xs, ys, pw = wm.resistance(P[m["kind"]], (a1, b1), cu=t, power=True)
             XS, YS = np.meshgrid(xs, ys)
             wx = XS * np.cos(a) + YS * np.sin(a) + m["x"]; wy = -XS * np.sin(a) + YS * np.cos(a) + m["y"]; ii = np.clip(((wx - x0) / dx).astype(int), 0, nx - 1); jj = np.clip(((wy - y0) / dy).astype(int), 0, ny - 1)
             for i in range(len(t)): np.add.at(q[:, :, lay[i]], (ii, jj), watt * pw[i]); np.logical_or.at(w[:, :, lay[i]], (ii, jj), pw[i] > 0)

@@ -309,25 +309,26 @@
     "what": "E half, no gap",
     "stock": 2308,
     "seller": "DigiKey 1779-1025-ND",
-    "price": "5.02 CAD at 1, 3.46 at 10",
+    "price": "3.13 USD at 1, 2.16 at 10",
     "read": "2026-12-29"
    },
    {
     "mpn": "PLT32/20/3.2/R-3C95",
-    "what": "plate with clamp recess (stock NOT read)",
-    "stock": null,
-    "seller": "DigiKey",
-    "price": null,
+    "what": "plate",
+    "stock": 1906,
+    "seller": "DigiKey 1779-1152-ND",
+    "price": "2.39 USD at 1, 1.65 at 10",
     "read": "2026-12-29"
    }
   ],
-  "source": "Ferroxcube E32/6/20/R + PLT32/20/3.2/R data sheet (arrow.com and chipdip.ru copies). COMPARISON ONLY: no cut-out drawing or clamp data found, slot = largest leg + 0.2 mm, clamp notch guessed; plate and clamp stock not read",
+  "source": "Ferroxcube E32/6/20/R + PLT32/20/3.2/R data sheet (Arrow copy, read as text). It gives no board cut-out: ours is the largest core (31.75, 20.32 and 6.35 mm plus tolerance) plus about 0.15 mm a side. No clamp was found in stock.",
   "AL_ungapped": 8750,
   "Ae": 130,
   "Amin": 119,
   "le": 35.1,
   "Ve": 4560,
   "Bmax_T": 0.41,
+  "Bmax_note": "3C95: about 410 mT at 100 C, 1200 A/m",
   "loss_max_W": [
    {
     "f": 100000.0,
@@ -341,20 +342,20 @@
   "outer": 31.75,
   "depth": 20.32,
   "window_h": 3.18,
-  "back": 3.17,
+  "back": 3.18,
   "plate": 3.18,
   "cutout": {
    "centre": [
-    6.68,
-    20.93
+    6.6,
+    20.9
    ],
-   "inner_max": 24.7,
+   "inner_max": 24.5,
    "outer_min": 32.6,
    "clamp_min": [
-    36.0,
-    5.4
+    32.6,
+    4.0
    ],
-   "r_max": 0.8
+   "r_max": 0.64
   },
   "loss_fit": {
    "kW_m3": 290,

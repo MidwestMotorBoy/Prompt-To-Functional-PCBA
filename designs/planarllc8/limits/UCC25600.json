@@ -1,0 +1,52 @@
+{
+ "part": "UCC25600",
+ "pdf": "https://www.ti.com/lit/ds/symlink/ucc25600.pdf (SLUS846D, August 2024)",
+ "abs_max": [
+  {
+   "pins": [
+    "VCC"
+   ],
+   "max_v": 22,
+   "page": 4,
+   "quote": "Supply voltage, VCC 22"
+  },
+  {
+   "pins": [
+    "GD1",
+    "GD2"
+   ],
+   "max_v": 22.5,
+   "page": 4,
+   "quote": "Voltage, GD1, GD2 -0.5 VCC + 0.5"
+  }
+ ],
+ "no_limit": [
+  {
+   "pins": [
+    "DT",
+    "RT",
+    "SS",
+    "OC"
+   ],
+   "why": "the data sheet gives current limits (RT -5 mA, DT -0.7 mA) and no voltage limit for these pins"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VCC"
+   ],
+   "max_v": 18,
+   "page": 4,
+   "quote": "VCC input voltage from a low-impedance source 11.5 18.0"
+  }
+ ],
+ "facts": {
+  "VRT": {
+   "value": 2.5,
+   "unit": "V",
+   "page": 18,
+   "quote": "Ifmin = 2.5 V / R2"
+  }
+ }
+}

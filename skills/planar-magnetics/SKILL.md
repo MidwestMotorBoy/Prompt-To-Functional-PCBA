@@ -48,7 +48,7 @@ Work out the worst point for copper (lowest input, full load) and the worst for 
 4. Gap: `gap = u0 x N^2 x Ae / L - le / u_i` as a start, then adjust to what `solve` reports. A film under all three legs
    counts double (two gaps in series) against a gap ground in the centre leg only. Standard film is 0.025, 0.05, 0.075, 0.127 mm.
    Film works with stock ungapped cores. Its thickness tolerance is the inductance tolerance. Keep copper away from the gap: 0.3 mm or more.
-5. Only choose cores you have seen in stock, both halves and the clamp. `cores.json` has E14, E18 and E22 (E32 for comparison only). To add one, see `references/adding-a-core.md`.
+5. Only choose cores you have seen in stock, both halves and the clamp. `cores.json` has E14, E18, E22 and E32 (E32: cut-out is our estimate and no clamp was found in stock). To add one, see `references/adding-a-core.md`.
 
 Take 3 to 5 candidates (turns, layers, gap) through steps 3 and 4 with `loss --quick` (about 25 s each) and one operating-point file for all of them. Compare total watts. Do not polish the first idea.
 
@@ -130,7 +130,10 @@ shorted-turn and as-drawn checks, picture. It gives the real leakage before the 
 6. Plate and clamp stand 2 to 3 mm below the board: standoffs, no bottom parts under them. Order wants: copper weight per layer, stack-up as in the spec, routed slots.
 7. Final heat: `heat3d.py` on the finished board (`copper_dump.py` first). In the job a core made by `wind.py` is `{"ref": "T1", "x": .., "y": .., "angle": KiCad orientation in degrees, "spec": "path/spec.json", "core_W": .., "turns": [["1", "2", watts], ...]}`.
    `designs/planarllc/layout/heat.sh` and `heat_job.py` show the use.
-8. In simulations use the solved inductance, leakage and resistance, not the target values.
+8. In simulations use the solved inductance, leakage and resistance, not the target values. Simulate a cold start from 0 V output with every supply fed as it is wired:
+   planarllc and planarllc8 both had 50 to 65 A start-up pulses that a fixed 12 V supply in the simulation hid (`designs/planarllc/sim/start.py`).
+9. **If the loss is too high**, in this order (calculated on planarllc against planarllc8, 48 V to 12 V, 120 W, 95.0 to 96.3 %): a larger core, more 2 oz layers, better interleaving.
+   Lower-resistance FETs and another frequency between 110 and 170 kHz gained nothing. 1 oz inner layers lose most of the gain.
 
 ## 6. Isolation
 
