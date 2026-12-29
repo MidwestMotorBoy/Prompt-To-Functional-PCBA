@@ -114,14 +114,14 @@
   "12V": {
    "current_a": 10.0,
    "kind": "power",
-   "max_v": 15,
+   "max_v": 15.5,
    "normal_v": 12.05
   },
   "BOOT_BIAS": {
    "max_v": 69.5
   },
   "COMP": {
-   "max_v": 15
+   "max_v": 15.5
   },
   "CR": {
    "current_a": 7.1,
@@ -138,7 +138,7 @@
    "max_v": 1.1
   },
   "FF": {
-   "max_v": 15
+   "max_v": 15.5
   },
   "G3": {
    "max_v": 11.5
@@ -188,7 +188,7 @@
    "max_v": 40
   },
   "OPTO_A": {
-   "max_v": 15
+   "max_v": 15.5
   },
   "OVP_E": {
    "max_v": 12.6
@@ -210,6 +210,9 @@
   },
   "RT_BIAS": {
    "max_v": 5.5
+  },
+  "RT_H": {
+   "max_v": 5
   },
   "RT_OPTO": {
    "max_v": 5
@@ -239,6 +242,9 @@
   "SS": {
    "max_v": 5
   },
+  "SS_F": {
+   "max_v": 5
+  },
   "SW": {
    "current_a": 7.1,
    "edge_ns": 60,
@@ -256,7 +262,7 @@
    "swing_v": 56
   },
   "TL_K": {
-   "max_v": 15
+   "max_v": 15.5
   },
   "TL_REF": {
    "max_v": 2.6
@@ -285,10 +291,10 @@
    "normal_v": 56
   },
   "VSENSE": {
-   "max_v": 15
+   "max_v": 15.5
   },
   "V_LED": {
-   "max_v": 15
+   "max_v": 15.5
   }
  },
  "pin_pads": {
@@ -435,6 +441,7 @@
   "R23": "U6.REF",
   "R25": "U6.REF",
   "R27": "U1.OC",
+  "R28": "U1.RT",
   "R3": "U3.RT/SYNC",
   "R4": "U3.FB",
   "R5": "U3.FB",

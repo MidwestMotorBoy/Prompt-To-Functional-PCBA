@@ -364,22 +364,22 @@
    }
   },
   "C8": {
-   "value": "47n 50V",
+   "value": "470n 25V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "sheet": "/Half bridge and resonant tank/",
    "fields": {
-    "LCSC": "C1622",
-    "MPN": "CL10B473KB8NNNC",
-    "Notes": "26 ms soft start",
+    "LCSC": "C1623",
+    "MPN": "CL10B474KA8NNNC",
+    "Notes": "about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C1622",
-    "MPN": "CL10B473KB8NNNC",
-    "Notes": "26 ms soft start",
+    "LCSC": "C1623",
+    "MPN": "CL10B474KA8NNNC",
+    "Notes": "about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip",
     "Sheetname": "Half bridge and resonant tank",
     "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -730,6 +730,29 @@
     "ki_fp_filters": "TDSON*"
    }
   },
+  "Q5": {
+   "value": "BC847BPDW1",
+   "footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+   "lib": "Transistor_BJT:BC847BPDW1",
+   "sheet": "/Half bridge and resonant tank/",
+   "fields": {
+    "LCSC": "C164103",
+    "MPN": "LBC847BPDW1T1G",
+    "Notes": "start-up helper: raises the first switching frequency from 224 to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 65 A",
+    "Footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C164103",
+    "MPN": "LBC847BPDW1T1G",
+    "Notes": "start-up helper: raises the first switching frequency from 224 to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 65 A",
+    "Sheetname": "Half bridge and resonant tank",
+    "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
+    "ki_keywords": "NPN/PNP Transistor",
+    "ki_fp_filters": "SOT?363*"
+   }
+  },
   "R6": {
    "value": "7.5k",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -879,6 +902,50 @@
     "LCSC": "C22765",
     "MPN": "0603WAF1201T5E",
     "Notes": "trips at about 35 V peak on the resonant capacitor, 1.3 times full load at 42 V",
+    "Sheetname": "Half bridge and resonant tank",
+    "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R28": {
+   "value": "820R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Half bridge and resonant tank/",
+   "fields": {
+    "LCSC": "C23253",
+    "MPN": "0603WAF8200T5E",
+    "Notes": "keeps the RT pin below its 5 mA limit",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C23253",
+    "MPN": "0603WAF8200T5E",
+    "Notes": "keeps the RT pin below its 5 mA limit",
+    "Sheetname": "Half bridge and resonant tank",
+    "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R29": {
+   "value": "22k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Half bridge and resonant tank/",
+   "fields": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
     "Sheetname": "Half bridge and resonant tank",
     "Sheetfile": "half_bridge_and_resonant_tank.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1497,20 +1564,20 @@
    }
   },
   "D4": {
-   "value": "BZT52C12",
+   "value": "BZT52C13",
    "footprint": "Diode_SMD:D_SOD-123",
    "lib": "Device:D_Zener",
    "sheet": "/Feedback and over-voltage/",
    "fields": {
-    "LCSC": "C173429",
-    "MPN": "BZT52C12",
+    "LCSC": "C173428",
+    "MPN": "BZT52C13",
     "Footprint": "Diode_SMD:D_SOD-123",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C173429",
-    "MPN": "BZT52C12",
+    "LCSC": "C173428",
+    "MPN": "BZT52C13",
     "Sheetname": "Feedback and over-voltage",
     "Sheetfile": "feedback_and_over-voltage.kicad_sch",
     "ki_keywords": "diode",
@@ -2190,6 +2257,11 @@
   ],
   "/Half bridge and resonant tank/RT": [
    [
+    "R28",
+    "1",
+    ""
+   ],
+   [
     "R7",
     "1",
     ""
@@ -2203,6 +2275,35 @@
     "U1",
     "2",
     "RT_2"
+   ]
+  ],
+  "/Half bridge and resonant tank/RT_H": [
+   [
+    "Q5",
+    "4",
+    "E2_4"
+   ],
+   [
+    "R28",
+    "2",
+    ""
+   ]
+  ],
+  "/Half bridge and resonant tank/SS_F": [
+   [
+    "Q5",
+    "1",
+    "E1_1"
+   ],
+   [
+    "Q5",
+    "5",
+    "B2_5"
+   ],
+   [
+    "R29",
+    "1",
+    ""
    ]
   ],
   "/Rectifier and output/LED_A": [
@@ -2792,12 +2893,22 @@
     "S_3"
    ],
    [
+    "Q5",
+    "3",
+    "C2_3"
+   ],
+   [
     "R12",
     "2",
     ""
    ],
    [
     "R2",
+    "2",
+    ""
+   ],
+   [
+    "R29",
     "2",
     ""
    ],
@@ -2910,6 +3021,11 @@
     ""
    ],
    [
+    "Q5",
+    "2",
+    "B1_2"
+   ],
+   [
     "TP2",
     "1",
     "1_1"
@@ -2987,6 +3103,11 @@
     "L2",
     "2",
     "2_2"
+   ],
+   [
+    "Q5",
+    "6",
+    "C1_6"
    ],
    [
     "R4",

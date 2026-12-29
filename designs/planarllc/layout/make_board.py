@@ -8,7 +8,7 @@ PLACE = {"T1": (0, 0, 270), "L1": (-38.9, 0, 270),
          "R9": (-17.6, -17.08, 270), "R10": (-32.85, -20.2, 0), "C10": (-17.2, -20.365, 270), "U2": (-12.3, -21.0, 0), "C9": (-12.3, -24.9, 0), "TP1": (-32.1, -14.9, 0),
          "C15": (-17.2, -12.6, 90), "C16": (-14.8, -12.6, 90), "C17": (-12.4, -12.6, 90), "C18": (-10.0, -12.6, 90), "TP5": (-8.6, -16.6, 0),
          # controller
-         "U1": (-3.5, -21.0, 180), "C7": (-5.4, -17.3, 0), "R6": (1.9, -18.2, 0), "R7": (1.9, -19.9, 0), "R8": (1.9, -21.6, 0), "C8": (1.9, -23.3, 0), "R27": (1.9, -25.4, 180), "TP2": (-1.0, -25.4, 0),
+         "U1": (-3.5, -21.0, 180), "C7": (-5.4, -17.3, 0), "R6": (1.9, -18.2, 0), "R7": (1.9, -19.9, 0), "R8": (1.9, -21.6, 0), "R28": (1.9, -23.3, 0), "C8": (1.9, -25.0, 0), "R27": (1.9, -26.9, 180), "Q5": (1.6, -29.3, 0), "R29": (-1.2, -31.2, 180), "TP2": (-1.0, -25.4, 0),
          "C19": (-6.1, -14.9, 0), "R11": (-2.7, -14.9, 0), "D2": (0.8, -15.3, 180), "R12": (4.4, -16.3, 0), "C20": (4.4, -14.7, 0),
          # input and bias
          "J1": (-49.1, -36.0, 270), "F1": (-39.6, -37.5, 0), "D1": (-33.42, -34.4, 270), "C1": (-24.5, -34.4, 180),
@@ -117,9 +117,14 @@ track("PGND", ["U2.7", (-11.4, -21.64)], 0.4); track("PGND", ["U1.6", (-4.4, -21
 via("PGND", (-11.4, -21.64), (-4.4, -21.64), *grid([-27.5], (-22.7, -23.6, -24.5, -25.4, -26.3, -27.2, -28.1)), *grid([-16.7], (-23.0, -24.0, -25.0, -26.0, -27.0, -28.0)), *[(x, -15.35) for x in row(-15.2, -10.7, 6)])
 via("VIN", *grid([-22.05], row(-28.4, -23.0, 7)), *grid((-20.4, -21.3, -22.2), (-37.9, -38.8)))
 # controller
-track("SS", ["U1.4", "C8.1"]); track("SS", ["U1.4", "TP2.1"]); track("OC", ["U1.3", (0.1, -21.635)]); track("OC", ["R27.2", (0.1, -24.5)]); track("OC", ["D2.2", (1.74, -17.0)]); track("OC", ["D2.2", "R12.1", "C20.1"])
-via("OC", (0.1, -21.635), (0.1, -24.5), (1.74, -17.0)); track("OC", [(0.1, -24.5), (0.1, -18.64), (1.74, -17.0)], 0.25, "In3.Cu")
-track("RT", ["U1.2", "R7.1", "R8.1"]); track("DT", ["U1.1", "R6.1"]); track("RT_OPTO", ["R8.2", (4.0, -21.6), "U5.4"]); track("OVP_E", ["R27.1", "U7.3"])
+track("SS", ["U1.4", "C8.1"]); track("SS", ["U1.4", "TP2.1"]); track("OC", ["U1.3", (0.1, -21.635)]); track("OC", ["R27.2", (0.1, -26.9), (0.1, -25.35)]); track("OC", ["D2.2", (1.74, -17.0)]); track("OC", ["D2.2", "R12.1", "C20.1"])
+via("OC", (0.1, -21.635), (0.1, -25.35), (1.74, -17.0)); track("OC", [(0.1, -25.35), (0.1, -18.64), (1.74, -17.0)], 0.25, "In3.Cu")
+track("RT", ["U1.2", "R7.1", "R8.1", "R28.1"])
+# start-up helper
+via("RT_H", (3.7, -23.3), (3.7, -28.0)); track("RT_H", ["R28.2", (3.7, -23.3)]); track("RT_H", [(3.7, -23.3), (3.7, -28.0)], 0.25, "B.Cu"); track("RT_H", [(3.7, -28.0), "Q5.4"])
+track("SS", ["TP2.1", (-1.0, -28.6), (-0.3, -29.3), "Q5.2"]); track("SS_F", ["Q5.1", (1.4, -29.95), (1.6, -29.75), (1.6, -29.5), (1.8, -29.3), "Q5.5"]); track("SS_F", ["Q5.1", "R29.1"])
+via("VCC", (3.4, -30.6)); track("VCC", [(4.6, -26.1), (4.6, -29.4), (3.4, -30.6)], 0.4, "In3.Cu"); track("VCC", [(3.4, -30.6), "Q5.6"])
+track("DT", ["U1.1", "R6.1"]); track("RT_OPTO", ["R8.2", (4.0, -21.6), "U5.4"]); track("OVP_E", ["R27.1", "U7.3"])
 track("OC_S", ["C19.2", "R11.1"]); track("OC_A", ["R11.2", "D2.3"]); track("CR", ["C19.1", (-7.6, -15.6), "TP5.1"], 0.3); via("CR", (-8.6, -15.2)); track("CR", ["TP5.1", (-8.6, -15.2)], 0.3); track("CR", [(-8.6, -15.2), (-9.4, -14.4), (-9.4, -11.5)], 0.4, "B.Cu")
 b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 
@@ -166,6 +171,7 @@ pads = [bb(d) for f in b.GetFootprints() for d in f.Pads()]; busy = [bb(d) for d
 cut = [bb(g) for f in b.GetFootprints() for g in f.GraphicalItems() if g.GetLayer() == pcbnew.Edge_Cuts]
 body = {f.GetReference(): (f.GetCourtyard(pcbnew.F_CrtYd).BBox() if f.GetCourtyard(pcbnew.F_CrtYd).OutlineCount() else bb(f)) for f in b.GetFootprints()}
 edge = pcbnew.BOX2I(V(EDGE[0] + .4, EDGE[1] + .4), pcbnew.VECTOR2I(mm(EDGE[2] - EDGE[0] - .8), mm(EDGE[3] - EDGE[1] - .8))); lost = []
+gap = lambda p, q: math.hypot(max(0, p.GetLeft() - q.GetRight(), q.GetLeft() - p.GetRight()), max(0, p.GetTop() - q.GetBottom(), q.GetTop() - p.GetBottom()))      # a label must sit closest to its own part
 for f in sorted(b.GetFootprints(), key=lambda f: body[f.GetReference()].GetWidth()):
     r = f.GetReference(); t = f.Reference()
     if r[0] == "H": continue
@@ -176,7 +182,7 @@ for f in sorted(b.GetFootprints(), key=lambda f: body[f.GetReference()].GetWidth
                 h = mm(0.75 if (ang == 0) == (dx != 0 and abs(dx) == 1) else 0)
                 t.SetTextAngleDegrees(ang); t.SetPosition(pcbnew.VECTOR2I(int(c.Centre().x + dx * (c.GetWidth() / 2 + mm(ring)) + (h if dx == 1 else -h if dx == -1 else 0)), int(c.Centre().y + dy * (c.GetHeight() / 2 + mm(ring)))))
                 q = bb(t); q.Inflate(mm(0.08))
-                if edge.Contains(q) and not any(q.Intersects(o) for o in pads + busy + cut) and not any(q.Intersects(o) for k, o in body.items() if k != r): ok = True; break
+                if edge.Contains(q) and not any(q.Intersects(o) for o in pads + busy + cut) and not any(q.Intersects(o) for k, o in body.items() if k != r) and all(gap(q, o) > gap(q, c) for k, o in body.items() if k != r): ok = True; break
             if ok: break
         if ok: break
     if ok: busy.append(bb(t))
