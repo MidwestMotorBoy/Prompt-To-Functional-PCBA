@@ -1,7 +1,9 @@
 # Volt-seconds and currents by topology
 
+For these topologies `op.json` can simply name the converter (see `wind.py`'s header). This page is for sizing by hand and for anything else.
+
 T = period, D = duty of the main switch, n = Np/Ns, Lm seen from the primary. Currents go into `op.json` as [t/T, A] corners, positive into the
-first pin (dot). Add two corners 0.002 apart for a step. `Vs_pp` is the peak-to-peak volt-seconds on the named winding.
+first pin (dot). Add two corners 0.002 apart for a step. Give `volts` the same way (V instead of A), or `Vs_pp`, the peak-to-peak volt-seconds on a named winding.
 
 | Topology | Volt-seconds (peak to peak) | Lm | Primary | Secondary |
 |---|---|---|---|---|
@@ -16,5 +18,8 @@ Flyback: `Lm Ipk = Vs + valley`, power `P = 1/2 Lm (Ipk^2 - Ivalley^2) f`. RMS f
 Half bridge with a series capacitor: Vpri = Vin/2. Full bridge: Vpri = Vin.
 Check for all isolated types: Np x Ip + Ns x Is (signed) is the magnetising current x Np at every instant.
 
-Leakage: in hard-switched parts the energy 1/2 Llk I^2 f goes into the clamp or snubber: compute it and add it to the loss budget. Leakage includes only the winding;
-the board's loop from the tabs to the switches adds some nH and, on a 1-turn secondary, can be larger than the winding's own.
+A third winding takes its share: flyback secondary current is (Np x Im - Nb x Ib) / Ns. `wind.py` gives a bias winding a flat current during the off time; the real one is a spike.
+Core loss follows dB/dt: flux that moves only in part of the period costs more (1.67 times at 46 % total duty). `loss` does this from the volts.
+
+Leakage: in hard-switched parts the energy 1/2 Llk I^2 f goes into the clamp or snubber: compute it and add it to the loss budget. The figure from `solve` holds only the turns;
+take the one from `drawn.sh`. The board's loop from the tabs to the switches adds some nH and, on a 1-turn secondary, can be larger than the winding's own.

@@ -12,3 +12,7 @@
 9. An open or unused winding still heats: its copper carries eddy currents. `loss` includes it if the layer is in the spec.
 10. Core loss typical against limit is a factor of two. A design that needs the typical figure is not finished.
 11. The sourcing gate reports the wound part as "FAIL" because cores have no LCSC number. Expected; buy cores separately and say so in the order notes.
+12. Leakage of ideal rings was taken for the real one: 40 nH designed, 189 nH in the copper. At 4 A and 250 kHz that is 0.38 W into the clamp and not 0.08 W.
+13. Core loss was the same number at 40 V and 60 V because only the swing was counted. The flat parts of the wave make it 1.4 times higher at 60 V.
+14. Parallel layers looked badly shared (0.26 against 0.80) because each winding was solved alone. With transformer currents it was 0.5 and 0.5. Judge sharing only against the winding it works with.
+15. A new check that has never failed proves nothing: bridge a slit on a copy of the board once and see `drawn.sh` stop.

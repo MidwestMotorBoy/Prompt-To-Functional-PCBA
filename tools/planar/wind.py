@@ -327,7 +327,7 @@ class Wind:
         from concurrent.futures import ThreadPoolExecutor
         n = list(s.el); w = s.window(); pool = ThreadPoolExecutor(3); Lj = pool.submit(s.inductance, h); T = np.array([s.turns[k] for k in n], float); Z0, _ = s.zac(w, 1.); fs = [5e4, 1e5, 2e5, 5e5, 1e6, 2e6]; zs = dict(zip(fs, pool.map(lambda f: s.zac(w, f), fs))); L = Lj.result(); R = {k: s.resistance(e["pins"]) * 1e3 for k, e in s.el.items()}
         o = dict(turns=s.turns, Rdc_mohm={k: round(v, 3) for k, v in R.items()}, temp_C=s.temp, L_uH={k: round(L[i, i], 4) for i, k in enumerate(n)}, L_matrix_uH=np.round(L, 5).tolist(), AL_nH=round(float(np.mean(np.diag(L) / T ** 2)) * 1e3, 1))
-        o["leakage_nH"] = {"seen from %s, %s shorted" % (n[i], n[j]): round((L[i, i] - L[i, j] ** 2 / L[j, j]) * 1e3, 2) for i in range(len(n)) for j in range(len(n)) if i != j}
+        o["leakage_rings_only_nH"] = {"seen from %s, %s shorted" % (n[i], n[j]): round((L[i, i] - L[i, j] ** 2 / L[j, j]) * 1e3, 2) for i in range(len(n)) for j in range(len(n)) if i != j}
         o["Rac_over_Rdc_alone"] = {k: {"%g kHz" % (f / 1e3): round(zs[f][0][i, i].real / Z0[i, i].real, 2) for f in fs} for i, k in enumerate(n)}
         if len(n) > 1: o["Rac_over_Rdc_as_transformer"] = {"%s feeding %s" % (n[i], n[j]): {"%g kHz" % (f / 1e3): round(float((zs[f][0][i, i] * T[j] ** 2 - 2 * zs[f][0][i, j] * T[i] * T[j] + zs[f][0][j, j] * T[i] ** 2).real / (Z0[i, i] * T[j] ** 2 + Z0[j, j] * T[i] ** 2).real), 2) for f in fs} for i in range(len(n)) for j in range(len(n)) if i < j}
         st = w[5]; o["share_of_parallel_layers_200kHz"] = {}; Yp = zs[2e5][1]
@@ -471,7 +471,7 @@ if __name__ == "__main__":
         print("core test:", "FAIL: over 10 % off, look for a misread dimension" if bad else "pass"); sys.exit(bool(bad))
     W = Wind(LLC if A[0] == "selftest" else A[1]); bad, info = W.check()
     if A[0] == "selftest":
-        o = W.solve(); r = o["Rdc_mohm"]; print(json.dumps(o, indent=1)); t = [("primary ohms", r["P"], 31.4, .15), ("secondary ohms", r["S.3-4"], 8.8, .15), ("Lp", o["L_uH"]["P"], 7.25, .05), ("leakage", o["leakage_nH"]["seen from P, S.3-4 shorted"], 46, .25)]
+        o = W.solve(); r = o["Rdc_mohm"]; print(json.dumps(o, indent=1)); t = [("primary ohms", r["P"], 31.4, .15), ("secondary ohms", r["S.3-4"], 8.8, .15), ("Lp", o["L_uH"]["P"], 7.25, .05), ("leakage", o["leakage_rings_only_nH"]["seen from P, S.3-4 shorted"], 46, .25)]
         for n, a, b, tol in t: ok = abs(a / b - 1) < tol; bad += [] if ok else [n]; print("%-16s %.2f, planarllc's own model %.2f: %s" % (n, a, b, "ok" if ok else "OFF"))
         print("selftest:", "FAIL %s" % bad if bad else "pass"); sys.exit(bool(bad))
     for b in bad[:20]: print("WINDING CHECK:", b)

@@ -19,6 +19,9 @@ Copy the E22 record and replace every number from the maker's data sheet of the 
 If the sheet has no cut-out drawing: slot = largest leg size + 0.2 mm on each dimension, and say so. `wind.py` assumes a rectangular centre leg; round and oval
 legs (ER, EQ, PQ) are not supported.
 
-Test the record: a one-turn spec with `leg_gap` set to each `maker_gapped` gap must give the maker's AL within about 10 % (`solve`, `AL_nH`).
-A misread dimension shows up here. Then print the footprint 1:1 and lay a real core on it before ordering boards.
-Sites that refuse the cloud container: ask for the PDF, or use a distributor or university copy, and write which one you read.
+Use the nominal sizes: `maker_gapped` is measured on nominal cores. Then take the height tolerance (0.1 to 0.2 mm) off the room that `check` prints. No gapped rows for your grade: another grade of the same shape will do, AL depends on the gap.
+Text copies of the sheet scramble the numbers. Match cut-out figures to features by the pattern of the E14, E18 and E22 records, and read loss rows from two copies: frequency and flux get swapped between rows.
+
+Test the record: `python3 wind.py coretest <key>` compares the model with the maker's AL. Over 10 % off means a misread dimension.
+Then print the footprint 1:1 and lay a real core on it before ordering boards.
+Sites that refuse the cloud container: read them through the web reader, use a distributor or university copy, or ask for the PDF. Write which one you read.

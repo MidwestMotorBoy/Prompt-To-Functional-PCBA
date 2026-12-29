@@ -14,11 +14,19 @@ Run everything from `tools/planar`. Setup: `apt-get install libglu1-mesa libxren
 
 ## 0. Is it worth it?
 
-Do this first and write the answer down. Price a bought part with the same inductance, current and resistance.
-A 1 uH 6 A buck choke costs about $0.12; the board version needed about $2.70 of core parts, 2 oz copper and more area, and was
-no better. Board windings make sense when the part is a transformer (exact repeatable leakage, easy interleaving), when height
-is limited, when the current is high and turns are few (1 to about 8 per winding), or when the board has 6 or more layers anyway.
-They fit badly when a winding needs dozens of turns, or below about 100 kHz.
+Do this first and write the answer down, with the price of a bought part that has the same inductance, current and resistance.
+From a sweep of 320 buck points and 48 V transformers (`tools/planar/payoff/README.md`; all calculated, and the high-frequency wire loss of bought ferrite inductors was estimated,
+which could move 45 of the 320 verdicts towards the board):
+
+| Situation | Choose |
+|---|---|
+| Inductor, by default; always at 2 MHz and up; only 4 layers | Buy. A cheaper part usually loses no more. |
+| Inductor of about 10 to 60 A at 200 to 500 kHz, 12 or 24 V to 3.3 or 5 V, 6 layers of 2 oz | Board can gain 0.2 to 0.9 points |
+| Nothing taller than the core (3 to 8 mm) allowed, below about 700 kHz | Board |
+| Transformer to about 60 to 100 W | Level on loss with catalogue planar parts, a third of the cost, more area |
+| Transformer above about 100 to 150 W | Board |
+| Resonant inductor (full swing, no DC) | Board, never a moulded powder part |
+| Dozens of turns, or under 100 kHz | Buy or wind |
 
 ## 1. Write down what the magnetic part must do
 
@@ -30,15 +38,18 @@ Work out the worst point for copper (lowest input, full load) and the worst for 
 ## 2. Core, turns, gap
 
 1. Turns from flux swing: `dB (peak to peak, T) = volt-seconds / (N x Ae)`. Start near dB = 0.2 T at 100 to 200 kHz for a
-   3C95-type ferrite, 0.1 T at 500 kHz, 0.05 T above 1 MHz with 3F4. Too few turns heats the core, too many heats the copper. Aim for copper loss somewhat above core loss at full load.
-2. Peak flux: `B = L x Ipeak / (N x Amin)`, under 80 % of `Bmax_T` (already the 100 C value), at the current limit and not only at full load.
+   3C95-type ferrite, 0.1 T at 500 kHz, 0.05 T above 1 MHz with 3F4. Too few turns heats the core, too many heats the copper. In a flyback or buck choke step 2 usually decides instead.
+   The output winding sets the volts per turn, and every other winding is a whole multiple of it: with 5 V per turn a 12 V bias comes out as 10 or 15.
+2. Peak flux: `B = L x Ipeak / (N x Amin)`, under 80 % of `Bmax_T` (already the 100 C value), at the current limit and not only at full load. `Bmax_T` is at 1200 A/m; many sets are guaranteed for only 0.32 to 0.33 T at 250 A/m, so treat 0.33 T as the wall.
+   Set the limit so that its lowest value is still 10 % above the full-load peak. Hard-switched bridges: also check one full pulse from zero flux at highest input (start-up)
+   and leave room for a DC offset. The gap is chosen for that offset, not for an inductance; or use a series capacitor or peak-current control.
 3. Window: whole board thickness + 0.03 mm mask + tolerance must go into `window_h`. `wind.py` refuses if it does not.
 4. Gap: `gap = u0 x N^2 x Ae / L - le / u_i` as a start, then adjust to what `solve` reports. A film under all three legs
    counts double (two gaps in series) against a gap ground in the centre leg only. Standard film is 0.025, 0.05, 0.075, 0.127 mm.
    Film works with stock ungapped cores. Its thickness tolerance is the inductance tolerance. Keep copper away from the gap: 0.3 mm or more.
-5. Only choose cores you have seen in stock, both halves and the clamp. Two are in `cores.json` (E14, E22). To add one, see `references/adding-a-core.md`.
+5. Only choose cores you have seen in stock, both halves and the clamp. `cores.json` has E14, E18 and E22 (E32 for comparison only). To add one, see `references/adding-a-core.md`.
 
-Take 3 to 5 candidates (turns, layers, gap) through step 3 and 4 with `--quick` (about 20 s each) and compare total watts. Do not polish the first idea.
+Take 3 to 5 candidates (turns, layers, gap) through steps 3 and 4 with `loss --quick` (about 25 s each) and one operating-point file for all of them. Compare total watts. Do not polish the first idea.
 
 ## 3. Write the winding spec
 
@@ -57,13 +68,16 @@ Header of `wind.py` has the full format. Example, 4 turns to 2 + 2 with a centre
 Rules that decide how good it is:
 
 - **One layer holds one section.** Parallel layers are one section with several layers in its list, joined only at the tabs.
+- **A bias winding** of little current needs no layer of its own: `"BIAS": {"with": "P", "width": 0.25, "pins": ["5", "6"]}` runs beside the turns of P, which must be one spiral
+  pair. It gets one turn fewer than P (3 beside 2 + 2). Spacing to P comes from an `insulation` entry, otherwise 0.25 mm.
+- **One spiral pair in series per winding.** Four layers of 2 turns in series cannot be drawn: use 4 + 4 on two layers, doubled in parallel.
 - **One turn per layer** starts and ends outside the core: easiest, lowest resistance, use it for the high-current winding.
 - **Two or more turns per layer** end inside, next to the centre leg, so spirals come in pairs: in on one layer, out on another.
   An odd count is a pair of different sizes (2 in, 1 out = 3).
 - **Interleave**: primary and secondary layers next to each other (P S S P, or P S P S). It cuts leakage and AC loss, and raises the
   capacitance between windings, which carries switching noise across the barrier. `solve` prints both; choose knowingly.
 - **Put parallel layers of one winding in like positions** (mirror-image places in the stack). If one lies nearer the other winding it takes
-  most of the high-frequency current. `solve` prints the share of each; far from equal means you paid for copper that idles.
+  most of the high-frequency current. `solve` prints the share each layer takes when one winding feeds another; far from equal means you paid for copper that idles.
 - **Primary terminals on one end, secondary on the other.** The ferrite counts as a conductor that both windings sit next to.
 - **Copper thickness**: at 200 kHz 2 oz (0.07 mm) is well below skin depth (0.15 mm). Above 1 MHz more thickness buys little AC resistance. Inner layers are usually 1 oz or thinner unless you pay for more: put the real values in `cu`.
 - **Via current**: about 1 A per 0.3 mm via as a start. `check` prints the count at every joint. Inside joints have the fewest.
@@ -81,30 +95,34 @@ python3 wind.py heat    spec.json op.json --board=60x50 --ta=25
 In the picture follow each winding with your finger from first pin to last: one way round the centre leg throughout, no turn
 closed on itself, white vias only where layers must join.
 
-- `op.json` holds the current of every winding over one period and the volt-seconds. **Currents are positive into the first pin.**
-  Test: the sum of turns x current over all windings at any moment is the magnetising ampere-turns, which is small in a transformer
-  and never jumps in a flyback. `loss` warns when flux from the currents and flux from the volt-seconds disagree by over 20 %: fix the waveforms, do not ignore it.
+- `op.json` names the converter, one line per point; waveforms are made from the solved inductance, so the same file fits every candidate:
+  `{"points": [{"name": "18 V", "topology": "flyback", "f": 250e3, "vin": 18, "vout": 5.1, "iout": 5, "bias": ["BIAS", 0.05], "ilim": 5.3}, {"name": "32 V", ...}]}`.
+  Buck, boost, flyback, forward, bridge and llc are known; give both ends of the input range, because the worst point for core loss is often high input. `vout` includes the drops.
+  Any other converter: enter waveforms by hand, `references/waveforms.md`. **Never ignore a warning** about flux or volts that disagree.
 - `Rac_over_Rdc_as_transformer` is the number that counts for a transformer. `..._alone` is for an inductor, where the ratio can be 20 or
   more at 2 MHz and still not matter if the ripple is small: loss = Idc^2 x Rdc + sum of harmonics.
-- `core_W_limit` is the maker's guaranteed limit, about twice typical. Size the cooling for it.
-- `heat` is a bare board with nothing but the windings: it reads high. planarllc's transformer gave 113 C this way at 42 V and 87 C on its real
-  board with pours. Under about 110 C here is a good sign; over 130 C change the design. A winding above 100 C on ordinary FR4 is too hot in the end.
+- **Leakage from `solve` is the turns alone and far too low.** The tabs, vias and layer steps add several times as much: on three finished boards 46 became 110 nH, 40 became 189 and 89 became 434.
+  Allow 2.5 to 5 times, most with a one-turn secondary, for the first snubber or clamp estimate, then use `drawn.sh` on the board (section 5).
+- `core_W_limit` is the maker's guaranteed limit, about twice typical. `heat` uses it at the worst point; so should you.
+- `heat` is a bare board with nothing but the winding: it reads high. planarllc's transformer gave 113 C this way at 42 V with typical core loss, and 87 C on its real
+  board with pours. Under about 110 C is a good sign; over 130 C change the design. Plan for under 100 C on ordinary FR4 on the real board, at the highest ambient.
 
-How far to trust them: inductance +2 to +8 % against the maker for five gapped E22 cores, always high; resistance follows the drawn copper but
-trusts nominal plating; core loss exponents are assumed; temperature good to about 20 %.
+How far to trust them: inductance 0 to +9 % against the maker for the gapped E18 cores and similar for E22, worst at small gaps; film of 0.05 mm or less makes 5 um at a joint count for 10 % of L; resistance follows the drawn copper but
+assumes nominal plating; core loss exponents for 3C95 are taken from a sister grade; temperature good to about 20 %.
 
 ## 5. On the board
 
 1. `python3 wind.py footprint spec.json <board>.pretty/<name>.kicad_mod`. Pads on both outer sides carry the pin numbers of the spec. The symbol needs exactly those
-   pins; pads named J1, J2 are inner joints and get no net. The winding is a net-tie footprint: KiCad's rule check cannot see a short in it.
+   pins; pads named J1, J2 are inner joints and get no net. Put the rule it prints into the board's `.kicad_dru`, or each inner joint gives false hole errors. The winding is a net-tie footprint: KiCad's rule check cannot see a short in it.
 2. Pour from the pads outwards, never beside or past them. The switching pour of planarllc ran 0.3 mm past its tab, bridged the slit to the next turn, and
    shorted it. KiCad passed; the owner saw it in the picture.
-3. After every change of copper run both on the finished board, and make the board script stop on failure:
-   `copper_items.py board.kicad_pcb items.json` (KiCad's python, `docker run kicad/kicad:10.0`), then `python3 short_check.py items.json`.
-4. Zoom into every winding terminal on every layer in a render.
-5. Set the board's copper-to-edge rule to 0.25 mm or less (default 0.5 flags every turn). Routed slots need 0.2 mm or more at JLC.
+3. After every change of copper run on the finished board, and make the board script stop on failure:
+   `python3 wind.py job spec.json job.json --part=T1` once, then `./drawn.sh board.kicad_pcb job.json` (1 to 2 min a part, 2 GB, needs Docker). It looks for shorted turns, works out turns,
+   inductance, leakage and resistance from the copper as it lies there, and fails if they are off the design. Put its leakage into the converter simulation.
+4. Look: `copper_items.py board.kicad_pcb items.json` (KiCad's python, in `kicad/kicad:10.0`), then `python3 look.py items.json out.png`. Follow the slit of every turn past the tabs on every layer.
+5. Set the board's copper-to-edge rule to 0.25 mm or less (`min_copper_edge_clearance` in the `.kicad_pro`; the default 0.5 flags every turn, and a board saved from a script has no `.kicad_pro` until you write one). Give primary and secondary nets a clearance rule of their own. Routed slots need 0.2 mm or more at JLC.
 6. Plate and clamp stand 2 to 3 mm below the board: standoffs, no bottom parts under them. Order wants: copper weight per layer, stack-up as in the spec, routed slots.
-7. Final heat: `heat3d.py` on the finished board (`copper_dump.py` first). In the job a core made by `wind.py` carries `"spec": "path/spec.json"` in place of `"kind"`.
+7. Final heat: `heat3d.py` on the finished board (`copper_dump.py` first). In the job a core made by `wind.py` is `{"ref": "T1", "x": .., "y": .., "angle": KiCad orientation in degrees, "spec": "path/spec.json", "core_W": .., "turns": [["1", "2", watts], ...]}`.
    `designs/planarllc/layout/heat.sh` and `heat_job.py` show the use.
 8. In simulations use the solved inductance, leakage and resistance, not the target values.
 
@@ -112,7 +130,8 @@ trusts nominal plating; core loss exponents are assumed; temperature good to abo
 
 State the class. "Functional" means it is not a safety barrier and must not be fed from mains or touched. For anything else take the distances from
 `tools/spacing` (IEC 60664-1, the owner's choice) and put them in `insulation`: `copper_mm` between copper on one layer, vias included, and `layer_mm` through the
-laminate. The core is a conductor: distance from primary to core plus core to secondary counts, and `wind.py` does not check that sum. Safety standards also ask for a
+laminate. The core is a conductor: the way from primary to core plus core to secondary counts. `check` prints `to_core_mm` for each winding (0.03 for one on an outer layer: only solder mask); a `core_mm` in the `insulation` entry makes the sum a requirement.
+Bias to primary carries the full primary voltage at the far end of the winding: give it an entry too. Safety standards also ask for a
 minimum thickness or number of laminate layers for reinforced insulation; read the one that applies.
 
 ## 7. Hand over
