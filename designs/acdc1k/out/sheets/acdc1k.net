@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/acdc1k.kicad_sch")
-		(date "2026-12-29T23:15:20")
+		(date "2026-12-29T23:35:10")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -1381,6 +1381,108 @@
 						)
 						(pin
 							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "H3")
+			(value "Earth screw M4")
+			(footprint "MountingHole:MountingHole_4.3mm_M4_Pad_Via")
+			(fields
+				(field
+					(name "Footprint") "MountingHole:MountingHole_4.3mm_M4_Pad_Via")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Mechanical")
+				(part "MountingHole_Pad")
+				(description "Mounting Hole with connection")
+			)
+			(property
+				(name "Sheetname")
+				(value "AC Input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ac_input.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mounting hole")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "MountingHole*Pad*")
+			)
+			(sheetpath
+				(names "/AC Input/")
+				(tstamps "/17e5c2c5-73d0-55d2-af8d-e9de06168aef/")
+			)
+			(tstamps "64889640-61e0-5dc9-8732-283c517c190e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "H7")
+			(value "Earth screw M4")
+			(footprint "MountingHole:MountingHole_4.3mm_M4_Pad_Via")
+			(fields
+				(field
+					(name "Footprint") "MountingHole:MountingHole_4.3mm_M4_Pad_Via")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Mechanical")
+				(part "MountingHole_Pad")
+				(description "Mounting Hole with connection")
+			)
+			(property
+				(name "Sheetname")
+				(value "AC Input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ac_input.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mounting hole")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "MountingHole*Pad*")
+			)
+			(sheetpath
+				(names "/AC Input/")
+				(tstamps "/17e5c2c5-73d0-55d2-af8d-e9de06168aef/")
+			)
+			(tstamps "45965e02-ae0e-5df0-b62d-36658d4bfb5a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
 						)
 					)
 				)
@@ -24083,6 +24185,35 @@
 			)
 		)
 		(libpart
+			(lib "Mechanical")
+			(part "MountingHole_Pad")
+			(description "Mounting Hole with connection")
+			(footprints
+				(fp "MountingHole*Pad*")
+			)
+			(fields
+				(field
+					(name "Reference") "H")
+				(field
+					(name "Value") "MountingHole_Pad")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Mounting Hole with connection")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "input")
+				)
+			)
+		)
+		(libpart
 			(lib "Power_Protection")
 			(part "USBLC6-2SC6")
 			(description "Very low capacitance ESD protection diode, 2 data-line, SOT-23-6")
@@ -25233,11 +25364,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "F102")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
 				(ref "K101")
 				(pin "13")
 				(pinfunction "13_13")
@@ -25331,6 +25457,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "F102")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "L101")
 				(pin "1")
 				(pinfunction "1_1")
@@ -25383,6 +25514,18 @@
 				(pin "4")
 				(pinfunction "4_4")
 				(pintype "passive")
+			)
+			(node
+				(ref "PS101")
+				(pin "1")
+				(pinfunction "AC/N_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "PS102")
+				(pin "1")
+				(pinfunction "AC/N_1")
+				(pintype "power_in")
 			)
 			(node
 				(ref "R102")
@@ -25446,18 +25589,6 @@
 				(pin "3")
 				(pinfunction "3_3")
 				(pintype "passive")
-			)
-			(node
-				(ref "PS101")
-				(pin "1")
-				(pinfunction "AC/N_1")
-				(pintype "power_in")
-			)
-			(node
-				(ref "PS102")
-				(pin "1")
-				(pinfunction "AC/N_1")
-				(pintype "power_in")
 			)
 			(node
 				(ref "Q102")
@@ -29930,6 +30061,18 @@
 				(ref "C510")
 				(pin "2")
 				(pintype "passive")
+			)
+			(node
+				(ref "H3")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "input")
+			)
+			(node
+				(ref "H7")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "input")
 			)
 			(node
 				(ref "J101")

@@ -51,6 +51,7 @@ with block("AC Input"):
     two("Device", "Varistor", "RV101", "20D241K", "Varistor:RV_Disc_D21.5mm_W4.7mm_P10mm", lf, n0, "C5381184", "FTR20D241KJ", Notes="150 V AC")
     xm = Net("X_MID"); r("R101", "150k", lf, xm, "1206"); r("R102", "150k", xm, n0, "1206"); volts(200, xm)
     section("Conducted noise filter")
+    for ref in ("H3", "H7"): h = part("Mechanical", "MountingHole_Pad", ref, "Earth screw M4", "MountingHole:MountingHole_4.3mm_M4_Pad_Via"); h[1] += pe
     note("Two common-mode chokes with X capacitors (line to neutral) and Y capacitors (to earth). The Y capacitors are the only parts that let current flow to earth: under 0.5 mA in total.")
     X1 = ("C_Rect_L26.5mm_W10.5mm_P22.50mm_MKS4", "C489089", "MPX105K31E3KN15800")
     l1, n1, l2, n2 = N("L_1", "N_1", "L_2", "N_2"); [declare(x, kind="power", current_a=11, max_v=395, normal_v=187) for x in (l1, n1, l2, n2)]
@@ -72,11 +73,11 @@ with block("AC Input"):
     c("C110", "2.2u 25V", vcb, rneg, "0805", serves="U101.VCC"); c("C111", "220n 50V", hl, l3, serves="U101.VCCHL"); c("C112", "220n 50V", hr, n2, serves="U101.VCCHR"); across(13, "C111", "C112")
     for ref, d_, s_, g_ in (("Q101", vrect, l3, ghl), ("Q102", vrect, n2, ghr), ("Q103", l3, rneg, gll), ("Q104", n2, rneg, glr)): fet(ref, d_, s_, g_, 2.1, "sim/sizing.json, 108 V full load", NMOS, "IPW60R024CFD7XKSA1", "C537444"); across(13, ref + ".G")
     section("Bias supplies")
-    note("Two sealed modules make 15 V from the mains. PS101 feeds the live side, PS102 the output side. PS102's own insulation is part of the safety barrier.")
+    note("Two sealed modules make 15 V from the mains. PS101 feeds the live side, PS102 the output side. PS102's own insulation is part of the safety barrier.", "They are fed straight after the main fuse: they carry their own noise filters, and the board layout stays free of long mains tracks.")
     lb = Net("L_BIAS"); declare(lb, kind="power", current_a=0.5, max_v=395, normal_v=187)
-    two("Device", "Fuse", "F102", "2A 250V slow", "Fuse:Fuse_Littelfuse_395Series", l2, lb, "C142678", "39212000000")
+    two("Device", "Fuse", "F102", "2A 250V slow", "Fuse:Fuse_Littelfuse_395Series", lf, lb, "C142678", "39212000000")
     for ref, vo, rt, cc in (("PS101", v15p, pg, "C108"), ("PS102", v15s, gnd, "C109")):
-        p = part("Converter_ACDC", "IRM-10-15", ref, "IRM-10-15", "Converter_ACDC:Converter_ACDC_MeanWell_IRM-10-xx_THT", LCSC="C5439799", MPN="IRM-10-15"); p["AC/L"] += lb; p["AC/N"] += n2; p["+Vo"] += vo; p["-Vo"] += rt
+        p = part("Converter_ACDC", "IRM-10-15", ref, "IRM-10-15", "Converter_ACDC:Converter_ACDC_MeanWell_IRM-10-xx_THT", LCSC="C5439799", MPN="IRM-10-15"); p["AC/L"] += lb; p["AC/N"] += n0; p["+Vo"] += vo; p["-Vo"] += rt
         q = part("Device", "C_Polarized", cc, "220u 25V", "Capacitor_SMD:CP_Elec_8x10", LCSC="C134818", MPN="VZH221M1ETR-0810"); q[1] += vo; q[2] += rt; CONSTRAINTS["serves"][cc] = ref + ".+Vo"
 
 with block("Power Factor Stage"):

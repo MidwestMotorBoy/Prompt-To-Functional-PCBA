@@ -65,6 +65,6 @@ Cheaper bridge transistors (another $5) were dropped: Infineon IMZA65R048M1H and
 
 ## Layout, in work
 
-`layout/floor.py` holds the hand-set places of the power parts, `layout/small.py` puts every other part at the pin it serves and checks overlaps and the 8 mm barrier. 345 x 217 mm, all parts on top. L201 and L501 are 61 mm boxes until the maker's drawings are read. No copper yet.
+`layout/floor.py` holds the hand-set places of the power parts, `layout/small.py` puts every other part at the pin it serves and checks overlaps and the 8 mm barrier. 345 x 217 mm, all parts on top. L201 and L501 are 61 mm boxes until the maker's drawings are read. `layout/copper.py` draws the power copper (make_raw.sh, small.py, make_copper.sh); `layout/rules.py` adds the insulation rules between the four circuits. Signals are not routed yet. PS101 and PS102 are fed straight after the main fuse since 2026-12-29.
 
 Build: `SYMBOL_DIRS=<KiCad symbols> SPACING=<PR 44>/tools/spacing/spacing.py bash build.sh`

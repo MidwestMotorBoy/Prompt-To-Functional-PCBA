@@ -10,18 +10,21 @@ USB_N = {n for n in N["nets"] if n.startswith("USB") or n in ("UGND", "U_TXD", "
 side = {}
 for n, nodes in N["nets"].items():
     side[n] = "pe" if n == "PE" else "usb" if n in USB_N else "out" if n in OUT_N or any(comp[r]["block"] not in LIVE_B for r, _ in nodes) or n in ("SEC_1", "SEC_2", "SEC_MID") else "live"
+json.dump(side, open(sys.argv[2].replace("placement", "sides"), "w"), indent=0)
 PLANE = {"PGND", "GND", "UGND", "PE", "5VS", "3V3", "15VS", "15VP", "5VP"}
 P = {r: v for r, v in F.PUT.items()}; padpos = {}
 def boxes(r, p): return db.box(r, *p)
 RING = {"U701": 1.8, "U401": 1.6, "U704": 1.0, "U601": .8, "U404": .8, "J704": .5}
-occ = {}; pads = []                                       # pads: (x0,y0,x1,y1,net,ref)
+occ = {}; occ0 = {}; pads = []                                       # pads: (x0,y0,x1,y1,net,ref)
 def add(r, p):
-    P[r] = p; b = boxes(r, p); g = RING.get(r, .15); occ[r] = (b[0] - g, b[1] - g, b[2] + g, b[3] + g)
-    if r == "T302": occ.pop(r)
+    P[r] = p; b = boxes(r, p); g = RING.get(r, .15); occ[r] = (b[0] - g, b[1] - g, b[2] + g, b[3] + g); occ0[r] = (b[0] - .15, b[1] - .15, b[2] + .15, b[3] + .15)
+    if r == "T302": occ.pop(r); occ0.pop(r)
     for n, net, x, y, w, h in db.pads(r, *p): pads.append((x - w / 2, y - h / 2, x + w / 2, y + h / 2, net, r)); padpos.setdefault((r, n), (x, y))
 for r, p in list(P.items()): add(r, p)
-occ["HS1"] = (34, 0, 160, 10.2); occ["HS2"] = (246, 205.2, 301, 217)   # heatsinks stand against these two edges: nothing beside or behind the transistors
+occ.update(F.RESERVE); occ["HS1"] = (34, 0, 160, 10.2); occ["HS2"] = (246, 205.2, 301, 217)   # heatsinks stand against these two edges: nothing beside or behind the transistors
 for h, (x, y) in F.HOLES.items(): occ[h] = (x - 5.5, y - 5.5, x + 5.5, y + 5.5)
+for k in list(occ): occ0.setdefault(k, occ[k])
+def decap(r): return r[0] == "C" and r in sv and sv[r].split(".")[0] in P and all(p[1] in PLANE or "REF" in p[1] for p in db.p[r])   # supply capacitors go first and may stand inside a chip's free ring
 pinpads = C["pin_pads"]
 def pin(t):
     r, p = t.split(".", 1); ids = pinpads.get(t, [p]); q = [padpos[(r, i)] for i in ids if (r, i) in padpos]
@@ -52,7 +55,7 @@ def place(r, step=.5):
         if not len(xs): continue
         for a in (0, 90, 180, 270):
             bx = db.box(r, 0, 0, a); ok = (xs + bx[0] > x0) & (xs + bx[2] < x1) & (ys + bx[1] > y0) & (ys + bx[3] < y1)
-            for o in occ.values(): ok &= ~((xs + bx[2] > o[0]) & (xs + bx[0] < o[2]) & (ys + bx[3] > o[1]) & (ys + bx[1] < o[3]))
+            for o in (occ0 if decap(r) else occ).values(): ok &= ~((xs + bx[2] > o[0]) & (xs + bx[0] < o[2]) & (ys + bx[3] > o[1]) & (ys + bx[1] < o[3]))
             xs_, ys_ = xs, ys; xs, ys = xs[ok], ys[ok]; ok = np.ones(len(xs), bool)
             if not len(xs): xs, ys = xs_, ys_; continue
             for n, net, u, v, w, h in db.pads(r, 0, 0, a):
@@ -73,7 +76,7 @@ def place(r, step=.5):
     return best
 def prio(r):
     s = sv.get(r); known = s is not None and s.split(".")[0] in P; T = sum(p[1] not in PLANE and any(q[4] == p[1] for q in pads) for p in db.p[r])
-    big = (occ_area(r)); return (0 if len(db.p[r]) > 2 and T else 1 if known and comp[r]["footprint"].split(":")[1][0] in "CR" and r in sv else 2 if T else 3, -T, -big)
+    big = (occ_area(r)); return (-1 if decap(r) else 0 if len(db.p[r]) > 2 and T else 1 if known and comp[r]["footprint"].split(":")[1][0] in "CR" and r in sv else 2 if T else 3, -T, -big)
 def occ_area(r): c = db.c[r]; return (c[2] - c[0]) * (c[3] - c[1])
 fail = []
 while todo:

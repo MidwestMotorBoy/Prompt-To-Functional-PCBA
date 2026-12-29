@@ -1076,7 +1076,8 @@
    "Before U101 wakes up, and if it fails, the transistors' own body diodes rectify."
   ],
   "AC Input|Bias supplies": [
-   "Two sealed modules make 15 V from the mains. PS101 feeds the live side, PS102 the output side. PS102's own insulation is part of the safety barrier."
+   "Two sealed modules make 15 V from the mains. PS101 feeds the live side, PS102 the output side. PS102's own insulation is part of the safety barrier.",
+   "They are fed straight after the main fuse: they carry their own noise filters, and the board layout stays free of long mains tracks."
   ],
   "AC Input|Conducted noise filter": [
    "Two common-mode chokes with X capacitors (line to neutral) and Y capacitors (to earth). The Y capacitors are the only parts that let current flow to earth: under 0.5 mA in total."

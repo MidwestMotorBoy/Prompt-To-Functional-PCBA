@@ -1,0 +1,126 @@
+(version 1)
+(rule "Pad hole spacing"
+	(constraint hole_to_hole (min 0.45mm))
+	(condition "(A.Type == 'Pad' && A.Hole_Size_X >= 0.5mm) || (B.Type == 'Pad' && B.Hole_Size_X >= 0.5mm)"))
+
+# >>> spacing.py (generated: do not edit by hand; edit spacing.json and run tools/spacing/spacing.py)
+# Voltage spacing by IEC 60664-1 from spacing.json. PROVISIONAL (table rows not signed off by the owner)
+# Functional spacing between conductors of one circuit (policy {"altitude_m": 2000, "edge": "outer", "freq_hz": 150000, "inner": "PD1", "insulation": "functional", "material_group": "IIIa", "pollution_degree": 2, "standard": "IEC 60664-1"}). Not a safety-isolation claim.
+
+# CT: 50 V peak / 50 V rms. outer 0.04 mm = the larger of creepage 0.04 mm (PD2, 50 V row) and air clearance 0.04 mm (steady peak, 330 V row, raised to the printed-wiring minimum); inner 0.03 mm (creepage PD1, 50 V row)
+(rule "spacing CT outer"
+	(layer outer)
+	(constraint clearance (min 0.04mm))
+	(condition "A.hasNetclass('CT') && A.Net != B.Net"))
+(rule "spacing CT inner"
+	(layer inner)
+	(constraint clearance (min 0.03mm))
+	(condition "A.hasNetclass('CT') && A.Net != B.Net"))
+(rule "spacing CT creepage"
+	(layer outer)
+	(constraint creepage (min 0.04mm))
+	(condition "A.hasNetclass('CT') && A.Net != B.Net"))
+(rule "spacing CT edge"
+	(constraint edge_clearance (min 0.04mm))
+	(condition "A.hasNetclass('CT')"))
+
+# MAINS: 440 V peak / 170 V rms. outer 0.63 mm = the larger of creepage 0.63 mm (PD2, 200 V row) and air clearance 0.5 mm (impulse, 1500 V row); inner 0.4 mm (creepage PD1, 200 V row)
+(rule "spacing MAINS outer"
+	(layer outer)
+	(constraint clearance (min 0.63mm))
+	(condition "A.hasNetclass('MAINS') && A.Net != B.Net"))
+(rule "spacing MAINS inner"
+	(layer inner)
+	(constraint clearance (min 0.4mm))
+	(condition "A.hasNetclass('MAINS') && A.Net != B.Net"))
+(rule "spacing MAINS creepage"
+	(layer outer)
+	(constraint creepage (min 0.63mm))
+	(condition "A.hasNetclass('MAINS') && A.Net != B.Net"))
+(rule "spacing MAINS edge"
+	(constraint edge_clearance (min 0.63mm))
+	(condition "A.hasNetclass('MAINS')"))
+
+# PRI: 480 V peak / 430 V rms. outer 2.5 mm = the larger of creepage 2.5 mm (PD2, 500 V row) and air clearance 0.04 mm (steady peak, 500 V row); inner 1.3 mm (creepage PD1, 500 V row)
+(rule "spacing PRI outer"
+	(layer outer)
+	(constraint clearance (min 2.5mm))
+	(condition "A.hasNetclass('PRI') && A.Net != B.Net"))
+(rule "spacing PRI inner"
+	(layer inner)
+	(constraint clearance (min 1.3mm))
+	(condition "A.hasNetclass('PRI') && A.Net != B.Net"))
+(rule "spacing PRI creepage"
+	(layer outer)
+	(constraint creepage (min 2.5mm))
+	(condition "A.hasNetclass('PRI') && A.Net != B.Net"))
+(rule "spacing PRI edge"
+	(constraint edge_clearance (min 2.5mm))
+	(condition "A.hasNetclass('PRI')"))
+
+# OUT: 480 V peak / 425 V rms. outer 2.5 mm = the larger of creepage 2.5 mm (PD2, 500 V row) and air clearance 0.04 mm (steady peak, 500 V row); inner 1.3 mm (creepage PD1, 500 V row)
+(rule "spacing OUT outer"
+	(layer outer)
+	(constraint clearance (min 2.5mm))
+	(condition "A.hasNetclass('OUT') && A.Net != B.Net"))
+(rule "spacing OUT inner"
+	(layer inner)
+	(constraint clearance (min 1.3mm))
+	(condition "A.hasNetclass('OUT') && A.Net != B.Net"))
+(rule "spacing OUT creepage"
+	(layer outer)
+	(constraint creepage (min 2.5mm))
+	(condition "A.hasNetclass('OUT') && A.Net != B.Net"))
+(rule "spacing OUT edge"
+	(constraint edge_clearance (min 2.5mm))
+	(condition "A.hasNetclass('OUT')"))
+
+# RECT_HIGH: 1000 V peak / 500 V rms. outer 2.5 mm = the larger of creepage 2.5 mm (PD2, 500 V row) and air clearance 0.26 mm (steady peak, 1000 V row); inner 1.3 mm (creepage PD1, 500 V row)
+(rule "spacing RECT_HIGH outer"
+	(layer outer)
+	(constraint clearance (min 2.5mm))
+	(condition "A.hasNetclass('RECT_HIGH') && A.Net != B.Net"))
+(rule "spacing RECT_HIGH inner"
+	(layer inner)
+	(constraint clearance (min 1.3mm))
+	(condition "A.hasNetclass('RECT_HIGH') && A.Net != B.Net"))
+(rule "spacing RECT_HIGH creepage"
+	(layer outer)
+	(constraint creepage (min 2.5mm))
+	(condition "A.hasNetclass('RECT_HIGH') && A.Net != B.Net"))
+(rule "spacing RECT_HIGH edge"
+	(constraint edge_clearance (min 2.5mm))
+	(condition "A.hasNetclass('RECT_HIGH')"))
+# <<< spacing.py
+# >>> rules.py: insulation between the circuits (provisional: insulation class to be confirmed)
+(rule "insulation LIVE to EARTH"
+	(constraint clearance (min 2.5mm))
+	(condition "A.hasNetclass('LIVE') && B.hasNetclass('EARTH')"))
+(rule "insulation OUTPUT to EARTH"
+	(constraint clearance (min 2.5mm))
+	(condition "A.hasNetclass('OUTPUT') && B.hasNetclass('EARTH')"))
+(rule "insulation LIVE to OUTPUT"
+	(constraint clearance (min 8mm))
+	(condition "A.hasNetclass('LIVE') && B.hasNetclass('OUTPUT')"))
+(rule "insulation OUTPUT to USBSIDE"
+	(constraint clearance (min 8mm))
+	(condition "A.hasNetclass('OUTPUT') && B.hasNetclass('USBSIDE')"))
+(rule "insulation LIVE to USBSIDE"
+	(constraint clearance (min 8mm))
+	(condition "A.hasNetclass('LIVE') && B.hasNetclass('USBSIDE')"))
+(rule "FLOAT_A"
+	(constraint clearance (min 0.3mm))
+	(constraint creepage (min 0.3mm))
+	(condition "A.hasNetclass('FLOAT_A') && B.hasNetclass('FLOAT_A')"))
+(rule "FLOAT_C"
+	(constraint clearance (min 0.3mm))
+	(constraint creepage (min 0.3mm))
+	(condition "A.hasNetclass('FLOAT_C') && B.hasNetclass('FLOAT_C')"))
+(rule "pins that connect to nothing"
+	(constraint clearance (min 0.14mm))
+	(constraint creepage (min 0.14mm))
+	(condition "A.NetName == 'unconnected-*' || B.NetName == 'unconnected-*'"))
+(rule "pads of one part"
+	(constraint clearance (min 0.14mm))
+	(constraint creepage (min 0.14mm))
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent"))
