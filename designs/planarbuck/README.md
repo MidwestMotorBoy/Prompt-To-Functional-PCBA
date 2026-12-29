@@ -25,6 +25,7 @@ topology were chosen by Claude (Logan's request named none).
 | Ripple, 12 V in | 1.4 A in the inductor, 4 mV at the output | sim/power_stage.cir |
 | Input loops | 0.57 nH (left side), 0.59 nH (right side, solved on the smaller first outline, same copper round the chip) | tools/floorplan/hot_score.py |
 | Heat, 6 A, still air | chip pads 85 K over ambient, inductor 59 K; the model is good to about 19 % | layout/heat.sh |
+| As drawn on the finished board | 3.00 turns, 9.25 mohm at 80 C, 0.83 uH. The same field model reads 10 % under the maker's AL for one ideal turn on this core (the 0.3 mm gap is an estimate), so this fits the maker's 0.90 uH | tools/planar/drawn.sh |
 
 ## Open
 

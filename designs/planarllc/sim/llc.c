@@ -6,7 +6,7 @@
 #include <string.h>
 #include <math.h>
 #define P(n,v) static double n = v;
-#define LIST X(vin,48) X(iout,10) X(rload,0) X(f,185e3) X(lm,7.0e-6) X(lr,1.86e-6) X(cr,0.4e-6) X(n,2) X(rp,0.030) X(rs,0.006) X(vb,0.0) X(coss,1.2e-9) \
+#define LIST X(vin,48) X(iout,10) X(rload,0) X(f,185e3) X(lm,7.0e-6) X(lr,1.93e-6) X(cr,0.4e-6) X(n,2) X(rp,0.030) X(rs,0.006) X(vb,0.0) X(coss,1.2e-9) \
  X(td,200e-9) X(co,73e-6) X(esr,0.001) X(cb,470e-6) X(rcb,0.018) X(t,3e-3) X(loop,0) X(trace,0) X(dt,2e-9) X(rtop,38.3e3) X(rbot,10e3) X(rz,6.8e3) X(cz,10e-9) X(chf,150e-12) \
  X(cff,1e-9) X(rff,1000) X(rled,2200) X(rbias,1000) X(ctr,1.5) X(fopto,30e3) X(r1,820) X(r2,1540) X(css,47e-9) X(i2,0) X(t2,1) X(t3,1) X(vin2,0) X(vo0,12) X(fast,0) X(inj,0) X(finj,5e3) X(tm,1e-3) X(gbw,1e6)
 #define X(n,v) P(n,v)
