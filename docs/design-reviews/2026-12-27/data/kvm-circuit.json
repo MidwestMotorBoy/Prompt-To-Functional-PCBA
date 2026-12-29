@@ -1,0 +1,159 @@
+{
+ "board": "kvm",
+ "role": "circuit",
+ "findings": [
+  {
+   "id": "kvm-C1",
+   "severity": "should_fix",
+   "title": "The 5 V converter has no room for port faults: one shorted port uses its whole guaranteed current, two overloaded ports pull 5 V down for the hub, video and every other port",
+   "where": "U101 LMR33640DDDA pin 8 / net 5V; U401, U402 TPS2561 pin 7 with R401 = R402 = 51k; loads U102, U103, U505",
+   "evidence": "TI LMR33640 electrical characteristics (web): high-side limit 4.8 A min, low-side valley limit 3.9 A min; section 8.3.3 Eq. 1: maximum output is about their average = 4.35 A min (5.0 A typical). TI TPS2561 Eq. 1 (web), RILIM = 51k: 61200/51^1.056 = 963 mA min, 56000/51 = 1098 mA nominal, 52850/51^0.957 = 1227 mA max. Other loads on 5V: 1.1 V x 0.778 A / 0.85 / 5 V = 0.20 A, 3V3 0.15 A, monitor 0.055 A = 0.41 A. Normal: 4 x 0.9 + 0.41 = 4.01 A, already 100 % of the 4 A rating. One port shorted: 3 x 0.9 + 1.227 + 0.41 = 4.34 A (0 % spare). Two ports at their limit: 1.8 + 2.454 + 0.41 = 4.66 A. All four at the NOMINAL limit: 4.80 A. The TPS2561 does not fold back: it holds the limit current and only reports after 6 to 13 ms (web).",
+   "evidence_source": "web",
+   "consequence": "With several bus-powered disks, or two bad devices, 5 V sags instead of the faulty port being cut off cleanly. The LMR33640 drops into current limit, 1.1 V and 3.3 V can follow, the hub resets and all devices drop out at both the good and bad ports. Requirement FLT-001 ('the other ports shall keep working') is not met with minimum-limit silicon. This is a corner case: with typical silicon one fault is survived.",
+   "fix": "Use a 5 to 6 A, 36 V class buck at 400 to 600 kHz (it also takes care of open item 7, the heat of U101), with an inductor rated for its current limit. Raising RILIM does not solve it: the 0.9 A port requirement needs RILIM no higher than about 54k (minimum limit 0.907 A). Alternatively lower LOAD-001 and state a total for the four ports.",
+   "confidence": 0.6,
+   "missed_because": "The budget adds normal loads only and compares them with the converter's rated current; no check adds the downstream current limits at their maximum and compares the sum with the converter's minimum limit.",
+   "general_rule": "For any supply that feeds several protected outputs, the converter's MINIMUM current limit must exceed the sum of the other loads plus the MAXIMUM limit of at least one faulted output, with margin. Do this sum for every such tree.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-C2",
+   "severity": "improve",
+   "title": "The hub reset from R203 and C272 is not guaranteed to last TI's 3 ms after 1.1 V is stable, and 1.1 V is made to come up last",
+   "where": "U201 pin 50 (GRST_N), R203 10k, C272 1u; U102 pin 1 (EN) = 3V3",
+   "evidence": "TI TUSB8041 power-up timing (web, asked twice): GRSTz must stay low 3 ms after BOTH supplies are stable, and an active reset is required when VDD33 is stable before VDD. Here VDD is always second because U102 EN = 3V3. TLV62569 EN high level is 0.95 to 1.2 V and soft start 0.8 ms (web). The RC starts with 3V3. GRSTz is only guaranteed 'low' below VIL = 0.8 V: t = 10k x 0.9 uF x ln(3.3/2.5) = 2.5 ms from 3V3 (an internal pull-up makes it shorter), less about 0.8 ms soft start leaves about 1.7 ms. With a threshold near mid-scale (1.4 to 1.65 V) it is about 4 to 5.4 ms after 1.1 V, so most boards work.",
+   "evidence_source": "web",
+   "consequence": "With a blank controller (the promised first test, FLT-003) this RC is the only reset. An unlucky or cold board may sample its straps wrongly or not enumerate until power is cycled. Firmware can hide it by holding HUB_RST low.",
+   "fix": "C272 = 4.7 uF 6.3 V X5R (0402 or 0603): about 11 ms from 3V3 even to 0.8 V. Or drive GRST_N from an open-drain supervisor or a converter power-good on 1V1. Keep the firmware's own reset pulse at 10 ms or more.",
+   "confidence": 0.6,
+   "missed_because": "The gates check that a reset capacitor exists and sits near its pin; nothing relates its time constant to the start-up order of the two rails.",
+   "general_rule": "When a reset is made by an RC, compute the time to the pin's guaranteed LOW level (not to the typical threshold) with minimum R and C, start counting at the LAST rail to become valid, and compare with the datasheet minimum.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-C3",
+   "severity": "improve",
+   "title": "5 V is set to 5.02 V while the power budget assumes 5.1 V, so a fully loaded port can fall just under 4.75 V",
+   "where": "U101 FB divider R102 100k / R103 24.9k; nets 5V, P1_VBUS to P4_VBUS; requirements.yaml budgets.power outputs v: 5.1",
+   "evidence": "Nominal 1.0 x (1 + 100/24.9) = 5.016 V. Lowest: reference 0.985 V (limits/LMR33640.json, TI) and 1 % resistors: 0.985 x (1 + 4.016 x 0.98) = 4.862 V. Less TPS2561 70 mohm max over temperature x 0.9 A (web) = 63 mV, less the board's own 60 mV copper figure (requirements copper_why) = 4.74 V at the socket, before contact and ground-return drops. The USB 2.0 floor at a high-power port is 4.75 V (memory; the project's requirements file uses the same number). The budget lists the port outputs at 5.1 V, which nothing on the board produces.",
+   "evidence_source": "computed",
+   "consequence": "A bus-powered disk on a long cable sees low voltage and may reset, at full load on an unlucky board only.",
+   "fix": "R103 = 24.3k 1 %: 5.115 V nominal, 4.96 V low and 5.28 V high, inside 5.5 V for the TLV62569 input and the 5.5 V USB limit. Change the expected value in top.py from 5.02 to 5.115.",
+   "confidence": 0.75,
+   "missed_because": "The voltage check compares the divider with an expected value written by the same author (5.02 V). The drop budget uses another number (5.1 V) and the two are never compared.",
+   "general_rule": "A supply that leaves through a switch, copper and a connector needs a worst-case sum: lowest set point minus all drops against the limit AT THE CONNECTOR. Every voltage quoted in a budget must come from the divider, not be typed again.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm-C4",
+   "severity": "improve",
+   "title": "The hub's 'computer present' input is only a firmware decision: with a blank or hung controller the hub drives USB lines into a computer that is off or unplugged",
+   "where": "U201 pin 48 (HUB_VBUS) from R205 10k to 3V3, R206 47k, R207 10k; U1_VBUS and U2_VBUS reach only U601 pins 7 and 8",
+   "evidence": "HUB_VBUS = 3.3 x 10/67 = 0.49 V whenever the KVM has power, the same level TI's 90.9k/10k divider gives from a live 5.0 V VBUS (TUSB8041 pin table, web). R302 holds USB_OE_N low, so the USB 2.0 pair is connected as well. The hub therefore turns on its D+ pull-up, up to about 2 mA into an unpowered host (3.3 V / 1.5k, memory). The USB rule that a device may not pull up D+ without VBUS is from memory (USB 2.0 section 7.1.5). Requirement FLT-002 covers only the opposite case (KVM unpowered).",
+   "evidence_source": "web",
+   "consequence": "During the blank-controller test, or if firmware hangs: a computer that is off gets a trickle through D+; one that is plugged in after the KVM or restarted may not see a clean attach. With correct firmware there is no fault.",
+   "fix": "Feed the hub's divider from the selected computer's real VBUS: a small analogue 2:1 switch controlled by USB_SEL, supplied from 3V3, whose inputs are the existing U1_SNS / U2_SNS half-voltage nodes, with the divider rescaled and buffered or lowered in resistance; keep HUB_ON as an open-drain 'force off'. If kept as is, make it a written firmware requirement: HUB_ON follows the selected VBUS and is low before USB_SEL changes.",
+   "confidence": 0.6,
+   "missed_because": "The power-state check follows supply rails, not signals driven into an unpowered neighbour, and the fault requirement was written for one direction only.",
+   "general_rule": "For each cable, list both directions of 'one side on, other side off'. A presence input that a chip's maker connects to the cable's supply should not be tied to a local rail for convenience.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "kvm-C5",
+   "severity": "improve",
+   "title": "A wrong 19 V or 24 V adapter destroys the input clamp although the converter behind it could survive it",
+   "where": "J101, F101 3 A, Q101 AO4407A, D101 SMBJ15A, C101 100u 25V, U101 (36 V)",
+   "evidence": "SMBJ15A breaks down at 16.7 to 18.5 V (limits/SMBJ15A.json), so 19 V sits across it continuously. A 65 to 90 W laptop supply can give 3.4 to 4.7 A: about 18 V x 3.4 A = 61 W in an SMB package rated a few watts continuous (memory), only slightly above the 3 A fuse's rating, so the diode fails before the fuse opens. U101 accepts 36 V. The others behind the jack: C101 25 V, Q101 30 V drain and 25 V gate (from memory in the limits file), C103/C104 50 V. Barrel plugs of 5.5 mm are common to 12, 19 and 24 V supplies (memory).",
+   "evidence_source": "computed",
+   "consequence": "Someone picks up the wrong adapter: hot, dead diode, no 12 V, board back for rework. The silkscreen '12V 2.5A' is the only protection.",
+   "fix": "Either accept it and add 'centre + , 12 V ONLY' beside J101, or make the input tolerate 24 V: SMBJ26A is too high for U101 (clamps near 42 V), so use an overvoltage cut-off (load switch or eFuse with a 14 to 15 V trip, which also replaces Q101 and limits inrush).",
+   "confidence": 0.5,
+   "missed_because": "The clamp check asks if the clamp voltage is under the ratings behind it; it does not ask what happens when a plausible steady overvoltage exceeds the standoff.",
+   "general_rule": "For any connector shared by several common supply voltages, write down what happens for each wrong one that fits. A TVS handles microseconds; steady overvoltage needs a cut-off or a fuse proven to open before the TVS fails.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "kvm-C6",
+   "severity": "improve",
+   "title": "There is no test point or ground hook for the rails, the hub reset or the select lines on a board whose first test is all measurements",
+   "where": "netlist: no TP reference among the 162 parts; GRST_N, HUB_VBUS, HUB_ON, HUB_RST, USB_SEL, USB_OE_N, 1V1, 3V3, 5V",
+   "evidence": "out/netlist.json contains no TP* part. The hub reset can only be reached on 0402 parts (C272, R203, R204), HUB_ON on R205/R206, USB_SEL on R301, and 1V1 at C112 or an 0402 near the QFN. bringup/plan.md asks to measure all of them (S2JACK.V.GRST_N, HUB_RST, HUB_VBUS, HUB_ON, 1V1, PG5). To try computer 2 without firmware, USB_SEL and HDMI_SEL must be pulled up by hand on 0402 pads. 3V3 and GND are on J601, but that header is hand-fitted.",
+   "evidence_source": "computed",
+   "consequence": "The first hour is spent holding needles on 0402 pads next to a 0.5 mm QFN; computer 2 cannot be tested before firmware exists without soldering wires.",
+   "fix": "Add 1.0 to 1.5 mm top-side test pads for 5V, 3V3, 1V1, GRST_N, HUB_VBUS and two GND loops, and one 3-pin header or two solder jumpers that pull USB_SEL and HDMI_SEL to 3V3. The left half of the board has room.",
+   "confidence": 0.8,
+   "missed_because": "The bring-up gate checks that each measurement has an expected value, not that the net has a place to put a probe.",
+   "general_rule": "Every net named in the bring-up plan must have a probe spot of 1 mm or larger on an accessible side, and every state the plan tests must be reachable without firmware.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README open 1: assumptions (two computers, four ports, 12 V jack, no EDID)",
+   "status": "STILL THERE",
+   "note": "22 requirements still open"
+  },
+  {
+   "item": "README open 3: USB-B connector stock",
+   "status": "STILL THERE",
+   "note": "36 in stock in the snapshot, five boards need 10 (12 with spares)"
+  },
+  {
+   "item": "README open 5: limits typed from memory",
+   "status": "STILL THERE",
+   "note": "AP7361C now checked against ds/ap7361c.txt: SOT223 (E) is 1 IN, 2 GND, 3 OUT and COUT at least 2.2 uF, both right. Its theta-JA is 110 C/W on minimum pads, not the 60 typed from memory: 0.27 W gives 30 K, still harmless. AO4407A, TPD4E02B04, TPD4E05U06 remain unread"
+  },
+  {
+   "item": "README open 7: heat of U101",
+   "status": "STILL THERE",
+   "note": "Same root cause as kvm-C1: a 4 A part run at 4.0 A and 1 MHz. A 5 to 6 A part at a lower frequency would solve both. The board misses its own ENV-002 (85 C) at 40 C ambient"
+  },
+  {
+   "item": "README open 8: Type-B footprint drawn by hand",
+   "status": "UNCLEAR",
+   "note": "Pins 1 to 4 have the same handedness as KiCad's OST and Lumberg USB-B footprints. Pin 5 on the side of pin 2 agrees with the text of a KYCON drawing ('5 6 7 8 9' over '2 1' over '3 4', web), but I could not see the Wuerth drawing. If the row 5 to 9 were mirrored, TX and RX would swap and no USB 3.0 link would come up, which no polarity setting can repair: look at the drawing itself, component side, before ordering"
+  },
+  {
+   "item": "README open 10: no firmware",
+   "status": "STILL THERE",
+   "note": "Until it exists the button does nothing and both selection LEDs stay dark"
+  },
+  {
+   "item": "schcheck SUMMARY.md rows for kvm",
+   "status": "UNCLEAR",
+   "note": "the file has no kvm rows"
+  }
+ ],
+ "checked_ok": [
+  "TUSB8041 U201: all upstream, downstream, power-control, overcurrent, crystal, bias, VDD and VDD33 pin numbers match TI's list (web). USB 2.0 pairs are not swapped (53 DP, 54 DM; 1/2, 9/10, 17/18, 24/25); swapped upstream SuperSpeed polarity is allowed by TI",
+  "TUSB8041 straps left open decode as wanted: FULLPWRMGMTz pull-down = port power control on, PWRCTL_POL pull-up = active high (matches TPS2561), GANGED pull-down = individual, AUTOENz pull-up = off, SMBUSz pull-up = I2C, BATEN 47k down = no charging mode, TEST pull-down, NC open",
+  "OVERCUR1 to 4 and PWRCTL1 to 4 each go to the matching TPS2561 channel and port (pins 46/47/44/43 and 36/35/33/32)",
+  "HD3SS6126 U301: every pin and P/N against TI's table (web); SEL low = port B = computer 1, HS_OE low = connected; NC pins open",
+  "Type-A pads 5/6 receive and 8/9 transmit, Type-B pads 5/6 carry hub transmit: signal directions correct",
+  "Coupling capacitors only on hub transmit pairs (upstream and four downstream), none on receive",
+  "LMR33640DDDA: pin map, 1 MHz version, L 3.3 uH, 4 x 22 uF (TI: 3 typical, 2 minimum), CIN 2 x 10 uF + 220 nF, CBOOT 100 nF, CVCC 1 uF, divider 100k/24.9k all as TI's table. Ripple 0.88 A, peak 4.45 A at 4 A, below the 4.8 A minimum limit and the 6 A inductor",
+  "TLV62569DBV: pin map, 2.2 uH, 1.1 V divider 100k/120k (120k under TI's 200k maximum), about 43 uF nominal on 1V1 within TI's 10 to 47 uF",
+  "TPS2561: active-high enables, pins, 963 mA minimum limit with 51k covers 0.9 A; ports off while the hub is in reset; off channel blocks a self-powered device (reverse leakage 1 uA max)",
+  "Crystal: 12 pF part, 18 pF + 18 pF, 1 Mohm, inside TI's 12 to 24 pF and the same values as TI's schematic; USB_R1 9.53k",
+  "HUB_VBUS 0.49 V blank and 0.58 V driven, below the 1.155 V limit",
+  "3V3 load: hub up to 99 mA in mixed USB 3.0 + 2.0 use (more than the 49 mA in the notes) still fits the 150 mA budget and the 1 A regulator",
+  "Reverse adapter: Q101 blocks, C101 and D101 behind it never see reverse voltage",
+  "KVM off, computers on: computer VBUS reaches only 1 uF, an ESD array and 200k; no supply path into the board"
+ ],
+ "good_practice": [
+  "Default-pulled straps and selects that make the board usable with a blank controller (R301, R302, R205, R502)",
+  "47k pull-downs on the shared PWRCTL/BATEN pins do two jobs, port off in reset and charging strap 0, and the note says so",
+  "One current-limited switch and one fault line per USB port, with individual control",
+  "The allowed SuperSpeed polarity swap is written down with its source, together with the pairs that may NOT be swapped",
+  "1 uF, not a large capacitor, on each computer's VBUS, and a measured but unused 5 V: no ground for back-feed",
+  "TVS placed behind the reverse-polarity FET so a reversed adapter does not blow the fuse"
+ ],
+ "not_checked": [
+  "HDMI, TS3DV642, TPS2051C and the controller blocks: other reviewer",
+  "Wuerth USB-B drawing itself, Molex stacked receptacle drawing, Wuerth jack drawing: ti.com, we-online.com not reachable for download, only text answers; the last two use KiCad library footprints",
+  "Fuse JFC1206-1300FS derating at board temperature: 1.9 A on a 3 A fuse is 63 %, but the maker's temperature curve was not available",
+  "5 V load-step response, efficiency and real loss of U101 at 1 MHz: TI gives curves only",
+  "5 Gbit/s loss budget through the switch without a redriver: needs the switch's S-parameters and a bench test",
+  "All TI figures marked web are paraphrases of the PDFs by a small model, not read by eye"
+ ]
+}

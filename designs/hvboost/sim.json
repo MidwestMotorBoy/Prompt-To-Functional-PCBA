@@ -14,7 +14,8 @@
     "cc": "C206",
     "cout": "C208+C209+C210",
     "rtop": "R209+R210+R211",
-    "rbot": "R212"
+    "rbot": "R212",
+    "cp": "C212"
    },
    "fixed": {
     "fs": 100000.0,
@@ -61,7 +62,8 @@
     "cout": "C208+C209+C210",
     "rtop": "R209+R210+R211",
     "rbot": "R212",
-    "css": "C205"
+    "css": "C205",
+    "cp": "C212"
    },
    "fixed": {
     "fs": 100000.0,
@@ -107,19 +109,9 @@
    "gate": "wc",
    "params": {
     "VBR": {
-     "quote": "TVS/standoff/SMAJ180A",
+     "quote": "TVS/standoff/SMAJ170A",
      "label": "VBR",
-     "source": "D202 breakdown at 1 mA; at the 0.16 mA it carries when it clamps (1.6 V / 10.2k) the knee is somewhat lower, so the high end is conservative"
-    },
-    "VRWM": {
-     "typ": 180,
-     "source": "limits/TVS.json standoff SMAJ180A max_v (working voltage, leakage specified there)"
-    },
-    "ILK": {
-     "typ": 5e-07,
-     "min": 0,
-     "max": 1e-06,
-     "source": "D202 leakage at up to its 180 V working voltage: IR 1 uA max (limits/TVS.json quote, UNVERIFIED); 0 to 1 uA, it flows through R218 into FBX"
+     "source": "D202 breakdown at 1 mA, 25 C; at the 0.07 mA where Q202 turns on the knee is somewhat lower, so the high end is conservative"
     },
     "IFB": {
      "card": "LT3757/ea/fbx_bias_a",
@@ -159,6 +151,24 @@
      "min": 90000.0,
      "max": 110000.0,
      "source": "RT 140k, datasheet table 1; oscillator accuracy ASSUMED +-10 % (not in the card or limits)"
+    },
+    "KT": {
+     "typ": 1.0,
+     "min": 0.973,
+     "max": 1.054,
+     "source": "VBR temperature coefficient 0.108 %/K maximum (Vishay SMAJ sheet), D202 from 0 C to 75 C"
+    },
+    "VBE": {
+     "typ": 0.6,
+     "min": 0.4,
+     "max": 0.7,
+     "source": "Q202 at the 0.2 to 0.3 mA that pulls SHDN to its threshold, 75 C to 0 C (typical curve, assumed)"
+    },
+    "IBQ": {
+     "typ": 3e-06,
+     "min": 1e-06,
+     "max": 7.5e-06,
+     "source": "0.3 mA / hFE, hFE 40 minimum at 0.1 mA (limits MMBT3904.HFE_MIN)"
     }
    },
    "expects": {
@@ -173,41 +183,36 @@
    "windows": [
     {
      "id": "hv_err",
-     "name": "HV with FBX bias current and D202 leakage",
+     "name": "HV with FBX bias current",
      "unit": "V",
-     "expr": "VFB * (1 + (R1 + R2 + R3) / Rbot) + (R1 + R2 + R3) * (IFB - ILK)",
+     "expr": "VFB * (1 + (R1 + R2 + R3) / Rbot) + (R1 + R2 + R3) * IFB",
      "bind": {
       "VFB": "LT3757.VFB",
       "R1": "R209",
       "R2": "R210",
       "R3": "R211",
       "Rbot": "R212",
-      "IFB": "param:IFB",
-      "ILK": "param:ILK"
+      "IFB": "param:IFB"
      },
      "range": [
       164,
       178
      ],
      "range_why": "README feedback error budget",
-     "require": [
-      {
-       "lt": "param:VRWM",
-       "label": "D202 VRWM",
-       "why": "D202's leakage (and so this error budget) is specified only up to its 180 V working voltage"
-      }
-     ]
+     "require": []
     },
     {
      "id": "ovp",
-     "name": "HV where D202 + R218 lift FBX to regulation (feedback string open)",
+     "name": "HV where D202 turns Q202 on and SHDN goes low (static; the overshoot is in sim/ovp.py)",
      "unit": "V",
-     "expr": "VBR + VFB * (1 + Rs / Rbot)",
+     "expr": "VBR * KT + VBE + (VBE / Rbe + IBQ) * Rs",
      "bind": {
       "VBR": "param:VBR",
-      "VFB": "LT3757.VFB",
-      "Rs": "R218",
-      "Rbot": "R212"
+      "KT": "param:KT",
+      "VBE": "param:VBE",
+      "IBQ": "param:IBQ",
+      "Rbe": "R219",
+      "Rs": "R218"
      },
      "require": [
       {
@@ -219,7 +224,7 @@
       {
        "gt": "window:hv_err",
        "mode": "independent",
-       "label": "HV regulation max incl. bias and leakage"
+       "label": "HV regulation max incl. bias"
       },
       {
        "lt": "rating:C208",
@@ -361,9 +366,9 @@
      },
      "require": [
       {
-       "lt": "rating_a:L201",
-       "label": "L201 2.6 A",
-       "why": "the value text's 2.6 A; whether it is the saturation current is NOT confirmed (README open item 3); comparator delay overshoot NOT included"
+       "lt": "SRR1210.ISAT",
+       "label": "L201 Isat 3.7 A",
+       "why": "Bourns table, 20 % inductance drop typical; comparator delay overshoot (100 ns x 16 V / 33 uH = 0.05 A) NOT included"
       }
      ]
     },
@@ -448,10 +453,10 @@
     "fs": 100000.0,
     "iout": 0.025,
     "esr_out": 0.005,
-    "dcr": 0.1,
+    "dcr": 0.052,
     "cpar_l": 0,
     "ncyc": 2,
-    "why": "100 kHz (RT 140k); 25 mA load; inductor DCR 0.1 ohm assumed (SWRB1205S-330 not read); inductor winding capacitance ignored (unknown)"
+    "why": "100 kHz (RT 140k); 25 mA load; inductor DCR 52 mohm max (Bourns SRR1210-330M); inductor winding capacitance ignored (unknown)"
    },
    "corners": {
     "vin": [
@@ -527,9 +532,9 @@
    },
    "fuse": {
     "ref": "F101",
-    "r": 0.05,
-    "i2t_a2s": null,
-    "why": "part not chosen: 50 mohm cold resistance assumed for a 2 A 1206 time-lag fuse; I2t reported as information"
+    "r": 0.0475,
+    "i2t_a2s": 0.506,
+    "why": "Littelfuse 0468002: 32.5 mohm cold, melting I2t 0.506 A2s (data sheet, web fetch 2026-12-27); plus 15 mohm for Q101. Q101 starts through its body diode (0.7 V, 120 A pulse rating), which is left out: conservative for the peak"
    },
    "caps": [
     {
@@ -575,7 +580,7 @@
    },
    "precharge": {
     "L": "L201",
-    "dcr": 0.1,
+    "dcr": 0.052,
     "cout": "C208+C209+C210",
     "diode": {
      "vf": 1.25,

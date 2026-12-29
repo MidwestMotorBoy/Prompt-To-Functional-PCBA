@@ -32,7 +32,8 @@ out of the totals; examples are a 6.3 V capacitor on a net that never exceeds 5.
 
 ### Rules (seed 1, 5 mutants per class per design)
 
-There are 0 false alarms on every good build, for every gate. This still holds with the corrected limits from the
+There are 0 false alarms on every good build in `designs.json`, for every gate. (Not true for the two newer designs that are
+not in it: on 2026-12-27 kvm gave 28 and usbhub 6 that nobody has judged yet.) This still holds with the corrected limits from the
 datasheet-limits branch (`claude/project-thread-l5pyfv`, LMR16006, BQ40Z50-R2, LP5907 and W25Q128JV rows).
 
 Dev boards, real faults caught:

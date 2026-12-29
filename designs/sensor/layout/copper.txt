@@ -1,0 +1,74 @@
+# switch node: tracks, a few mm2
+track SW F.Cu 0.6 125.45,103.74 126.0,104.29 126.0,108.3
+track SW F.Cu 0.6 126.0,105.97 128.6,105.97
+track SW F.Cu 0.3 127.1,102.77 126.13,103.74 125.45,103.74
+# supply entry to the fuse
+track VIN_RAW F.Cu 0.5 105.3,109 105.3,106.4 107.16,104.54 107.16,103.6
+# SIG pair, connector to filter resistors, 0.15/0.2
+track SIG_P F.Cu 0.15 148.7,113.3 147.175,114.825 141.5,114.825 140.875,114.2
+track SIG_N F.Cu 0.15 148.7,116.8 147.075,115.175 141.5,115.175 140.875,115.8
+track SIG_P F.Cu 0.15 143.3,113.54 143.3,114.825
+track SIG_N F.Cu 0.15 143.3,116.01 143.3,115.175
+# AIN pair, between C407's pads to the pins
+track AIN_P F.Cu 0.15 139.22,114.2 138.595,114.825 134.525,114.825 134.225,115.125 134.225,118.25 133.675,118.8 132.825,118.8 132.475,119.15 132.475,120.13
+track AIN_N F.Cu 0.15 139.22,115.8 138.595,115.175 134.65,115.175 134.575,115.25 134.575,118.4 133.825,119.15 133.4,119.15 133.125,119.425 133.125,120.13
+track AIN_P F.Cu 0.15 132.925,117.7 134.225,117.7
+track AIN_N F.Cu 0.15 135.875,117.7 134.575,117.7
+track AIN_P F.Cu 0.15 137.65,113.98 137.65,114.825
+track AIN_N F.Cu 0.15 137.65,115.97 137.65,115.175
+# REF pair, between C404's pads, split under the chip end
+track REFP F.Cu 0.15 140.73,122.2 140.105,122.825 134.2,122.825 133.775,122.4 133.775,120.13
+track REFN F.Cu 0.15 140.73,123.8 140.105,123.175 134.2,123.175 133.775,123.6 133.775,125.87
+track REFP F.Cu 0.15 135.65,121.53 135.65,122.825
+track REFN F.Cu 0.15 135.65,124.47 135.65,123.175
+track REFP F.Cu 0.15 137.65,121.93 137.65,122.825
+track REFN F.Cu 0.15 137.65,124.07 137.65,123.175
+# Kelvin taps: own track from each connector pin
+track EXC_P F.Cu 0.15 142.37,122.2 146.8,122.2 148.7,120.3
+track EXC_N F.Cu 0.15 142.37,123.8 148.7,123.8
+# excitation feed
+track EXC_P F.Cu 0.25 148.7,120.3 146.4,120.3 145.1,121.6 144.07,121.6
+track EXC_P F.Cu 0.25 144.07,121.6 143.6,121.6 142.22,120.22
+track EXC_P F.Cu 0.25 140.83,117.7 140.83,118.3 142.22,119.69 142.22,120.1
+track EXC_N F.Cu 0.25 144.23,127.8 144.23,125.5 147.0,125.5 148.7,123.8
+# supply chain as short wide joins (the planner leaves them to the router at 0.15)
+track VIN_P F.Cu 0.5 117.95,101.95 117.95,102.85 117.35,103.45 114.9,103.45 114.43,103.92 114.43,104.7
+track VIN_P F.Cu 0.5 114.43,104.7 114.43,107.13 115.6,108.3
+track VIN F.Cu 0.5 116.57,104.7 116.57,105.6 118.4,107.43 119.1,107.43
+track 5V0 F.Cu 0.4 131.6,105.97 132.13,106.5 133.33,106.5
+track 5V0_A F.Cu 0.4 135.47,106.5 137.5,106.5
+track 5V0 F.Cu 0.4 131.47,109.55 131.47,110.6 130.97,111.1 128.4,111.1 125.5,114.0
+track 5V0 F.Cu 0.4 125.5,114.0 125.35,114.15 124.64,114.15
+# surge clamp: more ground vias in D102's ground pad
+via GND 110.75,107.6 110.75,109.0
+# RS-485 bus pair 0.15/0.25: leaves between J601's pins, runs between the pads of R603/R604 and D601, termination at the clamp pads
+track BUS_A F.Cu 0.15 105.3,120.2 105.3,121.775 112.41,121.775 112.41,119.21
+track BUS_B F.Cu 0.15 105.3,123.7 105.3,122.175 112.41,122.175 112.41,124.9
+track BUS_A F.Cu 0.15 110.31,120.76 110.31,121.775
+track BUS_B F.Cu 0.15 110.31,123.19 110.31,122.175
+# VIN pour at the buck drawn as a clean polygon in place of the planner's ragged one; the ground patch on C201 is not needed (via in pad)
+dropz VIN F.Cu 116.9,100.3,128.5,109
+dropz GND F.Cu 117.3,104,120.6,106.6
+zone VIN F.Cu 40 119.4,103.5 124.95,103.5 124.95,107.1 120.2,107.1 120.2,108 118.2,108 118.2,106.6 119.4,106.6
+# 3V3 on top: one clean polygon LDO output -> C305 -> C501 instead of the planner's octagons (every other 3V3 pad has its own via to In2)
+dropz 3V3 F.Cu 100,100,154,136
+zone 3V3 F.Cu 40 118.7,113.5 122.1,113.5 122.1,116.3 115.7,116.3 115.7,115.1 118.7,115.1
+track 3V3 F.Cu 0.25 116.35,118.78 117.03,119.46 117.5,119.525 118.13,119.525
+track 3V3 F.Cu 0.4 114.22,131.15 114.22,130.0 114.8,129.42 115.33,129.42
+# AVDD between the two ADC capacitors: one width
+track AVDD F.Cu 0.25 129.62,115.1 130.45,115.93 130.45,117.47 131.25,118.27
+# --- the planner now pours small supply hops too: off where the tracks above already make the whole connection
+dropz SW F.Cu 100,100,154,136
+dropz VIN_RAW F.Cu 100,100,154,136
+dropz VIN_P F.Cu 100,100,154,136
+dropz 5V0 F.Cu 100,100,154,136
+dropz 5V0_A F.Cu 100,100,154,136
+# --- test pads and power light (2026-12-27)
+track VIN F.Cu 0.3 118.4,107.6 117.55,108.45 117.55,112.3
+track 5V0 F.Cu 0.3 128.9,111.1 129.4,111.6 129.4,112.6
+track 5V0_A F.Cu 0.3 135.47,106.5 135.47,108.8
+track AVDD F.Cu 0.3 145.4,107.02 147.0,107.02 147.4,107.42
+track 3V3 F.Cu 0.3 116.0,115.2 114.4,115.2
+track 5V0 F.Cu 0.3 131.18,102.2 132.0,101.38 133.5,101.38
+# DOUT straight from the pin to its series resistor, below C412 (the router went round)
+track ADC_DOUT F.Cu 0.15 127.42,118.8 128.2,118.8 128.55,119.15 129.7,119.15 129.88,119.33 129.88,120.13

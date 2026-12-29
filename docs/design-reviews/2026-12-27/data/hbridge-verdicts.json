@@ -1,0 +1,147 @@
+{
+ "board": "hbridge",
+ "verdicts": [
+  {
+   "id": "hbridge-C1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "DRV8701 datasheet Table 1: nSLEEP=1, EN=0 is brake for either PH; coast only with nSLEEP=0. Table 2: the P version coasts at IN1=IN2=0. Section 7.3.3: brake current does not cross the sense resistor. Netlist: Q202/Q204 sources join at LS_SRC, R207 is LS_SRC to GND, so the brake loop closes ahead of it. 1 V typ VDS trip / 2.2 mohm = 450 A. The 100 A figure rests on an assumed 0.2 ohm motor.",
+   "correction": "Partly known: the bring-up plan already says ramp duty down no faster than the motor slows and never reverse PH at speed, but only because VM pumps up; the unseen, unlimited brake current is new. An MCU reset is safe (nSLEEP pull-down gives coast). The chopper's own off-time is also a brake, so reversing PH at speed defeats the limit too. TIM3_CH4 is not a usable PWM for PB1: TIM3 is the encoder counter. TIM1_CH3N is (alternate function table).",
+   "fix_ok": "Yes, with TIM1_CH3N only. DRV8701P pinout confirmed (pin 15 IN1, pin 14 IN2). It adds a coast state but no brake-current limit, so the firmware duty-slew rule is needed with either part; that rule alone is the minimum fix. C114178 not checked."
+  },
+  {
+   "id": "hbridge-C2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "STM32G0B1 Table 44: 15.88-16.08 MHz at 30 C, drift -1/+1 % at 0-85 C, -2/+1.5 % at -40..125 C; sum about -1.75/+1.5 %. Pins 2/3 are NC and there is no clock part in the BOM. Formula redone: 1.25 % and 0.98 %. ST AN6363 (web) gives 1.58 % as the largest CAN tolerance, 0.65 % for its CAN FD example, and recommends an external clock.",
+   "correction": "Worst-case corners: most boards will talk at room temperature. The 1.58 % best case is now sourced (ST AN6363), not memory.",
+   "fix_ok": "Yes. Pin 2 is PC14 with OSC_IN on the 32-pin part; Table 40 allows up to 48 MHz. With the 32.768 kHz option, trimming must avoid the code boundaries 63/64, 127/128 and 191/192, which step by -2 to -8 %."
+  },
+  {
+   "id": "hbridge-C3",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Table 66: CL max 50 pF with output buffer ON; RO 9.6/11.7/13.8 kohm with it OFF. Netlist VREF = C207 10n, R202 100k, U201.6, U401.11, no series part. 100k/(100k+RO) = 8.8 to 12.1 % low.",
+   "correction": "The buffer-OFF workaround is stable and its error is no larger than the driver's own spread (gain 18-22, offset 50 typ/250 max mV), so built boards are usable. With the buffer ON the output reaches only 0.2 V, so the limit can not be set to 0.",
+   "fix_ok": "Yes: 4.7k meets RL >= 5k together with R202, tau 45 us, 4.5 % divider."
+  },
+  {
+   "id": "hbridge-C4",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "R205 1.5k || R206 3.3k x C208 10n = 10.3 us. Periodic RC at 20 kHz recomputed: 39 / 71 / 92 % of the true value at D = 0.1 / 0.25 / 0.5. SO is valid only in drive (section 7.3.4); tSET 1.5 us.",
+   "correction": "",
+   "fix_ok": "Yes: 470 pF gives 0.48 us; BOM change only. Sampling must be synchronised to TIM1, and on-times below about 3 us stay unreadable."
+  },
+  {
+   "id": "hbridge-C5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "SN65HVD230 absolute maximum at any bus terminal: -4 to 16 V. U402 pins 6/7 go straight to J401/J402 with only D401.",
+   "correction": "",
+   "fix_ok": "SN65HVD233 ratings not re-checked here; confirm pins 5 and 8 on its datasheet before the swap."
+  },
+  {
+   "id": "hbridge-C6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "BOM has no fuse; J101-Q101-VM is direct, with Q101's gate tied to GND by R101.",
+   "correction": "The bring-up plan already asks for an external 10 A fuse; what is missing is a permanent requirement.",
+   "fix_ok": "Yes."
+  },
+  {
+   "id": "hbridge-C7",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "J403.1 = 3V3, no 5 V rail; IF-002 is 'assumed, open' in requirements.yaml.",
+   "correction": "",
+   "fix_ok": "Ask the owner first."
+  },
+  {
+   "id": "hbridge-C8",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "RS lists 1711026 as MKDS 3/2, 5 mm pitch; Phoenix's page for the 5.08 type is 1711725 (web search results). Board pads are 5.08 mm apart with 1.3 mm holes.",
+   "correction": "",
+   "fix_ok": "Yes."
+  },
+  {
+   "id": "hbridge-L1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Recomputed from board.e.json: VIN on F.Cu is 2.58 mm from H1's centre. Overlap 0.20 mm2 at r=2.75, 0.28 at 2.8, 2.28 at 3.5 (washer). Other holes: 3.93 mm or more on F.Cu. GND on In1/B.Cu at 1.8 mm.",
+   "correction": "With a bare screw head the overlap is a sliver; the real case is a washer. A short needs the mask broken and a grounded screw, standoff or chassis.",
+   "fix_ok": "Yes. x >= 107.5 leaves 4.0 mm and still covers D101.1 (starts 107.55). A 4 mm all-net keep-out on both outer layers is the better rule; it also clears GND on B.Cu."
+  },
+  {
+   "id": "hbridge-L2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Board file: 0 gr_text; user fp_text is only ${REFERENCE}; every Value field is on F.Fab. The render shows no function or polarity text at J101/J201/J403/J404. 25 reference-on-reference silk overlaps in drc.json. Fault path re-traced in the netlist: supply on J201 feeds VM through Q201's body diode, and brake closes MOT_A-Q202-LS_SRC-Q204-MOT_B, not through R207.",
+   "correction": "",
+   "fix_ok": "Yes; pin order in the proposed texts matches the netlist and pad coordinates."
+  },
+  {
+   "id": "hbridge-L3",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "ORDER-NOTES.md contains neither 'oz' nor a layer count. Stack-up in the board file is 2/1/1/2 oz, 1.65 mm, ENIG. dfm.md used jlc_6l_2oz and warns 'rules are for 6 layers, the zip has 4'.",
+   "correction": "The rule-set name is in the separate dfm.md; ORDER-NOTES.md has no DFM section, although it points to one. By the finding's own figures 1 oz gives about 0.5 W against a 0.60 W budget: no limit is broken, so improve.",
+   "fix_ok": "Partly: tools/fab/jlc_rules.json has only jlc_4l_1oz and jlc_6l_2oz, so a jlc_4l_2oz set must be written first, from JLC's own figures."
+  },
+  {
+   "id": "hbridge-L4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "No TestPoint footprint in the board file. EN_PWM, PH and NSLEEP join only U201 and U401. The bring-up plan tells the user to probe at 'test pads'.",
+   "correction": "",
+   "fix_ok": "Yes; x 115-121, y 130-136.5 has no top-side parts or tracks."
+  },
+  {
+   "id": "hbridge-L5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "One GND via in U201's area: (133.55,114.35), 0.3 mm. Pins 5 and 16 reach GND only by 0.25 mm tracks to the pad. One barrel to In1 is about 28 K/W.",
+   "correction": "",
+   "fix_ok": "Yes. Check the new vias against tracks on In2/B.Cu under U201."
+  },
+  {
+   "id": "hbridge-L6",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "27 of 27 zones have connect_pads yes. J401.3, J403.2 and J404.3 are 100 % joined on In1 and B.Cu. C101: 100 % / 0 %.",
+   "correction": "I get C211 100/51 % and C213 100/40 %, not 7 and 10 %: their GND pads sit partly in a GND patch. The tombstone argument for these two is weak; the header solderability point stands.",
+   "fix_ok": "Relief on the GND pins of J401-J404 is right. Leave C211/C213 solid: spokes there add inductance to the hot loop."
+  }
+ ],
+ "missed": [
+  {
+   "severity": "blocks",
+   "title": "The two bulk capacitors carry 2 to 3.5 times their rated ripple current when the board PWMs 10 A",
+   "evidence": "Settles README item 8. C102/C103 = Rubycon 50TZV220M10X10.5: 670 mA at 100 kHz, 402 mA at 120 Hz, impedance 180 mohm, 2000 h at 105 C (DigiKey product page, web, page read twice; maker's table not reached). The bridge draws a 0-10 A square wave from VM, so bus ripple is I*sqrt(D(1-D)) = 5.0 A rms at D = 0.5 and 3.0 A at D = 0.1. Current split computed at 20 kHz between the two cans (180 mohm + 220 uF each), about 10 uF of effective ceramic (my estimate after DC bias) and supply leads of 0 to 5 uH: per can 1.6 to 2.4 A at D = 0.5, 1.2 to 1.3 A at D = 0.1, against 0.67 A rated. Loss 0.44 to 1.0 W per can against 0.08 W at rated ripple. Within rating only up to about 3 A motor current at D = 0.5, or close to 100 % duty.",
+   "fix": "Replace the bank with parts whose combined 20 kHz rating is at least 5 A rms: three or more low-ESR polymer-hybrid 50 V cans (each about 2 A or more), or two rated at least 2.5 A each. Read the maker's ripple figure first: Panasonic EEHZF1H101P, same 10 x 10.2 size, is only 900 mA. More 50 V ceramics at the FETs help. Less bulk capacitance makes the VM rise from regeneration larger, so check that too. Changing PWM frequency does not lower the total ripple. Until changed, limit PWM operation to about 3 A continuous; light-load bring-up is not affected.",
+   "general_rule": "For every PWM bridge or converter, compute bus ripple rms at the worst duty (I/2 at D = 0.5), split it over the bank by impedance, and compare each capacitor with its maker's rating at that frequency. The rating point 'full duty' hides it, because ripple is zero there."
+  },
+  {
+   "severity": "improve",
+   "title": "The order notes say the pre-fab gate failed because the DFM tool crashed, and the later pass was never written back",
+   "evidence": "ORDER-NOTES.md (20:55): 'Pre-fab gate: FAIL (gerber DFM, see the end of this file)', with no such section. fab.log: 'No module named gerbonara'. dfm.md, made at 20:59, says pass with warnings.",
+   "fix": "Regenerate the order notes after a DFM run that completes; report 'did not run' separately from 'failed'.",
+   "general_rule": "A check that did not run must be reported as not run, and the order document must be rebuilt from the final result."
+  }
+ ]
+}

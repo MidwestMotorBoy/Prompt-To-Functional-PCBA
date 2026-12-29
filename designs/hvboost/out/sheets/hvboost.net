@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/hvboost.kicad_sch")
-		(date "2026-12-26T23:11:41")
+		(date "2026-12-27T23:20:46")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -244,6 +244,54 @@
 				)
 			)
 		)
+		(sheet
+			(number "6")
+			(name "/Test points/")
+			(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			(title_block
+				(title "Test points")
+				(company)
+				(rev)
+				(date)
+				(source "test_points.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
 	)
 	(components
 		(comp
@@ -384,12 +432,11 @@
 			(footprint "Capacitor_SMD:CP_Elec_6.3x7.7")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C2836437")
 				(field
-					(name "MPN") "35 V 100 uF 6.3x7.7 aluminium")
+					(name "MPN") "RVE100UF35V67RV0072")
 				(field
-					(name "Notes") "carries part of the 0.85 A rms inductor ripple: ripple rating not checked")
+					(name "Notes") "0.23 A at 120 Hz, 0.6 ohm at 100 kHz (order-code data): the 2 x 10 uF ceramics carry most of the ripple")
 				(field
 					(name "Footprint") "Capacitor_SMD:CP_Elec_6.3x7.7")
 				(field
@@ -406,15 +453,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C2836437")
 			)
 			(property
 				(name "MPN")
-				(value "35 V 100 uF 6.3x7.7 aluminium")
+				(value "RVE100UF35V67RV0072")
 			)
 			(property
 				(name "Notes")
-				(value "carries part of the 0.85 A rms inductor ripple: ripple rating not checked")
+				(value "0.23 A at 120 Hz, 0.6 ohm at 100 kHz (order-code data): the 2 x 10 uF ceramics carry most of the ripple")
 			)
 			(property
 				(name "Sheetname")
@@ -457,8 +504,7 @@
 			(footprint "Diode_SMD:D_SMB")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C151254")
 				(field
 					(name "MPN") "SMBJ16A")
 				(field
@@ -479,7 +525,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C151254")
 			)
 			(property
 				(name "MPN")
@@ -525,17 +571,88 @@
 			)
 		)
 		(comp
+			(ref "D102")
+			(value "BZT52C12")
+			(footprint "Diode_SMD:D_SOD-123")
+			(fields
+				(field
+					(name "LCSC") "C173429")
+				(field
+					(name "MPN") "BZT52C12")
+				(field
+					(name "Notes") "holds VGS of Q101 under 12.7 V when V12 surges to 26 V")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-123")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D_Zener")
+				(description "Zener diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C173429")
+			)
+			(property
+				(name "MPN")
+				(value "BZT52C12")
+			)
+			(property
+				(name "Notes")
+				(value "holds VGS of Q101 under 12.7 V when V12 surges to 26 V")
+			)
+			(property
+				(name "Sheetname")
+				(value "Input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "input.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Input/")
+				(tstamps "/44e41f5a-1f81-58db-90f0-24d5e0053dec/")
+			)
+			(tstamps "3ddae317-6538-55ad-bc83-333e9534516a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "F101")
 			(value "2A slow")
 			(footprint "Fuse:Fuse_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C187611")
 				(field
-					(name "MPN") "1206 2 A time-lag, 32 V or more")
+					(name "MPN") "0468002.NRHF")
 				(field
-					(name "Notes") "part not chosen: I2t must be under the TVS's forward surge rating (reverse-supply case)")
+					(name "Notes") "Slo-Blo 63 V, melting I2t 0.51 A2s; for a short on the board, not for a reversed supply (Q101 does that)")
 				(field
 					(name "Footprint") "Fuse:Fuse_1206_3216Metric")
 				(field
@@ -552,15 +669,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C187611")
 			)
 			(property
 				(name "MPN")
-				(value "1206 2 A time-lag, 32 V or more")
+				(value "0468002.NRHF")
 			)
 			(property
 				(name "Notes")
-				(value "part not chosen: I2t must be under the TVS's forward surge rating (reverse-supply case)")
+				(value "Slo-Blo 63 V, melting I2t 0.51 A2s; for a short on the board, not for a reversed supply (Q101 does that)")
 			)
 			(property
 				(name "Sheetname")
@@ -603,10 +720,9 @@
 			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C480516")
 				(field
-					(name "MPN") "MKDS 1,5/2-5,08 (1715721)")
+					(name "MPN") "1715721")
 				(field
 					(name "Notes") "through-hole: hand-solder or consign")
 				(field
@@ -625,11 +741,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C480516")
 			)
 			(property
 				(name "MPN")
-				(value "MKDS 1,5/2-5,08 (1715721)")
+				(value "1715721")
 			)
 			(property
 				(name "Notes")
@@ -656,6 +772,154 @@
 				(tstamps "/44e41f5a-1f81-58db-90f0-24d5e0053dec/")
 			)
 			(tstamps "a1160e06-ee12-5030-8db6-3c4ee41872d3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q101")
+			(value "AO4485")
+			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(fields
+				(field
+					(name "LCSC") "C51499")
+				(field
+					(name "MPN") "AO4485")
+				(field
+					(name "Notes") "40 V P-FET, 23 mohm max hot: 8 mW at the 0.6 A of 9 V in. Drain to the fuse, source to V12")
+				(field
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "hvboost")
+				(part "AO4485_PMOS")
+				(description "-40 V 15 mohm P-channel MOSFET, SO-8")
+			)
+			(property
+				(name "LCSC")
+				(value "C51499")
+			)
+			(property
+				(name "MPN")
+				(value "AO4485")
+			)
+			(property
+				(name "Notes")
+				(value "40 V P-FET, 23 mohm max hot: 8 mW at the 0.6 A of 9 V in. Drain to the fuse, source to V12")
+			)
+			(property
+				(name "Sheetname")
+				(value "Input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "input.kicad_sch")
+			)
+			(sheetpath
+				(names "/Input/")
+				(tstamps "/44e41f5a-1f81-58db-90f0-24d5e0053dec/")
+			)
+			(tstamps "d83cb24d-b636-5ea4-998f-ae06c61f2489")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R101")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25804")
+				(field
+					(name "MPN") "0603WAF1002T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1002T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "input.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Input/")
+				(tstamps "/44e41f5a-1f81-58db-90f0-24d5e0053dec/")
+			)
+			(tstamps "a63adef0-b243-5490-8a13-73ccbf41b61d")
 			(units
 				(unit
 					(name "A")
@@ -804,14 +1068,13 @@
 		)
 		(comp
 			(ref "C203")
-			(value "4.7u 16V")
+			(value "4.7u 25V")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C98195")
 				(field
-					(name "MPN") "0805 X7R 4.7 uF 16 V")
+					(name "MPN") "CL21B475KAFNNNE")
 				(field
 					(name "Notes") "gate-drive reservoir (datasheet: 4.7 uF minimum on INTVCC)")
 				(field
@@ -830,11 +1093,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C98195")
 			)
 			(property
 				(name "MPN")
-				(value "0805 X7R 4.7 uF 16 V")
+				(value "CL21B475KAFNNNE")
 			)
 			(property
 				(name "Notes")
@@ -877,13 +1140,15 @@
 		)
 		(comp
 			(ref "C204")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C57112")
 				(field
-					(name "MPN") "CC0603KRX7R9BB104")
+					(name "MPN") "0603B103K500NT")
+				(field
+					(name "Notes") "was 100 nF: smaller so that Q202 empties it in microseconds")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -900,11 +1165,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C57112")
 			)
 			(property
 				(name "MPN")
-				(value "CC0603KRX7R9BB104")
+				(value "0603B103K500NT")
+			)
+			(property
+				(name "Notes")
+				(value "was 100 nF: smaller so that Q202 empties it in microseconds")
 			)
 			(property
 				(name "Sheetname")
@@ -1151,10 +1420,9 @@
 			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C106241")
 				(field
-					(name "MPN") "1206 X7R 100 nF 250 V")
+					(name "MPN") "CC1206KKX7RYBB104")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
@@ -1171,11 +1439,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C106241")
 			)
 			(property
 				(name "MPN")
-				(value "1206 X7R 100 nF 250 V")
+				(value "CC1206KKX7RYBB104")
 			)
 			(property
 				(name "Sheetname")
@@ -1218,10 +1486,9 @@
 			(footprint "Capacitor_SMD:C_1812_4532Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C381468")
 				(field
-					(name "MPN") "1812 X7R 1 uF 250 V")
+					(name "MPN") "FS43X105K251EGG")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1812_4532Metric")
 				(field
@@ -1238,11 +1505,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C381468")
 			)
 			(property
 				(name "MPN")
-				(value "1812 X7R 1 uF 250 V")
+				(value "FS43X105K251EGG")
 			)
 			(property
 				(name "Sheetname")
@@ -1285,10 +1552,9 @@
 			(footprint "Capacitor_SMD:C_1812_4532Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C381468")
 				(field
-					(name "MPN") "1812 X7R 1 uF 250 V")
+					(name "MPN") "FS43X105K251EGG")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1812_4532Metric")
 				(field
@@ -1305,11 +1571,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C381468")
 			)
 			(property
 				(name "MPN")
-				(value "1812 X7R 1 uF 250 V")
+				(value "FS43X105K251EGG")
 			)
 			(property
 				(name "Sheetname")
@@ -1347,13 +1613,156 @@
 			)
 		)
 		(comp
+			(ref "C211")
+			(value "1n 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C1588")
+				(field
+					(name "MPN") "CL10B102KB8NNNC")
+				(field
+					(name "Notes") "against pickup from the switch node")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1588")
+			)
+			(property
+				(name "MPN")
+				(value "CL10B102KB8NNNC")
+			)
+			(property
+				(name "Notes")
+				(value "against pickup from the switch node")
+			)
+			(property
+				(name "Sheetname")
+				(value "Boost")
+			)
+			(property
+				(name "Sheetfile")
+				(value "boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Boost/")
+				(tstamps "/0efef555-cc19-57eb-b53e-ba8a12f23312/")
+			)
+			(tstamps "2cc9b694-a8f9-5123-8f6e-88b5bacddad7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C212")
+			(value "22p 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C1653")
+				(field
+					(name "MPN") "CL10C220JB8NNNC")
+				(field
+					(name "Notes") "data sheet: 10 to 100 pF on VC against ripple and pickup; 106 kHz with R204, costs about 4 deg of phase margin")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1653")
+			)
+			(property
+				(name "MPN")
+				(value "CL10C220JB8NNNC")
+			)
+			(property
+				(name "Notes")
+				(value "data sheet: 10 to 100 pF on VC against ripple and pickup; 106 kHz with R204, costs about 4 deg of phase margin")
+			)
+			(property
+				(name "Sheetname")
+				(value "Boost")
+			)
+			(property
+				(name "Sheetfile")
+				(value "boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Boost/")
+				(tstamps "/0efef555-cc19-57eb-b53e-ba8a12f23312/")
+			)
+			(tstamps "4ad9d542-e6d7-578c-a610-61af64f609ac")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "D201")
 			(value "ES1G")
 			(footprint "Diode_SMD:D_SMA")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C124478")
 				(field
 					(name "MPN") "ES1G")
 				(field
@@ -1374,7 +1783,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C124478")
 			)
 			(property
 				(name "MPN")
@@ -1413,16 +1822,15 @@
 		)
 		(comp
 			(ref "D202")
-			(value "SMAJ180A")
+			(value "SMAJ170A")
 			(footprint "Diode_SMD:D_SMA")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C148218")
 				(field
-					(name "MPN") "SMAJ180A")
+					(name "MPN") "SMAJ170A")
 				(field
-					(name "Notes") "unidirectional: pad 1 is the cathode, on HV")
+					(name "Notes") "unidirectional: pad 1 is the cathode, on HV. Own copper to the output, apart from the feedback's (README)")
 				(field
 					(name "Footprint") "Diode_SMD:D_SMA")
 				(field
@@ -1439,15 +1847,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C148218")
 			)
 			(property
 				(name "MPN")
-				(value "SMAJ180A")
+				(value "SMAJ170A")
 			)
 			(property
 				(name "Notes")
-				(value "unidirectional: pad 1 is the cathode, on HV")
+				(value "unidirectional: pad 1 is the cathode, on HV. Own copper to the output, apart from the feedback's (README)")
 			)
 			(property
 				(name "Sheetname")
@@ -1494,7 +1902,7 @@
 				(field
 					(name "MPN") "1N4148W")
 				(field
-					(name "Notes") "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it")
+					(name "Notes") "keeps FBX under its 6 V limit if R212 opens: up to 0.2 mA goes into the 3.3 V rail")
 				(field
 					(name "Footprint") "Diode_SMD:D_SOD-123")
 				(field
@@ -1519,7 +1927,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it")
+				(value "keeps FBX under its 6 V limit if R212 opens: up to 0.2 mA goes into the 3.3 V rail")
 			)
 			(property
 				(name "Sheetname")
@@ -1564,9 +1972,9 @@
 				(field
 					(name "LCSC") "C2286")
 				(field
-					(name "MPN") "0603 red LED")
+					(name "MPN") "KT-0603R")
 				(field
-					(name "Notes") "HIGH VOLTAGE PRESENT: lit from about 20 V up, with or without firmware")
+					(name "Notes") "HIGH VOLTAGE PRESENT: starts to glow at 30-35 V, clear at 171 V, with or without firmware")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
 				(field
@@ -1587,11 +1995,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "0603 red LED")
+				(value "KT-0603R")
 			)
 			(property
 				(name "Notes")
-				(value "HIGH VOLTAGE PRESENT: lit from about 20 V up, with or without firmware")
+				(value "HIGH VOLTAGE PRESENT: starts to glow at 30-35 V, clear at 171 V, with or without firmware")
 			)
 			(property
 				(name "Sheetname")
@@ -1703,17 +2111,17 @@
 		)
 		(comp
 			(ref "L201")
-			(value "33u 2.6A")
-			(footprint "Inductor_SMD:L_Sunlord_SWRB1205S")
+			(value "33u 3.7A")
+			(footprint "Inductor_SMD:L_Bourns_SRR1210A")
 			(fields
 				(field
-					(name "LCSC") "C169386")
+					(name "LCSC") "C3224641")
 				(field
-					(name "MPN") "SWRB1205S-330MT")
+					(name "MPN") "SRR1210-330M")
 				(field
-					(name "Notes") "saturation current must be above the 2.55 A current limit: NOT confirmed for this part")
+					(name "Notes") "Bourns table: Isat 3.7 A (20 % drop), Irms 4.4 A (40 K rise), 52 mohm max; the current limit is at most 2.58 A. 10 mm high")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Sunlord_SWRB1205S")
+					(name "Footprint") "Inductor_SMD:L_Bourns_SRR1210A")
 				(field
 					(name "Datasheet")
 				)
@@ -1728,15 +2136,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C169386")
+				(value "C3224641")
 			)
 			(property
 				(name "MPN")
-				(value "SWRB1205S-330MT")
+				(value "SRR1210-330M")
 			)
 			(property
 				(name "Notes")
-				(value "saturation current must be above the 2.55 A current limit: NOT confirmed for this part")
+				(value "Bourns table: Isat 3.7 A (20 % drop), Irms 4.4 A (40 K rise), 52 mohm max; the current limit is at most 2.58 A. 10 mm high")
 			)
 			(property
 				(name "Sheetname")
@@ -1837,6 +2245,81 @@
 						)
 						(pin
 							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q202")
+			(value "MMBT3904")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C81464")
+				(field
+					(name "MPN") "MMBT3904LT1G")
+				(field
+					(name "Notes") "over-voltage: pulls SHDN low")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_BJT")
+				(part "MMBT3904")
+				(description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C81464")
+			)
+			(property
+				(name "MPN")
+				(value "MMBT3904LT1G")
+			)
+			(property
+				(name "Notes")
+				(value "over-voltage: pulls SHDN low")
+			)
+			(property
+				(name "Sheetname")
+				(value "Boost")
+			)
+			(property
+				(name "Sheetfile")
+				(value "boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN Transistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Boost/")
+				(tstamps "/0efef555-cc19-57eb-b53e-ba8a12f23312/")
+			)
+			(tstamps "1e7126e0-f3e0-5de6-9d9f-342b00deb84d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -1980,10 +2463,9 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C22875")
 				(field
-					(name "MPN") "0603 1 % 140k")
+					(name "MPN") "0603WAF1403T5E")
 				(field
 					(name "Notes") "100 kHz (datasheet table 1)")
 				(field
@@ -2002,11 +2484,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C22875")
 			)
 			(property
 				(name "MPN")
-				(value "0603 1 % 140k")
+				(value "0603WAF1403T5E")
 			)
 			(property
 				(name "Notes")
@@ -2185,10 +2667,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C201300")
 				(field
-					(name "MPN") "1206 47 mohm 1 % 0.5 W current-sense")
+					(name "MPN") "STE1206M1W0R047F")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -2205,11 +2686,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C201300")
 			)
 			(property
 				(name "MPN")
-				(value "1206 47 mohm 1 % 0.5 W current-sense")
+				(value "STE1206M1W0R047F")
 			)
 			(property
 				(name "Sheetname")
@@ -2252,10 +2733,9 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C23345")
 				(field
-					(name "MPN") "0603 1 % 22R")
+					(name "MPN") "0603WAF220JT5E")
 				(field
 					(name "Notes") "SENSE sources 65 uA: 1.4 mV across 22 ohm")
 				(field
@@ -2274,11 +2754,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C23345")
 			)
 			(property
 				(name "MPN")
-				(value "0603 1 % 22R")
+				(value "0603WAF220JT5E")
 			)
 			(property
 				(name "Notes")
@@ -2325,10 +2805,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17931")
 				(field
-					(name "MPN") "1206 1 % 360k, 200 V working")
+					(name "MPN") "1206W4F3603T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -2345,11 +2824,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17931")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 360k, 200 V working")
+				(value "1206W4F3603T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2392,10 +2871,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17931")
 				(field
-					(name "MPN") "1206 1 % 360k, 200 V working")
+					(name "MPN") "1206W4F3603T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -2412,11 +2890,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17931")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 360k, 200 V working")
+				(value "1206W4F3603T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2459,10 +2937,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17931")
 				(field
-					(name "MPN") "1206 1 % 360k, 200 V working")
+					(name "MPN") "1206W4F3603T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -2479,11 +2956,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17931")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 360k, 200 V working")
+				(value "1206W4F3603T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2526,10 +3003,9 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C22772")
 				(field
-					(name "MPN") "0603 1 % 10.2k")
+					(name "MPN") "0603WAF1022T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2546,11 +3022,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C22772")
 			)
 			(property
 				(name "MPN")
-				(value "0603 1 % 10.2k")
+				(value "0603WAF1022T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2593,10 +3069,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17956")
 				(field
-					(name "MPN") "1206 1 % 220k, 200 V working")
+					(name "MPN") "1206W4F2203T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -2613,11 +3088,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17956")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 220k, 200 V working")
+				(value "1206W4F2203T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2660,10 +3135,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17956")
 				(field
-					(name "MPN") "1206 1 % 220k, 200 V working")
+					(name "MPN") "1206W4F2203T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -2680,11 +3154,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17956")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 220k, 200 V working")
+				(value "1206W4F2203T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2727,10 +3201,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17923")
 				(field
-					(name "MPN") "1206 1 % 180k, 200 V working")
+					(name "MPN") "1206W4F1803T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -2747,11 +3220,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17923")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 180k, 200 V working")
+				(value "1206W4F1803T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2794,10 +3267,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17923")
 				(field
-					(name "MPN") "1206 1 % 180k, 200 V working")
+					(name "MPN") "1206W4F1803T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -2814,11 +3286,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17923")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 180k, 200 V working")
+				(value "1206W4F1803T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2861,10 +3333,9 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C31850")
 				(field
-					(name "MPN") "0603 1 % 22k")
+					(name "MPN") "0603WAF2202T5E")
 				(field
 					(name "Notes") "keeps LED_HV_A near ground if the LED opens")
 				(field
@@ -2883,11 +3354,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C31850")
 			)
 			(property
 				(name "MPN")
-				(value "0603 1 % 22k")
+				(value "0603WAF2202T5E")
 			)
 			(property
 				(name "Notes")
@@ -2934,10 +3405,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17902")
 				(field
-					(name "MPN") "1206 1 % 10k")
+					(name "MPN") "1206W4F1002T5E")
 				(field
 					(name "Notes") "1206 for its pad gap: OVP_A is at HV if D202 fails short")
 				(field
@@ -2956,11 +3426,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17902")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 10k")
+				(value "1206W4F1002T5E")
 			)
 			(property
 				(name "Notes")
@@ -2987,6 +3457,78 @@
 				(tstamps "/0efef555-cc19-57eb-b53e-ba8a12f23312/")
 			)
 			(tstamps "014eb9c3-4603-509a-9c8d-b1e75171ccf5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R219")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25804")
+				(field
+					(name "MPN") "0603WAF1002T5E")
+				(field
+					(name "Notes") "D202's leakage must not turn Q202 on")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1002T5E")
+			)
+			(property
+				(name "Notes")
+				(value "D202's leakage must not turn Q202 on")
+			)
+			(property
+				(name "Sheetname")
+				(value "Boost")
+			)
+			(property
+				(name "Sheetfile")
+				(value "boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Boost/")
+				(tstamps "/0efef555-cc19-57eb-b53e-ba8a12f23312/")
+			)
+			(tstamps "988b871c-6db0-5090-bed2-8aab833401cc")
 			(units
 				(unit
 					(name "A")
@@ -3106,10 +3648,9 @@
 			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4-5.08_1x04_P5.08mm_Horizontal")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C5443561")
 				(field
-					(name "MPN") "MKDS 1,5/4-5,08 (1715747)")
+					(name "MPN") "1715747")
 				(field
 					(name "Notes") "through-hole: hand-solder or consign; 2.48 mm between pads")
 				(field
@@ -3128,11 +3669,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C5443561")
 			)
 			(property
 				(name "MPN")
-				(value "MKDS 1,5/4-5,08 (1715747)")
+				(value "1715747")
 			)
 			(property
 				(name "Notes")
@@ -3571,10 +4112,9 @@
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C28323")
 				(field
-					(name "MPN") "0805 X7R 1 uF 50 V")
+					(name "MPN") "CL21B105KBFNNNE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
@@ -3591,11 +4131,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C28323")
 			)
 			(property
 				(name "MPN")
-				(value "0805 X7R 1 uF 50 V")
+				(value "CL21B105KBFNNNE")
 			)
 			(property
 				(name "Sheetname")
@@ -3634,14 +4174,13 @@
 		)
 		(comp
 			(ref "C402")
-			(value "10u 10V")
+			(value "10u 25V")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C15850")
 				(field
-					(name "MPN") "0805 X5R 10 uF 10 V")
+					(name "MPN") "CL21A106KAYNNNE")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
@@ -3658,11 +4197,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C15850")
 			)
 			(property
 				(name "MPN")
-				(value "0805 X5R 10 uF 10 V")
+				(value "CL21A106KAYNNNE")
 			)
 			(property
 				(name "Sheetname")
@@ -3701,13 +4240,13 @@
 		)
 		(comp
 			(ref "C403")
-			(value "4.7u 10V")
+			(value "4.7u 16V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "C19666")
 				(field
-					(name "MPN") "CL10A475KQ8NNNC")
+					(name "MPN") "CL10A475KO8NNNC")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -3728,7 +4267,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10A475KQ8NNNC")
+				(value "CL10A475KO8NNNC")
 			)
 			(property
 				(name "Sheetname")
@@ -3905,7 +4444,7 @@
 				(field
 					(name "LCSC") "C57112")
 				(field
-					(name "MPN") "CL10B103KB8NNNC")
+					(name "MPN") "0603B103K500NT")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -3926,7 +4465,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "CL10B103KB8NNNC")
+				(value "0603B103K500NT")
 			)
 			(property
 				(name "Sheetname")
@@ -4190,10 +4729,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17927")
 				(field
-					(name "MPN") "1206 1 % 1M, 200 V working")
+					(name "MPN") "1206W4F1004T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -4210,11 +4748,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17927")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 1M, 200 V working")
+				(value "1206W4F1004T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -4257,10 +4795,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17927")
 				(field
-					(name "MPN") "1206 1 % 1M, 200 V working")
+					(name "MPN") "1206W4F1004T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -4277,11 +4814,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17927")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 1M, 200 V working")
+				(value "1206W4F1004T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -4324,10 +4861,9 @@
 			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C17927")
 				(field
-					(name "MPN") "1206 1 % 1M, 200 V working")
+					(name "MPN") "1206W4F1004T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
@@ -4344,11 +4880,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C17927")
 			)
 			(property
 				(name "MPN")
-				(value "1206 1 % 1M, 200 V working")
+				(value "1206W4F1004T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -4391,10 +4927,9 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC")
-				)
+					(name "LCSC") "C23172")
 				(field
-					(name "MPN") "0603 1 % 43k")
+					(name "MPN") "0603WAF4302T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -4411,11 +4946,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C23172")
 			)
 			(property
 				(name "MPN")
-				(value "0603 1 % 43k")
+				(value "0603WAF4302T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -4849,7 +5384,7 @@
 				(field
 					(name "MPN") "TL431BIDBZR")
 				(field
-					(name "Notes") "3V3 shunt clamp for the D202-short fault (README); off in normal use")
+					(name "Notes") "3V3 shunt clamp for current that enters through D203 (README); off in normal use")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
@@ -4874,7 +5409,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "3V3 shunt clamp for the D202-short fault (README); off in normal use")
+				(value "3V3 shunt clamp for current that enters through D203 (README); off in normal use")
 			)
 			(property
 				(name "Sheetname")
@@ -4907,6 +5442,645 @@
 						(pin
 							(num "2")
 						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP1")
+			(value "GND")
+			(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pad or hole, not a part")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pad or hole, not a part")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "55c9558e-1cec-5a15-931f-e4f6b319d7a1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP2")
+			(value "GND")
+			(footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pad or hole, not a part")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pad or hole, not a part")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "844932bc-8deb-5b5a-bc86-860a18cbf7e3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP3")
+			(value "V12")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pad or hole, not a part")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pad or hole, not a part")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "f460b065-a101-5a6b-8c27-3fcd30f569a6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP4")
+			(value "3V3")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pad or hole, not a part")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pad or hole, not a part")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "858c6618-9f44-5913-9006-567a4b9a9477")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP5")
+			(value "SHDN")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pad or hole, not a part")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pad or hole, not a part")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "35ace13b-e50c-5f1d-af83-c993fd7c9885")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP6")
+			(value "INTVCC")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pad or hole, not a part")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pad or hole, not a part")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "07ff10ef-1da2-5184-8419-12fa6bbb3b1d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP7")
+			(value "SW_SRC")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pad or hole, not a part")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pad or hole, not a part")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "ad32d045-e369-5cac-9e49-c0f2814a4d7c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP9")
+			(value "OVP_B")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pad or hole, not a part")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pad or hole, not a part")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "96cd3ded-278e-5db3-bf34-c3e8527699e5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP10")
+			(value "HV_MON")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pad or hole, not a part")
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pad or hole, not a part")
+			)
+			(property
+				(name "Sheetname")
+				(value "Test points")
+			)
+			(property
+				(name "Sheetfile")
+				(value "test_points.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Test points/")
+				(tstamps "/020d9541-aca9-5fe6-947b-77efba114cab/")
+			)
+			(tstamps "407c6592-3c66-51a0-afda-9729ddff4f52")
+			(units
+				(unit
+					(name "A")
+					(pins
 						(pin
 							(num "1")
 						)
@@ -4992,6 +6166,36 @@
 				(pin
 					(num "4")
 					(name "Pin_4")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Connector")
+			(part "TestPoint")
+			(description "test point")
+			(footprints
+				(fp "Pin*")
+				(fp "Test*")
+			)
+			(fields
+				(field
+					(name "Reference") "TP")
+				(field
+					(name "Value") "TestPoint")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "test point")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
 					(type "passive")
 				)
 			)
@@ -5265,6 +6469,43 @@
 				(pin
 					(num "2")
 					(name "A2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "D_Zener")
+			(description "Zener diode")
+			(footprints
+				(fp "TO-???*")
+				(fp "*_Diode_*")
+				(fp "*SingleDiode*")
+				(fp "D_*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D_Zener")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Zener diode")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
 					(type "passive")
 				)
 			)
@@ -5690,6 +6931,48 @@
 			)
 		)
 		(libpart
+			(lib "Transistor_BJT")
+			(part "MMBT3904")
+			(description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
+			(docs "https://www.onsemi.com/pdf/datasheet/pzt3904-d.pdf")
+			(footprints
+				(fp "SOT?23*")
+			)
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "MMBT3904")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet") "https://www.onsemi.com/pdf/datasheet/pzt3904-d.pdf")
+				(field
+					(name "Description") "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
+				(field
+					(name "Sim.Device") "NPN")
+				(field
+					(name "Sim.Pins") "1=B 2=E 3=C")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "B")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "E")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "C")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
 			(lib "Transistor_FET")
 			(part "IPD50R380CE")
 			(description "14.1A Id, 500V Vds, CoolMOS N-Channel Power MOSFET, 380mOhm Ron, 24.8nC Qg (typ), TO-252-2")
@@ -5723,6 +7006,66 @@
 				(pin
 					(num "3")
 					(name "S")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "hvboost")
+			(part "AO4485_PMOS")
+			(description "-40 V 15 mohm P-channel MOSFET, SO-8")
+			(docs "https://www.aosmd.com/res/datasheets/AO4485.pdf")
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "AO4485")
+				(field
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+				(field
+					(name "Datasheet") "https://www.aosmd.com/res/datasheets/AO4485.pdf")
+				(field
+					(name "Description") "-40 V 15 mohm P-channel MOSFET, SO-8")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "S")
+					(type "power_out")
+				)
+				(pin
+					(num "2")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "D")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "D")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "D")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "D")
 					(type "passive")
 				)
 			)
@@ -5868,11 +7211,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R218")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
 				(ref "U201")
 				(pin "2")
 				(pinfunction "FBX_2")
@@ -6002,53 +7340,27 @@
 		)
 		(net
 			(code "12")
-			(name "/Boost/SHDN")
+			(name "/Boost/VC")
 			(class "Default")
 			(node
-				(ref "C204")
+				(ref "C212")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R201")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R202")
+				(ref "R204")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U201")
-				(pin "9")
-				(pinfunction "~{SHDN}/UVLO_9")
+				(pin "1")
+				(pinfunction "VC_1")
 				(pintype "input")
 			)
 		)
 		(net
 			(code "13")
-			(name "/Boost/SW_SRC")
-			(class "Default")
-			(node
-				(ref "Q201")
-				(pin "3")
-				(pinfunction "S_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "R207")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R208")
-				(pin "1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "14")
 			(name "/Boost/VC_RC")
 			(class "Default")
 			(node
@@ -6063,7 +7375,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "14")
 			(name "/HV Outputs/B1")
 			(class "Default")
 			(node
@@ -6084,7 +7396,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "15")
 			(name "/HV Outputs/B2")
 			(class "Default")
 			(node
@@ -6105,7 +7417,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "16")
 			(name "/HV Outputs/OUT1")
 			(class "Default")
 			(node
@@ -6122,7 +7434,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "17")
 			(name "/HV Outputs/OUT2")
 			(class "Default")
 			(node
@@ -6135,6 +7447,28 @@
 				(ref "Q302")
 				(pin "2")
 				(pinfunction "C_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "18")
+			(name "/Input/RP_G")
+			(class "Default")
+			(node
+				(ref "D102")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "4")
+				(pinfunction "G_4")
+				(pintype "input")
+			)
+			(node
+				(ref "R101")
+				(pin "1")
 				(pintype "passive")
 			)
 		)
@@ -6156,6 +7490,40 @@
 		)
 		(net
 			(code "20")
+			(name "/Input/VIN_F")
+			(class "Default")
+			(node
+				(ref "F101")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "5")
+				(pinfunction "D_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "6")
+				(pinfunction "D_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "7")
+				(pinfunction "D_7")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "8")
+				(pinfunction "D_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "21")
 			(name "/MCU/CLAMP_REF")
 			(class "Default")
 			(node
@@ -6176,33 +7544,23 @@
 			)
 		)
 		(net
-			(code "21")
-			(name "/MCU/HV_MON")
+			(code "22")
+			(name "/MCU/LED_ST")
 			(class "Default")
 			(node
-				(ref "C406")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R403")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R404")
+				(ref "R405")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U402")
-				(pin "7")
-				(pinfunction "PA0_7")
+				(pin "11")
+				(pinfunction "PA4_11")
 				(pintype "bidirectional")
 			)
 		)
 		(net
-			(code "22")
+			(code "23")
 			(name "/MCU/LED_ST_A")
 			(class "Default")
 			(node
@@ -6218,7 +7576,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "24")
 			(name "/MCU/MON_A")
 			(class "Default")
 			(node
@@ -6233,7 +7591,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "25")
 			(name "/MCU/MON_B")
 			(class "Default")
 			(node
@@ -6248,7 +7606,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "26")
 			(name "/MCU/NRST")
 			(class "Default")
 			(node
@@ -6270,7 +7628,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "27")
 			(name "/MCU/SCL")
 			(class "Default")
 			(node
@@ -6287,7 +7645,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "28")
 			(name "/MCU/SDA")
 			(class "Default")
 			(node
@@ -6304,7 +7662,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "29")
 			(name "/MCU/SWCLK")
 			(class "Default")
 			(node
@@ -6321,7 +7679,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "30")
 			(name "/MCU/SWDIO")
 			(class "Default")
 			(node
@@ -6338,7 +7696,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "31")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -6380,6 +7738,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "TP4")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U401")
 				(pin "3")
 				(pinfunction "VOUT_3")
@@ -6399,7 +7763,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "32")
 			(name "CH1")
 			(class "Default")
 			(node
@@ -6415,7 +7779,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "33")
 			(name "CH2")
 			(class "Default")
 			(node
@@ -6431,7 +7795,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "34")
 			(name "EN_MCU")
 			(class "Default")
 			(node
@@ -6448,7 +7812,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "35")
 			(name "GND")
 			(class "Default")
 			(node
@@ -6513,6 +7877,16 @@
 			)
 			(node
 				(ref "C210")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C211")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C212")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -6589,6 +7963,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "Q202")
+				(pin "2")
+				(pinfunction "E_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "Q301")
 				(pin "3")
 				(pinfunction "E_3")
@@ -6598,6 +7978,11 @@
 				(ref "Q302")
 				(pin "3")
 				(pinfunction "E_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R101")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
@@ -6631,6 +8016,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R219")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R302")
 				(pin "2")
 				(pintype "passive")
@@ -6648,6 +8038,18 @@
 			(node
 				(ref "R407")
 				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP1")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP2")
+				(pin "1")
+				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
@@ -6682,7 +8084,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "HV")
 			(class "Default")
 			(node
@@ -6740,7 +8142,61 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
+			(name "HV_MON")
+			(class "Default")
+			(node
+				(ref "C406")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R403")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R404")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP10")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U402")
+				(pin "7")
+				(pinfunction "PA0_7")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "38")
+			(name "INTVCC")
+			(class "Default")
+			(node
+				(ref "C203")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP6")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "8")
+				(pinfunction "INTVCC_8")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "39")
 			(name "Net-(Q201-G)")
 			(class "Default")
 			(node
@@ -6756,23 +8212,7 @@
 			)
 		)
 		(net
-			(code "37")
-			(name "Net-(U201-INTVCC)")
-			(class "Default")
-			(node
-				(ref "C203")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U201")
-				(pin "8")
-				(pinfunction "INTVCC_8")
-				(pintype "output")
-			)
-		)
-		(net
-			(code "38")
+			(code "40")
 			(name "Net-(U201-RT)")
 			(class "Default")
 			(node
@@ -6788,7 +8228,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "41")
 			(name "Net-(U201-SS)")
 			(class "Default")
 			(node
@@ -6804,39 +8244,104 @@
 			)
 		)
 		(net
-			(code "40")
-			(name "Net-(U201-VC)")
+			(code "42")
+			(name "OVP_B")
 			(class "Default")
 			(node
-				(ref "R204")
+				(ref "C211")
 				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q202")
+				(pin "1")
+				(pinfunction "B_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R218")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R219")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP9")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "43")
+			(name "SHDN")
+			(class "Default")
+			(node
+				(ref "C204")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q202")
+				(pin "3")
+				(pinfunction "C_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R201")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R202")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP5")
+				(pin "1")
+				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U201")
-				(pin "1")
-				(pinfunction "VC_1")
+				(pin "9")
+				(pinfunction "~{SHDN}/UVLO_9")
 				(pintype "input")
 			)
 		)
 		(net
-			(code "41")
-			(name "Net-(U402-PA4)")
+			(code "44")
+			(name "SW_SRC")
 			(class "Default")
 			(node
-				(ref "R405")
+				(ref "Q201")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R207")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "U402")
-				(pin "11")
-				(pinfunction "PA4_11")
-				(pintype "bidirectional")
+				(ref "R208")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP7")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
 			)
 		)
 		(net
-			(code "42")
+			(code "45")
 			(name "V12")
 			(class "Default")
 			(node
@@ -6876,12 +8381,37 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "F101")
-				(pin "2")
+				(ref "D102")
+				(pin "1")
+				(pinfunction "K_1")
 				(pintype "passive")
 			)
 			(node
 				(ref "L201")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "power_out")
+			)
+			(node
+				(ref "Q101")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP3")
 				(pin "1")
 				(pinfunction "1_1")
 				(pintype "passive")
@@ -6900,7 +8430,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "46")
 			(name "unconnected-(U402-PA5-Pad12)")
 			(class "Default")
 			(node
@@ -6911,7 +8441,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "47")
 			(name "unconnected-(U402-PA6-Pad13)")
 			(class "Default")
 			(node
@@ -6922,7 +8452,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "48")
 			(name "unconnected-(U402-PA7-Pad14)")
 			(class "Default")
 			(node
@@ -6933,7 +8463,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "49")
 			(name "unconnected-(U402-PA8{slash}PB0{slash}PB1{slash}PB2-Pad15)")
 			(class "Default")
 			(node
@@ -6944,7 +8474,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "50")
 			(name "unconnected-(U402-PB3{slash}PB4{slash}PB5{slash}PB6-Pad20)")
 			(class "Default")
 			(node
@@ -6955,7 +8485,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "51")
 			(name "unconnected-(U402-PB7{slash}PB8-Pad1)")
 			(class "Default")
 			(node
@@ -6966,7 +8496,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "52")
 			(name "unconnected-(U402-PB9{slash}PC14-Pad2)")
 			(class "Default")
 			(node
@@ -6977,7 +8507,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "53")
 			(name "unconnected-(U402-PC15-Pad3)")
 			(class "Default")
 			(node

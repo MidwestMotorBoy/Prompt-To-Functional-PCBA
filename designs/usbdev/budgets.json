@@ -318,6 +318,22 @@
    "why": "WS2812B VDD: it switches 3 x 12 mA at about 2 kHz"
   },
   {
+   "kind": "decouple",
+   "pin": "U103.1",
+   "cap": "C104",
+   "mm_max": 3,
+   "hard": false,
+   "why": "TPS2553 input capacitor: TI asks for 0.1 uF as close to IN and GND as possible (SLVS841G table 5-1)"
+  },
+  {
+   "kind": "near",
+   "part": "R104",
+   "to": "U103.5",
+   "mm_max": 3,
+   "hard": false,
+   "why": "current-limit resistor at ILIM: noise on this node moves the limit"
+  },
+  {
    "kind": "esd_path",
    "connector_pins": [
     "J101.A6",
@@ -339,12 +355,15 @@
    ],
    "tvs": "U101.5",
    "allow_before": [
-    "C101"
+    "C101",
+    "C104",
+    "R105",
+    "TP1"
    ],
    "stub_mm_max": 2.0,
    "gnd_vias_min": 1,
    "hard": false,
-   "why": "VBUS pin of the array (its rail clamp) on VBUS before the fuse F101; C101 (the bypass at the receptacle) may branch off first. A long stub to pin 5 makes the rail clamp late."
+   "why": "VBUS pin of the array (its rail clamp) on VBUS before the current-limited switch U103; C101, C104 (the bypasses at the receptacle and at U103), R105 (1 ohm, the damping branch) and TP1 (a bare test pad, nothing to protect) may branch off first. A long stub to pin 5 makes the rail clamp late."
   },
   {
    "kind": "crystal",

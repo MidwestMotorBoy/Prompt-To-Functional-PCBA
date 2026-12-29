@@ -4,9 +4,11 @@
 For every BOM line (one per LCSC code, or per value+footprint when there is none):
   FAIL  no LCSC code on a part that must be fitted; code not in JLC's list (sold out, or not a JLC part);
         stock under what the order needs (qty x boards + attrition); code is a different part from what the design
-        asks for (resistance, capacitance, voltage, dielectric, tolerance, package, LED colour, or another MPN).
+        asks for (resistance, capacitance, voltage, dielectric, tolerance, package, LED colour, crystal frequency, or
+        another MPN).
   WARN  stock under 10x the need; sold out at JLC in the last 120 days (from the daily history); extended part
-        (Economic loading fee); the code left JLC's basic/preferred list; catalogue MPN differs from the design's.
+        (Economic loading fee); the code left JLC's basic/preferred list; catalogue MPN is not the design's MPN
+        though the value fits (one of the two is wrong).
   For failed and extended resistors, capacitors and LEDs it lists in-stock replacements, basic parts first.
 Also estimates the assembly fees for Economic and Standard PCBA (JLC's published fee sheet; an estimate, not a quote).
 
@@ -111,11 +113,14 @@ def main():
         elif stock < need: L["fail"].append("%d in stock, the order needs %d" % (stock, need))
         elif stock < 10 * need: L["warn"].append("thin stock: %d, under 10x the need of %d" % (stock, need))
         if h["gone_recent"]: L["warn"].append("sold out at JLC %d time(s) since %s, last on %s" % (len(h["gone_recent"]), since, h["gone_recent"][-1]))
-        if row and want:
-            why = pl.mismatch(want, pl.part_spec(row))
-            if why: L["fail"].append("code %s is %s %s: %s" % (lcsc, row["mpn"], row["pkg"], "; ".join(why)))
-        elif L.get("cat_mpn") and pl.mpn_differs(L["mpn"], L["cat_mpn"]):
-            L["fail"].append("code %s is %s, design MPN is %s" % (lcsc, L["cat_mpn"], L["mpn"]))
+        seen = set()  # one code can stand on lines that differ in value or MPN: check each different line
+        for r in refs:
+            v = (comps[r].get("value", ""), comps[r].get("footprint", ""), comps[r].get("fields", {}).get("MPN", ""))
+            if v in seen: continue
+            seen.add(v)
+            bad, odd = pl.code_faults(comps[r], lcsc, L.get("cat_mpn"), row["pkg"] if row else "", row, (row or so or {"desc": ""})["desc"])
+            tag = "" if len(refs) == 1 or v == (L["value"], c.get("footprint", ""), L["mpn"]) else r + ": "
+            L["fail"] += [tag + x for x in bad]; L["warn"] += [tag + x for x in odd]
         if typ == "e": L["warn"].append("extended part ($%.2f loading fee on Economic)" % FEES["economic"]["loading_extended"])
         if basic and basic["last_seen"] and basic["last_seen"] < m.get("basic_list_date", "") and typ == "e":
             L["warn"].append("left JLC's basic/preferred list on %s" % basic["last_seen"])

@@ -1,6 +1,7 @@
 {
  "part": "RP2040",
- "pdf": "rp2040-datasheet.pdf (not in the repo; the pin table and the circuit were checked against 'Hardware design with RP2040', RP-008279-DS-2, read through a web fetch 2026-12-16)",
+ "pdf": "rp2040-datasheet.pdf",
+ "pdf_about": "(Raspberry Pi, read 2026-12-27); circuit: hardware-design-with-rp2040.pdf",
  "abs_max": [
   {
    "pins": [
@@ -10,17 +11,17 @@
     "ADC_AVDD"
    ],
    "max_v": 3.63,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: datasheet 5.5.1 absolute maximum ratings: I/O supply -0.5 3.63"
+   "page": 591,
+   "quote": "IOVDD −0.5 3.63 V"
   },
   {
    "pins": [
     "DVDD",
     "VREG_VOUT"
    ],
-   "max_v": 1.21,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: core supply -0.5 1.21"
+   "max_v": 1.16,
+   "page": 599,
+   "quote": "DVDD Digital core 1.05 1.1 1.16 V"
   },
   {
    "pins": [
@@ -50,10 +51,6 @@
     "GPIO23",
     "GPIO24",
     "GPIO25",
-    "GPIO26/ADC0",
-    "GPIO27/ADC1",
-    "GPIO28/ADC2",
-    "GPIO29/ADC3",
     "RUN",
     "SWCLK",
     "SWDIO",
@@ -68,9 +65,22 @@
     "USB_DP",
     "USB_DM"
    ],
-   "max_v": 3.63,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: voltage at an I/O pin -0.5 IOVDD + 0.5; 3.63 used here so a pin is never above the highest supply"
+   "follows": "IOVDD",
+   "max_v": 0.5,
+   "page": 592,
+   "quote": "Voltage at IO VPIN −0.5 IOVDD + 0.5 V"
+  },
+  {
+   "pins": [
+    "GPIO26/ADC0",
+    "GPIO27/ADC1",
+    "GPIO28/ADC2",
+    "GPIO29/ADC3"
+   ],
+   "follows": "ADC_AVDD",
+   "max_v": 0,
+   "page": 594,
+   "quote": "VPIN_ADC 0 ADC_AVDD V"
   }
  ],
  "cap_on": [
@@ -79,24 +89,24 @@
     "VREG_VIN"
    ],
    "min_uf": 1,
-   "page": 0,
-   "quote": "Hardware design with RP2040, 2.1.3 (web fetch, paraphrased): the internal regulator needs 1 uF close to VREG_VIN and VREG_VOUT"
+   "page": 155,
+   "quote": "The regulator must have 1 μF capacitors placed close to its input (VREG_VIN) and output (VREG_VOUT) pins."
   },
   {
    "pins": [
     "VREG_VOUT"
    ],
    "min_uf": 1,
-   "page": 0,
-   "quote": "Hardware design with RP2040, 2.1.3 (web fetch, paraphrased): 1 uF close to VREG_VOUT"
+   "page": 155,
+   "quote": "The regulator must have 1 μF capacitors placed close to its input (VREG_VIN) and output (VREG_VOUT) pins."
   }
  ],
  "facts": {
   "VREG_VOUT": {
    "value": 1.1,
    "unit": "V",
-   "page": 0,
-   "quote": "UNVERIFIED from memory: on-chip regulator nominal output 1.1 V"
+   "page": 599,
+   "quote": "DVDD Digital core 1.05 1.1 1.16 V"
   },
   "XTAL_MHZ": {
    "value": 12,
@@ -104,5 +114,9 @@
    "page": 0,
    "quote": "Hardware design with RP2040, 2.3 (web fetch, paraphrased): 12 MHz crystal ABM8-272-T3, 10 pF load, two 15 pF capacitors, 1 kohm series resistor"
   }
- }
+ },
+ "notes": [
+  "USB_VDD, VREG_VIN and ADC_AVDD have no row in the absolute maximum table; their recommended maximum is also 3.63 V (p.599).",
+  "The sheet gives no absolute maximum for DVDD; the recommended maximum 1.16 V is used (an earlier file said 1.21 V from memory)."
+ ]
 }

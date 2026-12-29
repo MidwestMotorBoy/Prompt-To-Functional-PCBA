@@ -1,0 +1,192 @@
+{
+ "board": "usbdev",
+ "role": "layout",
+ "findings": [
+  {
+   "id": "usbdev-L1",
+   "severity": "should_fix",
+   "title": "The USB-C receptacle mouth sits 0.55 mm inside the board edge instead of flush or proud, so the plug's overmold can hit the board edge before it is fully home.",
+   "where": "J101 at (104.2, 115.0) rot -90, left Edge.Cuts x = 100.0; body front face (F.Fab) at x = 100.55",
+   "evidence": "Footprint HRO TYPE-C-31-M-12: F.Fab body is y = -3.65..+3.65, so the mouth lies 3.65 mm from the origin: 104.2 - 3.65 = 100.55, 0.55 mm inside the edge. (A dump of the board gives the F.Fab outline box as x 100.5 to 100.6, i.e. a 0.1 mm line centred on 100.55.) The KiCad file for this HRO part has no 'PCB Edge' mark. Computed from other KiCad 10 USB-C files that do have both a PCB Edge line and an F.Fab body: mouth past the edge by 2.75 mm (Amphenol 124019772112A), 1.0 (CNCTech), 0 (G-Switch 7025), 0 (GCT USB4110), 0.5 (JAE DX07S016), 0.18 (Molex 105450), 0.5 (Palconn UTC16): seven of seven flush or proud, none recessed. The Type-C receptacle shell is 6.20 mm long (USB-IF ECN, web). Plug shell about 6.65 mm and overmold up to about 6.5 mm high (both memory) leave only about 0.45 mm between overmold and mouth when mated; the connector axis is only about 1.6 mm above the board (body height 3.21 mm, web), so an overmold half-height above that reaches below the board's top face. 0.55 mm recess > 0.45 mm gap: about 0.1 mm short nominally, before outline and placement tolerance.",
+   "evidence_source": "computed",
+   "consequence": "Slim-moulded cables work; cables with a full-size overmold bottom out on the board edge, seat shallow, do not latch well or drop out when moved.",
+   "fix": "Move J101 so the mouth is 0.3 to 0.5 mm proud: x = 103.35 to 103.15 (the front shell pads then still start 1.3 mm or more inside the edge), and shift CC / ESD parts with it. Confirm against the HRO drawing's board-edge line first. If the same offset was used on PD Tap, check that board too.",
+   "confidence": 0.72,
+   "missed_because": "mech.json says 'mouth at the left edge', but nothing compares the footprint's body outline with Edge.Cuts; the 0.2 mm edge-clearance rule only looks at copper, and the footprint carries no PCB Edge line. README item 7 left the overhang as an unchecked open item.",
+   "general_rule": "For every edge connector compute body-front minus board-edge from the footprint's body outline and require it to match the maker's board-edge line (USB-C: 0 mm or proud, never recessed). A connector position copied from another board is not evidence.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbdev-L2",
+   "severity": "should_fix",
+   "title": "The 0.5 A polyfuse sits between the two hottest parts and cannot reliably hold the board's own 0.35 A when warm.",
+   "where": "F101 (110.9, 110.3), pad 2 (VBUS_F) 2.0 mm in y from D101's body (109.6, 107.35) and 2.55 mm from U102 pin 3 (113.45, 110.25)",
+   "evidence": "The repo's thermal.py on this board with the declared heat (U102 0.47 W, D101 0.14 W) gives +19 K / +23 K at F101 pads 1 / 2; with assumed 0.17 W in the RP2040 and 0.05 W in the fuse, +26 / +32 K (model error 19 % RMS). Rerating table of a representative part, Littelfuse 0805L050 (web, table on p.2, asked twice): hold 0.50 A at 20 C, 0.40 at 40, 0.37 at 50, 0.33 at 60, 0.29 at 70, 0.23 at 85. Declared draw 0.35 A (budgets.json). At 25 C ambient the fuse sits at about 48 C: 0.37 A, no real margin. At 40 C ambient about 63 C: 0.32 A, below the load. At the 60 C ambient of ENV-001 about 83 C: 0.24 A, 31 % below the load. Even with no board heating the 60 C figure (0.33 A) is under 0.35 A. F101 has no chosen part yet, so other makers may differ slightly.",
+   "evidence_source": "web",
+   "consequence": "The board runs on the bench, then browns out or drops off USB after some minutes in a warm place or with 200 mA taken from 3V3, and stays dead until it cools.",
+   "fix": "Use a part that holds at least 0.35 A at 85 C: the same maker's 0805L110 is listed at 0.52 A at 85 C (0805L100 at 0.42 A), same footprint; accept the higher trip current. Also move F101 away from D101 / U102, e.g. to the VBUS pads at y = 117.5. Change FLT-002, which says 0.5 A.",
+   "confidence": 0.85,
+   "missed_because": "The checks compare the load with the fuse's room-temperature hold current; the thermal model reports only parts that make heat, not parts that are sensitive to it.",
+   "general_rule": "Check a resettable fuse at its own local temperature (maximum ambient plus the board rise at its pads) against the maker's rerating table, and keep it off the heat sources.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbdev-L3",
+   "severity": "should_fix",
+   "title": "The silkscreen does not say what any header pin or button is, and most reference texts are piled on each other.",
+   "where": "J301 (28 header pins with J302), J303, J304, SW301, SW302; refs round U201 and U101; F.Silkscreen",
+   "evidence": "A dump of the board finds no silkscreen text except reference designators (0 board texts, 0 footprint silk texts). J302 pin 1 is 5V, pin 3 is 3V3 and J301 pin 1 is GND with nothing printed; the README says the pinout is the board's own, not a Pico's. The buttons read SW301 / SW302, not BOOTSEL / RESET, and SW301's text spans y 98.95 to 100.65, so 1.05 of its 1.70 mm is off the board (edge y = 100). 36 of 57 references overlap another by more than 0.2 x 0.2 mm (e.g. C206 on C207 by 4.1 x 0.67 mm, R202 on R203 by 4.1 x 0.65 mm).",
+   "evidence_source": "computed",
+   "consequence": "The user counts pins against the README each time; one slip puts 5 V on a neighbour, and the pins are not 5 V tolerant with IOVDD off (bring-up plan). Hand rework round the MCU needs the placement drawing.",
+   "fix": "Print the net name at each header pin (the 25 mm between the rows and the bottom side are free; the bottom is where labels are readable next to the pins), BOOT and RESET at the buttons, 3V3/SDA/SCL/GND at J304, SWCLK/GND/SWDIO at J303, board name and revision. Move or hide the 0402 references inside the cluster.",
+   "confidence": 0.9,
+   "missed_because": "silk_overlap and silk_over_copper are only warnings and count strokes; no check asks whether a pin that people wire to has a printed name.",
+   "general_rule": "Every pin a person connects to by hand, every button and every LED carries its function on the silkscreen, supplies first; a gate can check for a text with the net name next to each header pin.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbdev-L4",
+   "severity": "should_fix",
+   "title": "The 25.4 mm header spacing does fit a breadboard's holes but leaves no free hole beside one of the two rows.",
+   "where": "J301 row y = 127.7, J302 row y = 102.3, 25.4 mm apart; MECH-004 'so the board plugs into a breadboard'",
+   "evidence": "A standard breadboard has columns a-e and f-j on a 2.54 mm pitch with 7.62 mm between e and f (common figure, memory), so a to j is 4 + 3 + 4 = 11 pitches = 27.94 mm. A row spacing of 10 pitches (25.4 mm) can only sit in a and i or in b and j: one free hole per pin on one side, none on the other. The free holes also lie under or just beside the 30 mm wide board (row to board edge 2.3 mm), so the one free column, 2.54 mm away, is only 0.24 mm outside the edge.",
+   "evidence_source": "computed",
+   "consequence": "On a normal breadboard all pins of one header row are unreachable except by wires pushed under the board beforehand.",
+   "fix": "Use 22.86 mm (9 pitches: one free hole each side) or less; 17.78 mm (7 pitches: two each side) as on a Pico. If the 30 mm width stays, drop the breadboard claim and fit the headers pins-up or as sockets.",
+   "confidence": 0.85,
+   "missed_because": "The requirement was turned into 'rows on a 2.54 mm multiple', which the board meets; nobody counted the holes left over.",
+   "general_rule": "For a breadboard module: free holes in total = 11 minus the row spacing in pitches. Require at least 2 (one each side), and check the board's edge does not cover them.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbdev-L5",
+   "severity": "improve",
+   "title": "The ground pins of the hand-soldered headers are joined solidly to two full ground planes.",
+   "where": "J301.1 (107.0, 127.7), J302.2 (109.54, 102.3), J303.2 (153.1, 109.54), GND on In1.Cu and B.Cu; J301.14 and J302.3 solid into the In2 3V3 pour; no thermal relief on any zone",
+   "evidence": "All 9 zones have pad connection = 2 (full) and no header pad overrides it (local setting -1, inherit); copper_In1.png and copper_B.png show no gap round these pins. The planes cover nearly all of the 55 x 30 mm board. The headers have no LCSC number, so they are likely fitted by hand. Current per header pin is under 0.35 A, so solid joints buy nothing.",
+   "evidence_source": "computed",
+   "consequence": "The GND pins take far longer to wet than their neighbours: cold joints on the ground pin of a header, the worst pin to have one, and hard desoldering.",
+   "fix": "Set the plated header pads to thermal relief (4 spokes of 0.3 to 0.5 mm, 0.25 mm gap) and keep solid joints for vias, the LDO tab and exposed pads. A zone setting of 'thermal relief for PTH pads only' does this in one step.",
+   "confidence": 0.85,
+   "missed_because": "DRC flags starved spokes, never missing ones, and the layout tool joins every pad solidly for loss, which suits power boards.",
+   "general_rule": "Solid plane joints only where current or heat needs them; hand-soldered through-hole pins on planes get thermal relief.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbdev-L6",
+   "severity": "improve",
+   "title": "There is no test point for the 1.1 V core rail although the bring-up plan measures it at several stages, and the nearest probe spot is next to 3.3 V.",
+   "where": "DVDD: C211.1 (132.58, 113.55), C209.1 (131.85, 117.14), C208.1 (142.22, 114.10); neighbour C210.1 on 3V3 at (132.58, 112.52)",
+   "evidence": "The board has 57 footprints and none is a test point. bringup/plan.md asks for DVDD ohms (S1.R.DVDD) and volts (S2BENCH, S4B, S4C) and names a probe slip putting 3.3 V on the 1.21 V net as a hazard. C210.1 and C211.1 are 1.03 mm apart with 0.62 mm high pads: a 0.41 mm gap, less than a multimeter tip.",
+   "evidence_source": "computed",
+   "consequence": "One slip while measuring the core rail puts 3.3 V on it and can kill the RP2040.",
+   "fix": "Add a 1 mm pad on DVDD with a GND pad beside it, away from 3V3 (free F.Cu area near (126, 107)), and one on VBUS_F. Until then probe C208.1 on the right side of the chip.",
+   "confidence": 0.8,
+   "missed_because": "The bring-up plan is written after the layout and nothing checks that each measured net has a place to put a probe.",
+   "general_rule": "Every net the bring-up plan measures needs a pad of 1 mm or more, or a header pin, with no higher-voltage copper within a probe tip's width.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbdev-L7",
+   "severity": "improve",
+   "title": "Each 14-pin header row has one ground pin at its far end, so fast outputs have a return path up to about 30 mm away.",
+   "where": "J301.1 GND (107.0, 127.7) with GP11 at pin 13 (137.48, 127.7); J302.2 GND (109.54, 102.3) with GP16 at pin 14 (140.02, 102.3), ADC inputs at pins 5 to 8",
+   "evidence": "Pin 1 to pin 13 is 12 x 2.54 = 30.5 mm. 'Hardware design with RP2040', section on I/Os: 'It is good practice to include many grounds on I/O connectors ... provide plenty of potential return paths'. The ADC inputs share the single GND pin of J302 with GP16-21 and with whatever load is on 5V / 3V3 (up to 0.2 A).",
+   "evidence_source": "datasheet",
+   "consequence": "Noisy readings and ringing with SPI or fast clocks on jumper wires, and an ADC ground offset from load current in the shared ground wire and pin.",
+   "fix": "Give each row a ground in the middle and at the end, and one next to GP26-GP29 for analog return (row length can grow from 14 to 16 pins: 38.1 mm between end pins, still clear of SW301 at x = 144.4).",
+   "confidence": 0.7,
+   "missed_because": "The pin order was chosen for a crossing-free fan-out and the checks see one net called GND, not where its pins are.",
+   "general_rule": "I/O headers: at least one ground per 4 to 6 signals, spread along the row, with a separate ground next to analog inputs.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: USB impedance is a formula result",
+   "status": "STILL THERE",
+   "note": "No fab figure. The soft impedance rule fails (69 % of the length in band); harmless at full speed."
+  },
+  {
+   "item": "README 2: crystal has no LCSC number",
+   "status": "STILL THERE",
+   "note": "Y201 is on the unsourced list. The layout round it is good."
+  },
+  {
+   "item": "README 3: LDO heat and SHT40 reading board heat",
+   "status": "STILL THERE",
+   "note": "LDO tab about +22 K: fine. The SHT40 (147.2, 107.3) is about 25 mm from the LDO, yet the model gives +7.4 K there at the declared load and about +12 K with 0.17 W in the RP2040, because In1, In2 and B.Cu run unbroken under it. At 25 C / 50 % RH a +7.4 K error reads about 32 C and 33 % RH. Needs a milled slot and copper cut back, or call it a board-temperature sensor."
+  },
+  {
+   "item": "README 4: WS2812B 3.3 V data level",
+   "status": "UNCLEAR",
+   "note": "Circuit matter; not re-checked here."
+  },
+  {
+   "item": "README 5: ESD array working voltage, shield tied to GND",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 6: inrush not calculated",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 7: footprints and USB-C overhang not checked against drawings",
+   "status": "STILL THERE",
+   "note": "The overhang is negative by 0.55 mm: see usbdev-L1. PTS810 drawing still not read."
+  },
+  {
+   "item": "README 8: seven BOM lines without a part",
+   "status": "STILL THERE",
+   "note": "F101's choice matters: see usbdev-L2."
+  },
+  {
+   "item": "README 9: own header pinout",
+   "status": "STILL THERE",
+   "note": "Not printed on the board: see usbdev-L3."
+  },
+  {
+   "item": "README 10: no reset supervisor, VBUS sense or battery input",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 11: no bring-up plan",
+   "status": "FIXED",
+   "note": "bringup/plan.md exists."
+  },
+  {
+   "item": "Verify summary: blue LED dim through 1k",
+   "status": "STILL THERE",
+   "note": "Judged NOT REAL there; no layout effect."
+  }
+ ],
+ "checked_ok": [
+  "All eight look pictures and the fab top render opened, then measured on the board file.",
+  "Copper loss re-run: worst drop 10.6 mV on 5V, 2.4 mV on 3V3, 0.9 mV on VBUS and GND; largest via current 0.35 A in a 0.3 mm via.",
+  "USB pair: F.Cu only, no vias, In1 GND unbroken below it, 0.57 mm skew, ESD array in line 2.8 mm from the connector with its ground via 0.97 mm away, 27 ohm resistors at the MCU end.",
+  "Crystal: load capacitors 1.55 mm from the pads, own ground vias, no foreign copper on F.Cu under it, ground whole on In1.",
+  "RP2040 1.1 V regulator capacitors C210 / C211 within 1.5 mm of their pins; every supply pin has its 100 nF within 2.5 mm.",
+  "QSPI: clock 6.0 mm on F.Cu over whole ground; the longest line is about 14 mm.",
+  "LDO: 10 vias beside the tab plus one in it; +22 K at the tab. The hottest copper is at D101 (+35 to 37 K), not at the LDO.",
+  "The two DRC connection_width warnings (0.114 mm at C208.2, 0.095 mm at C210.2) are overlaps of GND copper carrying decoupling current only; the dangling VBUS via at (111.80, 111.24) is harmless.",
+  "M2 screw heads (4 mm, memory) at the four holes clear J301 / J302 bodies and the buttons on the top side.",
+  "Qwiic pin order GND, 3V3, SDA, SCL is correct and the socket faces the right edge."
+ ],
+ "good_practice": [
+  "One whole GND layer directly under the signal layer with no tracks in it; every ground pad of the small parts gets its own via within 1 mm.",
+  "Header pin order follows the MCU's pin order, so GP0-GP11 reach J301 on one layer with no vias.",
+  "ESD array wired flow-through between connector and MCU with no stub on D+ / D-.",
+  "The temperature sensor was placed at the far side of the board from the LDO.",
+  "SWD and Qwiic share the right edge with 2.5 mm or more between them, so a debug cable and a sensor cable fit together."
+ ],
+ "not_checked": [
+  "HRO's own drawing for TYPE-C-31-M-12: the PDF could not be read (host blocked for download, WebFetch saw only the page shell). L1 rests on the KiCad body outline, other makers' footprints and remembered plug dimensions.",
+  "PTS810, SHT40 and JST SH maker drawings against the footprints.",
+  "RP2040 exposed pad solder: four of its nine open 0.3 mm vias (136.2 and 138.4, 114.4 and 116.6) lie inside the paste windows. dfm.md lists this only for U102; how much solder they take was not established.",
+  "Fiducials and panel rails: the board has none and the order notes do not mention them; JLCPCB's current rule was not looked up.",
+  "ADC noise from neighbouring GPIO tracks: not simulated."
+ ]
+}

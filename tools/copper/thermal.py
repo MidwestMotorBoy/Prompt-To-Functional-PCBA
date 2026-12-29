@@ -16,7 +16,7 @@ DEFAULT MODEL "multilayer" (2026-12-26, calibrated in tools/thermal-cal, see cal
   t = 0.025 mm;
 - surface loss only from the two outer layers: convection h_top / h_bottom plus radiation
   eps sigma ((Ta + dT)^4 - Ta^4), linearised per cell and iterated to |change| < 0.05 % (edges adiabatic);
-- a part's heat enters its own layer under its pads, shared by pad area (pads with no net are skipped when the
+- a part's heat enters its own layer under its pads, shared by pad area (pads with no net, or on a net KiCad calls unconnected-(...), are skipped when the
   part has netted pads; constraints heat entry may name "pads": ["1", "3"] by number);
 - copper loss from the loss map is split over the layers at each cell by their copper conductance.
 Calibrated parameters (CAL below, fitted 2026-12-26): convection 10 / 8 W/m2K x c_conv 1.027, eps 0.9, k_in 0.963,
@@ -164,7 +164,7 @@ def heat_masks(D, C, x0, y0, st, Hh, Ww, fine=5):
         if fp is None or fp["layer"] not in li: continue
         mine = [p for p in D["pads"] if p["ref"] == ref and p["shapes"].get(fp["layer"])]
         if hv.get("pads"): mine = [p for p in mine if str(p["num"]) in {str(x) for x in hv["pads"]}]
-        elif any(p.get("net") for p in mine): mine = [p for p in mine if p.get("net")]      # no heat into no-net pads
+        else: mine = [p for p in mine if p.get("net") and not p["net"].startswith("unconnected-(")] or mine      # no heat into open pads
         im = Image.new("L", (Ww * fine, Hh * fine), 0); d = ImageDraw.Draw(im)
         for p in mine:
             for r in p["shapes"][fp["layer"]]: d.polygon([P(*qq) for qq in r["ring"]], fill=1)

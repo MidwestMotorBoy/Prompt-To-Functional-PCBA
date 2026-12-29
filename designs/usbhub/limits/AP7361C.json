@@ -1,0 +1,63 @@
+{
+ "part": "AP7361C",
+ "pdf": "ap7361c.pdf",
+ "_source": "Diodes Inc. DS37274 Rev. 5-2, read 2026-12-27 (not in the repo)",
+ "abs_max": [
+  {
+   "pins": [
+    "VI"
+   ],
+   "max_v": 6.5,
+   "page": 4,
+   "quote": "VIN Input Voltage 6.5 V"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VI"
+   ],
+   "max_v": 6.0,
+   "page": 4,
+   "quote": "VIN Input Voltage 2.2 6.0 V"
+  },
+  {
+   "pins": [
+    "VO"
+   ],
+   "max_v": 5.0,
+   "page": 4,
+   "quote": "VOUT Output Voltage 0.8 5.0 V"
+  }
+ ],
+ "cap_on": [
+  {
+   "pins": [
+    "VO"
+   ],
+   "min_uf": 2.2,
+   "page": 5,
+   "quote": "VOUT = 3V, COUT = 2.2µF"
+  }
+ ],
+ "facts": {
+  "VOUT": {
+   "value": 3.3,
+   "unit": "V",
+   "page": 1,
+   "quote": "Very Low Dropout Voltage (3.3V): 360mV at 1A Typical"
+  },
+  "DROPOUT_1A": {
+   "value": 360,
+   "unit": "mV",
+   "page": 1,
+   "quote": "Very Low Dropout Voltage (3.3V): 360mV at 1A Typical"
+  },
+  "THETA_JA": {
+   "value": 110,
+   "unit": "K/W",
+   "page": 6,
+   "quote": "SOT223 (Note 9) – 110 – °C/W"
+  }
+ }
+}

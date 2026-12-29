@@ -30,6 +30,9 @@
 #                                      and quiet steps; retree draws every net with stair steps again under it.
 #                                      "0" = off. EROUTE_STAIR_PASSES=1 turns it on in the passes too (fewest stairs,
 #                                      but it left one or two nets open on a bench board that closes without it).
+#   EROUTE_EXIT=price (10)  within 0.2 mm of a pad of its own net a track pays this per cell for leaving over a corner,
+#                                      over the long side of a pin or slanted (padexit.py). On in the improve and retree
+#                                      steps; EROUTE_EXIT_PASSES=1 turns it on in the passes too, "0" = off.
 #   EROUTE_HOTPEN=price[:margin] (0)  tracks through the area between a hot loop's switch and its capacitors pay per
 #                                      cell on every layer, vias 4 times that (loops from BOARD_CONSTRAINTS). Off in
 #                                      the passes (at 6 it left a net open on a bench board); the retree and quiet

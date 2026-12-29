@@ -1,0 +1,199 @@
+{
+ "board": "hbridge",
+ "role": "layout",
+ "findings": [
+  {
+   "id": "hbridge-L1",
+   "severity": "should_fix",
+   "title": "The VIN pour (upstream of the reverse-polarity FET) runs under the screw head of mounting hole H1",
+   "where": "H1 centre (103.5,103.5), 3.2 mm hole; zone pc_VIN on F.Cu, left edge x=106.1 between about y=101 and y=105 (the lobe round D101.1)",
+   "evidence": "Distance from H1's centre to the filled VIN pour on F.Cu is 2.58 mm (shapely on fab/work/board.e.json). An M3 pan or cap head has a radius of about 2.75-2.8 mm and an M3 washer 3.5 mm (memory; the footprint's own courtyard has the same 3.5 mm radius, x 100.0-107.0). Overlap of VIN copper with the head: 0.19 mm2 at r=2.75, 0.28 mm2 at r=2.8; with a washer (r=3.5): 2.27 mm2. Only solder mask lies between. At the other three holes the nearest non-GND top copper is 3.92 mm (H4), 4.04 mm (H2) and 5.05 mm (H3) away. On In1 and B.Cu GND comes to 1.8 mm from the same centre, so the standoff on the other face sits on masked GND.",
+   "evidence_source": "computed",
+   "consequence": "A metal screw or washer that bites through the mask puts raw 12-24 V input on the screw, standoff and chassis. If the chassis or standoff is at GND this shorts the supply ahead of Q101, and the board has no fuse. It can appear only after assembly or after vibration.",
+   "fix": "Cut the pc_VIN outline on F.Cu back to x >= 107.5 for y 100-107 (D101.1's pad starts at x=107.55, 4.05 mm from the hole), or add an all-net copper keep-out of 4.0 mm radius on F.Cu and B.Cu at all four holes.",
+   "confidence": 0.85,
+   "missed_because": "DRC compares copper with the hole edge, not with the hardware in it. The courtyard of the hole is checked against other courtyards only, never against pours.",
+   "general_rule": "Every mounting hole needs a copper keep-out on both outer layers of at least the washer radius plus 0.5 mm (4 mm for M3) for every net that is not the chassis net. Pours must be tested against it, not only parts.",
+   "checkable": "code"
+  },
+  {
+   "id": "hbridge-L2",
+   "severity": "should_fix",
+   "title": "The supply and motor terminals are the same part and carry no function or polarity marking, nor do the two 5-pin headers",
+   "where": "J101 (105.9,111.0) and J201 (156.1,115.5), both MKDS 3/2-5.08; J403 (159.9,122.0) and J404 (109.5,143.7), both 1x5 2.54 mm; F.SilkS",
+   "evidence": "The board file has no gr_text and no user fp_text apart from ${REFERENCE}; all 84 Value fields (12-24V IN, MOTOR, ENCODER, SWD, CAN) are on F.Fab, which is not printed. The silkscreen shows only J101 and J201 with a pin 1 triangle. If the supply is wired to J201 (+ on MOT_A), current passes the body diode of Q201 into VM and returns through the body diode of Q204, so the board starts and looks normal. When firmware raises nSLEEP with EN low, the DRV8701E brakes: Q202 and Q204 both turn on (also in bringup/plan.md, state drv_awake). MOT_A-Q202-LS_SRC-Q204-MOT_B is then a short across the supply of about 2 x 2.2 mohm plus copper. That path does not pass R207, so the chopping limit cannot see it. In addition the silk has 25 pairs of reference texts printed on each other (drc.json, both items a Reference field), for example C402 with C104, R103 and C401.",
+   "evidence_source": "computed",
+   "consequence": "The user has to find the drawing to know which terminal is the input, which pole is +, and which 5-pin header is SWD. Swapping supply and motor cables powers up and then shorts the supply through two low-side FETs with no working current limit.",
+   "fix": "Add F.SilkS text: at J101 '12-24V IN', '+' at y=111.0 and '-' at y=116.08; at J201 'MOTOR', 'A' at y=115.5 and 'B' at y=110.42; at J403 '3V3 GND A B I'; at J404 'SWD: 3V3 CLK GND DIO RST'; at J401/J402 'CAN H L G'; 'TERM' at JP401; 'PWR' and 'FAULT' at D402/D403; board name and revision. Drop the references of the small passives where there is no room.",
+   "confidence": 0.85,
+   "missed_because": "ERC, DRC and the gates check copper and nets. Silk checks look for overlap and clipping of the text that exists, not for text that is missing.",
+   "general_rule": "Each connector a person wires needs its function and pin names printed beside it, and + / - at every power input. Two identical connectors with different functions on one board must be labelled, keyed or of different size.",
+   "checkable": "code"
+  },
+  {
+   "id": "hbridge-L3",
+   "severity": "should_fix",
+   "title": "The order package never says 2 oz outer copper or gives the stack-up, and its DFM report names a 6-layer rule set",
+   "where": "fab/ORDER-NOTES.md and fab/dfm.md; the design intent is in clean.kicad_pcb (stackup) and clean.kicad_dru",
+   "evidence": "The board stack-up is F.Cu and B.Cu 0.07 mm (2 oz), In1 and In2 0.035 mm (1 oz), ENIG, 0.21 mm prepreg. ORDER-NOTES.md lists files, rotations and missing part numbers but no layer count, copper weight, thickness or finish to select. The only mention of weight is the rule-set name 'jlc_6l_2oz' in the DFM section, for a 4-layer board. The gerber job file holds the thicknesses, but nothing tells the person ordering to select them. Copper loss of 0.278 W and a 44.4 K rise (score.md) were computed at 2 oz. At 1 oz outer the sheet resistance of the outer pours doubles from about 0.25 to 0.5 mohm per square, so loss goes towards 0.5 W against the 0.60 W budget.",
+   "evidence_source": "computed",
+   "consequence": "The person ordering may leave the copper weight at the fab's default. The boards arrive electrically correct with half the outer copper, and nobody notices; they just run hotter at 10 A.",
+   "fix": "Have make_fab.sh print an 'Order options' block from the board's stackup section: 4 layers, 2 oz outer, 1 oz inner, about 1.6 mm, ENIG, and vias as assumed. Run the gerber DFM with a jlc_4l_2oz rule set. Stop if the rule set and the board disagree on layers or weight.",
+   "confidence": 0.7,
+   "missed_because": "The DFM gate raised the layer mismatch only as a warning and overall says pass. No check compares the order text with the board's stack-up.",
+   "general_rule": "Everything the fab order form asks for that is not in the gerber images (layers, copper weight, thickness, finish, via filling) must be generated from the board file into the order notes.",
+   "checkable": "code"
+  },
+  {
+   "id": "hbridge-L4",
+   "severity": "improve",
+   "title": "There is no test point or ground clip point, and the bring-up plan needs both",
+   "where": "Whole board; GND on F.Cu exists only at pads and in patches of 1 to 15 mm2 round capacitors; bridge nodes at (150,105) and (150,125)",
+   "evidence": "The board has no TestPoint footprint. VM, SO, ISENSE, VREF, EN_PWM, PH, NSLEEP, NFAULT and SNSOUT have no probe pad; the only access is an IC pin or, for some of them, a passive or capacitor pad. EN_PWM, PH and NSLEEP join only U201 and U401 (packet.md) and have no passive at all, so their only bare metal is a 0.5 mm pitch VQFN pin or a 0.8 mm pitch LQFP pin (tracks 0.15 mm wide, vias 0.45 mm). bringup/plan.md says to probe the DRV8701 'only at the capacitors, gate resistors and test pads, not at its pins' and to scope MOT_A and MOT_B with a spring-tip ground only.",
+   "evidence_source": "computed",
+   "consequence": "Dead time, PWM input and current-sense output cannot be checked the way the plan asks. A slip on U201 pins 17-19 puts GH1 (about VM + 9.5 V) on GL1.",
+   "fix": "Add 1.0 mm pads for VM, 3V3, SO, VREF, EN_PWM, PH and NSLEEP, a GND pad within 5 mm of each motor node, and one GND loop or 2 mm plated hole for a clip. The area x 115-121, y 130-136.5 is free on top.",
+   "confidence": 0.85,
+   "missed_because": "The bring-up plan is generated from the netlist after layout, and no step compares the nets it measures with pads that can be probed.",
+   "general_rule": "Every net the bring-up plan measures needs a named probe pad, and each switching node a ground pad within a spring-tip's reach. Check the plan against the board before layout is frozen.",
+   "checkable": "code"
+  },
+  {
+   "id": "hbridge-L5",
+   "severity": "improve",
+   "title": "All ground current of the DRV8701 goes through one open 0.3 mm via",
+   "where": "U201 pad 25 (exposed pad, centre 133.5,114.3), pins 5 and 16; the only via is at (133.55,114.35)",
+   "evidence": "Exactly one GND via lies inside U201's courtyard (x 130.8-136.2, y 111.6-117.0). Pins 5 and 16 reach GND only by 0.25 mm tracks to the exposed pad, and there is no GND pour on F.Cu here. So both GND pins and the thermal pad (6.0 mm2) share a single 0.3 mm barrel. RthJA in the datasheet is 34.8 K/W (section 6.4, for TI's thermal test board). Heat: IVM is 9.5 mA max at 24 V (section 6.5), 0.23 W plus gate drive. One barrel (20 um wall, 0.21 mm to In1) is roughly 27 K/W, so this costs several kelvin, not a failure. The point is redundancy: Q201 and Q203 have 15 vias each and the driver has one.",
+   "evidence_source": "computed",
+   "consequence": "It works as built. One bad barrel or a joint starved by solder running down that open via leaves the driver without ground at 24 V, with its logic pins tied to the MCU.",
+   "fix": "Use the ThermalVias style of the same footprint: a 3 x 3 grid of 0.3 mm vias at about 0.8 mm pitch inside the 2.45 mm pad, keeping the existing nine paste windows.",
+   "confidence": 0.8,
+   "missed_because": "The checks ask whether the pad is connected. The return-path rules cover the capacitors of U201, not its own exposed pad.",
+   "general_rule": "An exposed pad that is the chip's ground needs at least 4 vias (about one per mm2 where they fit). Count the vias per exposed pad and flag fewer than 4.",
+   "checkable": "code"
+  },
+  {
+   "id": "hbridge-L6",
+   "severity": "improve",
+   "title": "Every pour joins every pad solidly, which makes the hand-soldered header grounds hard to solder and heats small capacitors unevenly",
+   "where": "All 27 zones have connect_pads yes (solid). J403.2 (159.9,124.54), J404.3 (114.58,143.7), J401.3, J402.3; C101, C202, C211 (141.33,125.1), C213 (141.33,103.9)",
+   "evidence": "Contact of the pad edge with the same-net pour: J401.3, J402.3, J403.2 and J404.3 are 100 % on In1 (1 oz, 2568 mm2) and 100 % on B.Cu (2 oz, 2051 mm2). J403 and J404 have no LCSC number and the order notes say to source or consign them, so they may be soldered by hand. For the 0603 and 1206 capacitors: C101 pad 1 100 % and pad 2 0 % (0.3 mm track); C202 100 % / 0 %; C211 100 % / 7 %; C213 100 % / 10 %, on 2 oz copper.",
+   "evidence_source": "computed",
+   "consequence": "Ground pins of the headers take long heating and tend to end as cold joints. The bus capacitors C211 and C213 have some tombstone risk, and a lifted one leaves a half bridge without its 100 nF.",
+   "fix": "Keep solid joins for the FETs, the shunt, J101 and J201. Use thermal relief (4 spokes, 0.5 mm) for the GND pins of J401-J404. Give the GND pads of C211, C213, C101 and C202 a small F.Cu pour with several vias, or relieve the VM side of the 100 nF parts with two spokes of 0.5 mm.",
+   "confidence": 0.6,
+   "missed_because": "Solid joins give the best loop and resistance scores. Nothing scores solderability, and DRC's starved-thermal check does not apply to solid joins.",
+   "general_rule": "Choose the pad join per pad: solid where current or heat needs it, relief on plated holes soldered by hand and on small parts. The two pads of a part of 1206 or smaller should see similar copper.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: charge pump, not bootstrap",
+   "status": "STILL THERE",
+   "note": "design choice; no layout effect"
+  },
+  {
+   "item": "README 2: P-FET -40 V against 38.9 V clamp",
+   "status": "STILL THERE",
+   "note": "Q101 is still SQJ409EP"
+  },
+  {
+   "item": "README 3: loss and temperature of Q101",
+   "status": "UNCLEAR",
+   "note": "VIN pour 141 mm2 on F.Cu and 57 mm2 on B.Cu with 5 vias in the pad; the model gives 44.4 K hottest copper rise; not measured"
+  },
+  {
+   "item": "README 4: FDCAN pins, VQFN exposed-pad size",
+   "status": "UNCLEAR",
+   "note": "the staged DRV8701 PDF has no dimensioned RGE drawing with the exposed pad"
+  },
+  {
+   "item": "README 4: wire-entry side of the MKDS terminals",
+   "status": "UNCLEAR",
+   "note": "the footprint's chamfered face and pin 1 marker (local +y) face the board edge at both J101 and J201, consistent with the intent; not checked against Phoenix's drawing"
+  },
+  {
+   "item": "README 5: part numbers",
+   "status": "STILL THERE",
+   "note": "J101, J201, J403, J404 have no LCSC number"
+  },
+  {
+   "item": "README 6: no useful VDS or VSP trip",
+   "status": "STILL THERE",
+   "note": "circuit matter"
+  },
+  {
+   "item": "README 7: spacing on 2 oz copper",
+   "status": "FIXED",
+   "note": "the project's jlc-fab-files skill lists 0.15/0.15 mm on 2 oz (for a 6-layer board); narrowest track here is 0.15 mm"
+  },
+  {
+   "item": "README 8: ripple current of the bulk capacitors",
+   "status": "STILL THERE",
+   "note": "C102 and C103 each have 3 VM vias in the pad and 4 GND vias, enough for a share of the ripple; rating not checked"
+  },
+  {
+   "item": "README 9: no bring-up plan",
+   "status": "FIXED",
+   "note": "bringup/plan.md exists; no firmware in the folder"
+  },
+  {
+   "item": "SUMMARY: LMR16006Y on-time",
+   "status": "FIXED",
+   "note": "LMR16006X and 22 uH in the BOM"
+  },
+  {
+   "item": "SUMMARY: R201 note 300 mA sink",
+   "status": "STILL THERE",
+   "note": "the README and the R201 part note still say 300 mA; datasheet section 6.5 gives 200 mA for over 500k to GND"
+  },
+  {
+   "item": "SUMMARY: SMBJ24CA and Q101 margin",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "SUMMARY: 30 mV shunt signal",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "SUMMARY: CSD18540Q5B on the TDSON-8-1 footprint",
+   "status": "FIXED",
+   "note": "closed by the TI drawing (SLPS488B pages 8-9): 1.27 mm pitch; TI leads run 2.44-3.0 mm from centre and the pads 2.475-3.325 mm; drain pad 4.55 x 4.41 mm against TI's 4.44 x 4.52 mm, 1.25 mm pad gap against 1.10 mm. It fits"
+  },
+  {
+   "item": "Rule FAIL: one GND via at D101",
+   "status": "STILL THERE",
+   "note": "not dangerous for one surge: the 0.3 mm barrel (about 0.019 mm2) fuses near 170 A for 1 ms (Onderdonk) against about 15 A at SMBJ24CA rated 10/1000 us current (memory). A second via is still cheap"
+  }
+ ],
+ "checked_ok": [
+  "10 A path J101 - Q101 - VM pour - bridge - J201 - R207 - GND: wide pours on F.Cu backed by In2 or B.Cu, no neck or signal-width track carries it; the thin tracks inside the pours are redundant",
+  "Vias in the 10 A path: R207 GND pad has 11 vias in or beside it (about 0.9 A each), Q201 and Q203 drains 15 each",
+  "Hot loops: ceramic pairs C210/C211 and C212/C213 sit against the high-side drains; computed 2.77, 2.06 and 1.29 nH (score.md)",
+  "In1 GND plane: one piece, no tracks on it, no slot under CAN, SWD or the sense path",
+  "Kelvin taps: SNS_P taps R207.1 at its outer edge (140.3,113.3) and SNS_N taps R207.2 at its inner edge (145.2,114.3) by its own track. The SNS_N track takes a detour of about 12 mm round Q202's source pins, but it lies 0.21 mm above whole GND and the driver blanks 2 us after each edge",
+  "SH1 and SH2 return to the driver by their own 0.15 mm tracks, not through the motor pours",
+  "DRV8701 capacitors: C201, C203, C204, C205 and C206 within about 2.5 mm of their pins, each grounded one with its own via",
+  "Buck: C302 at VIN, SW copper only 23 mm2 on F.Cu, feedback taken from 3V3 at the output capacitors away from the SW pour",
+  "3V3 spine: 0.4 mm track, about 75 mm to the farthest load, roughly 50 mohm on 2 oz, under 10 mV at 0.15 A",
+  "Polarity: C102/C103 + marks lie outside the can; pin 1 triangles present on the ICs and FETs",
+  "JST XH pair J401/J402 and the terminals do not overlap; J404 pin order matches the ST-LINK Nucleo style 3V3, SWCLK, GND, SWDIO, NRST (memory)"
+ ],
+ "good_practice": [
+  "Low-side FETs and shunt in the middle, high-side FETs outside, as in the DRV8701 layout figure (section 10.2): both half bridges are near mirror images with short loops",
+  "In1 is kept as a whole GND plane; all signal crossings go to In2 and B.Cu",
+  "High-side drain pads use many vias into VM on three layers, with 50 % windowed paste",
+  "Analogue filter parts (R205, R206, C208) are at the MCU end of the long SO line, and the C209 filter is at the driver end of the sense pair",
+  "Budgets for loops, copper loss and noise are written down with their reasons before the layout is scored"
+ ],
+ "not_checked": [
+  "Phoenix MKDS 3 and JST XH drawings (not staged): hole sizes, wire-entry face",
+  "RGE package exposed-pad size: no dimensioned drawing in the staged PDF",
+  "JLC placement rotation and polarity in their preview; fiducials (none on the board, and I did not confirm whether JLC adds them)",
+  "Magnetic pickup into the sense pair and gate loops: only the electric-field budget exists, and I did not solve it",
+  "Switching loss of the bridge FETs is not in the thermal budget; the temperature figures are the repo's model, not recomputed"
+ ]
+}

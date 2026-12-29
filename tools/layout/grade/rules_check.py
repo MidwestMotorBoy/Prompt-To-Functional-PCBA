@@ -267,12 +267,18 @@ class Board:
                 for k in byL.get(L, ()):
                     d = math.hypot(k[0] - kv[0], k[1] - kv[1])
                     if 0 < d <= v["size"] / 2: link(kv, k, d, dict(layer=L, a=(kv[0], kv[1]), b=(k[0], k[1]), w=0.0, inpad=True))
+        # two track ends whose round caps overlap: one end lies within the half width of the wider track ending
+        # there (a breakout that stops inside the run's end, as KiCad's connectivity sees it)
+        endw = {}
+        for s in segs:
+            for q in (s["a"], s["b"]):
+                k = K(q[0], q[1], s["layer"]); endw[k] = max(endw.get(k, 0.0), s["w"])
         for L, ks in byL.items():
             wmin = min([s["w"] for s in segs if s["layer"] == L] or [0.1]) / 2
             for i, a in enumerate(ks):
                 for b in ks[i + 1:]:
                     d = math.hypot(a[0] - b[0], a[1] - b[1])
-                    if 0 < d <= wmin: link(a, b, d, dict(layer=L, a=(a[0], a[1]), b=(b[0], b[1]), w=0.0, inpad=True))
+                    if 0 < d <= max(wmin, max(endw.get(a, 0.0), endw.get(b, 0.0)) / 2 - 1e-6): link(a, b, d, dict(layer=L, a=(a[0], a[1]), b=(b[0], b[1]), w=0.0, inpad=True))
         nodes = list(G)
         for p in pads:
             pk = ("pad", p["ref"], p["num"]); G.setdefault(pk, []); inside = []
@@ -531,7 +537,9 @@ def k_clearance(B, r, ctx):
                 if d < lim - 1e-9: nbad += 1; pairs.append((d, a, O[j], L))
             j = int(tree.nearest(a[0])); d = a[0].distance(O[j][0])
             if worst is None or d < worst[0]: worst = (d, a, O[j], L)
-    if worst is None: raise RuleError("nothing to measure: no copper of %s beside other copper on the layers checked" % ", ".join(r["nets"]))
+    if worst is None:                                       # met when these layers hold none of the nets; an error when no layer does
+        if not any(o[1] in grp for L in B.layer_list(None) for o in B.copper(L)): raise RuleError("nothing to measure: no copper of %s on the board" % ", ".join(r["nets"]))
+        return [chk("clearance", lim, lim, True, lower=False, text="no copper of %s beside other copper on the layers checked" % ", ".join(r["nets"]), show="nothing within reach on these layers (min %g mm)" % lim)]
     d, a, o, L = worst; pa, pb = nearest_points(a[0], o[0])
     pairs.sort(key=lambda q: q[0]); seen = []; top = []
     for q in pairs:

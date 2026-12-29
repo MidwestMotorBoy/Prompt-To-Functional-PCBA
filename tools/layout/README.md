@@ -107,8 +107,11 @@ In the passes the router prices length, vias, bends and the soft pack sheet (`--
 comes first. The rest is done after routing, where a route with no better way simply stays: improve (loss), retree (nets with stair steps, several routes or tracks through a hot loop's area drawn again as
 one tree, with a price on a bend within 1 mm of the bend before it, `EROUTE_STAIR`, and on the loop areas of every
 layer, `--hotpen` in `LOOK_OPTS`)
-and quiet (quiet nets away from switching copper). Each of these prices can be switched on in the passes too
-(`EROUTE_STAIR_PASSES=1`, `EROUTE_HOTPEN`, `EROUTE_QUIETPEN`); each then left one or two nets open on a bench board. `route/route.sh` has the switches.
+and quiet (quiet nets away from switching copper). The improve and retree steps also price how a track leaves a pad (`route/padexit.py`, `EROUTE_EXIT`, default 10, 0 = off): out over
+the middle of an edge and out of the end of a long pin is free, over a corner, over the long side or slanted costs extra. `cleanup` and the
+grade use the same rule and report the bad exits that are left.
+Each of these prices can be switched on in the passes too
+(`EROUTE_STAIR_PASSES=1`, `EROUTE_EXIT_PASSES=1`, `EROUTE_HOTPEN`, `EROUTE_QUIETPEN`); each then left one or two nets open on a bench board. `route/route.sh` has the switches.
 
 ## Route closure: rip-up loop and escapes (2026-12-11)
 
@@ -181,9 +184,7 @@ Not done yet:
 
 - The MCU section (`USB_DP_MCU` / `USB_DM_MCU`, U201 to R202/R203) is never coupled on these placements. There is no
   room between the decoupling caps. That is a placement matter.
-- No pair vias: a run stays on one layer. No crossing of P and N.
-- No length tuning. Skew is left to KiCad 11's tuning pattern. The coupled runs themselves have skew under 0.2 mm;
-  most of what is left comes from the uncoupled parts.
+- (Done since, 2026-12-27: layer changes with `EROUTE_PAIR_VIAS=1`, skew bumps, see `skills/high-speed-pairs`.)
 - `pairdrc.py` still flags gap errors on short fan-outs near pads and on the uncoupled parts, so its error count is
   not a score. Read the uncoupled length and skew lines.
 

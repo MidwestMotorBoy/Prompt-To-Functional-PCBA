@@ -31,8 +31,3 @@
 (rule "Pad hole spacing"
 	(constraint hole_to_hole (min 0.45mm))
 	(condition "(A.Type == 'Pad' && A.Hole_Size_X >= 0.5mm) || (B.Type == 'Pad' && B.Hole_Size_X >= 0.5mm)"))
-
-# PD Tap: the stock KiCad NexFET footprint (VSON-8 3.3x3.3) has its own pads 0.14 mm apart.
-(rule "Q301 footprint pad pitch"
-	(constraint clearance (min 0.12mm))
-	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('Q301') && B.memberOfFootprint('Q301')"))

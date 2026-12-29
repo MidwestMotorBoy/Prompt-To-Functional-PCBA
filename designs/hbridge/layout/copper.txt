@@ -1,0 +1,77 @@
+# hand copper of the 76 x 46 mm board (2026-12-27). Format: skills/layout-power-and-routing/references/file-formats.md
+# x of everything right of the bulk bank is 14 mm more than on the 62 mm board (2026-12-27: strip for two more bulk cans)
+# --- VM by hand: from Q101's sources one wide pour past all four bulk cans to both high-side drains, F.Cu + In2.Cu
+# (F.Cu closes in the bank's middle, so every can sees nearly the same path and the ripple divides by capacitance)
+dropz VM F.Cu 117.5,100,164,130
+dropz VM In2.Cu 117.5,100,164,130
+zone VM F.Cu 40   118.4,113.5 120.4,111.5 120.4,109 124.5,103 127,100.5 158,100.5 158,106.2 145,106.6 143.9,107.7 143.9,111.1 129,111.1 129,118.8 143.9,118.8 143.9,121.4 144.8,122.2 144.8,123.2 152,123.2 152.6,125 156,125 158,122.6 158,128.2 124.5,128.2 124.5,124 120.4,120 118.4,117.8
+zone VM In2.Cu 40 118.4,113.5 120.4,111.5 120.4,104 124,100.5 161.3,100.5 161.3,106.4 145,106.6 140.5,111.1 129,111.1 129,118.8 141.5,118.8 145,122.2 161.3,122.2 161.3,128.2 124,128.2 120.4,124.6 118.4,117.8
+# bulk caps down to In2: beside each VM pad
+via VM 126.3,107.7 127.3,107.7 128.3,107.7 129.3,107.7 126.3,122.1 127.3,122.1 128.3,122.1 129.3,122.1
+via VM 139.7,107.7 140.7,107.7 141.7,107.7 142.7,107.7 139.7,122.1 140.7,122.1 141.7,122.1 142.7,122.1
+via VM 145.0,103.2 145.0,104.2 145.0,105.2 145.0,124.0 145.0,125.0 145.0,126.0
+# second pair of cans: ground pad down to In1 by vias on the inner side
+box GND F.Cu 41 130.6,104.4,135.2,108.4
+via GND 131.3,107.75 132.3,107.75 133.3,107.75 134.3,107.75
+box GND F.Cu 41 130.6,121.4,135.2,125.45
+via GND 131.3,122.05 132.3,122.05 133.3,122.05 134.3,122.05
+# Q101 sources down to In2
+via VM 120.35,113.7 120.35,114.9 120.35,116.1 120.35,117.3 121,114.3 121,115.5 121,116.7 121.65,114.9 121.65,116.1 121.65,117.3
+# bulk caps down to In2 and drains side
+# --- buck switch node: inductor, catch diode, SW pin, boot cap
+zone SW_3V3 F.Cu 40 106.35,121.6 110.8,121.6 110.8,125.6 110.35,126.9 108.9,126.9 108.9,125.5 106.35,125.5 106.35,127.2 104.8,127.2 104.8,125.6 105.8,124.6 106.35,124.6
+# --- MOT_A top pour: Q201's sources go round its gate pad straight to Q202's drain and J201
+dropz MOT_A F.Cu 157.5,112,173,129
+zone MOT_A F.Cu 40 158.5,116.9 163.5,116.9 166.5,113.4 171.6,113.4 171.6,117.2 167,118.3 166.2,119.1 166.2,127.6 162.1,127.6 162.1,124.1 163.6,123.9 163.6,121.8 158.5,121.8
+# --- LS_SRC stays on top: the bottom ground sheet carries the return current under it
+drop LS_SRC B.Cu 152,106,161,122
+# --- bulk caps' ground pads: vias beside the pad
+box GND F.Cu 40 116.1,104.4,121.8,107.1
+via GND 116.6,104.8 116.6,105.75 116.6,106.7
+box GND F.Cu 40 116.1,122.8,121.8,125.4
+via GND 116.6,123.1 116.6,124.1 116.6,125.1
+box GND B.Cu 5 152.5,106.6,160,121.6
+# --- second layer (B.Cu) for the motor nodes: source pads to the terminal
+zone MOT_A B.Cu 40 162.3,121.9 163.6,121 167.2,113.4 171.6,113.4 171.6,117.2 167,119.5 166.2,120.3 166.2,127.6 163.6,127.6 162.3,126.9
+via MOT_A 163.7,124.3 163.7,125.2 163.7,126.1 163.7,127 164.5,123.8 164.5,124.7 164.5,125.6 164.5,126.5 165.3,124.3 165.3,125.2 165.3,126.1 165.3,127
+zone MOT_B B.Cu 40 163.4,102.3 166.4,102.3 168,107 171.6,108.6 171.6,112.2 167.5,112.2 163.4,108
+via MOT_B 163.7,103 163.7,103.9 163.7,104.8 163.7,105.7 164.5,103.4 164.5,104.3 164.5,105.2 164.5,106.1 165.3,103.9 165.3,104.8 165.3,105.7 165.3,106.6
+# --- VM: third layer over the top arm (no signals cross there)
+dropz VM B.Cu 125,100,162,106.5
+zone VM B.Cu 40 125.6,103 128,100.5 161.4,100.5 161.4,106 125.6,106.8
+# --- VM to the buck, on In2 under C103
+via VM 115.6,126.9 115.6,127.8
+track VM In2.Cu 1.2 115.6,127.3 125.0,127.3
+via VM 124.9,126.9 124.9,127.7
+# --- Kelvin taps at R207: LS side a track off the quiet edge of the pad, GND side a via under the shunt body
+dropz LS_SRC F.Cu 151.5,110.8,153.65,118.4
+track LS_SRC F.Cu 0.15 154.3,113.3 153.13,113.3 152.75,112.92
+unvia GND 152.75,117.65
+unvia VM 150.25,110.75
+via GND 159.2,114.3
+track GND F.Cu 0.3 159.2,114.3 160.46,114.3
+# --- CAN pair by hand: side by side, F.Cu then one via each then In2.Cu; J401's through pads join the stubs
+track CANL F.Cu 0.15 149.92,131.96 147.53,131.96 145.84,133.65 147.1,133.65
+via CANL 147.1,133.65
+track CANL In2.Cu 0.15 147.1,133.65 147.1,136.2 141.5,141.8
+track CANH F.Cu 0.15 149.92,133.24 148.15,133.24 145.84,135.55 145.84,136.6
+via CANH 145.84,136.6
+track CANH In2.Cu 0.15 145.84,136.6 144.2,136.6 139,141.8
+track CANL In2.Cu 0.15 141.5,141.8 143.2,143.5 151.3,143.5 153,141.8
+track CANH F.Cu 0.15 139,141.8 141.4,144.2 148.1,144.2 150.5,141.8
+track CANH In2.Cu 0.15 139,141.8 135.9,138.7 135.9,133
+via CANH 135.9,133
+track CANH F.Cu 0.15 135.9,133 137.09,133
+track CANL B.Cu 0.15 141.5,141.8 141.5,137.6 139.9,136
+via CANL 139.9,136
+track CANL F.Cu 0.15 139.9,136 138.65,136
+# --- H1: no VIN copper under a screw head or washer (4 mm round the hole)
+dropz VIN F.Cu 99,99,107.5,107.4
+# --- D101: ground vias for the surge current
+via GND 114.75,101.9 114.75,102.6 114.75,103.3
+track GND F.Cu 1 113.1,102.6 114.75,102.6
+# --- U201: 3 x 3 grid of ground vias in the exposed pad (one via carried all of the driver's ground)
+unvia GND 147.55,114.35
+via GND 146.7,113.5 147.5,113.5 148.3,113.5 146.7,114.3 147.5,114.3 148.3,114.3 146.7,115.1 147.5,115.1 148.3,115.1
+# --- motor test pads on their pours
+box MOT_B F.Cu 40 163.9,102.9,166.4,112.2

@@ -57,6 +57,10 @@ Read before any move, and write the answers as comment lines at the top of `move
    `QUIET_NETS`), and the template's `.kicad_pcb` / `.kicad_pro` / `.kicad_dru` (stack-up, net classes, rules).
    `HOT_REF` / `LOSS_REF` (the best a bench board reached) exist only for a board that has been laid out before;
    without them `L hot` and `L loss` print no target: compare with your own earlier runs.
+   Then check the start board before you place anything on it: `python3 tools/review/usecheck.py <start board> --design
+   designs/<board>`. A `FAIL` of `gender`, `edge` or `pitch` is a wrong fixed part: stop and report it, because every
+   route you make round it is lost (two of seven reviewed boards had to be laid out again for their connectors).
+   Fast pairs on the board: read `skills/high-speed-pairs` before placement.
 3. **Find, and write down:**
    - *Layer stack*: how many copper layers, which are ground planes, which carry a power pour, copper weights. Read
      it from the template board and the pack; do not assume Monolith's six layers.
@@ -108,6 +112,9 @@ other part parked beside it: you place them all. A pack whose start board is alr
 placement (Monolith has one of each: `monolith-clean`, `monolith`). A clean-start checkout carries no worked
 examples (`L init <run> example` finds nothing): the file formats, each with a short example, are in
 `skills/layout-power-and-routing/references/file-formats.md` and `skills/layout-placement/references/tools.md`.
+
+After stage 7 run `python3 tools/review/usecheck.py <graded board> --design designs/<board>` and clear its `FAIL` lines: labels,
+screw heads, connectors. No other gate looks at them. Then `skills/design-review` (layout role) and `skills/fab-package`.
 
 Rules of the road:
 - Go back, not forward, on a failed gate. A connection that will not close after two honest tries at stage 4 is
@@ -179,6 +186,8 @@ loss W, gate lines) first: the points are on a scale set per board, and where th
 - Placement on a board worth more than an hour, by an agent that can start others: `skills/layout-placement-team`.
 - Planner copper wrong, Kelvin taps, open connections, loss jumped after routing, untidy tracks:
   `skills/layout-power-and-routing`.
+- 90 or 100 ohm pairs: `skills/high-speed-pairs`.
+- Would I pay for this board: `skills/design-review`. Order files: `skills/fab-package`.
 - Is it done, how good is it, comparing two boards, what a solver number means: `skills/layout-verify-and-grade`.
 
 ## Hard rules

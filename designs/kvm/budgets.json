@@ -1,0 +1,5756 @@
+{
+ "_doc": "KVM: what this design asks of its layout (spec: testset/BUDGETS-SPEC.md). Pins are REF.PAD. High-speed numbers from TI SLLSEE4 (TUSB8041), SLAS975 (HD3SS6126) and SCDS343 (TS3DV642), read through a web viewer 2026-12-27",
+ "operating_point": "12 V in; four USB devices at 0.9 A each, hub active on five SuperSpeed links, monitor 5 V at 55 mA: 4.0 A on 5 V, 0.78 A on 1V1, 0.15 A on 3V3, 1.9 A from 12 V; 25 C ambient, still air",
+ "stack": "JLCPCB 6-layer 3313 (JLC06161H-3313), 1.6 mm: outer 35 um, prepreg 0.0994 mm er 4.1, inner 15.2 um, cores 0.55 mm, middle prepreg 0.1088 mm. UNVERIFIED: from memory, the maker's table was not reachable; check it and order impedance control",
+ "loss": {
+  "copper_w_max": 0.35,
+  "why": "under 2 % of the 21 W delivered; 60 mV of copper drop at 4 A on 5 V keeps the ports above 4.75 V"
+ },
+ "rise_k_max": 45,
+ "rise_why": "the TPS56637 burns about 1.1 W and the hub 1 W into the ground planes; 40 C ambient plus 45 K keeps the board under 85 C",
+ "loops": {
+  "HL_5V": {
+   "nH_max": 3.0,
+   "why": "TPS56637 at 500 kHz: 4.0 A loop; the switch pin takes 32 V, the supply is 12 V and clamped at 24.4 V"
+  },
+  "HL_1V1": {
+   "nH_max": 3.5,
+   "why": "0.8 A buck from 5 V; the switch pin takes 19 V"
+  }
+ },
+ "noise": {
+  "default_mV": 20,
+  "victims": {
+   "XI": 50,
+   "XO": 50,
+   "USB_R1": 10,
+   "FB5": 20,
+   "FB1V1": 15
+  },
+  "why": "feedback nodes at 1 % of their reference times the divider's margin; crystal nodes swing about 1 V; USB_R1 sets the transmitter current"
+ },
+ "rules": [
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_TXP",
+    "U1_TXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_TXP",
+    "U1_TXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_TXP",
+    "U1_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_TXP",
+    "U1_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U1_TXP",
+    "U1_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U1_TXP",
+    "U1_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_RXP",
+    "U1_RXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_RXP",
+    "U1_RXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_RXP",
+    "U1_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_RXP",
+    "U1_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U1_RXP",
+    "U1_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U1_RXP",
+    "U1_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_TX1P",
+    "U1_TX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_TX1P",
+    "U1_TX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_TX1P",
+    "U1_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_TX1P",
+    "U1_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U1_TX1P",
+    "U1_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U1_TX1P",
+    "U1_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_TX2P",
+    "U1_TX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_TX2P",
+    "U1_TX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_TX2P",
+    "U1_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_TX2P",
+    "U1_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U1_TX2P",
+    "U1_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U1_TX2P",
+    "U1_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_MT1P",
+    "U1_MT1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_MT1P",
+    "U1_MT1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_MT1P",
+    "U1_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_MT1P",
+    "U1_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U1_MT1P",
+    "U1_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U1_MT1P",
+    "U1_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_MT2P",
+    "U1_MT2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_MT2P",
+    "U1_MT2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_MT2P",
+    "U1_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_MT2P",
+    "U1_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U1_MT2P",
+    "U1_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U1_MT2P",
+    "U1_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_RX1P",
+    "U1_RX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_RX1P",
+    "U1_RX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_RX1P",
+    "U1_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_RX1P",
+    "U1_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U1_RX1P",
+    "U1_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U1_RX1P",
+    "U1_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_RX2P",
+    "U1_RX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_RX2P",
+    "U1_RX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_RX2P",
+    "U1_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_RX2P",
+    "U1_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U1_RX2P",
+    "U1_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U1_RX2P",
+    "U1_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_DP",
+    "U1_DN"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 200,
+   "vias_max": 6,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U1_DP",
+    "U1_DN"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 140,
+   "vias_max": 4,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_DP",
+    "U1_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U1_DP",
+    "U1_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U1_DP",
+    "U1_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U1_DP",
+    "U1_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_TXP",
+    "U2_TXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_TXP",
+    "U2_TXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_TXP",
+    "U2_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_TXP",
+    "U2_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U2_TXP",
+    "U2_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U2_TXP",
+    "U2_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_RXP",
+    "U2_RXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_RXP",
+    "U2_RXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_RXP",
+    "U2_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_RXP",
+    "U2_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U2_RXP",
+    "U2_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U2_RXP",
+    "U2_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_TX1P",
+    "U2_TX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_TX1P",
+    "U2_TX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_TX1P",
+    "U2_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_TX1P",
+    "U2_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U2_TX1P",
+    "U2_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U2_TX1P",
+    "U2_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_TX2P",
+    "U2_TX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_TX2P",
+    "U2_TX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_TX2P",
+    "U2_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_TX2P",
+    "U2_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U2_TX2P",
+    "U2_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U2_TX2P",
+    "U2_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_MT1P",
+    "U2_MT1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_MT1P",
+    "U2_MT1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_MT1P",
+    "U2_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_MT1P",
+    "U2_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U2_MT1P",
+    "U2_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U2_MT1P",
+    "U2_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_MT2P",
+    "U2_MT2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_MT2P",
+    "U2_MT2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_MT2P",
+    "U2_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_MT2P",
+    "U2_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U2_MT2P",
+    "U2_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U2_MT2P",
+    "U2_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_RX1P",
+    "U2_RX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_RX1P",
+    "U2_RX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_RX1P",
+    "U2_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_RX1P",
+    "U2_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U2_RX1P",
+    "U2_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U2_RX1P",
+    "U2_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_RX2P",
+    "U2_RX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_RX2P",
+    "U2_RX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_RX2P",
+    "U2_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_RX2P",
+    "U2_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U2_RX2P",
+    "U2_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U2_RX2P",
+    "U2_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_DP",
+    "U2_DN"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 200,
+   "vias_max": 6,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "U2_DP",
+    "U2_DN"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 140,
+   "vias_max": 4,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_DP",
+    "U2_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "U2_DP",
+    "U2_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "U2_DP",
+    "U2_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "U2_DP",
+    "U2_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_TXP",
+    "P1_TXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_TXP",
+    "P1_TXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_TXP",
+    "P1_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_TXP",
+    "P1_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P1_TXP",
+    "P1_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P1_TXP",
+    "P1_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_RXP",
+    "P1_RXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_RXP",
+    "P1_RXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_RXP",
+    "P1_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_RXP",
+    "P1_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P1_RXP",
+    "P1_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P1_RXP",
+    "P1_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_TX1P",
+    "P1_TX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_TX1P",
+    "P1_TX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_TX1P",
+    "P1_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_TX1P",
+    "P1_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P1_TX1P",
+    "P1_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P1_TX1P",
+    "P1_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_TX2P",
+    "P1_TX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_TX2P",
+    "P1_TX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_TX2P",
+    "P1_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_TX2P",
+    "P1_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P1_TX2P",
+    "P1_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P1_TX2P",
+    "P1_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_MT1P",
+    "P1_MT1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_MT1P",
+    "P1_MT1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_MT1P",
+    "P1_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_MT1P",
+    "P1_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P1_MT1P",
+    "P1_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P1_MT1P",
+    "P1_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_MT2P",
+    "P1_MT2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_MT2P",
+    "P1_MT2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_MT2P",
+    "P1_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_MT2P",
+    "P1_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P1_MT2P",
+    "P1_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P1_MT2P",
+    "P1_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_RX1P",
+    "P1_RX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_RX1P",
+    "P1_RX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_RX1P",
+    "P1_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_RX1P",
+    "P1_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P1_RX1P",
+    "P1_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P1_RX1P",
+    "P1_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_RX2P",
+    "P1_RX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_RX2P",
+    "P1_RX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_RX2P",
+    "P1_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_RX2P",
+    "P1_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P1_RX2P",
+    "P1_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P1_RX2P",
+    "P1_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_DP",
+    "P1_DN"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 200,
+   "vias_max": 6,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P1_DP",
+    "P1_DN"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 140,
+   "vias_max": 4,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_DP",
+    "P1_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P1_DP",
+    "P1_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P1_DP",
+    "P1_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P1_DP",
+    "P1_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_TXP",
+    "P2_TXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_TXP",
+    "P2_TXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_TXP",
+    "P2_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_TXP",
+    "P2_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P2_TXP",
+    "P2_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P2_TXP",
+    "P2_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_RXP",
+    "P2_RXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_RXP",
+    "P2_RXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_RXP",
+    "P2_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_RXP",
+    "P2_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P2_RXP",
+    "P2_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P2_RXP",
+    "P2_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_TX1P",
+    "P2_TX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_TX1P",
+    "P2_TX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_TX1P",
+    "P2_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_TX1P",
+    "P2_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P2_TX1P",
+    "P2_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P2_TX1P",
+    "P2_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_TX2P",
+    "P2_TX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_TX2P",
+    "P2_TX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_TX2P",
+    "P2_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_TX2P",
+    "P2_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P2_TX2P",
+    "P2_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P2_TX2P",
+    "P2_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_MT1P",
+    "P2_MT1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_MT1P",
+    "P2_MT1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_MT1P",
+    "P2_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_MT1P",
+    "P2_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P2_MT1P",
+    "P2_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P2_MT1P",
+    "P2_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_MT2P",
+    "P2_MT2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_MT2P",
+    "P2_MT2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_MT2P",
+    "P2_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_MT2P",
+    "P2_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P2_MT2P",
+    "P2_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P2_MT2P",
+    "P2_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_RX1P",
+    "P2_RX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_RX1P",
+    "P2_RX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_RX1P",
+    "P2_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_RX1P",
+    "P2_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P2_RX1P",
+    "P2_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P2_RX1P",
+    "P2_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_RX2P",
+    "P2_RX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_RX2P",
+    "P2_RX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_RX2P",
+    "P2_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_RX2P",
+    "P2_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P2_RX2P",
+    "P2_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P2_RX2P",
+    "P2_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_DP",
+    "P2_DN"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 200,
+   "vias_max": 6,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P2_DP",
+    "P2_DN"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 140,
+   "vias_max": 4,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_DP",
+    "P2_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P2_DP",
+    "P2_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P2_DP",
+    "P2_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P2_DP",
+    "P2_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_TXP",
+    "P3_TXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_TXP",
+    "P3_TXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_TXP",
+    "P3_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_TXP",
+    "P3_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P3_TXP",
+    "P3_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P3_TXP",
+    "P3_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_RXP",
+    "P3_RXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_RXP",
+    "P3_RXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_RXP",
+    "P3_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_RXP",
+    "P3_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P3_RXP",
+    "P3_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P3_RXP",
+    "P3_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_TX1P",
+    "P3_TX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_TX1P",
+    "P3_TX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_TX1P",
+    "P3_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_TX1P",
+    "P3_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P3_TX1P",
+    "P3_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P3_TX1P",
+    "P3_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_TX2P",
+    "P3_TX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_TX2P",
+    "P3_TX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_TX2P",
+    "P3_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_TX2P",
+    "P3_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P3_TX2P",
+    "P3_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P3_TX2P",
+    "P3_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_MT1P",
+    "P3_MT1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_MT1P",
+    "P3_MT1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_MT1P",
+    "P3_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_MT1P",
+    "P3_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P3_MT1P",
+    "P3_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P3_MT1P",
+    "P3_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_MT2P",
+    "P3_MT2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_MT2P",
+    "P3_MT2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_MT2P",
+    "P3_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_MT2P",
+    "P3_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P3_MT2P",
+    "P3_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P3_MT2P",
+    "P3_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_RX1P",
+    "P3_RX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_RX1P",
+    "P3_RX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_RX1P",
+    "P3_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_RX1P",
+    "P3_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P3_RX1P",
+    "P3_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P3_RX1P",
+    "P3_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_RX2P",
+    "P3_RX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_RX2P",
+    "P3_RX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_RX2P",
+    "P3_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_RX2P",
+    "P3_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P3_RX2P",
+    "P3_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P3_RX2P",
+    "P3_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_DP",
+    "P3_DN"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 200,
+   "vias_max": 6,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P3_DP",
+    "P3_DN"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 140,
+   "vias_max": 4,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_DP",
+    "P3_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P3_DP",
+    "P3_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P3_DP",
+    "P3_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P3_DP",
+    "P3_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_TXP",
+    "P4_TXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_TXP",
+    "P4_TXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_TXP",
+    "P4_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_TXP",
+    "P4_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P4_TXP",
+    "P4_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P4_TXP",
+    "P4_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_RXP",
+    "P4_RXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_RXP",
+    "P4_RXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_RXP",
+    "P4_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_RXP",
+    "P4_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P4_RXP",
+    "P4_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P4_RXP",
+    "P4_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_TX1P",
+    "P4_TX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_TX1P",
+    "P4_TX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_TX1P",
+    "P4_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_TX1P",
+    "P4_TX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P4_TX1P",
+    "P4_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P4_TX1P",
+    "P4_TX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_TX2P",
+    "P4_TX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_TX2P",
+    "P4_TX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_TX2P",
+    "P4_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_TX2P",
+    "P4_TX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P4_TX2P",
+    "P4_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P4_TX2P",
+    "P4_TX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_MT1P",
+    "P4_MT1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_MT1P",
+    "P4_MT1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_MT1P",
+    "P4_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_MT1P",
+    "P4_MT1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P4_MT1P",
+    "P4_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P4_MT1P",
+    "P4_MT1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_MT2P",
+    "P4_MT2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_MT2P",
+    "P4_MT2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_MT2P",
+    "P4_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_MT2P",
+    "P4_MT2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P4_MT2P",
+    "P4_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P4_MT2P",
+    "P4_MT2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_RX1P",
+    "P4_RX1N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_RX1P",
+    "P4_RX1N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_RX1P",
+    "P4_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_RX1P",
+    "P4_RX1N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P4_RX1P",
+    "P4_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P4_RX1P",
+    "P4_RX1N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_RX2P",
+    "P4_RX2N"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_RX2P",
+    "P4_RX2N"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_RX2P",
+    "P4_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_RX2P",
+    "P4_RX2N"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P4_RX2P",
+    "P4_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P4_RX2P",
+    "P4_RX2N"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_DP",
+    "P4_DN"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 200,
+   "vias_max": 6,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "P4_DP",
+    "P4_DN"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 140,
+   "vias_max": 4,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_DP",
+    "P4_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "P4_DP",
+    "P4_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "P4_DP",
+    "P4_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "P4_DP",
+    "P4_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "UM_TXP",
+    "UM_TXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "UM_TXP",
+    "UM_TXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "UM_TXP",
+    "UM_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "UM_TXP",
+    "UM_TXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "UM_TXP",
+    "UM_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "UM_TXP",
+    "UM_TXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "UM_RXP",
+    "UM_RXN"
+   ],
+   "skew_mm_max": 0.6,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "UM_RXP",
+    "UM_RXN"
+   ],
+   "skew_mm_max": 0.127,
+   "len_mm_max": 100,
+   "vias_max": 2,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "UM_RXP",
+    "UM_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "UM_RXP",
+    "UM_RXN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "UM_RXP",
+    "UM_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "UM_RXP",
+    "UM_RXN"
+   ],
+   "hard": false,
+   "why": "USB 3.0 SuperSpeed pair (5 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "UM_DP",
+    "UM_DN"
+   ],
+   "skew_mm_max": 3.8,
+   "len_mm_max": 200,
+   "vias_max": 6,
+   "same_layers": false,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "UM_DP",
+    "UM_DN"
+   ],
+   "skew_mm_max": 1.27,
+   "len_mm_max": 140,
+   "vias_max": 4,
+   "gap_mm": 0.16,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s), good practice (TI SLLSEE4: 90 ohm +-10 %, SuperSpeed skew under 5 mil, USB 2.0 under 50 mil)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "UM_DP",
+    "UM_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "USB 2.0 pair (480 Mbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "UM_DP",
+    "UM_DN"
+   ],
+   "zdiff_ohm": 90,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "UM_DP",
+    "UM_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "UM_DP",
+    "UM_DN"
+   ],
+   "hard": false,
+   "why": "USB 2.0 pair (480 Mbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "near",
+   "part": "U311",
+   "to": "J301.A3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J301.A2",
+    "J301.A3",
+    "J301.B10",
+    "J301.B11"
+   ],
+   "tvs": "U311",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U312",
+   "to": "J301.A6",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J301.A5",
+    "J301.A6",
+    "J301.A7",
+    "J301.B5"
+   ],
+   "tvs": "U312",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U313",
+   "to": "J301.A10",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J301.B2",
+    "J301.B3",
+    "J301.A10",
+    "J301.A11"
+   ],
+   "tvs": "U313",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U314.30",
+   "cap": "C317",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U314.8",
+   "cap": "C318",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "near",
+   "part": "U321",
+   "to": "J302.A3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J302.A2",
+    "J302.A3",
+    "J302.B10",
+    "J302.B11"
+   ],
+   "tvs": "U321",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U322",
+   "to": "J302.A6",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J302.A5",
+    "J302.A6",
+    "J302.A7",
+    "J302.B5"
+   ],
+   "tvs": "U322",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U323",
+   "to": "J302.A10",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J302.B2",
+    "J302.B3",
+    "J302.A10",
+    "J302.A11"
+   ],
+   "tvs": "U323",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U324.30",
+   "cap": "C327",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U324.8",
+   "cap": "C328",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "near",
+   "part": "U411",
+   "to": "J401.A3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J401.A2",
+    "J401.A3",
+    "J401.B10",
+    "J401.B11"
+   ],
+   "tvs": "U411",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U412",
+   "to": "J401.A6",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J401.A5",
+    "J401.A6",
+    "J401.A7",
+    "J401.B5"
+   ],
+   "tvs": "U412",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U413",
+   "to": "J401.A10",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J401.B2",
+    "J401.B3",
+    "J401.A10",
+    "J401.A11"
+   ],
+   "tvs": "U413",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U414.30",
+   "cap": "C417",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U414.8",
+   "cap": "C418",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "near",
+   "part": "U421",
+   "to": "J402.A3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J402.A2",
+    "J402.A3",
+    "J402.B10",
+    "J402.B11"
+   ],
+   "tvs": "U421",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U422",
+   "to": "J402.A6",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J402.A5",
+    "J402.A6",
+    "J402.A7",
+    "J402.B5"
+   ],
+   "tvs": "U422",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U423",
+   "to": "J402.A10",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J402.B2",
+    "J402.B3",
+    "J402.A10",
+    "J402.A11"
+   ],
+   "tvs": "U423",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U424.30",
+   "cap": "C427",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U424.8",
+   "cap": "C428",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "near",
+   "part": "U431",
+   "to": "J403.A3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J403.A2",
+    "J403.A3",
+    "J403.B10",
+    "J403.B11"
+   ],
+   "tvs": "U431",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U432",
+   "to": "J403.A6",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J403.A5",
+    "J403.A6",
+    "J403.A7",
+    "J403.B5"
+   ],
+   "tvs": "U432",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U433",
+   "to": "J403.A10",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J403.B2",
+    "J403.B3",
+    "J403.A10",
+    "J403.A11"
+   ],
+   "tvs": "U433",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U434.30",
+   "cap": "C437",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U434.8",
+   "cap": "C438",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "near",
+   "part": "U441",
+   "to": "J404.A3",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J404.A2",
+    "J404.A3",
+    "J404.B10",
+    "J404.B11"
+   ],
+   "tvs": "U441",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U442",
+   "to": "J404.A6",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J404.A5",
+    "J404.A6",
+    "J404.A7",
+    "J404.B5"
+   ],
+   "tvs": "U442",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U443",
+   "to": "J404.A10",
+   "mm_max": 6,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J404.B2",
+    "J404.B3",
+    "J404.A10",
+    "J404.A11"
+   ],
+   "tvs": "U443",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U444.30",
+   "cap": "C447",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U444.8",
+   "cap": "C448",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per supply pin of the HD3SS3220"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H1_D2P",
+    "H1_D2N"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H1_D2P",
+    "H1_D2N"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H1_D2P",
+    "H1_D2N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H1_D2P",
+    "H1_D2N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "H1_D2P",
+    "H1_D2N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "H1_D2P",
+    "H1_D2N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H1_D1P",
+    "H1_D1N"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H1_D1P",
+    "H1_D1N"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H1_D1P",
+    "H1_D1N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H1_D1P",
+    "H1_D1N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "H1_D1P",
+    "H1_D1N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "H1_D1P",
+    "H1_D1N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H1_D0P",
+    "H1_D0N"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H1_D0P",
+    "H1_D0N"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H1_D0P",
+    "H1_D0N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H1_D0P",
+    "H1_D0N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "H1_D0P",
+    "H1_D0N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "H1_D0P",
+    "H1_D0N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H1_CKP",
+    "H1_CKN"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H1_CKP",
+    "H1_CKN"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H1_CKP",
+    "H1_CKN"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H1_CKP",
+    "H1_CKN"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "H1_CKP",
+    "H1_CKN"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "H1_CKP",
+    "H1_CKN"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H2_D2P",
+    "H2_D2N"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H2_D2P",
+    "H2_D2N"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H2_D2P",
+    "H2_D2N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H2_D2P",
+    "H2_D2N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "H2_D2P",
+    "H2_D2N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "H2_D2P",
+    "H2_D2N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H2_D1P",
+    "H2_D1N"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H2_D1P",
+    "H2_D1N"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H2_D1P",
+    "H2_D1N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H2_D1P",
+    "H2_D1N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "H2_D1P",
+    "H2_D1N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "H2_D1P",
+    "H2_D1N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H2_D0P",
+    "H2_D0N"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H2_D0P",
+    "H2_D0N"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H2_D0P",
+    "H2_D0N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H2_D0P",
+    "H2_D0N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "H2_D0P",
+    "H2_D0N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "H2_D0P",
+    "H2_D0N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H2_CKP",
+    "H2_CKN"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "H2_CKP",
+    "H2_CKN"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H2_CKP",
+    "H2_CKN"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "H2_CKP",
+    "H2_CKN"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "H2_CKP",
+    "H2_CKN"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "H2_CKP",
+    "H2_CKN"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "HO_D2P",
+    "HO_D2N"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "HO_D2P",
+    "HO_D2N"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "HO_D2P",
+    "HO_D2N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "HO_D2P",
+    "HO_D2N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "HO_D2P",
+    "HO_D2N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "HO_D2P",
+    "HO_D2N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "HO_D1P",
+    "HO_D1N"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "HO_D1P",
+    "HO_D1N"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "HO_D1P",
+    "HO_D1N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "HO_D1P",
+    "HO_D1N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "HO_D1P",
+    "HO_D1N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "HO_D1P",
+    "HO_D1N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "HO_D0P",
+    "HO_D0N"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "HO_D0P",
+    "HO_D0N"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "HO_D0P",
+    "HO_D0N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "HO_D0P",
+    "HO_D0N"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "HO_D0P",
+    "HO_D0N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "HO_D0P",
+    "HO_D0N"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "HO_CKP",
+    "HO_CKN"
+   ],
+   "skew_mm_max": 1.0,
+   "len_mm_max": 200,
+   "vias_max": 4,
+   "same_layers": false,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): what the link needs to work"
+  },
+  {
+   "kind": "diff_pair",
+   "nets": [
+    "HO_CKP",
+    "HO_CKN"
+   ],
+   "skew_mm_max": 0.25,
+   "len_mm_max": 120,
+   "vias_max": 2,
+   "gap_mm": 0.22,
+   "coupled_share_min": 0.5,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s), good practice (TI SCDS343 / HDMI: 100 ohm, intra-pair skew a small part of the 167 ps bit)"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "HO_CKP",
+    "HO_CKN"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 15,
+   "share_min": 0.5,
+   "hard": true,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): at least half the routed length in band; the 0.5 mm pitch breakouts are most of the rest on these short runs"
+  },
+  {
+   "kind": "impedance",
+   "nets": [
+    "HO_CKP",
+    "HO_CKN"
+   ],
+   "zdiff_ohm": 100,
+   "tol_pct": 10,
+   "share_min": 0.7,
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): 70 % of the length within 10 %"
+  },
+  {
+   "kind": "return_path",
+   "nets": [
+    "HO_CKP",
+    "HO_CKN"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): plane under every track, a ground via within 1.5 mm of a layer change"
+  },
+  {
+   "kind": "plane_cut",
+   "nets": [
+    "HO_CKP",
+    "HO_CKN"
+   ],
+   "hard": false,
+   "why": "HDMI 2.0 pair (up to 6 Gbit/s): no slot or foreign track in the reference plane under the pair"
+  },
+  {
+   "kind": "near",
+   "part": "U511",
+   "to": "J501.1",
+   "mm_max": 9,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J501.1",
+    "J501.3",
+    "J501.4",
+    "J501.6"
+   ],
+   "tvs": "U511",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U512",
+   "to": "J501.7",
+   "mm_max": 9,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J501.7",
+    "J501.9",
+    "J501.10",
+    "J501.12"
+   ],
+   "tvs": "U512",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U513",
+   "to": "J501.13",
+   "mm_max": 9,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J501.13",
+    "J501.15",
+    "J501.16",
+    "J501.19"
+   ],
+   "tvs": "U513",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U521",
+   "to": "J502.1",
+   "mm_max": 9,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J502.1",
+    "J502.3",
+    "J502.4",
+    "J502.6"
+   ],
+   "tvs": "U521",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U522",
+   "to": "J502.7",
+   "mm_max": 9,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J502.7",
+    "J502.9",
+    "J502.10",
+    "J502.12"
+   ],
+   "tvs": "U522",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U523",
+   "to": "J502.13",
+   "mm_max": 9,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J502.13",
+    "J502.15",
+    "J502.16",
+    "J502.19"
+   ],
+   "tvs": "U523",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U531",
+   "to": "J503.1",
+   "mm_max": 9,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J503.1",
+    "J503.3",
+    "J503.4",
+    "J503.6"
+   ],
+   "tvs": "U531",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U532",
+   "to": "J503.7",
+   "mm_max": 9,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J503.7",
+    "J503.9",
+    "J503.10",
+    "J503.12"
+   ],
+   "tvs": "U532",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "U533",
+   "to": "J503.13",
+   "mm_max": 9,
+   "hard": true,
+   "why": "ESD array at the connector"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": [
+    "J503.13",
+    "J503.15",
+    "J503.16",
+    "J503.19"
+   ],
+   "tvs": "U533",
+   "stub_mm_max": 1.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "flow-through ESD array: first pads on the track from the connector, no stub, ground via at its ground pads"
+  },
+  {
+   "kind": "near",
+   "part": "Y201",
+   "to": "U201.62",
+   "mm_max": 5,
+   "hard": true,
+   "why": "24 MHz crystal at XI (62) and XO (61)"
+  },
+  {
+   "kind": "crystal",
+   "crystal": "Y201",
+   "pins": [
+    "U201.62",
+    "U201.61"
+   ],
+   "caps": [
+    "C270",
+    "C271"
+   ],
+   "mm_max": 5,
+   "cap_mm_max": 2.5,
+   "len_mm_max": 10,
+   "aggressor_mm_min": 3,
+   "hard": false,
+   "why": "crystal recipe: short nets, load capacitors at the crystal, nothing fast near it"
+  },
+  {
+   "kind": "near",
+   "part": "R201",
+   "to": "U201.64",
+   "mm_max": 2.5,
+   "hard": false,
+   "why": "USB_R1 sets the transmitter current: short so it picks up nothing"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.5",
+   "cap": "C250",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLLSEE4)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.8",
+   "cap": "C251",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLLSEE4)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.13",
+   "cap": "C252",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLLSEE4)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.21",
+   "cap": "C253",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLLSEE4)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.28",
+   "cap": "C254",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLLSEE4)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.31",
+   "cap": "C255",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLLSEE4)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.51",
+   "cap": "C256",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLLSEE4)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.57",
+   "cap": "C257",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLLSEE4)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.16",
+   "cap": "C260",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD33 pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.34",
+   "cap": "C261",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD33 pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.52",
+   "cap": "C262",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD33 pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U201.63",
+   "cap": "C263",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD33 pin"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U301.13",
+   "cap": "C301",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLAS975)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U301.20",
+   "cap": "C302",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLAS975)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U301.30",
+   "cap": "C303",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF per VDD pin (TI SLAS975)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U501.1",
+   "cap": "C503",
+   "mm_max": 3,
+   "hard": false,
+   "why": "0.1 uF at VCC"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U101.8",
+   "cap": "C102",
+   "mm_max": 2,
+   "hard": true,
+   "why": "220 nF at VIN: the hot loop's capacitor (TI SLVSEG1A)"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U101.8",
+   "cap": "C103",
+   "mm_max": 4,
+   "hard": false,
+   "why": "10 uF at VIN"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U101.7",
+   "cap": "C105",
+   "mm_max": 4,
+   "hard": true,
+   "why": "boot capacitor"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U102.6",
+   "cap": "C116",
+   "mm_max": 4,
+   "hard": true,
+   "why": "boot capacitor"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U102.3",
+   "cap": "C111",
+   "mm_max": 2.5,
+   "hard": true,
+   "why": "input capacitor at VIN"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U103.3",
+   "cap": "C114",
+   "mm_max": 5,
+   "hard": true,
+   "why": "LDO output capacitor: stability"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U103.3",
+   "cap": "C114",
+   "mm_max": 3,
+   "hard": false,
+   "why": "LDO output capacitor"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U401.2",
+   "cap": "C401",
+   "mm_max": 3,
+   "hard": false,
+   "why": "port switch input"
+  },
+  {
+   "kind": "decouple",
+   "pin": "U402.2",
+   "cap": "C402",
+   "mm_max": 3,
+   "hard": false,
+   "why": "port switch input"
+  },
+  {
+   "kind": "len",
+   "nets": [
+    "XI",
+    "XO"
+   ],
+   "mm_max": 10,
+   "hard": false,
+   "why": "stray capacitance is part of the 12 pF load"
+  }
+ ]
+}

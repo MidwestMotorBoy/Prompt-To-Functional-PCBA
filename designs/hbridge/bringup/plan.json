@@ -1,12 +1,12 @@
 {
  "board": "hbridge",
- "generated": "2026-12-27T15:37:45Z",
+ "generated": "2026-12-28T00:12:46Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "777121dd4f69",
-  "constraints": "e429a3b66d61",
-  "hints": "ce3503a6d3d2",
-  "limits": "54a2da63da32"
+  "netlist": "e7de14bddef6",
+  "constraints": "781886f454c0",
+  "hints": "0fe9627eb797",
+  "limits": "1d4c471a734a"
  },
  "grade": null,
  "sources": [
@@ -20,7 +20,7 @@
    "i_first_a": 0.1,
    "ovp_v": 24.0,
    "i_full_a": 12.0,
-   "why": "24 V is the nominal of the 12-24 V range (README; 25 V is the high line, not the nominal). 100 mA first-power limit: the blank board should draw about 2 to 5 mA (buck feeding a blank MCU in its ROM bootloader, the power LED and the CAN transceiver; DRV8701 asleep at 9 uA typ, DRV8701 datasheet SLVSCX5B section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)), so 100 mA is a 20x margin that still charges the 473 uF bus in about 0.1 s (the supply shows CC for that long: not a fault). OVP 24.0 V by hand: the SMBJ24CA's working voltage is 24 V (its breakdown minimum is about 26.7 V, UNVERIFIED from memory), so 24 V is the highest the bench should hold for long. Design item: constraints give VIN a 25 V normal, above that working voltage. Motor terminal J201 open until the drive stages: a connected motor shorts MOT_A to MOT_B for every unpowered check and adds back-EMF.",
+   "why": "24 V is the nominal of the 12-24 V range (README; it is also the steady maximum). 100 mA first-power limit: the blank board should draw about 2 to 5 mA (buck feeding a blank MCU in its ROM bootloader, the power LED and the CAN transceiver; DRV8701 asleep at 9 uA typ, DRV8701 datasheet SLVSCX5B section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)), so 100 mA is a 20x margin that still charges the 913 uF bus in about 0.2 s (the supply shows CC for that long: not a fault). OVP 24.0 V by hand: the SMBJ24CA's working voltage is 24 V (its breakdown minimum is about 26.7 V, UNVERIFIED from memory), so 24 V is the highest the bench should hold for long. Design item: none, the constraints say 24 V since 2026-12-26. Motor terminal J201 open until the drive stages: a connected motor shorts MOT_A to MOT_B for every unpowered check and adds back-EMF.",
    "ceiling_v": 24.0,
    "never_v": 40.0,
    "limited_by": "D101 (SMBJ24CA working voltage) on VIN (standoff 24 V)",
@@ -44,13 +44,7 @@
    ],
    "out": "AVDD",
    "sw": null,
-   "en": [
-    [
-     "EN",
-     "EN_PWM",
-     false
-    ]
-   ],
+   "en": [],
    "target": 4.8,
    "basis": "limits fact AVDD",
    "tol": 0.03,
@@ -445,7 +439,7 @@
   },
   {
    "id": "drv_awake",
-   "name": "Driver awake (nSLEEP high), EN low: brake, no load",
+   "name": "Driver awake (nSLEEP high), IN1 and IN2 high: brake, no load",
    "firmware": "programmed",
    "sources": {
     "VIN": 24.0
@@ -497,7 +491,7 @@
     "VM": 0.0002233,
     "3V3": 7.651e-05
    },
-   "note": "first time the DRV8701's regulators, charge pump and gate outputs run; with EN low the DRV8701E brakes (both low sides on), which carries no current with the motor open, so the static levels of every driver pin can be read with a DMM",
+   "note": "first time the DRV8701's regulators, charge pump and gate outputs run; with IN1 and IN2 high the DRV8701P brakes (both low sides on), which carries no current with the motor open, so the static levels of every driver pin can be read with a DMM",
    "assume": {
     "U201": true,
     "U301": true,
@@ -513,7 +507,7 @@
   },
   {
    "id": "drive_dc",
-   "name": "Static drive at 12 V into a 22 ohm resistor (EN high, no PWM)",
+   "name": "Static drive at 12 V into a 22 ohm resistor (no PWM)",
    "firmware": "programmed",
    "sources": {
     "VIN": 12.0
@@ -864,7 +858,7 @@
   {
    "id": "S4D",
    "title": "Programmed, bridge disabled (driver asleep)",
-   "setup": "24 V at 100 mA limit, motor open, bring-up firmware running with NSLEEP low, EN low, PH low, DAC at 0 V. The V.ENC_x, V.NFAULT and V.SNSOUT rows repeat S2 on purpose: with the firmware's pins as inputs they must now read 3.29 V even if the blank part's bootloader loaded them in S2.",
+   "setup": "24 V at 100 mA limit, motor open, bring-up firmware running with NSLEEP low, IN1 low, IN2 low, DAC at 0 V. The V.ENC_x, V.NFAULT and V.SNSOUT rows repeat S2 on purpose: with the firmware's pins as inputs they must now read 3.29 V even if the blank part's bootloader loaded them in S2.",
    "state": "prog_idle",
    "checks": [
     "S4D.V.3V3",
@@ -883,8 +877,8 @@
   },
   {
    "id": "S4E",
-   "title": "Driver awake (nSLEEP high), EN low: brake, no load",
-   "setup": "24 V at 100 mA limit, motor open. Firmware: set the DAC to 1.2 V on VREF first, then NSLEEP high; EN low, PH low. Wait 1 ms (tWAKE, DRV8701 datasheet SLVSCX5B section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)). Both low-side FETs turn on (brake), both high sides stay off.",
+   "title": "Driver awake (nSLEEP high), IN1 and IN2 high: brake, no load",
+   "setup": "24 V at 100 mA limit, motor open. Firmware: set the DAC to 1.257 V first (1.2 V on VREF: R214 and R202 divide by 0.955), then NSLEEP high, then IN1 and IN2 high. Wait 1 ms (tWAKE, DRV8701 datasheet SLVSCX5B section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)). Both low-side FETs turn on (brake), both high sides stay off.",
    "state": "drv_awake",
    "checks": [
     "S4E.V.3V3",
@@ -909,12 +903,12 @@
     "input current rises by more than 20 mA over the asleep value"
    ],
    "after": "S3",
-   "note": "first time the DRV8701's regulators, charge pump and gate outputs run; with EN low the DRV8701E brakes (both low sides on), which carries no current with the motor open, so the static levels of every driver pin can be read with a DMM"
+   "note": "first time the DRV8701's regulators, charge pump and gate outputs run; with IN1 and IN2 high the DRV8701P brakes (both low sides on), which carries no current with the motor open, so the static levels of every driver pin can be read with a DMM"
   },
   {
    "id": "S4F",
-   "title": "Static drive at 12 V into a 22 ohm resistor (EN high, no PWM)",
-   "setup": "Supply off. Fit a 22 ohm, 10 W or larger resistor across J201 (0.55 A, 6.5 W at 12 V; it gets hot). Supply 12 V, current limit 1 A. Firmware: DAC 1.2 V on VREF, NSLEEP high, PH high, then EN high steady (100 %: the charge pump allows it). Read; then EN low, PH low, EN high and read the reverse direction. The power-state table shows the forward direction (Q201 and Q204 on).",
+   "title": "Static drive at 12 V into a 22 ohm resistor (no PWM)",
+   "setup": "Supply off. Fit a 22 ohm, 10 W or larger resistor across J201 (0.55 A, 6.5 W at 12 V; it gets hot). Supply 12 V, current limit 1 A. Firmware: DAC for 1.2 V on VREF, NSLEEP high, IN2 low, then IN1 high steady (100 %: the charge pump allows it). Read; then IN1 low (coast), IN2 high and read the reverse direction. The power-state table shows the forward direction (Q201 and Q204 on).",
    "state": "drive_dc",
    "checks": [
     "S4F.V.3V3",
@@ -941,7 +935,7 @@
   {
    "id": "S4G",
    "title": "PWM at 12 V into the 22 ohm resistor: gate drive, dead time, ringing",
-   "setup": "As the static stage: 22 ohm across J201, 12 V, 1 A limit, DAC 1.2 V, NSLEEP high, PH high. EN = 20 kHz PWM (TIM1_CH1), start at 10 % duty and step to 50 %. MOT_A switches between VM (drive) and GND (brake); MOT_B stays at GND (Q204 on throughout; the table shows that half). Scope: 2 channels minimum, 200 MHz or more, spring-tip grounds, both grounds on the board's GND only. Measure high-side VGS as (G_HS1 minus MOT_A) with two probes and math or a differential probe; never clip a scope ground on MOT_A.",
+   "setup": "As the static stage: 22 ohm across J201, 12 V, 1 A limit, VREF 1.2 V, NSLEEP high, IN1 high steady. IN2 = 20 kHz PWM (TIM1_CH1, low = drive, high = brake), start at 10 % drive and step to 50 %. MOT_A switches between VM (drive) and GND (brake); MOT_B stays at GND (Q204 on throughout; the table shows that half). Scope: 2 channels minimum, 200 MHz or more, spring-tip grounds, both grounds on the board's GND only. Measure high-side VGS as (G_HS1 minus MOT_A) with two probes and math or a differential probe; never clip a scope ground on MOT_A.",
    "state": "pwm_res",
    "checks": [
     "S4G.V.3V3",
@@ -972,7 +966,7 @@
   {
    "id": "S4H",
    "title": "PWM at 12 V into the motor, unloaded, 2 A supply limit",
-   "setup": "Supply off, resistor removed, motor on J201 with its shaft free and the motor clamped down. Supply 12 V, limit 2 A (a small motor's start current; raise only as far as the motor needs, never above its rating), a 10 A fast fuse in the + lead. Scope on VM (DC coupled, trigger armed at 20 V) and on MOT_A. DAC to a VREF that limits at about 3 A: 0.05 + 3 x 0.06 = 0.23 V. NSLEEP high, PH high, EN PWM 20 kHz, ramp duty from 0 to 50 % over a few seconds, and down again as slowly. Do not reverse PH while the motor turns in this stage.",
+   "setup": "Supply off, resistor removed, motor on J201 with its shaft free and the motor clamped down. Supply 12 V, limit 2 A (a small motor's start current; raise only as far as the motor needs, never above its rating), a 15 A fast fuse in the + lead (SRC-005; the 2 A limit does the work here). Scope on VM (DC coupled, trigger armed at 20 V) and on MOT_A. DAC to a VREF that limits at about 3 A: the measured S4E.SO.zero + 3 x 0.06 V (0.23 V at the typical 50 mV, 0.43 V at the 250 mV maximum), DAC = VREF / 0.955; the buffered DAC goes down to about 0.2 V. NSLEEP high, IN1 high, PWM on IN2 at 20 kHz (low = drive), ramp duty from 0 to 50 % over a few seconds, and down again as slowly. Do not reverse while the motor turns in this stage.",
    "state": "pwm_motor",
    "checks": [
     "S4H.V.3V3",
@@ -983,7 +977,9 @@
     "S4H.M.vm",
     "S4H.M.coast",
     "S4H.M.chop",
-    "S4H.M.I"
+    "S4H.M.I",
+    "S4H.M.coast.2",
+    "S4H.M.brake"
    ],
    "stop_if": [
     "VM rises above 16 V (the motor is regenerating into a supply that cannot sink)",
@@ -1004,6 +1000,10 @@
     "S5.RING.HL_HB_A",
     "S5.RING.HL_HB_B",
     "S5.VLOAD.3V3",
+    "S5.TEMP.C102",
+    "S5.TEMP.C103",
+    "S5.TEMP.C105",
+    "S5.TEMP.C106",
     "S5.TEMP.D301",
     "S5.TEMP.Q101",
     "S5.TEMP.Q201",
@@ -1030,7 +1030,9 @@
     "S6.ENC",
     "S6.BUCK.FSW",
     "S6.BUCK.ring",
-    "S6.VM.inrush"
+    "S6.VM.inrush",
+    "S6.CLK.hse",
+    "S6.BULK.heat"
    ]
   }
  ],
@@ -1063,7 +1065,7 @@
    "id": "S0.cap_pol",
    "stage": "S0",
    "kind": "visual",
-   "what": "polarised capacitor stripe: C102, C103",
+   "what": "polarised capacitor stripe: C102, C103, C105, C106",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -1075,7 +1077,7 @@
    "id": "S0.ic",
    "stage": "S0",
    "kind": "visual",
-   "what": "pin 1 mark of each IC: U201, U301, U401, U402",
+   "what": "pin 1 mark of each IC: U201, U301, U401, U402, Y401",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -1132,7 +1134,7 @@
     "max": 47300.0,
     "model": 43000.0
    },
-   "basis": "resistors alone give 43 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 27 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 43 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 27.1 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "3V3",
@@ -1168,7 +1170,7 @@
     "max": 118200.0,
     "model": 107500.0
    },
-   "basis": "resistors alone give 107 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 473 uF on the net, wait for the reading to settle",
+   "basis": "resistors alone give 107 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 913 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "VM",
@@ -1553,9 +1555,9 @@
    "stage": "S3",
    "kind": "action",
    "what": "program U401 (STM32G0B1KBTx) with the bring-up firmware",
-   "measure": "SWD on J404 (pin 1 3V3 as the probe's target-voltage sense only, 2 SWCLK, 3 GND, 4 SWDIO, 5 NRST; top.py). Board powered from J101 at 24 V / 100 mA first, then connect the probe; never let the probe supply 3.3 V. Connect under reset if the probe does not attach (a blank STM32G0 runs its ROM bootloader, which SWD can still halt). No BOOT0 strap is needed or fitted: PA14-BOOT0 is the SWCLK pin, the factory option bytes are expected to ignore the pin (nBOOT_SEL = 1, boot from main flash; UNVERIFIED from memory, RM0444 FLASH_OPTR) and a blank part enters the bootloader by the empty check anyway (ST community article 'Empty check mechanism on STM32' lists STM32G0B1). First firmware: Bring-up firmware assumed: at reset it holds NSLEEP (PB2) low, EN (PA8) low, PH (PB1) low and the DAC on VREF (PA4) at 0 V, and it takes commands (SWD/RTT or CAN) to set each of them, set a PWM duty on EN, read the ADC channels and send a CAN frame.",
+   "measure": "SWD on J404 (pin 1 3V3 as the probe's target-voltage sense only, 2 SWCLK, 3 GND, 4 SWDIO, 5 NRST; top.py). Board powered from J101 at 24 V / 100 mA first, then connect the probe; never let the probe supply 3.3 V. Connect under reset if the probe does not attach (a blank STM32G0 runs its ROM bootloader, which SWD can still halt). No BOOT0 strap is needed or fitted: PA14-BOOT0 is the SWCLK pin, the factory option bytes are expected to ignore the pin (nBOOT_SEL = 1, boot from main flash; UNVERIFIED from memory, RM0444 FLASH_OPTR) and a blank part enters the bootloader by the empty check anyway (ST community article 'Empty check mechanism on STM32' lists STM32G0B1). First firmware: Bring-up firmware assumed: at reset it holds NSLEEP (PB2) low, IN2 (PA8) low, IN1 (PB1) low and the DAC on VREF (PA4) at 0 V, and it takes commands (SWD/RTT or CAN) to set each of them, set a PWM duty on IN1 or IN2 (TIM1_CH3N, TIM1_CH1), read the ADC channels and send a CAN frame.",
    "expect": {
-    "ok": "the probe reads the STM32G0B1 ID (device 0x467, UNVERIFIED from memory), flash verifies, and after reset NSLEEP, EN_PWM, PH and VREF all read under 0.1 V"
+    "ok": "the probe reads the STM32G0B1 ID (device 0x467, UNVERIFIED from memory), flash verifies, and after reset NSLEEP, IN1_PWM, IN2_PWM and VREF all read under 0.1 V"
    },
    "basis": "",
    "feeds": "firmware toolchain and pin map"
@@ -1811,7 +1813,7 @@
     "unit": "V"
    },
    "basis": "blocked: VM stays near 0 V (leakage through Q101 into the 107 kohm divider gives a few mV negative)",
-   "feeds": "the electrolytics C102, C103 never see reverse voltage",
+   "feeds": "the bulk capacitors C102, C103, C105, C106 never see reverse voltage",
    "net": "VM",
    "hazardous": false
   },
@@ -1910,7 +1912,7 @@
     "max": 0.015,
     "unit": "A"
    },
-   "basis": "3V3 load about 10 to 15 mA (MCU in the ROM bootloader, SN65HVD230 recessive about 6 mA, power LED 1.2 mA; UNVERIFIED from memory) through the buck at about 75 %, plus 0.22 mA in the VM divider and 0.19 mA in R101; DRV8701 asleep 9 uA typ (DRV8701 datasheet SLVSCX5B section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)). The S2 window of 80 mA would pass a board drawing 20x too much",
+   "basis": "3V3 load about 10 to 15 mA (MCU in the ROM bootloader, SN65HVD233 recessive about 6 mA, power LED 1.2 mA; UNVERIFIED from memory) through the buck at about 75 %, plus 0.22 mA in the VM divider and 0.19 mA in R101; DRV8701 asleep 9 uA typ (DRV8701 datasheet SLVSCX5B section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)). The S2 window of 80 mA would pass a board drawing 20x too much",
    "feeds": "quiescent budget; a driver that is awake or a part running hot shows here first",
    "net": null,
    "hazardous": false
@@ -1968,14 +1970,14 @@
    "id": "S4C.SLEEP.pins",
    "stage": "S4C",
    "kind": "v",
-   "what": "NSLEEP, EN_PWM, PH and VREF to GND",
+   "what": "NSLEEP, IN1_PWM, IN2_PWM and VREF to GND",
    "measure": "DMM DC volts on each",
    "expect": {
     "min": -0.05,
     "max": 0.3,
     "unit": "V"
    },
-   "basis": "blank MCU pins float; the DRV8701 pulls nSLEEP, EN and PH down with about 115 kohm each (DRV8701 datasheet SLVSCX5B section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)) and R202 100k pulls VREF down. NSLEEP high here would wake the bridge with no firmware",
+   "basis": "blank MCU pins float; the DRV8701 pulls nSLEEP, IN1 and IN2 down with about 115 kohm each (DRV8701 datasheet SLVSCX5B section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)) and R202 100k pulls VREF down. NSLEEP high here would wake the bridge with no firmware",
    "feeds": "default-off of the bridge with blank firmware and during MCU reset",
    "net": null,
    "hazardous": false
@@ -2054,7 +2056,7 @@
     "max": 2.7,
     "unit": "V"
    },
-   "basis": "SN65HVD230 recessive bus level about 2.3 V on both lines with D high (D has an internal pull-up); UNVERIFIED from memory",
+   "basis": "SN65HVD233 recessive bus level about 2.3 V on both lines with D high (D has an internal pull-up); UNVERIFIED from memory",
    "feeds": "transceiver alive and not driving the bus dominant with blank firmware",
    "net": null,
    "hazardous": false
@@ -2069,7 +2071,7 @@
     "max": 0.05,
     "unit": "V"
    },
-   "basis": "at about 10 mA the LMR16006 skips pulses (light-load mode, UNVERIFIED from memory): bursts well under 2.1 MHz, so the ripple is larger and slower than at load. Do not judge the switching frequency here (see S6 BUCK.FSW)",
+   "basis": "at about 10 mA the LMR16006 skips pulses (light-load mode, UNVERIFIED from memory): bursts well under 0.7 MHz, so the ripple is larger and slower than at load. Do not judge the switching frequency here (see S6 BUCK.FSW)",
    "feeds": "output capacitor; ADC noise floor",
    "net": "3V3",
    "hazardous": false
@@ -2114,7 +2116,7 @@
    "id": "S4D.PINS.low",
    "stage": "S4D",
    "kind": "v",
-   "what": "NSLEEP, EN_PWM, PH, VREF to GND, driven by the MCU",
+   "what": "NSLEEP, IN1_PWM, IN2_PWM, VREF to GND, driven by the MCU",
    "measure": "DMM DC volts on each",
    "expect": {
     "min": -0.05,
@@ -2289,7 +2291,7 @@
     "max": 0.3,
     "unit": "V"
    },
-   "basis": "EN low: high sides held off (table 1)",
+   "basis": "IN1 = IN2 = 1: high sides held off (table 2)",
    "feeds": "no high-side FET on during brake",
    "net": null,
    "hazardous": false
@@ -2305,8 +2307,8 @@
     "max": 0.05,
     "unit": "V"
    },
-   "basis": "both low sides on: each motor terminal is tied to GND through 2.2 mohm and the 3 mohm shunt (DRV8701 datasheet SLVSCX5B table 1: nSLEEP 1, EN 0 = brake, low-side slow decay)",
-   "feeds": "DRV8701E variant fitted (a DRV8701P reads IN1/IN2 here and behaves the same with both low)",
+   "basis": "both low sides on: each motor terminal is tied to GND through 2.2 mohm and the 3 mohm shunt (DRV8701 datasheet SLVSCX5B table 2: IN1 1, IN2 1 = brake, low-side slow decay)",
+   "feeds": "DRV8701P variant fitted: a DRV8701E would drive reverse or forward here, not brake",
    "net": null,
    "hazardous": false
   },
@@ -2348,7 +2350,7 @@
    "id": "S4E.VREF.dac",
    "stage": "S4E",
    "kind": "v",
-   "what": "VREF to GND with the DAC set to 1.2 V",
+   "what": "VREF (TP12) to GND with the DAC set to 1.257 V",
    "measure": "DMM DC volts",
    "expect": {
     "value": 1.2,
@@ -2356,7 +2358,7 @@
     "max": 1.25,
     "unit": "V"
    },
-   "basis": "DAC1 OUT1 on PA4, buffered, into R202 100k and C207. ICHOP = (VREF - VOFF) / (AV x R207) = (1.2 - 0.05) / (20 x 0.003) = 19.2 A (DRV8701 datasheet SLVSCX5B section 7.3.3 (TI document viewer, read 2026-12-26))",
+   "basis": "DAC1 OUT1 on PA4, buffered, through R214 4.7k into R202 100k and C207: 0.955 of the DAC voltage, tau 45 us. ICHOP = (VREF - VOFF) / (AV x R207) = (1.2 - 0.05) / (20 x 0.003) = 19.2 A typical, 14.4 A (gain 22, VOFF 250 mV) to 22.2 A (gain 18, VOFF 0) (DRV8701 datasheet SLVSCX5B section 7.3.3 (TI document viewer, read 2026-12-26))",
    "feeds": "current-limit setting; DAC scaling in firmware",
    "net": "VREF",
    "hazardous": false
@@ -2370,10 +2372,10 @@
    "expect": {
     "value": 0.05,
     "min": 0.0,
-    "max": 0.12,
+    "max": 0.25,
     "unit": "V"
    },
-   "basis": "DRV8701 datasheet SLVSCX5B section 7.3.4 (TI document viewer, read 2026-12-26): with SP and SN at 0 V, SO outputs VOFF, 50 mV in the datasheet's example; the limits of VOFF are UNVERIFIED",
+   "basis": "DRV8701 datasheet SLVSCX5B section 7.3.4 (TI document viewer, read 2026-12-26): with SP and SN at 0 V, SO outputs VOFF, 50 mV typical and 250 mV maximum (section 6.5, TI's PDF, read 2026-12-28)",
    "feeds": "amplifier offset to subtract in firmware",
    "net": "SO",
    "hazardous": false
@@ -2387,10 +2389,10 @@
    "expect": {
     "value": 0.034,
     "min": 0.0,
-    "max": 0.085,
+    "max": 0.172,
     "unit": "V"
    },
-   "basis": "SO x R206 / (R205 + R206) = SO x 0.6875 (top.py). In brake with a load connected the motor current circulates in the two low sides and does not pass the shunt: zero must be taken here or during brake",
+   "basis": "SO x R206 / (R205 + R206) = SO x 0.6875 (top.py), so up to 172 mV at the 250 mV maximum offset. In brake with a load connected the motor current circulates in the two low sides and does not pass the shunt: zero must be taken here or during brake",
    "feeds": "ADC zero offset; the ADC and the DMM must agree within 2 %",
    "net": "ISENSE",
    "hazardous": false
@@ -2450,13 +2452,13 @@
    "id": "S4F.VREF0.pulse",
    "stage": "S4F",
    "kind": "text",
-   "what": "before the DAC is set (VREF = 0 V): EN high for a moment, scope on MOT_A and SNSOUT",
+   "what": "before the DAC is set (VREF = 0 V): IN1 high for a moment, scope on MOT_A and SNSOUT",
    "measure": "scope, spring-tip ground on MOT_A; record the pulse width and period",
    "expect": {
     "ok": "record: expected narrow drive pulses of about 2 us every 25 to 27 us, SNSOUT low between them; not a steady drive and not fully off"
    },
    "basis": "With VREF = 0 the chopping threshold is below the amplifier's own offset (SO = VOFF = 50 mV > VREF), so the driver drives for tBLANK (about 2 us), then brakes for tOFF (about 25 us), and repeats (DRV8701 datasheet SLVSCX5B section 7.3.3; times from section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED); the behaviour at VREF = 0 is derived, not quoted: UNVERIFIED). top.py's note 'bridge effectively off' is therefore not exact",
-   "feeds": "firmware must set VREF before EN; whether R202 as the reset default is acceptable",
+   "feeds": "firmware must set VREF before IN1 or IN2; whether R202 as the reset default is acceptable",
    "net": null,
    "hazardous": false
   },
@@ -2464,7 +2466,7 @@
    "id": "S4F.FWD.MOT_A",
    "stage": "S4F",
    "kind": "v",
-   "what": "forward (PH high, EN high): MOT_A to GND",
+   "what": "forward (IN1 high, IN2 low): MOT_A to GND",
    "measure": "DMM DC volts",
    "expect": {
     "value": 12.0,
@@ -2472,7 +2474,7 @@
     "max": 12.1,
     "unit": "V"
    },
-   "basis": "DRV8701 datasheet SLVSCX5B table 1 (TI document viewer, read 2026-12-26): EN 1, PH 1 = forward, SH1 high, SH2 low. VM minus 0.55 A x 2.2 mohm",
+   "basis": "DRV8701 datasheet SLVSCX5B table 2: IN1 1, IN2 0 = forward, SH1 high, SH2 low. VM minus 0.55 A x 2.2 mohm",
    "feeds": "direction sense for firmware; Q201 on",
    "net": "MOT_A",
    "hazardous": false
@@ -2531,7 +2533,7 @@
    "id": "S4F.REV.MOT_B",
    "stage": "S4F",
    "kind": "v",
-   "what": "reverse (PH low, EN high): MOT_B to GND",
+   "what": "reverse (IN1 low, IN2 high): MOT_B to GND",
    "measure": "DMM DC volts",
    "expect": {
     "value": 12.0,
@@ -2539,7 +2541,7 @@
     "max": 12.1,
     "unit": "V"
    },
-   "basis": "DRV8701 datasheet SLVSCX5B table 1: EN 1, PH 0 = reverse, SH2 high, SH1 low",
+   "basis": "DRV8701 datasheet SLVSCX5B table 2: IN1 0, IN2 1 = reverse, SH2 high, SH1 low",
    "feeds": "Q203 on; direction sense",
    "net": "MOT_B",
    "hazardous": false
@@ -2650,7 +2652,7 @@
    "id": "S4G.PWM.freq",
    "stage": "S4G",
    "kind": "f",
-   "what": "EN_PWM frequency and duty at the MCU pin",
+   "what": "IN2_PWM frequency and duty at TP10",
    "measure": "scope or counter",
    "expect": {
     "value": 20000.0,
@@ -2795,8 +2797,8 @@
     "max": 0.5,
     "unit": "V"
    },
-   "basis": "0.55 A steps into 473 uF and the supply leads; spikes at the edges are the hot-loop inductance",
-   "feeds": "bulk capacitor ESR and ripple current (README open item 8); bus ceramic count",
+   "basis": "0.55 A steps into 913 uF and the supply leads; spikes at the edges are the hot-loop inductance",
+   "feeds": "bulk capacitor ESR and ripple current (ripple.py); bus ceramic count",
    "net": "VM",
    "hazardous": false
   },
@@ -2804,7 +2806,7 @@
    "id": "S4G.HB.B",
    "stage": "S4G",
    "kind": "text",
-   "what": "repeat GATE, DEAD, MILLER and RING on half bridge B with PH low (MOT_B switches, Q202 on)",
+   "what": "repeat GATE, DEAD, MILLER and RING on half bridge B with IN2 high and PWM on IN1 (MOT_B switches, Q202 on)",
    "measure": "as above on G_LS2, G_HS2, MOT_B",
    "expect": {
     "ok": "within the same limits as half bridge A; record the differences"
@@ -2818,13 +2820,13 @@
    "id": "S4G.ISENSE.wave",
    "stage": "S4G",
    "kind": "text",
-   "what": "ISENSE (PA0) against EN_PWM: settling after the on edge",
-   "measure": "scope on ISENSE and EN_PWM; record the time to settle within 5 %",
+   "what": "ISENSE (TP14) against IN2_PWM: settling after the on edge",
+   "measure": "scope on ISENSE and IN2_PWM; record the time to settle within 5 %",
    "expect": {
-    "ok": "settles in about 30 to 50 us; at 20 kHz and 50 % duty (25 us on) it never fully settles"
+    "ok": "settles within about 3 us of the drive edge (amplifier 1.5 us, filter 0.48 us), and drops to zero in brake"
    },
-   "basis": "R205 || R206 = 1.03 kohm with C208 10 nF: tau 10.3 us, 15 kHz corner (top.py values). The shunt carries current only while a high side is on (it is under both low sides), so the signal is a pulse train at the PWM frequency",
-   "feeds": "ADC sampling instant in firmware; whether C208 should be 1 nF",
+   "basis": "R205 || R206 = 1.03 kohm with C208 470 pF: tau 0.48 us (top.py values). The shunt carries current only while a high side is on (it is under both low sides), so the signal is a pulse train at the PWM frequency",
+   "feeds": "ADC sampling instant in firmware (TIM1 trigger near the end of the on-time; on-times under 3 us are unreadable)",
    "net": null,
    "hazardous": false
   },
@@ -2868,10 +2870,10 @@
    "id": "S4H.M.spin",
    "stage": "S4H",
    "kind": "text",
-   "what": "the motor turns, direction against PH",
+   "what": "the motor turns, direction against IN1 / IN2",
    "measure": "look; note which terminal is which",
    "expect": {
-    "ok": "runs smoothly; direction recorded for PH high"
+    "ok": "runs smoothly; direction recorded for IN1 high"
    },
    "basis": "forward = MOT_A high (DRV8701 datasheet SLVSCX5B table 1)",
    "feeds": "motor wiring convention; sign of the encoder count",
@@ -2912,13 +2914,13 @@
    "id": "S4H.M.vm",
    "stage": "S4H",
    "kind": "v",
-   "what": "VM peak while the duty ramps down and when EN goes to 0 (brake)",
+   "what": "VM peak while the duty ramps down and at the change to brake (IN1 = IN2 = 1) at low speed only",
    "measure": "scope on VM, DC coupled, single shot; record the peak",
    "expect": {
     "max": 16.0,
     "unit": "V"
    },
-   "basis": "low-side slow decay (brake) circulates the current in the low sides and does not pump the bus; lowering the duty faster than the motor slows does (the bridge acts as a boost converter from the back-EMF into VM). A bench supply does not sink current, so the bus capacitors take it: 473 uF rises 1 V per 0.47 mC",
+   "basis": "low-side slow decay (brake) circulates the current in the low sides and does not pump the bus; lowering the duty faster than the motor slows does (the bridge acts as a boost converter from the back-EMF into VM). A bench supply does not sink current, so the bus capacitors take it: 913 uF rises 1 V per 0.91 mC",
    "feeds": "duty slew limit in firmware; need for a brake resistor or a bus clamp below the 38.9 V TVS level and the 40 V of Q101",
    "net": "VM",
    "hazardous": false
@@ -2945,7 +2947,7 @@
    "what": "current chopping: stall or load the shaft briefly so the current reaches the VREF limit",
    "measure": "scope on SNSOUT and ISENSE; supply readout",
    "expect": {
-    "ok": "SNSOUT pulses low, drive resumes after about 25 us each time, peak ISENSE about 0.6875 x VREF = 0.16 V, input current stays near 3 A or below"
+    "ok": "SNSOUT pulses low, drive resumes after about 25 us each time, peak ISENSE about 0.6875 x VREF (0.16 V at VREF 0.23 V), input current stays near 3 A or below"
    },
    "basis": "ICHOP = (VREF - VOFF) / (20 x 3 mohm); at the trip, SO equals VREF, so ISENSE = 0.6875 x VREF. Fixed off-time, blanking about 2 us (DRV8701 datasheet SLVSCX5B section 7.3.3 (TI document viewer, read 2026-12-26); times section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)). Below 3.3 A the amplifier input is under 10 mV and the limit is loose",
    "feeds": "the current limit is the board's only working overcurrent protection (README open item 6): its accuracy and whether a firmware trip is needed",
@@ -2964,6 +2966,34 @@
    },
    "basis": "the motor's no-load current; record it as the baseline for S5",
    "feeds": "baseline before the load steps of S5",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4H.M.coast.2",
+   "stage": "S4H",
+   "kind": "text",
+   "what": "coast: IN1 and IN2 low while the motor turns slowly",
+   "measure": "clamp current probe on a motor lead, scope on MOT_A and VM",
+   "expect": {
+    "ok": "motor current falls to zero, the shaft runs on, VM does not rise above 16 V"
+   },
+   "basis": "DRV8701 datasheet SLVSCX5B table 2: IN1 0, IN2 0 = coast, all FETs off. The winding current first returns to VM through the body diodes",
+   "feeds": "firmware's safe state on a fault",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S4H.M.brake",
+   "stage": "S4H",
+   "kind": "text",
+   "what": "brake from a low speed: IN1 and IN2 high",
+   "measure": "clamp current probe on a motor lead: this current does not pass the shunt, ISENSE reads zero",
+   "expect": {
+    "ok": "peak current recorded with the speed; well under 20 A at this speed"
+   },
+   "basis": "back-EMF over motor resistance plus about 4 mohm; no part on the board limits it",
+   "feeds": "duty slew limit and highest speed at which firmware may brake",
    "net": null,
    "hazardous": false
   },
@@ -3047,6 +3077,62 @@
    "basis": "constraints current_a",
    "feeds": "output capacitance and copper width",
    "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.C102",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "C102 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.05 W (worst split of 5 A rms (ripple.py), 13 mohm x 2 for ESR at 20 kHz, estimate)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.05,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.C103",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "C103 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.05 W (worst split of 5 A rms (ripple.py), 13 mohm x 2 for ESR at 20 kHz, estimate)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.05,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.C105",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "C105 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.05 W (worst split of 5 A rms (ripple.py), 13 mohm x 2 for ESR at 20 kHz, estimate)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.05,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.C106",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "C106 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.05 W (worst split of 5 A rms (ripple.py), 13 mohm x 2 for ESR at 20 kHz, estimate)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.05,
    "hazardous": false
   },
   {
@@ -3184,7 +3270,7 @@
    "stage": "S6",
    "kind": "v",
    "what": "current-sense gain: SO and ISENSE at a known DC current of 5 A (then 8 A) through the bridge, static drive",
-   "measure": "12 V supply at 10 A limit, an electronic load in CC mode (or a power resistor, 2.4 ohm 100 W for 5 A) across J201, EN high, VREF at 1.2 V; current from a DMM on its 10 A range in series with the load; SO and ISENSE with a second DMM; subtract SO.zero. Keep each point under a minute (60 W in the load, 0.1 W in the board)",
+   "measure": "12 V supply at 10 A limit, an electronic load in CC mode (or a power resistor, 2.4 ohm 100 W for 5 A) across J201, IN1 high, IN2 low, VREF at 1.2 V; current from a DMM on its 10 A range in series with the load; SO and ISENSE with a second DMM; subtract SO.zero. Keep each point under a minute (60 W in the load, 0.1 W in the board)",
    "expect": {
     "value": 0.3,
     "min": 0.24,
@@ -3218,7 +3304,7 @@
    "id": "S6.FAULT.uvlo",
    "stage": "S6",
    "kind": "v",
-   "what": "fault pin: lower the supply slowly from 12 V with NSLEEP high and EN low until NFAULT goes low; then raise it until NFAULT releases",
+   "what": "fault pin: lower the supply slowly from 12 V with NSLEEP high and IN1, IN2 low until NFAULT goes low; then raise it until NFAULT releases",
    "measure": "DMM or scope on NFAULT and on VM; record both VM values. Supply limit 100 mA, motor open",
    "expect": {
     "value": 5.5,
@@ -3238,7 +3324,7 @@
    "what": "the firmware lights D403 and stops PWM while NFAULT is low",
    "measure": "repeat FAULT.uvlo and watch",
    "expect": {
-    "ok": "LED on and EN low within one PWM period of NFAULT falling; both recover as designed"
+    "ok": "LED on, IN1 and IN2 low within one PWM period of NFAULT falling; both recover as designed"
    },
    "basis": "design intent (README: fault LED on a GPIO)",
    "feeds": "fault handling in firmware",
@@ -3268,7 +3354,7 @@
    "expect": {
     "ok": "frames acknowledged both ways, error counters 0; dominant CANH about 3 V and CANL about 1 V (differential 1.5 to 3 V), recessive both about 2.3 V; 60 ohm between CANH and CANL unpowered"
    },
-   "basis": "SN65HVD230 levels at 3.3 V (UNVERIFIED from memory). R401 10k on Rs selects slope control, which slows the edges: 1 Mbit/s needs 0R (top.py note). FDCAN1 on PA11/PA12 AF9 is unconfirmed (README open item 4) and on the 32-pin package those pins share pads with PA9/PA10",
+   "basis": "SN65HVD233 levels at 3.3 V (UNVERIFIED from memory). R401 10k on Rs selects slope control, which slows the edges: 1 Mbit/s needs 0R (top.py note). FDCAN1 is AF3 on PA11/PA12 in the datasheet's alternate function table; on the 32-pin package those pins share pads with PA9/PA10",
    "feeds": "CAN pin map and alternate function; R401 value; termination jumper",
    "net": null,
    "hazardous": false
@@ -3308,12 +3394,12 @@
    "what": "LMR16006 switching frequency with 3V3 loaded to 0.15 A (22 ohm from J403 pin 1 to pin 2)",
    "measure": "scope on SW_3V3, spring-tip ground at D301",
    "expect": {
-    "value": 2100000.0,
-    "min": 1785000.0,
-    "max": 2415000.0,
+    "value": 700000.0,
+    "min": 595000.0,
+    "max": 805000.0,
     "unit": "Hz"
    },
-   "basis": "limits/LMR16006.json: fSW 1785 / 2100 / 2415 kHz (Y version). S5.F.SW_3V3 expects the same value but names no load: measure it here, loaded. At the blank-board load the part skips pulses and shows a lower, irregular frequency (UNVERIFIED from memory)",
+   "basis": "limits/LMR16006.json: fSW 595 / 700 / 805 kHz (X version, fitted since 2026-12-26). S5.F.SW_3V3 expects the same value but names no load: measure it here, loaded. At the blank-board load the part skips pulses and shows a lower, irregular frequency (UNVERIFIED from memory)",
    "feeds": "inductor ripple and the loss estimate of U301",
    "net": null,
    "hazardous": false
@@ -3342,8 +3428,36 @@
    "expect": {
     "ok": "record the peak current and the VM overshoot; VM peak under 30 V"
    },
-   "basis": "473 uF behind 7 mohm with only lead inductance and the capacitor ESR in the way: tens to hundreds of amps for under a millisecond, and the lead inductance rings the bus above the supply voltage; the TVS starts at about 26.7 V and Q101 is rated 40 V. The tool has no transient model",
+   "basis": "913 uF behind 7 mohm with only lead inductance and the capacitor ESR in the way: tens to hundreds of amps for under a millisecond, and the lead inductance rings the bus above the supply voltage; the TVS starts at about 26.7 V and Q101 is rated 40 V. The tool has no transient model",
    "feeds": "inrush limiting (NTC, soft-start on Q101's gate with a capacitor across D102) and connector spark wear",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.CLK.hse",
+   "stage": "S6",
+   "kind": "text",
+   "what": "8 MHz clock: HSE bypass on, HSERDY set, FDCAN clocked from it",
+   "measure": "firmware flag; output the system clock on a spare pin (MCO) and read it with a counter",
+   "expect": {
+    "ok": "HSERDY set; frequency within 50 ppm"
+   },
+   "basis": "Y401 on PC14 (OSC_IN on the 32-pin package); STM32G0B1 datasheet table 40",
+   "feeds": "CAN bit timing",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.BULK.heat",
+   "stage": "S6",
+   "kind": "text",
+   "what": "bulk capacitor temperature after 10 min at 10 A and 50 % duty, 20 kHz",
+   "measure": "thermocouple on each of the four can tops, current-limited load that sinks 10 A",
+   "expect": {
+    "ok": "cans within 5 K of each other and under 85 C"
+   },
+   "basis": "ripple.py: 5.0 A rms in the bank, 1.25 A per can (1.6 A worst) against 2.2 A rated at 20 kHz",
+   "feeds": "the 10 A rating",
    "net": null,
    "hazardous": false
   }
@@ -3370,24 +3484,32 @@
    "why": "39 V swing, 5 ns edges"
   },
   {
+   "rule": "PWM in drive/brake only: one IN held high, PWM on the other (low = drive, high = brake). Never PWM one IN with the other low. Both IN low only to stop or on a fault",
+   "why": "with one IN low the motor current returns into VM through two body diodes in the off time (drive/coast): the bulk bank sees 10 A rms at 10 A and 50 % duty against its 8.9 A rating (ripple.py), the FET diodes burn 4 to 8 W, and VM is pumped (requirement CTL-004)"
+  },
+  {
+   "rule": "before the first motor test show that the bridge goes off without the firmware: with the 22 ohm resistor on J201 halt the core in the debugger, stop feeding the watchdog, and stop the 8 MHz clock, one at a time; IN1 and IN2 must go low each time",
+   "why": "TIM1 keeps its last duty when the core stops (requirement FLT-004: watchdog, TIM1 stopped on debug halt, clock failure on TIM1's break, idle levels low)"
+  },
+  {
    "rule": "bench supply never above 24 V DC on VIN for longer than a reading, and never above 26 V at all",
    "why": "the SMBJ24CA across the input conducts from about 26.7 V (breakdown minimum, UNVERIFIED from memory); it is a surge part, not a regulator, and a supply holding it in breakdown at even 100 mA puts about 3 W into it"
   },
   {
    "rule": "never hot-plug the supply on the bench: connect with the output off, then switch on into the current limit; and VM stays charged after power off (the buck drains it to about 4 V in a moment, then 107 kohm takes minutes): discharge it through about 100 ohm before reworking, before S1-type resistance readings and before the reverse-polarity test",
-   "why": "473 uF of bus capacitance behind a 7 mohm FET: inrush limited only by leads and ESR; tau of 473 uF x 107.5 kohm is 51 s; a charged VM adds to Q101's VDS when the input is reversed (40 V rating)"
+   "why": "913 uF of bus capacitance behind a 7 mohm FET: inrush limited only by leads and ESR; tau of 913 uF x 107.5 kohm is 98 s; a charged VM adds to Q101's VDS when the input is reversed (40 V rating)"
   },
   {
    "rule": "the supply's current limit does not protect the bridge FETs: do the first switching at 12 V with the gate waveforms and dead time on the scope before raising voltage or current, and stop on any unexplained input current",
-   "why": "shoot-through current comes from the bus capacitors (473 uF, tens of milliohms), hundreds of amps for microseconds, long before the supply reacts; at 12 V the stored energy is 34 mJ against 136 mJ at 24 V"
+   "why": "shoot-through current comes from the bus capacitors (913 uF, about 4 mohm), hundreds of amps for microseconds, long before the supply reacts; at 12 V the stored energy is 66 mJ against 263 mJ at 24 V"
   },
   {
-   "rule": "the only working overcurrent protection is the chopping limit set by VREF: set VREF before EN, keep a 10 A fast fuse in the supply lead for every motor test, and never rely on NFAULT to save a FET",
+   "rule": "the only working overcurrent protection is the chopping limit set by VREF: set VREF before IN1 or IN2, keep the 15 A fast fuse of SRC-005 in the supply lead for every motor test, and never rely on NFAULT to save a FET",
    "why": "VDS trip 1 V across 2.2 mohm is about 450 A and the shunt trip 1 V across 3 mohm is 333 A (README open item 6; DRV8701 datasheet section 7.3.4, TI document viewer). With VREF at 0 V the driver still emits short drive pulses (derived, UNVERIFIED)"
   },
   {
-   "rule": "motor back-EMF: ramp the duty down no faster than the motor slows, never reverse PH at speed during bring-up, and watch VM on a scope; stop above 30 V. For braking tests add a load that can sink (a resistor across VM or a battery), not a bench supply",
-   "why": "a decelerating motor drives current back into VM through the bridge; a bench supply cannot sink it, so 473 uF takes it and the bus rises until the TVS (clamps at 38.9 V) or a part (Q101 40 V, capacitors 50 V, DRV8701 45 V recommended) stops it"
+   "rule": "motor back-EMF: ramp the duty down no faster than the motor slows, never reverse or brake at speed (the brake current misses the shunt and no part limits it) during bring-up, and watch VM on a scope; stop above 26 V (the TVS may conduct from 26.7 V). For braking tests add a load that can sink (a resistor across VM or a battery), not a bench supply",
+   "why": "a decelerating motor drives current back into VM through the bridge; a bench supply cannot sink it, so 913 uF takes it and the bus rises until the TVS (clamps at 38.9 V) or a part (Q101 40 V, capacitors 50 V, DRV8701 45 V recommended) stops it"
   },
   {
    "rule": "a turning motor powers the board: clamp the motor, keep fingers and leads clear when the supply is off, and do not treat 'supply off' as 'board dead' while the shaft can move",
@@ -3421,11 +3543,12 @@
   }
  ],
  "decisions": [
-  "ADC sampling instant in firmware; whether C208 should be 1 nF",
+  "ADC sampling instant in firmware (TIM1 trigger near the end of the on-time; on-times under 3 us are unreadable)",
   "ADC scaling constant for VM; whether VREFINT calibration is needed (3V3 is the ADC reference and is only 3 % accurate)",
   "ADC zero offset; the ADC and the DMM must agree within 2 %",
+  "CAN bit timing",
   "CAN pin map and alternate function; R401 value; termination jumper",
-  "DRV8701E variant fitted (a DRV8701P reads IN1/IN2 here and behaves the same with both low)",
+  "DRV8701P variant fitted: a DRV8701E would drive reverse or forward here, not brake",
   "FDCAN clock and bit-timing setup",
   "FET leakage",
   "FET orientation; a shorted FET reads 0 V both ways",
@@ -3449,7 +3572,7 @@
   "assembly rework before any power",
   "baseline before the load steps of S5",
   "buck hot-loop layout (pairs with S5.RING.HL_BUCK)",
-  "bulk capacitor ESR and ripple current (README open item 8); bus ceramic count",
+  "bulk capacitor ESR and ripple current (ripple.py); bus ceramic count",
   "bus ceramic placement (C210 to C213), snubber or more gate resistance; pairs with S5.RING.HL_HB_A",
   "charge-pump capacitors C203, C204; high-side gate drive available",
   "cross-conduction; switching loss",
@@ -3462,17 +3585,19 @@
   "driver logic supply",
   "driver pin stress at full current (scale to 10 A); Schottky clamps or not",
   "driver pin stress; layout of the low-side source return through R207",
+  "duty slew limit and highest speed at which firmware may brake",
   "duty slew limit in firmware; need for a brake resistor or a bus clamp below the 38.9 V TVS level and the 40 V of Q101",
   "duty transfer; minimum on-time",
   "error handling in firmware when the node is alone on the bus",
   "fault handling in firmware",
   "feedback divider: the regulator is regulating to the right point",
   "filter values against the encoder's top speed; TIM3 pin map",
-  "firmware must set VREF before EN; whether R202 as the reset default is acceptable",
+  "firmware must set VREF before IN1 or IN2; whether R202 as the reset default is acceptable",
   "firmware pin map (PB2, PA8, PB1, PA4 as in top.py)",
   "firmware power states",
   "firmware power states; quiescent budget",
   "firmware toolchain and pin map",
+  "firmware's safe state on a fault",
   "gate clamp value; Q101 gate stress",
   "gate network as designed",
   "gate network at the low end of the range",
@@ -3517,9 +3642,10 @@
   "status LED resistor value",
   "stop and find the short if it does",
   "termination jumper state as built",
+  "the 10 A rating",
+  "the bulk capacitors C102, C103, C105, C106 never see reverse voltage",
   "the current limit is the board's only working overcurrent protection (README open item 6): its accuracy and whether a firmware trip is needed",
   "the driver really sleeps; sleep current budget",
-  "the electrolytics C102, C103 never see reverse voltage",
   "thermal derating and copper area; calibrates the thermal model",
   "timer configuration",
   "transceiver alive and not driving the bus dominant with blank firmware",
@@ -3528,10 +3654,10 @@
  ],
  "hints_why": {
   "rails": {
-   "VM": "the bench nominal, not the 25 V high line of constraints normal_v; with Q101's channel on the drop from VIN is 7 mohm x current (KiCad library description of the SQJ409EP), under 0.1 V even at 10 A"
+   "VM": "the bench nominal; with Q101's channel on the drop from VIN is 7 mohm x current (KiCad library description of the SQJ409EP), under 0.1 V even at 10 A"
   },
   "regulators": {
-   "U201": "The DRV8701E is not a regulator with an enable. EN is the PWM input and PH the direction input of the bridge (DRV8701 datasheet SLVSCX5B section 7.3.1 table 1 (TI document viewer, read 2026-12-26)). Its internal AVDD (4.8 V) and DVDD (3.3 V) regulators and the charge pump run only while nSLEEP is high (section 7.3.11 and 7.4). nSLEEP, EN and PH each have an internal pull-down of about 115 kohm (section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)) and the MCU pins float with blank firmware, so on a blank board the driver sleeps: AVDD, DVDD off, bridge high-impedance. 'On' in a state below means nSLEEP high (AVDD is the output the tool tracks).",
+   "U201": "The DRV8701P is not a regulator with an enable. IN1 and IN2 are the PWM inputs of the bridge (DRV8701 datasheet SLVSCX5B section 7.3.1 table 2, read 2026-12-27). Its internal AVDD (4.8 V) and DVDD (3.3 V) regulators and the charge pump run only while nSLEEP is high (section 7.3.11 and 7.4). nSLEEP, IN1 and IN2 each have an internal pull-down of about 115 kohm (section 6.5 (third-party copy of the datasheet read 2026-12-26, table columns garbled: treat min/typ/max as UNVERIFIED)) and the MCU pins float with blank firmware, so on a blank board the driver sleeps: AVDD, DVDD off, bridge high-impedance. 'On' in a state below means nSLEEP high (AVDD is the output the tool tracks).",
    "U301": "LMR16006 SHDN is tied to VM in the netlist (top.py): the buck runs whenever VM is above its undervoltage lockout (about 4 V, UNVERIFIED from memory; recommended VIN 4 to 40 V in limits/LMR16006.json)."
   },
   "fets": {

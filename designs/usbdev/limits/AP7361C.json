@@ -1,15 +1,24 @@
 {
  "part": "AP7361C",
- "pdf": "AP7361C.pdf (Diodes Inc.; not in the repo)",
+ "pdf": "ap7361c.pdf",
+ "pdf_about": "(Diodes Inc. AP7361C, read 2026-12-27)",
  "abs_max": [
   {
    "pins": [
-    "VI",
-    "VO"
+    "VI"
    ],
    "max_v": 6.5,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: input voltage 6.5"
+   "page": 4,
+   "quote": "VIN Input Voltage 6.5 V"
+  },
+  {
+   "pins": [
+    "VO"
+   ],
+   "follows": "VI",
+   "max_v": 0.3,
+   "page": 4,
+   "quote": "OUT, ADJ, EN Voltage VIN +0.3"
   }
  ],
  "rec_max": [
@@ -18,8 +27,8 @@
     "VI"
    ],
    "max_v": 6,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: operating input voltage 2.2 to 6"
+   "page": 4,
+   "quote": "VIN Input Voltage 2.2 6.0 V"
   }
  ],
  "cap_on": [
@@ -28,28 +37,37 @@
     "VO"
    ],
    "min_uf": 2.2,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: stable with a 2.2 uF or larger ceramic output capacitor (the SOT-223 1 A part); the sum counts every 3V3 capacitor on the board"
+   "page": 10,
+   "quote": "Using a ceramic capacitor value that is at least 2.2μF on the output ensures stability"
   }
  ],
  "facts": {
   "VOUT": {
    "value": 3.3,
    "unit": "V",
-   "page": 0,
-   "quote": "KiCad library description: 3.3V fixed output"
+   "page": 1,
+   "quote": "Output Voltage Accuracy: ±1%"
   },
   "DROPOUT_1A": {
    "value": 0.36,
    "unit": "V",
-   "page": 0,
-   "quote": "UNVERIFIED from memory: dropout 360 mV at 1 A"
+   "page": 1,
+   "quote": "Very Low Dropout Voltage (3.3V): 360mV at 1A Typical"
   },
   "THETA_JA": {
-   "value": 60,
+   "value": 110,
    "unit": "K/W",
-   "page": 0,
-   "quote": "UNVERIFIED from memory: SOT-223 junction to ambient, about 60 K/W on the test board"
+   "page": 6,
+   "quote": "SOT223 (Note 9) – 110"
+  },
+  "ISHORT": {
+   "value": 0.4,
+   "unit": "A",
+   "page": 5,
+   "quote": "Output Voltage < 15% VOUT – 400"
   }
- }
+ },
+ "notes": [
+  "THETA_JA is the maker's figure on the minimum pad layout. The board gives the tab a pour and vias; the real figure is to be measured at 0.30 A in bring-up. An earlier file said 60 K/W from memory."
+ ]
 }

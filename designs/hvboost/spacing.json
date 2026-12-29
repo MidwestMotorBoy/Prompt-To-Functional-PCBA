@@ -1,13 +1,47 @@
 {
  "_what": "Voltage domains of the HV Boost board for tools/spacing/spacing.py. Values come out PROVISIONAL until the owner signs off the table rows.",
- "policy": {"insulation": "functional", "outer": "B2", "inner": "B1", "pollution_degree": 2, "creepage": true, "edge": "outer"},
+ "policy": {
+  "insulation": "functional",
+  "outer": "B2",
+  "inner": "B1",
+  "pollution_degree": 2,
+  "creepage": true,
+  "edge": "outer"
+ },
  "lv_max_v": 30,
  "domains": [
-  {"name": "HVmid", "v_peak": 150, "v_rms": 150, "nets": ["FB_A", "FB_B", "BLD_M", "LED_HV_M", "MON_A", "MON_B", "OVP_A"],
-   "why": "divider, bleeder and monitor mid-points: at most 150 V (2/3 of HV at the 225 V fault limit)"},
-  {"name": "HV", "v_peak": 250, "v_rms": 250, "nets": ["HV", "HV_SW", "OUT1", "OUT2"],
-   "why": "HV 171 V working, 225 V in the limited fault; HV_SW 250 V peak with ringing; an off output sits at up to HV"}
+  {
+   "name": "HVmid",
+   "v_peak": 150,
+   "v_rms": 150,
+   "nets": [
+    "FB_A",
+    "FB_B",
+    "BLD_M",
+    "LED_HV_M",
+    "MON_A",
+    "MON_B"
+   ],
+   "why": "divider, bleeder and monitor mid-points: at most 150 V (2/3 of HV at the 225 V fault limit)"
+  },
+  {
+   "name": "HV",
+   "v_peak": 250,
+   "v_rms": 250,
+   "nets": [
+    "HV",
+    "HV_SW",
+    "OUT1",
+    "OUT2",
+    "OVP_A"
+   ],
+   "why": "HV 171 V working, 225 V in the limited fault; HV_SW 250 V peak with ringing; an off output sits at up to HV; OVP_A is at HV when D202 has failed short"
+  }
  ],
- "waivers": {"OVP_A": "1.6 V in normal running and a few volts while D202 conducts; at HV only if D202 has failed short (the supply is then already in a fault). Kept in HVmid by the design's stated exception; the safety review decides."},
- "signoff": {"by": null, "date": null, "rows": null}
+ "waivers": {},
+ "signoff": {
+  "by": null,
+  "date": null,
+  "rows": null
+ }
 }

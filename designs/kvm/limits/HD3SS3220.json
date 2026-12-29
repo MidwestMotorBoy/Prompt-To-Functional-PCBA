@@ -1,0 +1,103 @@
+{
+ "part": "HD3SS3220",
+ "pdf": "TI SLLSES1E (July 2025), pin table and electrical limits read 2026-12-27 through the web viewer; pages 18 and 28-31 seen as pictures",
+ "abs_max": [
+  {
+   "pins": [
+    "VDD5"
+   ],
+   "max_v": 6,
+   "page": 5,
+   "quote": "VDD5 -0.3 6"
+  },
+  {
+   "pins": [
+    "VCC33"
+   ],
+   "max_v": 4,
+   "page": 5,
+   "quote": "VCC33 -0.3 4"
+  },
+  {
+   "pins": [
+    "CC1",
+    "CC2"
+   ],
+   "max_v": 6,
+   "page": 5,
+   "quote": "CC1, CC2 -0.3 6"
+  },
+  {
+   "pins": [
+    "VBUS_DET"
+   ],
+   "max_v": 4,
+   "page": 5,
+   "quote": "VBUS_DET -0.3 4 (behind 900 k)"
+  },
+  {
+   "pins": [
+    "PORT",
+    "ADDR",
+    "CURRENT_MODE",
+    "ENn_CC",
+    "ID",
+    "DIR",
+    "INT_N/OUT3",
+    "VCONN_FAULT_N",
+    "SDA/OUT1",
+    "SCL/OUT2"
+   ],
+   "max_v": 0.3,
+   "page": 5,
+   "quote": "control pins: VDD5 + 0.3, UNVERIFIED wording",
+   "follows": "VDD5"
+  },
+  {
+   "pins": [
+    "ENn_MUX"
+   ],
+   "max_v": 4,
+   "page": 5,
+   "quote": "UNVERIFIED: control pin of the 3.3 V side"
+  },
+  {
+   "pins": [
+    "TX+",
+    "TX-",
+    "RX+",
+    "RX-",
+    "TX1+",
+    "TX1-",
+    "RX1+",
+    "RX1-",
+    "TX2+",
+    "TX2-",
+    "RX2+",
+    "RX2-"
+   ],
+   "max_v": 2.5,
+   "page": 5,
+   "quote": "SuperSpeed pins -0.3 2.5"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VDD5"
+   ],
+   "max_v": 5.5,
+   "page": 5,
+   "quote": "VDD5 4.5 5.5"
+  },
+  {
+   "pins": [
+    "VCC33"
+   ],
+   "max_v": 3.6,
+   "page": 5,
+   "quote": "VCC33 3.0 3.6"
+  }
+ ],
+ "facts": {}
+}

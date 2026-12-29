@@ -1,0 +1,116 @@
+{
+ "findings": [
+  {
+   "id": "PDTAP-01",
+   "severity": "should_fix",
+   "title": "2 oz outer copper with Q301 pads 0.14 mm apart: gate can bridge to the output",
+   "where": "Q301 pads 3 (5V_OUT) and 4 (SW_GATE), (146.04, 119.37); same pitch for pads 1-3",
+   "evidence": "Pads are 0.50 mm tall on 0.65 mm pitch, leaving 0.14 mm of gap; TI's land pattern (datasheet 7.2) uses 0.30 mm pads, a 0.35 mm gap. The DRC only passes because pdtap.kicad_dru lowers the limit to 0.12 mm for this part. 0.14 mm is under JLC's usual 2 oz spacing (about 0.15 mm) and leaves no solder-mask web. A gate-to-output bridge defeats the output switch.",
+   "fix": "Use TI's pattern (0.60 x 0.30 mm pads, solid tab per TI stencil) and delete the DRC exception; or go to 1 oz outer copper as well."
+  },
+  {
+   "id": "PDTAP-02",
+   "severity": "should_fix",
+   "title": "58 of 99 vias sit in or touch solder pads, open 0.3 mm holes, with no fill called out",
+   "where": "L201.2 (130.55, 117.95/118.75), Q301 tab (143.95/144.75, 119.75), D301 both pads, U101 pad, U201.1, and the GND pad of nearly every 0603/1206 capacitor",
+   "evidence": "Geometry check of all vias against SMD pads (0.15 mm hole radius included). fab/pdtap-dfm.json warns on four large pads only; ORDER-NOTES.md does not ask for filled and capped vias. Open holes draw solder from the joint, worst on the 0603 pads and the small IC pins, and can lift the MOSFET tab.",
+   "fix": "Move vias just outside the pads with a short wide stub, or write 'resin filled and copper capped via-in-pad' into the order and its price."
+  },
+  {
+   "id": "PDTAP-03",
+   "severity": "should_fix",
+   "title": "USB-C receptacle sits 0.55 mm back from the board edge",
+   "where": "J101 at (104.2, 118.0) rot -90, board edge x = 100.0",
+   "evidence": "Receptacle body front is 3.65 mm from the footprint origin, so the mouth is at x = 100.55, with FR4 in front of it. The plug's overmould is taller than the shell and meets the board edge before the plug is fully home, so some cables will not latch or will make poor contact.",
+   "fix": "Move J101 left at least 0.55 mm (x <= 103.65) so the shell is flush or overhangs slightly (check against the HRO drawing), or notch the edge there; update mech.json."
+  },
+  {
+   "id": "PDTAP-04",
+   "severity": "should_fix",
+   "title": "No polarity, voltage or pin names on the output terminal and headers",
+   "where": "J301, J401, J402, D401, D402, SW401; F.Silkscreen",
+   "evidence": "The board carries no text other than reference designators: J301 has only a pin 1 triangle, no + / - or 5 V. J401 pin 1 is 3V3 and J402 pin 1 is GND, both unkeyed 2.54 mm headers side by side, so a wrong plug-in shorts or back-feeds. No board name or revision either.",
+   "fix": "Add '+5V 3A' and 'GND' beside the J301 wires, a signal name at every header pin, LED/button function names, 'USB-C PD 20V', board name and revision."
+  },
+  {
+   "id": "PDTAP-05",
+   "severity": "should_fix",
+   "title": "Reference designators overprint each other and the pads",
+   "where": "F.Silkscreen, worst around R305/R306/C308 (144.6, 115), R301-R303/C301 (140, 118), the R3xx/R4xx/C30x block (129-136, 125-130), U101/R101/C102 (111, 105.5)",
+   "evidence": "KiCad DRC: 59 silk_overlap and 72 silk_over_copper. In the render R302/R303/C301/R301, R305/R306/C308, and R401/R309/R312/R402 cannot be read; the U201 label prints on C203. Parts cannot be identified for hand fitting, checking or repair.",
+   "fix": "Shrink refs to about 0.8 mm, move each beside its own part, put the dense blocks' refs on F.Fab with a drawing, and rerun DRC to zero silk warnings."
+  },
+  {
+   "id": "PDTAP-06",
+   "severity": "should_fix",
+   "title": "GND pins of the hand-soldered connectors join the planes solidly",
+   "where": "J301.2 (152.8, 115.42), J401.3 (114.08, 133.7), J402.1 (124.0, 133.7)",
+   "evidence": "All GND zones use solid pad connection (no thermal spokes); fills on In1, In4 and the 2 oz B.Cu pour run straight into these barrels. These connectors have no LCSC number and are to be fitted by hand; the planes pull the heat away and give cold joints, on the terminal's 3 A return in particular.",
+   "fix": "Set thermal relief for through-hole pads on the GND zones: about 4 spokes of 0.5 mm on the headers, 4 of 1.0 mm or wider on J301.2."
+  },
+  {
+   "id": "PDTAP-07",
+   "severity": "blocks",
+   "title": "Inductor named in the BOM is under-rated and not sourced, yet the footprint is fixed to it",
+   "where": "L201 (127.8, 118.0), BOM line SRP7028A-100M",
+   "evidence": "The value field says 5 A, the part named is rated 3.5 A (README open item 2). At 3 A out the peak is about 3.5 A, and the TPS54302 high-side limit is 4 to 6 A, so an overload or short drives it into saturation. No LCSC number. A 5 A, 10 uH part may need a different footprint, which moves the switch-node layout.",
+   "fix": "Choose a stocked 10 uH part with Isat >= 6 A and Irms >= 4 A, then set the footprint and re-place before ordering boards."
+  },
+  {
+   "id": "PDTAP-08",
+   "severity": "should_fix",
+   "title": "No feed-forward capacitor on the buck feedback divider, and no place for one",
+   "where": "R201 (114.7, 115.4), U201 FB",
+   "evidence": "TPS54302 datasheet 7.2.3.5.3 says low-ESR ceramic output capacitors can leave low phase margin; Table 7-2 for 5 V with 10 uH, 44 uF, 100k / 13.3k lists 75 pF. This design matches that row in every other value and leaves the 75 pF out.",
+   "fix": "Add a 75 pF (68-82 pF) C0G 0603 across R201 beside it, at least as a fit option, and check load-step response."
+  },
+  {
+   "id": "PDTAP-09",
+   "severity": "should_fix",
+   "title": "Buck input has too little real capacitance for a cable-fed 20 V supply",
+   "where": "C202 (121.9, 118.0), the only bulk on VBUS",
+   "evidence": "One 10 uF 50 V 1206 X5R plus two 100 nF. At 20 V bias such a part typically keeps about half its value or less. The datasheet recommends over 10 uF, and extra bulk when the source is more than a few inches away; here it is a 1-2 m USB cable.",
+   "fix": "Add a second 10 uF 50 V 1206 (or a 1210) beside C202 and check effective capacitance at 20 V from the maker's curve; keep the attach-time total within the USB sink limit of 10 uF effective."
+  },
+  {
+   "id": "PDTAP-10",
+   "severity": "should_fix",
+   "title": "CH224K detect-pin protection is still unconfirmed",
+   "where": "R102 (117.6, 109.3) to U101.8",
+   "evidence": "The pin's limit is 13.5 V and it feeds from a 20-21 V bus through R102; the intent gate flags it and it is waived in top.py on an unverified 10k value. If wrong, the PD controller is damaged on the first 20 V contract. The datasheet is not in the supplied files, so I could not settle it.",
+   "fix": "Read the WCH CH224K reference schematic, confirm R102, the VDD feed and the open CFG pins, then remove the waiver. Do this before ordering."
+  },
+  {
+   "id": "PDTAP-11",
+   "severity": "improve",
+   "title": "CC1 track and CC2 via run beneath the metal USB shell",
+   "where": "CC1 at x = 106.0, y 113.4-115.3; CC2 via (107.2, 119.7) and track to 107.6",
+   "evidence": "The receptacle body covers about x 100.55-107.85. Only solder mask separates this copper from the grounded shell, and the via's mask is thin over the hole. A scratch or wear shorts CC to GND: no PD contract, 5 V only, output stays off.",
+   "fix": "Leave the CC pads to the right (inboard) and place the via clear of the body, x > 109.2 or so, by opening the VBUS pour there; keep the under-shell area free of tracks and vias."
+  },
+  {
+   "id": "PDTAP-12",
+   "severity": "improve",
+   "title": "No ground copper on the top layer; clamps and the PD chip have one ground via each",
+   "where": "F.Cu; D301.2 (148.65, 125.95), U101 pad (112.05, 108.65), C204, C205, C304",
+   "evidence": "The only F.Cu GND zone is a 9 mm2 patch at U201. D301's surge current goes through one 0.3 mm via although budgets.json asks for two; the CH224K's sole ground is its pad, with one via. U201 (0.75 W, SOT-23-6) loses the spreading area its GND pin could use.",
+   "fix": "Pour GND on F.Cu over the free area and stitch it; give D301 (and the new D101) at least 3 GND vias, U101's pad 4, each 1206 capacitor 2, and widen the U201 GND patch with more vias."
+  },
+  {
+   "id": "PDTAP-13",
+   "severity": "improve",
+   "title": "NTC signal passes through the switch node",
+   "where": "NTC via at (123.15, 118.60), In3 track to (128.05, 121.35)",
+   "evidence": "The via drops through the SW copper on F.Cu between C202 and L201.1, a 20 V, few-ns edge, then runs under the inductor. The filter capacitor C307 is about 9 mm further on. A route with no need to be there adds noise to the temperature reading.",
+   "fix": "Bring NTC out from TH301 to the left or right of the power stage and down in the quiet area; LED_G and LED_R vias at L201 can move the same way."
+  },
+  {
+   "id": "PDTAP-14",
+   "severity": "improve",
+   "title": "6-layer 2 oz stack is more board than the circuit needs, and is badly balanced",
+   "where": "Whole board stack-up",
+   "evidence": "README item 6 says the stack was copied from another board. In2 holds one 3V3 area (495 mm2) and a few tracks; In3 only about ten thin tracks. F.Cu carries a few hundred mm2 against about 1780 mm2 on B.Cu, both 2 oz, which invites warp. 2 oz also drives the spacing trouble at Q301. The currents are only 3 A.",
+   "fix": "Re-route as 4-layer, 1 oz outer (top power and signals, GND, 3V3 and signals, GND), filling free areas with GND; or at least add GND pours on F.Cu, In2 and In3."
+  }
+ ]
+}

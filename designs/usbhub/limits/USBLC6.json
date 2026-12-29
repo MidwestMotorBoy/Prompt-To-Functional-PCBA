@@ -1,0 +1,27 @@
+{
+ "part": "USBLC6-2",
+ "pdf": "usblc6-2.pdf",
+ "abs_max": [
+  {
+   "pins": [
+    "VBUS",
+    "I/O1",
+    "I/O2"
+   ],
+   "max_v": 6,
+   "page": 2,
+   "quote": "IR = 1 mA 6 V"
+  }
+ ],
+ "standoff": {
+  "USBLC6-2": {
+   "max_v": 5.25,
+   "page": 2,
+   "quote": "VRM = 5.25 V 10 150 nA"
+  }
+ },
+ "notes": [
+  "6 V is the minimum breakdown voltage between VBUS and GND, used as the level the pins must stay under. The sheet gives no other stand-off than the 5.25 V at which leakage is specified."
+ ],
+ "_source": "ST, read 2026-12-27 (not in the repo)"
+}

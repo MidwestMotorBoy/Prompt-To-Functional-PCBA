@@ -1,0 +1,77 @@
+{
+ "part": "TPS562201",
+ "pdf": "TI SLVSD91D, read 2026-12-27 through the web viewer, page numbers not kept",
+ "abs_max": [
+  {
+   "pins": [
+    "VIN",
+    "EN"
+   ],
+   "max_v": 19,
+   "page": 0,
+   "quote": "VIN, EN -0.3 19"
+  },
+  {
+   "pins": [
+    "SW"
+   ],
+   "max_v": 19,
+   "page": 0,
+   "quote": "SW -2 19"
+  },
+  {
+   "pins": [
+    "VBST"
+   ],
+   "max_v": 6,
+   "page": 0,
+   "quote": "VBST (vs SW) -0.3 6",
+   "follows": "SW"
+  },
+  {
+   "pins": [
+    "VFB"
+   ],
+   "max_v": 6,
+   "page": 0,
+   "quote": "VFB -0.3 6"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VIN",
+    "EN"
+   ],
+   "max_v": 17,
+   "page": 0,
+   "quote": "VIN 4.5 17; EN -0.1 17"
+  },
+  {
+   "pins": [
+    "VFB"
+   ],
+   "max_v": 5.5,
+   "page": 0,
+   "quote": "VFB -0.1 5.5"
+  }
+ ],
+ "notes": [
+  "SW, 10 ns transient: -3.5 to 21 V.",
+  "Table 7-2: 2.2 uH and 20 to 68 uF for 1.05 V and 1.2 V."
+ ],
+ "facts": {
+  "VFB": {
+   "value": 0.768,
+   "unit": "V",
+   "page": 0,
+   "quote": "VFB 749 768 787 mV"
+  },
+  "THETA_JA": {
+   "value": 90.8,
+   "unit": "K/W",
+   "page": 0,
+   "quote": "RthJA 90.8 C/W"
+  }
+ }
+}

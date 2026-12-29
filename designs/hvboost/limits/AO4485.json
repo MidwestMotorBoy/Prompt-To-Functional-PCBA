@@ -1,0 +1,51 @@
+{
+ "part": "AO4485",
+ "pdf": "AO4485.pdf (Alpha & Omega; aosmd.com/res/datasheets/AO4485.pdf; not in the repo), read 2026-12-27 through a web fetch that returns answers, not pages: numbers as reported, quotes not verbatim",
+ "abs_max": [
+  {
+   "pins": [
+    "D"
+   ],
+   "max_v": 40,
+   "page": 1,
+   "quote": "fetch: VDS -40 V (magnitude; blocks a reversed supply up to 40 V less V12)"
+  },
+  {
+   "pins": [
+    "G"
+   ],
+   "ref": "S",
+   "max_v": 20,
+   "page": 1,
+   "quote": "fetch: VGS +-20 V"
+  }
+ ],
+ "no_limit": [
+  {
+   "pins": [
+    "S"
+   ],
+   "why": "source is the reference terminal"
+  }
+ ],
+ "facts": {
+  "RDS_ON_HOT": {
+   "value": 23,
+   "unit": "mohm",
+   "page": 2,
+   "quote": "fetch: 23 mohm max at VGS -10 V, 10 A, TJ 125 C (15 mohm max at 25 C)"
+  },
+  "VGS_TH_MAX": {
+   "value": 2.5,
+   "unit": "V",
+   "page": 2,
+   "quote": "fetch: VGS(th) -1.7 -1.9 -2.5 V"
+  },
+  "IDM": {
+   "value": 120,
+   "unit": "A",
+   "page": 1,
+   "quote": "fetch: pulsed drain current -120 A; body diode 3 A continuous"
+  }
+ }
+}

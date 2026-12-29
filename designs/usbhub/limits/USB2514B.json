@@ -1,0 +1,123 @@
+{
+ "part": "USB2514B",
+ "pdf": "usb2514b.pdf",
+ "abs_max": [
+  {
+   "pins": [
+    "VDD33",
+    "VDDA33"
+   ],
+   "max_v": 4.6,
+   "page": 39,
+   "quote": "3.3 V supply VDD33 4.6 V Applies to all packages voltage VDDA33"
+  },
+  {
+   "pins": [
+    "USBDP_UP",
+    "USBDM_UP",
+    "USBDP_DN1/PRT_DIS_P1",
+    "USBDM_DN1/PRT_DIS_M1",
+    "USBDP_DN2/PRT_DIS_P2",
+    "USBDM_DN2/PRT_DIS_M2",
+    "USBDP_DN3/PRT_DIS_P3",
+    "USBDM_DN3/PRT_DIS_M3",
+    "USBDP_DN4/PRT_DIS_P4",
+    "USBDM_DN4/PRT_DIS_M4",
+    "RESET_N",
+    "VBUS_DET",
+    "OCS_N1",
+    "OCS_N2",
+    "OCS_N3",
+    "OCS_N4",
+    "PRTPWR1/BC_EN1",
+    "PRTPWR2/BC_EN2",
+    "PRTPWR3/BC_EN3",
+    "PRTPWR4/BC_EN4",
+    "SCL/SMBCLK/CFG_SEL0",
+    "HS_IND/CFG_SEL1",
+    "SUSP_IND/LOCAL_PWR/NON_REM0",
+    "SDA/SMBDATA/NON_REM1"
+   ],
+   "max_v": 5.5,
+   "page": 39,
+   "quote": "Voltage on any -0.5 5.5 V I/O pin"
+  },
+  {
+   "pins": [
+    "XTALIN/CLKIN"
+   ],
+   "max_v": 4.0,
+   "page": 39,
+   "quote": "Voltage on -0.5 4.0 V XTALIN"
+  },
+  {
+   "pins": [
+    "XTALOUT"
+   ],
+   "max_v": 2.5,
+   "page": 39,
+   "quote": "Voltage on -0.5 2.5 V XTALOUT"
+  },
+  {
+   "pins": [
+    "RBIAS",
+    "CRFILT",
+    "PLLFILT",
+    "TEST"
+   ],
+   "max_v": 3.6,
+   "page": 0,
+   "quote": "UNVERIFIED: the sheet gives no maximum for these pins; held to the 3.3 V rail. Nothing outside the chip drives them"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VDD33",
+    "VDDA33"
+   ],
+   "max_v": 3.6,
+   "page": 39,
+   "quote": "VDD33 3.0 3.6 V Applies to all parts VDDA33"
+  }
+ ],
+ "facts": {
+  "VDD_MIN": {
+   "value": 3.0,
+   "unit": "V",
+   "page": 39,
+   "quote": "VDD33 3.0 3.6 V"
+  },
+  "RBIAS_K": {
+   "value": 12.0,
+   "unit": "kohm",
+   "page": 12,
+   "quote": "a 12.0 k"
+  },
+  "XTAL_MHZ": {
+   "value": 24,
+   "unit": "MHz",
+   "page": 44,
+   "quote": "fundamental mode, 24 MHz"
+  },
+  "XTAL_PPM": {
+   "value": 350,
+   "unit": "ppm",
+   "page": 44,
+   "quote": "350 ppm"
+  },
+  "ICC_1PORT_MAX": {
+   "value": 85,
+   "unit": "mA",
+   "page": 41,
+   "quote": "USB2514Bi 70 85 mA"
+  },
+  "ICC_PER_PORT": {
+   "value": 25,
+   "unit": "mA",
+   "page": 41,
+   "quote": "25 mA 25 mA"
+  }
+ },
+ "_source": "Microchip DS00001692E, read 2026-12-27 (not in the repo); schematic checklist Rev A read the same day"
+}

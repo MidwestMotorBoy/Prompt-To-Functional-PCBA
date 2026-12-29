@@ -62,6 +62,7 @@ against `cu.e.json` (the board of the last `place`) before a rebuild: it first a
 `unvia` lines as `ecopper.py` does, measures to the pads' real outlines, and uses the net class clearances of the
 run's `cu.kicad_pro` and the net class clearance rules of `cu.kicad_dru` (Monolith: 0.15 mm, 0.25 mm HighCurrent
 to small-signal tracks and vias), which it prints;
+`pair <run> <spec> [--write] [--tune]` draws a differential pair from its centre line (`helpers/pairdraw.py`, spec lines `pair P N from=REF.p/REF.n to=REF.p/REF.n [w= gap= chamfer= stitch=0] LAYER x,y ... [LAYER x,y ...]`): both lines at the class width and gap, a via pair at each layer change, vias at an end off the pads' layer, the staggered crossover vias when the pads come in the mirror order of the lines, ground stitch vias, optional skew bumps; it writes the pair's block into copper.txt between `# pairdraw P/N` markers and reports lengths, skew and vias (run `hcheck` after it);
 `pieces <run> NET... [--board=B]` lists the pieces of a net on a routed board; `prox <run> VICTIM AGGR,AGGR [gap]
 [--board=B]` lists where a net runs within `gap` mm of the named nets' copper.
 

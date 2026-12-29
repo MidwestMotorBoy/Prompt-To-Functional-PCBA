@@ -54,3 +54,11 @@ the recommended-range findings without a reviewer; F6 shows as `norow` if the PP
 Limits of the new rules: `capon` sums nominal values, so a pass on a row whose datasheet range includes DC-bias
 derating (TPD4S201 VBIAS) still needs a derating check by hand; switch SOA during inrush (the rest of F5) is not
 checked.
+
+## usecheck.py: can a person plug it in, read it, probe it and build it (2026-12-27)
+
+`python3 tools/review/usecheck.py <board.kicad_pcb> [--design designs/<b>]` (10 s, Docker). Rules and waivers are in its head comment;
+plug widths and board edges with their sources in `mating.json`. On the boards of the 2026-12-27 review it finds by itself the
+four male USB-A plugs of usbhub, the 18 mm HDMI spacing of kvm, the pour under a screw head of hbridge, the unlabelled
+connectors, and the single ground via under two controllers. The method round it is `skills/design-review`.
+Test: `python3 tools/review/tests/test_usecheck.py`.

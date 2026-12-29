@@ -35,14 +35,16 @@
    "CS_P": 5,
    "HV_MON": 20,
    "VC": 20,
-   "RT": 15
+   "RT": 15,
+   "OVP_B": 100
   },
   "why": {
    "FBX": "1 % of the 1.6 V reference = 16 mV = 1.7 V at the output. The node is 10 kohm to ground with no capacitor, and FBX has an overvoltage comparator at +8 %.",
    "CS_P": "5 % of the 100 mV minimum current-limit threshold. A 22 ohm / 1 nF filter is on the pin; the limit is for what arrives after it.",
    "HV_MON": "20 mV on 2.42 V = 1.4 V at HV; the node has 10 nF.",
    "VC": "error-amplifier output, sets the peak current directly",
-   "RT": "1.5 V node at 140 kohm sets the frequency; pickup here is jitter"
+   "RT": "1.5 V node at 140 kohm sets the frequency; pickup here is jitter",
+   "OVP_B": "base of the over-voltage transistor, 0 V in normal use: about 0.5 V would switch the converter off"
   }
  },
  "rules": [
@@ -53,7 +55,8 @@
     "HV",
     "HV_SW",
     "OUT1",
-    "OUT2"
+    "OUT2",
+    "OVP_A"
    ],
    "to": "*",
    "mm_min": 1.25,
@@ -68,7 +71,8 @@
     "HV",
     "HV_SW",
     "OUT1",
-    "OUT2"
+    "OUT2",
+    "OVP_A"
    ],
    "to": "*",
    "mm_min": 0.2,
@@ -85,8 +89,7 @@
     "BLD_M",
     "LED_HV_M",
     "MON_A",
-    "MON_B",
-    "OVP_A"
+    "MON_B"
    ],
    "to": "*",
    "mm_min": 0.64,
@@ -103,8 +106,7 @@
     "BLD_M",
     "LED_HV_M",
     "MON_A",
-    "MON_B",
-    "OVP_A"
+    "MON_B"
    ],
    "to": "*",
    "mm_min": 0.2,
@@ -202,14 +204,6 @@
   },
   {
    "kind": "near",
-   "part": "R218",
-   "to": "U201.FBX",
-   "mm_max": 12,
-   "hard": false,
-   "why": "overvoltage path into FBX; its other pad (OVP_A) needs 0.6 mm"
-  },
-  {
-   "kind": "near",
    "part": "C207",
    "to": "U201.SENSE",
    "mm_max": 4,
@@ -239,7 +233,7 @@
    ],
    "mm_max": 15,
    "hard": true,
-   "why": "total track length of the feedback node (5 pads: U201, R211, R212, R218, D203). 1.1 Mohm source impedance next to a 172 V, 20 ns node: 1 fF of stray capacitance from HV_SW couples about 17 mV"
+   "why": "total track length of the feedback node (4 pads: U201, R211, R212, D203). 1.1 Mohm source impedance next to a 172 V, 20 ns node: 1 fF of stray capacitance from HV_SW couples about 17 mV"
   },
   {
    "kind": "len",
@@ -315,6 +309,30 @@
    ],
    "hard": false,
    "why": "no foreign tracks under the two high-impedance divider strings (pickup, and leakage paths across a 1 Mohm string)"
+  },
+  {
+   "kind": "near",
+   "part": "R219",
+   "to": "Q202.B",
+   "mm_max": 5,
+   "hard": false,
+   "why": "keeps D202's leakage from turning Q202 on"
+  },
+  {
+   "kind": "near",
+   "part": "C211",
+   "to": "Q202.B",
+   "mm_max": 5,
+   "hard": false,
+   "why": "filter against switch-node pickup works at the base"
+  },
+  {
+   "kind": "near",
+   "part": "C212",
+   "to": "U201.VC",
+   "mm_max": 6,
+   "hard": false,
+   "why": "high-frequency filter of the compensation node"
   }
  ]
 }

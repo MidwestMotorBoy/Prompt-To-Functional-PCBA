@@ -1,0 +1,185 @@
+{
+ "board": "kvm",
+ "verdicts": [
+  {
+   "id": "kvm-V1",
+   "verdict": "CONFIRMED",
+   "severity": "blocks",
+   "duplicate_of": null,
+   "what_i_checked": "Board dump: J503/J501/J502 at x 116/134/152, all y 107.025: 18.0 mm pitch; courtyards 17.09 mm wide. Web, read as extracted text by a small model: StarTech HDMMxxMA drawing has 20.0 +/-0.3, 20.5 +/-0.3, 11.0 and 11.2; Molex drawing (farnell cad/3048135) has '2X 20.6 +/-0.2' and '2X 11.2 +/-0.3'. Neither text labels the numbers as width. Reading them as width is an inference: the metal shell is separately given as 4.45 high (and is 13.9 wide, memory), so a 20 x 11 pair can only be the moulded body, and the remaining 35 to 46 mm numbers fit its length. A StarTech community thread titled 'Is it possible to have the connector dimensions for these two HDMI cables?' does exist; I did not re-read its 20.19 / 20.45 mm. Overlap at 18.0 mm pitch: 2.0 mm (20.0 bodies) to 2.6 mm (20.6 bodies). I tried to download the drawings to look at them; the network refused the hosts.",
+   "correction": "No published pitch rule and no other product's pitch was found in the searches, so '22 mm' is derived from plug width, not a standard. The stated way out 'one short extension lead' only works if its own plug is slim: the middle plug must be 2 x 18 - 20.5 = 15.5 mm wide or less when the outer two are ordinary, or all three 18 mm or less. J502 to J301 'tight for the same reason' is not shown: it needs a USB-B plug wider than about 15.4 mm, and no USB-B plug width was looked up.",
+   "fix_ok": "Yes in principle: 22 mm pitch minimum. It is a re-layout, not a nudge: the HDMI pairs and ESD arrays must be redrawn. Keep J503 at 116 and move the others right (see L1). Measure the intended cables with a caliper first; it takes a minute and settles the inference."
+  },
+  {
+   "id": "kvm-L1",
+   "verdict": "CONFIRMED",
+   "severity": "blocks",
+   "duplicate_of": "kvm-V1",
+   "what_i_checked": "Board dump: J503/J501/J502 at x 116/134/152, all y 107.025: 18.0 mm pitch; courtyards 17.09 mm wide. Web, read as extracted text by a small model: StarTech HDMMxxMA drawing has 20.0 +/-0.3, 20.5 +/-0.3, 11.0 and 11.2; Molex drawing (farnell cad/3048135) has '2X 20.6 +/-0.2' and '2X 11.2 +/-0.3'. Neither text labels the numbers as width. Reading them as width is an inference: the metal shell is separately given as 4.45 high (and is 13.9 wide, memory), so a 20 x 11 pair can only be the moulded body, and the remaining 35 to 46 mm numbers fit its length. A StarTech community thread titled 'Is it possible to have the connector dimensions for these two HDMI cables?' does exist; I did not re-read its 20.19 / 20.45 mm. Overlap at 18.0 mm pitch: 2.0 mm (20.0 bodies) to 2.6 mm (20.6 bodies). I tried to download the drawings to look at them; the network refused the hosts.",
+   "correction": "Same fault as V1. Example position J503 = 113 is wrong: its courtyard would start at x 104.5 while H1 (M3) is at (103.5, 103.5), drill to 105.1 and screw head to about 106.3 to 107.",
+   "fix_ok": "Use J503 116, J501 138 to 139, J502 160 to 162, and shift J301/J302/J101 right by the same amount as J502 (8 to 10 mm). Outline grows by about that much, or stays 116 mm if the 12 V jack goes to a side edge."
+  },
+  {
+   "id": "kvm-L2",
+   "verdict": "REFUTED",
+   "severity": "none",
+   "duplicate_of": null,
+   "what_i_checked": "TI TS3DV642 pin table (web, asked twice in different words): pin 1 VCC, pin 2 EN, pin 16 SEL1, pin 17 SEL2. The project's own symbol says the same (SEL1 = pin 16) and top.py line 252 ties SEL1 to 3V3. TI truth table: SEL1 high makes SEL2 choose all A or all B channels, which is what the design wants. Distances are measured right (C503 10.35 mm from pin 16, 2.92 mm from pin 1) but pin 16 is a logic input strapped high, not a supply. ICC is 50 uA.",
+   "correction": "Delete the finding. The only supply pin, pin 1, has 100 nF at 2.92 mm and 1 uF at 3.05 mm. top.py does not bind the capacitors to a name shared by pins 1 and 16.",
+   "fix_ok": "No fix needed. The reviewer took 'net = 3V3' to mean 'supply pin'; the pin's name and type must be read before a bypass rule is applied."
+  },
+  {
+   "id": "kvm-C1",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Arithmetic redone: R 51k gives 963 / 1098 / 1227 mA; other loads 0.406 A; normal total 4.006 A; one port shorted 4.334 A; two ports 4.661 A; four at nominal 4.80 A. TI LMR33640 (web): high side 4.8/5.5/6.2 A, valley 3.9/4.5/5 A, recommended output 0 to 4 A, Eq. 1 is the average of the two, 4.35 A minimum and 5.0 A typical. TPS2561 (web): constant current, no foldback, fault flag after 6 to 13 ms, thermal cycling from 135 C; table 61.9k gives 800/900/1005 mA.",
+   "correction": "FLT-001 speaks of 'a USB device' shorting: with one shorted port 4.33 A is still just under the 4.35 A minimum, so the requirement is met with no margin, not broken. Two faults at once with minimum silicon do exceed it; typical silicon (5.0 A) survives. A dead short also heats the TPS2561 (about 5 V x 1.2 A = 6 W) into thermal cycling, and the hub can switch the port off after the flag, so the overload is brief. The solid part is that the declared normal load, 4.01 A, is 100 % of a 4 A part which already misses the heat target (README open item 7, known).",
+   "fix_ok": "Right: a 5 to 6 A buck at 400 to 600 kHz solves this and the known heat problem together; or lower the per-port or total port current in LOAD-001. R401/R402 can not solve it (54k gives 906 mA minimum), as stated."
+  },
+  {
+   "id": "kvm-V2",
+   "verdict": "UNPROVEN",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Board: U505.4 (EN) on 3V3, HO_5V only on C502.1, J503.18 and U505.1, HO_HPD only on U501.14, U533 and J503.19; U601 pins 2 and 3 are unconnected. So no firmware can drop the monitor's 5 V: true. That a monitor keeps scrambling settings across the switch, and that loss of 5 V clears them, was not verified: the finder cites memory for it and the lkml report covers the opposite direction. Not checked further (web budget went to V1, C1 and L2).",
+   "correction": "Severity down: it needs one HDMI 2.0 source at 4K60, one HDMI 1.4-only source and a monitor that does not recover by itself, and the mechanism is unproven.",
+   "fix_ok": "Do it anyway, since it can not be added later: U505.EN to U601 pin 2 or 3 with a 10k pull-up to 3V3 keeps the blank-board behaviour. One net and one resistor."
+  },
+  {
+   "id": "kvm-C2",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "R203 10k, C272 1u, R204 100R to U601.13; GRST_N has only U201.50, R203, C272, R204; U102 EN = 3V3, so 1V1 comes last. 10k x 0.9 uF x ln(3.3/2.5) = 2.5 ms, redone. TI's 3 ms figure not re-read.",
+   "correction": "",
+   "fix_ok": "4.7 uF is fine: with -20 % it still gives about 10 ms to 0.8 V, and R204 limits the controller's discharge current to 33 mA peak."
+  },
+  {
+   "id": "kvm-C3",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "0.985 to 1.015 V reference (limits file) and 100k/24.9k: 5.016 V nominal, 4.862 V lowest. requirements.yaml outputs say 5.1 V; its copper_why uses 60 mV to stay above 4.75 V. 4.862 - 0.063 - 0.060 = 4.739 V. With 24.3k: 5.115 V nominal, 5.275 V highest.",
+   "correction": "All worst cases together, so rare.",
+   "fix_ok": "Yes; also change top.py's expected value and the budget's 5.1 V, as said. 5.275 V is above the old 5.25 V USB limit by 25 mV at no load, below 5.5 V."
+  },
+  {
+   "id": "kvm-C4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "HUB_VBUS = 3.3 x 10/67 = 0.49 V from R205/R206/R207; U601.14 drives HUB_ON; R302 pulls USB_OE_N low; top.py notes 'blank firmware: hub sees an upstream port', so it is deliberate (FLT-003). U1/U2 VBUS reach only the 100k/100k sense dividers.",
+   "correction": "It is a chosen trade-off for blank-board testing.",
+   "fix_ok": "The written firmware rule is enough for a prototype: HUB_ON follows the selected VBUS. The analogue switch is not worth adding now."
+  },
+  {
+   "id": "kvm-C5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "F101 3 A 63 V, SMBJ15A cathode on 12V behind Q101, C101 25 V, U101 36 V maximum recommended input. Silkscreen says only '12V 2.5A'. top.py waives the clamp check because the adapter stays under 12.6 V.",
+   "correction": "",
+   "fix_ok": "Printing '12 V ONLY, centre +' is enough for a prototype; the overvoltage cut-off is a later option."
+  },
+  {
+   "id": "kvm-C6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "No TP footprint in the board dump (only H1 to H4 besides the 162 parts). GRST_N, HUB_VBUS, HUB_ON pads are 0402 or IC pins only.",
+   "correction": "",
+   "fix_ok": "Yes. Merge with L5 and V4 into one change: rail and reset pads, two ground points, two select jumpers."
+  },
+  {
+   "id": "kvm-L5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "kvm-C6",
+   "what_i_checked": "TestPoint count 0 in clean.kicad_pcb; header grounds only at J601.3 and J602.2, at x 102.8.",
+   "correction": "",
+   "fix_ok": "Yes; its ground point near U101 is the useful addition to C6."
+  },
+  {
+   "id": "kvm-V4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "kvm-C6",
+   "what_i_checked": "HDMI_SEL = U601.15, R501.1, U501.17; USB_SEL = U601.11, R301.1, U301.9; three pads each, both pulled low by 10k. hints.json step HDMI.modes asks for HDMI_SEL high from J502 and gives no means. 3.3 x 10/11 = 3.0 V.",
+   "correction": "",
+   "fix_ok": "Yes; 1k also limits the current to 3.3 mA if firmware drives the line low with the jumper fitted."
+  },
+  {
+   "id": "kvm-V3",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "kvm-L4",
+   "what_i_checked": "The 12 board texts contain nothing for D102, D601 or D602; D601 and D602 are the same blue part at x 127.0 and 131.0; U601.17 = LED1, .20 = LED2.",
+   "correction": "",
+   "fix_ok": "Yes. L4 is the fuller version: it adds the J601 pin names."
+  },
+  {
+   "id": "kvm-L4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Same 12 texts; J601 order in top.py is 3V3, SWCLK, GND, SWDIO, NRST, as stated, and is not printed.",
+   "correction": "",
+   "fix_ok": "Yes."
+  },
+  {
+   "id": "kvm-V5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "BTN = C604.1, U601.1, SW601.1, J602.1, R601.2 and nothing else: no series resistor, no ESD part.",
+   "correction": "",
+   "fix_ok": "Yes; 1k against the 10k pull-up gives 0.3 V when pressed."
+  },
+  {
+   "id": "kvm-V6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "SW601 at (118, 169.5), edge y 174: 4.5 mm. MECH-003 only says 'at the front edge'. Press direction of TS-1187A is from memory, not opened.",
+   "correction": "Partly known: README open item 10 says no enclosure exists.",
+   "fix_ok": "Decide with the enclosure; J602 already allows a panel button."
+  },
+  {
+   "id": "kvm-L3",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Distance between the two F.Cu 5V pours at L101 and C107 to C110: 1.03 mm. Each capacitor has one 0.3 mm via in its 5V pad and one in its GND pad.",
+   "correction": "L101.2 has 6 vias, not 7: (213.35,135.15) (213.35,135.95) (214.15,134.35) (214.15,135.15) (214.15,135.95) (214.95,135.15). 4 A / 6 = 0.67 A each, still fine. The vias in the pad are known (README open item 4).",
+   "fix_ok": "Yes: join the two pours, then move the vias out of L101's pad."
+  },
+  {
+   "id": "kvm-L6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "0 fiducials in the board file; no line about rails, panel or fiducials in ORDER-NOTES.md or dfm.md. L101 pad ends at x 215.60, 0.40 mm from the edge; courtyard 215.895. Not checked: JLC's rule text.",
+   "correction": "",
+   "fix_ok": "Yes. If the outline is widened for the HDMI pitch, L101's edge distance is solved at no cost."
+  },
+  {
+   "id": "kvm-L7",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "All 53 connect_pads lines say 'yes'. A 0.2 mm ring round J401.4, J301.4, J601.3, J602.2 and J101.2 is 100 % copper on In1, In4 and B.Cu. Ten of the 17 listed 0402 capacitors sampled: 86 to 100 % round the supply pad, 0 % round ground.",
+   "correction": "",
+   "fix_ok": "Yes for through-hole ground pins. Keep it solid on exposed pads and power parts."
+  }
+ ],
+ "missed": [
+  {
+   "severity": "improve",
+   "title": "The names of the two middle copper layers are swapped against their contents, also in the gerber file names",
+   "evidence": "clean.kicad_pcb names In2 'In2.Cu (3V3 + 1V1 + signal)' and In3 'In3.Cu (5V + 12V + signal)'. Filled copper: In2 = 5V 6170 mm2 and no 3V3; In3 = 3V3 7180 mm2 and 1V1 176 mm2. README.md agrees with the copper. The gerbers are called 'kvm-In2_Cu (3V3 + 1V1 + signal).g2' and 'kvm-In3_Cu (5V + 12V + signal).g3'. The .g2/.g3 order is right, so the board is electrically fine.",
+   "fix": "Rename In2 to '5V + signal' and In3 to '3V3 + 1V1 + signal', then remake the fab files.",
+   "general_rule": "Generate layer names from the copper actually on the layer, or check them against it; people order, probe and rework by the name."
+  }
+ ]
+}

@@ -1,8 +1,8 @@
-# Board pack: H-Bridge (designs/hbridge): 12-24 V brushed DC motor controller, 10 A, DRV8701E + four 5x6 mm N-FETs,
-# low-side shunt, 3.3 V buck, STM32G0B1 with CAN and encoder input. 80 parts, 62 x 46 mm, 4 layers (F.Cu, In1.Cu GND,
+# Board pack: H-Bridge (designs/hbridge): 12-24 V brushed DC motor controller, 10 A, DRV8701P + four 5x6 mm N-FETs,
+# low-side shunt, 3.3 V buck, STM32G0B1 with CAN and encoder input. 103 parts, 76 x 46 mm, 4 layers (F.Cu, In1.Cu GND,
 # In2.Cu power and signals, B.Cu), 2 oz outer / 1 oz inner. Third board through the kit (2026-12-15).
 # Clean start: the template holds only the screw terminals, the CAN, encoder and SWD connectors and the four holes; the
-# other 70 parts are parked east of the outline at 0 degrees (place/park.py). There is no worked example: a placement
+# other 97 parts are parked east of the outline at 0 degrees (place/park.py). There is no worked example: a placement
 # names every movable part.
 : "${BOARD_NAME=hbridge}"
 : "${BOARD_TEMPLATE_DIR=$BOARD/template}"

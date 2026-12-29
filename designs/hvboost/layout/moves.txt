@@ -1,0 +1,99 @@
+# HV Boost, revision after the review of 2026-12-27.
+# Stack: F.Cu signal/power, In1 GND plane, In2 mixed signal, B.Cu signal; 1 oz outer. SOFTNETS GND.
+# Fixed: J101 (12 V, left), J301 (HV top .. GND bottom, right), J401 / J402 (bottom), H1-H4.
+# Floorplan: power left to right along the top: J101 F101 Q101 (reverse FET) D101 C102 L201 Q201 D201 C208-210 J301.4;
+#   C103 and the regulator below D101. Controller below L201 / Q201. Feedback string y 130, over-voltage path y 133.4,
+#   monitor string y 136.7. Three separate HV links on In2: feedback, over-voltage + monitor, warning light.
+#   Bleeder on the output pour itself. JP201 at the left edge, away from the high voltage.
+# --- input path
+F101 108.9 104.7            # fuse at J101 pin 1
+Q101 115.3 103.6 r180       # reverse-blocking P-FET: drains to the fuse, sources to the rail
+D102 120.3 102.95 r270 # gate zener, cathode in the rail
+R101 122.6 102.1 r90 # gate pull-down
+D101 115.3 108.8 r180       # TVS behind the FET, V12 right
+C102 121.8 108.9 r90 
+C101 119.8 108.4 r90 
+C103 116.6 114.8 r180       # bulk
+# --- boost stage, hot loop first
+L201 130.55 107.05
+Q201 141.12 105.72 r270
+D201 146.7 104.52 r270
+C208 146.7 110.62 r90
+R207 142.9 113.36
+C209 151.0 105.6 r270 
+C210 155.2 105.6 r270 
+R205 138.9 113.08 r0
+R208 138.2 118.4 r90
+# --- bleeder on the output pour
+R213 152.2 110.6 r180 
+R214 150.2 113.25 r180 
+# --- controller
+U201 133.5 121.5 r270
+C203 133.0 116.35 r270
+C201 131.2 116.7 r270
+C207 136.6 118.4 r270
+C202 129.15 116.2 r270
+R212 133.0 126.8 r90
+C205 134.7 126.7 r90
+R203 136.4 126.7 r90
+R204 126.6 124.55 r180 
+C206 126.6 122.85 r0 
+C204 129.95 119.45 r0 
+R202 129.95 121.15 r0 
+R201 129.95 122.85 r0 
+C212 129.95 124.55 r180 
+D203 129.2 126.65 r0
+# --- feedback string
+R211 135.65 130.25 r180
+R210 140.4 130.25 r180
+R209 145.15 130.25 r180
+# --- over-voltage path into SHDN
+D202 148.0 133.4 r180
+R218 142.15 133.4 r180
+C211 139.1 133.4 r270 
+R219 137.6 133.4 r270 
+Q202 134.87 133.4 r180
+# --- monitor string
+R403 131.55 132.4 r270
+R402 135.6 136.7 r180
+R401 140.35 136.7 r180
+# --- warning light
+R215 157.1 131.95 r180
+R216 157.1 135.0 r0
+R217 157.2 137.0 r180
+D204 153.4 137.0 r0
+# --- outputs
+Q302 149.6 118.3 r0
+Q301 149.6 125.45 r0
+R304 141.6 116.0 r180
+R303 141.6 117.7 r0
+R302 141.6 123.0 r180
+R301 141.6 124.7 r0
+# --- MCU
+U402 119.0 130.0 r180
+C406 125.25 129.3 r0
+R404 128.35 129.3 r180
+C404 125.25 131.2 r0
+C403 125.25 132.8 r0
+C405 128.4 131.2 r0
+R405 112.8 128.4 r180
+D401 109.5 128.4 r0
+# --- regulator
+U401 118.0 121.0 r0
+C401 113.4 121.0 r180
+C402 113.4 123.3 r180
+U403 109.0 122.5 r270
+R406 109.0 125.26 r0
+R407 112.45 125.6 r0
+# --- arming link at the left edge
+JP201 104.0 121.0 r0
+# --- test points
+TP1 108.6 131.8
+TP2 138.2 121.9 
+TP3 126.0 115.0 
+TP4 112.0 130.8 
+TP5 126.6 120.8 
+TP6 126.6 118.4 
+TP7 138.95 115.4 
+TP9 128.4 133.4       # outside the marked high-voltage area
+TP10 125.4 127.2

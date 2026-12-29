@@ -8,7 +8,7 @@ TYPE_NAME = {"b": "basic", "p": "preferred", "e": "extended"}
 RANK = {"b": 0, "p": 1, "e": 2}
 SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9}
 DIELECTRIC = {"C0G": 4, "NP0": 4, "X7R": 3, "X7S": 2.5, "X6S": 2.2, "X5R": 2, "X7T": 1.5, "Y5V": 0, "Z5U": 0}
-PAD_ONLY = re.compile(r"SolderJumper|SolderWire|Tag-Connect|MountingHole|Fiducial|NetTie", re.I)  # copper only, nothing to fit
+PAD_ONLY = re.compile(r"SolderJumper|TestPoint|SolderWire|Tag-Connect|MountingHole|Fiducial|NetTie", re.I)  # copper only, nothing to fit
 PAD_UNLESS_MPN = re.compile(r"TestPoint_Pad", re.I)  # a bare pad unless the design names a part for it
 THT = re.compile(r"THT|PinHeader|PinSocket|TerminalBlock|_DIP-|TO-220|TO-247|_Vertical|_Horizontal|Radial|Axial", re.I)
 
@@ -146,6 +146,44 @@ def mpn_differs(design_mpn, cat_mpn):
     if not a or not b or " " in (design_mpn or "").strip() or a in b or b in a: return False
     n = min(len(a), len(b), 8)
     return a[:n] != b[:n] and difflib.SequenceMatcher(None, a, b).ratio() < 0.75
+
+
+def mpn_other(design_mpn, cat_mpn):
+    """True when both are real part numbers and neither contains the other: CL10A475KQ8NNNC against CL10A475KO8NNNC, where
+    one letter is the voltage. Stricter than mpn_differs, which lets near names through. Packing suffixes do not count."""
+    if " " in (design_mpn or "").strip() or not re.search(r"\d", design_mpn or ""): return False
+    a = re.sub(r"[^A-Z0-9]", "", design_mpn.upper()); b = re.sub(r"[^A-Z0-9]", "", (cat_mpn or "").upper())
+    return len(a) >= 5 and bool(b) and a not in b and b not in a
+
+
+def freq(s):
+    """first frequency in a text, in Hz: '24MHz 12pF' -> 24e6, '32.768kHz' -> 32768; None when there is none"""
+    m = re.search(r"(\d+(?:\.\d+)?)\s*([kKMG]?)Hz", s or "")
+    return float(m.group(1)) * SI[m.group(2)] if m else None
+
+
+def clock_freq(comp):
+    """the frequency a crystal, resonator or oscillator line asks for (from its value), else None"""
+    if re.search(r"crystal|resonator|oscillator", comp.get("lib", "") + " " + comp.get("footprint", ""), re.I): return freq(comp.get("value", ""))
+    return None
+
+
+def code_faults(comp, code, cat_mpn, pkg, row, desc=""):
+    """(fail, warn) reasons why the order code is not the part this BOM line names. The assembler fits the code, so a wrong
+    value or frequency fails; a passive that meets the written spec under another MPN only warns (one of the two is wrong)."""
+    fail, warn = [], []; want = design_spec(comp); mpn = comp.get("fields", {}).get("MPN", "")
+    why = mismatch(want, part_spec(row)) if row is not None and want else []
+    if why: fail.append("code %s is %s %s: %s" % (code, cat_mpn, pkg, "; ".join(why)))
+    f = clock_freq(comp)
+    if f:
+        g = freq(attrs(row).get("Frequency")) if row is not None else None
+        g = g or freq(desc)
+        if not g: warn.append("frequency of code %s is not in the catalogue: check it by hand" % code)
+        elif abs(g - f) > 1e-4 * f: fail.append("code %s is %s, %s, design %s" % (code, cat_mpn, fmt(g, "Hz"), fmt(f, "Hz")))
+    if not fail and mpn_other(mpn, cat_mpn):
+        if not (row is not None and want) and mpn_differs(mpn, cat_mpn): fail.append("code %s is %s, design MPN is %s" % (code, cat_mpn, mpn))
+        else: warn.append("code %s is %s, design MPN is %s: two different parts, and the assembler fits the code" % (code, cat_mpn, mpn))
+    return fail, warn
 
 
 SUBCATS = {"R": ("Chip Resistor - Surface Mount", "Current Sense Resistors / Shunt Resistors"),

@@ -30,6 +30,7 @@ if any(_gd) and not os.environ.get("NUMBA_CACHE_DIR"):
 from numba import njit
 from PIL import Image, ImageDraw
 from scipy import ndimage
+import padexit
 
 # grid in mm: EROUTE_G (default 0.05). A board much larger than 100 x 100 mm needs a coarser grid (0.08: a 250 x 250 mm
 # six-layer board takes about 6 GB instead of 14 GB); the raster margins below grow with it
@@ -37,6 +38,9 @@ G = float(os.environ.get("EROUTE_G") or 0.05)
 # staircase price: a bend that follows the bend before it by less than STAIR_RUN cells pays STAIR on top of `bend`
 # (EROUTE_STAIR="price:mm", "0" turns it off)
 _st = (os.environ.get("EROUTE_STAIR") or "12:1.0").split(":")
+# pad exit price (padexit.py): within 0.2 mm of a pad of the net a track pays EXIT a cell for leaving over a corner, over
+# the long side of a pin or slanted (EROUTE_EXIT=price, "0" turns it off)
+EXIT = float(os.environ.get("EROUTE_EXIT") or 10)
 STAIR = float(_st[0]); STAIR_RUN = int(round(float(_st[1]) / G)) if len(_st) > 1 else 20
 # the stack: set by configure() (World does it from its dump); these are only the values before that
 LAYERS = ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]
@@ -530,6 +534,7 @@ class World:
         self.allpen = None             # [NL, NY, NX] price per cell for every net but allpen_free (hot-loop areas); vias pay 4x
         self.allpen_free = set()
         self.stair_on = False          # True: connect() charges the staircase price (the after-routing steps set it)
+        self.exit_on = False           # True: connect() charges the pad exit price (the after-routing steps set it)
         self.look_off = False          # True: connect() drops the stair, hot-loop and quiet prices (nets that failed: closing comes first)
         self.price_off = False         # True: connect() ignores the flow prices (route_all sets it for nets that failed)
         self.flow = None               # [2, NL, NY, NX] price of a step across the planned current (set_flow)
@@ -1285,11 +1290,15 @@ class World:
     # ---------------------------------------------------------------- one connection
     def connect(self, n, src_piece=None, w=0.2, layers=None, ghost=False, margin=4.0, via_cost=60.0, bend=3.0,
                 lcost=None, pref=None, hist=None, win=None, maxn=6000000, neck=0.15,
-                only_target=None, allow_padvia=False, extra_pen=None, zcost=(0.5, 12.0), narrow_pen=0.6, tap=None, acc_pen=6.0, no_flow=False):
+                only_target=None, allow_padvia=False, extra_pen=None, zcost=(0.5, 12.0), narrow_pen=0.6, tap=None, acc_pen=6.0, no_flow=False, exact_w=False):
         """Join piece src_piece of net n (default: its smallest piece) to any other piece. Returns dict(items, cells, ...)
         or None. With ghost=True routed copper of other nets may be crossed at a price; the result lists the crossed
         route ids in 'blockers' and nothing is added."""
         layers = ROUTE_LAYERS if layers is None else layers
+        nw = getattr(self, "netw", None)
+        if nw and n in nw and w < nw[n] and not tap and not exact_w: w = nw[n]          # a net with a width of its own (pairs.py: the 45 ohm line of a pair net)
+        nv = getattr(self, "netvia", None)
+        if nv and n in nv and via_cost < nv[n]: via_cost = nv[n]         # a net whose vias cost more (pairs.py: a pair net's uncoupled pieces stay on their layer)
         lcost = LCOST if lcost is None else lcost
         pref = PREF if pref is None else pref
         need_d = w / 2 + (CLR + self.reach_x(n) if self.cclr else CLR) + TOL_D
@@ -1421,6 +1430,12 @@ class World:
                 vadd = np.maximum(vadd - self._flow_k[0] * own, 0)
             vpen += vadd
             flow = np.ascontiguousarray(flow)
+        if self.exit_on and EXIT > 0 and not self.look_off and not tap:
+            pads = self.exit_pads(n, w)
+            if pads:
+                ep, es = padexit.price(pads, w / 2, G, self.X0 + x0 * G, self.Y0 + y0 * G, (NL, h, wd), EXIT)
+                pen += ep
+                flow = es if flow.shape[2] == 1 else np.ascontiguousarray(flow + es)
         if acc_pen:
             ac = self.acc[:, y0:y1, x0:x1]
             fo = (ac > 0) & (ac != n + 1)
@@ -1483,6 +1498,19 @@ class World:
             return res
         res["items"] = items
         return res
+
+    def exit_pads(self, n, w):
+        """boxes (layer, x0, y0, x1, y1) of net n's surface pads that stand square on the page and are wider than the track"""
+        out = []
+        for p in self.D["pads"]:
+            if p.get("_n") != n or max(p["drill"]) > 0: continue
+            for ln, shapes in p["shapes"].items():
+                if ln not in LAYERS: continue
+                for s in shapes:
+                    xs = [q[0] for q in s["ring"]]; ys = [q[1] for q in s["ring"]]; b = (min(xs), min(ys), max(xs), max(ys))
+                    r = np.asarray(s["ring"], float); a = 0.5 * abs(np.dot(r[:, 0], np.roll(r[:, 1], 1)) - np.dot(r[:, 1], np.roll(r[:, 0], 1)))
+                    if a > 0.88 * (b[2] - b[0]) * (b[3] - b[1]) and w <= min(b[2] - b[0], b[3] - b[1]) + 0.02: out.append((LAYERS.index(ln),) + b)
+        return out
 
     def pin_block(self, n, win, hw):
         """Cells of the window where pinned routes of other nets (taps, joins, power) leave no room: (track [NL, h, w],

@@ -1,0 +1,1574 @@
+{
+ "across": {
+  "C105": 5.5,
+  "C116": 5.5
+ },
+ "draw": {
+  "J101": {
+   "kind": "feed",
+   "out": "1",
+   "series": [
+    "F101",
+    [
+     "Q101",
+     "D",
+     "S",
+     "G",
+     "R101"
+    ]
+   ],
+   "shunt": [
+    "D101",
+    "C101"
+   ]
+  },
+  "U101": {
+   "boot": "C105",
+   "bst": "BOOT",
+   "cin": [
+    "C102",
+    "C103",
+    "C104"
+   ],
+   "cout": [
+    "C107",
+    "C108",
+    "C109",
+    "C110"
+   ],
+   "div": [
+    "R102",
+    "R103"
+   ],
+   "en": "EN",
+   "en_div": [
+    "R108",
+    "R109"
+   ],
+   "fb": "FB",
+   "ff": [
+    "R110",
+    "C115"
+   ],
+   "inductor": "L101",
+   "kind": "buck",
+   "sw": "SW",
+   "vin": "VIN"
+  },
+  "U102": {
+   "boot": "C116",
+   "bst": "VBST",
+   "cin": [
+    "C111"
+   ],
+   "cout": [
+    "C112"
+   ],
+   "div": [
+    "R104",
+    "R105"
+   ],
+   "fb": "VFB",
+   "inductor": "L102",
+   "kind": "buck",
+   "sw": "SW",
+   "vin": "VIN"
+  }
+ },
+ "expect": {
+  "Hub/crystal load": {
+   "at": null,
+   "bind": {
+    "Ca": "C270",
+    "Cb": "C271"
+   },
+   "expr": "Ca * Cb / (Ca + Cb) + 3",
+   "target": 12,
+   "tol": 0.08,
+   "unit": "pF"
+  },
+  "Power/1V1": {
+   "at": "U102.VFB",
+   "bind": {
+    "Rbot": "R105",
+    "Rtop": "R104",
+    "VFB": "TPS562201.VFB"
+   },
+   "expr": "VFB * (1 + Rtop / Rbot)",
+   "target": 1.1,
+   "tol": 0.02,
+   "unit": "V"
+  },
+  "Power/5V": {
+   "at": "U101.FB",
+   "bind": {
+    "Rbot": "R103",
+    "Rtop": "R102",
+    "VFB": "TPS56637.VFB"
+   },
+   "expr": "VFB * (1 + Rtop / Rbot)",
+   "target": 4.99,
+   "tol": 0.02,
+   "unit": "V"
+  }
+ },
+ "heat": {
+  "L101": {
+   "w": 0.3,
+   "why": "11.8 mohm at 4 A, plus 0.1 W for the core"
+  },
+  "L102": {
+   "w": 0.04,
+   "why": "58 mohm at 0.8 A"
+  },
+  "U101": {
+   "pads": [
+    "6",
+    "8",
+    "9"
+   ],
+   "w": 1.1,
+   "why": "20 W out at 93.3 % (TI SLVSEG1A figure 18, 12 V in, 4 A) loses 1.4 W; the test board's inductor takes about 0.3 W of it"
+  },
+  "U102": {
+   "w": 0.15,
+   "why": "0.86 W out at about 85 %"
+  },
+  "U103": {
+   "w": 0.27,
+   "why": "(5.1 - 3.3) V x 0.15 A"
+  },
+  "U201": {
+   "w": 1.0,
+   "why": "0.78 A at 1.1 V plus 49 mA at 3.3 V (TI SLLSEE4 supply table, four SuperSpeed devices)"
+  },
+  "U401": {
+   "w": 0.08,
+   "why": "two channels, 44 mohm at 0.9 A"
+  },
+  "U402": {
+   "w": 0.08,
+   "why": "two channels, 44 mohm at 0.9 A"
+  }
+ },
+ "hot_loops": {
+  "HL_1V1": {
+   "caps": [
+    "C111"
+   ],
+   "ret": "GND",
+   "supply": "5V",
+   "switch_pins": [
+    "U102.VIN",
+    "U102.GND"
+   ]
+  },
+  "HL_5V": {
+   "caps": [
+    "C102",
+    "C103",
+    "C104"
+   ],
+   "ret": "GND",
+   "supply": "12V",
+   "switch_pins": [
+    "U101.VIN",
+    "U101.PGND"
+   ]
+  }
+ },
+ "kelvin": {},
+ "near_mm": {
+  "C265": 8,
+  "C266": 8,
+  "C267": 10,
+  "C272": 10,
+  "C304": 6,
+  "C311": 12,
+  "C321": 12,
+  "C403": 6,
+  "C404": 6,
+  "C412": 12,
+  "C419": 6,
+  "C422": 12,
+  "C429": 6,
+  "C432": 12,
+  "C439": 6,
+  "C442": 12,
+  "C449": 6,
+  "C504": 6,
+  "C602": 6
+ },
+ "nets": {
+  "12V": {
+   "current_a": 2.0,
+   "kind": "power",
+   "max_v": 24.4,
+   "normal_v": 12.6
+  },
+  "12V_FUSED": {
+   "current_a": 2.0,
+   "kind": "power",
+   "max_v": 24.4,
+   "normal_v": 12.6
+  },
+  "12V_JACK": {
+   "current_a": 2.0,
+   "kind": "power",
+   "max_v": 24.4,
+   "normal_v": 12.6
+  },
+  "1V1": {
+   "current_a": 0.8,
+   "kind": "power",
+   "max_v": 1.26,
+   "normal_v": 1.15
+  },
+  "3V3": {
+   "current_a": 0.15,
+   "kind": "power",
+   "max_v": 3.6,
+   "normal_v": 3.37
+  },
+  "5V": {
+   "current_a": 4.0,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "BOOT1V1": {
+   "max_v": 11.0
+  },
+  "BOOT5": {
+   "max_v": 29.9
+  },
+  "BTN": {
+   "max_v": 3.6
+  },
+  "EN5": {
+   "max_v": 4.2
+  },
+  "FB1V1": {
+   "kind": "sensitive",
+   "max_v": 0.9
+  },
+  "FB5": {
+   "kind": "sensitive",
+   "max_v": 0.7
+  },
+  "FF5": {
+   "max_v": 5.5
+  },
+  "FORCE_2": {
+   "max_v": 3.6
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "GRST_N": {
+   "max_v": 3.6
+  },
+  "H1_5V": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_CEC": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_CKN": {
+   "max_v": 3.6
+  },
+  "H1_CKP": {
+   "max_v": 3.6
+  },
+  "H1_D0N": {
+   "max_v": 3.6
+  },
+  "H1_D0P": {
+   "max_v": 3.6
+  },
+  "H1_D1N": {
+   "max_v": 3.6
+  },
+  "H1_D1P": {
+   "max_v": 3.6
+  },
+  "H1_D2N": {
+   "max_v": 3.6
+  },
+  "H1_D2P": {
+   "max_v": 3.6
+  },
+  "H1_HPD": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_SCL": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_SDA": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H1_SNS": {
+   "max_v": 2.8
+  },
+  "H2_5V": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_CEC": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_CKN": {
+   "max_v": 3.6
+  },
+  "H2_CKP": {
+   "max_v": 3.6
+  },
+  "H2_D0N": {
+   "max_v": 3.6
+  },
+  "H2_D0P": {
+   "max_v": 3.6
+  },
+  "H2_D1N": {
+   "max_v": 3.6
+  },
+  "H2_D1P": {
+   "max_v": 3.6
+  },
+  "H2_D2N": {
+   "max_v": 3.6
+  },
+  "H2_D2P": {
+   "max_v": 3.6
+  },
+  "H2_HPD": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_SCL": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_SDA": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "H2_SNS": {
+   "max_v": 2.8
+  },
+  "HDMI_EN": {
+   "max_v": 3.6
+  },
+  "HDMI_SEL": {
+   "max_v": 3.6
+  },
+  "HO_5V": {
+   "current_a": 0.3,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "HO_CEC": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "HO_CKN": {
+   "max_v": 3.6
+  },
+  "HO_CKP": {
+   "max_v": 3.6
+  },
+  "HO_D0N": {
+   "max_v": 3.6
+  },
+  "HO_D0P": {
+   "max_v": 3.6
+  },
+  "HO_D1N": {
+   "max_v": 3.6
+  },
+  "HO_D1P": {
+   "max_v": 3.6
+  },
+  "HO_D2N": {
+   "max_v": 3.6
+  },
+  "HO_D2P": {
+   "max_v": 3.6
+  },
+  "HO_HPD": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "HO_SCL": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "HO_SDA": {
+   "max_v": 5.5,
+   "normal_v": 5.3
+  },
+  "HUB_ON": {
+   "max_v": 3.6
+  },
+  "HUB_RST": {
+   "max_v": 3.6
+  },
+  "HUB_VBUS": {
+   "max_v": 0.8
+  },
+  "ILIM1": {
+   "max_v": 5.5
+  },
+  "ILIM2": {
+   "max_v": 5.5
+  },
+  "LED1": {
+   "max_v": 3.6
+  },
+  "LED1_A": {
+   "max_v": 3.6
+  },
+  "LED2": {
+   "max_v": 3.6
+  },
+  "LED2_A": {
+   "max_v": 3.6
+  },
+  "LED_PWR_A": {
+   "max_v": 5.5
+  },
+  "NRST": {
+   "max_v": 3.6
+  },
+  "OC1_N": {
+   "max_v": 3.6
+  },
+  "OC2_N": {
+   "max_v": 3.6
+  },
+  "OC3_N": {
+   "max_v": 3.6
+  },
+  "OC4_N": {
+   "max_v": 3.6
+  },
+  "P1_CC1": {
+   "max_v": 5.5
+  },
+  "P1_CC2": {
+   "max_v": 5.5
+  },
+  "P1_DN": {
+   "max_v": 3.6
+  },
+  "P1_DP": {
+   "max_v": 3.6
+  },
+  "P1_ID": {
+   "max_v": 3.6
+  },
+  "P1_MT1N": {
+   "max_v": 1.4
+  },
+  "P1_MT1P": {
+   "max_v": 1.4
+  },
+  "P1_MT2N": {
+   "max_v": 1.4
+  },
+  "P1_MT2P": {
+   "max_v": 1.4
+  },
+  "P1_ON": {
+   "max_v": 3.6
+  },
+  "P1_PORT": {
+   "max_v": 5.5
+  },
+  "P1_RX1N": {
+   "max_v": 1.4
+  },
+  "P1_RX1P": {
+   "max_v": 1.4
+  },
+  "P1_RX2N": {
+   "max_v": 1.4
+  },
+  "P1_RX2P": {
+   "max_v": 1.4
+  },
+  "P1_RXN": {
+   "max_v": 1.4
+  },
+  "P1_RXP": {
+   "max_v": 1.4
+  },
+  "P1_TX1N": {
+   "max_v": 1.4
+  },
+  "P1_TX1P": {
+   "max_v": 1.4
+  },
+  "P1_TX2N": {
+   "max_v": 1.4
+  },
+  "P1_TX2P": {
+   "max_v": 1.4
+  },
+  "P1_TXN": {
+   "max_v": 1.4
+  },
+  "P1_TXP": {
+   "max_v": 1.4
+  },
+  "P1_VBUS": {
+   "current_a": 0.9,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "P1_VDET": {
+   "max_v": 4.0
+  },
+  "P2_CC1": {
+   "max_v": 5.5
+  },
+  "P2_CC2": {
+   "max_v": 5.5
+  },
+  "P2_DN": {
+   "max_v": 3.6
+  },
+  "P2_DP": {
+   "max_v": 3.6
+  },
+  "P2_ID": {
+   "max_v": 3.6
+  },
+  "P2_MT1N": {
+   "max_v": 1.4
+  },
+  "P2_MT1P": {
+   "max_v": 1.4
+  },
+  "P2_MT2N": {
+   "max_v": 1.4
+  },
+  "P2_MT2P": {
+   "max_v": 1.4
+  },
+  "P2_ON": {
+   "max_v": 3.6
+  },
+  "P2_PORT": {
+   "max_v": 5.5
+  },
+  "P2_RX1N": {
+   "max_v": 1.4
+  },
+  "P2_RX1P": {
+   "max_v": 1.4
+  },
+  "P2_RX2N": {
+   "max_v": 1.4
+  },
+  "P2_RX2P": {
+   "max_v": 1.4
+  },
+  "P2_RXN": {
+   "max_v": 1.4
+  },
+  "P2_RXP": {
+   "max_v": 1.4
+  },
+  "P2_TX1N": {
+   "max_v": 1.4
+  },
+  "P2_TX1P": {
+   "max_v": 1.4
+  },
+  "P2_TX2N": {
+   "max_v": 1.4
+  },
+  "P2_TX2P": {
+   "max_v": 1.4
+  },
+  "P2_TXN": {
+   "max_v": 1.4
+  },
+  "P2_TXP": {
+   "max_v": 1.4
+  },
+  "P2_VBUS": {
+   "current_a": 0.9,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "P2_VDET": {
+   "max_v": 4.0
+  },
+  "P3_CC1": {
+   "max_v": 5.5
+  },
+  "P3_CC2": {
+   "max_v": 5.5
+  },
+  "P3_DN": {
+   "max_v": 3.6
+  },
+  "P3_DP": {
+   "max_v": 3.6
+  },
+  "P3_ID": {
+   "max_v": 3.6
+  },
+  "P3_MT1N": {
+   "max_v": 1.4
+  },
+  "P3_MT1P": {
+   "max_v": 1.4
+  },
+  "P3_MT2N": {
+   "max_v": 1.4
+  },
+  "P3_MT2P": {
+   "max_v": 1.4
+  },
+  "P3_ON": {
+   "max_v": 3.6
+  },
+  "P3_PORT": {
+   "max_v": 5.5
+  },
+  "P3_RX1N": {
+   "max_v": 1.4
+  },
+  "P3_RX1P": {
+   "max_v": 1.4
+  },
+  "P3_RX2N": {
+   "max_v": 1.4
+  },
+  "P3_RX2P": {
+   "max_v": 1.4
+  },
+  "P3_RXN": {
+   "max_v": 1.4
+  },
+  "P3_RXP": {
+   "max_v": 1.4
+  },
+  "P3_TX1N": {
+   "max_v": 1.4
+  },
+  "P3_TX1P": {
+   "max_v": 1.4
+  },
+  "P3_TX2N": {
+   "max_v": 1.4
+  },
+  "P3_TX2P": {
+   "max_v": 1.4
+  },
+  "P3_TXN": {
+   "max_v": 1.4
+  },
+  "P3_TXP": {
+   "max_v": 1.4
+  },
+  "P3_VBUS": {
+   "current_a": 0.9,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "P3_VDET": {
+   "max_v": 4.0
+  },
+  "P4_CC1": {
+   "max_v": 5.5
+  },
+  "P4_CC2": {
+   "max_v": 5.5
+  },
+  "P4_DN": {
+   "max_v": 3.6
+  },
+  "P4_DP": {
+   "max_v": 3.6
+  },
+  "P4_ID": {
+   "max_v": 3.6
+  },
+  "P4_MT1N": {
+   "max_v": 1.4
+  },
+  "P4_MT1P": {
+   "max_v": 1.4
+  },
+  "P4_MT2N": {
+   "max_v": 1.4
+  },
+  "P4_MT2P": {
+   "max_v": 1.4
+  },
+  "P4_ON": {
+   "max_v": 3.6
+  },
+  "P4_PORT": {
+   "max_v": 5.5
+  },
+  "P4_RX1N": {
+   "max_v": 1.4
+  },
+  "P4_RX1P": {
+   "max_v": 1.4
+  },
+  "P4_RX2N": {
+   "max_v": 1.4
+  },
+  "P4_RX2P": {
+   "max_v": 1.4
+  },
+  "P4_RXN": {
+   "max_v": 1.4
+  },
+  "P4_RXP": {
+   "max_v": 1.4
+  },
+  "P4_TX1N": {
+   "max_v": 1.4
+  },
+  "P4_TX1P": {
+   "max_v": 1.4
+  },
+  "P4_TX2N": {
+   "max_v": 1.4
+  },
+  "P4_TX2P": {
+   "max_v": 1.4
+  },
+  "P4_TXN": {
+   "max_v": 1.4
+  },
+  "P4_TXP": {
+   "max_v": 1.4
+  },
+  "P4_VBUS": {
+   "current_a": 0.9,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5.2
+  },
+  "P4_VDET": {
+   "max_v": 4.0
+  },
+  "PFET_G": {
+   "max_v": 24.4
+  },
+  "PG5": {
+   "max_v": 5.5
+  },
+  "PWR_EN1": {
+   "max_v": 3.6
+  },
+  "PWR_EN2": {
+   "max_v": 3.6
+  },
+  "PWR_EN3": {
+   "max_v": 3.6
+  },
+  "PWR_EN4": {
+   "max_v": 3.6
+  },
+  "REMOTE": {
+   "max_v": 3.6
+  },
+  "SW1V1": {
+   "current_a": 0.8,
+   "edge_ns": 3,
+   "kind": "switching",
+   "max_v": 5.5,
+   "swing_v": 5.5
+  },
+  "SW5": {
+   "current_a": 4.0,
+   "edge_ns": 3,
+   "kind": "switching",
+   "max_v": 24.4,
+   "swing_v": 12.6
+  },
+  "SWCLK": {
+   "max_v": 3.6
+  },
+  "SWDIO": {
+   "max_v": 3.6
+  },
+  "U1_CC1": {
+   "max_v": 5.5
+  },
+  "U1_CC2": {
+   "max_v": 5.5
+  },
+  "U1_DN": {
+   "max_v": 3.6
+  },
+  "U1_DP": {
+   "max_v": 3.6
+  },
+  "U1_MT1N": {
+   "max_v": 1.4
+  },
+  "U1_MT1P": {
+   "max_v": 1.4
+  },
+  "U1_MT2N": {
+   "max_v": 1.4
+  },
+  "U1_MT2P": {
+   "max_v": 1.4
+  },
+  "U1_PORT": {
+   "max_v": 5.5
+  },
+  "U1_RX1N": {
+   "max_v": 1.4
+  },
+  "U1_RX1P": {
+   "max_v": 1.4
+  },
+  "U1_RX2N": {
+   "max_v": 1.4
+  },
+  "U1_RX2P": {
+   "max_v": 1.4
+  },
+  "U1_RXN": {
+   "max_v": 1.4
+  },
+  "U1_RXP": {
+   "max_v": 1.4
+  },
+  "U1_SNS": {
+   "max_v": 2.8
+  },
+  "U1_TX1N": {
+   "max_v": 1.4
+  },
+  "U1_TX1P": {
+   "max_v": 1.4
+  },
+  "U1_TX2N": {
+   "max_v": 1.4
+  },
+  "U1_TX2P": {
+   "max_v": 1.4
+  },
+  "U1_TXN": {
+   "max_v": 1.4
+  },
+  "U1_TXP": {
+   "max_v": 1.4
+  },
+  "U1_VBUS": {
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "U1_VDET": {
+   "max_v": 4.0
+  },
+  "U2_CC1": {
+   "max_v": 5.5
+  },
+  "U2_CC2": {
+   "max_v": 5.5
+  },
+  "U2_DN": {
+   "max_v": 3.6
+  },
+  "U2_DP": {
+   "max_v": 3.6
+  },
+  "U2_MT1N": {
+   "max_v": 1.4
+  },
+  "U2_MT1P": {
+   "max_v": 1.4
+  },
+  "U2_MT2N": {
+   "max_v": 1.4
+  },
+  "U2_MT2P": {
+   "max_v": 1.4
+  },
+  "U2_PORT": {
+   "max_v": 5.5
+  },
+  "U2_RX1N": {
+   "max_v": 1.4
+  },
+  "U2_RX1P": {
+   "max_v": 1.4
+  },
+  "U2_RX2N": {
+   "max_v": 1.4
+  },
+  "U2_RX2P": {
+   "max_v": 1.4
+  },
+  "U2_RXN": {
+   "max_v": 1.4
+  },
+  "U2_RXP": {
+   "max_v": 1.4
+  },
+  "U2_SNS": {
+   "max_v": 2.8
+  },
+  "U2_TX1N": {
+   "max_v": 1.4
+  },
+  "U2_TX1P": {
+   "max_v": 1.4
+  },
+  "U2_TX2N": {
+   "max_v": 1.4
+  },
+  "U2_TX2P": {
+   "max_v": 1.4
+  },
+  "U2_TXN": {
+   "max_v": 1.4
+  },
+  "U2_TXP": {
+   "max_v": 1.4
+  },
+  "U2_VBUS": {
+   "max_v": 5.5,
+   "normal_v": 5.25
+  },
+  "U2_VDET": {
+   "max_v": 4.0
+  },
+  "UM_DN": {
+   "max_v": 3.6
+  },
+  "UM_DP": {
+   "max_v": 3.6
+  },
+  "UM_RXN": {
+   "max_v": 1.4
+  },
+  "UM_RXP": {
+   "max_v": 1.4
+  },
+  "UM_TXN": {
+   "max_v": 1.4
+  },
+  "UM_TXP": {
+   "max_v": 1.4
+  },
+  "USB_OE_N": {
+   "max_v": 3.6
+  },
+  "USB_R1": {
+   "kind": "sensitive",
+   "max_v": 3.6
+  },
+  "USB_SEL": {
+   "max_v": 3.6
+  },
+  "XI": {
+   "kind": "sensitive",
+   "max_v": 2.0
+  },
+  "XO": {
+   "kind": "sensitive",
+   "max_v": 2.0
+  }
+ },
+ "notes": {
+  "Control|": [
+   "A small microcontroller reads the button and tells both switches which computer to use. The board also works with a blank controller: it then stays on computer 1."
+  ],
+  "Control|Button, remote button, LEDs, SWD": [
+   "SW601 or a switch wired to J602 pulls BTN low. R601 and C604 filter the contact bounce (about 1 ms).",
+   "R605 protects the controller from what comes in on the remote button's wire.",
+   "D601 is lit for computer 1, D602 for computer 2.",
+   "J601 is for loading firmware with an ST-Link: 3V3, clock, ground, data, reset."
+  ],
+  "Control|Computer 2 without firmware": [
+   "Solder JP601 closed to move both switches to computer 2 on a board with a blank controller. Leave it open otherwise.",
+   "R606 and R607 (1k) win against the 10k pull-downs, and the controller can still win against them."
+  ],
+  "Control|Controller": [
+   "Inputs: button, and one line per cable that says it is plugged in and live (U1_SNS, U2_SNS, H1_SNS, H2_SNS).",
+   "Outputs: USB_SEL and HDMI_SEL pick the computer; HUB_ON, HUB_RST and USB_OE_N make the change look like a clean unplug and replug to Windows or macOS."
+  ],
+  "Control|Test pads": [
+   "Bare copper dots for a meter or scope probe. TP608 and TP609 are ground."
+  ],
+  "HDMI|": [
+   "Two computers in, one monitor out. H1 and H2 are the computers, HO is the monitor. D2, D1, D0 are the picture pairs and CK is the clock pair.",
+   "DDC (SCL, SDA) is how the computer reads what the monitor can do, HPD tells it a monitor is there, CEC is remote control. All switch together with the picture."
+  ],
+  "HDMI|HDMI 2:1 switch": [
+   "Twelve contacts that join computer 1 (port A) or computer 2 (port B) to the monitor. Good to HDMI 2.0, 4K at 60 Hz.",
+   "HDMI_SEL low = computer 1, high = computer 2. R501 pulls it low and R502 enables the chip, so a board with no firmware shows computer 1.",
+   "SEL1 is tied high so that SEL2 switches the picture pairs and the slow lines together."
+  ],
+  "HDMI|HDMI from computer 1": [
+   "R511 and R512 halve the computer's 5 V for the controller, so it knows the cable is in and the computer is on.",
+   "R513 pulls HPD low when this computer is not selected, so it sees no monitor instead of a floating line.",
+   "U511 and U512 protect the picture pairs, U513 the slow lines."
+  ],
+  "HDMI|HDMI from computer 2": [
+   "R521 and R522 halve the computer's 5 V for the controller, so it knows the cable is in and the computer is on.",
+   "R523 pulls HPD low when this computer is not selected, so it sees no monitor instead of a floating line.",
+   "U521 and U522 protect the picture pairs, U523 the slow lines."
+  ],
+  "HDMI|HDMI to the monitor": [
+   "U505 feeds the monitor's 5 V pin. It limits the current and stops a powered monitor from feeding this board.",
+   "HDMI_EN turns it on together with the HDMI switch. The controller can pull it low for a moment so the monitor and the computers see a clean unplug.",
+   "U531 and U532 protect the picture pairs, U533 the slow lines."
+  ],
+  "Hub|": [
+   "One computer connection in, four device ports out. This page has only the hub; the connectors are on USB Computers and USB Devices."
+  ],
+  "Hub|Crystal": [
+   "24 MHz clock for the hub. C270 and C271 of 18 pF, with about 3 pF of track, give the 12 pF the crystal asks for.",
+   "R202 on the hub's own drawing starts the oscillator. Keep the tracks short and away from the fast pairs."
+  ],
+  "Hub|TUSB8041": [
+   "Four-port USB 3.0 hub. No memory chip: with these pins left open it uses its built-in settings, switches each port's power on its own and offers no battery charging.",
+   "The + and - of both SuperSpeed pairs to the computer side are crossed on purpose so the tracks do not have to. USB 3.0 allows it and sorts it out at link-up. USB 2.0 (UM_D) does not, so that pair is straight.",
+   "Every supply pin has its own 100 nF capacitor; C265 to C267 are the shared 10 uF ones.",
+   "R201 sets the transmitter current; the hub needs exactly 9.53k 1 %.",
+   "R203 and C272 hold the hub in reset for about 40 ms after 3.3 V comes up (TI wants at least 3 ms after both supplies are good). The controller can also pull HUB_RST low.",
+   "HUB_ON tells the hub a computer is there. R205 pulls it high, so the hub runs with no firmware; low makes the hub let go of the computer before a switch."
+  ],
+  "Power|": [
+   "12 V comes in, one converter makes 5 V, and 5 V feeds everything else: the USB ports, the 1.1 V converter for the hub core and the 3.3 V regulator.",
+   "Worst case is 4 A on 5 V (four ports at 0.9 A plus the hub), which is about 1.9 A from the 12 V adapter."
+  ],
+  "Power|1.1 V hub core buck": [
+   "Powers only the hub's core: 1.1 V, about 0.8 A.",
+   "Its enable is tied to 3V3 because the hub wants 3.3 V up before 1.1 V.",
+   "R104 and R105 set the output: 0.768 V x (1 + 4.3k / 10k) = 1.1 V. The switch pin takes 19 V, so spikes on this 5 V supply are far below its limit."
+  ],
+  "Power|12 V input: fuse, clamp, reverse protection": [
+   "Read left to right: jack, 3 A fuse, reverse-polarity switch Q101, clamp D101.",
+   "Q101 blocks a reversed adapter. With the right polarity its body diode conducts first, then R101 pulls the gate to 0 V and turns it fully on.",
+   "D101 clamps spikes. It sits after Q101 so a reversed adapter does not blow the fuse. C101 damps the ringing when a live plug goes in."
+  ],
+  "Power|3.3 V LDO and power LED": [
+   "Clean 3.3 V for the switches, the hub's I/O and the controller: only 0.15 A, so a linear regulator is enough.",
+   "D102 lights when 5 V is up. PG5 is the 5 V converter's power-good output, pulled up here as a test point."
+  ],
+  "Power|5 V 4 A buck": [
+   "Steps 12 V down to 5 V at 500 kHz. The part can do 6 A, so at 4 A it stays cooler.",
+   "R108 and R109 hold it off until the input passes about 7 V, and keep the enable pin (6 V limit) at 2 V.",
+   "R102 and R103 set the output: 0.6 V x (1 + 73.2k / 10k) = 4.99 V. R110 and C115 speed up its answer to a load step (TI's table 4).",
+   "Layout: C102, C103 and C104 must sit right at the VIN and ground pins. That loop is what rings."
+  ],
+  "USB Computers|": [
+   "Two computers in, one hub out. Each computer port sorts out the plug direction, then U301 picks the computer."
+  ],
+  "USB Computers|Computer 1 USB-C port": [
+   "Plugs into the computer. The board acts as the device and never powers this cable.",
+   "The plug can go in either way up. U314 reads CC1 and CC2, finds which way, and connects that side's fast pairs.",
+   "R314 to ground tells U314 it is the device end. R313 lets it see the computer's 5 V (TI asks for 900k).",
+   "R311 and R312 halve the computer's 5 V for the controller: about 2.5 V means the cable is in and the computer is on.",
+   "+ and - of the pairs named 1 (and of the device ports' hub side) swap at the switch chip so that no tracks cross. USB 3.0 detects and corrects this on its own.",
+   "C313 to C316 block DC on the two pairs this board sends. The computer has its own on the other two.",
+   "U311, U312 and U313 take static discharge at the connector."
+  ],
+  "USB Computers|Computer 2 USB-C port": [
+   "Plugs into the computer. The board acts as the device and never powers this cable.",
+   "The plug can go in either way up. U324 reads CC1 and CC2, finds which way, and connects that side's fast pairs.",
+   "R324 to ground tells U324 it is the device end. R323 lets it see the computer's 5 V (TI asks for 900k).",
+   "R321 and R322 halve the computer's 5 V for the controller: about 2.5 V means the cable is in and the computer is on.",
+   "+ and - of the pairs named 1 (and of the device ports' hub side) swap at the switch chip so that no tracks cross. USB 3.0 detects and corrects this on its own.",
+   "C323 to C326 block DC on the two pairs this board sends. The computer has its own on the other two.",
+   "U321, U322 and U323 take static discharge at the connector."
+  ],
+  "USB Computers|USB 2:1 switch": [
+   "Joins one computer's three pairs (send, receive, USB 2.0) to the hub. It is only a set of contacts and changes nothing in the signal.",
+   "USB_SEL low = computer 1, high = computer 2. R301 pulls it low, so a board with no firmware shows computer 1.",
+   "USB_OE_N high disconnects USB 2.0, which makes the computer see an unplug. R302 keeps it connected by default."
+  ],
+  "USB Devices|": [
+   "Four USB-C ports for a keyboard, a mouse and two more devices. All four are wired the same way; the first digit after the 4 is the port.",
+   "5 V reaches a port only when two things agree: the hub allows it (PWR_EN), and the port's own chip has seen a device plugged in (ID goes low)."
+  ],
+  "USB Devices|5 V switches for ports 1 and 2": [
+   "One chip, two switches. R401 (51k) limits each port to 1.1 A nominal, at least 0.98 A, so a short on one port cannot pull the others down.",
+   "A tripped port pulls its OC line low, and the hub reports it to the computer."
+  ],
+  "USB Devices|5 V switches for ports 3 and 4": [
+   "One chip, two switches. R402 (51k) limits each port to 1.1 A nominal, at least 0.98 A, so a short on one port cannot pull the others down.",
+   "A tripped port pulls its OC line low, and the hub reports it to the computer."
+  ],
+  "USB Devices|Device port 1": [
+   "U414 finds which way up the plug is from CC1 and CC2 and connects that side's fast pairs to the hub.",
+   "R414 to 5 V tells it this is the host end. CURRENT_MODE left open offers the cable 900 mA.",
+   "Q411 is the and-gate: with ID low it passes the hub's PWR_EN1 on to the power switch. R411 keeps the port off otherwise.",
+   "C413 to C416 block DC on the two pairs this board sends; the device has its own on the other two.",
+   "C411 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).",
+   "R417 empties it when the port is switched off: below 0.8 V in about 0.5 s, USB-C allows 0.65 s."
+  ],
+  "USB Devices|Device port 2": [
+   "U424 finds which way up the plug is from CC1 and CC2 and connects that side's fast pairs to the hub.",
+   "R424 to 5 V tells it this is the host end. CURRENT_MODE left open offers the cable 900 mA.",
+   "Q421 is the and-gate: with ID low it passes the hub's PWR_EN2 on to the power switch. R421 keeps the port off otherwise.",
+   "C423 to C426 block DC on the two pairs this board sends; the device has its own on the other two.",
+   "C421 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).",
+   "R427 empties it when the port is switched off: below 0.8 V in about 0.5 s, USB-C allows 0.65 s."
+  ],
+  "USB Devices|Device port 3": [
+   "U434 finds which way up the plug is from CC1 and CC2 and connects that side's fast pairs to the hub.",
+   "R434 to 5 V tells it this is the host end. CURRENT_MODE left open offers the cable 900 mA.",
+   "Q431 is the and-gate: with ID low it passes the hub's PWR_EN3 on to the power switch. R431 keeps the port off otherwise.",
+   "C433 to C436 block DC on the two pairs this board sends; the device has its own on the other two.",
+   "C431 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).",
+   "R437 empties it when the port is switched off: below 0.8 V in about 0.5 s, USB-C allows 0.65 s."
+  ],
+  "USB Devices|Device port 4": [
+   "U444 finds which way up the plug is from CC1 and CC2 and connects that side's fast pairs to the hub.",
+   "R444 to 5 V tells it this is the host end. CURRENT_MODE left open offers the cable 900 mA.",
+   "Q441 is the and-gate: with ID low it passes the hub's PWR_EN4 on to the power switch. R441 keeps the port off otherwise.",
+   "C443 to C446 block DC on the two pairs this board sends; the device has its own on the other two.",
+   "C441 holds the port's 5 V up when a device is plugged in (USB asks for at least 120 uF per hub).",
+   "R447 empties it when the port is switched off: below 0.8 V in about 0.5 s, USB-C allows 0.65 s."
+  ]
+ },
+ "overview": {
+  "links": [
+   [
+    "Computers 1 and 2",
+    "USB Computers",
+    "USB 3.0 x2"
+   ],
+   [
+    "USB Computers",
+    "Hub",
+    "USB 3.0"
+   ],
+   [
+    "Hub",
+    "USB Devices",
+    "USB 3.0 x4"
+   ],
+   [
+    "Computers 1 and 2",
+    "HDMI",
+    "HDMI x2"
+   ],
+   [
+    "HDMI",
+    "Monitor",
+    "HDMI"
+   ],
+   [
+    "Control",
+    "HDMI",
+    "HDMI_SEL, HDMI_EN"
+   ],
+   [
+    "Control",
+    "Hub",
+    "HUB_ON, HUB_RST"
+   ],
+   [
+    "12 V adapter",
+    "Power",
+    "12 V"
+   ],
+   [
+    "Power",
+    "USB Devices",
+    "5 V"
+   ],
+   [
+    "Power",
+    "Control",
+    "3.3 V"
+   ]
+  ],
+  "notes": [
+   "Press the button: the controller moves the HDMI switch and the USB switch to the other computer together.",
+   "USB_SEL and USB_OE_N also run from Control to USB Computers. 5 V, 3.3 V and 1.1 V go to every page that needs them.",
+   "Net names: U1, U2 = USB to computer 1, 2. UM = USB between the switch and the hub. P1 to P4 = device ports. H1, H2 = HDMI from computer 1, 2. HO = HDMI out.",
+   "Name endings: TX = leaves this board, RX = comes in, D = USB 2.0, SNS = cable is live, SEL = which computer, _N = active when low.",
+   "Part numbers: 1xx Power, 2xx Hub, 3xx USB Computers, 4xx USB Devices, 5xx HDMI, 6xx Control. A capacitor drawn 'close to U201.5' must sit at that pin on the board."
+  ],
+  "sheets": {
+   "12 V adapter": [
+    3,
+    2,
+    "2.5 A barrel plug, centre positive"
+   ],
+   "Computers 1 and 2": [
+    0,
+    0,
+    "Each needs one HDMI cable and one USB-C cable",
+    2
+   ],
+   "Control": [
+    2,
+    1,
+    "Button, lights and the controller that runs both switches"
+   ],
+   "HDMI": [
+    1,
+    1,
+    "Two HDMI inputs, the 2:1 switch, one output"
+   ],
+   "Hub": [
+    2,
+    0,
+    "USB 3.0 hub: one computer in, four ports out"
+   ],
+   "Monitor": [
+    1,
+    2,
+    "HDMI 2.0, up to 4K at 60 Hz"
+   ],
+   "Power": [
+    3,
+    1,
+    "12 V to 5 V, then 1.1 V and 3.3 V"
+   ],
+   "USB Computers": [
+    1,
+    0,
+    "Two USB-C ports and the switch that picks one computer"
+   ],
+   "USB Devices": [
+    3,
+    0,
+    "Four USB-C ports with their own 5 V switches"
+   ]
+  },
+  "title": "KVM: two computers share one monitor and four USB 3.0 devices"
+ },
+ "pin_pads": {
+  "C115.1": [
+   "1"
+  ],
+  "J301.A4": [
+   "A4"
+  ],
+  "J302.A4": [
+   "A4"
+  ],
+  "J401.A4": [
+   "A4"
+  ],
+  "J402.A4": [
+   "A4"
+  ],
+  "J403.A4": [
+   "A4"
+  ],
+  "J404.A4": [
+   "A4"
+  ],
+  "L101.2": [
+   "2"
+  ],
+  "L102.2": [
+   "2"
+  ],
+  "Q101.G": [
+   "4"
+  ],
+  "U101.BOOT": [
+   "7"
+  ],
+  "U101.EN": [
+   "1"
+  ],
+  "U101.FB": [
+   "2"
+  ],
+  "U101.PGND": [
+   "9"
+  ],
+  "U101.VIN": [
+   "8"
+  ],
+  "U102.GND": [
+   "1"
+  ],
+  "U102.VBST": [
+   "6"
+  ],
+  "U102.VFB": [
+   "4"
+  ],
+  "U102.VIN": [
+   "3"
+  ],
+  "U103.VI": [
+   "1"
+  ],
+  "U103.VO": [
+   "3"
+  ],
+  "U201.13": [
+   "13"
+  ],
+  "U201.16": [
+   "16"
+  ],
+  "U201.21": [
+   "21"
+  ],
+  "U201.28": [
+   "28"
+  ],
+  "U201.31": [
+   "31"
+  ],
+  "U201.34": [
+   "34"
+  ],
+  "U201.5": [
+   "5"
+  ],
+  "U201.51": [
+   "51"
+  ],
+  "U201.52": [
+   "52"
+  ],
+  "U201.57": [
+   "57"
+  ],
+  "U201.63": [
+   "63"
+  ],
+  "U201.8": [
+   "8"
+  ],
+  "U201.GRSTz": [
+   "50"
+  ],
+  "U201.USB_R1": [
+   "64"
+  ],
+  "U201.USB_VBUS": [
+   "48"
+  ],
+  "U201.XI": [
+   "62"
+  ],
+  "U301.13": [
+   "13"
+  ],
+  "U301.20": [
+   "20"
+  ],
+  "U301.30": [
+   "30"
+  ],
+  "U314.VBUS_DET": [
+   "5"
+  ],
+  "U314.VCC33": [
+   "8"
+  ],
+  "U314.VDD5": [
+   "30"
+  ],
+  "U324.VBUS_DET": [
+   "5"
+  ],
+  "U324.VCC33": [
+   "8"
+  ],
+  "U324.VDD5": [
+   "30"
+  ],
+  "U401.ILM": [
+   "7"
+  ],
+  "U401.IN": [
+   "2",
+   "3"
+  ],
+  "U402.ILM": [
+   "7"
+  ],
+  "U402.IN": [
+   "2",
+   "3"
+  ],
+  "U414.VBUS_DET": [
+   "5"
+  ],
+  "U414.VCC33": [
+   "8"
+  ],
+  "U414.VDD5": [
+   "30"
+  ],
+  "U424.VBUS_DET": [
+   "5"
+  ],
+  "U424.VCC33": [
+   "8"
+  ],
+  "U424.VDD5": [
+   "30"
+  ],
+  "U434.VBUS_DET": [
+   "5"
+  ],
+  "U434.VCC33": [
+   "8"
+  ],
+  "U434.VDD5": [
+   "30"
+  ],
+  "U444.VBUS_DET": [
+   "5"
+  ],
+  "U444.VCC33": [
+   "8"
+  ],
+  "U444.VDD5": [
+   "30"
+  ],
+  "U501.VCC": [
+   "1"
+  ],
+  "U505.IN": [
+   "5"
+  ],
+  "U505.OUT": [
+   "1"
+  ],
+  "U601.NRST": [
+   "6"
+  ],
+  "U601.VDD": [
+   "4"
+  ],
+  "Y201.1": [
+   "1"
+  ],
+  "Y201.3": [
+   "3"
+  ]
+ },
+ "serves": {
+  "C102": "U101.VIN",
+  "C103": "U101.VIN",
+  "C104": "U101.VIN",
+  "C105": "U101.BOOT",
+  "C107": "L101.2",
+  "C108": "L101.2",
+  "C109": "L101.2",
+  "C110": "L101.2",
+  "C111": "U102.VIN",
+  "C112": "L102.2",
+  "C113": "U103.VI",
+  "C114": "U103.VO",
+  "C115": "U101.FB",
+  "C116": "U102.VBST",
+  "C250": "U201.5",
+  "C251": "U201.8",
+  "C252": "U201.13",
+  "C253": "U201.21",
+  "C254": "U201.28",
+  "C255": "U201.31",
+  "C256": "U201.51",
+  "C257": "U201.57",
+  "C260": "U201.16",
+  "C261": "U201.34",
+  "C262": "U201.52",
+  "C263": "U201.63",
+  "C265": "U201.28",
+  "C266": "U201.57",
+  "C267": "U201.63",
+  "C270": "Y201.1",
+  "C271": "Y201.3",
+  "C272": "U201.GRSTz",
+  "C301": "U301.13",
+  "C302": "U301.20",
+  "C303": "U301.30",
+  "C304": "U301.30",
+  "C311": "J301.A4",
+  "C317": "U314.VDD5",
+  "C318": "U314.VCC33",
+  "C321": "J302.A4",
+  "C327": "U324.VDD5",
+  "C328": "U324.VCC33",
+  "C401": "U401.IN",
+  "C402": "U402.IN",
+  "C403": "U401.IN",
+  "C404": "U402.IN",
+  "C412": "J401.A4",
+  "C417": "U414.VDD5",
+  "C418": "U414.VCC33",
+  "C419": "U414.VDD5",
+  "C422": "J402.A4",
+  "C427": "U424.VDD5",
+  "C428": "U424.VCC33",
+  "C429": "U424.VDD5",
+  "C432": "J403.A4",
+  "C437": "U434.VDD5",
+  "C438": "U434.VCC33",
+  "C439": "U434.VDD5",
+  "C442": "J404.A4",
+  "C447": "U444.VDD5",
+  "C448": "U444.VCC33",
+  "C449": "U444.VDD5",
+  "C501": "U505.IN",
+  "C502": "U505.OUT",
+  "C503": "U501.VCC",
+  "C504": "U501.VCC",
+  "C601": "U601.VDD",
+  "C602": "U601.VDD",
+  "C603": "U601.NRST",
+  "R101": "Q101.G",
+  "R102": "U101.FB",
+  "R103": "U101.FB",
+  "R104": "U102.VFB",
+  "R105": "U102.VFB",
+  "R108": "U101.EN",
+  "R109": "U101.EN",
+  "R110": "C115.1",
+  "R201": "U201.USB_R1",
+  "R202": "U201.XI",
+  "R207": "U201.USB_VBUS",
+  "R313": "U314.VBUS_DET",
+  "R323": "U324.VBUS_DET",
+  "R401": "U401.ILM",
+  "R402": "U402.ILM",
+  "R413": "U414.VBUS_DET",
+  "R423": "U424.VBUS_DET",
+  "R433": "U434.VBUS_DET",
+  "R443": "U444.VBUS_DET"
+ },
+ "waive": {
+  "bus: J501": "each computer's DDC runs from the connector to the switch only; the switch's pins are named SCL_A, SCL_B",
+  "bus: J502": "each computer's DDC runs from the connector to the switch only; the switch's pins are named SCL_A, SCL_B",
+  "bus: J503": "each computer's DDC runs from the connector to the switch only; the switch's pins are named SCL_A, SCL_B",
+  "exclusive: Power/5V": "C115 and R110 are the feed-forward path of TI table 4; no direct current flows in them",
+  "ground: supply pin J501": "HDMI pair shields are grounds, the symbol types them as supplies",
+  "ground: supply pin J502": "HDMI pair shields are grounds, the symbol types them as supplies",
+  "ground: supply pin J503": "HDMI pair shields are grounds, the symbol types them as supplies",
+  "standoff: D101": "24.4 V is this part's own clamp level; the adapter stays under 12.6 V, below its 15 V working voltage"
+ }
+}

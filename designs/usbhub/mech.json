@@ -1,0 +1,66 @@
+{
+ "_doc": "USB Hub mechanics: outline (mm, KiCad page coordinates), mounting holes, the parts whose spot the mechanics fix [x, y, KiCad orientation in degrees]",
+ "outline": [
+  100,
+  100,
+  180,
+  142
+ ],
+ "hole_fp": "MountingHole:MountingHole_2.2mm_M2",
+ "holes": {
+  "H1": [
+   102.5,
+   102.5
+  ],
+  "H2": [
+   177.5,
+   102.5
+  ],
+  "H3": [
+   102.5,
+   139.5
+  ],
+  "H4": [
+   177.5,
+   139.5
+  ]
+ },
+ "fixed": {
+  "J101": [
+   176.81,
+   131.3,
+   90
+  ],
+  "J311": [
+   165.5,
+   105.45,
+   180
+  ],
+  "J321": [
+   148.5,
+   105.45,
+   180
+  ],
+  "J331": [
+   131.5,
+   105.45,
+   180
+  ],
+  "J341": [
+   114.5,
+   105.45,
+   180
+  ]
+ },
+ "park": [
+  190,
+  100
+ ],
+ "fixed_why": {
+  "J101": "USB-C upstream receptacle on the RIGHT edge (it was on the left until 2026-12-27): with the hub turned so that its downstream pins face the ports in the receptacles' own order, its upstream pins face right. x from tools/review/mating.json: the board edge 5.79 mm in front of the pegs, as four public footprints of the part have it; that is 1.01 mm further out than before and puts the body front KiCad draws 0.46 mm proud. The maker's drawing was not readable",
+  "J311": "USB-A receptacle, port 1. Footprint 'PCB Edge' line (5.45 mm from the origin) on the top edge, mouth 1.28 mm proud. Ports 17 mm apart (plug mouldings may be 16 mm wide). Port 1 is at the right of the drawing, which is the LEFT for a person looking into the ports",
+  "J321": "USB-A port 2",
+  "J331": "USB-A port 3",
+  "J341": "USB-A port 4, at the left of the drawing"
+ }
+}
