@@ -11,8 +11,8 @@ for a, b, mm in (("LIVE", "EARTH", 2.5), ("OUTPUT", "EARTH", 2.5), ("LIVE", "OUT
     t += '(rule "insulation %s to %s"\n\t(constraint clearance (min %smm))\n\t(condition "A.hasNetclass(\'%s\') && B.hasNetclass(\'%s\')"))\n' % (a, b, mm, a, b)
 # nets that ride together see 20 V at most between them; pads of one part keep the spacing its package has (the part's own rating covers it)
 F = {"FLOAT_A": ["LEG_A", "GH_A", "OH_A", "GOFF301", "BOOT_A"], "FLOAT_C": ["LEG_C", "GH_C", "OH_C", "GOFF303", "BOOT_C"]}
-ns["classes"] = [c for c in ns["classes"] if c["name"] not in F] + [dict({k: v for k, v in base.items() if k in ("pcb_color", "schematic_color", "line_style", "wire_width", "bus_width")}, name=n, priority=950 + i) for i, n in enumerate(F)]
-ns["netclass_patterns"] = [p for p in ns["netclass_patterns"] if p["netclass"] not in F] + [{"netclass": c, "pattern": n} for c in F for n in F[c]]; json.dump(d, open(pro, "w"), indent=2)
-for n, cond, mm in [(c, "A.hasNetclass('%s') && B.hasNetclass('%s')" % (c, c), .3) for c in F] + [("pins that connect to nothing", "A.NetName == 'unconnected-*' || B.NetName == 'unconnected-*'", .14), ("pads of one part", "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent", .14)]:
+ns["classes"] = [c for c in ns["classes"] if c["name"] not in F and c["name"] != "NOPIN"] + [dict({k: v for k, v in base.items() if k in ("pcb_color", "schematic_color", "line_style", "wire_width", "bus_width")}, name=n, priority=950 + i) for i, n in enumerate(list(F) + ["NOPIN"])]
+ns["netclass_patterns"] = [p for p in ns["netclass_patterns"] if p["netclass"] not in F] + [{"netclass": c, "pattern": n} for c in F for n in F[c]] + [{"netclass": "NOPIN", "pattern": "unconnected-*"}]; json.dump(d, open(pro, "w"), indent=2)
+for n, cond, mm in [(c, "A.hasNetclass('%s') && B.hasNetclass('%s')" % (c, c), .3) for c in F] + [("pins that connect to nothing", "A.hasNetclass('NOPIN') || B.hasNetclass('NOPIN')", .14), ("pads of one part", "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent", .14)]:
     t += '(rule "%s"\n\t(constraint clearance (min %smm))\n\t(constraint creepage (min %smm))\n\t(condition "%s"))\n' % (n, mm, mm, cond)
 open(dru, "w").write(t)

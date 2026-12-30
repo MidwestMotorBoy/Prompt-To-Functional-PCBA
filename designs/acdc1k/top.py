@@ -51,7 +51,7 @@ with block("AC Input"):
     two("Device", "Varistor", "RV101", "20D241K", "Varistor:RV_Disc_D21.5mm_W4.7mm_P10mm", lf, n0, "C5381184", "FTR20D241KJ", Notes="150 V AC")
     xm = Net("X_MID"); r("R101", "150k", lf, xm, "1206"); r("R102", "150k", xm, n0, "1206"); volts(200, xm)
     section("Conducted noise filter")
-    for ref in ("H3", "H7"): h = part("Mechanical", "MountingHole_Pad", ref, "Earth screw M4", "MountingHole:MountingHole_4.3mm_M4_Pad_Via"); h[1] += pe
+    for ref in ("H3", "H4"): h = part("Mechanical", "MountingHole_Pad", ref, "Earth screw M4", "MountingHole:MountingHole_4.3mm_M4_Pad_Via"); h[1] += pe
     note("Two common-mode chokes with X capacitors (line to neutral) and Y capacitors (to earth). The Y capacitors are the only parts that let current flow to earth: under 0.5 mA in total.")
     X1 = ("C_Rect_L26.5mm_W10.5mm_P22.50mm_MKS4", "C489089", "MPX105K31E3KN15800")
     l1, n1, l2, n2 = N("L_1", "N_1", "L_2", "N_2"); [declare(x, kind="power", current_a=11, max_v=395, normal_v=187) for x in (l1, n1, l2, n2)]
@@ -133,7 +133,7 @@ with block("Isolated Bridge"):
         gh, gl, oh, ol, vb, dt, bk = N(f"GH_{x}", f"GL_{x}", f"OH_{x}", f"OL_{x}", f"BOOT_{x}", f"DT_{x}", f"BOOT_R{x}"); volts(462, gh, oh, vb, normal=407); volts(16, gl, ol, bk); volts(5, dt); [declare(n, kind="switching", swing_v=15, edge_ns=20) for n in (gl, ol)]; [declare(n, kind="switching", swing_v=390, edge_ns=20) for n in (gh, oh, vb)]
         u["INA"] += ih; u["INB"] += il; u["VCCI"] += v15p; u["GND"] += pg; u["DIS"] += off; u["DT"] += dt; u["NC"] += NC; u["VDDA"] += vb; u["VSSA"] += ph; u["OUTA"] += oh; u["VDDB"] += v15p; u["VSSB"] += pg; u["OUTB"] += ol
         c(f"C{303 + 4 * i}", "1u 50V", v15p, pg, "0805", serves=f"{u_}.VCCI"); c(f"C{304 + 4 * i}", "1u 50V", vb, ph, "0805", serves=f"{u_}.VDDA"); c(f"C{305 + 4 * i}", "1u 50V", v15p, pg, "0805", serves=f"{u_}.VDDB"); c(f"C{306 + 4 * i}", "2.2n 50V", dt, pg, serves=f"{u_}.DT"); across(16, f"C{304 + 4 * i}")
-        r(f"R{303 + 2 * i}", "5.1k", dt, pg, serves=f"{u_}.DT"); r(f"R{304 + 2 * i}", "4.7R", v15p, bk, "0805"); two("Device", "D", f"D{303 + i}", "ES1J", "Diode_SMD:D_SMA", vb, bk, "C412438", "ES1J")
+        r(f"R{303 + 2 * i}", "5.1k", dt, pg, serves=f"{u_}.DT"); r(f"R{304 + 2 * i}", "4.7R", v15p, bk, "0805"); two("Device", "D", f"D{303 + i}", "ES1J", "acdc1k:D_SMA_400V", vb, bk, "C412438", "ES1J")
         fet(f"Q{qh}", bb, ph, gh, 2.8, "sim/sizing.json at 200 V 5 A"); fet(f"Q{ql}", ph, pg, gl, 2.8, "sim/sizing.json at 200 V 5 A"); across(16, f"Q{qh}.G", f"Q{ql}.G")
         volts(462, gate(qh, oh, gh, ph, base), normal=407); volts(16, gate(ql, ol, gl, pg, base + 5))
         C(f"C{311 + 2 * i}", "10n 1kV", "Capacitor_SMD:C_1206_3216Metric", bb, pg, serves=f"Q{qh}.D", LCSC="C107192", MPN="CC1206KKX7RCBB103"); hot_loop(f"HL_{x}", bb, pg, [f"Q{qh}.D", f"Q{qh}.S", f"Q{ql}.D", f"Q{ql}.S"], [f"C{311 + 2 * i}"])
@@ -194,7 +194,7 @@ with block("Rectifier and Output"):
     rp = declare(Net("RECT_P"), kind="switching", current_a=5, swing_v=900, edge_ns=50, max_v=1000, normal_v=900)
     for ref, k_, a_ in (("D501", rp, sa), ("D502", rp, sb), ("D503", sa, isn), ("D504", sb, isn)): sic(ref, k_, a_, 3.3, "sim/sizing.json at 5 A: 1.3 V half the time")
     ca, m1, m2 = N("CLAMP", "CLR_1", "CLR_2"); volts(1000, ca, normal=900); volts(815, m1, normal=735); volts(625, m2, normal=570)
-    two("Device", "D", "D505", "STTH112U 1200V", "Diode_SMD:D_SMB", ca, rp, "C56792", "STTH112U"); film("C501", "22n 1.6kV", "C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3", ca, isn, "C328908", "C823C223J60C000", serves="D505.K")
+    two("Device", "D", "D505", "STTH212S 1200V", "Diode_SMD:D_SMC", ca, rp, "C262975", "STTH212S"); film("C501", "22n 1.6kV", "C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3", ca, isn, "C328908", "C823C223J60C000", serves="D505.K")
     for ref, a, b in (("R501", ca, m1), ("R502", m1, m2), ("R503", m2, vout)): two("Device", "R", ref, "33k 5W", "Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P25.40mm_Horizontal", a, b, "C122037", "MOF5WS-33KΩ±5% T"); heat(ref, 1.7, "5.1 W in three, sim/psfb_wave.json at 100 V 5 A")
     section("Output filter")
     note("L501 smooths the pulses into DC. The output capacitors are only 200 uF, so a short circuit dumps little energy (16 J at 400 V).")

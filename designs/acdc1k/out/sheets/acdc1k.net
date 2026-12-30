@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/acdc1k.kicad_sch")
-		(date "2026-12-29T23:35:10")
+		(date "2026-12-30T00:18:07")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -1438,7 +1438,7 @@
 			)
 		)
 		(comp
-			(ref "H7")
+			(ref "H4")
 			(value "Earth screw M4")
 			(footprint "MountingHole:MountingHole_4.3mm_M4_Pad_Via")
 			(fields
@@ -1476,7 +1476,7 @@
 				(names "/AC Input/")
 				(tstamps "/17e5c2c5-73d0-55d2-af8d-e9de06168aef/")
 			)
-			(tstamps "45965e02-ae0e-5df0-b62d-36658d4bfb5a")
+			(tstamps "090eabfe-9a91-59a7-8cbd-381c76cbd116")
 			(units
 				(unit
 					(name "A")
@@ -6190,14 +6190,14 @@
 		(comp
 			(ref "D303")
 			(value "ES1J")
-			(footprint "Diode_SMD:D_SMA")
+			(footprint "acdc1k:D_SMA_400V")
 			(fields
 				(field
 					(name "LCSC") "C412438")
 				(field
 					(name "MPN") "ES1J")
 				(field
-					(name "Footprint") "Diode_SMD:D_SMA")
+					(name "Footprint") "acdc1k:D_SMA_400V")
 				(field
 					(name "Datasheet")
 				)
@@ -6256,14 +6256,14 @@
 		(comp
 			(ref "D304")
 			(value "ES1J")
-			(footprint "Diode_SMD:D_SMA")
+			(footprint "acdc1k:D_SMA_400V")
 			(fields
 				(field
 					(name "LCSC") "C412438")
 				(field
 					(name "MPN") "ES1J")
 				(field
-					(name "Footprint") "Diode_SMD:D_SMA")
+					(name "Footprint") "acdc1k:D_SMA_400V")
 				(field
 					(name "Datasheet")
 				)
@@ -14388,15 +14388,15 @@
 		)
 		(comp
 			(ref "D505")
-			(value "STTH112U 1200V")
-			(footprint "Diode_SMD:D_SMB")
+			(value "STTH212S 1200V")
+			(footprint "Diode_SMD:D_SMC")
 			(fields
 				(field
-					(name "LCSC") "C56792")
+					(name "LCSC") "C262975")
 				(field
-					(name "MPN") "STTH112U")
+					(name "MPN") "STTH212S")
 				(field
-					(name "Footprint") "Diode_SMD:D_SMB")
+					(name "Footprint") "Diode_SMD:D_SMC")
 				(field
 					(name "Datasheet")
 				)
@@ -14411,11 +14411,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C56792")
+				(value "C262975")
 			)
 			(property
 				(name "MPN")
-				(value "STTH112U")
+				(value "STTH212S")
 			)
 			(property
 				(name "Sheetname")
@@ -30069,7 +30069,7 @@
 				(pintype "input")
 			)
 			(node
-				(ref "H7")
+				(ref "H4")
 				(pin "1")
 				(pinfunction "1_1")
 				(pintype "input")
