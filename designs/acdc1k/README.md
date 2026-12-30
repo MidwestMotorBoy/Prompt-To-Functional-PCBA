@@ -12,7 +12,8 @@
 | Rectifier | one bridge of 1200 V silicon carbide diodes, clamp, 255 uH choke | 4 x IDH10G120C5, Wuerth 760800101 |
 | Control | analog voltage and current loops on the output side, demand crosses in an isolated amplifier | TLV9064, AMC1311B, STM32G071 |
 
-`docs/power_path.pdf` is the main current path on one page. `out/sheets/acdc1k.pdf` has every part.
+`out/sheets/acdc1k.pdf` is the schematic: page 1 the main current path (`docs/power_path.pdf`), page 2 the overview, then every part on 11 pages. Red wires are live mains, blue the isolated output, green USB.
+The pages are drawn by hand-set coordinates in `sheets/*.py`, one file per page (`sheets/lib.py` holds the helpers). `sheets/build_sheets.sh` redraws them, fails if a wire joins the wrong pins, if text or parts overlap, or if KiCad's netlist differs from `out/netlist.json`. A part added in `top.py` must be placed in one of these files.
 
 ## Results (sim/)
 
