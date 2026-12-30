@@ -122,7 +122,7 @@ for r in (13, 15, 18, 19):
 notes = ["Not included: enclosure, knobs and display, test equipment, your time, sales tax, and any extra tariff DigiKey adds at checkout.",
          "For one supply, JLC still assembles two main boards, so a second fitted main board is left over with its power parts.",
          "Not in stock now: L201 (22 weeks at DigiKey), the transformer's core plate (due 21 January 2027). For 25 supplies also the two IRM-10-15 modules (17 weeks).",
-         "Biggest saving at five supplies: the transformer board. JLC's calculator gives $238.54 for five at 2.0 mm, its thickest, against $605.78 at PCBWay for 2.4 mm. That needs a thinner layer stack, and the insulation, heat and core fit checked again. Not done.",
+         "Biggest saving at five supplies: the transformer board. JLC's calculator gives $238.54 for five at 2.0 mm, its thickest, against $605.78 at PCBWay for 2.4 mm. A second version of the board that fits JLC's standard 2.05 mm stack is drawn in xfmr/jlc: 0.51 mm between mains and output, 2.7 W more loss at 200 V 5 A and 0.7 W more at 400 V 2.5 A. JLC has not confirmed the stack. The totals here still use PCBWay.",
          "Ten transformer boards cost $80 more than five, because set-up is most of the price. So spares are cheap."]
 for i, t in enumerate(notes, 24): S[f"A{i}"] = t; S.merge_cells(f"A{i}:E{i}"); S[f"A{i}"].alignment = W; S.row_dimensions[i].height = 48
 for c, w in zip("ABCDEF", (30, 13, 13, 13, 58, 12)): S.column_dimensions[c].width = w

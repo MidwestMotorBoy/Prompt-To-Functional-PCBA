@@ -100,3 +100,7 @@ Build: `SYMBOL_DIRS=<KiCad symbols> SPACING=<PR 44>/tools/spacing/spacing.py bas
 ## Cost
 
 `cost/cost.py` makes a workbook with the cost of 1, 5 and 25 supplies from the sourcing gate's output and the prices in `cost/prices.json` (read 2026-12-30). Before import duty: about $1,700 for one, $564 each for five, $365 each for 25. Commands: run `tools/sourcing/gate.py out/netlist.json --boards 2`, then 5 and 25, copy each `sourcing.json` to `g2.json`, `g5.json`, `g25.json` in one folder, then `cost/cost.py <folder> <out.xlsx>`.
+
+## Second transformer board, for JLC
+
+`xfmr/jlc` is a version of the transformer board that fits JLC's standard 2.05 mm stack, kept beside `xfmr` so the owner can compare. The primary uses L1 and L8 only and L2 and L7 stay empty, which leaves 0.51 mm of insulation between mains and output. Pins, holes and cores are the same. It loses 2.7 W more at 200 V 5 A and 0.7 W more at 400 V 2.5 A (`sim/jlc_compare.py`); five boards cost $238.54 instead of $605.78 before shipping. JLC has not confirmed the stack. Read `xfmr/jlc/ORDER-NOTES.md` first.

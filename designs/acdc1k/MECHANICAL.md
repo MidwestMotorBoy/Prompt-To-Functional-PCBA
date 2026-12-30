@@ -37,7 +37,7 @@ The core plate hangs up to 6.4 mm below the transformer board, over parts 1 mm h
 | Spacer M3 x 11 mm, all nylon | 4 | Essentra MTS-11 |
 | Screw M3 x 6 mm, nylon | 8 | any |
 
-Each pin is rated 3 A. The most any pin carries is 0.8 A (6.3 A rms over eight primary pins). The header's 3 mm tails come 0.5 mm through the 2.46 mm transformer board: enough to solder, look at the joints.
+Each pin is rated 3 A. The most any pin carries is 0.8 A (6.3 A rms over eight primary pins). The header's 3 mm tails come 0.5 mm through the 2.46 mm transformer board: enough to solder, look at the joints. With the 2.05 mm JLC version (`xfmr/jlc`) they come 0.9 mm through.
 Nylon matters: two of the four spacers stand near the mains side of the board.
 
 ## Still open
