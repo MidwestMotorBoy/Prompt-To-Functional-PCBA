@@ -1,4 +1,4 @@
-"""xfmr_heat.py: temperatures of the three transformer boards with their cores, in three dimensions (finite volumes, 1 mm cells, every copper layer as drawn).
+"""xfmr_heat.py: temperatures of the transformer boards with their cores, in three dimensions (finite volumes, 1 mm cells, every copper layer as drawn).
 Copper loss: each layer's share follows turns^2 / width, even over its winding copper. Core loss even in the ferrite. Values of K as in tools/planar/heat3d.py of PR 45.
 All outside faces cool with the same h (convection plus radiation): 13.7 W/m2K still air, 23 at 2 m/s (flat plate). The main board 11 mm below is not in the model. The two 6-layer boards have 0.2 mm polyimide film and 0.1 mm of air between them.
 usage: xfmr_heat.py [cell mm]"""
@@ -10,9 +10,11 @@ from shapely.ops import unary_union
 H0 = os.path.dirname(os.path.abspath(__file__)); K = dict(cu=385., xy=.70, z=.35, fe=4., air=.027, gap=.3 / (.2 / .16 + .1 / .027))
 B = dict(current=("", [.07] * 8, [.2, .45, .2, .2, .2, .45, .2], {1: 2, 2: 2, 7: 2, 8: 2}, {3: 3, 4: 2, 5: 2, 6: 3}, 1, 3.18 + .46, 3.2),
          jlc=("jlc/", [.07] + [.061] * 6 + [.07], [.3555, .15, .191, .15, .191, .15, .3555], {1: 4, 8: 4}, {3: 3, 4: 2, 5: 2, 6: 3}, 1, 3.18 + .46, 3.2),
-         two6=("two6/", [.07] + [.061] * 4 + [.07], [.1375, .35, .231, .35, .1375], {1: 2, 6: 2}, {3: 3, 4: 2}, 2, 6.36 + .46, 3.18))
+         two6=("two6/", [.07] + [.061] * 4 + [.07], [.1375, .35, .231, .35, .1375], {1: 2, 6: 2}, {3: 3, 4: 2}, 2, 6.36 + .46, 3.18),
+         three4=("three4/", [.035, .03, .03, .035], [.505, .4, .505], {1: 4, 4: 4}, {2: 5, 3: 5}, 3, 6.36 + .46, 3.18))
+WIN = dict(three4=10.2)                                                       # window of the big core: two E halves; the others have a plate
 R = {}                                                                       # winding resistances incl. AC factor, from the models that sizing.py uses
-X = json.load(open(H0 + "/planar_xfmr_jlc.json")); X["two6"] = json.load(open(H0 + "/planar_xfmr_2x6.json"))["y_standard_1080"]; RL = dict(current=9.83, jlc=10.33, two6=5.78)
+X = json.load(open(H0 + "/planar_xfmr_jlc.json")); X["two6"] = json.load(open(H0 + "/planar_xfmr_2x6.json"))["y_standard_1080"]; X["three4"] = json.load(open(H0 + "/planar_xfmr_3x4.json")); RL = dict(current=9.83, jlc=10.33, two6=27.2, three4=39.4)      # the last two with AC loss, planar_ind_3x4.py
 def run(a):
     name, ip, isec, core, lcore, h, cell = a; d, cu, die, prim, sec, nb, win2, low2 = B[name]; G = json.load(open(H0 + "/../xfmr/" + d + "geom.json")); x0, y0, x1, y1 = G["out"]
     nx, ny = int(round((x1 - x0) / cell)), int(round((y1 - y0) / cell)); dx, dy = (x1 - x0) / nx, (y1 - y0) / ny; f = 5
@@ -22,12 +24,12 @@ def run(a):
     for s in G["slots"]: brd &= ~((cx > s[0]) & (cx < s[2]) & (cy > s[1]) & (cy < s[3]))
     n = len(cu); T = []                                                      # bands top to bottom: (thickness, kind, layer, turned over, holes of which board)
     for b in range(nb):
-        o = range(n) if b == 0 else range(n - 1, -1, -1)
+        turned = b and nb == 2; o = range(n - 1, -1, -1) if turned else range(n)
         if b: T.append((.3, "gap", 0, 0))
         for i, k in enumerate(o):
-            T.append((cu[k], "cu", k + 1, b))
-            if i < n - 1: q = die[k] if b == 0 else die[k - 1]; T += [(q / 2, "fr4", 0, b)] * 2
-    H = sum(t[0] for t in T); e1 = (-(5.1 - H) / 2, 5.1, 5.1, 5.1); e2 = (-(win2 - H) / 2, win2, low2, 3.18)      # z of the window floor, window, part below, back above
+            T.append((cu[k], "cu", k + 1, turned))
+            if i < n - 1: q = die[k - 1] if turned else die[k]; T += [(q / 2, "fr4", 0, turned)] * 2
+    H = sum(t[0] for t in T); w1 = WIN.get(name, 5.1); e1 = (-(w1 - H) / 2, w1, 5.1, 5.1); e2 = (-(win2 - H) / 2, win2, low2, 3.18)      # z of the window floor, window, part below, back above
     zb = [H]
     for t in T: zb.append(zb[-1] - t[0])
     Z = sorted({round(v, 5) for v in zb} | {round(v, 5) for c in (e1, e2) for v in (c[0] - c[2], c[0] - c[2] / 2, c[0], c[0] + c[1], c[0] + c[1] + c[3] / 2, c[0] + c[1] + c[3])}); Z = np.array([v for i, v in enumerate(Z) if i == 0 or v - Z[i - 1] > 1e-3]); mz = (Z[1:] + Z[:-1]) / 2; dz = np.diff(Z); nz = len(mz)
@@ -39,7 +41,7 @@ def run(a):
         for k in np.where((mz < z) & (mz > z - t))[0]:
             solid[:, :, k] = brd; kk = K["xy"]
             if kind == "gap": kx[:, :, k][brd] = ky[:, :, k][brd] = kz[:, :, k][brd] = K["gap"]
-            elif kind == "fr4": kx[:, :, k][brd] = ky[:, :, k][brd] = K["xy"]; kz[:, :, k][brd] = (K["z"] + (bar if b == 0 else bar[::-1]) * K["cu"])[brd]
+            elif kind == "fr4": kx[:, :, k][brd] = ky[:, :, k][brd] = K["xy"]; kz[:, :, k][brd] = (K["z"] + (bar[::-1] if b else bar) * K["cu"])[brd]
             else:
                 nets = G["cu"][str(l)]; m = sum(ras(poly(g)) for g in nets.values()).clip(0, 1); pass
                 if b: m = np.flip(m, (0, 1))
@@ -48,7 +50,7 @@ def run(a):
                 if l in wt:
                     w, nt = wt[l]; grp = prim if w == "P" else sec; p = (rp * ip ** 2 if w == "P" else rs * isec ** 2) * nt ** 2 / sum(v ** 2 for v in grp.values()) / nb
                     g = fm * brd * (cy > -58); Q[:, :, k] += p * g / g.sum(); wind[:, :, k] = g > .5
-                if "PRI" in nets: g = fm * brd * (cy < -60); Q[:, :, k] += (RL[name] * 1e-3 * ip ** 2 / (2 * n if nb == 2 else n)) * g / g.sum()
+                if "PRI" in nets: g = fm * brd * (cy < -60); Q[:, :, k] += (RL[name] * 1e-3 * ip ** 2 / (nb * n)) * g / g.sum()
         z -= t
     for c, ang, C, w in (((10.2, 53.8, 64., 50.8), 0, e1, core), ((6.35, 25.4, 31.75, 20.3), 1, e2, lcore)):
         u, v = (cx, cy) if not ang else (cy + 76.5, cx); foot = (abs(u) < c[2] / 2) & (abs(v) < c[3] / 2); leg = foot & ((abs(u) < c[0] / 2) | (abs(u) > c[1] / 2)); me = np.zeros(kx.shape, bool)

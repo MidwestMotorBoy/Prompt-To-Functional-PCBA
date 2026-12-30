@@ -55,20 +55,20 @@ def dk(name, mpn, per, use, note=""):
 def est(name, per, q, price, note): D.append([name, "", per, *q, *price, note, ""])
 dk("Power factor choke L201", "760801403", "Magnetics", 1, "comes wound")
 dk("Output choke L501", "760800101", "Magnetics", 1, "comes wound")
-dk("Transformer core, E half", "B66295G0000X187", "Magnetics", 1, "clamped on, not wound")
-dk("Transformer core, plate", "B66295K0000X187", "Magnetics", 1, "clamped on, not wound")
-dk("Series inductor core, E half", "E32/6/20/R-3C95", "Magnetics", 1, "clamped on, not wound")
-dk("Series inductor core, plate", "PLT32/20/3.2/R-3C95", "Magnetics", 1, "clamped on, not wound")
-est("Gap film 0.46 mm", "Magnetics", (1, 1, 1), (10, 10, 25), "Estimate for the whole order")
+dk("Transformer core, E half", "E64/10/50-3C92", "Magnetics", 2, "two halves per supply, clamped on, not wound; enough in stock for 14 supplies, not for 25")
+dk("Pin header 2x4, long, P1 and P2", "TSW-104-09-G-D", "Other parts", 2, "goes through all three transformer boards")
+dk("Series inductor core, E half", "E32/6/20/R-3C95", "Magnetics", 2, "two halves per supply, clamped on, not wound")
+dk("Pin header 2x3, long, S1 to S4", "MTSW-103-09-G-D-245", "Other parts", 4, "goes through all three transformer boards")
+est("Polyimide film 0.2 mm, between boards and in the inductor gap", "Magnetics", (1, 1, 1), (10, 10, 25), "Estimate for the whole order")
 dk("Input rectifier chip U101", "TEA2209T/1J", "Other parts", 1, "JLC lists it (C3192295) but has none, so solder it yourself")
 dk("Mains fuse, cartridge", "0314015.HXP", "Other parts", 1)
 est("Second fuse clip", "Other parts", BUILD, (0.55, 0.55, 0.55), "JLC C206903; the holder needs two clips, the parts list orders one")
-est("Sockets and pin headers for the transformer board", "Other parts", BUILD, (0.91, 0.91, 0.91), "LCSC, C92271 C92272 C492421 C492420")
+est("Sockets for the transformer boards", "Other parts", BUILD, (0.91, 0.91, 0.91), "LCSC, C92271 C92272; the price still includes the short headers no longer used")
 est("Thermostat 85 C and heatsink sensor", "Other parts", BUILD, (3, 3, 2), "Estimate")
 est("Mains cord with earthed plug", "Other parts", BUILD, (8, 8, 6), "Estimate")
 dk("Heatsink bar, 305 mm", "125349", "Cooling and hardware", 1, "cut into three")
 dk("Insulating sheet", "SPK10-0.006-00-11.512", "Cooling and hardware", (1, 1, 3), "one sheet does about nine supplies")
-dk("Fan 80 mm, 12 V 0.2 A", "QFR0812MJ-00P0", "Cooling and hardware", 1, "my pick for the costing: 49 CFM in free air; air flow in a box not checked")
+dk("Fan 80 mm, 12 V 1.4 W", "MF80251V1-1000U-A99", "Cooling and hardware", 1, "41 CFM in free air; air flow in a box not checked")
 dk("Nylon spacer M3 x 11", "MTS-11", "Cooling and hardware", 4)
 est("Screws, clamp plates, core clamps", "Cooling and hardware", BUILD, (10, 8, 6), "Estimate")
 unit = ()
@@ -79,12 +79,12 @@ nh = len(D) + 1
 A = wb.create_sheet("Boards and assembly"); F = [g["cost"]["standard"] for g in G]
 asm = lambda k: [f[k] for f in F]
 R = [["Main board, bare", "Boards", 181.84, 181.84, 518.47, "JLC calculator: 345 x 217 mm, 4 layers, 2 oz outside, 1 oz inside, gold finish; 5, 5 and 25 pieces. Ten cost $265.73."],
-     ["Transformer board, bare", "Boards", 605.78, 605.78, 926.42, "PCBWay calculator: 73 x 179 mm, 8 layers, 2.4 mm, 2 oz everywhere, gold finish; 5, 5 and 25 pieces. Ten cost $685.87. The thick insulating layers are not in this price; PCBWay reviews it first."],
+     ["Transformer boards, bare", "Boards", 58.82, 67.36, 160.75, "JLC quote page 2026-12-30: 73 x 179 mm, 4 layers, 1.6 mm, 1 oz everywhere, HASL, stack JLC041611-7628H, no stack fee; three per supply: 10, 15 and 75 pieces"],
      ["Assembly: set-up", "Assembly", *asm("setup"), "JLC fee list, Standard assembly"], ["Assembly: stencil", "Assembly", *asm("stencil"), "JLC fee list"],
      ["Assembly: loading 98 part types", "Assembly", *asm("loading"), "JLC fee list, $1.53 for each type"], ["Assembly: surface joints", "Assembly", *asm("joints"), "JLC fee list"],
      ["Assembly: hand-soldered parts", "Assembly", *asm("hand_solder"), "JLC fee list"],
      ["Shipping from JLC", "Shipping", 47, 57, 152, "Estimate from weight; the calculator says $41.47 for 1.6 kg and $49.22 for 3.0 kg"],
-     ["Shipping from PCBWay", "Shipping", 26.55, 26.55, 40.28, "PCBWay calculator, DHL"], ["Shipping from DigiKey", "Shipping", 15, 25, 50, "Estimate"]]
+     ["Shipping, transformer boards", "Shipping", 30.43, 30.43, 54.41, "JLC quote page, UPS; less if they travel with the main boards"], ["Shipping from DigiKey", "Shipping", 15, 25, 50, "Estimate"]]
 table(A, ["Item", "Group", "Order for 1", "Order for 5", "Order for 25", "Price from"], R, [34, 14, 13, 13, 13, 80], {3, 4, 5}); na = len(R) + 1
 # ---- summary
 S["A1"] = "Cost of the 1000 W supply"; S["A1"].font = Font(bold=True, size=14)
@@ -100,7 +100,7 @@ rows = [["Parts on the main board", bq("L"), bq("M"), bq("N"), "115 part types w
         ["Other parts", *[g(c, "Other parts") for c in "JKL"], "Rectifier chip, fuse, sockets, thermostat, cord"],
         ["Cooling and hardware", *[g(c, "Cooling and hardware") for c in "JKL"], "Heatsink bar, insulating sheet, fan, spacers, screws"],
         ["Main board, bare", *[f"='Boards and assembly'!{c}2" for c in "CDE"], "JLC, five at least"],
-        ["Transformer board, bare", *[f"='Boards and assembly'!{c}3" for c in "CDE"], "PCBWay, five at least"],
+        ["Transformer boards, bare", *[f"='Boards and assembly'!{c}3" for c in "CDE"], "JLC, three per supply"],
         ["Assembly", *[b(c, "Assembly") for c in "CDE"], "JLC fits the main board; two at least"],
         ["Shipping", *[b(c, "Shipping") for c in "CDE"], "Partly estimated"]]
 for r, row in enumerate(rows, 5):
@@ -121,9 +121,9 @@ for r in (13, 15, 18, 19):
     for c in "ABCD": S[f"{c}{r}"].font = B
 notes = ["Not included: enclosure, knobs and display, test equipment, your time, sales tax, and any extra tariff DigiKey adds at checkout.",
          "For one supply, JLC still assembles two main boards, so a second fitted main board is left over with its power parts.",
-         "Not in stock now: L201 (22 weeks at DigiKey), the transformer's core plate (due 21 January 2027). For 25 supplies also the two IRM-10-15 modules (17 weeks).",
-         "Biggest saving at five supplies: the transformer board. JLC's calculator gives $238.54 for five at 2.0 mm, its thickest, against $605.78 at PCBWay for 2.4 mm. A second version of the board that fits JLC's standard 2.05 mm stack is drawn in xfmr/jlc: 0.51 mm between mains and output, 2.7 W more loss at 200 V 5 A and 0.7 W more at 400 V 2.5 A. A third version uses two stacked 6-layer boards per supply (JLC's standard 1.59 mm stack): $154.11 for the ten boards that five supplies need, $308.16 for fifty, and about the same loss as the first board. It needs S2 and S4 swapped on the main board. JLC has not confirmed either stack. The totals here still use PCBWay.",
-         "Ten transformer boards cost $80 more than five, because set-up is most of the price. So spares are cheap."]
+         "Not in stock now: L201 (22 weeks at DigiKey), and for 25 supplies the transformer cores (28 of the 50 halves, then 22 weeks) and the two IRM-10-15 modules (17 weeks).",
+         "Changed on 2026-12-30 after the owner chose the cheaper transformer: three stacked 4-layer boards from JLC instead of one 8-layer board from PCBWay ($605.78 for five), Ferroxcube cores that are in stock, and a $5.63 fan. About 3 W more loss at 200 V 5 A. JLC has not confirmed the stack.",
+         "Next saving, not taken: cheaper input transistors MMQ60R044RFTH (JLC C51891818) save $17.50 per supply at five and add 5.4 W at full power."]
 for i, t in enumerate(notes, 24): S[f"A{i}"] = t; S.merge_cells(f"A{i}:E{i}"); S[f"A{i}"].alignment = W; S.row_dimensions[i].height = 48
 for c, w in zip("ABCDEF", (30, 13, 13, 13, 58, 12)): S.column_dimensions[c].width = w
 wb.save(out)

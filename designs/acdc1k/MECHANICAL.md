@@ -28,6 +28,8 @@ Fitting:
 
 The core plate hangs up to 6.4 mm below the transformer board, over parts 1 mm high. 11 mm leaves 4.6 mm between the plate and the main board, and the transformer board can be unplugged.
 
+**Since 2026-12-30 the transformer is three stacked 4-layer boards (`xfmr/three4`).** Sockets, spacers and the 11 mm height stay. Instead of the pin headers below use Samtec TSW-104-09-G-D (2) and MTSW-103-09-G-D-245 (4), and M3 x 12 nylon screws. Both cores are two E halves; hold the lower big half 1.3 mm below the boards, and it hangs 6.4 mm as before. Steps in `xfmr/three4/ORDER-NOTES.md`.
+
 | Part | Quantity | Order code |
 | --- | --- | --- |
 | Socket 2x4, 8.5 mm, on the main board (P1, P2) | 2 | CONNFLY DS1023-2*4SF11, LCSC C92271 |
@@ -43,6 +45,7 @@ Nylon matters: two of the four spacers stand near the mains side of the board.
 ## Still open
 
 - The input rectifier's heatsink hides part of the "DANGER 390 V" text. Move the text when the choke holes are corrected, since that makes new board files anyway.
+- With the next main board revision: the schematic's note and parts field for T302 still describe the first 8-layer board. The wiring is right.
 - The base thickness of the bar is not in the maker's sheet; at least 3 mm is needed for M3 threads.
-- Enclosure. The cost sheet uses the fan Delta QFR0812MJ-00P0 (80 mm, 12 V, 2.4 W, 49 CFM in free air); its flow through the heatsinks is not checked.
+- Enclosure. The cost sheet uses the fan Sunon MF80251V1-1000U-A99 (80 mm, 12 V, 1.4 W, 41 CFM in free air); its flow through the heatsinks is not checked.
 - The mains fuse holder F101 needs two clips (LCSC C206903), and the parts list orders one per board. Order two.

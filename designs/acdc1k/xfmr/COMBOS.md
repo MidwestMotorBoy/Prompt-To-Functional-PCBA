@@ -9,7 +9,7 @@ Prices read on JLC's quote page (73 x 179 mm, before about $30 shipping, nothing
 | Two 6-layer, 1 oz outside, 2 oz inside | $112.31 | $230.71 | 7.6 W | 0.439 | JLC061612-1080, no surcharge | same drawing, other copper weight |
 | Two 6-layer, 1 oz | $87.12 | $170.94 | about 11 W | 0.408 | JLC061611-7628, no surcharge | same drawing |
 | Two 4-layer, 1 oz | $58.82 | not read | 11.5 W | 0.455 | JLC041611-7628H, no surcharge | not drawn |
-| **Three 4-layer, 1 oz, in parallel** | **$67.36** | **$160.75** | **8.4 W** | **0.455** | JLC041611-7628H, no surcharge | not drawn |
+| **Three 4-layer, 1 oz, in parallel** | **$67.36** | **$160.75** | **8.6 W** | **0.455** | JLC041611-7628H, no surcharge | chosen and drawn: `three4/` |
 | Four 4-layer, 1 oz, in parallel | $76.00 | not read | 6.3 W | 0.455 | same | 7.4 mm tall, too tall for the series inductor core (6.8 mm) |
 
 Three-board version: each board L1 4T primary, L2 5T, L3 5T secondary, L4 4T primary, so every board is a complete 8:10 transformer. Stack 5.5 mm at +10 %, so it needs two E64 halves (10.2 mm window), not half plus plate (5.1 mm).

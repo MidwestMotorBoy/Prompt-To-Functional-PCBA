@@ -27,16 +27,19 @@ def choke():
     save("choke_t37", (core, BLUE), (base, BLACK), (cq.Workplane(obj=wire), COPPER), (screw, TIN), (wash, BLACK), (legs, COPPER))
 def transformer():
     """core sets in place on the 2.46 mm transformer board, whose underside is LIFT above the main board (socket + header)"""
-    L, T = LIFT, 2.46; top = L + T
-    def eset(cx, cy, w, d, plate, eh, win, legs, turn):
-        z0 = L - 1.0 - plate; body = bx(-w / 2, -d / 2, z0 + plate + win, w / 2, d / 2, z0 + plate + eh)
-        for a, b in legs: body = body.union(bx(a, -d / 2, z0 + plate, b, d / 2, z0 + plate + win))
-        p = bx(-w / 2, -d / 2, z0, w / 2, d / 2, z0 + plate - .1)
-        r = lambda s: (s.edges("|Z").fillet(.6)).rotate((0, 0, 0), (0, 0, 1), turn).translate((cx, cy, 0)); return r(body), r(p)
-    a, b = eset(0, 0, 64, 50.8, 5.1, 10.2, 5.1, [(-32, -26.9), (-5.1, 5.1), (26.9, 32)], 0)
-    c, d = eset(0, -76.5, 32, 20.3, 3.2, 6.35, 3.2, [(-16, -12.9), (-3.2, 3.2), (12.9, 16)], 90)
-    import json; G = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "xfmr", "geom.json")))
-    pins = cq.Compound.makeCompound([bx(x - .32, y - .32, -3, x + .32, y + .32, top + 1.2).val() for *_, x, y in G["pins"]])
+    L, T = LIFT, 5.02; top = L + T                       # three 1.54 mm boards, 0.2 mm film between them
+    def halves(cx, cy, w, d, back, win, film, under, legs, turn):
+        """two E halves, leg to leg; under = air between the lower back and the boards"""
+        z0 = L - under - back; zm = z0 + back + win / 2; o = []
+        for lo, hi, ya, yb in ((z0, z0 + back, z0 + back, zm), (z0 + back + win + film, z0 + 2 * back + win + film, zm + film, z0 + back + win + film)):
+            h = bx(-w / 2, -d / 2, lo, w / 2, d / 2, hi)
+            for a, b in legs: h = h.union(bx(a, -d / 2, ya, b, d / 2, yb))
+            o.append(h.edges("|Z").fillet(.6).rotate((0, 0, 0), (0, 0, 1), turn).translate((cx, cy, 0)))
+        return o
+    a, b = halves(0, 0, 64, 50.8, 5.1, 10.2, .05, 1.3, [(-32, -26.9), (-5.1, 5.1), (26.9, 32)], 0)
+    c, d = halves(0, -76.5, 32, 20.3, 3.18, 6.36, .4, .87, [(-16, -12.7), (-3.2, 3.2), (12.7, 16)], 90)
+    import json; G = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "xfmr", "three4", "geom.json")))
+    pins = cq.Compound.makeCompound([bx(x - .32, y - .32, -3, x + .32, y + .32, top + 4.6).val() for *_, x, y in G["pins"]])
     names = sorted({p[0] for p in G["pins"]}); hd = []
     for n in names:
         xs = [p[3] for p in G["pins"] if p[0] == n]; ys = [p[4] for p in G["pins"] if p[0] == n]
