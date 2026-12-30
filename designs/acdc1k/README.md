@@ -62,7 +62,8 @@ Cheaper bridge transistors (another $5) were dropped: Infineon IMZA65R048M1H and
 - Limits marked UNVERIFIED in `limits/` (`grep -l UNVERIFIED limits/*`), among them both power transistors.
 - Transformer board: 0.4 mm insulation layers with 2 oz inner copper must be confirmed with the board maker.
 - Firmware is not written: set points, 1000 W limit.
-- `sim/plots.py` still draws the design from before the loss work and the 5 A choice.
+- Functional spacing on the mains nets follows the 170 V rms row (0.63 mm). The copper ahead of fuse F101 needs a look by whoever approves the insulation.
+- The high-side gate tracks are 0.2 mm wide for part of their way; look at the gate waveform at step 4 of `bringup/PROCEDURE.md`.
 
 ## Layout
 
@@ -71,6 +72,22 @@ Cheaper bridge transistors (another $5) were dropped: Infineon IMZA65R048M1H and
 1. `layout/make_raw.sh`: netlist to an unplaced board. `layout/floor.py`: hand-set places of the power parts. `layout/small.py`: every other part at the pin it serves, checks overlaps and the 8 mm barrier.
 2. `layout/copper.py`: power copper, supply trunks and driver returns, drawn by hand. `layout/ground_vias.py`: a via to the ground plane beside every ground pad. `layout/rules.py`: insulation rules between the four circuits.
 3. `layout/route.sh`: the signals, with the kit's router. Vias are forbidden in the switching copper and nothing may run under the transformer board, where there is no ground plane. Tracks are 0.2 mm, 0.5 mm for gates, 0.16 mm only at fine-pitch pins.
-4. `layout/whole.py`: fails when a track or via cut a power pour in two. KiCad does not report that while any thin track still joins the halves.
+4. `layout/whole.py`: fails when a track or via cut a power pour in two, or took more than 15 % of it. KiCad does not report that while any thin track still joins the halves.
+5. `layout/heat.sh`: board temperature from the copper's loss and the parts that heat the board. `labels.json`: names and warnings printed on the board.
+
+`layout/held.json` holds the places `small.py` found, so finished routes stay valid when one part moves. `SEED=<routes.json> layout/route.sh` keeps finished routes and lays only what is missing.
+
+Result on the finished board (`layout/board/`), all calculated:
+
+| Check | Result |
+|---|---|
+| KiCad rule check | 0 open, 0 errors except 8 intended overlaps: low parts under the raised transformer board |
+| Switching loops, board copper only | bridge legs 5.1 and 5.4 nH, power factor stage 7.6 nH |
+| Loss in the copper | 5.5 W on the live side; the rectifier side is under 0.5 W by a hand estimate, the solver has no terminals there |
+| Hottest spot, still air, +-19 % | 86 K over the room at clamp resistor R502, if all its heat goes into the board; dampers R307 and R308 65 to 67 K, shunts 62 K |
+
+The heat run leaves out what gives its heat to a heatsink or to the air: transistors, input bridge, rectifier diodes, chokes, T302. Fit R501 to R503 5 mm above the board.
+
+First power-up: `bringup/PROCEDURE.md`.
 
 Build: `SYMBOL_DIRS=<KiCad symbols> SPACING=<PR 44>/tools/spacing/spacing.py bash build.sh`

@@ -71,3 +71,9 @@ def draw(db, P, png, title=""):
     ax.set_xlim(-3, W + 3); ax.set_ylim(H + 3, -3); ax.set_aspect("equal"); ax.set_title(title); plt.tight_layout(); plt.savefig(png, dpi=85)
 if __name__ == "__main__":
     db = DB(sys.argv[1]); print("\n".join(check(db, PUT)) or "floor plan: no overlaps"); draw(db, PUT, sys.argv[2])
+PUT.update({"R430": (91.5, 91.2, 0), "R431": (112.0, 95.5, 0), "C420": (112.0, 97.7, 0)})      # foot of the second bus divider at its comparator U404, not at the gate driver
+# places small.py found, held so that finished routes stay valid when one part moves; delete held.json to place the small parts afresh
+import os, json
+_h = os.path.join(os.path.dirname(os.path.abspath(__file__)), "held.json")
+if os.path.exists(_h):
+    for _r, _p in json.load(open(_h)).items(): PUT.setdefault(_r, tuple(_p))
