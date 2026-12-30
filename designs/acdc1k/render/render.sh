@@ -1,0 +1,16 @@
+#!/bin/bash
+# render.sh <work folder> <out folder>: pictures of the finished board. Needs docker (kicad/kicad:10.0), python cadquery, network to gitlab.com for KiCad's own models.
+set -e; cd "$(dirname "$0")"; W=$(realpath -m "$1"); O=$(realpath -m "$2"); mkdir -p "$W/own" "$O"; K="docker run --rm -u 0 -v $W:/m -v $PWD/..:/d:ro -v $O:/o -e KICAD10_3DMODEL_DIR=/m kicad/kicad:10.0 kicad-cli"
+grep -o 'KICAD10_3DMODEL_DIR}/[^"]*' ../layout/board/acdc1k.kicad_pcb | cut -d/ -f2- | sort -u | xargs -P 6 -I{} bash -c '[ -s "$0/{}" ] || { mkdir -p "$(dirname "$0/{}")"; curl -sfL -m 60 -o "$0/{}" "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/10.0.0/{}" || echo "own body instead of {}"; }' "$W"
+[ -s "$W/own/hs_rect.step" ] || python3 make_models.py "$W/own"
+[ -s "$W/own/xfmr_board.step" ] || $K pcb export step /d/xfmr/out/xfmr.kicad_pcb -o /m/own/xfmr_board.step --user-origin 60x100mm --include-soldermask --include-silkscreen --include-pads -f > /dev/null
+sed -i -E "s/COLOUR_RGB\('',0\.(313|679)[^)]*\)/COLOUR_RGB('',0.02,0.085,0.05)/" "$W/own/xfmr_board.step"   # same dark green as the main board
+python3 render_board.py ../layout/board/acdc1k.kicad_pcb "$W/render.kicad_pcb"
+shot() { n=$1; shift; $K pcb render /m/render.kicad_pcb -o /o/$n.png -w ${PX:-2400} --height ${PY:-1600} --quality ${QUAL:-high} --background opaque "$@" 2>&1 | grep -i -E "error|fail" || true; }
+P="--perspective --floor"
+# KiCad wants the angles inside quotes, or it reads the minus sign as an option
+shot top --side top --zoom 1.12 &
+shot corner-live $P --rotate "'-50,0,35'" --zoom 0.92 &
+shot corner-output $P --rotate "'-50,0,-35'" --zoom 0.92 &
+shot front $P --rotate "'-58,0,0'" --zoom 1.12 &
+wait
