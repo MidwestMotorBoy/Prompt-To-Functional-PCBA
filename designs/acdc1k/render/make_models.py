@@ -26,7 +26,7 @@ def choke():
     legs = cyl(-12, 0, -3, 6, 2).union(cyl(12, 0, -3, 6, 2))
     save("choke_t37", (core, BLUE), (base, BLACK), (cq.Workplane(obj=wire), COPPER), (screw, TIN), (wash, BLACK), (legs, COPPER))
 def transformer():
-    """core sets in place on the 2.46 mm transformer board, whose underside is LIFT above the main board (GUESS: no header chosen yet)"""
+    """core sets in place on the 2.46 mm transformer board, whose underside is LIFT above the main board (socket + header)"""
     L, T = LIFT, 2.46; top = L + T
     def eset(cx, cy, w, d, plate, eh, win, legs, turn):
         z0 = L - 1.0 - plate; body = bx(-w / 2, -d / 2, z0 + plate + win, w / 2, d / 2, z0 + plate + eh)
@@ -40,15 +40,20 @@ def transformer():
     names = sorted({p[0] for p in G["pins"]}); hd = []
     for n in names:
         xs = [p[3] for p in G["pins"] if p[0] == n]; ys = [p[4] for p in G["pins"] if p[0] == n]
-        hd.append(bx(min(xs) - 1.27, min(ys) - 1.27, 0, max(xs) + 1.27, max(ys) + 1.27, L).val())
+        hd += [bx(min(xs) - 1.27, min(ys) - 1.27, u, max(xs) + 1.27, max(ys) + 1.27, v).val() for u, v in ((0, 8.45), (8.55, L))]
     posts = cq.Compound.makeCompound([cyl(x, y, 0, L, 5.5).val() for x, y in G["holes"]]); scr = cq.Compound.makeCompound([cyl(x, y, top, top + 2, 5.5).val() for x, y in G["holes"]])
     save("transformer_parts", (a, FERR), (b, FERR), (c, FERR), (d, FERR), (cq.Workplane(obj=pins), C(.8, .65, .25)), (cq.Workplane(obj=cq.Compound.makeCompound(hd)), BLACK), (cq.Workplane(obj=posts), C(.85, .85, .82)), (cq.Workplane(obj=scr), TIN))
-def heatsink(name, x0, x1, y, out, z0, z1, fin_z0=None, depth=28, n=None):
-    """plate with upright fins; y = its flat face, out = +1 / -1 the side the fins point to. GUESS: no heatsink chosen yet"""
-    s = lambda ya, yb: (min(y + out * ya, y + out * yb), max(y + out * ya, y + out * yb)); fin_z0 = z0 if fin_z0 is None else fin_z0
-    a, b = s(0, 5); r = bx(x0, a, z0, x1, b, z1); n = n or int((x1 - x0) / 7); a, b = s(4.9, depth)
-    for i in range(n): xc = x0 + .8 + (x1 - x0 - 1.6) * i / (n - 1); r = r.union(bx(xc - .8, a, fin_z0, xc + .8, b, z1))
-    save(name, (r, ALU))
+def heatsink(name, x0, x1, y, out, short=None, plate=None):
+    """piece of Wakefield extrusion 14228 (57.9 x 23.75 mm), fins along the board edge; y = its flat face, out = +1 / -1 the side the fins point to.
+    Eight fins and the 4 mm base follow from the maker's 443.6 mm perimeter, not from a drawing. short = (x, n): the n lowest fins start at x. plate = (x0, x1): clamp plate over TO-220 parts, screwed on above them"""
+    z0, H, D, B, F = 6.0, 57.9, 23.75, 4.0, 1.8
+    s = lambda ya, yb: (min(y + out * ya, y + out * yb), max(y + out * ya, y + out * yb)); a, b = s(0, B); r = bx(x0, a, z0, x1, b, z0 + H); a, b = s(B - .1, D)
+    for i in range(8): z = z0 + (H - F) * i / 7; r = r.union(bx(short[0] if short and i < short[1] else x0, a, z, x1, b, z + F))
+    parts = [(r, ALU)]
+    if plate:
+        a, b = s(-4.6, -7.1); c, d = s(-7.1, -9.3); xs = (plate[0] + 5, plate[1] - 5)
+        parts += [(bx(plate[0], a, 8, plate[1], b, 28), TIN), (cq.Workplane(obj=cq.Compound.makeCompound([Q("XZ").circle(2.75).extrude(d - c).translate((x, d, 23.5)).val() for x in xs])), DARK)]
+    save(name, *parts)
 def small():
     save("irm10", (bx(-3.6, -14.2, .3, 42.1, 11.2, 21.5).edges("|Z or >Z").fillet(.8), BLACK), (bx(2, -8, 21.5, 36, 5, 21.55), C(.8, .8, .8)))
     save("g2rl", (bx(-2.5, -26.5, .3, 10, 2.3, 15.7).edges("|Z or >Z").fillet(.5), DARK), (bx(0, -20, 15.7, 7.5, -5, 15.75), C(.7, .7, .7)))
@@ -62,10 +67,10 @@ def small():
     save("cm_choke", (ring, C(.1, .25, .15)), (w, COPPER), (bx(-3.2, -18.5, 0, 15.8, 8.5, 2), BLACK))
     save("ct_8x7", (bx(-3.2, -3.6, .6, 3.2, 3.6, 5.2).edges("|Z").fillet(.6), FERR), (bx(-4.2, -2.6, .1, 4.2, 2.6, 1.4), BLACK), (bx(-2, -2, 5.2, 2, 2, 5.4), C(.7, .7, .7)))
     save("usb_c", (Q("XZ").rect(8.94, 3.2).extrude(7.3).edges("|Y").fillet(1.4).cut(Q("XZ").rect(8.2, 2.5).extrude(6.3).edges("|Y").fillet(1.1)).translate((0, 3.65, 1.65)).rotate((0, 0, 0), (0, 0, 1), 180).translate((0, 0, 0)).mirror("XZ"), TIN),)
-LIFT = 10.0
+LIFT = 11.0   # 8.5 mm socket on the main board plus the 2.5 mm body of the pin header, see ../MECHANICAL.md
 if __name__ == "__main__":
     choke(); transformer(); small()
     # these three count from the main board's top left corner
-    heatsink("hs_live", 40, 158, -3.9, 1, 6, 46)
-    heatsink("hs_bridge", 2, 76, -149.4, 1, 3, 46, fin_z0=22, depth=16)
-    heatsink("hs_rect", 247, 299, -212.4, -1, 6, 42)
+    heatsink("hs_live", 40, 158, -3.9, 1, plate=(60, 75))
+    heatsink("hs_bridge", 2, 77, -149.4, 1, short=(34, 2))
+    heatsink("hs_rect", 247, 299, -212.4, -1, plate=(248.5, 296.5))

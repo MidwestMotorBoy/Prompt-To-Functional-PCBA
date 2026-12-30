@@ -62,7 +62,7 @@ Cheaper bridge transistors (another $5) were dropped: Infineon IMZA65R048M1H and
 - Limits marked UNVERIFIED in `limits/` (`grep -l UNVERIFIED limits/*`), among them both power transistors.
 - Transformer board: 0.4 mm insulation layers with 2 oz inner copper must be confirmed with the board maker.
 - Firmware is not written: set points, 1000 W limit.
-- Not chosen yet, found while drawing the 3D view: the three heatsinks, and the pin headers under the transformer board. The core plate hangs up to 6.4 mm below that board and 0603 parts sit under it, so the headers must lift it at least 8 mm; the pictures use 10 mm. A heatsink on Q101 to Q104 hides part of the printed text beside it.
+- Heatsinks, transformer board height and how to fit them: `MECHANICAL.md` (Claude's choice). The fan is not chosen, and full power needs one.
 - Functional spacing on the mains nets follows the 170 V rms row (0.63 mm). The copper ahead of fuse F101 needs a look by whoever approves the insulation.
 - The high-side gate tracks are 0.2 mm wide for part of their way; look at the gate waveform at step 4 of `bringup/PROCEDURE.md`.
 
@@ -91,7 +91,7 @@ The heat run leaves out what gives its heat to a heatsink or to the air: transis
 
 First power-up: `bringup/PROCEDURE.md`.
 
-3D pictures: `render/render.sh <work folder> <out folder>`. KiCad's own part models, plus simple bodies from `render/make_models.py`; both chokes, the heatsinks and the header height there are guesses.
+3D pictures: `render/render.sh <work folder> <out folder>`. KiCad's own part models, plus simple bodies from `render/make_models.py`; the bodies of both chokes there are guesses.
 
 Fabrication files (made only, never sent): `tools/fab/make_fab.sh layout/board/acdc1k.kicad_pcb out/netlist.json <dir> acdc1k` and `xfmr/fab.sh <dir>`; what to ask the maker for the transformer board is in `xfmr/ORDER-NOTES.md`. The offline gerber check passes with warnings: test pads without paste (intended) and vias in the pads of R307 and C109 (order filled and capped vias). The board gate stays FAIL because of the 8 intended overlaps, and the sourcing gate because four parts have no LCSC code and because the catalogue lists no voltage for the X2 and Y1 capacitors.
 

@@ -10,7 +10,7 @@ shot() { n=$1; shift; $K pcb render /m/render.kicad_pcb -o /o/$n.png -w ${PX:-24
 P="--perspective --floor"
 # KiCad wants the angles inside quotes, or it reads the minus sign as an option
 shot top --side top --zoom 1.12 &
-shot corner-live $P --rotate "'-50,0,35'" --zoom 0.92 &
-shot corner-output $P --rotate "'-50,0,-35'" --zoom 0.92 &
+shot corner-live $P --rotate "'-50,0,35'" --zoom 1.0 &
+shot corner-output $P --rotate "'-50,0,-35'" --zoom 1.0 &
 shot front $P --rotate "'-58,0,0'" --zoom 1.12 &
 wait
