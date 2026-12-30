@@ -96,3 +96,7 @@ First power-up: `bringup/PROCEDURE.md`.
 Fabrication files (made only, never sent): `tools/fab/make_fab.sh layout/board/acdc1k.kicad_pcb out/netlist.json <dir> acdc1k` and `xfmr/fab.sh <dir>`; what to ask the maker for the transformer board is in `xfmr/ORDER-NOTES.md`. The offline gerber check passes with warnings: test pads without paste (intended) and vias in the pads of R307 and C109 (order filled and capped vias). The board gate stays FAIL because of the 8 intended overlaps, and the sourcing gate because four parts have no LCSC code and because the catalogue lists no voltage for the X2 and Y1 capacitors.
 
 Build: `SYMBOL_DIRS=<KiCad symbols> SPACING=<PR 44>/tools/spacing/spacing.py bash build.sh`
+
+## Cost
+
+`cost/cost.py` makes a workbook with the cost of 1, 5 and 25 supplies from the sourcing gate's output and the prices in `cost/prices.json` (read 2026-12-30). Before import duty: about $1,700 for one, $564 each for five, $365 each for 25. Commands: run `tools/sourcing/gate.py out/netlist.json --boards 2`, then 5 and 25, copy each `sourcing.json` to `g2.json`, `g5.json`, `g25.json` in one folder, then `cost/cost.py <folder> <out.xlsx>`.

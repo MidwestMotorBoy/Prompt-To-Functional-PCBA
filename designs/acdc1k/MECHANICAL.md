@@ -44,4 +44,5 @@ Nylon matters: two of the four spacers stand near the mains side of the board.
 
 - The input rectifier's heatsink hides part of the "DANGER 390 V" text. Move the text when the choke holes are corrected, since that makes new board files anyway.
 - The base thickness of the bar is not in the maker's sheet; at least 3 mm is needed for M3 threads.
-- Fan and enclosure.
+- Enclosure. The cost sheet uses the fan Delta QFR0812MJ-00P0 (80 mm, 12 V, 2.4 W, 49 CFM in free air); its flow through the heatsinks is not checked.
+- The mains fuse holder F101 needs two clips (LCSC C206903), and the parts list orders one per board. Order two.
