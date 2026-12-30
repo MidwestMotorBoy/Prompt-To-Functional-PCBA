@@ -90,4 +90,6 @@ The heat run leaves out what gives its heat to a heatsink or to the air: transis
 
 First power-up: `bringup/PROCEDURE.md`.
 
+Fabrication files (made only, never sent): `tools/fab/make_fab.sh layout/board/acdc1k.kicad_pcb out/netlist.json <dir> acdc1k` and `xfmr/fab.sh <dir>`; what to ask the maker for the transformer board is in `xfmr/ORDER-NOTES.md`. The offline gerber check passes with warnings: test pads without paste (intended) and vias in the pads of R307 and C109 (order filled and capped vias). The board gate stays FAIL because of the 8 intended overlaps, and the sourcing gate because four parts have no LCSC code and because the catalogue lists no voltage for the X2 and Y1 capacitors.
+
 Build: `SYMBOL_DIRS=<KiCad symbols> SPACING=<PR 44>/tools/spacing/spacing.py bash build.sh`
