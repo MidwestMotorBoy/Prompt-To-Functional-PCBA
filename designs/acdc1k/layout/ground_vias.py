@@ -14,11 +14,14 @@ def sd(a, b, x, y):
 plane = {n: [z["fill"] for z in E["zones"] if z["net"] == n and z["layer"] == "In1.Cu"] for n in G}
 def polys(f): return [r["ring"] if isinstance(r, dict) else r for r in f]
 def on_plane(n, x, y): return all(any(inside(q, x + a, y + b) for f in plane[n] for q in polys(f)) for a, b in ((.4, 0), (-.4, 0), (0, .4), (0, -.4)))
+HARD = ("LEG_A", "LEG_C", "PFC_SW", "SEC_1", "SEC_2", "RECT_P")     # their copper stays whole: no ground via may push it back
+hard = [r["ring"] if isinstance(r, dict) else r for z in E["zones"] if z["net"] in HARD and z["layer"] == "B.Cu" for r in z["outline"]]
 flat = [z for z in E["zones"] if z["layer"] in ("F.Cu", "B.Cu")]; P = [p for p in E["pads"] if p.get("net") is not None]; cen = {}
 for p in P: cen.setdefault(p["ref"], []).append(p)
 cen = {r: (sum(p["x"] for p in q) / len(q), sum(p["y"] for p in q) / len(q), len(q)) for r, q in cen.items()}
 V, T, bad = [], [], []; vias = [(v["x"], v["y"], v["size"] / 2, v["net"]) for v in E["vias"]]; segs = [(t["a"], t["b"], t["w"] / 2, t["net"], t["layer"]) for t in E["tracks"]]
 def free(n, x, y, r, layers=None):                 # a disc of copper of net n
+    if layers is None and any(inside(q, x, y) or any(sd(a, b, x, y) < r + 2.5 for a, b in zip(q, q[1:] + q[:1])) for q in hard): return False
     for p in P:
         thru = p["drill"][0] > 0
         if p["net"] == n and not (layers is None and bd(p["box"], x, y) < r + .1): continue

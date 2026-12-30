@@ -43,7 +43,7 @@ Cheaper bridge transistors (another $5) were dropped: Infineon IMZA65R048M1H and
 ## Insulation, assumed (the owner has not chosen a class)
 
 - Reinforced between mains and output, and between output and USB. Output floats up to 400 V from earth. Class I (earthed), overvoltage category II, pollution degree 2. Pollution degree 2 and a board CTI of at least 175 are confirmed by the owner; the insulation class is not.
-- At least 8 mm in air and along the surface across both barriers, slots under the isolators, at least 0.4 mm solid laminate in the transformer.
+- At least 8 mm in air and along the surface across both barriers (the isolators are wide-body parts with at least 8 mm between their pad rows, so no slots), at least 0.4 mm solid laminate in the transformer.
 - Inside each side: functional spacing from `spacing.json` by IEC 60664-1 (2.5 mm outside, 1.3 mm inside for the 400 V class nets). Table values are provisional. IEC 60664-4 (over 30 kHz) is not covered.
 - No safety approval is claimed.
 
@@ -64,8 +64,13 @@ Cheaper bridge transistors (another $5) were dropped: Infineon IMZA65R048M1H and
 - Firmware is not written: set points, 1000 W limit.
 - `sim/plots.py` still draws the design from before the loss work and the 5 A choice.
 
-## Layout, in work
+## Layout
 
-`layout/floor.py` holds the hand-set places of the power parts, `layout/small.py` puts every other part at the pin it serves and checks overlaps and the 8 mm barrier. 345 x 217 mm, all parts on top. L201 and L501 are 61 mm boxes until the maker's drawings are read. `layout/copper.py` draws the power copper (make_raw.sh, small.py, make_copper.sh); `layout/rules.py` adds the insulation rules between the four circuits. Signals are not routed yet. PS101 and PS102 are fed straight after the main fuse since 2026-12-29.
+345 x 217 mm, 4 layers, 2 oz outside and 1 oz inside, all parts on top. L201 and L501 are 61 mm boxes until the maker's drawings are read.
+
+1. `layout/make_raw.sh`: netlist to an unplaced board. `layout/floor.py`: hand-set places of the power parts. `layout/small.py`: every other part at the pin it serves, checks overlaps and the 8 mm barrier.
+2. `layout/copper.py`: power copper, supply trunks and driver returns, drawn by hand. `layout/ground_vias.py`: a via to the ground plane beside every ground pad. `layout/rules.py`: insulation rules between the four circuits.
+3. `layout/route.sh`: the signals, with the kit's router. Vias are forbidden in the switching copper and nothing may run under the transformer board, where there is no ground plane. Tracks are 0.2 mm, 0.5 mm for gates, 0.16 mm only at fine-pitch pins.
+4. `layout/whole.py`: fails when a track or via cut a power pour in two. KiCad does not report that while any thin track still joins the halves.
 
 Build: `SYMBOL_DIRS=<KiCad symbols> SPACING=<PR 44>/tools/spacing/spacing.py bash build.sh`
