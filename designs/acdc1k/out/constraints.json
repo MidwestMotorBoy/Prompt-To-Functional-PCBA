@@ -1068,7 +1068,7 @@
  },
  "notes": {
   "AC Input|": [
-   "120 V outlet in. Everything on this page and the next three is LIVE mains: PGND is not earth and is not the output's minus.",
+   "120 V outlet in. Everything on this page and the next five (to page 8) is LIVE mains: PGND is not earth and is not the output's minus.",
    "Drawn left to right: terminal, fuse, surge clamp, two filter stages, inrush limiter, active bridge rectifier."
   ],
   "AC Input|Active bridge rectifier": [
@@ -1162,14 +1162,14 @@
    "Turns the isolated amplifier's difference signal into COMP with a gain of 1.7. No signal, or no power on the output side, gives COMP = 0: the bridge stops."
   ],
   "Primary Control|Isolated signals across the barrier": [
-   "U402 carries the demand, U403 carries RUN in and BUS_OK out. The left half of each sits on the output side, the right half on the live side."
+   "U402 carries the demand, U403 carries RUN in and BUS_OK out. In U402 the left half sits on the output side; in U403 it is the right half."
   ],
   "Primary Control|Run logic and 5 V": [
    "BRIDGE_OFF is high unless both RUN and BUS_OK are high. It stops the bridge twice over: at the drivers, and by holding soft-start low."
   ],
   "Primary Control|Start order and bus supervision": [
-   "U404A closes the inrush relay after 0.2 s. U404B then frees the power factor stage, at 0.45 s. U404C reports BUS_OK above 350 V and drops it below 290 V.",
-   "U404D is a second over-voltage guard with its own divider: above about 436 V it stops the power factor stage.",
+   "U404A closes the inrush relay after 0.2 s. U404B then frees the power factor stage, at 0.45 s. U404D reports BUS_OK above 350 V and drops it below 290 V.",
+   "U404C is a second over-voltage guard with its own divider: above about 436 V it stops the power factor stage.",
    "The heatsink thermostat (opens when hot) feeds the timer: too hot, or unplugged, and the power factor stage stops."
   ],
   "Primary Control|UCC28951 phase-shift controller": [

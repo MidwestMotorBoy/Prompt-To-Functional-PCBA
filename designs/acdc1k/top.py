@@ -42,7 +42,7 @@ vdiv, isn, isp = N("VOUT_DIV", "RECT_N", "ISENSE_OUT"); volts(2.5, vdiv); volts(
 vrect, rneg = N("VRECT", "LINE_NEG"); declare(vrect, kind="power", current_a=12, max_v=395, normal_v=187); declare(rneg, kind="power", current_a=12, max_v=1)
 
 with block("AC Input"):
-    note("120 V outlet in. Everything on this page and the next three is LIVE mains: PGND is not earth and is not the output's minus.", "Drawn left to right: terminal, fuse, surge clamp, two filter stages, inrush limiter, active bridge rectifier.")
+    note("120 V outlet in. Everything on this page and the next five (to page 8) is LIVE mains: PGND is not earth and is not the output's minus.", "Drawn left to right: terminal, fuse, surge clamp, two filter stages, inrush limiter, active bridge rectifier.")
     section("Mains terminal, fuse and surge clamp")
     note("F101 opens on a short; 15 A because full load at a sagging 108 V is close to 11 A.", "RV101 clamps surges from the outlet. R101 and R102 empty the filter capacitors within a second of unplugging.")
     li, n0, lf = N("L_IN", "N", "L_F"); [declare(x, kind="power", current_a=11, max_v=395, normal_v=187) for x in (li, n0, lf)]
@@ -159,7 +159,7 @@ with block("Primary Control"):
     note("Turns the isolated amplifier's difference signal into COMP with a gain of 1.7. No signal, or no power on the output side, gives COMP = 0: the bridge stops.")
     r("R410", "10k", ea_p, ep, serves="U401.EA+"); r("R411", "16.9k", ep, pg, serves="U401.EA+"); r("R412", "10k", ea_n, en_, serves="U401.EA-"); r("R413", "16.9k", en_, cm, serves="U401.EA-"); c("C405", "100p 50V", ep, pg, serves="U401.EA+"); c("C406", "100p 50V", en_, cm, serves="U401.EA-")
     section("Isolated signals across the barrier")
-    note("U402 carries the demand, U403 carries RUN in and BUS_OK out. The left half of each sits on the output side, the right half on the live side.")
+    note("U402 carries the demand, U403 carries RUN in and BUS_OK out. In U402 the left half sits on the output side; in U403 it is the right half.")
     u = part("acdc1k", "AMC1311B", "U402", "AMC1311BDWVR", "Package_SO:SOIC-8_7.5x5.85mm_P1.27mm", LCSC="C783598", MPN="AMC1311BDWVR"); din = Net("DEMAND_F"); volts(3, din)
     u["VDD1"] += v5s; u["IN"] += din; u["SHTDN"] += trip; u["GND1"] += gnd; u["VDD2"] += v5p; u["OUTP"] += ea_p; u["OUTN"] += ea_n; u["GND2"] += pg
     r("R414", "100R", demand, din, serves="U402.IN"); c("C407", "1n 50V", din, gnd, serves="U402.IN"); c("C408", "100n 50V", v5s, gnd, serves="U402.VDD1"); c("C409", "1u 25V", v5s, gnd, serves="U402.VDD1"); c("C410", "100n 50V", v5p, pg, serves="U402.VDD2"); c("C411", "1u 25V", v5p, pg, serves="U402.VDD2")
@@ -167,7 +167,7 @@ with block("Primary Control"):
     u["VCC1"] += v5p; u["OUTA"] += run_p; u["INB"] += busok; u["GND1"] += pg; u["VCC2"] += v3; u["INA"] += run_s; u["OUTB"] += busok_s; u["GND2"] += gnd; c("C412", "100n 50V", v5p, pg, serves="U403.VCC1"); c("C413", "100n 50V", v3, gnd, serves="U403.VCC2")
     film("C414", "2.2n Y1 1kV", Y1, pg, gnd, Y1L, Y1M, Notes="returns switching noise that crosses T302; class Y1 because it bridges the barrier"); film("C415", "2.2n Y1 1kV", Y1, pg, pe, Y1L, Y1M)
     section("Start order and bus supervision")
-    note("U404A closes the inrush relay after 0.2 s. U404B then frees the power factor stage, at 0.45 s. U404C reports BUS_OK above 350 V and drops it below 290 V.", "U404D is a second over-voltage guard with its own divider: above about 436 V it stops the power factor stage.", "The heatsink thermostat (opens when hot) feeds the timer: too hot, or unplugged, and the power factor stage stops.")
+    note("U404A closes the inrush relay after 0.2 s. U404B then frees the power factor stage, at 0.45 s. U404D reports BUS_OK above 350 V and drops it below 290 V.", "U404C is a second over-voltage guard with its own divider: above about 436 V it stops the power factor stage.", "The heatsink thermostat (opens when hot) feeds the timer: too hot, or unplugged, and the power factor stage stops.")
     r25, tmr, tth, mon, ovd = N("REF25_P", "TIMER", "THERMOSTAT", "BUS_MON", "BUS_OV"); volts(2.6, r25); volts(16, tmr, tth); volts(5.3, mon, ovd); rly = Net("RELAY_ON"); volts(16, rly); monf = Net("BUS_MON_F"); volts(5.3, monf)
     j = part("Connector_Generic", "Conn_01x02", "J401", "HEATSINK 85C NC", "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical", LCSC="C158012", MPN="B2B-XH-A(LF)(SN)", Notes="KSD9700 85 C normally-closed thermostat, insulated type; live mains side"); j[1] += v15p; j[2] += tth
     r("R415", "100k", tth, tmr); r("R416", "1M", tmr, pg); c("C416", "10u 25V", tmr, pg, "0805"); sig("D401", v15p, tmr)
