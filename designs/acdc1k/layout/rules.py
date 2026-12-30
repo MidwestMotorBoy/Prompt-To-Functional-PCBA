@@ -5,7 +5,7 @@ pro, dru, sides = sys.argv[1:4]; d = json.load(open(pro)); ns = d["net_settings"
 base = {k: v for k, v in ns["classes"][0].items()}
 ns["classes"] = [c for c in ns["classes"] if c["name"] not in name.values()] + [dict({k: v for k, v in base.items() if k in ("pcb_color", "schematic_color", "line_style", "wire_width", "bus_width")}, name=n, priority=900 + i) for i, n in enumerate(name.values())]
 ns["netclass_patterns"] = [p for p in ns.get("netclass_patterns") or [] if p["netclass"] not in name.values()] + [{"netclass": name[s], "pattern": n} for n, s in sorted(S.items())]
-r = d["board"]["design_settings"]["rules"]; r["min_copper_edge_clearance"] = .5; json.dump(d, open(pro, "w"), indent=2)
+r = d["board"]["design_settings"]["rules"]; r["min_copper_edge_clearance"] = .5; r["min_track_width"] = .16; json.dump(d, open(pro, "w"), indent=2)
 t = open(dru).read().split("# >>> rules.py")[0]; t += "# >>> rules.py: insulation between the circuits (provisional: insulation class to be confirmed)\n"
 for a, b, mm in (("LIVE", "EARTH", 2.5), ("OUTPUT", "EARTH", 2.5), ("LIVE", "OUTPUT", 8), ("OUTPUT", "USBSIDE", 8), ("LIVE", "USBSIDE", 8)):
     t += '(rule "insulation %s to %s"\n\t(constraint clearance (min %smm))\n\t(condition "A.hasNetclass(\'%s\') && B.hasNetclass(\'%s\')"))\n' % (a, b, mm, a, b)
