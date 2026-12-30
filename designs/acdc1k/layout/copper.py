@@ -73,6 +73,7 @@ T = [ # net, layer, width, points: the two bias modules' mains feed
  ("L_BIAS", b, 1.0, [(103, 175.9), (105.9, 173), (127.6, 173), (130.8, 176.2), (130.8, 178)]), ("L_BIAS", f, 1.0, [(130.8, 178), (150, 178), (162, 190), (168.4, 190)]), ("L_BIAS", b, 1.0, [(168.4, 190), (168.4, 197.2), (181, 209.8)]),
 ]
 T += [ # 15VP trunk: drivers and controller parts under the bus capacitors, power factor controller and relay on In2
+ ("LEG_C", f, 1.5, [(144.5, 29.5), (148.5, 25.5), (148.5, 18.5), (152.4, 18.5)]), # driver return of leg C
  ("15VP", b, 1.0, [(113.6, 103), (113.6, 32)]), ("15VP", b, 1.0, [(98, 32), (140, 32)]),
  ("15VP", p2, 1.0, [(99, 106), (40, 106), (38, 104), (38, 24)]), ("15VP", p2, 1.0, [(77, 106), (77, 163), (75, 165), (62, 165)]),
 ]
@@ -97,4 +98,8 @@ if __name__ == "__main__":
         for x, y in q: v = K.PCB_VIA(B); v.SetPosition(pt(x, y)); v.SetWidth(mm(s)); v.SetDrill(mm(d)); v.SetNet(nets[net]); B.Add(v)
     for net, l, w, q in T:
         for a, c in zip(q, q[1:]): t = K.PCB_TRACK(B); t.SetLayer(B.GetLayerID(l)); t.SetWidth(mm(w)); t.SetNet(nets[net]); t.SetStart(pt(*a)); t.SetEnd(pt(*c)); B.Add(t)
+    import os
+    gv = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "ground_vias.json")
+    for net, x, y in (json.load(open(gv))["vias"] if os.path.exists(gv) else []): v = K.PCB_VIA(B); v.SetPosition(pt(x, y)); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(nets[net]); B.Add(v)
+    for net, w, x0, y0, x1, y1 in (json.load(open(gv))["tracks"] if os.path.exists(gv) else []): t = K.PCB_TRACK(B); t.SetLayer(K.F_Cu); t.SetWidth(mm(w)); t.SetNet(nets[net]); t.SetStart(pt(x0, y0)); t.SetEnd(pt(x1, y1)); B.Add(t)
     K.SaveBoard(sys.argv[3], B)

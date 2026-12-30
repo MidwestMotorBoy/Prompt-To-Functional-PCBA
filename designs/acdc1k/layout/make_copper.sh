@@ -2,7 +2,7 @@
 # make_copper.sh <work dir>: netlist + placement + copper.py -> <work dir>/cu.kicad_pcb with rules, filled zones and KiCad's DRC report. The work dir holds raw.kicad_pcb/.kicad_pro/dump.json (make_raw.sh).
 set -e
 cd "$(dirname "$0")/.."; W=$1; SP=${SPACING:-../../tools/spacing/spacing.py}
-cp layout/copper.py layout/placement.json "$W/"; cp "$W/raw.kicad_pro" "$W/cu.kicad_pro"
+cp layout/copper.py layout/placement.json layout/ground_vias.json "$W/"; cp "$W/raw.kicad_pro" "$W/cu.kicad_pro"
 printf '(version 1)\n(rule "Pad hole spacing"\n\t(constraint hole_to_hole (min 0.45mm))\n\t(condition "(A.Type == '"'Pad'"' && A.Hole_Size_X >= 0.5mm) || (B.Type == '"'Pad'"' && B.Hole_Size_X >= 0.5mm)"))\n' > "$W/cu.kicad_dru"
 python3 $SP spacing.json --constraints out/constraints.json --pro "$W/cu.kicad_pro" --dru "$W/cu.kicad_dru" | tail -1
 python3 layout/rules.py "$W/cu.kicad_pro" "$W/cu.kicad_dru" layout/sides.json; cp "$W/cu.kicad_pro" "$W/keep.pro"

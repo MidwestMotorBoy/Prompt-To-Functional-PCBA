@@ -42,7 +42,7 @@ Cheaper bridge transistors (another $5) were dropped: Infineon IMZA65R048M1H and
 
 ## Insulation, assumed (the owner has not chosen a class)
 
-- Reinforced between mains and output, and between output and USB. Output floats up to 400 V from earth. Class I (earthed), overvoltage category II, pollution degree 2.
+- Reinforced between mains and output, and between output and USB. Output floats up to 400 V from earth. Class I (earthed), overvoltage category II, pollution degree 2. Pollution degree 2 and a board CTI of at least 175 are confirmed by the owner; the insulation class is not.
 - At least 8 mm in air and along the surface across both barriers, slots under the isolators, at least 0.4 mm solid laminate in the transformer.
 - Inside each side: functional spacing from `spacing.json` by IEC 60664-1 (2.5 mm outside, 1.3 mm inside for the 400 V class nets). Table values are provisional. IEC 60664-4 (over 30 kHz) is not covered.
 - No safety approval is claimed.
