@@ -167,7 +167,7 @@ requirements:
     value: {min: 1.0, unit: mm}
     source: stated
     status: open
-    rationale: Owner chose IEC over IPC on 2026-12-29; pollution degree and insulation class are still assumed. README safety section; shares ground with the 12 V input and headers.
+    rationale: Owner chose IEC over IPC on 2026-12-29; and confirmed pollution degree 2 and material group IIIa (FR4 CTI 175 or more) on 2026-12-29; functional insulation is still assumed. README safety section; shares ground with the 12 V input and headers.
     verification: {method: gate, check: budgets.json clearance rules, board.kicad_dru}
     consumers: [budgets.json:rules, board.kicad_dru]
 
