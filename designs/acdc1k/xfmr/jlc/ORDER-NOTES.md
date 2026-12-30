@@ -9,5 +9,5 @@
 - Cores and pins as in the first version. E32 film gap 0.46 mm.
 
 Checks on the finished copper (`drawn.sh`): turns 8 : 5 + 5, no shorted turns, leakage 2.51 uH with one half shorted (first version 2.64), series inductor 4.10 uH (4.07). KiCad: 0 rule errors, 0 open connections.
-Losses (`sim/jlc_compare.py`): at 200 V 5 A the transformer copper loses 8.2 W instead of 5.5 W; at 400 V 2.5 A 2.0 W instead of 1.4 W. Core loss is the same.
+Losses (`sim/board_compare.py`): at 200 V 5 A the transformer copper loses 8.2 W instead of 5.5 W; at 400 V 2.5 A 2.0 W instead of 1.4 W. Core loss is the same.
 A high-voltage test between P1/P2 and S1 to S4 belongs on every board before use; the voltage depends on the insulation class, which is still open.

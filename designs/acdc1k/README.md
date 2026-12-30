@@ -103,4 +103,8 @@ Build: `SYMBOL_DIRS=<KiCad symbols> SPACING=<PR 44>/tools/spacing/spacing.py bas
 
 ## Second transformer board, for JLC
 
-`xfmr/jlc` is a version of the transformer board that fits JLC's standard 2.05 mm stack, kept beside `xfmr` so the owner can compare. The primary uses L1 and L8 only and L2 and L7 stay empty, which leaves 0.51 mm of insulation between mains and output. Pins, holes and cores are the same. It loses 2.7 W more at 200 V 5 A and 0.7 W more at 400 V 2.5 A (`sim/jlc_compare.py`); five boards cost $238.54 instead of $605.78 before shipping. JLC has not confirmed the stack. Read `xfmr/jlc/ORDER-NOTES.md` first.
+`xfmr/jlc` is a version of the transformer board that fits JLC's standard 2.05 mm stack, kept beside `xfmr` so the owner can compare. The primary uses L1 and L8 only and L2 and L7 stay empty, which leaves 0.51 mm of insulation between mains and output. Pins, holes and cores are the same. It loses 2.7 W more at 200 V 5 A and 0.7 W more at 400 V 2.5 A (`sim/board_compare.py`); five boards cost $238.54 instead of $605.78 before shipping. JLC has not confirmed the stack. Read `xfmr/jlc/ORDER-NOTES.md` first.
+
+## Third version: two 6-layer boards
+
+`xfmr/two6` is the owner's idea of 2026-12-30: two 6-layer boards instead of one 8-layer board. Each carries 4 primary turns, 5 secondary turns and half of the series inductor; the second is the same board turned over under the first. It fits JLC's standard 1.59 mm stack with 0.49 mm between mains and output, loses about as much as the first board (`sim/board_compare.py`), and costs $154.11 for ten boards (five supplies) before shipping. **The main board must swap S2 and S4 first**, or the transformer shorts half of its output winding. Not chosen yet: longer header pins. Read `xfmr/two6/ORDER-NOTES.md` first.
