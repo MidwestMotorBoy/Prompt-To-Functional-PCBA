@@ -1,0 +1,5 @@
+{"_doc": "Bring-up facts for acdc1k that the netlist cannot carry. LETHAL VOLTAGE ON BOTH SIDES. The order of work is in PROCEDURE.md; every step is done by a person at the bench, never by an agent or a script. Paper plan, nothing built.",
+ "sources": [
+  {"id": "aux_p", "name": "isolated 15 V bench supply on TP203 (+) and TP202 (-), mains unplugged", "net": "15VP", "kind": "bench", "v": 15.0, "i_first_a": 0.1, "i_full_a": 0.3, "ovp_v": 16.0, "ceiling_v": 16.0, "ceiling_why": "supply net declared 16 V", "why": "runs all live-side control without mains; PS101 has a rectified output and is not harmed by 15 V on its pins (to confirm on its sheet)"},
+  {"id": "aux_s", "name": "second isolated 15 V bench supply on TP604 (+) and TP502 (-), mains unplugged", "net": "15VS", "kind": "bench", "v": 15.0, "i_first_a": 0.1, "i_full_a": 0.5, "ovp_v": 16.0, "ceiling_v": 16.0, "ceiling_why": "supply net declared 16 V", "why": "runs the output-side control, MCU and fan without mains"}
+ ]}
