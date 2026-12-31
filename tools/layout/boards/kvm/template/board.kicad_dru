@@ -1,0 +1,31 @@
+(version 1)
+
+# JLCPCB 6-layer (JLC06161H-3313: 1 oz outer, 0.5 oz inner, 1.6 mm). Board minimums are in board.kicad_pro: 0.125 mm
+# track and clearance (JLC allows 0.09 mm on 6 layers), via 0.45 mm on a 0.3 mm drill, hole to hole 0.2 mm, copper to edge 0.2 mm.
+
+# Component-hole annular ring >= 0.25 mm. Holes under 0.5 mm are vias (including thermal vias inside exposed pads)
+# and follow the via rules.
+(rule "PTH annular ring"
+	(constraint annular_width (min 0.25mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.Hole_Size_X >= 0.5mm"))
+
+# 0.25 mm copper-to-edge margin everywhere.
+(rule "Edge margin"
+	(constraint edge_clearance (min 0.25mm)))
+
+# JLC: non-plated holes >= 0.5 mm.
+(rule "NPTH minimum"
+	(constraint hole_size (min 0.5mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
+
+# The kit's router reads the clearance rule that names HighCurrent. On this board: 12 V, 5 V and the
+# 5 V switch node.
+(rule "HighCurrent copper to small signals"
+	(constraint clearance (min 0.2mm))
+	(condition "A.hasNetclass('HighCurrent') && !B.hasNetclass('HighCurrent') && !B.hasNetclass('Power') && !B.hasNetclass('GND') && !B.hasNetclass('GateDrive') && !B.hasNetclass('Kelvin') && !B.hasNetclass('USB') && A.Type != 'Pad' && B.Type != 'Pad'"))
+
+# JLC hole-to-hole: 0.2 mm between via holes (board setup minimum) and 0.45 mm where either hole is a pad hole of
+# 0.5 mm or more (header pins, USB-C shell, mounting holes).
+(rule "Pad hole spacing"
+	(constraint hole_to_hole (min 0.45mm))
+	(condition "(A.Type == 'Pad' && A.Hole_Size_X >= 0.5mm) || (B.Type == 'Pad' && B.Hole_Size_X >= 0.5mm)"))

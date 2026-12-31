@@ -34,6 +34,7 @@ for f in b.GetFootprints():
         dr = p.GetDrillSize(); pth = p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)
         bq = p.GetBoundingBox()
         out["pads"].append(dict(ref=f.GetReference(), num=p.GetNumber(), net=p.GetNetname(), x=R(p.GetPosition().x), y=R(p.GetPosition().y),
+                                size=[R(p.GetSize().x), R(p.GetSize().y)], rot=p.GetOrientationDegrees(), shape={pcbnew.PAD_SHAPE_CIRCLE: "circle", pcbnew.PAD_SHAPE_OVAL: "oval"}.get(p.GetShape(), "rect"),
                                 drill=[R(dr.x), R(dr.y)] if pth else [0, 0], npth=p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH, shapes=shapes,
                                 box=[R(bq.GetLeft()), R(bq.GetTop()), R(bq.GetRight()), R(bq.GetBottom())], uuid=p.m_Uuid.AsString()))
 for zn in list(b.Zones()) + [z for f in b.GetFootprints() for z in f.Zones()]:

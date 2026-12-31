@@ -172,7 +172,8 @@ if 'clean' in s and 'tidy' in s:
     stp = clip(2.5 - c['stair_runs_per_m'] / 40, 0, 2.5)
     sq = clip(2 - (td['detour'] - 1.05) * 2 - (td['bends_per_mm'] - 0.35) * 1.5, 0, 2)
     wd = clip(2.5 * c['class_main_share'] - c['wsteps_mid'] / 40, 0, 2.5)
-    r['clean'] = ang + stp + sq + wd; r['clean_parts'] = dict(angles=round(ang, 2), stairs=round(stp, 2), squiggle=round(sq, 2), widths=round(wd, 2))
+    ex = clip(2 * c['exits_bad_share'] / 0.3, 0, 2) if 'exits_bad_share' in c else 0      # bad pad exits cost up to 2 points: all of them at 30 % of the exits
+    r['clean'] = max(ang + stp + sq + wd - ex, 0); r['clean_parts'] = dict(angles=round(ang, 2), stairs=round(stp, 2), squiggle=round(sq, 2), widths=round(wd, 2), pad_exits=round(-ex, 2))
 else: r['clean'] = None
 if a.cost_usd is not None:
     q = a.cost_usd / a.ref_usd
@@ -209,7 +210,7 @@ r['facts'] = dict(unconnected=unc, drc=drc, unconnected_refill=unc_r, drc_refill
                   an_sum_mV=None if an_sum is None else round(an_sum), i2c_max_mV=None if i2c_max is None else round(i2c_max), n10=n10,
                   cross_mm=e.get('cross_mm'), same_mm=e.get('same_mm'), usd=a.cost_usd, x_ref=None if q is None else round(q, 2),
                   offsig=c.get('offangle_signal_n'), detour=round(td['detour'], 2) if td else None, bends_per_mm=round(td['bends_per_mm'], 3) if td else None,
-                  wsteps=c.get('wsteps_mid'), short=c.get('short_n'), stairs=c.get('stair_runs'), stairs_per_m=c.get('stair_runs_per_m'),
+                  wsteps=c.get('wsteps_mid'), short=c.get('short_n'), stairs=c.get('stair_runs'), bad_exits=None if 'exits_n' not in c else f"{c['exits_corner']} corner, {c['exits_side']} side, {c['exits_slant']} slanted of {c['exits_n']}", stairs_per_m=c.get('stair_runs_per_m'),
                   cls=c.get('class_main_share'), vias=c.get('vias'), connection_width_warn=w.get('connection_width', 0),
                   dangling=w.get('track_dangling', 0) + w.get('via_dangling', 0), isolated=w.get('isolated_copper', 0))
 if look: r['facts']['look'] = dict(verdict=look.get('verdict'), open=look.get('open'), kinds=sorted({f['kind'] for f in look.get('findings', []) if f.get('status', 'open') == 'open' and f.get('severity') != 'note'}))

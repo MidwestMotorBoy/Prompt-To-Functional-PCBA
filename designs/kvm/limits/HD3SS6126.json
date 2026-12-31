@@ -1,0 +1,80 @@
+{
+ "part": "HD3SS6126",
+ "pdf": "TI SLAS975, read 2026-12-27 through the web viewer, page numbers not kept",
+ "abs_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 4,
+   "page": 0,
+   "quote": "supply voltage -0.5 4"
+  },
+  {
+   "pins": [
+    "SSA0(p)",
+    "SSA0(n)",
+    "SSA1(p)",
+    "SSA1(n)",
+    "SSB0(p)",
+    "SSB0(n)",
+    "SSB1(p)",
+    "SSB1(n)",
+    "SSC0(p)",
+    "SSC0(n)",
+    "SSC1(p)",
+    "SSC1(n)"
+   ],
+   "max_v": 4,
+   "page": 0,
+   "quote": "differential I/O, SuperSpeed -0.5 4"
+  },
+  {
+   "pins": [
+    "HSA(p)",
+    "HSA(n)",
+    "HSB(p)",
+    "HSB(n)",
+    "HSC(p)",
+    "HSC(n)"
+   ],
+   "max_v": 7,
+   "page": 0,
+   "quote": "HS I/O -0.5 7"
+  },
+  {
+   "pins": [
+    "SEL",
+    "HS_OE"
+   ],
+   "max_v": 0.3,
+   "page": 0,
+   "quote": "control pins -0.5 VDD + 0.5 (held to 0.3)",
+   "follows": "VDD"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 3.6,
+   "page": 0,
+   "quote": "VDD 3.0 3.3 3.6"
+  }
+ ],
+ "facts": {
+  "VIH": {
+   "value": 2.0,
+   "unit": "V",
+   "page": 0,
+   "quote": "control high level 2 V minimum"
+  },
+  "VIL": {
+   "value": 0.8,
+   "unit": "V",
+   "page": 0,
+   "quote": "control low level 0.8 V maximum"
+  }
+ }
+}

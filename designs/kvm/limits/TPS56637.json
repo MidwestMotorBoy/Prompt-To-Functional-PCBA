@@ -1,0 +1,96 @@
+{
+ "part": "TPS56637",
+ "pdf": "TI SLVSEG1A, read 2026-12-27 (web text for the ratings, pages 3, 5, 18, 21, 28 and 29 seen)",
+ "abs_max": [
+  {
+   "pins": [
+    "VIN"
+   ],
+   "max_v": 32,
+   "page": 0,
+   "quote": "VIN -0.3 32"
+  },
+  {
+   "pins": [
+    "SW"
+   ],
+   "max_v": 32,
+   "page": 0,
+   "quote": "SW -0.3 32"
+  },
+  {
+   "pins": [
+    "BOOT"
+   ],
+   "max_v": 6,
+   "page": 0,
+   "quote": "BOOT-SW -0.3 6.0",
+   "follows": "SW"
+  },
+  {
+   "pins": [
+    "EN",
+    "FB",
+    "MODE",
+    "PG"
+   ],
+   "max_v": 6,
+   "page": 0,
+   "quote": "EN, FB, MODE, PG -0.3 6.0"
+  },
+  {
+   "pins": [
+    "PGND",
+    "AGND"
+   ],
+   "max_v": 0.3,
+   "page": 0,
+   "quote": "PGND, AGND -0.3 0.3"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VIN"
+   ],
+   "max_v": 28,
+   "page": 0,
+   "quote": "VIN 4.5 28"
+  },
+  {
+   "pins": [
+    "EN",
+    "FB",
+    "MODE",
+    "PG"
+   ],
+   "max_v": 5.5,
+   "page": 0,
+   "quote": "EN, FB, MODE, PG -0.1 5.5"
+  }
+ ],
+ "notes": [
+  "SW to ground, under 10 ns: -4 to 32.5 V.",
+  "Efficiency 12 V to 5 V at 4 A read off figure 18 (page 21): about 93.3 %."
+ ],
+ "facts": {
+  "VFB": {
+   "value": 0.6,
+   "unit": "V",
+   "page": 5,
+   "quote": "VFB 0.594 0.6 0.606 at 25 C"
+  },
+  "IOCL_MIN": {
+   "value": 6300,
+   "unit": "mA",
+   "page": 5,
+   "quote": "valley current limit 6.3 7.5 8.6 A"
+  },
+  "THETA_JA": {
+   "value": 49.1,
+   "unit": "K/W",
+   "page": 0,
+   "quote": "RthJA 49.1 C/W"
+  }
+ }
+}

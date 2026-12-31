@@ -6,6 +6,8 @@
             (a neck at a pin escape is fine; a step out in the run reads as random)
   widths_per_class  for signal nets: how many distinct widths each net uses (1 is ideal)
   zigzag    consecutive bends closer than 0.5 mm along a track chain (wiggles / jogs)
+  exits     bad pad exits (route/padexit.py): tracks that leave a pad over its corner, over the long side of a pin, or
+            slanted; share of all exits judged, a slant counting half; nets with a pour are not judged
   detour    signal length over shortest pad tree (from tidy.py style MST), share of nets over 1.5x
 PCB=<board> TAG=<tag> PRO=<template .kicad_pro> PYTHONPATH=<compare dir> python3 clean.py  -> ./clean_<tag>.json
 (ported from tools/grade/clean.py; only the template path changed: $PRO, default tools/score/template/board.kicad_pro)"""
@@ -64,6 +66,13 @@ st = stairs.measure({n: ss for n, ss in segs.items() if n not in zoned})
 sig_mm = sum(B.seglen(s) for n, ss in segs.items() if n not in zoned for s in ss)
 out.update(stair_runs=st['stair_runs'], stair_mm=st['stair_mm'], stair_segs=st['stair_segs'], signal_track_mm=round(sig_mm, 1),
            stair_runs_per_m=round(st['stair_runs'] / max(sig_mm / 1000, 1e-6), 1), worst_stair_nets=st['worst_stair_nets'])
+import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'route'))
+import padexit
+nx, bx = padexit.exits([dict(p, ref=fp['ref']) for fp in B.FP for p in fp['pads']], B.SEG, B.VIA, zoned)
+kx = collections.Counter(b['kind'] for b in bx)
+out.update(exits_n=nx, exits_corner=kx['corner'], exits_side=kx['side'], exits_slant=kx['slant'],
+           exits_bad_share=round((kx['corner'] + kx['side'] + 0.5 * kx['slant']) / max(nx, 1), 4), worst_exit_parts=collections.Counter(b['ref'] for b in bx).most_common(8))
+json.dump(bx, open(f'exits_{TAG}.json', 'w'), indent=0)
 out['distinct_widths'] = len(widths_all)
 out['width_mm'] = {str(w): round(v, 1) for w, v in sorted(widths_all.items())}
 out['worst_offangle_nets'] = worst.most_common(8)

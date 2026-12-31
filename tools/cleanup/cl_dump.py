@@ -24,7 +24,8 @@ for f in b.GetFootprints():
         dr = p.GetDrillSize(); hole = None
         if p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH) and dr.x > 0:
             hs = p.GetEffectiveHoleShape(); hole = dict(a=(mm(hs.GetSeg().A.x), mm(hs.GetSeg().A.y)), b=(mm(hs.GetSeg().B.x), mm(hs.GetSeg().B.y)), r=mm(hs.GetWidth()) / 2)
-        out["pads"].append(dict(ref=f.GetReference(), num=p.GetNumber(), net=p.GetNetname(), x=mm(p.GetPosition().x), y=mm(p.GetPosition().y),
+        out["pads"].append(dict(ref=f.GetReference(), num=p.GetNumber(), net=p.GetNetname(), x=mm(p.GetPosition().x), y=mm(p.GetPosition().y), w=mm(p.GetSize().x), h=mm(p.GetSize().y), rot=p.GetOrientationDegrees(),
+                                shape={pcbnew.PAD_SHAPE_CIRCLE: 'circle', pcbnew.PAD_SHAPE_OVAL: 'oval'}.get(p.GetShape(), 'rect'),
                                 npth=p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH, hole=hole, shapes=shapes))
 for t in b.GetTracks():
     u = t.m_Uuid.AsString()

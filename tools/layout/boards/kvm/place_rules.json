@@ -1,0 +1,359 @@
+{
+ "_doc": "Placement rules for the KVM board (designs/kvm). Distances in mm; 'near' gaps are courtyard edge to courtyard edge. Layout budgets and rules are in designs/kvm/budgets.json.",
+ "fixed_prefix": [
+  "H"
+ ],
+ "fixed": [
+  "J101",
+  "J301",
+  "J302",
+  "J401",
+  "J402",
+  "J501",
+  "J502",
+  "J503",
+  "SW601",
+  "J403",
+  "J404"
+ ],
+ "top_only": true,
+ "top_only_why": "assembly on one side",
+ "plane_nets": [
+  "GND"
+ ],
+ "pour_nets": [
+  "5V",
+  "3V3",
+  "1V1"
+ ],
+ "via": {
+  "d": 0.45,
+  "clr": 0.13,
+  "search_mm": 1.6
+ },
+ "fine_pitch_mm": 0.65,
+ "serve_mm": [
+  [
+   0.011,
+   1.5
+  ],
+  [
+   1.0,
+   2.5
+  ],
+  [
+   10.0,
+   4.0
+  ],
+  [
+   1000000000.0,
+   10.0
+  ]
+ ],
+ "waive_serves": {},
+ "power_parts": [
+  "J101",
+  "F101",
+  "Q101",
+  "U101",
+  "L101",
+  "U102",
+  "L102",
+  "U103",
+  "U401",
+  "U402"
+ ],
+ "near": [
+  {
+   "a": "Y201",
+   "b": [
+    "U201"
+   ],
+   "max": 4,
+   "why": "crystal at XI / XO"
+  },
+  {
+   "a": "C270",
+   "b": [
+    "Y201"
+   ],
+   "max": 1.5,
+   "why": "crystal load capacitor"
+  },
+  {
+   "a": "C271",
+   "b": [
+    "Y201"
+   ],
+   "max": 1.5,
+   "why": "crystal load capacitor"
+  },
+  {
+   "a": "R201",
+   "b": [
+    "U201"
+   ],
+   "max": 2,
+   "why": "USB_R1 at its pin"
+  },
+  {
+   "a": "C102",
+   "b": [
+    "U101"
+   ],
+   "max": 1.5,
+   "why": "hot loop"
+  },
+  {
+   "a": "C105",
+   "b": [
+    "U101"
+   ],
+   "max": 3,
+   "why": "boot capacitor"
+  },
+  {
+   "a": "L101",
+   "b": [
+    "U101"
+   ],
+   "max": 4,
+   "why": "switch node short"
+  },
+  {
+   "a": "L102",
+   "b": [
+    "U102"
+   ],
+   "max": 3,
+   "why": "switch node short"
+  },
+  {
+   "a": "C111",
+   "b": [
+    "U102"
+   ],
+   "max": 1.5,
+   "why": "hot loop"
+  },
+  {
+   "a": "U511",
+   "b": [
+    "J501"
+   ],
+   "max": 5,
+   "why": "ESD array at the HDMI connector"
+  },
+  {
+   "a": "U512",
+   "b": [
+    "J501"
+   ],
+   "max": 5,
+   "why": "ESD array at the HDMI connector"
+  },
+  {
+   "a": "U513",
+   "b": [
+    "J501"
+   ],
+   "max": 5,
+   "why": "ESD array at the HDMI connector"
+  },
+  {
+   "a": "U521",
+   "b": [
+    "J502"
+   ],
+   "max": 5,
+   "why": "ESD array at the HDMI connector"
+  },
+  {
+   "a": "U522",
+   "b": [
+    "J502"
+   ],
+   "max": 5,
+   "why": "ESD array at the HDMI connector"
+  },
+  {
+   "a": "U523",
+   "b": [
+    "J502"
+   ],
+   "max": 5,
+   "why": "ESD array at the HDMI connector"
+  },
+  {
+   "a": "U531",
+   "b": [
+    "J503"
+   ],
+   "max": 5,
+   "why": "ESD array at the HDMI connector"
+  },
+  {
+   "a": "U532",
+   "b": [
+    "J503"
+   ],
+   "max": 5,
+   "why": "ESD array at the HDMI connector"
+  },
+  {
+   "a": "U533",
+   "b": [
+    "J503"
+   ],
+   "max": 5,
+   "why": "ESD array at the HDMI connector"
+  },
+  {
+   "a": "U311",
+   "b": [
+    "J301"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U312",
+   "b": [
+    "J301"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U313",
+   "b": [
+    "J301"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U321",
+   "b": [
+    "J302"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U322",
+   "b": [
+    "J302"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U323",
+   "b": [
+    "J302"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U411",
+   "b": [
+    "J401"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U412",
+   "b": [
+    "J401"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U413",
+   "b": [
+    "J401"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U421",
+   "b": [
+    "J402"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U422",
+   "b": [
+    "J402"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U423",
+   "b": [
+    "J402"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U431",
+   "b": [
+    "J403"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U432",
+   "b": [
+    "J403"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U433",
+   "b": [
+    "J403"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U441",
+   "b": [
+    "J404"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U442",
+   "b": [
+    "J404"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  },
+  {
+   "a": "U443",
+   "b": [
+    "J404"
+   ],
+   "max": 3,
+   "why": "ESD array at the USB-C connector"
+  }
+ ],
+ "fine_pitch_prefix": [
+  "U"
+ ]
+}

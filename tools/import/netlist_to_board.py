@@ -1,5 +1,6 @@
-"""netlist_to_board.py <netlist.json> <mech.json> <settings board.kicad_pcb> <out.kicad_pcb> [--fplib=/usr/share/kicad/footprints]
-(KiCad's python: needs pcbnew and the footprint libraries.)
+"""netlist_to_board.py <netlist.json> <mech.json> <settings board.kicad_pcb> <out.kicad_pcb> [--fplib=/usr/share/kicad/footprints[:more:folders]]
+(KiCad's python: needs pcbnew and the footprint libraries. --fplib may list several folders of .pretty libraries, ":"
+between them: a design's own footprints beside KiCad's.)
 
 Makes the first board of a design from the code netlist (spikes/01-blocks-as-code kernel: comps, nets, nc), which
 kicad-cli cannot do ("Update PCB from Schematic" exists only in the KiCad window):
@@ -52,9 +53,11 @@ for n in nl["nets"]:
 
 def load(fpid):
     lib, name = fpid.split(":", 1)
-    fp = pcbnew.FootprintLoad(os.path.join(FPLIB, lib + ".pretty"), name)
-    if fp is None: sys.exit("no footprint %s" % fpid)
-    return fp
+    for root in FPLIB.split(":"):
+        d = os.path.join(root, lib + ".pretty")
+        fp = pcbnew.FootprintLoad(d, name) if os.path.isdir(d) else None
+        if fp is not None: return fp
+    sys.exit("no footprint %s" % fpid)
 
 # 4. parts
 errs, warns = [], []; px, py = mech.get("park", [x1 + 10, y0]); k = 0
