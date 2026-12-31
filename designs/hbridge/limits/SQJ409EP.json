@@ -1,5 +1,9 @@
-{"part": "SQJ409EP", "pdf": "sqj409ep.pdf (Vishay 77707; not in the repo)",
+{
+ "part": "SQJ409EP",
+ "pdf": "sqj409ep.pdf (Vishay 77707, Rev. B, 07-Mar-2022; not in the repo)",
  "abs_max": [
-  {"pins": ["D"], "max_v": 40, "page": 0, "quote": "KiCad library description: -40V Vds (P-channel; checked here against the drain net's highest voltage, a reverse supply is -25 V)"},
-  {"pins": ["G"], "ref": "S", "max_v": 20, "page": 0, "quote": "UNVERIFIED from memory: VGS +-20"}],
- "no_limit": [{"pins": ["S"], "why": "source is the reference terminal: the drain and gate rows are relative to it"}]}
+  {"pins": ["D"], "max_v": 40, "page": 1, "quote": "values read from the PDF 2026-12-28, not a verbatim line: VDS -40 V (P-channel; checked here against the drain net's highest voltage, a reverse supply is -24 V)"},
+  {"pins": ["G"], "max_v": 20, "ref": "S", "page": 1, "quote": "values read from the PDF 2026-12-28, not a verbatim line: VGS +-20 V"}],
+ "no_limit": [
+  {"pins": ["S"], "why": "source is the reference terminal: the drain and gate rows are relative to it"}]
+}

@@ -59,7 +59,7 @@ requirements:
     status: open
     rationale: >
       SMBJ28A clamps at 45.4 V at full pulse; 46 V is the max_v of every supply-side net. README open item 8:
-      the 50 V capacitors on VIN have 10 % margin at that level, and the LMR16006's recommended maximum is 40 V.
+      the 50 V capacitors on VIN have 10 % margin at that level, and the LMR16006's recommended maximum is 60 V.
     verification: {method: gate, check: intent gate clamp rule on D102}
     consumers: [top.py, limits]
 
@@ -209,7 +209,7 @@ requirements:
     source: assumed
     status: open
     rationale: >
-      BAV199DW to AVDD and ground, a 5 V TVS on EXC+ only. README open item 5: the AVDD rise in a strike was not
+      BAV199 (one per signal line) to AVDD and ground, a 5 V TVS on EXC+ only. README open item 5: the AVDD rise in a strike was not
       checked, a clamp on AVDD may be needed.
     verification: {method: analysis, check: AVDD rise in an IEC 61000-4-2 strike}
     consumers: [top.py]
@@ -350,7 +350,7 @@ budgets:
     req: MECH-001
     util_max: 0.60
     parts:
-      - {what: 0603 passives and LED, class: chip_0603, n: 38}
+      - {what: 0603 passives and LEDs, class: chip_0603, n: 40}
       - {what: 0805 ferrites and resistors, class: chip_0805, n: 5}
       - {what: 1206 capacitors (C0G and 50 V), class: chip_1206, n: 7}
       - {what: polyfuse 1812, class: chip_1812, n: 1}
@@ -359,8 +359,8 @@ budgets:
       - {what: STM32G030 TSSOP-20, class: tssop, n: 1}
       - {what: SP3485 SOIC-8, class: soic, n: 1}
       - {what: LMR16006X SOT-23-6, LP5907 and AP2112K SOT-23-5, class: sot23_5_6, n: 3}
-      - {what: BAV199DW SOT-363, area_mm2: 6.4, n: 1}
-      - {what: SM712 SOT-23, class: sot23, n: 1}
+      - {what: BAV199 and SM712 SOT-23, class: sot23, n: 3}
+      - {what: test pads, area_mm2: 4.0, n: 13}
       - {what: SS16 SMA, class: sma, n: 2}
       - {what: SMBJ28A SMB, class: smb, n: 1}
       - {what: PESD5V0S1BA SOD-323, class: sod323, n: 1}

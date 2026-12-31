@@ -1,0 +1,166 @@
+{
+ "board": "sensor",
+ "role": "circuit",
+ "findings": [
+  {
+   "id": "sensor-C1",
+   "severity": "should_fix",
+   "title": "No terminal, header or jumper has its function or polarity printed on the board",
+   "where": "J101 (105.3,109.0)=VIN_RAW,(105.3,112.5)=GND; J601 (105.3,120.2)=A,(105.3,123.7)=B,(105.3,127.2)=GND; J401 (148.7,127.3 up to 113.3)=SHIELD,EXC-,EXC+,SIG-,SIG+; J501; JP601; F.Silkscreen",
+   "evidence": "pcbnew dump of clean.kicad_pcb: the only board-level drawings are 4 Edge.Cuts lines; no footprint value and no extra text is on F.Silkscreen, so silk carries reference designators and pin-1 triangles only (also visible in fab/sensor-top.png). J101 and J601 are both 3.5 mm terminals on the same left edge. J401's order (shield, EXC-, EXC+, SIG-, SIG+, pin 1 at the bottom) is this design's own. D101 blocks a reversed supply on J101, but nothing upstream limits a supply put on J601: BUS_A/BUS_B meet D601 (SM712, 12 V working, limits/SM712.json, from memory) directly and F101 is only in VIN_RAW.",
+   "evidence_source": "computed",
+   "consequence": "The user must open the schematic to wire each of 10 screws. Swapped bridge wires give a wrong or saturated reading; 24 V landed on the RS-485 terminal goes into D601 with no fuse on this board.",
+   "fix": "Add F.Silkscreen text beside each screw: J101 '+12-24V' / 'GND'; J601 'A' 'B' 'GND'; J401 'SHD' 'E-' 'E+' 'S-' 'S+'; J501 '3V3 CLK GND DIO RST'; JP601 '120R'.",
+   "confidence": 0.9,
+   "missed_because": "ERC, DRC and the gates check copper and nets; none asks whether a person can read what a connector pin is. The names exist only as symbol values/notes, which are not drawn on silk.",
+   "general_rule": "Every connector pin a person wires, and every jumper, must have its function (and polarity) on visible silkscreen. Generate the text from the net or pin names and check that it exists and is not covered.",
+   "checkable": "code"
+  },
+  {
+   "id": "sensor-C2",
+   "severity": "improve",
+   "title": "The bring-up plan sets the ADC to no mains rejection, leaving 50 Hz only about 18 dB down",
+   "where": "U401 ADS1220 register 02h; designs/sensor/bringup/plan.md stage S4D setup and check S4D.ADC.regs (expects 0E 04 40 00); hints.json",
+   "evidence": "02h = 40h is VREF=01 (REFP0/REFN0, right) and 50/60[1:0]=00 'No 50Hz or 60Hz rejection' (ADS1220 SBAS501D Table 8-13, p.45). Figure 8-15 (p.28, DR 20 SPS, 00b) reads about -18 dB at 50 Hz. Section 6.5 (p.7) gives 90 dB for 50 or 60 Hz +/-3 % with 01b (external clock). TI's bridge example uses 98h, i.e. 01b (Table 9-6, p.63). The board's filter does not help: 1/(2 pi x 2 k x (100 n + 5 n)) = 758 Hz. 10 uV of 50 Hz pickup would appear as about 1.3 uV against the 0.09 uV noise figure. The plan's basis note does suggest 50h for 50 Hz mains, but only as an afterthought for one noise check.",
+   "evidence_source": "datasheet",
+   "consequence": "On 50 Hz mains, readings jitter by many times the expected 95 nV and the S6 noise checks are blamed on the layout.",
+   "fix": "Use 02h = 50h (simultaneous 50/60 Hz rejection) in the plan and in firmware; expected read-back 0E 04 50 00.",
+   "confidence": 0.85,
+   "missed_because": "The plan's register check compares read-back with the chosen value; nothing compares the chosen value with the application.",
+   "general_rule": "For every configurable IC, decode each field of the start-up register values against the application, not just the fields that make the part respond. A low-rate bridge or sensor ADC needs its mains filter on.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "sensor-C3",
+   "severity": "improve",
+   "title": "No test point, no ground hook and no power indicator",
+   "where": "Whole board: 69 parts, zero TestPoint footprints; only LED is D501 on U501 pin 15",
+   "evidence": "Netlist/PCB: no test points. AVDD, 5V0, 5V0_A, VIN, SW, SPI, RS485_TX/RX/DE and DRDY appear only on part pads; only 3V3, SWD and NRST reach a header. Ground for a probe is J501.3 or a terminal screw. D501 is driven by an MCU pin, which is high-Z after reset, so a blank board shows nothing. The board's own bring-up plan asks for scope readings on AVDD, SW, DRDY, DE and TX.",
+   "evidence_source": "computed",
+   "consequence": "At first power the person sees no sign of life and must hold probes on 0603 pads and 0.65 mm pins next to 24 V parts; a slip can short a pin.",
+   "fix": "Add 1 mm pads for GND (2x), VIN, 5V0, AVDD, 3V3, DRDY, DE, TX and RX; add an LED with 2.2k to 4.7k on the digital 3V3 rail (not AVDD).",
+   "confidence": 0.8,
+   "missed_because": "No gate compares the nets that the bring-up plan measures with the nets that have a probe point.",
+   "general_rule": "Every net the bring-up plan measures needs a named test pad or header pin, with a ground point nearby, and at least one indicator must work with a blank MCU.",
+   "checkable": "code"
+  },
+  {
+   "id": "sensor-C4",
+   "severity": "improve",
+   "title": "C501 has an MPN and an LCSC number for two different capacitors, and the MPN is under the stated voltage",
+   "where": "C501 (3V3 to GND): value '4.7u 10V', MPN CL10A475KQ8NNNC, LCSC C19666; top.py line 189, fab/sensor-bom.csv",
+   "evidence": "LCSC C19666 is CL10A475KO8NNNC, 16 V (LCSC product page). CL10A475KQ8NNNC is a 6.3 V part (DigiKey product page), below the '10V' in the value. usbhub/top.py pairs C19666 with ...KO8NNNC; hvboost, hbridge and pdtap repeat the mismatched pair.",
+   "evidence_source": "web",
+   "consequence": "No electrical failure at 3.3 V. The assembler or a second source may query the line, or fit a 6.3 V part where the drawing says 10 V; the same copied line could matter on a higher rail.",
+   "fix": "Set MPN CL10A475KO8NNNC and value '4.7u 16V' here and in the other three designs.",
+   "confidence": 0.9,
+   "missed_because": "The BOM step checks that fields are present, not that MPN, LCSC number and value describe the same part.",
+   "general_rule": "Check each distinct (LCSC, MPN, value) triple once against the supplier record and decode the rating from the MPN; keep the triples in one shared table instead of copying them.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: ADS1220 figures from memory",
+   "status": "FIXED",
+   "note": "Confirmed in SBAS501D: 0.09 uVrms (0.41 uVpp) at 20 SPS gain 128; fMOD 256 kHz; abs max 7 V supplies, inputs +/-0.3 V beyond rails, 10 mA; reference current +/-10 nA. limits/ still says UNVERIFIED."
+  },
+  {
+   "item": "README 2: buck frequency near 3 x fMOD",
+   "status": "STILL THERE",
+   "note": "LMR16006X 595/700/805 kHz (SNVSA24 7.6) includes 768 kHz."
+  },
+  {
+   "item": "README 3: pulse skipping at light load",
+   "status": "STILL THERE",
+   "note": "ECO mode when peak inductor current is under 80 mA (8.4.2); real load about 14 mA."
+  },
+  {
+   "item": "README 4: BAV199DW pinout",
+   "status": "UNCLEAR",
+   "note": "Maker's drawing not readable here. KiCad's drawing gives pairs (1,6,2) and (4,3,5), its pin names suggest (1,3,2) and (4,6,5). The board ties both anodes (1,4) to GND and both cathodes (2,5) to AVDD with signals on 3 and 6, so it clamps correctly under either reading. The remaining risk is only whether 1/4 are the anodes and 2/5 the cathodes."
+  },
+  {
+   "item": "README 5: ESD path into AVDD",
+   "status": "STILL THERE",
+   "note": "Rough estimate: 8 kV x 150 pF = 1.2 uC into about 2.1 uF on AVDD is +0.6 V, under the 7 V rating; ignores inductance. README says AVDD has 10 uF; the netlist has C303 1u + C411 1u + C410 100n."
+  },
+  {
+   "item": "README 6: AIN2/AIN3 open",
+   "status": "FIXED",
+   "note": "Allowed; AIN3/REFN1 should be left floating (SBAS501D 9.1.5)."
+  },
+  {
+   "item": "README 7: PGA common mode",
+   "status": "FIXED",
+   "note": "Limits at gain 128, 6.2 mV: max(0.2+0.40, 0.825)=0.83 V to 2.70 V; bridge sits at 1.65 V (Eq. 12-14)."
+  },
+  {
+   "item": "README 8: clamp level against 50 V capacitors",
+   "status": "STILL THERE",
+   "note": "README's 40 V recommended maximum is wrong: the sheet gives VIN 60 V recommended, 65 V absolute."
+  },
+  {
+   "item": "README 9: RS-485 not isolated, no bias",
+   "status": "STILL THERE",
+   "note": "SP3485 table 2 gives RO=1 for open/shorted and at -50 mV, so an idle terminated bus reads 1. The bring-up text that fail-safe covers open inputs only does not match that table. Bus pins are rated +/-15 V, not -8/+12.5 V."
+  },
+  {
+   "item": "README 10: STM32G030 pin functions",
+   "status": "FIXED",
+   "note": "DS12991 AF table: PA5/6/7 SPI1 AF0; PA1/2/3 USART2 RTS_DE/TX/RX AF1; Table 9: USART2 has Driver Enable; TSSOP20 pinout matches."
+  },
+  {
+   "item": "README 11: missing LCSC numbers",
+   "status": "STILL THERE",
+   "note": "20 lines in ORDER-NOTES. L201 FNR4030S220MT is C167883 (web), saturation 1.4 A, rated 1.2 A, 292 mohm, against the buck's 1.2 A typical peak limit."
+  },
+  {
+   "item": "README 12: terminal wire-entry side",
+   "status": "UNCLEAR",
+   "note": "Not checked; layout role."
+  },
+  {
+   "item": "README 13: no review, bring-up plan or firmware",
+   "status": "FIXED",
+   "note": "A bring-up plan now exists; firmware still does not."
+  },
+  {
+   "item": "schcheck: R401/R402 rating into a shorted cable",
+   "status": "FIXED",
+   "note": "Now 1206 0.75 W: 0.27 W each for EXC+ to EXC-. EXC+ to ground is still over rating: 3.3 V/10 ohm = 0.33 A, 1.09 W in R401 (LP5907 limit is 500 mA typical). The bring-up hazard text still describes 0603, 0.1 W parts."
+  },
+  {
+   "item": "schcheck: LMR16006X on-time / RS-485 bias (both NOT REAL)",
+   "status": "FIXED",
+   "note": "Agree with both dismissals."
+  },
+  {
+   "item": "Bring-up: bus level below 1.5 V with 10 ohm series resistors",
+   "status": "STILL THERE",
+   "note": "1.5 V minimum into 54 ohm at U601, less R603+R604 = 20 ohm: about 1.1 to 1.25 V at J601 on a doubly terminated bus. Still well over the 0.2 V receiver threshold."
+  }
+ ],
+ "checked_ok": [
+  "All pins of U201, U301, U302, U401, U501 and U601 against the datasheet pin tables: numbers and nets match; ADS1220 CLK to DGND selects the internal oscillator.",
+  "Buck: 0.765 x (1+56/10) = 5.05 V, under LP5907's 5.5 V input maximum; ripple at 26.4 V = 0.27 A with 22 uH; values match TI's 5 V example apart from 56k for 54.9k. SHDN is tied straight to VIN where TI shows 100 k (8.3.4); both pins share the 65 V rating, so not raised as a finding.",
+  "RS-485 DE has a pull-down, RO a pull-up while disabled, ADC CS a pull-up: safe with the MCU blank or in reset.",
+  "REFP0/REFN0 stay in range (EXC- at 89 mV); 1 k resistors keep DC clamp current into the ADC under 1 mA.",
+  "SWD header order 3V3, SWCLK, GND, SWDIO, NRST; the MCU can be programmed blank.",
+  "LDO heat small: U302 0.12 W, U301 about 0.02 W; U301 0.29 W with the excitation shorted.",
+  "LED: about 0.6 mA with a 2.7 V typical LED (web listing) and 1 k from 3.3 V: visible, though the bring-up plan says 1.2 mA."
+ ],
+ "good_practice": [
+  "Reference taken at the sensor connector behind the current-limiting resistors, with matching RC filters on reference and signal, so resistor and rail tolerance drop out.",
+  "Separate LDO for AVDD behind a ferrite, feeding only the ADC analog side and the bridge.",
+  "Series diode ahead of a unidirectional TVS: a reversed supply never forward-biases the clamp.",
+  "C0G capacitors on ADC and reference inputs; low-leakage diode clamps instead of a TVS array on the signal lines.",
+  "Every enable and chip select has a resistor that sets the safe state while the MCU is in reset."
+ ],
+ "not_checked": [
+  "BAV199DW, SM712, SMBJ28A, PESD5V0S1BA and polyfuse datasheets: not in ds/, and the maker hosts tried were blocked or gave no pin drawing.",
+  "ADC supply ramp: SBAS501D 9.3.2 asks for slower than 1 V per 50 us. AP2112 start-up is 20 us typical and LP5907 80 us typical, but both follow the buck's soft start, whose 5 V ramp is not specified. Scope DVDD and AVDD at first power and have firmware send RESET.",
+  "DC-bias loss of the ceramic capacitors: no maker curves available.",
+  "Stock and price: not allowed. Placement, routing and terminal wire entry: layout role."
+ ]
+}

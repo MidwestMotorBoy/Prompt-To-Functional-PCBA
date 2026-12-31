@@ -1,0 +1,120 @@
+{
+ "part": "TPS22965",
+ "pdf": "tps22965.pdf",
+ "pdf_about": "(TI SLVSBJ0F, August 2016, read 2026-12-27; not in the repo)",
+ "abs_max": [
+  {
+   "pins": [
+    "VIN"
+   ],
+   "max_v": 6,
+   "page": 5,
+   "quote": "VIN Input voltage –0.3 6 V"
+  },
+  {
+   "pins": [
+    "VOUT"
+   ],
+   "max_v": 6,
+   "page": 5,
+   "quote": "VOUT Output voltage –0.3 6 V"
+  },
+  {
+   "pins": [
+    "VBIAS"
+   ],
+   "max_v": 6,
+   "page": 5,
+   "quote": "VBIAS Bias voltage –0.3 6 V"
+  },
+  {
+   "pins": [
+    "ON"
+   ],
+   "max_v": 6,
+   "page": 5,
+   "quote": "VON On voltage –0.3 6 V"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VIN",
+    "VBIAS"
+   ],
+   "max_v": 5.7,
+   "page": 5,
+   "quote": "VBIAS Bias voltage 2.5 5.7 V"
+  },
+  {
+   "pins": [
+    "ON"
+   ],
+   "max_v": 5.7,
+   "page": 5,
+   "quote": "VON ON voltage 0 5.7 V"
+  }
+ ],
+ "cap_on": [
+  {
+   "pins": [
+    "CT"
+   ],
+   "rating_v": 25,
+   "page": 17,
+   "quote": "the minimum voltage rating for the CT capacitor must be 25 V"
+  },
+  {
+   "pins": [
+    "VIN"
+   ],
+   "min_uf": 1,
+   "page": 5,
+   "quote": "CIN Input capacitor 1 (1) µF"
+  }
+ ],
+ "no_limit": [
+  {
+   "pins": [
+    "CT"
+   ],
+   "why": "output of the slew control: the part itself drives it to as much as 12 V (p.17); nothing else is on the net"
+  }
+ ],
+ "facts": {
+  "ON_VIH": {
+   "value": 1.1,
+   "unit": "V",
+   "page": 5,
+   "quote": "VIH High-level input voltage, ON VBIAS = 2.5 V to 5.7 V 1.1 5.7 V"
+  },
+  "RON_MAX": {
+   "value": 25,
+   "unit": "mohm",
+   "page": 6,
+   "quote": "–40°C to +105°C 25"
+  },
+  "IMAX": {
+   "value": 6,
+   "unit": "A",
+   "page": 5,
+   "quote": "IMAX Maximum continuous switch current 6 A"
+  },
+  "THETA_JA": {
+   "value": 72.3,
+   "unit": "K/W",
+   "page": 6,
+   "quote": "RθJA Junction-to-ambient thermal resistance 72.3"
+  },
+  "LOAD_SWITCH": {
+   "value": 1,
+   "unit": "",
+   "page": 1,
+   "quote": "TPS22965 5.7-V, 6-A, 16-mΩ On-Resistance Load Switch: passes VIN to VOUT, regulates nothing (read by the bring-up planner)"
+  }
+ },
+ "notes": [
+  "Pulsed switch current 8 A for under 300 us at 2 % duty (p.5). No current limit and no safe-operating-area curve.",
+  "VIN must not be above VBIAS for the RON in the table: both pins are on 5V_SW."
+ ]
+}

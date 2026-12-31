@@ -1,10 +1,14 @@
-{"part": "IPD50R380CE", "pdf": "Infineon-IPD50R380CE-DS-v02_01-en.pdf (not in the repo; infineon.com returned only the qualification report)",
+{
+ "part": "IPD50R380CE",
+ "pdf": "ipd50r380ce.pdf (Infineon, Rev. 2.3, 2016-06-13; not in the repo)",
  "abs_max": [
   {"pins": ["D"], "max_v": 500, "page": 0, "quote": "KiCad library description: 14.1A Id, 500V Vds, CoolMOS N-Channel Power MOSFET, 380mOhm Ron, 24.8nC Qg (typ), TO-252-2"},
-  {"pins": ["G"], "ref": "S", "max_v": 20, "page": 0, "quote": "UNVERIFIED from memory: VGS static +-20 V (the qualification report's gate-bias test runs at VGS = +/-20V)"}],
- "no_limit": [{"pins": ["S"], "why": "source is the reference terminal: the drain and gate rows are relative to it"}],
+  {"pins": ["G"], "max_v": 20, "ref": "S", "page": 3, "quote": "values read from the PDF 2026-12-28, not a verbatim line: table 2: VGS -20 to 20 V static, -30 to 30 V AC (f > 1 Hz)"}],
+ "no_limit": [
+  {"pins": ["S"], "why": "source is the reference terminal: the drain and gate rows are relative to it"}],
  "facts": {
-  "RDS_ON": {"value": 380, "unit": "mohm", "page": 0, "quote": "KiCad library description: 380mOhm Ron (at VGS = 10 V per the datasheet, UNVERIFIED; this design drives the gate at 7.2 V)"},
-  "QG": {"value": 24.8, "unit": "nC", "page": 0, "quote": "KiCad library description: 24.8nC Qg (typ)"},
-  "COSS_ER_PF": {"value": 45, "unit": "pF", "page": 0, "quote": "UNVERIFIED from memory, order of magnitude only: energy-related output capacitance about 45 pF (0 to 400 V). Used for the loop-inductance budget in budgets.json, not by the gate"},
-  "VGS_TH_MAX": {"value": 3.5, "unit": "V", "page": 0, "quote": "UNVERIFIED from memory: VGS(th) 2.5 3 3.5 V"}}}
+  "RDS_ON": {"value": 380, "unit": "mohm", "page": 4, "quote": "values read from the PDF 2026-12-28, not a verbatim line: RDS(on) 0.35 typ, 0.38 ohm max at VGS = 13 V, ID = 3.2 A, 25 C; 0.90 typ at 150 C. This design drives the gate at 7.2 V, where the table gives no value"},
+  "QG": {"value": 24.8, "unit": "nC", "page": 4, "quote": "values read from the PDF 2026-12-28, not a verbatim line: Qg 24.8 nC typ at 400 V, 3.9 A, VGS 0 to 10 V"},
+  "COSS_ER_PF": {"value": 32, "unit": "pF", "page": 4, "quote": "values read from the PDF 2026-12-28, not a verbatim line: Co(er) 32 pF typ, VGS = 0, VDS 0 to 400 V. The earlier 45 pF was from memory. Sets the loop-inductance budget in budgets.json"},
+  "VGS_TH_MAX": {"value": 3.5, "unit": "V", "page": 4, "quote": "values read from the PDF 2026-12-28, not a verbatim line: V(GS)th 2.50 3 3.50 V at ID = 0.26 mA"}}
+}

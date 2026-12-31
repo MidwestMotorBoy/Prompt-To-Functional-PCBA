@@ -1,0 +1,34 @@
+{
+ "part": "SRR1210-330M",
+ "pdf": "SRR1210 series sheet (Bourns; farnell.com/datasheets/2264698.pdf; not in the repo), read 2026-12-27 through a web fetch that returns answers, not pages: numbers as reported, quotes not verbatim",
+ "abs_max": [],
+ "no_limit": [
+  {
+   "pins": [
+    "1",
+    "2"
+   ],
+   "why": "no voltage rating given for winding to core (README open item)"
+  }
+ ],
+ "facts": {
+  "ISAT": {
+   "value": 3.7,
+   "unit": "A",
+   "page": 1,
+   "quote": "fetch: Isat 3.7 A, inductance drop 20 % typ at Isat"
+  },
+  "IRMS": {
+   "value": 4.4,
+   "unit": "A",
+   "page": 1,
+   "quote": "fetch: Irms 4.4 A, temperature rise 40 C typ at Irms"
+  },
+  "DCR": {
+   "value": 52,
+   "unit": "mohm",
+   "page": 1,
+   "quote": "fetch: DCR 52 mohm max"
+  }
+ }
+}

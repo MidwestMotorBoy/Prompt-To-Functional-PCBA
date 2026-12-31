@@ -1,5 +1,5 @@
 {
- "_doc": "Bring-up facts for hvboost that the netlist cannot carry. HAZARDOUS VOLTAGE BOARD (171 V DC, 225 V in a fault, 2.1 uF): read designs/hvboost/README.md 'Safety' first. PAPER PLAN, written 2026-12-26, not tried on hardware; the board itself is unreviewed and unbuilt. Every HV step is done by a person at the bench, never by an agent or a script. Sources of the facts: LT3757 = lt3757-3757a.pdf (Analog Devices) read through a web fetch that returns answers, not pages (page numbers as reported by the fetch, quotes not verbatim); HT75xx-1 = Holtek datasheet Rev 2.30 read the same way; SMAJ = Littelfuse SMAJ series sheet read the same way; everything else is marked UNVERIFIED from memory. Numbers computed here are from the resistor values in top.py with nominal parts.",
+ "_doc": "Bring-up facts for hvboost that the netlist cannot carry. HAZARDOUS VOLTAGE BOARD (171 V DC, up to 225 V in a fault, 2.1 uF): read designs/hvboost/README.md 'Safety' first. PAPER PLAN, written 2026-12-26, revised 2026-12-27 for the new over-voltage shutdown, the reverse-blocking FET and the test points; not tried on hardware; the board itself is unbuilt. Every HV step is done by a person at the bench, never by an agent or a script. Sources of the facts: LT3757 = lt3757-3757a.pdf (Analog Devices) read through a web fetch that returns answers, not pages (page numbers as reported by the fetch, quotes not verbatim); HT75xx-1 = Holtek datasheet Rev 2.30 read the same way; SMAJ = Vishay and Littelfuse SMAJ series sheets, AO4485 = Alpha & Omega sheet, SRR1210 = Bourns sheet, MMBT3904 = onsemi sheet, read the same way; simulated = designs/hvboost/sim/ovp.py and tools/sim (models, not measurements); everything else is marked UNVERIFIED from memory. Numbers computed here are from the resistor values in top.py with nominal parts.",
  "sources": [
   {
    "id": "vin",
@@ -52,7 +52,8 @@
    "setup": "Right after S1, before any power. Nothing connected, JP201 jumper removed, no wires in J301. The four 'stays off' lines are the proof that the board is discharged before the ohm readings.",
    "stop_if": [
     "FBX to GND is not 10.1 kohm: the feedback bottom resistor is wrong or missing, the converter must not be enabled",
-    "SW_SRC to GND is not a dead short through R207: the current limit would not work"
+    "SW_SRC to GND is not a dead short through R207: the current limit would not work",
+    "OVP_B or D202 reads wrong: the over-voltage shutdown is missing, the converter must not be enabled"
    ],
    "checks": [
     {
@@ -69,15 +70,15 @@
     {
      "id": "R.FBX",
      "kind": "r",
-     "what": "FBX to GND (R212 in place and the right value)",
-     "measure": "DMM ohms at R212, black on GND",
+     "what": "FBX to GND, read twice: at R212, and at pin 2 of U201 itself (R212 in place, right value, and the FBX pin soldered)",
+     "measure": "DMM ohms, black on GND (TP2): red on the pad of R212, then with a needle tip on the LEAD of U201 pin 2 above the solder, not on the pad. Both readings the same. JP201 off, no power",
      "expect": {
       "value": 10120,
       "min": 9800,
       "max": 10400,
       "unit": "ohm"
      },
-     "basis": "10.2k (R212) in parallel with 1.08 Mohm (R209-R211) + about 190 kohm (rest of the HV network) = 10.12 kohm. A low value or a short here drives the output up to the 200-225 V over-voltage path as soon as the converter is enabled (README: 'a shorted R212 takes FBX to 0 V')",
+     "basis": "10.2k (R212) in parallel with 1.08 Mohm (R209-R211) + about 190 kohm (rest of the HV network) = 10.12 kohm. A low value, a short here, or an open joint at pin 2 takes the feedback away from the controller: it then drives the output up until the over-voltage shutdown (D202, R218, Q202 into SHDN) stops it at 186 to 224 V, again and again",
      "feeds": "go / no-go for ever enabling the converter"
     },
     {
@@ -120,15 +121,39 @@
      "id": "R.SHDN",
      "kind": "r",
      "what": "SHDN to GND (R202 pull-down in place)",
-     "measure": "DMM ohms at C204",
+     "measure": "DMM ohms at TP5 (SHDN) to TP2 (GND)",
      "expect": {
       "value": 100000,
       "min": 95000,
       "max": 105000,
       "unit": "ohm"
      },
-     "basis": "R202 100k; JP201 open so R201 goes nowhere. This resistor is what keeps the converter off without firmware",
+     "basis": "R202 100k; JP201 open so R201 goes nowhere. This resistor is what keeps the converter off without firmware. Q202 is off without base current, so it does not show in this reading",
      "feeds": "default-off design intent"
+    },
+    {
+     "id": "R.OVP_B",
+     "kind": "r",
+     "what": "base of the over-voltage transistor: OVP_B to GND (R219, Q202, R218 fitted)",
+     "measure": "DMM ohms at TP9, black on TP2, then leads swapped; then diode mode, red on TP9",
+     "expect": {
+      "min": 5000,
+      "max": 10400,
+      "unit": "ohm"
+     },
+     "basis": "R219 10k; with the red lead on TP9 the base-emitter diode of Q202 can take some of the meter's current and read lower. Diode mode: 0.55 to 0.7 V. 10k both ways and no diode reading = Q202 missing or turned. Under 1 kohm: C211, R219 or the base-emitter junction of Q202 is shorted, the shutdown can never trip and nothing shows it in normal use",
+     "feeds": "go / no-go for ever enabling the converter: this path is the only thing that stops the output when the feedback is lost"
+    },
+    {
+     "id": "R.D202",
+     "kind": "r",
+     "what": "D202 fitted the right way round: HV to OVP_A in diode mode",
+     "measure": "diode mode, red on OVP_A (pad of R218), black on HV (J301 pin 4): one diode drop; leads swapped: open",
+     "expect": {
+      "ok": "0.5 to 0.8 V one way, open the other way"
+     },
+     "basis": "SMAJ170A is unidirectional, cathode on HV. Turned round it conducts always and holds SHDN low: the converter would not start (safe). Missing: open both ways, and the over-voltage shutdown is not there",
+     "feeds": "go / no-go for ever enabling the converter"
     }
    ],
    "after": "S1"
@@ -218,6 +243,18 @@
      },
      "basis": "dividers 70 uA + LDO 2.5 uA typ (HT75xx-1 p.6) + LT3757 shutdown under 1 uA (p.3) + blank STM32G030 running its bootloader, a few mA (UNVERIFIED from memory). The S2 window (up to 40 mA) is only the supply limit; above 15 mA something else is drawing",
      "feeds": "quiescent budget; a shorted or reversed part shows here first"
+    },
+    {
+     "id": "REVERSE",
+     "kind": "i",
+     "what": "reversed supply is blocked (once, on the first board)",
+     "measure": "supply off; swap the two wires at J101; 12 V, limit 50 mA; read the current and V12 (TP3) to GND (TP2); supply off, wires back",
+     "expect": {
+      "max": 0.001,
+      "unit": "A"
+     },
+     "basis": "Q101 (AO4485) has its gate at ground through R101: with the supply reversed the channel is off and the body diode blocks. V12 stays within 0.1 V of 0. More than 1 mA: Q101 is turned round or shorted, and the TVS would conduct the supply's full current",
+     "feeds": "SRC-004; the old board needed a supply strong enough to blow the fuse"
     }
    ],
    "after": "S2"
@@ -324,9 +361,9 @@
    "assume": {
     "U201": true
    },
-   "setup": "A PERSON DOES THIS; an agent never fits JP201 or commands EN. Why a temporary part: the output of a boost is set by its feedback divider, not by the input voltage, so the only way to a first light below 60 V is the divider. With the supply off and HV measured under 5 V: replace R212 (10.2k, 0603) by 39k 1 %. Regulation point becomes 1.6 V x (1 + 1080k / 39k) = 45.9 V. Power up with JP201 off and repeat the ratio check: HV / FBX must now be 28.7 (27.8 to 29.6). Supply off. Solder or clip on, now: DMM on HV (J301 pin 4 to pin 1), scope 10x probe on HV_SW with a short ground to GND at R207 (probe fixed, not hand-held). Unplug the SWD probe (or have it on an isolator). Fit JP201. Supply on, 12 V, limit 200 mA. Then command EN from the firmware (if there is no firmware command yet: a switch on a lead from J401 pin 1 (3V3) to JP201 pin 2 (EN_ARM), fitted with the power off, does the same through R201).9 V only because the tool has no per-state rail target This state is still treated as hazardous: one open resistor in the feedback string and the output goes to 200-225 V.",
+   "setup": "A PERSON DOES THIS; an agent never fits JP201 or commands EN. Why a temporary part: the output of a boost is set by its feedback divider, not by the input voltage, so the only way to a first light below 60 V is the divider. With the supply off and HV measured under 5 V: replace R212 (10.2k, 0603) by 39k 1 %. Regulation point becomes 1.6 V x (1 + 1080k / 39k) = 45.9 V. Power up with JP201 off and repeat the ratio check: HV / FBX must now be 28.7 (27.8 to 29.6). Supply off. Solder or clip on, now: DMM on HV (J301 pin 4 to pin 1), scope 10x probe on HV_SW with a short ground to GND at R207 (probe fixed, not hand-held). Unplug the SWD probe (or have it on an isolator). Then ONE of two ways to enable. (A) With firmware: fit JP201, supply on, 12 V, limit 200 mA, command EN. (B) Without a firmware command: JP201 NOT fitted when the switch lead is used; a lead with a switch and a 1 kohm resistor in series from J401 pin 1 (3V3) to JP201 pin 2 (EN_ARM), put on with the power off; supply on, 12 V, limit 200 mA, close the switch. With JP201 fitted that lead would tie 3V3 to PA1, which the firmware drives low. Way B has no firmware stop: the switch is the only one, keep a hand on it, and S4D.FW.monitor needs way A. This state is still treated as hazardous: one open resistor in the feedback string and the output goes up to the 186 to 224 V over-voltage shutdown, whose level has not been proven at this point.",
    "stop_if": [
-    "HV passes 50 V: EN off at once (the feedback is not in control; the next stop is the 200-225 V TVS path)",
+    "HV passes 50 V: EN off at once (the feedback is not in control; the next stop is the over-voltage shutdown at 186 to 224 V)",
     "the supply sits in current limit for more than a second",
     "HV_SW peak is above 70 V",
     "anything audible, hot or smelling"
@@ -336,7 +373,7 @@
      "id": "V.SHDN",
      "kind": "v",
      "what": "SHDN with EN high and JP201 fitted",
-     "measure": "DMM DC volts at C204",
+     "measure": "DMM DC volts at TP5",
      "expect": {
       "value": 3.0,
       "min": 2.85,
@@ -350,7 +387,7 @@
      "id": "V.INTVCC",
      "kind": "v",
      "what": "INTVCC while running",
-     "measure": "DMM DC volts at C203",
+     "measure": "DMM DC volts at TP6",
      "expect": {
       "value": 7.2,
       "min": 7.0,
@@ -384,7 +421,7 @@
       "max": 50.5,
       "unit": "V"
      },
-     "basis": "soft start 100 nF x 1.25 V / 10 uA = 12.5 ms (p.13). Overshoot allowed here: 10 % (50.5 V peak). The compensation (10k + 47 nF) is an unsimulated starting value (README open item 2); at 171 V the same 10 % would be 188 V, above the FBX over-voltage lockout (8 % = 185 V, p.3) and close to D202 (201 V minimum)",
+     "basis": "soft start 100 nF x 1.25 V / 10 uA = 12.5 ms (p.13). Overshoot allowed here: 10 % (50.5 V peak). The compensation (68k + 22 nF, 22 pF) is simulated, not measured: 175 V start-up peak at 171 V. 10 % at 171 V would be 188 V, above the FBX over-voltage lockout (6 to 10 %, p.3) and where the lowest D202 may already trip the shutdown",
      "feeds": "soft-start capacitor and loop compensation, decided at 46 V and not at 171 V",
      "hazardous": true
     },
@@ -417,6 +454,30 @@
      "feeds": "no-load loss"
     },
     {
+     "id": "OVP.low",
+     "kind": "v",
+     "what": "the over-voltage transistor stops the converter (tested at 46 V, without over-voltage)",
+     "measure": "4.7 kohm on a lead with a switch from 3V3 (TP4) to OVP_B (TP9), fitted with the power off. EN high, HV at 46 V; close the switch: read SHDN on TP5, watch HV fall; open it: HV comes back",
+     "expect": {
+      "ok": "switch closed: SHDN under 0.3 V, HV falls to VIN minus a diode drop; open: SHDN 3.0 V, HV back at 46 V"
+     },
+     "basis": "base current (3.3 - 0.7) / 4.7k - 0.07 mA = 0.48 mA; R201 brings 0.3 mA into SHDN: Q202 (gain 40 or more) saturates. This proves Q202, its joints, R201 and the stop; D202 and R218 are proven only in S4H. It also finds the faults that give no sign in normal use: C211 or R219 shorted, base to emitter of Q202 shorted, an open joint of Q202, broken copper from Q202 to SHDN. Repeat it after any rework on Q202, R219, C211, R201, U201 or their copper",
+     "feeds": "half of the over-voltage shutdown, before 171 V is made",
+     "hazardous": true
+    },
+    {
+     "id": "FW.monitor",
+     "kind": "text",
+     "what": "firmware third layer: EN drops by itself when HV_MON reads above the limit, or near zero with EN high",
+     "measure": "set the firmware's limit to 40 V for this stage: EN must drop as HV passes it. Set it back to 185 V. Then short HV_MON (TP10) to GND with EN high: EN must drop within 50 ms",
+     "expect": {
+      "ok": "EN low in both cases, latched until a new command"
+     },
+     "basis": "requirement FLT-004. HV is never under VIN minus a diode drop, so near zero means an open monitor string or an open copper link to it, and that link also feeds D202. The 185 V limit holds only with the ADC corrected by VREFINT and calibrated against a meter (S4E.HVMON.cal): uncalibrated the reading is up to 5 % off, so it could trip at 176 V, inside the normal 164-178 V",
+     "feeds": "firmware over-voltage layer; no firmware for this board is in the repo",
+     "hazardous": true
+    },
+    {
      "id": "OFF",
      "kind": "v",
      "what": "command EN low: HV falls back to VIN minus a diode drop; then supply off, wait 10 s, HV under 5 V",
@@ -432,12 +493,12 @@
     {
      "id": "RESTORE",
      "kind": "action",
-     "what": "RESTORE R212 = 10.2k 1 %. Supply off, HV under 5 V, JP201 off. Then repeat S4A.R.FBX (10.1 kohm) and S4B.FBX.ratio (106.9) before JP201 is ever fitted again",
+     "what": "RESTORE R212 = 10.2k 1 %. Supply off, HV under 5 V, JP201 off. Then repeat S4A.R.FBX (10.1 kohm, at R212 and at the lead of U201 pin 2) and S4B.FBX.ratio (106.9) before JP201 is ever fitted again",
      "measure": "rework, DMM",
      "expect": {
       "ok": "FBX to GND 9.8-10.4 kohm; ratio 104.7-109.0; the 39k part is off the board"
      },
-     "basis": "a 39k left in place makes 46 V; a bad joint on R212 (open) makes the output fall; a short across R212 makes 200-225 V",
+     "basis": "a 39k left in place makes 46 V; a bad joint on R212 (open) makes the output fall; a short across R212 or an open joint at U201 pin 2 makes 186 to 224 V",
      "feeds": "go / no-go for the 171 V states"
     }
    ],
@@ -463,6 +524,7 @@
    "setup": "A PERSON DOES THIS; an agent never fits JP201 or commands EN. HAZARDOUS: 171 V DC, 31 mJ stored, 25-50 mA available. Before power: RESTORE check passed; board on an insulating surface, fixed; cover over the J301 screws; DMM (CAT II 300 V or better, shrouded clips) on HV and GND; scope 10x probe (300 V or more) or 100x on HV if the start-up is recorded; SWD probe unplugged or isolated; nothing in J301 but the meter leads. Fit JP201 with the power off. Supply 12 V, limit 300 mA. Command EN; keep the first run to 10 s. Do NOT put a meter on FB_A, FB_B, FBX or OVP_A while it runs: a 10 Mohm meter on FB_A or FB_B raises HV by about 4 V (11 uA or 6 uA taken from the string, times the 360k or 720k above the tap) and the leads pick up the switch node.",
    "stop_if": [
     "HV above 180 V: EN off (above 185 V the feedback is not in control)",
+    "HV makes a saw-tooth between about 185 and 225 V: that is the over-voltage shutdown working, the feedback is lost. EN off, find the fault",
     "supply in current limit for more than a second",
     "D204 does not light with HV above 60 V (indicator fault: fix before going on)",
     "anything audible, hot or smelling"
@@ -477,7 +539,7 @@
       "max": 185,
       "unit": "V"
      },
-     "basis": "FBX over-voltage lockout at +8 % typ (6-10 %, p.3) = 185 V; D202 conducts from 201 V (SMAJ180A VBR 201-222 V at 1 mA, Littelfuse SMAJ sheet p.21); capacitors are 250 V parts. Soft start 12.5 ms (p.13)",
+     "basis": "FBX over-voltage lockout at +8 % typ (6-10 %, p.3) = 185 V; D202 (SMAJ170A, 189 to 209 V at 1 mA, 25 C) starts the shutdown at 186 V at the very lowest (simulated, 0 C); capacitors are 250 V parts. Soft start 12.5 ms (p.13)",
      "feeds": "soft-start capacitor and compensation (README open item 2)",
      "hazardous": true
     },
@@ -556,7 +618,7 @@
      "expect": {
       "ok": "HV starts to fall within 5 ms of reset and is under 60 V within 1 s"
      },
-     "basis": "pins float in reset, R202 pulls SHDN down (C204 100 nF with 9 kohm: 1 ms)",
+     "basis": "pins float in reset, R202 pulls SHDN down (C204 10 nF with 9 kohm: 0.1 ms)",
      "feeds": "fail-safe on MCU reset or crash",
      "hazardous": true
     }
@@ -615,14 +677,14 @@
      "id": "V.sense.pk",
      "kind": "v",
      "what": "peak of the current ramp on R207 (SW_SRC) at 12 V, 25 mA, and its shape",
-     "measure": "scope, 10x probe or 1x coax on SW_SRC, 20 MHz limit on; read the top of the ramp, not the switching spike",
+     "measure": "scope, 10x probe or 1x coax on SW_SRC (TP7, ground on TP2), 20 MHz limit on; read the top of the ramp, not the switching spike",
      "expect": {
       "value": 0.082,
       "min": 0.068,
       "max": 0.098,
       "unit": "V"
      },
-     "basis": "Ipk 1.74 A at 12 V (README table) x 47 mohm = 82 mV; current limit starts at 100 mV minimum (p.3). The ramp must be a straight line: a bend upward is L201 saturating (its saturation current was never confirmed, README open item 3)",
+     "basis": "Ipk 1.74 A at 12 V (README table) x 47 mohm = 82 mV; current limit starts at 100 mV minimum (p.3). The ramp must be a straight line: a bend upward is L201 saturating (Bourns SRR1210-330M: 3.7 A at 20 % drop, so none is expected here)",
      "feeds": "inductor choice; margin to the current limit"
     },
     {
@@ -675,7 +737,7 @@
       "max": 0.6,
       "unit": "s"
      },
-     "basis": "2.1 uF nominal x 163 kohm = 0.34 s; ln(171 / 60) x tau = 0.36 s. Shorter is expected (X7R loses capacitance under bias). Longer than 0.6 s: a bleeder resistor is open (with R213 / R214 open the rest gives 259 kohm, 0.57 s). The README's 0.66 s leaves out the LED and monitor strings",
+     "basis": "2.1 uF nominal x 163 kohm = 0.34 s; ln(171 / 60) x tau = 0.36 s. Shorter is expected (X7R loses capacitance under bias). Longer than 0.6 s: a bleeder resistor is open (with R213 / R214 open the rest gives 259 kohm, 0.57 s).",
      "feeds": "bleeder value; the wait time written into the safety rules",
      "hazardous": true,
      "model": "netlist",
@@ -703,10 +765,10 @@
      "what": "hot loop HL_BOOST: ring frequency on HV_SW right after FET turn-off (tens of MHz, on the rising edge), then again with C_add = 100 to 220 pF C0G rated 630 V or more soldered across Q201 drain to source (power off, HV under 5 V, for both the fitting and the removal)",
      "measure": "scope, bandwidth limit off, 100x probe (or 10x rated 300 V) fixed on HV_SW before power with a ground under 10 mm to R207's GND pad, not hand-held; 25 mA load, 12 V in; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`)",
      "expect": {
-      "max": 8.0,
+      "max": 5.8,
       "unit": "nH"
      },
-     "basis": "budgets.json HL_BOOST 8 nH limit (35 V ring at 2.6 A with Coss(er) about 45 pF, UNVERIFIED); smoke layout graded 1.58 nH (README). C_add loss = C x V^2 x f / 2: 0.15 W at 100 pF, 0.33 W at 220 pF, 1.5 W at 1 nF (not allowed). With Coss about 45 pF, 100 pF moves the ring by a factor of about 1.8, enough to read. Not the 1-3 MHz ring after the diode stops (discontinuous conduction)",
+     "basis": "budgets.json HL_BOOST 5.8 nH limit (35 V ring at 2.6 A with Co(er) 32 pF typical, Infineon datasheet); smoke layout graded 1.58 nH (README). C_add loss = C x V^2 x f / 2: 0.15 W at 100 pF, 0.33 W at 220 pF, 1.5 W at 1 nF (not allowed). With Co(er) 32 pF, 100 pF moves the ring by a factor of about 2.0, enough to read. Not the 1-3 MHz ring after the diode stops (discontinuous conduction)",
      "feeds": "gate resistor R205 and snubber; calibrates the hot-loop solver"
     }
    ],
@@ -742,7 +804,7 @@
       "unit": "V"
      },
      "basis": "LT3757 SENSE current-limit threshold 100 / 110 / 120 mV (p.3) = 2.13 / 2.34 / 2.55 A in 47 mohm (constraints expect 'current limit (minimum)')",
-     "feeds": "sense resistor value; inductor saturation margin (must stay linear to 2.55 A)"
+     "feeds": "sense resistor value; inductor saturation margin (3.7 A by the maker's table, must stay linear to 2.58 A)"
     },
     {
      "id": "I.in.lim",
@@ -770,7 +832,7 @@
   },
   {
    "id": "ovp",
-   "name": "OVP test: feedback open",
+   "name": "Over-voltage shutdown: feedback open",
    "sources": {
     "VIN": 12.0
    },
@@ -778,26 +840,40 @@
    "assume": {
     "U201": true
    },
-   "setup": "OPTIONAL AND FOR THE OWNER TO DECIDE; A PERSON DOES THIS, on one board, last. It is the only way to prove the second, independent limit (D202 + R218 into FBX), and it takes every HV part to 80-90 % of its rating (250 V capacitors and terminal block, 300 V MJD340). With the supply off and HV under 5 V: lift the HV end of R209 (stand the 1206 on its FB_A pad) so the feedback string is open. No load, nothing in J301 but the meter. 100x probe (1 kV or more) or a 10x probe rated 300 V on HV; DMM on HV. Any firmware over-voltage trip on HV_MON must be tested first on its own and then switched off for this run (HV_MON goes to 3.0-3.2 V here, still inside the ADC range). Supply 12 V, limit 300 mA. Command EN for 5 s at most. Afterwards: supply off, wait 10 s, HV under 5 V, refit R209, then repeat S1.R.HV (163 kohm), S4A.R.FBX and S4B.FBX.ratio before JP201 is fitted again.",
+   "setup": "FOR THE OWNER TO DECIDE; A PERSON DOES THIS, on one board, last. It is the only way to prove D202 and R218 and the trip level of the second, independent limit (D202, R218, Q202 into SHDN), and it takes every HV part to 80-90 % of its rating (250 V capacitors and terminal block, 300 V MJD340). Only after S4D.OVP.low has passed. With the supply off and HV under 5 V: lift the HV end of R209 (stand the 1206 on its FB_A pad) so the feedback string is open. No load, nothing in J301 but the meter. 100x probe (1 kV or more) or a 10x probe rated 300 V on HV; DMM on HV; a second scope channel on SHDN (TP5). The firmware trip on HV_MON must have been tested on its own (S4D.FW.monitor) and is switched off for this run (HV_MON goes to 2.6-3.2 V here, still inside the ADC range). Supply 12 V, limit 300 mA. Command EN for 5 s at most. What to expect: HV rises to the trip level, SHDN drops to 0 V, HV falls by one to a few volts, the converter soft-starts again: a slow saw-tooth, not a steady level. Afterwards: supply off, wait 10 s, HV under 5 V, refit R209, then repeat S1.R.HV (163 kohm), S4A.R.FBX and S4B.FBX.ratio before JP201 is fitted again.",
    "stop_if": [
-    "HV passes 230 V: EN off at once, the limiter does not work (capacitors are 250 V parts)",
-    "HV oscillates by more than 10 V",
+    "HV passes 230 V: EN off at once, the shutdown does not work (capacitors are 250 V parts)",
+    "HV rises past 210 V with SHDN still at 3 V on a board near room temperature: EN off",
+    "the saw-tooth is larger than 15 V from top to bottom",
     "the supply sits in current limit"
    ],
    "checks": [
     {
      "id": "V.HV.peak",
      "kind": "v",
-     "what": "start-up peak of HV with the feedback string open (the steady value is S4H.V.HV)",
+     "what": "highest point of the saw-tooth on HV with the feedback string open",
      "measure": "scope single shot on HV, 100x probe attached before power",
      "expect": {
-      "max": 230,
+      "max": 226,
       "unit": "V"
      },
-     "basis": "capacitors and terminal block are 250 V parts; D202 clamps dynamically higher than its 1 mA figure (VC 292 V at 1.4 A, SMAJ sheet p.21, far above the uA here). Stop above 230 V",
-     "feeds": "the 225 V fault figure every HV rating and the 1.25 mm spacing rule rest on",
+     "basis": "simulated (sim/ovp.py, model only): 201 V nominal, 212.7 V with the highest D202 at 25 C, 223.7 V with D202 at 75 C, 225.9 V at 85 C; lowest trip 185.7 V at 0 C. Capacitors and terminal block are 250 V parts. Stop above 230 V",
+     "feeds": "the 225 V fault figure every HV rating and the 1.0 mm spacing rule rest on",
      "hazardous": true,
      "net": "HV"
+    },
+    {
+     "id": "V.SHDN.trip",
+     "kind": "v",
+     "what": "SHDN at each trip",
+     "measure": "scope on TP5, single shot, trigger falling at 1 V, HV on the other channel",
+     "expect": {
+      "max": 0.4,
+      "unit": "V"
+     },
+     "basis": "Q202 empties C204 (10 nF) in microseconds and holds the pin near 0.05 V (simulated); the controller stops at 1.17 to 1.27 V falling (LT3757 p.4)",
+     "feeds": "proof that the stop comes from SHDN and not from FBX",
+     "net": "SHDN"
     },
     {
      "id": "V.HV_MON.ovp",
@@ -805,12 +881,12 @@
      "what": "HV_MON at the over-voltage level stays inside the ADC range",
      "measure": "DMM on HV_MON, firmware value",
      "expect": {
-      "value": 3.0,
-      "min": 2.82,
+      "value": 2.84,
+      "min": 2.6,
       "max": 3.2,
       "unit": "V"
      },
-     "basis": "HV x 0.01413: 2.83 V at 200 V, 3.19 V at 226 V; PA0 absolute maximum is VDD + 0.3 V as an ADC input (limits/STM32G030.json, UNVERIFIED)",
+     "basis": "HV x 0.01413: 2.62 V at 186 V, 2.84 V at 201 V, 3.18 V at 225 V; PA0 absolute maximum is VDD + 0.3 V as an ADC input (limits/STM32G030.json, UNVERIFIED)",
      "feeds": "firmware over-voltage threshold; monitor divider ratio"
     },
     {
@@ -821,20 +897,20 @@
      "expect": {
       "ok": "HV to GND 147-179 kohm, FBX to GND 9.8-10.4 kohm, ratio 104.7-109.0"
      },
-     "basis": "a feedback string left open makes 200-225 V at every start",
+     "basis": "a feedback string left open makes 186 to 224 V at every start",
      "feeds": "go / no-go for any further use of the board"
     }
    ],
    "rails": {
     "HV": {
-     "expect_v": 212.0,
-     "tol": 0.06,
-     "why": "feedback string opened (R209 lifted): the loop closes through D202, HV = VBR + 1.6 V x (1 + 10k / 10.2k) = VBR + 3.2 V; SMAJ180A VBR 201-222 V at 1 mA (Littelfuse SMAJ sheet p.21), a little less at the 157 uA that flows here: 200-226 V. README: 225 V or less. D202 dissipates 33 mW"
+     "expect_v": 205.0,
+     "tol": 0.1,
+     "why": "feedback string opened (R209 lifted): D202 conducts at VBR (189 to 209 V at 1 mA and 25 C, SMAJ170A) and Q202 stops the converter at about VBR + 1.3 V; HV is a saw-tooth of a few volts under that. Window 184.5 to 225.5 V covers 0 to 75 C; a DMM reads the mean. The new path does not go through FBX or R212"
     }
    },
    "human_only": true,
    "after": "S5",
-   "over_ceiling_ok": "this is the over-voltage test: with R209 lifted the output rises until D202 (SMAJ180A, breakdown about 201-222 V) clamps it; a person runs it by hand, briefly, at the 12 V input limit"
+   "over_ceiling_ok": "this is the over-voltage test: with R209 lifted the output rises until D202 (SMAJ170A) and Q202 pull SHDN low; a person runs it by hand, briefly, at the 12 V input limit"
   }
  ],
  "functional": [
@@ -939,8 +1015,8 @@
    "why": "a scope ground is earthed: clipped anywhere else it shorts that node to earth through the supply and the SWD/USB ground"
   },
   {
-   "rule": "HV_SW and SW_SRC: attach the probe with the power off (soldered test loop, probe-tip adapter or a spring tip held in a probe positioner) and take the hand away. This replaces the generic 'spring-tip' rule above: a hand-held spring tip on a 172 V node is not acceptable",
-   "why": "172 V swing in 20 ns, 1.25 mm from other copper; a slip shorts HV_SW to its neighbours"
+   "rule": "HV_SW and SW_SRC: attach the probe with the power off (ground on TP2, HV_SW on the drain tab of Q201: it has no test pad on purpose; soldered loop, probe-tip adapter or a spring tip held in a probe positioner) and take the hand away. This replaces the generic 'spring-tip' rule above: a hand-held spring tip on a 172 V node is not acceptable",
+   "why": "172 V swing in 20 ns, 1.0 mm from other copper; a slip shorts HV_SW to its neighbours"
   },
   {
    "rule": "all clips, loads and rework go on with the power off and HV under 5 V; while HV is on: one hand, nothing adjusted, nothing touched, no metal jewellery, board fixed on an insulating surface with clear space around it",
@@ -956,7 +1032,7 @@
   },
   {
    "rule": "the supply on VIN: 12 V nominal, never above 16 V in steady state (set OVP 13.2 V, or 16.5 V for the line check only); check polarity before switching on",
-   "why": "D101 (SMBJ16A) has a 16 V working voltage and conducts from 17.8 V (UNVERIFIED), heating until F101 opens; this is what sets the 16 V ceiling. A reversed supply conducts through D101"
+   "why": "D101 (SMBJ16A) has a 16 V working voltage and conducts from 17.8 V (UNVERIFIED), heating until F101 opens; this is what sets the 16 V ceiling. A reversed supply is blocked by Q101 (computed, checked once in S4B.REVERSE), still check the polarity"
   },
   {
    "rule": "never feed 3V3 (J401 pin 1, J402 pin 2) or HV (J301 pin 4) from an external supply",
@@ -967,8 +1043,8 @@
    "why": "UNVERIFIED: a blank STM32G0 runs its ROM bootloader, which may pull up or drive PA2 / PA3 (USART2) and so turn Q301 / Q302 partly on; the tool assumes all GPIOs high-impedance"
   },
   {
-   "rule": "after any rework on the feedback or bleeder parts (R209-R214, R218, D202, D203) repeat S1.R.HV, S4A.R.FBX and S4B.FBX.ratio before JP201 is fitted again",
-   "why": "one open or shorted resistor in the string changes the output to anything between the input voltage and 225 V"
+   "rule": "after any rework on the feedback, over-voltage or bleeder parts (R209-R214, R218, R219, C211, Q202, D202, D203, U201) repeat S1.R.HV, S4A.R.FBX, S4A.R.OVP_B, S4A.R.D202 and S4B.FBX.ratio before JP201 is fitted again. After rework on Q202, R219, C211, R201, U201 or the copper between them also repeat S4D.OVP.low (at 46 V, R212 = 39k) before 171 V is made again",
+   "why": "one open or shorted resistor in the string changes the output to anything between the input voltage and 225 V, and a broken over-voltage path gives no sign in normal use"
   },
   {
    "rule": "the added capacitor for the ringing measurement (S4F.RING.HL_BOOST, C_add across Q201) is 100 to 220 pF, C0G, rated 630 V or more, fitted with the power off; never 1 nF",
@@ -976,7 +1052,7 @@
   },
   {
    "rule": "keep every powered HV run as short as the measurement needs (first runs 10 s), and the OVP test (S4H) to 5 s and the overload test (S4G) to 10 s",
-   "why": "loop compensation, soft start, inductor saturation and capacitor bias behaviour are all unverified (README open items 2-5)"
+   "why": "loop compensation, soft start, the over-voltage trip and capacitor bias behaviour are simulated or computed, none is measured (README open items)"
   },
   {
    "rule": "stage S5 on this board: run it with the set-up of S4F (dummy load), by a person. The generic load, ring and discharge lines are left out (see 'skip' findings) and replaced by S4F.V.HV.25mA, S4F.RING.HL_BOOST, S4F.T.disable and S4F.T.poweroff",
@@ -985,6 +1061,10 @@
   {
    "rule": "temperatures (S5.TEMP.*) with a thermal camera only, from a distance. No thermocouple on Q201, D201, L201, Q301, Q302, R207 or any HV resistor while the board is powered",
    "why": "the tab of Q201 is the drain (HV_SW, 172 V switching), the tabs of Q301 / Q302 are the collectors (OUTx, up to 171 V), D201 and L201 carry the switch node: a thermocouple there is a live wire into the meter and an antenna on the switch node"
+  },
+  {
+   "rule": "no unattended use of the board before the firmware layer FLT-004 exists, is calibrated and has passed S4D.FW.monitor",
+   "why": "a broken over-voltage path (D202, R218, Q202 open; C211 or R219 shorted; its copper open) gives no sign, and the feedback is then alone"
   }
  ],
  "skip_checks": {

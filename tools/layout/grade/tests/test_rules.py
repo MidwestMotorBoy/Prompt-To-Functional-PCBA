@@ -68,6 +68,11 @@ def test_clearance_on_a_layer_the_nets_keep_off():
     assert off["ok"] is True and "no copper" in C(off, "clearance")["show"]
     assert both["ok"] is not True and both.get("error")        # a net that is not on the board is still an error
 
+def test_clearance_without_copper_on_the_layer():
+    L = next(l for l in ("In1.Cu", "In2.Cu", "B.Cu") if run("hv", [dict(kind="clearance", nets=["HV2"], mm_min=1.5, layers=[l])])[0][0]["ok"])
+    assert L                                                                                 # nothing there to be near: met, not an error
+
+
 def test_near_decouple():
     r = [dict(kind="decouple", pin="U1.VDD", cap="C5", mm_max=3), dict(kind="decouple", pin="U1.1", cap="C5", mm_max=1.5, id="tight"),
          dict(kind="decouple", pin="U1.VDD", cap="C6", mm_max=3), dict(kind="decouple", pin="U1.VDD", cap="C7", mm_max=8),

@@ -1,0 +1,226 @@
+{
+ "board": "hbridge",
+ "role": "circuit",
+ "findings": [
+  {
+   "id": "hbridge-C1",
+   "severity": "should_fix",
+   "title": "Stopping the PWM shorts the motor through the low-side FETs with no current limit, no measurement and no way to coast",
+   "where": "U201 DRV8701E (EN pin 14 = EN_PWM, PH pin 15), Q202/Q204, R207 between LS_SRC and GND",
+   "evidence": "DRV8701 datasheet 7.3.1 Table 1: with nSLEEP=1, EN=0 is always 'Brake, low-side slow decay'; the E version has no coast state except nSLEEP=0. Section 7.3.3 (p.16): in brake 'current is recirculated through the low-side FETs. Because current is not flowing through the sense resistor, SO does not represent the motor current'. Here both low-side sources join at LS_SRC ahead of R207, so brake current runs Q202-LS_SRC-Q204 and never reaches the shunt. Brake current heads for back-EMF / (R_motor + about 4 mohm): 20 V over an assumed 0.2 ohm motor is about 100 A, against a 20 A chopping limit that cannot act. The only remaining monitor is VDS (0.8 V min, 1 V typ, p.8), about 1 V / 2.2 mohm = 450 A.",
+   "evidence_source": "datasheet",
+   "consequence": "Setting duty to 0, or dropping it quickly, at speed gives a violent stop with a current far above the 20 A limit in FETs, terminal and motor, while ISENSE reads zero. Firmware can only avoid it by sleeping the driver (tWAKE 1 ms to come back).",
+   "fix": "Fit DRV8701PRGER (LCSC C114178), same package and pinout except pin 15 = IN1 and pin 14 = IN2 (datasheet p.3). PH is on PB1 (TIM1_CH3N / TIM3_CH4) and EN on PA8 (TIM1_CH1), so both can be PWM with no copper change; IN1=IN2=0 is then coast. If braking current must be known or limited, also put an in-line (motor-lead) sense amplifier in one phase. Otherwise state the duty slew limit as a firmware requirement.",
+   "confidence": 0.8,
+   "missed_because": "ERC, the intent gate and the limits files hold static voltages per net. The README treats the chopping limit as the current limit in every state; nobody asked which bridge states the shunt can see.",
+   "general_rule": "For every power bridge, list each switching state (drive, brake, coast, reset) with the current path, and mark which current sensor and which limit see it. A state with no limit needs a part, or a written firmware rule.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "hbridge-C2",
+   "severity": "should_fix",
+   "title": "The CAN controller has only the MCU's RC oscillator as a clock, outside CAN bit-timing tolerance over temperature",
+   "where": "U401 pins 2/3 (PC14, PC15) not connected; no crystal or oscillator in the BOM; FDCAN1 on pins 22/23",
+   "evidence": "STM32G0B1 datasheet Table 44 (p.86): HSI16 = 15.88 to 16.08 MHz at 30 C (-0.75/+0.5 %), plus +/-1 % drift for 0 to 85 C (-2/+1.5 % for -40 to 125 C). Worst case 0 to 85 C: about -1.75/+1.5 %. Classic CAN per-node tolerance: df <= SJW/(20*NBT) and df <= PS2/(2*(13*NBT-PS2)). With a 75 % sample point and SJW = PS2 = 0.25 NBT: 1.25 % and 0.98 %, so 0.98 %. The theoretical best of any CAN setting is 1.58 % (PS2 = 0.4 NBT). HSI16 exceeds both. (CAN formula from memory, arithmetic redone.) The board itself warms: copper rise is 44 K in score.md.",
+   "evidence_source": "computed",
+   "consequence": "The link works on the bench at room temperature; then some board pairs give stuff/CRC errors or go bus-off when warm. Two of these boards on one daisy chain can drift opposite ways. CAN FD data rates are worse.",
+   "fix": "Fit an 8 MHz 3.3 V CMOS oscillator (50 ppm or better) with 100 nF, output to pin 2: PC14 carries the OSC_IN function on the 32-pin package (Table 12) and accepts 4 to 48 MHz in HSE bypass (Table 40 typ 8, max 48 MHz). This package has no PF0/PF1 pair for an HSE crystal. Cheaper: a 32.768 kHz crystal on PC14/PC15 and firmware trimming of HSI16 (0.3 % steps).",
+   "confidence": 0.8,
+   "missed_because": "The netlist is legal without a clock part, and no check links 'uses CAN' to a clock accuracy.",
+   "general_rule": "For each timed interface (CAN, USB, Ethernet, UART, audio) write down the clock tolerance it needs and the worst-case tolerance of the clock source, initial error plus temperature. An internal RC is normally not enough for CAN.",
+   "checkable": "code"
+  },
+  {
+   "id": "hbridge-C3",
+   "severity": "should_fix",
+   "title": "The DAC that sets the motor current limit drives 10 nF directly, 200 times its allowed capacitive load",
+   "where": "U401 pin 11 (PA4 = DAC1_OUT1), net VREF, C207 10n, R202 100k, U201 pin 6",
+   "evidence": "STM32G0B1 datasheet Table 66 (p.107): capacitive load CL with output buffer ON = 50 pF max. C207 is 10 000 pF with no series resistor. The alternative, buffer OFF, has output impedance RO = 9.6/11.7/13.8 kohm, which divides against R202: the pin sits 8.8 to 12.1 % below the code (100k/(100k+RO)). The bring-up plan (S4E.VREF.dac) expects the buffered mode and 1.15 to 1.25 V; unbuffered it would read about 1.07 V.",
+   "evidence_source": "datasheet",
+   "consequence": "Buffered: the DAC amplifier is outside its stable range, so VREF may ring or oscillate and the 20 A limit is not defined. Unbuffered: the limit is about 10 % low (about 17 A for a 20 A setting) and varies with the chip.",
+   "fix": "Add a 4.7k 0603 series resistor between PA4 and the VREF node (C207, R202, U201.6) and use the buffer; tau 45 us, and the 4.5 % divider with R202 is fixed by 1 % parts, so correct it in firmware. On boards already made: use buffer OFF and calibrate against a measured VREF.",
+   "confidence": 0.85,
+   "missed_because": "The intent gate checks pin voltages, not the load a pin can drive. The VREF filter copied the driver's side of the net and not the DAC's.",
+   "general_rule": "Any DAC, reference or op-amp output with a capacitor on its net needs the maker's maximum capacitive load checked; isolate a larger capacitor with a series resistor.",
+   "checkable": "code"
+  },
+  {
+   "id": "hbridge-C4",
+   "severity": "should_fix",
+   "title": "The ISENSE filter is slower than the PWM on-time, so the current reading changes with duty",
+   "where": "R205 1.5k, R206 3.3k, C208 10n, U401 pin 7 (PA0)",
+   "evidence": "tau = (1.5k || 3.3k) * 10 nF = 1.03k * 10n = 10.3 us. SO carries the motor current only during drive and falls to its offset in brake (DRV8701 datasheet 7.3.4). At 20 kHz (the plan's PWM, T = 50 us) the filtered level at the end of the on-time is (1-exp(-D*T/tau))/(1-exp(-T/tau)) of the true value: 39 % at D = 0.1, 71 % at 0.25, 92 % at 0.5. It never settles to the peak and is too fast to give a clean average (time constant 10 us against 50 us).",
+   "evidence_source": "computed",
+   "consequence": "At 10 A and 10 % duty (a stalled or slow motor, when current matters most) the ADC sees under 4 A even when sampled at the best moment. A current loop or firmware overcurrent trip built on it is wrong at low speed. The driver's own chopper uses SP directly and is not affected.",
+   "fix": "Change C208 to 470 pF (tau 0.48 us, same 0603) and trigger the ADC from TIM1 near the end of the on-time. The amplifier settles in 1.5 us (tSET, p.8), so low duty still needs an on-time over about 3 us.",
+   "confidence": 0.8,
+   "missed_because": "The declared expectation covers only the DC ceiling of the divider (3.575 V); no check compares an RC with the switching period.",
+   "general_rule": "Compare every filter on a switched-current sense signal with the PWM on-time: either settle within a small part of the shortest on-time and sample in sync, or average over many periods and call it an average.",
+   "checkable": "code"
+  },
+  {
+   "id": "hbridge-C5",
+   "severity": "improve",
+   "title": "CAN transceiver bus pins survive only -4 to +16 V on a board whose supply is 24 V",
+   "where": "U402 SN65HVD230DR pins 6/7, D401 PESD1CAN, J401/J402",
+   "evidence": "SN65HVD230 datasheet 8.1: voltage at any bus terminal -4 to 16 V. The supply is 12 to 24 V and shares the installation wiring. PESD1CAN has a 24 V standoff (memory), made to let a bus-to-battery short pass without conducting, so it does not protect a 16 V pin.",
+   "evidence_source": "datasheet",
+   "consequence": "One CAN wire touching the 24 V feed, or a miswired cable, destroys the transceiver and may take the MCU with it.",
+   "fix": "SN65HVD233DR: same SO-8 pin positions (D, GND, VCC, R, pin 5 LBK pulled low internally and may stay open, CANL, CANH, RS), bus pins rated -36 to +36 V (web: TI datasheet and product page). BOM change only.",
+   "confidence": 0.75,
+   "missed_because": "CANH/CANL are declared max_v = 16, which is the part's own rating copied in as the net's worst case, so the comparison always passes.",
+   "general_rule": "Declare a connector net's worst voltage from what the cable can touch (including the supply), never from the rating of the part on it.",
+   "checkable": "code"
+  },
+  {
+   "id": "hbridge-C6",
+   "severity": "improve",
+   "title": "No fuse in the 10 A input path",
+   "where": "J101 to Q101 to VM; the BOM has no fuse",
+   "evidence": "The BOM has no fuse, and the README does not list one as left out. No on-board part can open the supply: Q101's gate is tied to GND through R101 and is always on, so a shorted bridge FET pair or a shorted D101 (TVS parts fail short) sits straight across the supply. The bring-up plan needs an external 10 A fast fuse for motor tests.",
+   "evidence_source": "computed",
+   "consequence": "With a battery or a large 24 V supply, one failed FET burns copper or a terminal instead of opening a fuse.",
+   "fix": "Fit a fuse ahead of D101 (blade holder, or an SMD fuse of 15 A and at least 32 V DC), or print the required external fuse on the silkscreen by J101 and make it a requirement in the README.",
+   "confidence": 0.7,
+   "missed_because": "Nothing in the prompt asked for a fuse, and no gate asks what interrupts a fault.",
+   "general_rule": "Every power input needs a named part, on or off the board, that interrupts a short circuit. If it is external, print its rating at the connector.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "hbridge-C7",
+   "severity": "improve",
+   "title": "The encoder connector supplies only 3.3 V, while many motor encoders need 5 V",
+   "where": "J403 pin 1 = 3V3; no 5 V rail on the board",
+   "evidence": "The prompt asks for 'a quadrature encoder input' and gives no voltage; IF-002 (3.3 V) is 'assumed, open' and nobody has answered it. Common optical encoder modules are 5 V parts (memory). The signal side could take 5 V while the MCU is powered: PA6/PA7 are digital FT-type pins.",
+   "evidence_source": "memory",
+   "consequence": "The user plugs in the motor's own encoder and gets no counts, or must wire a separate 5 V supply.",
+   "fix": "Ask the owner which encoder. If unknown, add a small 5 V regulator from VM and a 3-pad 3V3/5V solder jumper for J403 pin 1; keep the pull-ups on 3V3.",
+   "confidence": 0.5,
+   "missed_because": "The assumption is recorded, but an open requirement does not stop the layout or the order package.",
+   "general_rule": "For a connector to an outside device, name at least one real device it must run and check its supply voltage, output type and cable.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "hbridge-C8",
+   "severity": "improve",
+   "title": "The terminal block order number does not match the type name and footprint",
+   "where": "J101, J201: MPN 'MKDS 3/ 2-5,08 (1711026)', footprint MKDS-3-2-5.08",
+   "evidence": "Phoenix's own page lists MKDS 3/ 2-5,08 as order number 1711725 (5.08 mm pitch, 1.3 mm hole, 24 A). RS lists 1711026 as MKDS 3/2 with 5 mm pitch, 24 A (web, two sources).",
+   "evidence_source": "web",
+   "consequence": "The buyer gets the 5.00 mm version. It should still fit (0.08 mm over two pins of 0.9 mm in 1.3 mm holes), but the BOM contradicts itself.",
+   "fix": "Write 1711725 in both BOM lines.",
+   "confidence": 0.75,
+   "missed_because": "The parts have no LCSC number, so no tool looked the MPN up.",
+   "general_rule": "For hand-sourced parts look up the order number itself and compare its pitch and type with the footprint name.",
+   "checkable": "reviewer"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: charge pump, not bootstrap",
+   "status": "STILL THERE",
+   "note": "Fine as built. IVCP 12 mA above 12 V against 53 nC at 20 kHz = about 1 mA per FET."
+  },
+  {
+   "item": "README 2 / SUMMARY: Q101 -40 V against 38.9 V clamp",
+   "status": "STILL THERE",
+   "note": "-40 V and +/-20 V VGS agree with a distributor's data (web). Margin 1.1 V."
+  },
+  {
+   "item": "README 3: loss in Q101",
+   "status": "STILL THERE",
+   "note": "0.7 W at 10 A with the 7 mohm maximum at 25 C; more when hot."
+  },
+  {
+   "item": "README 4: FDCAN1 on PA11/PA12",
+   "status": "FIXED",
+   "note": "Confirmed: STM32G0B1 datasheet Table 12, pins 22 and 23 list FDCAN1_RX / FDCAN1_TX. The README text is out of date."
+  },
+  {
+   "item": "README 4: DRV8701 exposed pad size",
+   "status": "UNCLEAR",
+   "note": "Pinout confirmed on p.3; I did not check the pad size against the package drawing."
+  },
+  {
+   "item": "README 5: five lines with no LCSC number",
+   "status": "STILL THERE",
+   "note": "See C8 for the terminal blocks."
+  },
+  {
+   "item": "README 6: short-circuit protection in effect only by chopping",
+   "status": "STILL THERE",
+   "note": "The chopper sees only current through R207. A motor lead shorted to GND bypasses the shunt, leaving VDS OCP at about 1 V / 2.2 mohm = 450 A, above the FET's 400 A pulsed rating."
+  },
+  {
+   "item": "README 7: 2 oz spacing",
+   "status": "UNCLEAR",
+   "note": "Layout reviewer. dfm.md was run with 6-layer 2 oz rules on a 4-layer board."
+  },
+  {
+   "item": "README 8: bulk capacitor ripple",
+   "status": "STILL THERE",
+   "note": "RMS ripple is up to I*sqrt(D(1-D)) = 5 A at 10 A and 50 % duty. Typical rating for this can size is under 1 A each (memory; maker's table not read), so two are probably far short unless the supply leads carry the ripple. Get the TZV table before ordering; this may be a should_fix."
+  },
+  {
+   "item": "README 9: no review, no bring-up plan, no firmware",
+   "status": "FIXED",
+   "note": "A bring-up plan now exists and this is the review; there is still no firmware."
+  },
+  {
+   "item": "SUMMARY: U301 LMR16006Y on-time",
+   "status": "FIXED",
+   "note": "Now the X version with 22 uH. requirements.yaml still names the Y version (RAIL-001 and cost BOM) and a 25 V maximum."
+  },
+  {
+   "item": "SUMMARY: R201 note says 300 mA sink",
+   "status": "STILL THERE",
+   "note": "The setting is valid; datasheet Table 5 gives 100/200 mA. top.py, README and the BOM note still say 300 mA."
+  },
+  {
+   "item": "SUMMARY: SMBJ24CA standoff",
+   "status": "FIXED",
+   "note": "README now limits steady supply to 24 V, though that leaves no headroom for a 24 V supply set high."
+  },
+  {
+   "item": "SUMMARY: 3 mohm shunt signal",
+   "status": "STILL THERE",
+   "note": "SO offset is 50 mV typ, 250 mV max: at VREF 1.2 V the limit spans about 14 to 22 A with gain 18 to 22."
+  },
+  {
+   "item": "SUMMARY: CSD18540Q5B on TDSON-8-1",
+   "status": "FIXED",
+   "note": "Checked against TI datasheet p.8-9. S = 1-3, G = 4, D = tab. Leads (about 2.4-3.0 mm from centre) land on pads spanning 2.475-3.325 mm, pitch 1.27 mm; drain pad 4.55 x 4.41 mm against TI's 4.44 x 4.52. Usable."
+  },
+  {
+   "item": "Bring-up hazards: regeneration into VM, hot plug, motor powers the board, pulses at VREF = 0",
+   "status": "STILL THERE",
+   "note": "No hardware change."
+  }
+ ],
+ "checked_ok": [
+  "U201 all 24 pins and pad against DRV8701 datasheet p.3-4 (E version): all correct, with VCP 1 uF, flying 0.1 uF, AVDD/DVDD 1 uF, VM 0.1 uF + 10 uF nominal, 10k pull-ups as TI asks",
+  "Blank or reset MCU: nSLEEP, EN and PH have internal pull-downs (64-173 kohm), so the bridge is high-impedance",
+  "SO pin: C208 is isolated by 1.5k, so the 1 nF limit on SO is respected; load 1 mA of 5 mA; ISENSE ceiling 3.575 V",
+  "Gate drive: 6.7 nC Qgd / 100 mA = 67 ns; 53 nC charged in about 0.5 us, inside tDRIVE 2.5 us; VGS 8.5-10.5 V against +/-20 V",
+  "U301 pins against LMR16006 p.3; output 0.765*(1+33/10) = 3.29 V; 22 uH matches TI's 700 kHz design; VM 39 V against 60 V recommended",
+  "U401 pins 1-32 used here against the GP version (KBT6, not the N version); TIM1_CH1 on PA8, TIM3 CH1/CH2 on PA6/PA7, DAC1 on PA4",
+  "Q101 orientation: drain to input, body diode feeds VM, VGS = 0 with the supply reversed; zener direction right",
+  "SWD header order 3V3, SWCLK, GND, SWDIO, NRST matches the ST-LINK/Nucleo 6-pin order (memory)",
+  "U402 pins; 10k on Rs is a valid slope-control value; loop delay 175-185 ns max",
+  "VM ramp rate against the DRV8701 limit of 2 V/us: a simple model gives 0.9-1.6 V/us for 1 uH of leads and 40-80 mohm bank ESR; it passes 2 V/us with leads of 0.5 uH, so avoid hot plugging as the plan already says"
+ ],
+ "good_practice": [
+  "Net worst-case voltages, hot loops, Kelvin pair and part-to-pin duties are declared in the circuit code, so checks and layout share one source",
+  "Driver enable relies on the driver's pull-down and VREF has its own pull-down: safe with a blank MCU",
+  "Separate 10 uF + 100 nF for each half bridge, declared as a hot loop including the shunt",
+  "SO divided so that a saturated amplifier cannot exceed the ADC pin's range, with 1.5k isolating the filter capacitor",
+  "Bring-up plan states what each reading decides, and tests reverse polarity before first forward power"
+ ],
+ "not_checked": [
+  "Rubycon TZV ripple rating and SQJ409EP maker's datasheet: not staged; the shared web-fetch budget ran out",
+  "LCSC numbers against MPNs and stock (no parts API allowed)",
+  "LED forward voltages, FNR4030S saturation current, SMBJ24CA clamp table: no datasheet staged",
+  "Thermal behaviour in an enclosure or at the 20 A limit; loop stability of the buck",
+  "C114178 stock and DRV8701P behaviour beyond the shared datasheet"
+ ]
+}

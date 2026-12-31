@@ -55,6 +55,28 @@
    "tol": 0.03,
    "unit": "V"
   },
+  "H-Bridge/ISENSE time constant (us)": {
+   "at": null,
+   "bind": {
+    "Rbot": "R206",
+    "Rtop": "R205"
+   },
+   "expr": "Rtop * Rbot / (Rtop + Rbot) * 470e-12 * 1e6",
+   "target": 0.485,
+   "tol": 0.05,
+   "unit": "us"
+  },
+  "MCU/VREF at a 1.257 V DAC setting": {
+   "at": null,
+   "bind": {
+    "Rbot": "R202",
+    "Rtop": "R214"
+   },
+   "expr": "1.257 * Rbot / (Rtop + Rbot)",
+   "target": 1.2,
+   "tol": 0.02,
+   "unit": "V"
+  },
   "Power Input/VM full scale": {
    "at": null,
    "bind": {
@@ -68,6 +90,22 @@
   }
  },
  "heat": {
+  "C102": {
+   "w": 0.05,
+   "why": "worst split of 5 A rms (ripple.py), 13 mohm x 2 for ESR at 20 kHz, estimate"
+  },
+  "C103": {
+   "w": 0.05,
+   "why": "worst split of 5 A rms (ripple.py), 13 mohm x 2 for ESR at 20 kHz, estimate"
+  },
+  "C105": {
+   "w": 0.05,
+   "why": "worst split of 5 A rms (ripple.py), 13 mohm x 2 for ESR at 20 kHz, estimate"
+  },
+  "C106": {
+   "w": 0.05,
+   "why": "worst split of 5 A rms (ripple.py), 13 mohm x 2 for ESR at 20 kHz, estimate"
+  },
   "D301": {
    "w": 0.1,
    "why": "0.15 A average at 0.5 V, estimate"
@@ -167,10 +205,12 @@
    "max_v": 5.2
   },
   "CANH": {
-   "max_v": 16
+   "max_v": 24,
+   "normal_v": 5
   },
   "CANL": {
-   "max_v": 16
+   "max_v": 24,
+   "normal_v": 5
   },
   "CAN_RS": {
    "max_v": 3.6
@@ -179,7 +219,8 @@
    "max_v": 3.6
   },
   "CAN_TERM": {
-   "max_v": 16
+   "max_v": 24,
+   "normal_v": 5
   },
   "CAN_TX": {
    "max_v": 3.6
@@ -214,9 +255,6 @@
   "ENC_I_IN": {
    "max_v": 3.6
   },
-  "EN_PWM": {
-   "max_v": 3.6
-  },
   "FB_3V3": {
    "max_v": 1
   },
@@ -249,6 +287,12 @@
   },
   "IDRIVE": {
    "max_v": 5.2
+  },
+  "IN1_PWM": {
+   "max_v": 3.6
+  },
+  "IN2_PWM": {
+   "max_v": 3.6
   },
   "ISENSE": {
    "max_v": 3.6
@@ -290,8 +334,11 @@
   "NSLEEP": {
    "max_v": 3.6
   },
-  "PH": {
-   "max_v": 3.6
+  "OSC_8M": {
+   "edge_ns": 5,
+   "kind": "switching",
+   "max_v": 3.6,
+   "swing_v": 3.3
   },
   "RP_GATE": {
    "max_v": 39
@@ -340,6 +387,9 @@
    "max_v": 2.8
   },
   "VREF": {
+   "max_v": 3.6
+  },
+  "VREF_DAC": {
    "max_v": 3.6
   }
  },
@@ -448,6 +498,9 @@
   "U301.VIN": [
    "5"
   ],
+  "U401.PA4": [
+   "11"
+  ],
   "U401.PF2": [
    "6"
   ],
@@ -459,6 +512,9 @@
   ],
   "U402.VCC": [
    "3"
+  ],
+  "Y401.Vdd": [
+   "4"
   ]
  },
  "serves": {
@@ -484,6 +540,7 @@
   "C402": "U401.VDD",
   "C403": "U401.PF2",
   "C404": "U402.VCC",
+  "C408": "Y401.Vdd",
   "R201": "U201.IDRIVE",
   "R202": "U201.VREF",
   "R203": "U201.~{FAULT}",
@@ -492,6 +549,7 @@
   "R211": "Q202.G",
   "R212": "Q203.G",
   "R213": "Q204.G",
+  "R214": "U401.PA4",
   "R301": "U301.FB",
   "R302": "U301.FB",
   "R401": "U402.Rs"

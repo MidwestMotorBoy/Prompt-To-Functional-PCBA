@@ -1,24 +1,32 @@
 {
  "part": "WS2812B-2020",
- "pdf": "WS2812B-2020 datasheet (Worldsemi; not in the repo)",
+ "pdf": "WS2812B-2020-V6 V1.2 (Worldsemi; not on disk)",
  "abs_max": [
   {
    "pins": [
-    "VDD",
+    "VDD"
+   ],
+   "max_v": 5.3,
+   "page": 0,
+   "quote": "UNVERIFIED here; web, read by the design review 2026-12-27 (Worldsemi WS2812B-2020-V6 V1.2 p.3), the PDF is not on disk: VDD absolute maximum 5.3 V"
+  },
+  {
+   "pins": [
     "DIN",
     "DOUT"
    ],
-   "max_v": 5.5,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: supply 3.7 to 5.3; input -0.3 VDD + 0.7. 5.5 used: the rail is VBUS minus a Schottky drop"
+   "max_v": 0.7,
+   "follows": "VDD",
+   "page": 3,
+   "quote": "values read from the PDF 2026-12-28, not a verbatim line: V1.5 sheet: input -0.3 V to VDD + 0.7 V; used for DOUT too, which has no row"
   }
  ],
  "facts": {
   "VIH_RATIO": {
-   "value": 0.7,
+   "value": 0.55,
    "unit": "",
    "page": 0,
-   "quote": "UNVERIFIED from memory: input high 0.7 VDD"
+   "quote": "UNVERIFIED here; web, read by the design review 2026-12-27 (Worldsemi WS2812B-2020-V6 V1.2 p.3), the PDF is not on disk: VIH 0.55 VDD"
   }
  }
 }

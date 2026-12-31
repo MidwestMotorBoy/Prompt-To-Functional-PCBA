@@ -1,0 +1,63 @@
+{
+ "part": "TPS2553",
+ "pdf": "tps2553.pdf",
+ "pdf_about": "(TI SLVS841G, October 2026, read 2026-12-27)",
+ "abs_max": [
+  {
+   "pins": [
+    "IN",
+    "OUT",
+    "EN",
+    "ILIM",
+    "FAULT"
+   ],
+   "max_v": 7,
+   "page": 5,
+   "quote": "Voltage range on IN, OUT, EN or EN, ILIM, FAULT –0.3 7 V"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "IN",
+    "EN"
+   ],
+   "max_v": 6.5,
+   "page": 5,
+   "quote": "Input voltage, IN 2.5 6.5 V"
+  }
+ ],
+ "cap_on": [
+  {
+   "pins": [
+    "IN"
+   ],
+   "min_uf": 0.1,
+   "page": 5,
+   "quote": "Input de-coupling capacitance, IN to GND 0.1"
+  }
+ ],
+ "facts": {
+  "IOS_MIN": {
+   "value": 475,
+   "unit": "mA",
+   "page": 7,
+   "quote": "–40°C ≤ TJ ≤ 125°C 475 520 565"
+  },
+  "IOS_MAX": {
+   "value": 565,
+   "unit": "mA",
+   "page": 7,
+   "quote": "–40°C ≤ TJ ≤ 125°C 475 520 565"
+  },
+  "LOAD_SWITCH": {
+   "value": 1,
+   "unit": "",
+   "page": 1,
+   "quote": "Precision Adjustable Current-Limited Power-Distribution Switches: passes IN to OUT, regulates nothing (read by the bring-up planner)"
+  }
+ },
+ "notes": [
+  "IOS row is for RILIM = 49.9k, the resistor fitted."
+ ]
+}

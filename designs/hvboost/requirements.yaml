@@ -52,7 +52,7 @@ requirements:
 
   - id: SRC-003
     slot: source.transients
-    text: If the input sees a surge, then a clamp after the fuse shall hold it at 26 V or less.
+    text: If the input sees a surge, then a clamp behind the fuse and the reverse-blocking FET shall hold it at 26 V or less.
     value: {max: 26, unit: V}
     source: assumed
     status: open
@@ -62,11 +62,13 @@ requirements:
 
   - id: SRC-004
     slot: source.transients
-    text: If the supply is connected reversed, then the board shall blow the input fuse through the TVS and not be damaged otherwise.
+    text: If the supply is connected reversed, then the board shall block it and not be damaged, whatever current the supply can deliver (a 1 A supply included).
     source: assumed
     status: open
-    rationale: Fuse F101 then TVS D101; the fuse I2t must sit under the TVS surge rating (open item 8).
-    verification: {method: analysis, check: fuse I2t vs SMBJ16A forward surge}
+    rationale: >
+      Series P-FET Q101 (AO4485, 40 V) with its gate at ground: no gate drive and a blocking body diode when reversed. The old
+      way (TVS conducts, 2 A fuse opens) needs well over 2 A, which a 1 A supply never gives (review 2026-12-27, C3).
+    verification: {method: bench, check: "bring-up: reversed supply at 1 A limit draws under 1 mA, V12 stays at 0 V"}
     consumers: [top.py]
 
   - id: LOAD-001
@@ -143,13 +145,31 @@ requirements:
 
   - id: FLT-002
     slot: faults.overvoltage
-    text: If the feedback path fails open or short, then a second path shall hold the output at 225 V or less.
+    text: If the feedback fails (FBX or R212 shorted, FBX pin joint open, feedback string or its copper open), then a second path that does not use the FBX pin or R212 shall hold the output at 225 V or less.
     value: {max: 225, unit: V}
     source: assumed
     status: open
-    rationale: D202 SMAJ180A + R218 into FBX.
-    verification: {method: analysis, check: limits gate max_v 225 V on HV nets}
-    consumers: [top.py, limits]
+    rationale: >
+      D202 SMAJ170A, R218 and Q202 pull SHDN/UVLO low; the converter stops and restarts by itself (hiccup). Trip 186 to 224 V in
+      simulation with D202 at 0 to 75 C (226 V if D202 were at 85 C). Until 2026-12-27 this path ended on FBX and was lost with a
+      shorted R212 or an open FBX joint. Not seen in normal use: D202, R218 or Q202 open, C211 or R219 shorted, base to emitter of Q202 shorted,
+      the copper from Q202 to SHDN open. S4A.R.OVP_B and S4D.OVP.low find them (repeat after rework); FLT-004 is the third layer.
+    verification: {method: simulation, check: "designs/hvboost/sim/ovp.py; on the bench: bring-up stage S4H"}
+    consumers: [top.py, limits, sim/ovp.py]
+
+  - id: FLT-004
+    slot: faults.firmware
+    text: The firmware, with the ADC corrected by VREFINT and HV_MON calibrated against a meter, shall drop EN when HV_MON reads above 185 V, or below 5 V on HV (0.07 V at the pin) 50 ms after EN goes high.
+    value: {max: 185, unit: V}
+    source: derived
+    status: open
+    rationale: >
+      HV can not be below VIN minus a diode drop, so a reading near zero means the monitor string, or the copper link it shares with
+      D202, is open. Uncalibrated the reading is up to 5 % off and 185 V could trip at 176 V, inside the normal 164-178 V: the
+      correction and calibration are a condition of the limit. The board must not run unattended before this layer exists and is
+      tested, because a broken over-voltage path gives no sign. No firmware for this board exists yet; this is a requirement on it, not a feature of the board.
+    verification: {method: bench, check: bring-up plan, firmware checks before first light}
+    consumers: [firmware, bringup]
 
   - id: FLT-003
     slot: faults.short
@@ -163,11 +183,11 @@ requirements:
 
   - id: SAF-001
     slot: safety
-    text: The board shall use IPC-2221B B2 functional spacing (1.25 mm at 171-250 V) and claim no safety isolation.
-    value: {min: 1.25, unit: mm}
-    source: assumed
+    text: The board shall use IEC 60664-1 functional spacing, pollution degree 2 (1.0 mm on outer layers at 200-250 V), and claim no safety isolation.
+    value: {min: 1.0, unit: mm}
+    source: stated
     status: open
-    rationale: README safety section; shares ground with the 12 V input and headers.
+    rationale: Owner chose IEC over IPC on 2026-12-29; and confirmed pollution degree 2 and material group IIIa (FR4 CTI 175 or more) on 2026-12-29; functional insulation is still assumed. README safety section; shares ground with the 12 V input and headers.
     verification: {method: gate, check: budgets.json clearance rules, board.kicad_dru}
     consumers: [budgets.json:rules, board.kicad_dru]
 
@@ -177,7 +197,9 @@ requirements:
     value: {max: 2, unit: s}
     source: assumed
     status: open
-    rationale: 440 kohm bleeder; 0.66 s time constant.
+    rationale: >
+      163 kohm in all (440k bleeder, 382k warning light, 3.04M monitor, 1.09M feedback) on 2.1 uF: 0.34 s time constant, 60 V after
+      0.36 s. With the bleeder open 0.54 s, with the warning-light string open 0.6 s; each of the two hangs on its own copper.
     verification: {method: bench, check: scope HV after switch-off}
     consumers: [top.py]
 
@@ -238,17 +260,17 @@ requirements:
 
   - id: TST-001
     slot: test
-    text: The bring-up shall measure the HV output, the input current and HV_SW ringing.
+    text: The bring-up shall measure the HV output, the input current and HV_SW ringing, on test points for GND, V12, 3V3, SHDN, INTVCC, SW_SRC, OVP_B and HV_MON.
     source: assumed
     status: open
-    rationale: The three numbers the budgets predict.
+    rationale: The three numbers the budgets predict. No test point on FBX (pickup) or on HV_SW (probe the drain tab of Q201).
     verification: {method: bench, check: bring-up plan}
     consumers: [bring-up]
 
   - id: STD-001
     slot: standards
-    text: The board shall meet IPC-2221B table 6-1 spacing and no other standard.
-    source: assumed
+    text: The board shall meet IEC 60664-1 functional spacing and no other standard.
+    source: stated
     status: open
     rationale: Hobby test-set board.
     verification: {method: gate, check: clearance rules}
@@ -277,6 +299,7 @@ budgets:
     losses:
       - {what: Q201 conduction, turn-off and Coss, w: 0.8}
       - {what: L201, w: 0.3}
+      - {what: Q101 reverse-blocking FET at 9 V, w: 0.01}
       - {what: D201, w: 0.05}
       - {what: R207 shunt, w: 0.04}
       - {what: U401 LDO at 9 V, w: 0.11}
@@ -295,21 +318,24 @@ budgets:
       - {ref: U401, w: 0.25, theta_ja_k_per_w: 110, tj_max_c: 125, margin_k: 10}
   area:
     req: MECH-001
-    util_max: 0.60
+    util_max: 0.66     # was 0.60; the over-voltage shutdown, reverse FET and test points need 64 %. The board is laid out at 66 x 40 mm with these parts, so the estimate is no longer needed as a limit
     parts:
-      - {what: 0603 passives, class: chip_0603, n: 26}
+      - {what: 0603 passives, class: chip_0603, n: 30}
       - {what: 0805 passives, class: chip_0805, n: 3}
       - {what: 1206 HV resistors and caps, class: chip_1206, n: 16}
       - {what: 1812 250 V capacitors, class: chip_1812, n: 2}
       - {what: DPAK FET and transistors, class: dpak, n: 3}
-      - {what: 12 x 12 mm inductor, area_mm2: 173}
+      - {what: 12 x 12 mm inductor, area_mm2: 170}
       - {what: electrolytic 100 uF, area_mm2: 67}
       - {what: LT3757 MSOP-10, class: msop, n: 1}
       - {what: STM32G030 TSSOP-20, class: tssop, n: 1}
       - {what: HT7533 SOT-89, class: sot89, n: 1}
       - {what: SMA diodes, class: sma, n: 2}
       - {what: SMB TVS, class: smb, n: 1}
-      - {what: SOD-123, class: sod123, n: 1}
+      - {what: SOD-123, class: sod123, n: 2}
+      - {what: AO4485 SO-8, area_mm2: 41}
+      - {what: SOT-23, area_mm2: 13.8, n: 2}
+      - {what: test pads and ground loops, area_mm2: 5.8, n: 9}
       - {what: headers and jumper, area_mm2: 36.5, n: 3}
       - {what: screw terminals 2-pin and 4-pin, area_mm2: 175.6, n: 2}
   voltage:
@@ -335,10 +361,11 @@ budgets:
       - {what: IPD50R380CE, n: 1, usd_each: 1.2}
       - {what: STM32G030F6P6, n: 1, usd_each: 0.9}
       - {what: MJD340, n: 2, usd_each: 0.4}
-      - {what: inductor SWRB1205S, n: 1, usd_each: 0.6}
+      - {what: inductor SRR1210-330M, n: 1, usd_each: 1.0}
+      - {what: AO4485 and MMBT3904, n: 1, usd_each: 0.4}
       - {what: 250 V ceramics, n: 3, usd_each: 0.3}
       - {what: screw terminals, n: 2, usd_each: 0.8}
-      - {what: other passives and diodes, n: 48, usd_each: 0.03}
+      - {what: other passives and diodes, n: 52, usd_each: 0.03}
 
 mech:
   req: MECH-001

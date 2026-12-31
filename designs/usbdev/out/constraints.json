@@ -22,6 +22,16 @@
    "target": 10.5,
    "tol": 0.08,
    "unit": "pF"
+  },
+  "USB Power/USB current limit": {
+   "at": "U103.ILIM",
+   "bind": {
+    "Rlim": "R104"
+   },
+   "expr": "23950 / (Rlim / 1000) ** 0.977",
+   "target": 525,
+   "tol": 0.03,
+   "unit": "mA"
   }
  },
  "heat": {
@@ -50,8 +60,8 @@
   "5V": {
    "current_a": 0.35,
    "kind": "power",
-   "max_v": 5.5,
-   "normal_v": 5.25
+   "max_v": 5.3,
+   "normal_v": 5.0
   },
   "ADC_AVDD": {
    "kind": "sensitive",
@@ -69,7 +79,7 @@
   "DVDD": {
    "current_a": 0.05,
    "kind": "power",
-   "max_v": 1.21,
+   "max_v": 1.16,
    "normal_v": 1.1
   },
   "GND": {
@@ -88,9 +98,6 @@
    "max_v": 3.6
   },
   "GP12": {
-   "max_v": 3.6
-  },
-  "GP13": {
    "max_v": 3.6
   },
   "GP16": {
@@ -112,6 +119,9 @@
    "max_v": 3.6
   },
   "GP21": {
+   "max_v": 3.6
+  },
+  "GP25": {
    "max_v": 3.6
   },
   "GP26": {
@@ -150,6 +160,10 @@
   },
   "GP9": {
    "max_v": 3.6
+  },
+  "ILIM": {
+   "kind": "sensitive",
+   "max_v": 5.5
   },
   "LED_PWR_A": {
    "max_v": 3.6
@@ -211,6 +225,9 @@
    "max_v": 5.5,
    "normal_v": 5.25
   },
+  "VBUS_DAMP": {
+   "max_v": 5.5
+  },
   "VBUS_F": {
    "current_a": 0.35,
    "kind": "power",
@@ -251,6 +268,12 @@
   ],
   "U102.VO": [
    "3"
+  ],
+  "U103.ILIM": [
+   "5"
+  ],
+  "U103.IN": [
+   "1"
   ],
   "U201.1": [
    "1"
@@ -317,6 +340,7 @@
   "C101": "J101.VBUS",
   "C102": "U102.VI",
   "C103": "U102.VO",
+  "C104": "U103.IN",
   "C201": "U201.1",
   "C202": "U201.10",
   "C203": "U201.22",
@@ -338,6 +362,8 @@
   "C302": "D301.VDD",
   "R101": "J101.CC1",
   "R102": "J101.CC2",
+  "R104": "U103.ILIM",
+  "R105": "U103.IN",
   "R201": "U201.ADC_AVDD",
   "R202": "U201.USB_DP",
   "R203": "U201.USB_DM",
@@ -346,7 +372,7 @@
   "R206": "U202.~{CS}"
  },
  "waive": {
-  "bus: U301.": "the RP2040 symbol names its pins GPIO24 / GPIO25, so the bus rule sees only the sensor's SDA and SCL pins; GP24 is I2C0 SDA and GP25 is I2C0 SCL (RP2040 datasheet function table, from memory)",
-  "standoff: U101": "VBUS may sit at 5.5 V (Type-C limit) against a 5 V working voltage: the array's breakdown is 6 V minimum, so the cost is leakage, not conduction. OPEN: the 5 V figure is from memory; confirm against the ST datasheet"
+  "bus: U301.": "the RP2040 symbol names its pins GPIO22 / GPIO23, so the bus rule sees only the sensor's SDA and SCL pins; GP22 is I2C1 SDA and GP23 is I2C1 SCL (RP2040 datasheet p.15, GPIO function table)",
+  "standoff: U101": "VBUS may sit at 5.5 V (Type-C limit) while ST gives the leakage at 5.25 V (150 nA maximum, p.2): the breakdown is 6 V minimum, so above 5.25 V the cost is leakage, not conduction"
  }
 }

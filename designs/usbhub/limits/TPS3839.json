@@ -1,15 +1,40 @@
 {
  "part": "TPS3839",
- "pdf": "TPS3839 datasheet (TI; not read)",
+ "pdf": "tps3839.pdf",
+ "_source": "TI SBVS193D, read 2026-12-27 (not in the repo)",
  "abs_max": [
   {
    "pins": [
     "VDD",
     "RESET"
    ],
-   "max_v": 6.5,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: VDD -0.3 to 6.5 V"
+   "max_v": 7,
+   "page": 6,
+   "quote": "VDD, RESET –0.3 7 V"
   }
- ]
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 6.5,
+   "page": 7,
+   "quote": "VDD Input supply voltage 0.9 6.5 V"
+  }
+ ],
+ "facts": {
+  "VIT_G33_MIN": {
+   "value": 3.003,
+   "unit": "V",
+   "page": 7,
+   "quote": "TPS383xG33 3.003 3.08 3.126"
+  },
+  "VIT_G33_MAX": {
+   "value": 3.126,
+   "unit": "V",
+   "page": 7,
+   "quote": "TPS383xG33 3.003 3.08 3.126"
+  }
+ }
 }

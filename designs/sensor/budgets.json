@@ -121,6 +121,14 @@
   },
   {
    "kind": "near",
+   "part": "D403",
+   "to": "J401.4",
+   "mm_max": 7.0,
+   "hard": false,
+   "why": "the clamps take an ESD strike to AVDD and ground at the entry, before the filter resistors and the ADC"
+  },
+  {
+   "kind": "near",
    "part": "D401",
    "to": "J401.3",
    "mm_max": 8.0,
@@ -258,7 +266,8 @@
     "R405",
     "R406",
     "R407",
-    "D402"
+    "D402",
+    "D403"
    ],
    "allow_nets": [
     "GND",
@@ -359,16 +368,23 @@
   },
   {
    "kind": "esd_path",
-   "connector_pins": [
-    "J401.4",
-    "J401.5"
-   ],
+   "connector_pins": ["J401.5"],
    "tvs": "D402",
    "stub_mm_max": 2.0,
    "gnd_vias_min": 1,
    "gnd_path_mm_max": 2.0,
    "hard": false,
-   "why": "BAV199DW clamps of SIG- and SIG+ at the entry, before the filter resistors R406 and R407 (the near rule above measures the same from part to pin only)"
+   "why": "BAV199 clamp of SIG+ at the entry, before the filter resistor R406"
+  },
+  {
+   "kind": "esd_path",
+   "connector_pins": ["J401.4"],
+   "tvs": "D403",
+   "stub_mm_max": 2.0,
+   "gnd_vias_min": 1,
+   "gnd_path_mm_max": 2.0,
+   "hard": false,
+   "why": "BAV199 clamp of SIG- at the entry, before the filter resistor R407"
   },
   {
    "kind": "esd_path",

@@ -1,25 +1,29 @@
 {
  "_doc": "What this design asks of its layout (tools/layout/docs/budgets.md). The grade scores a board against these numbers; edit them with the circuit (top.py), not to fit a board.",
- "operating_point": "20 V PD contract in, 5 V 3 A out (15 W), 25 C ambient, still air",
+ "operating_point": "9 V PD contract in, 5 V 3 A out (15 W), 25 C ambient, still air",
  "loss": {
   "copper_w_max": 0.075,
-  "why": "0.5 % of the 15 W output. The parts in the output path lose about 0.54 W at 3 A (constraints heat: inductor 0.35 W, switch FET 0.1 W, sense resistor 0.09 W); 0.075 W of copper is about 8 mohm in the 3 A path from the inductor through the sense resistor and the switch to the output connector, with the 1 A input path. Full marks at half the budget."
+  "why": "0.5 % of the 15 W output. The parts in the output path lose about 0.62 W at 3 A (constraints heat: inductor 0.30 W, load switch 0.225 W, sense resistor 0.09 W); 0.075 W of copper is about 8 mohm in the 3 A path from the inductor through the sense resistor and the switch to the output connector, with the 2 A input path. Full marks at half the budget."
  },
  "rise_k_max": 60,
- "rise_why": "85 C copper at 25 C ambient at the buck converter (0.75 W in a SOT-23-6, the hot spot of the board), which keeps its junction under 125 C. The thermal model is still air on both faces with no enclosure; the declared 1.33 W alone put this 58 x 36 mm board about 32 K over ambient.",
- "_impedance": "No impedance rule: this board has no USB data pair. J101's D+ and D- are not connected (PD only) and the CH224K's DP and DM are tied together on PD_DPDM (top.py). Should data ever be wired, the kit's solver gives 90 ohm differential on this stack (the template's stack-up block, same as usbdev's) at 0.259 mm width and 0.15 mm gap on F.Cu or B.Cu (tools/layout/si/zcalc.py, 2026-12-26).",
+ "rise_why": "85 C copper at 25 C ambient at the buck converter (LMR33630, 0.98 W at 9 V in through its thermal pad, the hot spot of the board). Junction: 85 + 0.98 W x 13.8 K/W (psi-JB, SNVSAN3F 7.4) = 99 C, under 125 C. The thermal model is still air on both faces with no enclosure. The parts lose 1.71 W in all. README, 'Heat'.",
+ "_impedance": "No impedance rule: this board has no USB data pair. J101's D+ and D- are not connected (PD only) and the CH224A's DP and DM are tied together on PD_DPDM (top.py). Should data ever be wired, the kit's solver gives 90 ohm differential on this stack (the template's stack-up block, same as usbdev's) at 0.259 mm width and 0.15 mm gap on F.Cu or B.Cu (tools/layout/si/zcalc.py, 2026-12-26).",
  "noise": {
   "default_mV": 10,
   "victims": {
-   "FB": {"mV": 12, "why": "2 % of the TPS54302's 0.596 V reference: the design's own tolerance on the 5 V output (expect 5.08 V +-2 %)"}
+   "FB": {"mV": 15, "why": "1.5 % of the LMR33630's 1 V reference, the part's own spread (0.985 to 1.015 V)"}
   }
  },
  "rules": [
   {"kind": "decouple", "pin": "U402.VDD", "cap": "C404", "mm_max": 3, "hard": false, "why": "100 nF at the MCU supply pin"},
-  {"kind": "decouple", "pin": "U101.VDD", "cap": "C102", "mm_max": 3, "hard": false, "why": "1 uF on the PD controller's internal regulator, at the pin"},
+  {"kind": "decouple", "pin": "U101.VHV", "cap": "C102", "mm_max": 3, "hard": false, "why": "1 uF at the PD controller's high-voltage input"},
   {"kind": "decouple", "pin": "U401.VOUT", "cap": "C402", "mm_max": 3, "hard": false, "why": "LDO output capacitor at the pin (stability)"},
+  {"kind": "decouple", "pin": "U302.VIN", "cap": "C309", "mm_max": 3, "hard": false, "why": "1 uF at the load switch's input (SLVSBJ0F 10.1.2)"},
+  {"kind": "near", "part": "C308", "to": "U302.CT", "mm_max": 3, "hard": false, "why": "rise-time capacitor: the CT trace must be as short as possible (SLVSBJ0F 12.1)"},
+  {"kind": "decouple", "pin": "U201.VCC", "cap": "C206", "mm_max": 3, "hard": false, "why": "1 uF of the converter's internal supply, close to the pin (SNVSAN3F 10.1, point 2)"},
+  {"kind": "decouple", "pin": "U201.VIN", "cap": "C201", "mm_max": 3, "hard": false, "why": "220 nF as close as possible to VIN and PGND (SNVSAN3F 9.2.2.6)"},
   {"kind": "near", "part": "C203", "to": "U201.BOOT", "mm_max": 5.5, "hard": false, "why": "bootstrap capacitor at the converter (the circuit code's own within_mm)"},
-  {"kind": "esd_path", "connector_pins": ["J101.VBUS"], "tvs": "D101", "allow_before": ["C101"], "stub_mm_max": 3.0, "gnd_vias_min": 2, "hard": false, "why": "SMAJ20A clamp at the USB-C VBUS pins: first along VBUS from the receptacle (C101 at the receptacle may branch off first), short stub, two GND vias at its anode for the surge current. VBUS is a pour: distances through it are straight lines. Overshoot is reported, not limited: it is an estimate (partial inductance x 37.5 A/ns) and no limit has a source yet."},
-  {"kind": "esd_path", "connector_pins": ["J301.1"], "tvs": "D301", "allow_before": ["C304"], "stub_mm_max": 3.0, "gnd_vias_min": 2, "hard": false, "why": "SMAJ5.0A at the 5 V output terminal: first along 5V_OUT from the terminal, before the output switch Q301"}
+  {"kind": "esd_path", "connector_pins": ["J101.VBUS"], "tvs": "D101", "allow_before": ["C101"], "stub_mm_max": 3.0, "gnd_vias_min": 2, "hard": false, "why": "TVS2200 clamp at the USB-C VBUS pins: first along VBUS from the receptacle (C101 at the receptacle may branch off first), short stub, two GND vias at its GND pad for the surge current. VBUS is a pour: distances through it are straight lines. Overshoot is reported, not limited: it is an estimate (partial inductance x 37.5 A/ns) and no limit has a source yet."},
+  {"kind": "esd_path", "connector_pins": ["J301.1"], "tvs": "D301", "allow_before": ["C304"], "stub_mm_max": 3.0, "gnd_vias_min": 2, "hard": false, "why": "SMAJ5.0A at the 5 V output terminal: first along 5V_OUT from the terminal, before the load switch U302"}
 ]
 }

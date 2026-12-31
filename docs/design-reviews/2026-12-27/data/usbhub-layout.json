@@ -1,0 +1,161 @@
+{
+ "board": "usbhub",
+ "role": "layout",
+ "findings": [
+  {
+   "id": "usbhub-L1",
+   "severity": "blocks",
+   "title": "All four downstream USB-A connectors are male plugs, not receptacles, so nothing can be plugged into the hub",
+   "where": "J311 (115.0,110.4), J321 (130.0,110.4), J331 (145.0,110.4), J341 (160.0,110.4), F.Cu, footprint USB_A_CNCTech_1001-011-01101_Horizontal, MPN CNCTech 1001-011-01101",
+   "evidence": "1) The footprint's own description in clean.kicad_pcb reads 'USB type A Plug, Horizontal'. 2) DigiKey's page for 1001-011-01101 (part 3064739): title 'USB 1.1 Plug Connector', Gender = Plug; JLCPCB's page for C2943127 (same maker number): Gender = Male (both read by web fetch). 3) Drawing: the F.Fab body is 12.05 mm wide, the size of a plug's shell; a receptacle's opening alone is about 12 mm and KiCad's GCT USB1046 receptacle is 14.5 mm wide at the flange. 4) The footprint's Dwgs.User 'PCB Edge' line is at local x = -3.8, which at 90 deg is y = 110.4 + 3.8 = 114.2 mm. The board edge is at y = 100, so even as a plug it would lie on 14.2 mm of board and could not enter a socket. 5) Swapping only the part does not work: with the mouth to the top edge this footprint has pin 1 (VBUS) on the LEFT (x = 111.5) and pin 4 (GND) on the right (118.5). KiCad's USB1046 receptacle, turned so that its PCB edge faces the top, has pad 1 at +3.5 mm, on the RIGHT. The land order is mirrored: VBUS and GND, and D- and D+, change sides.",
+   "evidence_source": "datasheet",
+   "consequence": "The boards arrive with four flash-drive style plugs lying flat on them. No mouse, stick or cable can be connected. Forcing a female part onto these pads would put 5 V on the GND contact and ground on VBUS.",
+   "fix": "Choose a female, right-angle USB 2.0 Type-A receptacle that JLC can fit (for example the GCT USB1046 footprint in KiCad's library, after checking its drawing and stock), put its drawing's PCB edge on y = 100, and lay out the top half again. The port VBUS copper, C3x3/C3x4, ESD arrays and all four pairs must follow the mirrored pin order. Useful side effect: turning U201 by 180 deg puts pads 1-9 towards the connectors with D+ left and D- right, which matches the receptacle, so the pairs could stay on F.Cu with no vias.",
+   "confidence": 0.98,
+   "missed_because": "The symbol 'USB_A' has the same four pins for a plug and a receptacle, so ERC, netlist and pad checks pass. mech.json and the README call the part a receptacle, and no check compares that word with the footprint description, the part's gender or the footprint's PCB Edge line. The README lists 'position at the edge' as unchecked, not the gender.",
+   "general_rule": "For every connector write down gender, mating part and pin order seen from the mouth, and check them against the maker's drawing and the footprint description. Fail the board when a footprint says 'Plug' and the design says 'receptacle', and when a footprint's 'PCB Edge' line is not on the board outline.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbhub-L2",
+   "severity": "should_fix",
+   "title": "The four USB-A ports are 15 mm apart, less than the 16 mm a standard Type-A plug housing may be wide",
+   "where": "J311/J321/J331/J341 centres x = 115, 130, 145, 160 mm (mech.json 'fixed'); top edge",
+   "evidence": "Pitch 130 - 115 = 15.0 mm. Wikipedia's 'USB hardware' page gives the USB limit for a Standard-A overmold as 16 x 8 mm (web, one source). Two full-size plugs need 16 mm plus clearance, so they collide by 1 mm. After the change in finding L1 the connectors themselves also get tight: the USB1046 flange is 14.5 mm wide in KiCad's footprint, leaving 0.5 mm between shells.",
+   "evidence_source": "web",
+   "consequence": "Slim cable plugs fit side by side; wide sticks, wireless dongles and moulded plugs block the next port or cannot be pushed in together.",
+   "fix": "While the connectors are being replaced, use a pitch of at least 17 mm. Four ports then span 51 + 14.5 = 65.5 mm of the 72 mm board, so move H1 and H2 (x = 102.5 and 169.5) down from the top edge or widen the board to about 80 mm. A stacked dual receptacle is the alternative.",
+   "confidence": 0.75,
+   "missed_because": "The courtyards do not overlap, so DRC passes. A courtyard describes the part on the board, not the plug in it.",
+   "general_rule": "Set connector pitch from the largest mating plug or cable housing plus about 1 mm, not from the receptacle's courtyard. Keep a mating-part envelope for every connector and check these envelopes against each other.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbhub-L3",
+   "severity": "should_fix",
+   "title": "The USB-C receptacle's mouth is 0.55 mm behind the board edge, so the cable's housing meets the board before the plug is fully home",
+   "where": "J101 (104.2,128.0) rot -90, left edge x = 100.0",
+   "evidence": "KiCad F.Fab body front is at local y = +3.65, which is x = 104.2 - 3.65 = 100.55 mm; the board edge is x = 100.00. The board therefore sticks out 0.55 mm in front of the mouth. Vertical overlap: a Type-C overmold is up to about 6.5 mm high (memory) and the receptacle about 3.2 mm high (3.21 in a third-party library file), so the housing reaches about 1.6 mm below the board's top face, straight in front of the 1.6 mm board edge. The normal gap between housing and mouth when mated is only a few tenths of a millimetre (memory). The maker's drawing could not be read here.",
+   "evidence_source": "computed",
+   "consequence": "With thick-housed cables the plug stops up to about half a millimetre early: weak latch, a cable that falls out or an intermittent upstream link.",
+   "fix": "Move J101 left so that the mouth is flush or up to about 0.5 mm proud: x = 103.65 (flush) to 103.15. First check the maker's drawing for the front shell legs: at x = 103.15 their pads would start at 101.30, still 1.3 mm from the edge. pdtap and usbdev use the same x = 104.2 offset, so correct them together.",
+   "confidence": 0.6,
+   "missed_because": "The number was copied from board to board (the mech.json note says 'same offset as PD Tap's and USB Dev's'), and no check compares the connector's front face with the outline.",
+   "general_rule": "For each edge connector compute mouth position minus board edge. It must be zero or proud by the drawing's amount; a recessed mouth needs a notch in the board or proof from the plug's drawing. Never copy an offset that is marked unverified.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbhub-L4",
+   "severity": "improve",
+   "title": "A 1 mm wide VBUS track and D+ run under the metal shell of the USB-C receptacle with only solder mask between them",
+   "where": "VBUS track F.Cu x = 105.3, y = 126.1-129.9, 1.0 mm wide, plus its two 0.3 mm feeds at y = 125.8 and 130.2; USB_UP_DP link at x = 107.24, y = 127.75-128.75; J101 body x = 100.55-107.85",
+   "evidence": "The body is 7.3 mm deep, x = 100.55 to 107.85, so both pieces are fully under it. The shell is tied to GND (pads SH). The mask in the board stack is 0.01 mm thick. Whether this shell's underside touches the board was not confirmed (drawing not readable), so this is a risk, not a proven short. VBUS here is upstream of FB101 and there is no fuse on the board.",
+   "evidence_source": "computed",
+   "consequence": "A mask scratch, pinhole or solder ball under the shell shorts the host's 5 V to ground. It cannot be seen or repaired without removing the connector.",
+   "fix": "Join the two VBUS pad groups outside the shell: two vias behind the pad row (x > 109.2) and a short B.Cu track, which the board already does at (110.7,128.55)-(110.7,130.45). Bring the D+ loop out on B.Cu in the same way, or confirm from the drawing that the shell stands clear of the board.",
+   "confidence": 0.5,
+   "missed_because": "DRC compares copper with copper. The metal body of a part is not an object it knows.",
+   "general_rule": "Treat the underside of any metal-bodied part (connector shell, can, crystal, heatsink) as copper on its own net, and allow only that net's tracks and vias beneath it unless the drawing shows a standoff.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbhub-L5",
+   "severity": "improve",
+   "title": "Nine open vias sit inside the nine solder-paste windows of the hub's exposed pad, its only VSS connection",
+   "where": "U201 pad 37, 3.7 x 3.7 mm at (137.5,134.0); GND vias at x = 136.0/137.5/139.0, y = 132.6/134.0/135.4, 0.3 mm drill",
+   "evidence": "Paste windows are 0.99 x 0.99 mm at x = 136.27/137.5/138.73, y = 132.77/134.0/135.23, so each via centre is inside one (offset at most 0.32 mm). The board setup has plugging, filling and capping off, and the pad's mask opening exposes the vias on top. Solder per window at a 0.12 mm stencil and 50 % metal: 0.99 x 0.99 x 0.12 x 0.5 = 0.059 mm3. A 0.3 mm hole through 1.6 mm holds 0.113 mm3, about twice that. The packet's pin table shows no other VSS pin on U201. dfm.md reports this only for U102's tab.",
+   "evidence_source": "computed",
+   "consequence": "Some boards may have thin or voided solder under the hub. Because the pad is the only ground, a bad one shows as a hub that enumerates sometimes. Many boards with open 0.3 mm vias do solder well.",
+   "fix": "Move the vias to the gaps between the paste windows (x = 136.88 and 138.12, y = 133.38 and 134.62) and to the pad's rim, or order filled and capped vias.",
+   "confidence": 0.55,
+   "missed_because": "The DFM gate looks at the paste cover of large solid paste pads and does not test via centres against split paste windows.",
+   "general_rule": "Under an exposed pad, vias go between the paste windows. If they must be inside them, order filled and capped vias. Compare the hole volume with the paste volume of its window.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbhub-L6",
+   "severity": "improve",
+   "title": "There is no test point, ground clip point or label for any rail, and the port and power markings a user needs are missing",
+   "where": "Whole board. Rails 5V, 3V3, VDDA33, CRFILT, PLLFILT, VBUS_DN1-4, RESET_N; F.SilkS",
+   "evidence": "The 62 footprints are 58 circuit parts and 4 unplated holes: no TP part, no header, no bare GND pad. The board file has no board-level text at all (0 gr_text), so there is no board name, revision, date, 'PORT 1-4' or 'HOST' label. The only access to 3V3 or PLLFILT is an 0402/0603 capacitor end. In drc.json 33 silk_overlap entries are one reference printed over another reference (for example U202 on C214, C215 and R103; R303 on R302, R304, C206 and C209). dfm.md lists the totals; the point here is that the references round U201 cannot be read. U102's reference is cut by the bottom edge (y = 142.3).",
+   "evidence_source": "computed",
+   "consequence": "First power-up means holding a probe on 0402 parts beside a 0.5 mm pitch QFN with no place for the ground clip. When a fault flag appears nobody can tell from the board which socket is port 3.",
+   "fix": "Add 1.0-1.5 mm test pads for 5V, 3V3, VDDA33, RESET_N and each VBUS_DNx, and one GND loop or plated hole. Label the ports 1-4, 'HOST / USB-C' and the board name with revision. Hide or shrink the references that collide.",
+   "confidence": 0.9,
+   "missed_because": "No rule asks for test access or user labels, and silkscreen overlap is only a warning.",
+   "general_rule": "Every rail and reset line needs a probe pad, every board a ground clip point, and every user connector a readable name. Count these from the netlist before release.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: pair impedance rests on an unverified stack",
+   "status": "STILL THERE",
+   "note": "Recomputed with the kit's solver: 0.25/0.15 mm gives 91.3 ohm without side copper and 88.9 ohm with the actual 0.2 mm B.Cu ground gap. Both are well inside 90 +-15 % on the assumed stack; the stack itself is still unconfirmed."
+  },
+  {
+   "item": "README 2: USB2514B, TPS2054B and TPS3839 limits from memory",
+   "status": "STILL THERE",
+   "note": "Circuit review's subject."
+  },
+  {
+   "item": "README 3: 47 uF per port instead of 150 uF",
+   "status": "STILL THERE",
+   "note": "The area above y = 115 would be free only if the connectors get shorter; plan the room during the connector change."
+  },
+  {
+   "item": "README 4: shields tied straight to GND",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 5: bus-powered budget, one port can take the whole 0.5 A",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 6: parts without LCSC codes",
+   "status": "STILL THERE",
+   "note": "7 BOM lines, including the USB-A part, which is the wrong gender (L1)."
+  },
+  {
+   "item": "README 7: USB-A position and QFN-36 exposed pad not checked against drawings",
+   "status": "STILL THERE",
+   "note": "The USB-A check fails, see L1. The KiCad QFN footprint cites Microchip drawing C04-0241A with a 3.7 mm pad; the drawing itself was not read."
+  },
+  {
+   "item": "README 8: no bring-up plan",
+   "status": "STILL THERE",
+   "note": "There is no designs/usbhub/bringup folder."
+  },
+  {
+   "item": "schcheck SUMMARY.md rows for this board",
+   "status": "UNCLEAR",
+   "note": "A search for usbhub or 'USB Hub' in the file finds no row."
+  }
+ ],
+ "checked_ok": [
+  "Reference planes: In1 and In2 are both whole GND sheets under every pair track. The only uncovered copper is at the pairs' own via antipads (under 0.4 mm2 per net and layer).",
+  "Every layer change of a USB pair has a GND via within 1.07 mm of each signal via; vias are equal in number on both lines of a pair.",
+  "Pair lengths: upstream 31.47/31.41, DN1 35.02/35.75, DN2 23.94/23.98, DN3 23.98/23.94, DN4 35.75/35.02 mm; largest skew 0.73 mm.",
+  "The wide-apart breakout from connector to ESD array uses 0.435 mm single tracks, 45.0 ohm each by the solver, so 90 ohm differential is kept although the pair is not coupled there.",
+  "ESD arrays are in line, not on stubs, each with its GND pin 2 on two vias (y = 121.95 and 123.95) at the downstream ports.",
+  "Power copper: 5V is 1.05-1.2 mm wide on two layers; the port feeds are mostly 0.6-0.9 mm; the VBUS_DN1 layer change uses at least 2 vias for 0.5 A.",
+  "AP7361C-33E SOT-223 pin order IN/GND/OUT with GND tab matches the datasheet's pin table; its 0.23 W has a tab pour with 5 vias to the planes.",
+  "Mounting holes: nearest courtyard to a hole centre is 2.31 mm (H2 to J341) and no non-GND track is closer than 9.5 mm, so an M2 screw head clears."
+ ],
+ "good_practice": [
+  "Two unbroken ground sheets, so pairs on F.Cu and on B.Cu each have their own whole reference and the layer change needs only a ground via.",
+  "Track width is changed on purpose where a pair splits: 0.435 mm single-ended, back to 0.25/0.15 mm where coupled.",
+  "The four ports repeat one cell (connector, bulk, 100 nF, ESD array) at a fixed offset, and the pairs mirror about the hub, which makes them easy to compare and gives equal lengths.",
+  "The pairs pass between the thermal vias under the hub without cutting either inner plane."
+ ],
+ "not_checked": [
+  "HRO TYPE-C-31-M-12 drawing: not readable through the fetch tool, so front overhang and shell standoff in L3 and L4 are open.",
+  "CNCTech's own PDF was not opened; gender comes from two distributor pages and the KiCad footprint text.",
+  "USB specification drawings for plug housings: the 16 mm width comes from Wikipedia only.",
+  "USB2514B, TPS2054B and TPS3839 package drawings and pin order: no local datasheets.",
+  "JLCPCB's impedance calculator and stock.",
+  "dfm.md was made with the 6-layer 2 oz rules on this 4-layer 1 oz board (it says so); it was not run again."
+ ]
+}

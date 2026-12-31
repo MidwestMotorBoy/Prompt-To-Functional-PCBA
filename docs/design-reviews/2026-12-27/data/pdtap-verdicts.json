@@ -1,0 +1,69 @@
+{
+ "board": "pdtap",
+ "verdicts": [
+  {
+   "id": "pdtap-C1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Netlist: PD_CFG1 = R103.1 + U101.9 only, R103 is DNP in top.py, so CFG1 is open. CH224K datasheet 5.2.1 (uelectronics copy, web): 6.8k 9 V, 24k 12 V, 56k 15 V, NC 20 V. Renesas PD table (re-fetched, web): 15-27 W normative 5/9 V, 27-45 W 5/9/15 V, 20 V only from 45 W. requirements.yaml SRC-002 says 'a 30 W charger is enough'. Load 15.2 W /0.92 = 16.6 W, 1.84 A at 9 V. VIN_SNS = 9 x 15/115 = 1.17 V. Two CH224K datasheet copies and a third-party page do not say what happens when the voltage is not offered.",
+   "correction": "State that the failure behaviour is unknown, not proven: the board does work with any charger that lists 20 V. The provable fault is that SRC-002's rationale is wrong.",
+   "fix_ok": "Yes. 6.8k gives 9 V on both CH224K and CH224A; TPS54302 takes 4.5-28 V and TI's 5 V design covers 8-28 V. Needs a charger with 9 V at 1.9 A or more (18-20 W). Also regenerate the bring-up plan (its windows assume 20 V), change VBUS current_a/normal_v, and swap R103's LCSC code, which is for 24k."
+  },
+  {
+   "id": "pdtap-C2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "TPS54302 SLVSDG6C p.14 Fig. 7-1 viewed as picture: C6 75 pF across R2 100k. Table 7-2 p.18, 5 V row: 10 uH, 44 uF, 100k, 13.3k, 75 pF. 7.2.3.5.3: ceramic output 'could result in low phase margin'. Netlist net FB = R201.2, R202.1, U201.4 only. C204, C205 and C304 are ceramic.",
+   "correction": "Low phase margin is TI's warning, not a computed instability; keep 'may ring'. The bring-up plan already raises the question; the missing footprint is new.",
+   "fix_ok": "Yes. 68-82 pF C0G across R201 next to U201.4. TI's 49.9 ohm R1 (loop injection point) is optional but useful for a Bode check."
+  },
+  {
+   "id": "pdtap-C3",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Netlist: C308 is 5V_SW (source) to SW_GATE; R305 100k, R306 10k. CSD25402Q3A: Vth 0.65-1.15 V, gfs 59 S. Hand check: gate slope at threshold about 4 V/ms, K about 87 A/V^2, so 0.3 V of overdrive (about 75 us) already passes about 8 A, which pulls 44 uF down by 0.18 V per us. Re-ran the reviewer's sim.py: 5V minimum 4.64 / 3.26 / 2.34 / 1.62 / 1.16 V for 0 / 100 / 220 / 470 / 1000 uF; reset only at 1000 uF. Hiccup: 512 cycles / 400 kHz = 1.28 ms (5.6, 6.3.11). Bring-up plan S4C.V.dip already names the cause, the 470 uF test, and 'a gate-to-drain capacitor for a real slew limit; maximum load capacitance in the spec'.",
+   "correction": "The hazard and the cheap fix are already in the bring-up plan, so report it as 'known, now sized, needs a design change'. Already at about 100 uF the 5V rail falls under the 3.5-3.6 V the LDO needs; the MCU reset is modelled only at 1000 uF and rests on an assumed AP2112 reverse path. With no external capacitance the dip is about 0.45 V, so plain loads work.",
+   "fix_ok": "Load switch/eFuse: yes, preferred; it must default to off with the MCU blank and have a VIN rating above the 5 V rail. The cheaper fix is WRONG as written. Moving C308 (100 nF) to gate-drain leaves the gate tied to the discharged output while the buck soft-starts in 5 ms: with R305 x C = 10 ms, Vgs reaches about 1 V/ms x 10 ms x (1 - e^-0.5) = 3.9 V, so Q301 turns on at every power-up with the MCU off, breaking FLT-001. Raising R306 with R305 at 100k also cuts gate drive. If a discrete circuit is kept, keep a gate-source capacitor at least about 10 times the gate-drain one (Vgs under 0.5 V at power-up) and resize R305 and R306 together."
+  },
+  {
+   "id": "pdtap-C4",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "top.py: U101 CH224K, R101 1k, R102 10k, C102 1u 25 V, CFG1 open. docs/sourcing/replacements.md: CH224K C970725 stock 0, CH224A C42459160 43,470. WCH V2.1 (re-fetched, web): CH224A VHV/VBUS/CC/PG 32 V, CFG1 3.8 V; CFG1 table 6.8k/24k/56k/120k/210k with no NC entry; 7.2.1 short R1 and R2, change Rset. TVS2200 clamp 27.7 V is over C102's 25 V.",
+   "correction": "The change list (R101/R102 0 ohm, R103 fitted, C102 35-50 V, PD_VDD 21 V, waiver dropped) is already in replacements.md section 1; what is open is that top.py never took it. V2.1 does not mention DP/DM shorting at all. Combine with C1: R103 = 6.8k.",
+   "fix_ok": "Yes: CH224A with R101 = R102 = 0 ohm, R103 6.8k, C102 1 uF 50 V. Confirm DP/DM handling with WCH or on the bench, and the exposed pad size."
+  },
+  {
+   "id": "pdtap-C5",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "TPS54302 Fig. 7-2 p.19 viewed as picture: at 3 A about 90.5 % (24 V) and 92.5 % (12 V). At 91 %: 15 x (1/0.91 - 1) = 1.48 W with TI's inductor. Cross-check of conduction: D = 0.25, 9 x (0.25 x 85m + 0.75 x 40m) = 0.46 W cold, about 0.6 W hot, plus switching, so 0.9-1.2 W in the IC is credible and 0.75 W is low. requirements.yaml: U201 0.75 W at 90 K/W, tj_max 125, margin 10: 1.2 W gives 133 C. RthJA EVM 57.2 (5.4): 94 C. DigiKey listing title for SRP7028A-100M: 3.5 A, 85 mohm max: 0.77 W at 3 A.",
+   "correction": "133 C uses the design's own 90 K/W, which requirements.yaml calls an estimate, and the 0.25 W inductor share is assumed. Say 'fails its own thermal budget', not 'will overheat'. 85 mohm is a maximum. L201's replacement for current rating is a known item (README 2); the resistance requirement is new.",
+   "fix_ok": "Mostly. With 1.2 W in U201 and 0.3 W in a better L201 the total is about 1.8 W with copper, about 89 %, so EFF-001 (91 %) fails at 20 V and must be relaxed, or VBUS moved to 9 V (C1), where it lands near 91 %. Choose L201 before placement."
+  },
+  {
+   "id": "pdtap-C6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Netlist: D401 fed only from U402.15 via R403, D402 only from U402.20 via R404; no TP parts; bring-up stage S2BENCH20 says 'the board has no test pads'.",
+   "correction": "",
+   "fix_ok": "Incomplete: an LED on 3V3 also lights on a plain 5 V port, so it does not separate 'no PD contract' from 'contract made', which is the stated problem. Also add an LED with resistor from 3V3 to PD_OK_N (open drain, active low), after checking the PG sink current."
+  },
+  {
+   "id": "pdtap-C7",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "limits/CH224K.json groups VBUS and CFG1 at 13.5 V. Two datasheet copies (web): CH224K 'CC1, CC2 and CFG1 -0.5 to 8 V', VBUS 13.5 V. CFG1 meets only R103, so no harm here.",
+   "correction": "The English copy has the 13.5 V row worded 'Voltage on CFG and VBUS', the likely source of the error.",
+   "fix_ok": "Yes."
+  }
+ ],
+ "missed": []
+}

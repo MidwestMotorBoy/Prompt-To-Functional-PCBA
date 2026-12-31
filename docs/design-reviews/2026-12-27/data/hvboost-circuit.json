@@ -1,0 +1,203 @@
+{
+ "board": "hvboost",
+ "role": "circuit",
+ "findings": [
+  {
+   "id": "hvboost-C1",
+   "severity": "should_fix",
+   "title": "The second over-voltage path does not work for a shorted FBX or R212, a fault the README says it covers: HV can run past the 250 V capacitors",
+   "where": "D202.2/R218.1 (OVP_A), R218.2 = U201.2 FBX = R212.1; R212 0603 at about (133, 126)",
+   "evidence": "README Safety: 'An open top resistor or a shorted R212 takes FBX to 0 V ... only the D202 path stops it then (225 V or less)'; FLT-002 asks for 225 V or less with the feedback open OR short; bring-up plan S4A.R.FBX and the S4D restore step repeat '200-225 V'. But D202 acts only by lifting FBX through R218, and in this fault FBX is tied to GND: D202's current goes into the short, FBX stays 0 V and U201 keeps switching at current limit (the 8 % FBX lockout cannot trip either). HV then rises until power balances. P = 0.8 x 0.5 x 33 uH x (2.34 A)^2 x 100 kHz x k, where k is the LT3757 frequency foldback at FBX = 0 (data sheet curve G06, value not read). Loads: 163k of strings plus V x (V - VBR)/10k through D202/R218. No external load: k=0.2 -> 245-261 V, k=0.3 -> 266-282 V, k=0.5 -> 302-317 V, k=1 -> 372-386 V (VBR 201-222 V). Ratings: C208-C210 250 V, declared max_v 225 V, MJD340 VCEO 300 V. With 25 mA drawn, the lower k values cannot even hold 171 V, so the unloaded output is the dangerous case.",
+   "evidence_source": "computed",
+   "consequence": "With one shorted 0603 resistor or a solder bridge from FBX to ground, HV goes above every declared rating at no load; the output capacitors can fail short on a board described as limited to 225 V. The open-top-resistor case is covered correctly.",
+   "fix": "Make the second path act on a different pin: D202 anode through R218 to the base of an NPN (MMBT3904, 10k base-emitter), collector on SHDN, emitter GND. Above about 201-223 V it pulls SHDN below 1.22 V against R201 (10k), whatever FBX does. Until then correct the README, FLT-002 and the two bring-up lines, and keep the S4A.R.FBX ohm check as a hard stop.",
+   "confidence": 0.9,
+   "missed_because": "The gate took the 225 V max_v as a declared fact, and the simulation tests only the feedback-open case. No tool shorts a part and asks whether the protection still has a path.",
+   "general_rule": "A backup protection must not share the sensing node, pin or resistor of the loop it backs up. For each claimed single fault, redraw the protection circuit with that fault in place and check that its output still reaches the switch.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "hvboost-C2",
+   "severity": "should_fix",
+   "title": "The chosen inductor is rated 2.10 A in the maker's series table, not the '2.6 A' in its value text, and the current limit is up to 2.55 A",
+   "where": "L201 SWRB1205S-330MT (C169386), V12 to HV_SW; R207 47 mohm",
+   "evidence": "Sunlord SWRB-S series table (platan.ru/docs/library/SWRB-S.pdf, asked twice): SWRB1205S-330MT 33 uH +-20 %, DCR 0.057 ohm max, max rated current Ir 2.10 A; 22 uH is 2.80 A, 47 uH is 1.80 A. The page does not say whether Ir is saturation or heating. LT3757 limit 100/110/120 mV / 47 mohm = 2.13/2.34/2.55 A: the whole range is above 2.10 A. Normal full-load peak at 9 V is 1.76 A nominal, but with L -20 % and 5.8 W in it is sqrt(2 x 5.8 / (26.4 uH x 100 kHz)) = 2.10 A. README open item 3 says only 'not confirmed'; this gives a number and it fails. sim.json's check 'ilim_max < rating_a:L201' compares 2.55 A with the 2.6 A typed in the value field.",
+   "evidence_source": "web",
+   "consequence": "Rms heating is fine (0.85 A). If Ir is the saturation figure, inductance falls in start-up and overload (bring-up stage S4G); current rises faster than the limiter expects, with extra peak stress in Q201 and a hot L201.",
+   "fix": "Use SWRB1207S-330MT (LCSC C169375): same table 33 uH, 3.00 A, 0.065 ohm, same 12.5 x 12.5 mm body and same listed I/J/H land dimensions, 8 mm high instead of 6 mm. Compare the land drawing and read the saturation definition first. Correct the value text either way.",
+   "confidence": 0.75,
+   "missed_because": "The current rating was typed into the value string and the simulator then used that string as the rating, so the check confirmed itself.",
+   "general_rule": "A rating used in a check must come from a maker's table with its page, never from the part's value text. Inductor saturation current must exceed the controller's maximum current limit, with tolerance and comparator delay.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-C3",
+   "severity": "should_fix",
+   "title": "A reversed supply of the size the requirements allow cannot blow the 2 A fuse, so the board sits at about -1 V with no protection",
+   "where": "J101, F101 (2 A slow), D101 SMBJ16A, Q201 body diode, U201.10, U401.2, C103",
+   "evidence": "SRC-004: a reversed supply shall blow F101 through D101 with no other damage. SRC-002: the supply is asked to give only 1.0 A. A 2 A time-lag fuse carries 1 A indefinitely (its rated current is 2 A), and the bring-up supply is limited to 50 mA. The current then flows for as long as the supply is connected, through D101 forward and also GND -> R207 -> Q201 body diode -> L201 -> V12. V12 sits at about -0.7 to -1 V: reverse bias on electrolytic C103 and on the supply pins of U201 and U401. Even 3 A is only 1.5 x the fuse rating, where a time-lag type may take minutes or longer (memory; the fuse is not chosen).",
+   "evidence_source": "computed",
+   "consequence": "Swapped wires on the unmarked terminal give a dead board and a supply in current limit, D101 warm, and the LDO and controller held below ground until someone notices. The intended fuse action never happens.",
+   "fix": "Block reverse current instead: P-channel FET in the V12 path after F101 (40 V class, under 50 mohm, gate to GND through 10k with a 12 V zener gate-source), or a 40 V 3 A Schottky (about 0.4 V x 0.6 A = 0.24 W at 9 V). Keep F101 and D101 for shorts and surges.",
+   "confidence": 0.8,
+   "missed_because": "The open item compares fuse I2t with the TVS surge rating, but nothing compares the source's available current with the fuse's opening current, although both are in requirements.yaml.",
+   "general_rule": "A fuse-plus-clamp protection works only if the source can deliver several times the fuse rating. Compare the minimum source current with the fuse's time-current curve; if it falls short, use a blocking element.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-C4",
+   "severity": "should_fix",
+   "title": "Neither terminal has any marking: no polarity on the 12 V input, no GND/OUT1/OUT2/HV on the 171 V terminal, and no high-voltage warning",
+   "where": "J101 pins 1-2, J301 pins 1-4, J401, J402, JP201; F.Silkscreen",
+   "evidence": "clean.kicad_pcb holds no gr_text at all, and the values '12V IN' and 'HV LOAD' are on F.Fab, which is not made. The render fab/hvboost-top.png shows only refs and a pin-1 triangle. J301 pin 1 (GND) is the bottom pole and pin 4 (HV) the top one; OUT1/OUT2 float near HV when off. J401 and J402 are identical headers side by side with different orders (3V3 is J401 pin 1 and J402 pin 2; GND is J401 pin 3 and J402 pin 1).",
+   "evidence_source": "picture",
+   "consequence": "The user must find the drawing to know which screw carries 171 V, and a reversed input is not stopped (hvboost-C3). An I2C cable put on J401 one way round puts its GND on 3V3.",
+   "fix": "Silkscreen: '+12V 9-16V' and '-' at J101; 'GND OUT1 OUT2 HV' at the J301 poles; '! 171 V DC, STAYS CHARGED' beside J301; pin names at J401 and J402; 'HV ARM' at JP201.",
+   "confidence": 0.93,
+   "missed_because": "The silkscreen checks look at overlap and edge distance only; no requirement asks for connector text, and the net names live only in the schematic.",
+   "general_rule": "Every user connector needs its pin functions, polarity and voltage on the silkscreen, and any net above 60 V DC needs a warning at the terminal. A script can require a silk text within a few mm of each connector pin.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-C5",
+   "severity": "improve",
+   "title": "The compensation resistor is above the maker's range and VC has no small filter capacitor, so noise on FBX reaches the current command",
+   "where": "U201.1 VC, R204 68k, C206 22n",
+   "evidence": "LT3757 data sheet, loop compensation (web; also quoted at p.13 in tools/sim/cards/LT3757.json): resistor 5k-50k, capacitor 470 pF-22 nF, plus typically 10-100 pF in parallel to filter ripple. Here 68k and no parallel capacitor. Mid-band gain is 230 uS x 68k = 15.6. The 16 mV pickup that budgets.json allows on FBX becomes 250 mV on VC; divided by 5.5 V/V and 47 mohm that is about 1 A of peak-current command if the pickup lasts long enough to pass the amplifier. The averaged simulation has no switching ripple or pickup.",
+   "evidence_source": "web",
+   "consequence": "Possible uneven pulses, audible noise or low-frequency ripple even though the simulated phase margin is 51 deg; there is no footprint to fix it.",
+   "fix": "Add a 0603 from VC to GND and fit 22 pF: pole at 1/(2 pi x 68k x 22p) = 106 kHz, costing about 4 deg at the 8.1 kHz crossover. 100 pF would cost about 19 deg and break the 45 deg limit. Rerun the gate with it.",
+   "confidence": 0.6,
+   "missed_because": "The simulation optimised phase margin with an averaged model; the maker's component range is in the card but is not enforced.",
+   "general_rule": "Provide the high-frequency capacitor footprint the maker shows on every compensation pin, and flag compensation values outside the maker's range even when the averaged loop passes.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-C6",
+   "severity": "improve",
+   "title": "There are no test points, though the bring-up plan needs HV_SW, SW_SRC, G_SW, FBX and a scope ground probed, some of them at 172 V",
+   "where": "whole board; HV_SW, SW_SRC, G_SW, VC, INTVCC, FBX, GND",
+   "evidence": "The netlist and board have no test-point part. HV and GND can be reached at J301, 3V3 at J401. The plan needs a probe on HV_SW and R207 and says a hand-held spring tip on the 172 V node is not acceptable and that a soldered loop or probe-tip adapter is needed. The only copper to solder to is Q201's tab, D201 and 0603/1206 pads.",
+   "evidence_source": "computed",
+   "consequence": "The first hour with power goes on soldering wires to small pads next to 171 V copper, which is also the most likely way to short something.",
+   "fix": "Add bare test pads for INTVCC, VC, G_SW and SW_SRC, two GND loops for a clip (one by R207), and a plated hole pair HV_SW/GND by Q201 kept at the 1.25 mm rule. FBX: measure at R212, add no copper.",
+   "confidence": 0.8,
+   "missed_because": "No gate compares the nets named in bringup/plan.md with places a probe can be clipped.",
+   "general_rule": "Every net a bring-up plan measures under power needs a named probe point and a nearby ground; on nets above 60 V it must allow hands-off attachment.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "Open 1: owner's safety review",
+   "status": "STILL THERE",
+   "note": "Include hvboost-C1: the claimed 225 V ceiling fails for an FBX short."
+  },
+  {
+   "item": "Open 2: compensation and failing tolerance rows",
+   "status": "STILL THERE",
+   "note": "68k + 22 nF is fitted; the README says tolerance rows still fail. See C5."
+  },
+  {
+   "item": "Open 3: inductor saturation current",
+   "status": "STILL THERE",
+   "note": "Now a number: maker table 2.10 A rated, below the 2.13-2.55 A limit (C2)."
+  },
+  {
+   "item": "Open 4: inductor insulation voltage",
+   "status": "STILL THERE",
+   "note": "The Sunlord table (web) states none."
+  },
+  {
+   "item": "Open 5: capacitance under DC bias",
+   "status": "STILL THERE",
+   "note": "Ruled margin in SUMMARY.md; C208-C210 have no real MPN, so no bias curve can be read."
+  },
+  {
+   "item": "Open 6: unconfirmed part data",
+   "status": "UNCLEAR",
+   "note": "Closed here: MJD340 pins 1 B, 2/4 C, 3 E, hFE 30-240 at 50 mA, VCEO 300 V (onsemi p.1-2); ES1G 400 V, 1 A, 35 ns; STM32 pins 16/17 can be I2C1 through the PA9/PA10 remap or I2C2 as PA11/PA12. Others still open."
+  },
+  {
+   "item": "Open 7: part numbers missing",
+   "status": "STILL THERE",
+   "note": "26 BOM lines without LCSC number in ORDER-NOTES.md."
+  },
+  {
+   "item": "Open 8: fuse not chosen, C103 ripple rating",
+   "status": "STILL THERE",
+   "note": "The reverse-supply case fails on source current whatever the I2t (C3)."
+  },
+  {
+   "item": "Open 9: no input under-voltage lockout",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "Open 10 / SUMMARY: D202 short lifts 3V3",
+   "status": "FIXED",
+   "note": "U403 with 10k/22k: 2.495 x (1 + 10/22) = 3.63 V, off at 3.3 V (REF 2.27 V)."
+  },
+  {
+   "item": "Open 11: outputs not short-circuit proof",
+   "status": "STILL THERE",
+   "note": "2.6 mA base x hFE 30-240 = 78-620 mA at 171 V."
+  },
+  {
+   "item": "Open 12: provisional edge clearance",
+   "status": "UNCLEAR",
+   "note": "Layout role."
+  },
+  {
+   "item": "Open 13: no I2C pull-ups or protection",
+   "status": "STILL THERE",
+   "note": "SUMMARY.md ruled the pull-ups not real."
+  },
+  {
+   "item": "Open 14: Q201 thermal",
+   "status": "STILL THERE",
+   "note": "Not recomputed."
+  },
+  {
+   "item": "Open 15: no independent review, bring-up plan or firmware",
+   "status": "UNCLEAR",
+   "note": "The bring-up plan now exists; no firmware."
+  },
+  {
+   "item": "Bring-up hazard: blank MCU may drive PA2/PA3 and turn on Q301/Q302",
+   "status": "STILL THERE",
+   "note": "Now supported by the STM32G030 data sheet section 3.5: empty flash forces the boot loader, which uses USART on PA2/PA3 and takes some GPIOs out of high-Z. FLT-001 ('unprogrammed: both outputs off') is therefore not guaranteed. The converter itself stays off with JP201 open. Moving CH1/CH2 to PA5/PA6 would avoid the PA2/PA3 case; check AN2606 for the pins it uses."
+  },
+  {
+   "item": "Bring-up hazard: D204 dark below about 30 V although README says 20 V",
+   "status": "STILL THERE",
+   "note": "README and D204's note still say 20 V."
+  }
+ ],
+ "checked_ok": [
+  "Output: 1.6 x (1 + 1080/10.2) = 171.0 V; the 8 % FBX lockout (about 192 V at the highest corner) stays below D202's 201 V minimum breakdown",
+  "Discontinuous conduction: 9 V, 33 uH, 100 kHz gives 1.76 A peak and D + D2 about 0.69",
+  "Current sense: 100-120 mV / 47 mohm = 2.13-2.55 A; the 22 ohm / 1 nF filter (22 ns) is well inside the 100 ns blanking",
+  "Light load: minimum on-time 220 ns at 16 V moves about 19 mW, below the 0.18 W the on-board strings draw, so HV does not creep up",
+  "Start-up: 100 nF on SS = 12.5 ms",
+  "Enable default: SHDN 0 V with no MCU, no jumper or a floating pin; 3.0 V when enabled",
+  "STM32G030F6 TSSOP-20 power, reset, SWD, ADC and I2C pin positions against the data sheet pinout; MJD340 and ES1G custom symbols against the onsemi sheets",
+  "HV_MON: 2.42 V at 171 V, 3.2 V at 226 V",
+  "MJD340 drive: 2.6 mA x hFE 30 = 78 mA against 25 mA needed",
+  "Voltage per 1206 resistor in the four HV strings: 57 V, 86 V, 84 V, 56 V in normal use against the specified 200 V"
+ ],
+ "good_practice": [
+  "The enable goes through a physical arming jumper and a pull-down, so no firmware state alone can start the high voltage",
+  "The monitor divider is separate from the feedback divider, so the MCU can detect a feedback fault",
+  "High-voltage strings are split over 2-3 1206 parts with a stated voltage each, normal and fault",
+  "Discontinuous conduction chosen with reasons: moderate duty, no diode recovery at 171 V, no right-half-plane zero",
+  "The indicator LED and bleeder hang on the output itself and need no firmware"
+ ],
+ "not_checked": [
+  "LT3757 pages as pictures: the PDF was reachable only through paraphrased web answers, so the frequency-foldback value at FBX = 0 and the negative absolute maximum of VIN are not read; C1 is given as a range for that reason",
+  "Whether Sunlord's 2.10 A is a saturation or a heating rating (not defined on the page read)",
+  "IPD50R380CE on-resistance at 7.2 V gate drive, HT7533, TL431 and SMAJ/SMBJ tables: no data sheets available locally",
+  "Layout, spacing, thermal and rotation checks: layout role",
+  "Live stock and price: not allowed"
+ ]
+}

@@ -1,0 +1,182 @@
+{
+ "board": "sensor",
+ "role": "layout",
+ "findings": [
+  {
+   "id": "sensor-L1",
+   "severity": "should_fix",
+   "title": "No connector carries its name, pin functions or polarity on the silkscreen, although the 24 V input and the RS-485 port are the same terminal family side by side",
+   "where": "J101 (105.3,109.0; 24 V on pin 1, GND on pin 2), J601 (105.3,120.2; A, B, GND), J401 (148.7,127.3; SHIELD, EXC-, EXC+, SIG-, SIG+), J501 (114.0,133.9; 3V3, SWCLK, GND, SWDIO, NRST), JP601 (112.45,125.55); F.SilkS",
+   "evidence": "clean.kicad_pcb contains 0 gr_text objects, and the five footprints have no fp_text on F.SilkS (their only fp_text is ${REFERENCE} on F.Fab). The only marks are the reference designator, the outline and a pin-1 triangle. J101 pin 2 and J601 pin 1 are 7.7 mm apart (y 112.5 and 120.2) on the same left edge, both PT 1,5 3.5 mm screw terminals with bare-wire entry, so nothing is keyed. D601 is a SM712 with 12 V working voltage, so 24 V landed on A or B turns it hard on; a bench or field 24 V supply is not limited by F101 on that path.",
+   "evidence_source": "computed",
+   "consequence": "Whoever wires the board needs the schematic open. 24 V landed on J601 destroys D601 and probably U601; swapped EXC/SIG wires look like a dead ADC. JP601's purpose (120 ohm termination) is not visible.",
+   "fix": "Add board text at least 1.0 mm high, 0.15 mm stroke beside each pin: '+24V' and 'GND' at J101; 'A', 'B', 'GND' at J601; 'SH','E-','E+','S-','S+' at J401; '3V3','CLK','GND','DIO','RST' at J501; '120R TERM' at JP601. Put it inboard of the terminal bodies (x about 109-110 and x about 144) after moving refdes away, or on the bottom silkscreen behind the pins. Add board name and revision too.",
+   "confidence": 0.93,
+   "missed_because": "DRC and the silk gate only look at text that exists (overlap, clipping); nothing asks whether the text a user needs is there.",
+   "general_rule": "Every connector the user wires must show its function and every pin's signal on the board, polarity first; a layout is not complete while the only text on it is reference designators.",
+   "checkable": "code"
+  },
+  {
+   "id": "sensor-L2",
+   "severity": "should_fix",
+   "title": "25 reference designators are printed on top of a different part, so labels name the wrong component (C410 is printed on C412, R409 and R410 are exchanged)",
+   "where": "F.SilkS, all blocks. Examples: 'C410' text at (129.82,117.50), C412 centre (129.65,117.50); 'R410' text (126.60,120.23) on R409 (126.6,120.4); 'R409' text (126.60,118.97) on R410 (126.6,118.8); 'R404' text (142.60,123.63) on R405 (142.6,123.8); 'R406' text on R407; 'R601' text on R602; 'D401' text (143.3,119.7) on R401; 'D101' text (115.95,104.45) on FB101",
+   "evidence": "Text positions computed from the board file against the convex hull of each part's pads: 25 texts have their centre inside another part. Text-to-wrong-part distances are 0.17 mm for C410, R404, R406, R409 and R410, against 1.43 mm to their own part. After assembly those texts are under the wrong part's body. The bring-up plan step S6.AVDD.ripple says to measure 'AVDD ripple at C410', and S4A.D402.to_AVDD puts the black lead 'on AVDD (C410)'; the part marked C410 is C412, whose net is 3V3 (digital).",
+   "evidence_source": "computed",
+   "consequence": "The person at the bench probes the digital 3V3 while believing it is the analog AVDD, or reworks the wrong resistor. Several labels vanish under parts. Machine assembly is not affected because it uses the CPL.",
+   "fix": "Re-place the designators: next to their own part and outside every courtyard, 0.8 mm text; where there is no room (R404-R407, C410-C412, R409/R410) hide the board text and supply an assembly drawing instead. Accept only when each visible designator's nearest part is its own.",
+   "confidence": 0.92,
+   "missed_because": "KiCad reports 79 silk_overlap and 88 silk_over_copper only as warnings, in bulk; the order notes accept them. No check compares a designator's position with the part it names. The footprint library's default text offset (1.43 mm) equals the pitch of the stacked 0603 parts (1.6 mm) almost exactly.",
+   "general_rule": "A visible reference designator must be nearer to its own part than to any other and must not lie under another part's body; otherwise hide it. A wrong label is worse than none.",
+   "checkable": "code"
+  },
+  {
+   "id": "sensor-L3",
+   "severity": "improve",
+   "title": "No test point or ground clip point on a board whose bring-up plan needs low-noise scope measurements",
+   "where": "Whole board; no TestPoint footprint among the 73 footprints. Rails VIN, 5V0, 5V0_A, AVDD, 3V3, node SW, SPI and ADC_DRDY",
+   "evidence": "The footprint list holds only the 69 circuit parts and 4 NPTH holes. The F.Cu GND copper is one 0.6 mm2 patch inside the VIN pour; vias are tented (setup: tenting front yes, back yes), and the four holes are NPTH without copper. The exposed GND is therefore only 0603-size part pads, plus J101.2, J601.3 and J501.3, which are the pins holding the supply, bus and debugger cables. The bring-up plan asks for DMM readings of 5V0, 5V0_A, AVDD, 3V3, VIN and FB, and for AVDD ripple with a limit of 1 mV at C410.",
+   "evidence_source": "computed",
+   "consequence": "Every rail reading is done by touching a 0603 capacitor next to other nets, and the scope ground has nowhere to clip; a long ground lead spoils the 1 mV reading and a slip can short AVDD or 5V0.",
+   "fix": "Add 1.0-1.5 mm bare test pads labelled 5V0, AVDD, 3V3, VIN and one through-hole GND loop or 1.0 mm plated hole near C410/U401 and one near L201. There is free top area at x 126-139, y 129.5-135 and x 133-147, y 101-104.",
+   "confidence": 0.85,
+   "missed_because": "The gates check electrical and fab rules; the bring-up generator lists measurements but does not ask whether the board has a place to make them.",
+   "general_rule": "For every rail and every signal the bring-up plan measures there must be a named, exposed probe point, and there must be at least one clip-on ground per board region that is not a cable terminal.",
+   "checkable": "code"
+  },
+  {
+   "id": "sensor-L4",
+   "severity": "improve",
+   "title": "The through-hole ground pins are joined solidly to two full ground planes, on parts that are to be soldered by hand",
+   "where": "J101.2 (105.3,112.5), J601.3 (105.3,127.2), J501.3 (119.08,133.9): solid on In1.Cu and B.Cu; J501.1 (114.0,133.9) solid to the 3V3 pour on In2.Cu",
+   "evidence": "All seven zones have connect_pads yes (solid). Measured share of each pad's perimeter joined to the pour is 1.00 on In1.Cu and 1.00 on B.Cu for the three GND pins. The two GND fills are 1781 mm2 and 1708 mm2 on a 1944 mm2 board. The ORDER-NOTES and packet mark these connectors as hand-solder or consign. The nets carry 0.1-0.15 A, so a thermal relief costs nothing.",
+   "evidence_source": "computed",
+   "consequence": "The iron does not bring the GND joints to temperature in normal time: cold joints or poor hole fill on the supply return and bus ground, while the neighbouring pins solder easily. Removing a terminal for rework is harder still.",
+   "fix": "Set thermal relief for through-hole pads on the GND planes and the 3V3 pour (4 spokes of 0.5 mm, 0.3-0.5 mm gap); keep solid connection for SMD power pads and vias.",
+   "confidence": 0.85,
+   "missed_because": "DRC has no error for solid pads, and the pour generator applies the high-current power-board setting (solid) to every zone regardless of current.",
+   "general_rule": "Through-hole pins on planes get thermal relief unless their current or heat needs the solid joint; decide the pad connection per pad type and current, not per tool default.",
+   "checkable": "code"
+  },
+  {
+   "id": "sensor-L5",
+   "severity": "improve",
+   "title": "Bare metal standoffs or screws would bridge the ground plane to the enclosure through solder mask only, at all four holes",
+   "where": "H1 (103,103), H2 (151,103), H3 (103,133), H4 (151,133); B.Cu GND pour",
+   "evidence": "The B.Cu GND fill comes to 1.55 mm from each hole centre (hole radius 1.35 mm). A 5.0 mm hardware circle, normal for M2.5 standoffs, covers 11.9 mm2 of masked GND copper per hole (8.3 mm2 at 4.5 mm). The design keeps the shield off ground on purpose (C403 1 nF and R403 1 M), and the README says the board is not isolated and that ground differences flow through its ground past the front end. H2 and H4 are at the front-end side.",
+   "evidence_source": "computed",
+   "consequence": "When the mask is scratched by the standoff, the plane touches the chassis at one or several random corners: an earth loop through the plane, seen as unexplained offset or hum in the load-cell reading that changes when the screws are touched.",
+   "fix": "Add a copper keep-out of 3.0 mm radius around each hole on all layers (the top is already clear), or decide on one deliberate plated chassis hole and keep the other three clear.",
+   "confidence": 0.7,
+   "missed_because": "DRC only applies the hole-to-copper clearance (0.2 mm) and the courtyard covers the top-side parts; no rule knows the hardware diameter on the back or the grounding intent.",
+   "general_rule": "A mounting hole needs a copper keep-out as large as the screw head or standoff on both outer layers, unless it is a deliberate chassis bond; solder mask is not insulation.",
+   "checkable": "code"
+  },
+  {
+   "id": "sensor-L6",
+   "severity": "improve",
+   "title": "47 vias have their hole 0.05-0.06 mm from the solder-mask opening of a small part pad, so solder theft depends on mask registration",
+   "where": "Nearly every GND and 3V3 drop on F.Cu; e.g. C410.2 via (131.25,117.375), C412.1 via (129.65,117.625), U401.3 via (130.525,126.812), D402.1 via (143.949,114.239), C202.2 via (123.675,105.6)",
+   "evidence": "Computed from the board: via drill 0.30 mm, pad 0.45 mm, centre 0.20 mm from the pad edge, which leaves hole edge to pad edge 0.05 mm and an overlap of 0.025 mm of the via ring with the pad. Count at 0.05-0.064 mm: 47 of 65 vias. Pad-to-mask clearance is 0, so the mask opening ends at the pad edge. Vias are tented, not plugged or filled. The dfm.md warning covers only the 4 vias inside D102.2 and D201.2. That mask registration or expansion is of the same 0.05 mm order is from memory.",
+   "evidence_source": "computed",
+   "consequence": "On a board with shifted mask some holes break into the pad opening and draw solder from 0603 capacitors and TSSOP pins on one side only: thin joints or a tilted 0603, varying from board to board.",
+   "fix": "Move the drops to at least 0.10-0.15 mm of mask between hole edge and pad edge (via centre 0.25-0.30 mm or more from the pad edge; the 0.3 mm stub track is already there), or order plugged vias.",
+   "confidence": 0.5,
+   "missed_because": "The via-in-pad test asks whether the via centre or hole is inside the pad; 0.05 mm outside passes. The placer uses that tangent position as its standard drop.",
+   "general_rule": "Judge via-in-pad by hole edge to mask opening with the fab's registration added, not by whether the hole centre is inside the pad.",
+   "checkable": "code"
+  },
+  {
+   "id": "sensor-L7",
+   "severity": "improve",
+   "title": "The board has no fiducials and its top edge is not ready for V-cut rails if standard assembly is used",
+   "where": "Top edge y=100: C203 pads start at y=100.78, U201 at 100.80, R201 and R202 at 100.88, D101 at 101.05; In1.Cu GND fill to 0.30 mm from all four edges",
+   "evidence": "JLCPCB's assembly capabilities page (web, read once) lists 70x70 mm as the minimum for standard assembly and rails and fiducials as necessary there; this board is 54x36 mm and has no fiducial footprint. JLCPCB's V-cut page (web, read once) asks for at least 0.4 mm from the cut line to copper, 1.0 mm recommended, and 2.0 mm for stress-sensitive parts. In1.Cu is at 0.30 mm. C203, the buck's boot capacitor, is an 0603 MLCC 0.78 mm from the edge with its long axis at right angles to it. Economic assembly needs neither rails nor fiducials, according to the same page.",
+   "evidence_source": "web",
+   "consequence": "With economic single-board assembly nothing happens. With standard assembly the board needs a panel made late, a V-cut can expose the inner GND, and bending at break-off strains C203; a cracked boot capacitor stops the buck.",
+   "fix": "Decide the assembly service now. For standard: pull In1.Cu back to 0.5 mm, move C203/U201/R201/R202 about 1.2 mm inwards or use routed tabs away from x=119-128, and add three 1 mm fiducials with 2 mm mask openings on the rails.",
+   "confidence": 0.6,
+   "missed_because": "The DFM gate checks a finished routed outline, not how the board is held and separated during assembly; the panel is not part of the design data.",
+   "general_rule": "Choose assembly service and panel method before placement, and keep ceramic capacitors 2 mm or more from any edge that will be V-cut or snapped.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: ADS1220 figures unverified",
+   "status": "UNCLEAR",
+   "note": "Datasheet work, circuit reviewer's; not re-checked here."
+  },
+  {
+   "item": "README 2: buck frequency against 3 x modulator",
+   "status": "STILL THERE",
+   "note": "No layout change can remove it."
+  },
+  {
+   "item": "README 3: light-load ripple of the buck",
+   "status": "STILL THERE",
+   "note": "Needs a measurement; see L3 about where to measure."
+  },
+  {
+   "item": "README 4: BAV199DW pinout",
+   "status": "UNCLEAR",
+   "note": "The maker's drawing could not be read (host blocked). But the wiring works for both groupings in question: pins 1 and 4 are on GND, 2 and 5 on AVDD, 3 and 6 on the signals, so pairs 1-6-2 / 4-3-5 (KiCad's drawing) and 1-3-2 / 4-6-5 (KiCad's pin names) both give correct clamps. Only a part with different anode/cathode pins would be wrong."
+  },
+  {
+   "item": "README 5: ESD on SIG goes into AVDD",
+   "status": "STILL THERE",
+   "note": "No clamp on AVDD. On the layout the strike enters AVDD at D402 on the 0.4 mm track, C303 is about 6 mm away and the ADC is behind a 0.15 mm track with C410/C411."
+  },
+  {
+   "item": "README 9: RS-485 not isolated",
+   "status": "STILL THERE",
+   "note": "J601.3 and J101.2 are both on the left edge, away from the front end, which is the best placement for it."
+  },
+  {
+   "item": "README 11: parts without LCSC number",
+   "status": "STILL THERE",
+   "note": "ORDER-NOTES lists them."
+  },
+  {
+   "item": "README 12: wire entry side of the PT 1,5 terminals",
+   "status": "UNCLEAR",
+   "note": "The footprint's +y side faces the board edge at all three (body 0.7 mm inside the edge). The maker's drawing was not readable. Hole 1.2 mm agrees with Phoenix's page (hole 1.2 mm, pin 0.9 mm; web)."
+  },
+  {
+   "item": "SUMMARY: R401/R402 10R 0603 overloaded into a shorted cable",
+   "status": "FIXED",
+   "note": "Now 1206, 0.75 W part, on the board. The bring-up plan's hazard text still says 0603 rated 0.1 W."
+  },
+  {
+   "item": "rules.txt: ESD stubs at D402 (3.5 mm) and D601 (2.5 mm), SIG_N via pair",
+   "status": "STILL THERE",
+   "note": "Confirmed on the board, listed already."
+  }
+ ],
+ "checked_ok": [
+  "Ground plane In1.Cu: one piece, 1781 mm2, only round antipads; no slot under the ADC, input, reference or SPI tracks.",
+  "Kelvin taps: R404 has its own 0.15 mm track from J401.3 and R405 its own from J401.2, separate from the 0.25 mm excitation tracks, which join only at the connector pin.",
+  "Floorplan: buck and supply upper left, bus left, front end at the right-hand connector; supply and bus return pins are both on the left edge, so their DC return does not cross the front end.",
+  "Buck: C202 between the VIN and SW side of U201 with the VIN pour on F.Cu, D201 and L201 at the switch pin (0.6 mm track, 6.6 mm total), boot capacitor beside pins 1 and 6; R201/R202 beside FB with a 1.8 mm FB track; 5 V sense taken behind C204 at U302, crossing on In2.Cu away from L201.",
+  "Current: largest DC current is about 0.15 A; narrowest power copper is 0.15 mm stubs at regulator pins and the AVDD run (about 20 mA). No via carries more than about 0.15 A.",
+  "Footprint polarity: pad 1 is cathode on D101 (VIN_P), D102 (VIN_P), D201 (SW) and D501 (GND); SM712 pins 1 and 2 on the lines, 3 on GND.",
+  "Pin order of LMR16006X, LP5907, AP2112K, ADS1220 PW and SP3485 on the board nets is the expected one (read against packet.md, AP2112/LP5907/SP3485 from memory).",
+  "Terminal mouths face the left and right edges; no part courtyard overlaps the terminal bodies; no pad within 3.2 mm of a hole centre.",
+  "SWD header order 3V3, SWCLK, GND, SWDIO, NRST; free of tall neighbours.",
+  "Heat: largest dissipation is 0.12 W (U302), 12.7 mm or more from the input filter capacitors and resistors; no part needs a thermal pad."
+ ],
+ "good_practice": [
+  "Connector pin order chosen to match the ADC's pin order, so signal and reference pairs run straight without crossing.",
+  "One unbroken ground plane with partition by placement instead of a split plane.",
+  "Kelvin reference tapped at the connector pin with its own track and checked as a rule.",
+  "Every GND pad has its own via to the plane at the pad; no shared ground tracks on F.Cu.",
+  "Layout intent (decoupling distance, pair, nothing-under-the-filter, switch-node distance) written as numeric rules and graded."
+ ],
+ "not_checked": [
+  "BAV199DW and PT 1,5 maker drawings: hosts blocked by the network, so pin functions and wire-entry side rest on KiCad's library.",
+  "JLCPCB's numbers in L7 come from single web readings.",
+  "Hot-loop inductance, coupling and temperature figures of score.md were not recomputed.",
+  "FNR4030S land pattern and saturation current against the maker's sheet.",
+  "The DFM gate was run with rules for a 6-layer 2 oz board (its own warning); it was not re-run with 4-layer 1 oz rules."
+ ]
+}

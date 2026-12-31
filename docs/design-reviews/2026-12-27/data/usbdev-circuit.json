@@ -1,0 +1,182 @@
+{
+ "board": "usbdev",
+ "role": "circuit",
+ "findings": [
+  {
+   "id": "usbdev-C1",
+   "severity": "should_fix",
+   "title": "The 25.4 mm row spacing does not work on a standard breadboard: no usable tie point is left beside either header row",
+   "where": "J301 (y=127.7) and J302 (y=102.3), pitch across the board 25.40 mm; board edges y=100 and y=130; mech.json fixed_why and requirement MECH-004 ('so the board plugs into a breadboard')",
+   "evidence": "A breadboard has 5 holes per half-row at 2.54 mm and a 7.62 mm step from E to F (Wikipedia 'Breadboard': 0.1 in pitch, five clips, a 0.3 in DIP sits in E and F). So A to J is 4x2.54+7.62+4x2.54 = 27.94 mm = 11 steps. Rows 10 steps apart can only sit in A+I or B+J. For A+I the only free hole of either half is J, 2.54 mm outside the pins of one row, and the board edge is already 2.30 mm outside the pins (102.3-100 = 130-127.7), so a jumper housing (2.54 mm wide) cannot be pushed in. The other row has no hole at all. For comparison a Pico uses 17.78 mm (memory). In addition the CPL places J301/J302/J303 as top-side parts, and pins that plug down into a breadboard need the header body on the underside.",
+   "evidence_source": "computed",
+   "consequence": "The user plugs the board into a breadboard and cannot connect a wire to any of the 28 header pins; it needs two breadboards side by side, or jumper leads on up-facing pins.",
+   "fix": "Reduce the row spacing to 17.78 mm (two free holes per side) or 20.32 mm (3 free holes in total) and take the board to about 21 to 23 mm wide; with 30 mm width kept, drop the breadboard claim from MECH-004/README and say 'jumper-wire header, pins up' or fit sockets. Decide header side (body below for breadboard) and leave the headers loose in the bag if both uses are wanted.",
+   "confidence": 0.85,
+   "missed_because": "The checks compare J301/J302 with mech.json; nothing asked whether 25.4 mm meets the purpose written beside it.",
+   "general_rule": "When a dimension exists to mate with a standard object, check it against that object's geometry including what must stay accessible (free holes, finger or plug room), not only that the pitch is a multiple of the grid.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "usbdev-C2",
+   "severity": "should_fix",
+   "title": "No pin, button or connector function is printed on the board, although the header order is the board's own invention",
+   "where": "clean.kicad_pcb: 0 gr_text items; J301, J302, J303, J304, SW301, SW302 carry only the reference on F.SilkS; 'GP0-GP11', 'BOOTSEL', 'RESET', 'SWD' are Value fields on F.Fab, which is not fabricated; see fab/usbdev-top.png",
+   "evidence": "Counted in the board file: no gr_text, and no user text except ${REFERENCE}, which sits on F.Fab. J302 is 5V, GND, 3V3, RUN, GP29..GP26, GP21..GP16 and J301 is GND, GP0..GP11, 3V3. J302.1 (raw 5V) and J301.1 (GND) are both the square pin at the left end. RP2040 I/O absolute maximum is IOVDD+0.5 V (RP2040 datasheet, absolute maximum ratings), so a 5 V slip kills a pin.",
+   "evidence_source": "picture",
+   "consequence": "In the first hour the user must count pins against top.py and cannot tell which button is BOOTSEL. A jumper from the 5V pin taken for GND or a GPIO destroys the RP2040 or a peripheral.",
+   "fix": "Add silkscreen text at 0.8 to 1.0 mm height: pin names along both rows, '5V' and '3V3 OUT' emphasised, BOOT and RESET at the buttons, SWCLK/GND/SWDIO at J303, board name and revision. Remove or shrink the overlapping passive references to make room; if there is no room on top, print names on B.SilkS.",
+   "confidence": 0.95,
+   "missed_because": "Silk is only checked for DRC clearance; no rule asks for text that a user needs, and the Value fields look like labels in KiCad's Fab view.",
+   "general_rule": "Every connector pin, button, jumper and LED a user touches must have its function on a fabricated silkscreen layer; a gate can require that each connector and switch has non-reference silk text beside it.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbdev-C3",
+   "severity": "should_fix",
+   "title": "The 0.5 A polyfuse cannot carry the declared load when warm, and does not trip on the fault it is meant for",
+   "where": "F101 (0805 PTC, 0.5 A hold, 6 V, no MPN chosen), VBUS to VBUS_F, U102; requirements ENV-001 (60 C ambient), RAIL-001, FLT-002",
+   "evidence": "Hold side: the usual part of this description, Bourns MF-PSMF050X (0805, 6 V, Ihold 0.50 A, Itrip 1.00 A at 23 C, R 0.15 to 0.90 ohm), derates to 0.40 A at 40 C, 0.37 A at 50 C, 0.33 A at 60 C (Bourns data sheet thermal derating table, read twice, web). Declared load is 0.35 A in a 60 C environment, and F101 sits about 4 to 6 mm from U102 (0.47 W) and next to D101 (0.14 W), so its own temperature is higher still. Fault side: AP7361C data sheet p.5, short-circuit current 400 mA typ (fold-back): a dead short on 3V3 draws 0.4 A, under the 0.5 A hold and well under the 1.0 A trip at room temperature. The LDO then dissipates about (5.0-0.4) x 0.4 = 1.8 W and cycles at its 150 C shutdown. So FLT-002 'the polyfuse shall limit when the board draws more than 0.5 A' is not true for the 3V3 rail and is only guaranteed above 1.0 A for the 5V rail.",
+   "evidence_source": "web",
+   "consequence": "Warm board at full header load: the PTC may drift into high resistance and 3V3 browns out at random. A short on the 3V3 header pin: the board does not go quiet; the LDO heats to about 150 C and cycles until unplugged.",
+   "fix": "Choose a real part with hold current of at least 0.35 A at 70 C, i.e. 0.75 A hold at 23 C class (0805 or 1206, 6 V or more, R1max under about 0.4 ohm), or lower the 3V3 header allowance; or replace F101+D101 by a USB load switch with a 0.5 A limit, soft start and reverse blocking. Rewrite FLT-002: the 3V3 rail is protected by the LDO's fold-back and thermal shutdown.",
+   "confidence": 0.75,
+   "missed_because": "F101 has no limits file and no MPN; the fuse is checked by its name '0.5 A' and not by hold current at temperature or by what the regulator downstream draws in a short.",
+   "general_rule": "A PTC is specified by two numbers at the board's hottest temperature: hold above the full load, and trip below the lowest fault current the circuit really delivers. A fold-back regulator can hide the fault from the fuse.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbdev-C4",
+   "severity": "improve",
+   "title": "Stock RP2040 firmware built for the default Pico board drives the I2C clock instead of an LED",
+   "where": "U201.37 GPIO25 = SCL (R302, U301, J304), U201.36 GPIO24 = SDA; blue LED D302 on GPIO13; WS2812B on GPIO12",
+   "evidence": "The Pico's user LED is GPIO25 and GPIO24 is its VBUS-sense input (NuttX Raspberry Pi Pico board page; pico-sdk PICO_DEFAULT_LED_PIN 25). The SDK's default I2C pins are GP4/GP5 (memory). A stock blink image therefore puts a push-pull 3.3 V square wave on SCL. No damage: a push-pull high against 2.2k pull-ups draws nothing, and a clock-stretching slave would at worst short the pin at its drive limit. GP14, GP15, GP22 and GP23 are free, and ordinary GPIOs carry I2C too.",
+   "evidence_source": "web",
+   "consequence": "The first program everyone loads ('blink') appears dead although the board is good; the Qwiic scan example finds nothing until pins are changed. Time is lost hunting a hardware fault.",
+   "fix": "Put the plain LED on GPIO25 and I2C on another I2C pair (for example GP14/GP15 = I2C1 or GP22/GP23 = I2C1), if fan-out allows. Otherwise ship a small SDK board header plus CircuitPython/MicroPython pin list, and state it in the README and bring-up plan S3.",
+   "confidence": 0.8,
+   "missed_because": "The pin map was chosen for crossing-free fan-out; no check compares it with the defaults of the software ecosystem.",
+   "general_rule": "For a board built on a popular MCU, keep the reference board's default pins for LED, UART and I2C unless there is a written reason, and deliver a board definition file when they differ.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "usbdev-C5",
+   "severity": "improve",
+   "title": "Only two ground pins serve 28 header pins, both at the same end, and the four ADC pins have no ground beside them",
+   "where": "J301.1 and J302.2 at x=107.0 and 109.54; ADC on J302.5 to .8 (x=117.2 to 124.8); GP16 to GP21 on J302.9 to .14 (x=127.3 to 140.0)",
+   "evidence": "Netlist: GND appears on J301.1 and J302.2 only (plus J303.2 and J304.1). GP11 (J301.13, x=137.48) and GP16 (J302.14, x=140.02) are 30.5 mm along the board from the nearest GND pin of their row. The Pico has 8 GND pins of 40 including one for the ADC (memory). GPIOs 14, 15, 22, 23 are unconnected anyway, so the rows were not cut for lack of positions on the MCU.",
+   "evidence_source": "computed",
+   "consequence": "SPI or PIO signals wired to the right end have a long signal/return loop: ringing and crosstalk into ADC wires, and a user with several modules runs out of grounds.",
+   "fix": "Extend each row to 15 pins (pin 15 at x=142.56, SW301 pads start at about x=144.4) or give up GP21 and GP11 for GND; put one GND next to GP26..GP29.",
+   "confidence": 0.7,
+   "missed_because": "ERC and the net gate count GND as connected; nothing scores return pins per signal pin.",
+   "general_rule": "Give a signal header at least one ground per 4 to 6 signals, spread along it, and one next to analog inputs.",
+   "checkable": "code"
+  },
+  {
+   "id": "usbdev-C6",
+   "severity": "improve",
+   "title": "Limits that the gates and the bring-up plan rely on disagree with the makers' data sheets for the parts fitted",
+   "where": "designs/usbdev/limits/AP7361C.json THETA_JA; limits/WS2812B-2020.json VDD and VIH_RATIO; requirements.yaml budgets.thermal; bring-up ceiling 5.225 V",
+   "evidence": "(a) AP7361C data sheet p.6: SOT223 thetaJA 110 C/W typ on minimum pad, limits file says 60 (memory). At 0.47 W: +52 K, not +28 K; at the 60 C ambient the junction is 112 C with minimum copper, which leaves 3 K to the project's own 125-10 = 115 C. The pour and 10 vias at the tab will lower that, but 60 is now an assumption to prove, not a figure from the maker. (b) WS2812B-2020-V6 V1.2 p.3: absolute maximum VDD 5.3 V (read twice, web); the file says 5.5 V, and VIH is 0.55 VDD, the file says 0.7. The 5V net is declared max_v 5.5, above the LED's 5.3 V: the gate should have fired. The plan's ceiling of 5.225 V = 0.95 x 5.5 becomes 5.035 V by its own rule. On USB the rail reaches 5.3 V only with VBUS at 5.5 V and about 0.2 V in D101, so exposure is small.",
+   "evidence_source": "datasheet",
+   "consequence": "No failure on a normal 5.0 V port. The checks report 'pass' on margins that are not there, and somebody feeding the 5V header pin at 5.5 V, allowed by the design's own table, exceeds the LED's rating.",
+   "fix": "Correct the three figures from the data sheets now on disk. State '5V pin input 4.5 to 5.25 V' in README and requirements. Measure U102 at 0.30 A for the real thermal resistance (S5).",
+   "confidence": 0.8,
+   "missed_because": "The limits were typed from memory and marked UNVERIFIED, but an unverified limit still lets a gate pass; when the LED was swapped to the V6 part, its limits file was not.",
+   "general_rule": "A limit marked unverified must turn the gate to 'not checked', not 'pass', and changing an MPN must invalidate the limits file tied to the old one.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: USB impedance is a formula result",
+   "status": "STILL THERE",
+   "note": "Full speed and about 25 mm of pair: no functional risk."
+  },
+  {
+   "item": "README 2: crystal has no LCSC number",
+   "status": "STILL THERE",
+   "note": "BOM Y201 has no LCSC number. Values agree with the RP2040 design guide: 15 pF pair, 1k, about 3 pF stray gives 10.5 pF for CL 10 pF."
+  },
+  {
+   "item": "README 3: LDO heat, 60 K/W from memory",
+   "status": "STILL THERE",
+   "note": "Data sheet says 110 C/W on minimum pad; see usbdev-C6."
+  },
+  {
+   "item": "README 4 / SUMMARY: WS2812B data level",
+   "status": "FIXED",
+   "note": "BOM is WS2812B-2020-V6; maker's data sheet V1.2 p.3 confirms VIH 0.55 VDD (web), i.e. 2.9 V at 5.3 V. README text and limits file are still the old ones."
+  },
+  {
+   "item": "SUMMARY: blue LED dim through 1k",
+   "status": "STILL THERE",
+   "note": "Judged not real there; not re-argued."
+  },
+  {
+   "item": "README 5: ESD array working voltage",
+   "status": "STILL THERE",
+   "note": "ST data sheet: leakage specified at VRM 5.25 V (not 5 V), breakdown 6 V min at 1 mA. 5.5 V is above VRM but below breakdown: the waiver's reason holds and the OPEN can be closed."
+  },
+  {
+   "item": "README 6: inrush not calculated",
+   "status": "STILL THERE",
+   "note": "Now calculated with nominal values: C102+C302 10.1 uF x 4.6 V + 21.9 uF on 3V3 x 3.3 V = 46 + 72 = about 119 uC, against 50 uC for the 10 uF at 5 V that USB 2.0 allows (memory). The LDO has no soft start of note (150 us start-up, 1.5 A limit). DC bias lowers the real figure. Most hosts tolerate it; F101's resistance limits the peak."
+  },
+  {
+   "item": "README 7: GP24/GP25 as I2C0, pin and package data",
+   "status": "UNCLEAR",
+   "note": "GP24 SDA / GP25 SCL and ADC on GP26 to GP29 are right. USB-C: footprint body front (F.Fab y=3.65) lies at x=104.2-3.65=100.55, that is 0.55 mm INSIDE the board edge at x=100, where a mouth flush or proud is normal. A thick plug overmould can touch the PCB edge before it is fully seated. Must be checked against the HRO drawing before ordering; not checked here."
+  },
+  {
+   "item": "README 8: lines without LCSC number",
+   "status": "STILL THERE",
+   "note": "F101, J301, J302, J303, SW301, SW302, Y201; F101 has no real MPN at all (see usbdev-C3)."
+  },
+  {
+   "item": "README 9: own header pinout",
+   "status": "STILL THERE",
+   "note": "See usbdev-C2 and C4."
+  },
+  {
+   "item": "README 10: no supervisor, no VBUS sense, no battery input",
+   "status": "STILL THERE",
+   "note": "With 5 V fed into J302.1 and a cable to a switched-off host, firmware cannot see that VBUS is absent and the D+ pull-up stays on. A divider (for example 100k over 100k) from VBUS to a free GPIO (GP14 or GP15) would solve it."
+  },
+  {
+   "item": "README 11: no bring-up plan",
+   "status": "FIXED",
+   "note": "bringup/plan.md exists; no independent firmware yet."
+  },
+  {
+   "item": "Bring-up hazard: 5V header pin has no fuse, polarity or over-voltage protection; 3V3 pins must not be fed",
+   "status": "STILL THERE",
+   "note": "By design; not printed on the board."
+  }
+ ],
+ "checked_ok": [
+  "RP2040: all 57 pads against the pin table: USB_DM 46, USB_DP 47, VREG_VIN 44, VREG_VOUT 45 to DVDD 23 and 50, ADC_AVDD 43, TESTEN to GND, RUN 26, QSPI 51 to 56, exposed pad GND.",
+  "W25Q128JVSIQ SOIC-8: CS 1, IO1 2, IO2 3, GND 4, IO0 5, CLK 6, IO3 7, VCC 8 to the matching QSPI pins; 16 MB is the RP2040's maximum. CS pull-up and 1k BOOTSEL resistor as the design guide's R2 and R1; pressed level 3.3 x 1k/11k = 0.30 V, a clear low.",
+  "AP7361C-33E SOT223: IN 1, GND 2 and tab, OUT 3 matches the data sheet (the SOT223R variant 'ER' differs; the ordered -33E-13 is the right one). Stable with MLCC of 2.2 uF or more.",
+  "LDO headroom at 4.4 V VBUS: 4.4 - 0.35 x 0.9 (worst PTC) - 0.45 (Schottky, memory) = 3.63 V, 0.33 V over 3.3 V against 0.14 V max dropout at 0.3 A.",
+  "USB-C: separate 5.1k on CC1 and CC2, both D+ and both D- contacts joined, 27 ohm at the MCU side; only 100 nF directly on VBUS; blank flash enumerates without firmware.",
+  "WS2812B-2020-V6 pins DO 1, GND 2, DI 3, VDD 4 match the symbol and nets (web, maker's data sheet).",
+  "Qwiic J304 order GND, 3V3, SDA, SCL; SHT40 pins SDA 1, SCL 2, VDD 3, VSS 4 (SHT40 from memory). 2.2k pull-ups: 1.5 mA sink, inside the 3 mA I2C minimum.",
+  "PTS810 buttons: pads 1/1 on one long side and 2/2 on the other, signal and GND not on a common contact (KiCad footprint; maker's drawing not seen).",
+  "D101 polarity: K on 5V, A on VBUS_F, so header 5 V does not reach the cable."
+ ],
+ "good_practice": [
+  "Follows the MCU maker's minimal design and writes each deviation with its reason, including the exact crystal the oscillator was tuned with.",
+  "One decoupling capacitor assigned by name to each supply pin (serves=), so placement can be checked pin by pin.",
+  "Schottky plus LDO chosen from a headroom calculation (an 1117 was rejected for dropout) instead of by habit.",
+  "SWD, BOOTSEL and RESET all present and RUN on the header: a blank or bricked board can always be recovered.",
+  "SWD order SWCLK, GND, SWDIO is the Pico's own, so the usual debug probe cable fits (memory)."
+ ],
+ "not_checked": [
+  "USB-C receptacle, PTS810 and SHT40 footprints against the makers' drawings (no drawing in ds/).",
+  "LCSC numbers and stock: parts APIs are off limits.",
+  "Real thermal resistance of U102 on this copper: needs the solver or a measurement.",
+  "DC-bias curves of the 10 uF capacitors: not in ds/; the LDO minimum of 2.2 uF has ample margin.",
+  "Oscillator start-up over temperature and USB signal quality: bench only."
+ ]
+}

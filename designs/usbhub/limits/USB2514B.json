@@ -1,6 +1,6 @@
 {
  "part": "USB2514B",
- "pdf": "USB2514B datasheet DS00001692 (Microchip; not read). Schematic checklist Rev A read 2026-12-27",
+ "pdf": "usb2514b.pdf",
  "abs_max": [
   {
    "pins": [
@@ -8,8 +8,8 @@
     "VDDA33"
    ],
    "max_v": 4.6,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: 3.3 V supply pins, absolute maximum about 4.6 V"
+   "page": 39,
+   "quote": "3.3 V supply VDD33 4.6 V Applies to all packages voltage VDDA33"
   },
   {
    "pins": [
@@ -22,14 +22,7 @@
     "USBDP_DN3/PRT_DIS_P3",
     "USBDM_DN3/PRT_DIS_M3",
     "USBDP_DN4/PRT_DIS_P4",
-    "USBDM_DN4/PRT_DIS_M4"
-   ],
-   "max_v": 5.5,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: USB data pins 5 V tolerant for short-circuit to VBUS, as USB 2.0 asks"
-  },
-  {
-   "pins": [
+    "USBDM_DN4/PRT_DIS_M4",
     "RESET_N",
     "VBUS_DET",
     "OCS_N1",
@@ -43,9 +36,30 @@
     "SCL/SMBCLK/CFG_SEL0",
     "HS_IND/CFG_SEL1",
     "SUSP_IND/LOCAL_PWR/NON_REM0",
-    "SDA/SMBDATA/NON_REM1",
-    "XTALIN/CLKIN",
-    "XTALOUT",
+    "SDA/SMBDATA/NON_REM1"
+   ],
+   "max_v": 5.5,
+   "page": 39,
+   "quote": "Voltage on any -0.5 5.5 V I/O pin"
+  },
+  {
+   "pins": [
+    "XTALIN/CLKIN"
+   ],
+   "max_v": 4.0,
+   "page": 39,
+   "quote": "Voltage on -0.5 4.0 V XTALIN"
+  },
+  {
+   "pins": [
+    "XTALOUT"
+   ],
+   "max_v": 2.5,
+   "page": 39,
+   "quote": "Voltage on -0.5 2.5 V XTALOUT"
+  },
+  {
+   "pins": [
     "RBIAS",
     "CRFILT",
     "PLLFILT",
@@ -53,7 +67,7 @@
    ],
    "max_v": 3.6,
    "page": 0,
-   "quote": "UNVERIFIED: 3.3 V I/O, held to the 3.3 V rail"
+   "quote": "UNVERIFIED: the sheet gives no maximum for these pins; held to the 3.3 V rail. Nothing outside the chip drives them"
   }
  ],
  "rec_max": [
@@ -63,22 +77,47 @@
     "VDDA33"
    ],
    "max_v": 3.6,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: 3.0 to 3.6 V supply"
+   "page": 39,
+   "quote": "VDD33 3.0 3.6 V Applies to all parts VDDA33"
   }
  ],
  "facts": {
-  "RBIAS": {
-   "value": 12000,
-   "unit": "ohm",
-   "page": 0,
-   "quote": "checklist: RBIAS 12.0 kohm 1 % to digital ground"
+  "VDD_MIN": {
+   "value": 3.0,
+   "unit": "V",
+   "page": 39,
+   "quote": "VDD33 3.0 3.6 V"
   },
-  "XTAL": {
+  "RBIAS_K": {
+   "value": 12.0,
+   "unit": "kohm",
+   "page": 12,
+   "quote": "a 12.0 k"
+  },
+  "XTAL_MHZ": {
    "value": 24,
    "unit": "MHz",
-   "page": 0,
-   "quote": "checklist: 24.000 MHz crystal, 15-33 pF load capacitors, 1 Mohm feedback inside"
+   "page": 44,
+   "quote": "fundamental mode, 24 MHz"
+  },
+  "XTAL_PPM": {
+   "value": 350,
+   "unit": "ppm",
+   "page": 44,
+   "quote": "350 ppm"
+  },
+  "ICC_1PORT_MAX": {
+   "value": 85,
+   "unit": "mA",
+   "page": 41,
+   "quote": "USB2514Bi 70 85 mA"
+  },
+  "ICC_PER_PORT": {
+   "value": 25,
+   "unit": "mA",
+   "page": 41,
+   "quote": "25 mA 25 mA"
   }
- }
+ },
+ "_source": "Microchip DS00001692E, read 2026-12-27 (not in the repo); schematic checklist Rev A read the same day"
 }

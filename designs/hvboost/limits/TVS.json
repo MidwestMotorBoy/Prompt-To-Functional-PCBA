@@ -1,4 +1,17 @@
-{"part": "TVS diodes", "pdf": "SMBJ / SMAJ series tables (several makers; not in the repo)",
+{
+ "part": "TVS diodes",
+ "pdf": "smbj.pdf (Littelfuse SMBJ series, revised 06/03/20) and smaj.pdf (Littelfuse SMAJ series, revised 10/21/20), mirror copies, newer revisions may exist; not in the repo",
  "standoff": {
-  "SMBJ16A": {"max_v": 16, "clamp_v": 26, "page": 0, "quote": "UNVERIFIED from memory of the series table: VRWM 16 V, VBR 17.8 to 19.7 V, VC 26.0 V at 23.1 A"},
-  "SMAJ180A": {"max_v": 180, "page": 0, "quote": "UNVERIFIED from memory of the series table: VRWM 180 V, VBR 201 to 222 V at 1 mA, IR 1 uA at VRWM"}}}
+  "SMBJ16A": {
+   "max_v": 16,
+   "clamp_v": 26,
+   "page": 2,
+   "quote": "values read from the PDF 2026-12-28, not a verbatim line: smbj.pdf: SMBJ16A VR 16.0 V, VBR 17.80 to 19.70 V at 1 mA, VC 26.0 V at 23.1 A"
+  },
+  "SMAJ170A": {
+   "max_v": 170,
+   "page": 3,
+   "quote": "Vishay SMAJ5.0A-188A sheet (99032) and Littelfuse SMAJ sheet, web fetch 2026-12-27, both the same: VRWM 170 V, VBR 189 to 209 V at 1 mA, IR 1 uA at VRWM, VC 275 V. Maximum temperature coefficient of VBR 0.108 %/K (Vishay)"
+  }
+ }
+}
