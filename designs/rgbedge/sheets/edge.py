@@ -14,7 +14,7 @@ def draw(s):
     s.w("W2.1", (58, 57)); s.w((58, 57), (58, 54)); s.w((58, 57), (58, 60)); s.gnd("GND", (30, 57))
     for r, y in (("P1", 54), ("TP1", 60)): con(r, y); s.w((58, y), f"{r}.1")
     s.para("The neighbor's DETECT pin is ground through its own 10k. When it lands on this board's DETECT pad, the LED board turns the 15 V on.", 82, 34, 29)
-    s.title("The outer face, seen from outside the tile", 6, 66); s.box(6, 68.5, 70, 77.5, color=(120, 120, 120), dash="solid")
-    for d, n in ((8, "GND"), (16, "DETECT"), (24, "15 V")):
+    s.title("The outer face, seen from outside the tile", 6, 66); s.box(6, 68.5, 68.5, 77.5, color=(120, 120, 120), dash="solid")
+    for k, d, n in ((1, 6, "GND"), (2, 11, "DETECT"), (3, 16, "15 V")):
         for g in (-1, 1):
-            x = 38 + g * d * 1.15; s.txt(n, x, 71, just="c"); s.txt("pad" if g < 0 else "pin", x, 73.5, just="c", size=1.7); s.txt(f"{g * d} mm", x, 76, just="c", size=1.7)
+            x = 37 + g * k * 9; s.txt(n, x, 71, just="c"); s.txt("pad" if g < 0 else "pin", x, 73.5, just="c", size=1.7); s.txt(f"{g * d} mm", x, 76, just="c", size=1.7)
