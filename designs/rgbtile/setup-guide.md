@@ -13,6 +13,8 @@ You need a USB-C charger with a 15 V output (30 W or more), and once per board a
 Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 
 ## 2. Join your Wi-Fi
+**Fit the printed cover under every tile, and check that its locating bumps are whole, before it gets power.** Without the cover, tiles pushed together out of line can touch the wrong contacts.
+
 1. Join the tiles with the power board's switch off, then switch on. Join the Wi-Fi network WLED-AP, password wled1234, within a few minutes. Do one park at a time.
 2. Open http://4.3.2.1 and enter your home Wi-Fi.
 3. Give the park its name under Config, User Interface, for example "Yosemite". Write it on the NAME line of the board as well.
@@ -24,7 +26,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 | Length | 15 |
 | Data GPIO | 3 |
 | Color order | GRB |
-| Maximum current | 80 mA to start with, for heat (100 mA with a hollow PLA park, a PETG base and R13 fitted). Raise it only after a closed tile has been measured; never above 240 mA, or 160 mA with seven parks |
+| Maximum current | 80 mA for every park, for heat. Raise it only after a closed tile has been measured; never above 240 mA, or 160 mA with seven parks |
 | Milliamps per LED | custom, 36 mA |
 | Relay GPIO | 13, active high |
 | Button GPIO | 0 |

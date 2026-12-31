@@ -16,7 +16,7 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 - Seen from outside: spring pins right of the middle, GND 6, HERE 11, 15 V 16 mm; blocks left of it, GND 6, DETECT 11, 15 V 16 mm. Contact row 15.35 mm above the table.
 - A side switches on only for the neighbor's 27k resistor. A ground pin or a live 15 V pin on DETECT leaves it off (`sim/detect_window.py`).
 - Known gap, found in review: tiles pushed together one contact over (3 to 7 mm) CAN switch a live side on, because DETECT then sits on the dark tile's 15 V pin, whose empty capacitors look much like the 27k. The dark tile stays dark. If the live contact also touches the neighbor's ground block it drops to about 0 V and at most 2 mA flows, since that ground returns only through 27k (`sim/shift_block.py`). A real short needs a second fault too, and then the power board's limit cuts off the group.
-  What closes it is the print: 2.5 mm bumps and pockets on every side (3D Print Slop, in their model) keep the faces apart when out of place. Circuit options, not used: a second AO3401A per side (about $0.20 to $0.40 a park and a new layout; better, but not proven off in the worst corner), HERE and GND swapped (worse, can feed a dark tile backwards), other spacing (moves the gap to another offset).
+  What closes it is the print: 2.5 mm bumps and pockets on every side (3D Print Slop, in their model) keep the faces apart when out of place. That needs the printed cover under the tile: without it a bump can drop into the open slot about 20 mm out of line. So the cover is required on every powered tile. Circuit options, not used: a second AO3401A per side (about $0.20 to $0.40 a park and a new layout; better, but not proven off in the worst corner), HERE and GND swapped (worse, can feed a dark tile backwards), other spacing (moves the gap to another offset).
 - When the neighbor leaves, the current falls below 1 A within 20 ms, before the pins can reach a wrong block (`sim/seam_lean.py`, `sim/slide_cases.py`, `sim/slide_short.py`).
 
 ## Changed from the written request
@@ -58,7 +58,18 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
   | 100 mA | 41 to 44 C | 46 to 49 C |
   | 120 mA | 43 to 46 C | 47 to 51 C |
 
-- Cut-off choice, one part: R13. As drawn it is not fitted, and U6 cuts at 50 C (back at 45 C), for any park; cap 80 mA. Fit R13 (10k) for 60 C (back at 55 C) and a cap of 100 mA ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base. With solid rock 60 C would let PLA reach about 51 to 53 C. Logan has confirmed neither yet.
+- With the printed cover underneath (sides closed, 0.4 mm between parks; `sim/cover.py`, no air counted through the sides or bottom). Hollow park on a PETG base. "Collar" is the PLA that carries the park, U6 the cut-off chip:
+  | Tile | LED cap | Collar, 25 / 30 C room | U6, 25 / 30 C room |
+  |---|---|---|---|
+  | alone | 80 mA | 31 / 36 C | 37 / 42 C |
+  | alone | 100 mA | 31 / 36 C | 39 / 43 C |
+  | one side open | 80 mA | 38 / 43 C | 43 / 47 C |
+  | one side open | 100 mA | 40 / 44 C | 45 / 50 C |
+  | four neighbors | 80 mA | 40 / 45 C | 45 / 50 C |
+  | four neighbors | 100 mA | 42 / 46 C | 48 / 52 C |
+
+  One number for all of them: 80 mA. As drawn (cut-off 50 C) a park with four neighbors in a 30 C room sits right at the cut-off and may switch its LEDs off and on. Fitting R13 (60 C) stops that; the collar would then reach about 52 C before the cut-off acts, which only a fault should cause.
+- Cut-off choice, one part: R13. As drawn it is not fitted, and U6 cuts at 50 C (back at 45 C), for any park; cap 80 mA. Fit R13 (10k) for 60 C (back at 55 C) ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base; the cap stays 80 mA. With solid rock 60 C would let PLA reach about 51 to 53 C. Logan has confirmed neither yet.
 
 ## Before an order
 - The spring pin (C5203983) is rated 12 V and is used at 15 V, on a pin that is dead until joined. It comes loose in bags, so JLCPCB has to agree to place it.
@@ -66,7 +77,8 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 - `fab/` holds the factory files and `fab/ORDER-NOTES.md` the options to set. Nothing has been uploaded; JLCPCB's own check and the turn of every part in its preview are still to do.
 - `bringup/plan.md`: the first power-up, step by step. Same for the power board.
 - Pins and blocks hang over the edge. If JLCPCB asks for Standard assembly, the board also needs rails.
-- One screw, at the antenna corner, has to be plastic.
+- One screw, at the antenna corner, has to be plastic. The others may be metal (M3 x 16): copper starts 3.5 mm from the hole's center, is ground and lies under the solder mask, so use heads or washers up to 6.5 mm across.
+- The cover's posts press on the underside, 8.4 mm across, at all four holes. No part, via, track or bare copper is there (nearest via 7.5 mm from the center). Three holes have masked ground copper from 3.5 mm out; the antenna corner has none within 12 mm.
 
 ## Wi-Fi module
 - LED data is on GPIO3. WLED's usual GPIO2 also drives the module's own blue light, which would shine inside the tile.

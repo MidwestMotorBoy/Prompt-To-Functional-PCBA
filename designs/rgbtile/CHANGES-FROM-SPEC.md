@@ -36,4 +36,4 @@ Two layers, 1.6 mm, 1 oz copper; resettable 0.5 A fuse in every tile; 100 uF on 
 - **Not measured:** heat, Wi-Fi range, colors through the print, contact force. All are calculated or simulated.
 - **JLCPCB has not seen the files:** no upload, quote or order was made. They must agree to place the loose spring pins.
 - **Wi-Fi approval:** the chosen module's maker shows no certificate that we found. The Ai-Thinker module fits the same pads for about $0.74 more.
-- **One contact out of place:** a side can switch on when two tiles are pushed together 3 to 7 mm out of line. In simulation nothing is harmed. The printed bumps keep the faces apart there.
+- **One contact out of place:** a side can switch on when two tiles are pushed together 3 to 7 mm out of line. In simulation nothing is harmed. The printed bumps keep the faces apart there, as long as the printed cover is on.
