@@ -1,0 +1,84 @@
+{
+ "name": "T_FLY",
+ "core": "E22/PLT22-3C95",
+ "spacer": 0.05,
+ "temp": 80,
+ "cu": [
+  0.07,
+  0.035,
+  0.035,
+  0.07
+ ],
+ "dielectric": [
+  0.2,
+  0.99,
+  0.2
+ ],
+ "windings": {
+  "P": {
+   "end": "+y",
+   "sections": [
+    {
+     "layers": [
+      "F.Cu"
+     ],
+     "turns": 2
+    },
+    {
+     "layers": [
+      "B.Cu"
+     ],
+     "turns": 2
+    }
+   ],
+   "pins": [
+    "1",
+    null,
+    "2"
+   ]
+  },
+  "S": {
+   "end": "-y",
+   "sections": [
+    {
+     "layers": [
+      "In1.Cu",
+      "In2.Cu"
+     ],
+     "turns": 1
+    }
+   ],
+   "pins": [
+    "3",
+    "4"
+   ]
+  },
+  "BIAS": {
+   "with": "P",
+   "width": 0.25,
+   "pins": [
+    "5",
+    "6"
+   ]
+  }
+ },
+ "insulation": [
+  {
+   "between": [
+    "P",
+    "S"
+   ],
+   "copper_mm": 0.5,
+   "layer_mm": 0.15
+  },
+  {
+   "between": [
+    "BIAS",
+    "S"
+   ],
+   "copper_mm": 0.5,
+   "layer_mm": 0.15
+  }
+ ],
+ "what": "flyback 18-32 V to 5 V 5 A, 250 kHz, 4 : 1, bias 3"
+}

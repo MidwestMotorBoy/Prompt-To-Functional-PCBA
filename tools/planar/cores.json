@@ -70,6 +70,15 @@
     2.5
    ],
    "r_max": 0.75
+  },
+  "loss_fit": {
+   "kW_m3": 130,
+   "f": 1000000.0,
+   "B": 0.03,
+   "a": 2.98,
+   "b": 2.5,
+   "max_over_typ": 2.3,
+   "note": "fit through the maker's two typical points, exponent of B assumed; use between 1 and 3 MHz"
   }
  },
  "E22/PLT22-3C95": {
@@ -179,6 +188,118 @@
     2.8
    ],
    "r_max": 0.8
+  },
+  "loss_fit": {
+   "kW_m3": 290,
+   "f": 100000.0,
+   "B": 0.2,
+   "a": 1.9,
+   "b": 2.6,
+   "max_over_typ": 2.0,
+   "note": "typical at 100 C; the point is the maker's 3C95 sheet; a comes from his 3C96 limits for the E18 set (0.36 W at 100 kHz 200 mT, 0.14 W at 400 kHz 50 mT) with b assumed 2.6, not from 3C95 data; use between 100 and 400 kHz"
+  },
+  "loss_max_note": "the 500 kHz row does not fit the 3C96 and 3F36 limits of the E18 set (it would mean a = 1.1) and was read as text: probably another flux or grade. Not used"
+ },
+ "E18/PLT18-3C95": {
+  "parts": [
+   {
+    "mpn": "E18/4/10/R-3C95",
+    "what": "E half, no gap",
+    "stock": 1426,
+    "seller": "DigiKey 1779-1008-ND",
+    "price": "2.39 CAD at 1, 1.66 at 10",
+    "read": "2026-12-29"
+   },
+   {
+    "mpn": "PLT18/10/2/S-3C95",
+    "what": "plate with clamp slot",
+    "stock": 4418,
+    "seller": "DigiKey 1779-1143-ND",
+    "price": "1.97 CAD at 1, 1.37 at 10",
+    "read": "2026-12-29"
+   },
+   {
+    "mpn": "CLM-E18/PLT18",
+    "what": "steel clamp",
+    "stock": 28653,
+    "seller": "element14 926516 (sold in fives)",
+    "price": "0.82 AUD at 5",
+    "read": "2026-12-29"
+   }
+  ],
+  "source": "Ferroxcube E18/4/10/R + PLT18/10/2/S data sheet (CERN copy and dtsheet.com copy, both read as text; dimensions and cut-out numbers matched to features by the pattern of the E14 and E22 records) and the 3C95 material sheet (CERN copy). gap rows are the maker's 3C90/3F3 gapped halves, same geometry",
+  "AL_ungapped": 4340,
+  "Ae": 39.5,
+  "Amin": 35.9,
+  "le": 20.3,
+  "Ve": 830,
+  "Bmax_T": 0.41,
+  "Bmax_note": "3C95: about 410 mT at 100 C, 1200 A/m; the set is guaranteed only over 320 mT at 250 A/m",
+  "loss_max_W": [
+   {
+    "f": 100000.0,
+    "B": 0.2,
+    "W": 0.43,
+    "T": 100
+   },
+   {
+    "f": 100000.0,
+    "B": 0.2,
+    "W": 0.46,
+    "T": 25
+   }
+  ],
+  "maker_gapped": [
+   [
+    0.87,
+    100,
+    3
+   ],
+   [
+    0.47,
+    160,
+    3
+   ],
+   [
+    0.24,
+    250,
+    5
+   ],
+   [
+    0.17,
+    315,
+    8
+   ]
+  ],
+  "leg": 4.0,
+  "inner": 14.0,
+  "outer": 18.0,
+  "depth": 10.0,
+  "window_h": 2.0,
+  "back": 2.0,
+  "plate": 2.0,
+  "tolerance_note": "leg 4 +-0.1, inner 14 +-0.3, outer 18 +-0.35, depth 10 +-0.2, window_h 2 +-0.1. Nominal values here, as in the E14 and E22 records; subtract 0.1 from the room wind.py prints",
+  "cutout": {
+   "centre": [
+    4.25,
+    10.4
+   ],
+   "inner_max": 13.5,
+   "outer_min": 18.5,
+   "clamp_min": [
+    21.5,
+    2.5
+   ],
+   "r_max": 0.8
+  },
+  "loss_fit": {
+   "kW_m3": 290,
+   "f": 100000.0,
+   "B": 0.2,
+   "a": 1.9,
+   "b": 2.6,
+   "max_over_typ": 2.0,
+   "note": "typical at 100 C; the point is the maker's 3C95 sheet; a and b are NOT 3C95 data: a comes from the maker's 3C96 limits for this same core set (0.36 W at 100 kHz 200 mT, 0.14 W at 400 kHz 50 mT) with b assumed 2.6; use between 100 and 400 kHz"
   }
  },
  "E32/PLT32-3C95": {
@@ -212,7 +333,8 @@
    {
     "f": 100000.0,
     "B": 0.2,
-    "W": 2.2
+    "W": 2.2,
+    "T": 100
    }
   ],
   "leg": 6.35,
@@ -234,6 +356,15 @@
     4.0
    ],
    "r_max": 0.64
+  },
+  "loss_fit": {
+   "kW_m3": 290,
+   "f": 100000.0,
+   "B": 0.2,
+   "a": 1.9,
+   "b": 2.6,
+   "max_over_typ": 2.0,
+   "note": "typical at 100 C; the point is the maker's 3C95 sheet; a and b are NOT 3C95 data: a comes from the maker's 3C96 limits for this same core set (0.36 W at 100 kHz 200 mT, 0.14 W at 400 kHz 50 mT) with b assumed 2.6; use between 100 and 400 kHz"
   }
  }
 }

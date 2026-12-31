@@ -4,7 +4,7 @@ ferrite with its film and air gaps, convection and radiation from every outside 
 python3 heat3d.py <copper.json from copper_dump.py> <job.json> [--h=13.7] [--ta=25] [--cell=0.4] [--png=out.png] [--json=out.json]
 job: {"core": key in cores.json, "spacer": mm, "cu": [mm per layer], "dielectric": [mm between layers], "lift": mm of mask and air between board and E half,
       "windings": optional path of a Python file with its own parts() and resistance(), for boards that are not the 6-layer pair of winding6.py; a core may carry its own "core" and "spacer",
-      "cores": [{"ref","x","y","angle","kind": "T" or "L","core_W","turns": [[pad, pad, watt], ...]}], "spots": {"REF" or "REF.pad": watt}, "spread": watt over all copper}
+      "cores": [{"ref","x","y","angle","kind": "T" or "L" (winding6.py) or "spec": wind.py spec file,"core_W","turns": [[pad, pad, watt], ...]}], "spots": {"REF" or "REF.pad": watt}, "spread": watt over all copper}
 h: W/m2K for convection plus radiation. 13.7 is what matched makers' still-air test boards in tools/copper (lying free, open air).
 Parts other than the cores are heat on their pads; their own surface does not cool. The heat inside a turn follows the solved direct current."""
 import json, os, sys
@@ -44,7 +44,7 @@ def run(cu, job, h=13.7, ta=25.0, cell=0.4, quiet=False):
         else: kx[:, :, k] = ky[:, :, k] = K["fr4_xy"]; kz[:, :, k] = K["fr4_z"] + barrel * K["cu"]
     q *= job.get("spread", 0) / max(q.sum(), 1e-30) if job.get("spread") else 0
     mx, my = (X[1:] + X[:-1]) / 2, (Y[1:] + Y[:-1]) / 2; cx, cy = np.meshgrid(mx, my, indexing="ij"); ferr = np.zeros(kx.shape, bool); inner = np.zeros(kx.shape, bool)
-    P = wm.parts(c); total = q.sum(); probe = {}
+    P = wm.parts(c) if any("spec" not in m for m in job["cores"]) else None; total = q.sum(); probe = {}
     for m, (c, sp, wh, z0) in zip(job["cores"], own):
         zz = mz - z0; a = np.radians(m["angle"]); ux = (cx - m["x"]) * np.cos(a) - (cy - m["y"]) * np.sin(a); uy = (cx - m["x"]) * np.sin(a) + (cy - m["y"]) * np.cos(a)      # back into the footprint's own frame
         foot = (abs(ux) < c["outer"] / 2) & (abs(uy) < c["depth"] / 2); leg = foot & ((abs(ux) < c["leg"] / 2) | (abs(ux) > c["inner"] / 2)); me = np.zeros(kx.shape, bool)
@@ -60,7 +60,9 @@ def run(cu, job, h=13.7, ta=25.0, cell=0.4, quiet=False):
         v = np.array([vol(k) for k in range(nz)])[None, None, :] * me; q += m["core_W"] * v / v.sum(); ferr |= me; total += m["core_W"]; probe[m["ref"] + " core"] = me
         w = np.zeros(kx.shape, bool)
         for a1, b1, watt in m["turns"]:
-            _, xs, ys, pw = wm.resistance(P[m["kind"]], (a1, b1), cu=t, power=True); XS, YS = np.meshgrid(xs, ys)
+            if "spec" in m: from wind import Wind; _, xs, ys, pw = Wind(m["spec"]).resistance((a1, b1), power=True)      # a wind.py spec, or the path of one
+            else: _, xs, ys, pw = wm.resistance(P[m["kind"]], (a1, b1), cu=t, power=True)
+            XS, YS = np.meshgrid(xs, ys)
             wx = XS * np.cos(a) + YS * np.sin(a) + m["x"]; wy = -XS * np.sin(a) + YS * np.cos(a) + m["y"]; ii = np.clip(((wx - x0) / dx).astype(int), 0, nx - 1); jj = np.clip(((wy - y0) / dy).astype(int), 0, ny - 1)
             for i in range(len(t)): np.add.at(q[:, :, lay[i]], (ii, jj), watt * pw[i]); np.logical_or.at(w[:, :, lay[i]], (ii, jj), pw[i] > 0)
             total += watt
