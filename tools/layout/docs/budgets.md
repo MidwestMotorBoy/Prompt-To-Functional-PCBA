@@ -145,6 +145,7 @@ RULES 0 of 0 hard met, 3 of 7 soft met
 - `ERROR`: the rule cannot be checked (a net or part that is not on the board, an unknown or missing key, a net
   that is not routed). It counts as not met, hard or soft. Keys are checked for spelling so that a mistyped limit
   is never skipped in silence.
+  A `clearance` rule limited to `layers` on which its nets have no copper at all, while they have some elsewhere, is met.
 - Names: a net by its design name (`USB_DP` finds `USB_DP`, `/USB_DP` or the one net ending in `/USB_DP`); a pin as
   `REF.PIN` where PIN is a pad number, the footprint's pin name, a name in the constraints' `pin_pads`, or the name
   of the net on that pad; a part as `REF`.

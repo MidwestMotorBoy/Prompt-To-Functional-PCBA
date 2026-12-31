@@ -122,6 +122,25 @@ to cross under a sheet.
    uncoupled is routed as plain signals. Check with `route/pairdrc.py rt.kicad_pcb`: read the uncoupled length and
    skew lines. If a section is never coupled, it is a placement fault (no room between the parts). `EROUTE_PAIRS=0`
    turns the pass off.
+   A run may change layer: one via of each line side by side across the run, a ground via beside each such pair,
+   on the outer layers only (`EROUTE_PAIR_LAYERS`, default the outer routing layers), only with `EROUTE_PAIR_VIAS=1` (off by default; a
+   board pack turns it on in `board.sh`, as usbhub does). With via pairs on, a pair whose lines swap sides between its ends
+   crosses over at the far end (the run ends on the other layer beside the pins, each line comes up through its own via),
+   and `EROUTE_PAIR_LINKS=1` lays connector-to-ESD links first so a flow-through array has no stub. Several pairs into one
+   chip edge still crowd each other (the pass plans one pair at a time): there, draw them as one bus by hand with
+   `L pair <run> <spec> --write`: give each pair's centre line and layers (nest them: the pair whose chip pins are
+   nearest the corner runs outermost; one row of via pairs just past the pins, `stitch=0` when the row is packed),
+   and the tool writes both lines, the vias, the crossover where the pads mirror the line order, and the skew; then
+   `L hcheck`. On the hub, four centre lines gave the same grade as Opus's hand-drawn tracks (skew 0.04-0.12 mm). After a run is laid the shorter line gets square bumps until the skew is under 0.25 mm
+   (`EROUTE_PAIR_SKEW`; `EROUTE_PAIR_TUNE=0` off). The uncoupled pieces of a pair net (connector pins to the ESD
+   array, the links under a flow-through array) are laid at the net class `track_width`: set it to the single line
+   for half the pair's impedance (`tools/layout/si/zcalc.py <board> --se 45` for 90 ohm), not to the coupled width.
+   A pair whose chip pins come in the mirror order of its connector's needs no crossover if it leaves the chip
+   away from the connector and turns back on the other outer layer (the U-turn swaps the lines' sides): the router
+   finds this itself. A run on B.Cu needs ground on In2 under it (a `box GND In2.Cu` in copper.txt) when In2 is not a
+   plane. Pairs that crowd one chip edge are laid in a second order when the first leaves one out. Hand pair tracks
+   in copper.txt are left alone (a pair already joined gets no run). Keep the router off the planes with
+   `ROUTE_LAYERS=0,3` (board pack or environment) when the inner layers carry pours you want unbroken.
 5. **Close what stays open** (section below), then route again. Most fixes are a part or a hand track 0.1 to 1 mm
    from where it should be, not a router setting.
 6. **Score with the board's own copper**, never the plan's: `SCORE rt` already does that (`L score <run> rt` to

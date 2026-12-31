@@ -36,6 +36,8 @@
 #                                 mm and the board's own limit; crossings, pin order at chip edges, stray parts; pictures
 #                                 nets.png and nets_<chip>.png with the connections drawn. After every moves (place/nets.py)
 #   hcheck <run> [copper.txt]     clearance pre-check of hand tracks and vias before a copper rebuild (seconds)
+#   pair <run> <spec> [--write] [--tune]  a differential pair from its centre line: both lines, via pairs, crossover vias, skew (helpers/pairdraw.py)
+#   viapad <run> [REF ...] [--board=B]  vias with their hole in a small SMD pad (they drain the solder); copper/viaout.py moves them
 #   pieces <run> NET... [--board=B]   the pieces a net is in on a routed board
 #   prox <run> VICTIM AGGR,AGGR [gap] [--board=B]   where a quiet net runs close to switching copper
 #   joins <run> [x0 y0 x1 y1]     dry run of routes.txt on cu.kicad_pcb, about 2 min, no KiCad: lays the taps and joins,
@@ -286,13 +288,14 @@ do_helper() {   # the bench agents' own helpers (tools/layout/helpers)
   case $SUB in
     pads|win|free) python3 $LAYOUT/helpers/where.py "$R" $SUB "${POS[@]}";;
     hcheck) [ -f "$R/cu.e.json" ] || { echo "no cu.e.json: run layout.sh place first"; exit 1; }; python3 $LAYOUT/helpers/hcheck.py "$R" "${POS[@]}";;
-    pieces|prox) [ -f "$R/$B.e.json" ] || { echo "no $R/$B.e.json"; exit 1; }; python3 $LAYOUT/helpers/$SUB.py "$R" "$B" "${POS[@]}";;
+    pair) [ -f "$R/cu.e.json" ] || { echo "no cu.e.json: run layout.sh place first"; exit 1; }; python3 $LAYOUT/helpers/pairdraw.py "$R" "${POS[@]}";;
+    pieces|prox|viapad) [ -f "$R/$B.e.json" ] || { echo "no $R/$B.e.json"; exit 1; }; python3 $LAYOUT/helpers/$SUB.py "$R" "$B" "${POS[@]}";;
   esac
 }
 
 dispatch() {
 case $SUB in
-  pads|win|free|hcheck|pieces|prox) do_helper "$@";;
+  pads|win|free|hcheck|pieces|prox|pair|viapad) do_helper "$@";;
   pns) R=$(rundir "$1"); useboard "$R"; bash $LAYOUT/pns/pns.sh "$R" "${2:-rt}"; RC=$?; took; exit $RC;;
   init) do_init "$@";; fork) do_fork "$@";; moves) do_moves "$@";; try) do_try "$@";; place) do_place "$@";; route) do_route "$@";; joins) do_joins "$@";; clean) do_clean "$@";;
   view) do_view "$@";; score) do_score "$@";; loss) R=$(rundir "$1"); useboard "$R"; python3 $LAYOUT/copper/losstab.py "$R" ${2:-cu} || exit 1;; status) do_status "$@";;

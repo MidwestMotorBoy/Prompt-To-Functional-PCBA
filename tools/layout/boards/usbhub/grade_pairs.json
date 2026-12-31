@@ -1,0 +1,19 @@
+{
+ "_doc": "placement-proxy pairs for the USB Hub board: [refA, refB, limit_mm, why]. The grade measures the gap between the nearest pads of the two parts. Four downstream ports in a row; no mirrored blocks",
+ "ports": ["1"],
+ "pairs": [
+  ["U101", "J101", 4, "ESD array at the USB-C connector"],
+  ["U312", "J311", 4, "ESD array at port 1"],
+  ["U322", "J321", 4, "ESD array at port 2"],
+  ["U332", "J331", 4, "ESD array at port 3"],
+  ["U342", "J341", 4, "ESD array at port 4"],
+  ["Y201", "U201", 4, "crystal at the hub's XTALIN / XTALOUT pins"],
+  ["C213", "Y201", 2, "crystal load capacitor at the crystal"],
+  ["C214", "Y201", 2, "crystal load capacitor at the crystal"],
+  ["R201", "U201", 2.5, "RBIAS at its pin"],
+  ["C209", "U201", 1.5, "CRFILT 10 nF at its pin"],
+  ["C211", "U201", 1.5, "PLLFILT 10 nF at its pin"],
+  ["C102", "U102", 3, "LDO output capacitor at the LDO"],
+  ["FB101", "J101", 6, "VBUS bead at the connector"]
+ ]
+}

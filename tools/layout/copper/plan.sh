@@ -24,6 +24,7 @@ for st in $SPEC_STEPS; do python3 $st spec.json bare.json >> plan.log 2>&1; done
 if [ "${ORTHO:-1}" != 0 ]; then python3 $HERE/planner/ortho.py spec.json bare.json $ORTHO_OPTS 2>> plan.log | tee -a plan.log | grep "^ortho:" || echo "ortho: failed, copper left as planned (see plan.log)"; fi
 python3 $HERE/planner/merge_spec.py spec.json >> plan.log 2>&1 || { echo "merge_spec failed:"; tail -3 plan.log; exit 1; }      # same-net pours that touch: one zone
 kicad_run "$O" "python3 write_copper.py bare.kicad_pcb spec.json cu.kicad_pcb" > write.log 2>&1 || { echo "write_copper failed:"; grep -v swig write.log | tail -3; exit 1; }
+grep -h "^viaout" plan.log | cut -c1-900   # vias moved out of small pads (SPEC_STEPS)
 grep -h "^ecopper" plan.log | cut -c1-200
 grep -h "^ecopper" plan.log | grep -o 'unvia [^"]*MISSED[^"]*' | sed 's/^/hand copper: /'   # an unvia line that removed nothing
 exit 0

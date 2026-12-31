@@ -114,12 +114,21 @@ class Design:
         if pre in ("C", "D", "TVS") and others and others <= (self.ret | set(self.power)): return "shunt"
         if pre in ("C",): return None
         if pre in ("J", "L", "F", "Q", "D", "SW", "K"): return "series"
+        # FB_SERIES=1 (board pack): a ferrite bead in a supply line is a terminal, so the loss model sees it. Opt-in:
+        # it adds terminals to the supply nets, and the planner then pours them (on the USB hub, 3V3 on In2 under
+        # the B.Cu pairs, which broke their reference plane)
+        if pre == "FB" and os.environ.get("FB_SERIES") == "1": return "series"
         if pre in ("R", "RS"):
             v = value_ohms(self.fp[ref]["value"])
             return "series" if ref in self.kelvin_res or (v is not None and v <= 0.1) else None
         if pre in ("U", "IC"):
             med = statistics.median([self.area(q) for q in self.by_ref[ref]])
-            return "series" if self.area(p) >= 3 * med and self.area(p) >= 0.3 else None
+            if self.area(p) >= 3 * med and self.area(p) >= 0.3: return "series"
+            # IC_PASS_TERMINALS=1 (board pack): an IC pin on a declared power net is a terminal when the IC also
+            # touches another declared power net: a load switch (TPS2054 IN -> OUT1-4) or a linear regulator (VI -> VO)
+            # passes current between them although its pins are all the same small size
+            if os.environ.get("IC_PASS_TERMINALS") == "1" and p["net"] in self.power and others & (set(self.power) - self.ret): return "series"
+            return None
         return None
 
     def terminals(self, net):

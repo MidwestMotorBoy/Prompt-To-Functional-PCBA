@@ -82,7 +82,7 @@ step() { TS[$1]=$(( $(date +%s) - ${TS0:-$T0} )); TS0=$(date +%s); }
 TS0=$T0
 
 rm -f gate.json score.json score.md metrics.json timing.json drc.json drc_refill.json cu.json dc.json dc.modes.json rules.json rules.txt rules.log thermal.json loss.npz hot.json hot_gate.json hot_gate.log hot_part_*.log \
-      clean_*.json tidy_*.json expo_*.json coup_*.json proxies.txt proxies.json place.png tracks.png cu_*.png   # never mix in an older grade
+      viapad.json clean_*.json tidy_*.json expo_*.json coup_*.json proxies.txt proxies.json place.png tracks.png cu_*.png   # never mix in an older grade
 cp "$IN" cu.kicad_pcb; cp "$TPL/board.kicad_pro" cu.kicad_pro; cp "$TPL/board.kicad_dru" cu.kicad_dru
 cp cu.kicad_pcb rf.kicad_pcb; cp cu.kicad_pro rf.kicad_pro; cp cu.kicad_dru rf.kicad_dru
 cp "$T/copper/cu_dump.py" .
@@ -123,6 +123,7 @@ if [ -n "$BUD" ]; then
     sed 's/^/  /' rules.txt
   fi
 fi
+$PY "$HERE/../helpers/viapad.py" --dump=cu.json --pcb=cu.kicad_pcb --out=viapad.json > viapad.log 2>&1 && log "$(tail -1 viapad.log)" || log "viapad.py failed, see viapad.log"
 step clean_expo
 
 if [ $COUP = 1 ]; then
