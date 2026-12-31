@@ -1,12 +1,12 @@
 {
  "board": "hvboost",
- "generated": "2026-12-28T00:47:39Z",
+ "generated": "2026-12-31T00:53:14Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "0d829ac36307",
   "constraints": "fe177d047c77",
-  "hints": "d9a9d7c6034e",
-  "limits": "5714681306d7"
+  "hints": "9117b8da2e1c",
+  "limits": "db28a9cac585"
  },
  "grade": null,
  "sources": [
@@ -22,11 +22,9 @@
    "ovp_v": 13.2,
    "why": "12 V is the design nominal (README: 9-16 V in steady state); the generic choice of 16 V is the top of the range, not the nominal. 50 mA first-power limit: with the converter off the board needs only the blank MCU (a few mA, UNVERIFIED from memory), the LDO (2.5 uA typ, HT75xx-1 datasheet p.6) and 70 uA in the dividers; the LT3757 takes under 1 uA with SHDN/UVLO at 0.4 V or less (LT3757 datasheet p.3, p.8). OVP 13.2 V for first power; for the 16 V line check raise it to 16.5 V, never higher: D101 (SMBJ16A) has a 16 V working voltage and starts to conduct at 17.8 V (UNVERIFIED from memory of the series table), which is what sets the 16 V ceiling. 1.0 A is the limit for the full-load states: 5.4 W in at 9 V is 0.6 A average (README), the fuse is 2 A. Use a supply with a floating output; the board has no isolation. JP201 off is the hardware interlock: SHDN stays at 0 V whatever the MCU pin does (R202 100k to GND).",
    "ceiling_v": 16.0,
-   "never_v": 30.0,
+   "never_v": 33.0,
    "limited_by": "D101 (SMBJ16A working voltage) on V12 (standoff 16 V)",
-   "unverified_limits": [
-    "D101 (SMBJ16A working voltage)"
-   ],
+   "unverified_limits": [],
    "nets_touched": [
     "BLD_M",
     "FBX",
@@ -2623,10 +2621,10 @@
    "what": "hot loop HL_BOOST: ring frequency on HV_SW right after FET turn-off (tens of MHz, on the rising edge), then again with C_add = 100 to 220 pF C0G rated 630 V or more soldered across Q201 drain to source (power off, HV under 5 V, for both the fitting and the removal)",
    "measure": "scope, bandwidth limit off, 100x probe (or 10x rated 300 V) fixed on HV_SW before power with a ground under 10 mm to R207's GND pad, not hand-held; 25 mA load, 12 V in; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`)",
    "expect": {
-    "max": 8.0,
+    "max": 5.8,
     "unit": "nH"
    },
-   "basis": "budgets.json HL_BOOST 8 nH limit (35 V ring at 2.6 A with Coss(er) about 45 pF, UNVERIFIED); smoke layout graded 1.58 nH (README). C_add loss = C x V^2 x f / 2: 0.15 W at 100 pF, 0.33 W at 220 pF, 1.5 W at 1 nF (not allowed). With Coss about 45 pF, 100 pF moves the ring by a factor of about 1.8, enough to read. Not the 1-3 MHz ring after the diode stops (discontinuous conduction)",
+   "basis": "budgets.json HL_BOOST 5.8 nH limit (35 V ring at 2.6 A with Co(er) 32 pF typical, Infineon datasheet); smoke layout graded 1.58 nH (README). C_add loss = C x V^2 x f / 2: 0.15 W at 100 pF, 0.33 W at 220 pF, 1.5 W at 1 nF (not allowed). With Co(er) 32 pF, 100 pF moves the ring by a factor of about 2.0, enough to read. Not the 1-3 MHz ring after the diode stops (discontinuous conduction)",
    "feeds": "gate resistor R205 and snubber; calibrates the hot-loop solver",
    "model": "peec_loop",
    "net": "HV_SW",
@@ -3058,7 +3056,7 @@
  ],
  "hazards": [
   {
-   "rule": "VIN: never above 30.0 V; keep the supply at or under 16.0 V (OVP 13.2 V, set by hand)",
+   "rule": "VIN: never above 33.0 V; keep the supply at or under 16.0 V (OVP 13.2 V, set by hand)",
    "why": "D101 (SMBJ16A working voltage) on V12 (standoff 16 V)"
   },
   {
@@ -3163,10 +3161,6 @@
   }
  ],
  "findings": [
-  {
-   "level": "warn",
-   "text": "source vin: the ceiling rests on limits marked UNVERIFIED: D101 (SMBJ16A working voltage)"
-  },
   {
    "level": "warn",
    "text": "with blank firmware HV is live at 11.3 V (from HV_SW through diode D201 (-0.7 V)); it is a hazardous-voltage net"

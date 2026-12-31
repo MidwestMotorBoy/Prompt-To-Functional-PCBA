@@ -1,26 +1,8 @@
 {
  "part": "SHT40",
- "pdf": "SHT4x datasheet (Sensirion; not in the repo)",
+ "pdf": "sht4x.pdf (Sensirion, Version 7.3, June 2026; not in the repo)",
  "abs_max": [
-  {
-   "pins": [
-    "VDD",
-    "SDA",
-    "SCL"
-   ],
-   "max_v": 4.0,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: supply -0.3 4.0; SDA, SCL -0.3 VDD + 0.3"
-  }
- ],
+  {"pins": ["SDA", "SCL"], "max_v": 0.3, "follows": "VDD", "page": 10, "quote": "values read from the PDF 2026-12-28, not a verbatim line: table 6: any pin VSS - 0.3 V to VDD + 0.3 V. The earlier file had a fixed 4.0 V from memory; the sheet gives no fixed figure, for VDD either"}],
  "rec_max": [
-  {
-   "pins": [
-    "VDD"
-   ],
-   "max_v": 3.6,
-   "page": 0,
-   "quote": "UNVERIFIED from memory: supply 1.08 to 3.6"
-  }
- ]
+  {"pins": ["VDD"], "max_v": 3.6, "page": 9, "quote": "values read from the PDF 2026-12-28, not a verbatim line: table 4: VDD 1.08 3.3 3.6 V"}]
 }
