@@ -71,7 +71,7 @@
    "lib": "Device:D_TVS",
    "sheet": "/Power Input/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C178227",
     "MPN": "SMBJ28A",
     "Notes": "unidirectional part drawn with the two-way symbol: cathode (pad 1) on VIN_P; behind D101, so it never sees a reversed supply",
     "Footprint": "Diode_SMD:D_SMB",
@@ -79,7 +79,7 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C178227",
     "MPN": "SMBJ28A",
     "Notes": "unidirectional part drawn with the two-way symbol: cathode (pad 1) on VIN_P; behind D101, so it never sees a reversed supply",
     "Sheetname": "Power Input",
@@ -94,17 +94,17 @@
    "lib": "Device:Polyfuse",
    "sheet": "/Power Input/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1812L020/60 (hold 0.2 A, 60 V)",
-    "Notes": "resettable; trips on a shorted board, not on the 0.03 A the board draws",
+    "LCSC": "C20608683",
+    "MPN": "1812L020/60GR",
+    "Notes": "hold 0.2 A, trip 0.4 A, 60 V (catalogue figures, UNVERIFIED against the maker's sheet); resettable; trips on a shorted board, not on the 0.03 A the board draws",
     "Footprint": "Fuse:Fuse_1812_4532Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1812L020/60 (hold 0.2 A, 60 V)",
-    "Notes": "resettable; trips on a shorted board, not on the 0.03 A the board draws",
+    "LCSC": "C20608683",
+    "MPN": "1812L020/60GR",
+    "Notes": "hold 0.2 A, trip 0.4 A, 60 V (catalogue figures, UNVERIFIED against the maker's sheet); resettable; trips on a shorted board, not on the 0.03 A the board draws",
     "Sheetname": "Power Input",
     "Sheetfile": "power_input.kicad_sch",
     "ki_keywords": "resettable fuse PTC PPTC polyfuse polyswitch",
@@ -112,22 +112,22 @@
    }
   },
   "FB101": {
-   "value": "600R@100MHz 1A",
+   "value": "600R@100MHz 500mA",
    "footprint": "Inductor_SMD:L_0805_2012Metric",
    "lib": "Device:FerriteBead",
    "sheet": "/Power Input/",
    "fields": {
-    "LCSC": "",
-    "MPN": "BLM21PG601SN1D",
-    "Notes": "keeps the buck's input ripple off the supply cable; LCSC number open",
+    "LCSC": "C1017",
+    "MPN": "GZ2012D601TF",
+    "Notes": "keeps the buck's input ripple off the supply cable",
     "Footprint": "Inductor_SMD:L_0805_2012Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "BLM21PG601SN1D",
-    "Notes": "keeps the buck's input ripple off the supply cable; LCSC number open",
+    "LCSC": "C1017",
+    "MPN": "GZ2012D601TF",
+    "Notes": "keeps the buck's input ripple off the supply cable",
     "Sheetname": "Power Input",
     "Sheetfile": "power_input.kicad_sch",
     "ki_keywords": "L ferrite bead inductor filter",
@@ -140,17 +140,17 @@
    "lib": "Connector:Screw_Terminal_01x02",
    "sheet": "/Power Input/",
    "fields": {
-    "LCSC": "",
-    "MPN": "PT 1,5/ 2-3,5-H (1984617)",
-    "Notes": "through-hole: hand-solder or consign",
+    "LCSC": "C3819527",
+    "MPN": "1984617",
+    "Notes": "Phoenix PT 1,5/ 2-3,5-H; through-hole: hand-solder",
     "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "PT 1,5/ 2-3,5-H (1984617)",
-    "Notes": "through-hole: hand-solder or consign",
+    "LCSC": "C3819527",
+    "MPN": "1984617",
+    "Notes": "Phoenix PT 1,5/ 2-3,5-H; through-hole: hand-solder",
     "Sheetname": "Power Input",
     "Sheetfile": "power_input.kicad_sch",
     "ki_keywords": "screw terminal",
@@ -283,13 +283,36 @@
     "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
    }
   },
+  "D202": {
+   "value": "green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04",
+    "Notes": "PWR",
+    "Footprint": "LED_SMD:LED_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C965804",
+    "MPN": "XL-1608UGC-04",
+    "Notes": "PWR",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "LED diode",
+    "ki_fp_filters": "LED* LED_SMD:* LED_THT:*"
+   }
+  },
   "L201": {
    "value": "22u",
    "footprint": "Inductor_SMD:L_Changjiang_FNR4030S",
    "lib": "Device:L",
    "sheet": "/Buck 5V/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C167883",
     "MPN": "FNR4030S220MT",
     "Notes": "ripple 0.26 A at 24 V in; shielded; saturation current to confirm (open item)",
     "Footprint": "Inductor_SMD:L_Changjiang_FNR4030S",
@@ -297,7 +320,7 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C167883",
     "MPN": "FNR4030S220MT",
     "Notes": "ripple 0.26 A at 24 V in; shielded; saturation current to confirm (open item)",
     "Sheetname": "Buck 5V",
@@ -312,14 +335,14 @@
    "lib": "Device:R",
    "sheet": "/Buck 5V/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C23206",
     "MPN": "0603WAF5602T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C23206",
     "MPN": "0603WAF5602T5E",
     "Sheetname": "Buck 5V",
     "Sheetfile": "buck_5v.kicad_sch",
@@ -348,13 +371,34 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R203": {
+   "value": "4.7k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Buck 5V/",
+   "fields": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E",
+    "Sheetname": "Buck 5V",
+    "Sheetfile": "buck_5v.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "U201": {
    "value": "LMR16006XDDCR",
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "lib": "Regulator_Switching:LMR16006YQ",
    "sheet": "/Buck 5V/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C87080",
     "MPN": "LMR16006XDDCR",
     "Notes": "X = 0.7 MHz version (symbol of the Y-Q1 part, same pins); on time at 26.4 V in is 270 ns, the Y version's 90 ns would be at its minimum",
     "Footprint": "Package_TO_SOT_SMD:SOT-23-6",
@@ -362,7 +406,7 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C87080",
     "MPN": "LMR16006XDDCR",
     "Notes": "X = 0.7 MHz version (symbol of the Y-Q1 part, same pins); on time at 26.4 V in is 270 ns, the Y version's 90 ns would be at its minimum",
     "Sheetname": "Buck 5V",
@@ -477,21 +521,21 @@
    }
   },
   "FB301": {
-   "value": "600R@100MHz",
+   "value": "600R@100MHz 500mA",
    "footprint": "Inductor_SMD:L_0805_2012Metric",
    "lib": "Device:FerriteBead",
    "sheet": "/Rails/",
    "fields": {
-    "LCSC": "",
-    "MPN": "BLM21PG601SN1D",
+    "LCSC": "C1017",
+    "MPN": "GZ2012D601TF",
     "Notes": "with C301: second-order filter for the buck's switching edges, which are above the LDO's bandwidth",
     "Footprint": "Inductor_SMD:L_0805_2012Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "BLM21PG601SN1D",
+    "LCSC": "C1017",
+    "MPN": "GZ2012D601TF",
     "Notes": "with C301: second-order filter for the buck's switching edges, which are above the LDO's bandwidth",
     "Sheetname": "Rails",
     "Sheetfile": "rails.kicad_sch",
@@ -584,21 +628,21 @@
    }
   },
   "C403": {
-   "value": "1n 1kV",
+   "value": "1n 2kV",
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
    "lib": "Device:C",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "CL31B102KIFNNNE",
+    "LCSC": "C9196",
+    "MPN": "1206B102K202NT",
     "Notes": "shield to ground at RF only",
     "Footprint": "Capacitor_SMD:C_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "CL31B102KIFNNNE",
+    "LCSC": "C9196",
+    "MPN": "1206B102K202NT",
     "Notes": "shield to ground at RF only",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
@@ -612,17 +656,17 @@
    "lib": "Device:C",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "GRM3195C1H104JA05",
-    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs; LCSC number open",
+    "LCSC": "C97946",
+    "MPN": "GRM31C5C1H104JA01L",
+    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs",
     "Footprint": "Capacitor_SMD:C_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "GRM3195C1H104JA05",
-    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs; LCSC number open",
+    "LCSC": "C97946",
+    "MPN": "GRM31C5C1H104JA01L",
+    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -635,17 +679,17 @@
    "lib": "Device:C",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "GRM1885C1H103JA01",
-    "Notes": "C0G/NP0; LCSC number open",
+    "LCSC": "C85973",
+    "MPN": "GRM1885C1H103JA01D",
+    "Notes": "C0G/NP0",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "GRM1885C1H103JA01",
-    "Notes": "C0G/NP0; LCSC number open",
+    "LCSC": "C85973",
+    "MPN": "GRM1885C1H103JA01D",
+    "Notes": "C0G/NP0",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -658,17 +702,17 @@
    "lib": "Device:C",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "GRM1885C1H103JA01",
-    "Notes": "C0G/NP0; LCSC number open",
+    "LCSC": "C85973",
+    "MPN": "GRM1885C1H103JA01D",
+    "Notes": "C0G/NP0",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "GRM1885C1H103JA01",
-    "Notes": "C0G/NP0; LCSC number open",
+    "LCSC": "C85973",
+    "MPN": "GRM1885C1H103JA01D",
+    "Notes": "C0G/NP0",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -681,17 +725,17 @@
    "lib": "Device:C",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "GRM3195C1H104JA05",
-    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs; LCSC number open",
+    "LCSC": "C97946",
+    "MPN": "GRM31C5C1H104JA01L",
+    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs",
     "Footprint": "Capacitor_SMD:C_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "GRM3195C1H104JA05",
-    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs; LCSC number open",
+    "LCSC": "C97946",
+    "MPN": "GRM31C5C1H104JA01L",
+    "Notes": "C0G/NP0: no voltage coefficient, no microphony at the ADC inputs",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -704,17 +748,17 @@
    "lib": "Device:C",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "GRM1885C1H103JA01",
-    "Notes": "C0G/NP0; LCSC number open",
+    "LCSC": "C85973",
+    "MPN": "GRM1885C1H103JA01D",
+    "Notes": "C0G/NP0",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "GRM1885C1H103JA01",
-    "Notes": "C0G/NP0; LCSC number open",
+    "LCSC": "C85973",
+    "MPN": "GRM1885C1H103JA01D",
+    "Notes": "C0G/NP0",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -727,17 +771,17 @@
    "lib": "Device:C",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "GRM1885C1H103JA01",
-    "Notes": "C0G/NP0; LCSC number open",
+    "LCSC": "C85973",
+    "MPN": "GRM1885C1H103JA01D",
+    "Notes": "C0G/NP0",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "GRM1885C1H103JA01",
-    "Notes": "C0G/NP0; LCSC number open",
+    "LCSC": "C85973",
+    "MPN": "GRM1885C1H103JA01D",
+    "Notes": "C0G/NP0",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -813,17 +857,17 @@
    "lib": "Device:D_TVS",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "PESD5V0S1BA",
-    "Notes": "ESD clamp on the excitation line; also takes what D402 steers into AVDD",
+    "LCSC": "C19224",
+    "MPN": "PESD5V0S1BA,115",
+    "Notes": "ESD clamp on the excitation line; also takes what D402 / D403 steer into AVDD",
     "Footprint": "Diode_SMD:D_SOD-323",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "PESD5V0S1BA",
-    "Notes": "ESD clamp on the excitation line; also takes what D402 steers into AVDD",
+    "LCSC": "C19224",
+    "MPN": "PESD5V0S1BA,115",
+    "Notes": "ESD clamp on the excitation line; also takes what D402 / D403 steer into AVDD",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "diode TVS thyrector",
@@ -831,26 +875,49 @@
    }
   },
   "D402": {
-   "value": "BAV199DW",
-   "footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
-   "lib": "Diode:BAV199DW",
+   "value": "BAV199",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Diode:BAV99",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "BAV199DW-7-F",
-    "Notes": "low-leakage (5 nA max) clamps of the two signal lines to AVDD and GND; an ordinary TVS array leaks enough through the bridge resistance to show as offset drift",
-    "Footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+    "LCSC": "C40919",
+    "MPN": "BAV199,215",
+    "Notes": "low-leakage (5 nA max) clamp of a signal line to AVDD and GND; an ordinary TVS array leaks enough through the bridge resistance to show as offset drift",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "BAV199DW-7-F",
-    "Notes": "low-leakage (5 nA max) clamps of the two signal lines to AVDD and GND; an ordinary TVS array leaks enough through the bridge resistance to show as offset drift",
+    "LCSC": "C40919",
+    "MPN": "BAV199,215",
+    "Notes": "low-leakage (5 nA max) clamp of a signal line to AVDD and GND; an ordinary TVS array leaks enough through the bridge resistance to show as offset drift",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
-    "ki_keywords": "Quad diode",
-    "ki_fp_filters": "SOT?363*"
+    "ki_keywords": "diode",
+    "ki_fp_filters": "SOT?23*"
+   }
+  },
+  "D403": {
+   "value": "BAV199",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Diode:BAV99",
+   "sheet": "/Analog Front End/",
+   "fields": {
+    "LCSC": "C40919",
+    "MPN": "BAV199,215",
+    "Notes": "low-leakage (5 nA max) clamp of a signal line to AVDD and GND; an ordinary TVS array leaks enough through the bridge resistance to show as offset drift",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C40919",
+    "MPN": "BAV199,215",
+    "Notes": "low-leakage (5 nA max) clamp of a signal line to AVDD and GND; an ordinary TVS array leaks enough through the bridge resistance to show as offset drift",
+    "Sheetname": "Analog Front End",
+    "Sheetfile": "analog_front_end.kicad_sch",
+    "ki_keywords": "diode",
+    "ki_fp_filters": "SOT?23*"
    }
   },
   "J401": {
@@ -859,17 +926,17 @@
    "lib": "Connector:Screw_Terminal_01x05",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
-    "MPN": "PT 1,5/ 5-3,5-H (1984646)",
-    "Notes": "1 SHIELD, 2 EXC-, 3 EXC+, 4 SIG-, 5 SIG+; through-hole: hand-solder or consign",
+    "LCSC": "C3818418",
+    "MPN": "1984646",
+    "Notes": "Phoenix PT 1,5/ 5-3,5-H; 1 SHIELD, 2 EXC-, 3 EXC+, 4 SIG-, 5 SIG+; through-hole: hand-solder",
     "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "PT 1,5/ 5-3,5-H (1984646)",
-    "Notes": "1 SHIELD, 2 EXC-, 3 EXC+, 4 SIG-, 5 SIG+; through-hole: hand-solder or consign",
+    "LCSC": "C3818418",
+    "MPN": "1984646",
+    "Notes": "Phoenix PT 1,5/ 5-3,5-H; 1 SHIELD, 2 EXC-, 3 EXC+, 4 SIG-, 5 SIG+; through-hole: hand-solder",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "screw terminal",
@@ -1037,17 +1104,17 @@
    "lib": "Device:R",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C23182",
     "MPN": "0603WAF470JT5E",
-    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Notes": "slows the SPI edge at the ADC",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C23182",
     "MPN": "0603WAF470JT5E",
-    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Notes": "slows the SPI edge at the ADC",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1060,17 +1127,17 @@
    "lib": "Device:R",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C23182",
     "MPN": "0603WAF470JT5E",
-    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Notes": "slows the SPI edge at the ADC",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C23182",
     "MPN": "0603WAF470JT5E",
-    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Notes": "slows the SPI edge at the ADC",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1083,17 +1150,17 @@
    "lib": "Device:R",
    "sheet": "/Analog Front End/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C23182",
     "MPN": "0603WAF470JT5E",
-    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Notes": "slows the SPI edge at the ADC",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C23182",
     "MPN": "0603WAF470JT5E",
-    "Notes": "slows the SPI edge at the ADC; LCSC number open",
+    "Notes": "slows the SPI edge at the ADC",
     "Sheetname": "Analog Front End",
     "Sheetfile": "analog_front_end.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1145,20 +1212,20 @@
    }
   },
   "C501": {
-   "value": "4.7u 10V",
+   "value": "4.7u 16V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "sheet": "/MCU/",
    "fields": {
     "LCSC": "C19666",
-    "MPN": "CL10A475KQ8NNNC",
+    "MPN": "CL10A475KO8NNNC",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
     "LCSC": "C19666",
-    "MPN": "CL10A475KQ8NNNC",
+    "MPN": "CL10A475KO8NNNC",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -1234,15 +1301,15 @@
    "lib": "Connector_Generic:Conn_01x05",
    "sheet": "/MCU/",
    "fields": {
-    "LCSC": "",
-    "MPN": "2.54 mm header 1x5",
+    "LCSC": "C492404",
+    "MPN": "PZ254V-11-05P",
     "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "2.54 mm header 1x5",
+    "LCSC": "C492404",
+    "MPN": "PZ254V-11-05P",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "connector",
@@ -1318,7 +1385,7 @@
    "lib": "Device:D_TVS_Dual_AAC",
    "sheet": "/RS-485/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C12067",
     "MPN": "SM712.TCT",
     "Notes": "asymmetric RS-485 clamp (-7 V / +12 V working)",
     "Footprint": "Package_TO_SOT_SMD:SOT-23",
@@ -1326,7 +1393,7 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C12067",
     "MPN": "SM712.TCT",
     "Notes": "asymmetric RS-485 clamp (-7 V / +12 V working)",
     "Sheetname": "RS-485",
@@ -1340,17 +1407,17 @@
    "lib": "Connector:Screw_Terminal_01x03",
    "sheet": "/RS-485/",
    "fields": {
-    "LCSC": "",
-    "MPN": "PT 1,5/ 3-3,5-H (1984620)",
-    "Notes": "A, B, GND; through-hole: hand-solder or consign",
+    "LCSC": "C3816291",
+    "MPN": "1984620",
+    "Notes": "Phoenix PT 1,5/ 3-3,5-H; A, B, GND; through-hole: hand-solder",
     "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "PT 1,5/ 3-3,5-H (1984620)",
-    "Notes": "A, B, GND; through-hole: hand-solder or consign",
+    "LCSC": "C3816291",
+    "MPN": "1984620",
+    "Notes": "Phoenix PT 1,5/ 3-3,5-H; A, B, GND; through-hole: hand-solder",
     "Sheetname": "RS-485",
     "Sheetfile": "rs-485.kicad_sch",
     "ki_keywords": "screw terminal",
@@ -1432,7 +1499,7 @@
    "lib": "Device:R",
    "sheet": "/RS-485/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C17415",
     "MPN": "0805W8F100JT5E",
     "Notes": "limits the current into the transceiver while D601 clamps",
     "Footprint": "Resistor_SMD:R_0805_2012Metric",
@@ -1440,7 +1507,7 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C17415",
     "MPN": "0805W8F100JT5E",
     "Notes": "limits the current into the transceiver while D601 clamps",
     "Sheetname": "RS-485",
@@ -1455,14 +1522,14 @@
    "lib": "Device:R",
    "sheet": "/RS-485/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C17415",
     "MPN": "0805W8F100JT5E",
     "Footprint": "Resistor_SMD:R_0805_2012Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C17415",
     "MPN": "0805W8F100JT5E",
     "Sheetname": "RS-485",
     "Sheetfile": "rs-485.kicad_sch",
@@ -1511,9 +1578,268 @@
     "ki_keywords": "Low Power Half-Duplex RS-485 Transceiver 10Mbps",
     "ki_fp_filters": "SOIC*3.9x4.9mm*P1.27mm*"
    }
+  },
+  "TP1": {
+   "value": "VIN",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP2": {
+   "value": "5V0",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP3": {
+   "value": "5V0_A",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP4": {
+   "value": "AVDD",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP5": {
+   "value": "3V3",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP6": {
+   "value": "GND",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP7": {
+   "value": "GND",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP8": {
+   "value": "GND",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP9": {
+   "value": "RS485_DE",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP10": {
+   "value": "RS485_TX",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP11": {
+   "value": "RS485_RX",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP12": {
+   "value": "ADC_DRDY",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP13": {
+   "value": "ADC_CS",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test Points/",
+   "fields": {
+    "Notes": "bare pad, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Notes": "bare pad, not a part",
+    "Sheetname": "Test Points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
   }
  },
  "nets": {
+  "/Analog Front End/ADC_DOUT": [
+   [
+    "R410",
+    "1",
+    ""
+   ],
+   [
+    "U401",
+    "15",
+    "DOUT/~{DRDY}_15"
+   ]
+  ],
   "/Analog Front End/AIN_N": [
    [
     "C407",
@@ -1670,9 +1996,9 @@
   ],
   "/Analog Front End/SIG_N": [
    [
-    "D402",
+    "D403",
     "3",
-    "K1A2_3"
+    "K_3"
    ],
    [
     "J401",
@@ -1688,8 +2014,8 @@
   "/Analog Front End/SIG_P": [
    [
     "D402",
-    "6",
-    "K3A4_6"
+    "3",
+    "K_3"
    ],
    [
     "J401",
@@ -1719,6 +2045,18 @@
     "FB_3"
    ]
   ],
+  "/Buck 5V/PWR_LED": [
+   [
+    "D202",
+    "2",
+    "A_2"
+   ],
+   [
+    "R203",
+    "2",
+    ""
+   ]
+  ],
   "/Buck 5V/SW": [
    [
     "C203",
@@ -1739,6 +2077,18 @@
     "U201",
     "6",
     "SW_6"
+   ]
+  ],
+  "/MCU/LED": [
+   [
+    "R501",
+    "1",
+    ""
+   ],
+   [
+    "U501",
+    "15",
+    "PA8/PB0/PB1/PB2_15"
    ]
   ],
   "/MCU/LED_A": [
@@ -1908,33 +2258,6 @@
     "A_6"
    ]
   ],
-  "/Rails/5V0_A": [
-   [
-    "C301",
-    "1",
-    ""
-   ],
-   [
-    "C302",
-    "1",
-    ""
-   ],
-   [
-    "FB301",
-    "2",
-    ""
-   ],
-   [
-    "U301",
-    "1",
-    "IN_1"
-   ],
-   [
-    "U301",
-    "3",
-    "EN_3"
-   ]
-  ],
   "3V3": [
    [
     "C305",
@@ -1975,6 +2298,11 @@
     "R602",
     "1",
     ""
+   ],
+   [
+    "TP5",
+    "1",
+    "1_1"
    ],
    [
     "U302",
@@ -2029,6 +2357,16 @@
     ""
    ],
    [
+    "R203",
+    "1",
+    ""
+   ],
+   [
+    "TP2",
+    "1",
+    "1_1"
+   ],
+   [
     "U302",
     "1",
     "VIN_1"
@@ -2039,11 +2377,48 @@
     "EN_3"
    ]
   ],
+  "5V0_A": [
+   [
+    "C301",
+    "1",
+    ""
+   ],
+   [
+    "C302",
+    "1",
+    ""
+   ],
+   [
+    "FB301",
+    "2",
+    ""
+   ],
+   [
+    "TP3",
+    "1",
+    "1_1"
+   ],
+   [
+    "U301",
+    "1",
+    "IN_1"
+   ],
+   [
+    "U301",
+    "3",
+    "EN_3"
+   ]
+  ],
   "ADC_CS": [
    [
     "R411",
     "2",
     ""
+   ],
+   [
+    "TP13",
+    "1",
+    "1_1"
    ],
    [
     "U401",
@@ -2057,6 +2432,11 @@
    ]
   ],
   "ADC_DRDY": [
+   [
+    "TP12",
+    "1",
+    "1_1"
+   ],
    [
     "U401",
     "14",
@@ -2087,17 +2467,22 @@
    [
     "D402",
     "2",
-    "K2_2"
+    "A_2"
    ],
    [
-    "D402",
-    "5",
-    "K4_5"
+    "D403",
+    "2",
+    "A_2"
    ],
    [
     "R401",
     "1",
     ""
+   ],
+   [
+    "TP4",
+    "1",
+    "1_1"
    ],
    [
     "U301",
@@ -2247,6 +2632,11 @@
     "A_2"
    ],
    [
+    "D202",
+    "1",
+    "K_1"
+   ],
+   [
     "D401",
     "2",
     "A2_2"
@@ -2254,12 +2644,12 @@
    [
     "D402",
     "1",
-    "A1_1"
+    "K_1"
    ],
    [
-    "D402",
-    "4",
-    "A3_4"
+    "D403",
+    "1",
+    "K_1"
    ],
    [
     "D501",
@@ -2305,6 +2695,21 @@
     "R601",
     "2",
     ""
+   ],
+   [
+    "TP6",
+    "1",
+    "1_1"
+   ],
+   [
+    "TP7",
+    "1",
+    "1_1"
+   ],
+   [
+    "TP8",
+    "1",
+    "1_1"
    ],
    [
     "U201",
@@ -2371,18 +2776,6 @@
     "DIN_16"
    ]
   ],
-  "Net-(U401-DOUT{slash}~{DRDY})": [
-   [
-    "R410",
-    "1",
-    ""
-   ],
-   [
-    "U401",
-    "15",
-    "DOUT/~{DRDY}_15"
-   ]
-  ],
   "Net-(U401-SCLK)": [
    [
     "R408",
@@ -2393,18 +2786,6 @@
     "U401",
     "1",
     "SCLK_1"
-   ]
-  ],
-  "Net-(U501-PA8{slash}PB0{slash}PB1{slash}PB2)": [
-   [
-    "R501",
-    "1",
-    ""
-   ],
-   [
-    "U501",
-    "15",
-    "PA8/PB0/PB1/PB2_15"
    ]
   ],
   "Net-(U601-B)": [
@@ -2424,6 +2805,11 @@
     "R601",
     "1",
     ""
+   ],
+   [
+    "TP9",
+    "1",
+    "1_1"
    ],
    [
     "U501",
@@ -2448,6 +2834,11 @@
     ""
    ],
    [
+    "TP11",
+    "1",
+    "1_1"
+   ],
+   [
     "U501",
     "10",
     "PA3_10"
@@ -2459,6 +2850,11 @@
    ]
   ],
   "RS485_TX": [
+   [
+    "TP10",
+    "1",
+    "1_1"
+   ],
    [
     "U501",
     "9",
@@ -2526,6 +2922,11 @@
     "FB101",
     "2",
     ""
+   ],
+   [
+    "TP1",
+    "1",
+    "1_1"
    ],
    [
     "U201",

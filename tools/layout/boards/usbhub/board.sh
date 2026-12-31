@@ -1,9 +1,9 @@
 # Board pack: USB Hub (designs/usbhub): bus-powered four-port USB 2.0 high-speed hub. USB-C upstream, USB2514B (QFN-36,
 # 0.5 mm pitch), 24 MHz crystal, AP7361C 3.3 V LDO, TPS2054 quad port power switch, four USB-A receptacles along the
-# top edge, a USBLC6-2SC6 ESD array at every connector. 58 parts, 72 x 42 mm, 4 layers (JLC04161H-7628: F.Cu 1 oz,
+# top edge, a USBLC6-2SC6 ESD array at every connector. 75 parts, 80 x 42 mm, 4 layers (JLC04161H-7628: F.Cu 1 oz,
 # In1.Cu GND plane, In2.Cu power + signal, B.Cu 1 oz; 1.6 mm). Test-set board (2026-12-27): the hard part is five
 # 90 ohm high-speed pairs (480 Mbit/s) from five connectors into one QFN.
-# Clean start: the template holds only the five connectors and the four holes; the other 53 parts are parked east of
+# Clean start: the template holds only the five connectors and the four holes; the other parts are parked east of
 # the outline at 0 degrees. There is no worked example.
 #   NO HOT LOOPS: the board has no switching converter. HOT_LOOPS is empty on purpose.
 #   stack, plane layers, rules: template/board.kicad_pcb (layer table: In1.Cu "power" = the plane), .kicad_pro

@@ -1,9 +1,9 @@
 # Board pack: Sensor (designs/sensor): mixed-signal load-cell board. 12-24 V in, LMR16006X buck to 5 V (one hot loop),
 # LP5907 analog 3.3 V and AP2112K digital 3.3 V, ADS1220 24-bit ADC on a 4-wire bridge (ratiometric, reference sensed
-# at the connector), STM32G030, RS-485. 69 parts, 54 x 36 mm, 4 layers (JLC04161H-7628: F.Cu 1 oz, In1.Cu GND plane,
+# at the connector), STM32G030, RS-485. 85 parts (13 of them test pads), 54 x 36 mm, 4 layers (JLC04161H-7628: F.Cu 1 oz, In1.Cu GND plane,
 # In2.Cu power + signal, B.Cu 1 oz; 1.6 mm). Test-set board (2026-12-16): the hard part is quiet analog beside a
 # switcher and digital, not power.
-# Clean start: the template holds only the four connectors and the four holes; the other 65 parts are parked east of
+# Clean start: the template holds only the four connectors and the four holes; the other 81 parts are parked east of
 # the outline at 0 degrees (place/park.py). There is no worked example: a placement names every movable part.
 #   stack, plane layers, rules: template/board.kicad_pcb (layer table: In1.Cu "power" = the plane), .kicad_pro, .kicad_dru
 #   placement rules: place_rules.json; grade pairs: grade_pairs.json (taken from this folder by name)

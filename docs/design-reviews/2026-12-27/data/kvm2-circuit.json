@@ -1,0 +1,132 @@
+{
+ "board": "kvm2",
+ "role": "circuit",
+ "findings": [
+  {
+   "id": "kvm2-C1",
+   "severity": "should_fix",
+   "title": "Nothing discharges a device port's 100 uF after the switch turns off, so 5 V stays on an unplugged USB-C socket for many seconds, and the port chip will not power the next device until it has drained",
+   "where": "P1_VBUS to P4_VBUS: C411, C421, C431, C441 (100u), C412/C422/C432/C442, R413/R423/R433/R443 (910k) to pin 5 of U414/U424/U434/U444; U401/U402 OUT pins 8, 9; ID pin 27 -> Q411/Q421/Q431/Q441 gate",
+   "evidence": "The netlist has only those parts on each port net: no resistor to ground except 910k plus the 95k inside VBUS_DET. TI TPS2561 (web, asked twice): neither the block diagram nor the text shows a discharge path on OUTx; its leakage is 1 uA max. Time from 4.99 V to 0.8 V (vSafe0V, memory): 1.005 Mohm x 100 uF x ln(4.99/0.8) = 184 s. With an assumed capacitor leakage of 16 uA (0.01 x C x V, memory) it is still about 20 s. The Type-C limit is 650 ms from detach to vSafe0V (Type-C Table 4-29, quoted in Zephyr's tc_vbus_off constant, web). TI HD3SS3220 section 6.3.1 (web, asked twice): if VBUS is not at vSafe0V when a device is detected, ID stays high until it is. Here ID high keeps Qxx1 off, so U401/U402 stay off.",
+   "evidence_source": "web",
+   "consequence": "Unplug a device and plug in another within about 20 s to 3 min: it first meets a port with only the leftover charge. A device that draws 100 mA empties it in about 4 ms and then starts, so most swaps work. One that stops drawing at 2 to 3 V (undervoltage lockout), or draws microamps, can hold the port off for seconds or longer and looks dead. The same capacitor hides short port-power cycles, for example when the hub is reset during a computer change. The open socket also stays live, against the Type-C rule.",
+   "fix": "Add 2.2k 0402 from each Pn_VBUS to GND (four parts). With 120 uF: 2.2k x 120 uF x 1.83 = 0.48 s, under 650 ms; 2.3 mA and 11 mW per port while on. Do not exceed 2.9k at 120 uF. Alternatively use a port switch with a built-in output discharge.",
+   "confidence": 0.75,
+   "missed_because": "Every net is legal and the default-off check starts from an empty capacitor. No check follows a switched output after it turns off, and the ID pin's vSafe0V condition is a note in the text, not in the pin table.",
+   "general_rule": "For every switched output with bulk capacitance, compute the time to fall below the level the next event needs (0.8 V within 650 ms for USB-C) from the resistors and discharge switches actually in the netlist. If the switch has no discharge, add a bleeder.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm2-C2",
+   "severity": "improve",
+   "title": "The bring-up plan still describes the old converters and USB-A sockets: it will fail both healthy converters, and it never tests the new USB-C functions",
+   "where": "bringup/plan.md rows S2JACK.V.FB1V1 (line 109) and S2JACK.V.FB5 (line 110), S6.USB3.copy (161), source jack note (42); bringup/hints.json; U102 pin 4, U101 pin 2; U3x4 and U4x4",
+   "evidence": "Line 109 expects FB1V1 = 600 mV, window 560 to 640 mV, 'should equal U102 VFB 0.6 V'. U102 is now a TPS562201, whose reference is 0.768 V (0.749 to 0.787 V, limits/TPS562201.json); R104 4.3k / R105 10k at 1.1 V give 0.769 V. The FB5 row expects 1 V, window 0.941 to 1.06 V; U101 is now a TPS56637 with a 0.6 V reference. The plan and hints contain no line for HD3SS3220, CC, ID or plug orientation, and still call the ports USB-A. Each of the six ports has two SuperSpeed paths, one per plug orientation, that is 12, and the plan's 'each port in turn' reaches only one side of each.",
+   "evidence_source": "computed",
+   "consequence": "The person at the bench measures a correct 0.77 V and 0.60 V, sees two FAILs and hunts for a fault that is not there. A bad joint on one side of a socket passes the test and shows up later as 'USB 3 works only one way up'.",
+   "fix": "Regenerate the plan from the current netlist and limits. Add: Pn_VBUS off with nothing plugged; with a 5.1k from CC1 to GND and the hub enumerated, Pn_ID low and Pn_VBUS 4.75 to 5.25 V; Pn_VBUS under 0.8 V within 650 ms of unplugging; SuperSpeed enumeration on all six ports with the plug both ways up.",
+   "confidence": 0.9,
+   "missed_because": "The plan is a stored file; nothing compares its part values with the netlist it was made from.",
+   "general_rule": "Generated documents must carry the hash of the netlist they came from and the gate must reject a stale one. A reversible connector needs each test done in both orientations.",
+   "checkable": "code"
+  },
+  {
+   "id": "kvm2-C3",
+   "severity": "improve",
+   "title": "The requirements still ask for USB-A and Type-B sockets, so the gates check this USB-C board against the wrong interface",
+   "where": "requirements.yaml LOAD-001, MECH-003, IF-002, mech.connectors J401/J402, budgets.area; mech.json keys J301, J302, J401, J402 and their reasons",
+   "evidence": "top.py says all six ports are USB-C by the owner's decision of 2026-12-27. LOAD-001 says 'four USB-A ports', IF-002 'Type-B port to four Type-A ports', MECH-003 'USB-A ports', and mech.json line 83 to 87 still describes Type-B sockets and USB-A stacks. J403 and J404, which the circuit now has, are in neither file's connector list. No requirement states the USB-C facts the circuit relies on: 5 V only when a device is attached, 900 mA offer, both plug orientations, VBUS off time.",
+   "evidence_source": "computed",
+   "consequence": "The layout would start from the wrong connector list, positions and area, and no gate can notice that a USB-C behaviour such as C1 is missing, because nobody wrote it down.",
+   "fix": "Change those entries to USB-C, list J401 to J404 separately with new edge positions, and add one requirement each for attach-gated VBUS, advertised current, orientation and VBUS below 0.8 V within 650 ms of detach.",
+   "confidence": 0.9,
+   "missed_because": "The requirement gate checks that entries have the right form, not that the connector types they name exist in the netlist.",
+   "general_rule": "When a decision changes an interface, change its requirement first, then the circuit. Check that every connector in the netlist has a row in the mechanical list and the reverse.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "kvm-C1 (5 V converter margin)",
+   "status": "FIXED",
+   "note": "TPS56637 valley limit is 6.3 A min (limits file). One faulted port: 3 x 0.9 + 1.227 + 0.41 = 4.34 A; all four at their maximum limit: 5.32 A. Both fit."
+  },
+  {
+   "item": "kvm-C2 (hub reset RC)",
+   "status": "STILL THERE",
+   "note": "C272 is still 1u. By my estimate 1.1 V now settles later still: TPS562201 soft start is 1.0 ms and starts only after its input passes up to 4.3 V. Use 4.7u as already advised."
+  },
+  {
+   "item": "kvm-C3 (5 V set point against 4.75 V at the socket)",
+   "status": "STILL THERE",
+   "note": "Slightly worse: nominal 4.99 V. Low: 0.594 x (1 + 7.32 x 0.98) = 4.855 V, less 63 mV in the TPS2561 (70 mohm max) and 60 mV of copper = 4.73 V. R103 = 9.76k gives 5.10 V nominal. top.py still declares normal_v 5.2 and the budget 5.1 V."
+  },
+  {
+   "item": "kvm-C4 (hub's computer-present input)",
+   "status": "STILL THERE",
+   "note": "R205/R206/R207 unchanged; stays a firmware rule"
+  },
+  {
+   "item": "kvm-C5 (wrong adapter)",
+   "status": "STILL THERE",
+   "note": "unchanged; U101 is now a 28 V part (32 V absolute), so a 24 V adapter is still above D101's working voltage"
+  },
+  {
+   "item": "kvm-C6 / V4 (test points, select jumpers)",
+   "status": "STILL THERE",
+   "note": "no TP part in the netlist"
+  },
+  {
+   "item": "README open 3 and 8 (Type-B stock and footprint)",
+   "status": "FIXED",
+   "note": "no Type-B sockets in the circuit any more; README text is old"
+  },
+  {
+   "item": "README open 6 (1.1 V switch pin spike)",
+   "status": "FIXED",
+   "note": "TPS562201 switch pin takes 19 V on a 5 V supply"
+  },
+  {
+   "item": "README open 7 (U101 heat)",
+   "status": "UNCLEAR",
+   "note": "better converter, but there is no layout to model"
+  },
+  {
+   "item": "fab/sourcing.md",
+   "status": "STILL THERE",
+   "note": "still lists LMR33640 and TLV62569, so stock of the new parts is not shown there"
+  }
+ ],
+ "checked_ok": [
+  "HD3SS3220 U314, U324, U414 to U444: all 30 pins plus pad agree with TI's pin table (web, paraphrased), including TX/RX and CC1/CC2",
+  "Straps: PORT 10k to 5V = source only, 10k to GND = device only; ADDR open = GPIO mode; CURRENT_MODE open = default current; ENn_CC and ENn_MUX low = on; unused open-drain outputs open. PORT level errors: at most 20 uA x 10k = 0.2 V against 0.3 V allowed on the high side; 5 V x 10k/598k = 0.08 V against 0.4 V",
+  "VDD5 before VCC33 by 2 ms is only required if the listed pins are pulled to a supply other than VDD5. PORT goes to 5V and the others are open, so it does not apply; 3V3 is made from 5V anyway. ID, pulled to 3V3, is not on TI's list",
+  "VBUS_DET 910k 1 % on all six ports: inside 855k to 920k of the electrical table (nominal sits on the 910k edge of the recommended range)",
+  "SuperSpeed direction: hub TX goes to mux TX and socket TX1/TX2 on both host and device ports, RX likewise. Socket contacts A2/A3, B2/B3, B11/B10, A11/A10 are right, CC1 pairs with TX1/RX1",
+  "Coupling capacitors: one 100n per transmit line, between mux and socket, none on receive and none in series elsewhere; TI allows 75 to 200 nF. The muxes sit on the side biased by the hub",
+  "VCONN comes from VDD5 = 5V, which has 10u at each source port plus the shared 5V bank against TI's 10 to 200 uF; limit 375 mA max per port. Four ports at 0.2 A would make 4.8 A on 5V, still under 6.3 A",
+  "Power-enable gate: ID low, PWR_EN high: Vgs is about -2.0 V or more even at VOH 2.4 V and VOL 0.4 V, load only 47k. ID high: off. PWR_EN low: drain is pulled to 0 V by 47k and the body diode does not conduct. TPS2561 is active high, threshold 0.66 to 1.1 V. Battery strap stays 0 through R4k6",
+  "TPS2561 pins, fault pairing OC1 to OC4, 51k = 963 mA min, 1098 mA nominal, 1227 mA max",
+  "TPS56637: pins; 0.6 x (1 + 73.2/10) = 4.99 V; EN on at 7.2 V, off at about 6.0 V, 2.0 V at 12 V; MODE to ground = pulse skipping; 3.3 uH, 100 pF and 20k equal TI's 5 V row; ripple 1.8 A peak to peak; on-time 830 ns against 50 ns minimum; soft start 2 ms internal. Output capacitance is 169 uF nominal on the whole 5V net, roughly 80 to 100 uF after DC bias (memory), at the top of TI's 20 to 100 uF",
+  "TPS562201: pins; 0.768 x 1.43 = 1.098 V, 1.07 to 1.13 V over the reference range against the hub's 0.99 to 1.26 V; 2.2 uH and 43 uF inside TI's 2.2 to 4.7 uH and 20 to 68 uF; on-time about 380 ns; EN high level 1.6 V met by 3V3; 2.4 A limit against 0.8 A",
+  "AP7361C: 1 IN, 2 GND, 3 OUT; 10 uF against 2.2 uF minimum; input 5 V inside 6 V (ds/ap7361c.txt)",
+  "TUSB8041 straps and HD3SS6126 connections are the same as in the reviewed version; only the net destinations changed. OVERCUR and PWRCTL numbers still match their ports",
+  "Computer ports: 1 uF on VBUS, the KVM never drives it, fixed device role"
+ ],
+ "good_practice": [
+  "The port's 5 V needs two agreeing conditions, hub permission and a detected device, made with one FET and no firmware",
+  "USB-C role, current and orientation are set by resistors, so all six ports work with a blank controller",
+  "One usbc() function draws all six ports, so a fix applies to every port",
+  "The 5 V converter now has a real margin over the sum of the port limits",
+  "The 1.1 V converter was picked for switch-pin voltage margin, which removes the earlier spike problem"
+ ],
+ "not_checked": [
+  "TI PDFs could not be downloaded; all TI facts are WebFetch paraphrases, not seen as pages. A page picture of the HD3SS3220 pin drawing was not compared with the footprint",
+  "The voltage at which HD3SS3220 decides vSafe0V: TI gives no number in the text read. If it uses the 2.95 to 3.8 V VBUS_DET threshold, the lock-out in C1 is shorter but the 650 ms limit is still missed",
+  "Two TI forum threads on the HD3SS3220 ID pin and enumeration trouble: the shared web budget ran out",
+  "SuperSpeed loss: a computer link now crosses HD3SS6126 (about 1.1 dB) and HD3SS3220 (about 1.07 dB at 2.5 GHz, both web) plus connector, ESD parts and board. Needs a channel simulation after layout or a bench test with long cables",
+  "Real capacitance after DC bias of C103, C104, C107 to C111: no maker curves available",
+  "Stock and package of the newly chosen parts: no parts API allowed",
+  "Layout, plug spacing of six USB-C sockets and heat: no layout of this version. HDMI: reviewed already, not repeated"
+ ]
+}

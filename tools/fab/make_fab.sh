@@ -3,11 +3,14 @@
 # Fab package for JLCPCB from one saved board: pre-fab gate (DRC on a refilled copy, board pads against the code
 # netlist), gerbers + drill (zipped), BOM and CPL built from the board's position file and the netlist's LCSC / MPN
 # fields (confirmed per-LCSC rotation fixes applied, likely-wrong rotations flagged: cpl_rot.py), an offline DFM gate
-# on the zip itself (gerber_dfm.py), and ORDER-NOTES.md with the board file's hash. Exit 1 if either gate fails. It makes files only: it never contacts a fab, and nobody
-# but the owner places an order. Needs Docker with kicad/kicad:10.0 (the .kicad_pro / .kicad_dru beside the board are used).
+# on the zip itself (gerber_dfm.py, rule set chosen from the board's own stack-up), the sourcing gate, and ORDER-NOTES.md:
+# gate results (NOT RUN when one was skipped), the board options for the order form, the board file's hash. Exit 1 if the
+# board or DFM gate fails or the DFM did not run; a sourcing FAIL is in the notes, not in the exit code. It makes files
+# only: it never contacts a fab, and nobody but the owner places an order. Needs Docker with kicad/kicad:10.0 (the .kicad_pro / .kicad_dru beside the board are used).
 set -e
 PCB=$(readlink -f "$1"); NL=$(readlink -f "$2"); OUT=$(mkdir -p "$3" && cd "$3" && pwd); NAME=${4:-$(basename "$PCB" .kicad_pcb)}
 HERE=$(cd "$(dirname "$0")" && pwd); W=$OUT/work; rm -rf "$W" "$OUT/gerbers"; mkdir -p "$W" "$OUT/gerbers"
+rm -f "$OUT/$NAME-dfm.json" "$OUT/sourcing.json" "$OUT/sourcing.md" "$OUT/ORDER-NOTES.md"   # no result of an earlier run may pass for this one
 for e in kicad_pcb kicad_pro kicad_dru; do [ -f "${PCB%.kicad_pcb}.$e" ] && cp "${PCB%.kicad_pcb}.$e" "$W/$NAME.$e"; done
 cp "$HERE/../layout/route/edump.py" "$W/"
 LAYERS=$(grep -oE '\([0-9]+ "(F|In[0-9]+|B)\.Cu"' "$PCB" | grep -oE '(F|In[0-9]+|B)\.Cu' | tr '\n' ',')
@@ -40,15 +43,18 @@ for f, n in names.items():
 print('$NAME-gerbers.zip:', len(z.namelist()), 'files')")
 set +e
 python3 "$HERE/bom_cpl.py" "$W" "$NL" "$OUT" "$NAME" "$PCB"; G1=$?
-# offline gerber DFM gate on the zip that would be uploaded (tools/fab/jlc_rules.json; --stackup via DFM_STACKUP)
-python3 "$HERE/gerber_dfm.py" "$OUT/$NAME-gerbers.zip" ${DFM_STACKUP:+--stackup $DFM_STACKUP} --json "$OUT/$NAME-dfm.json" --md "$W/dfm.md" > "$W/dfm.log" 2>&1; G2=$?
-[ -f "$W/dfm.md" ] && { echo; cat "$W/dfm.md"; } >> "$OUT/ORDER-NOTES.md" || { echo "gerber DFM did not run:"; tail -5 "$W/dfm.log"; G2=2; }
-[ $G2 -ne 0 ] && sed -i 's/^## Pre-fab gate: pass$/## Pre-fab gate: FAIL (gerber DFM, see the end of this file)/' "$OUT/ORDER-NOTES.md"
-echo "gerber DFM gate: $(head -1 "$W/dfm.md" 2>/dev/null | sed 's/.*: //') ($NAME-dfm.json)"
-grep -E '^- \*\*FAIL' "$W/dfm.md" | head -8
+# offline gerber DFM gate on the zip that would be uploaded. The rule set comes from the board file (layer count and outer
+# copper weight, order_notes.py); DFM_STACKUP forces another one and the notes say so.
+read -r ST KIND < <(python3 "$HERE/order_notes.py" rules "$PCB")
+python3 "$HERE/gerber_dfm.py" "$OUT/$NAME-gerbers.zip" --stackup "${DFM_STACKUP:-$ST}" --json "$OUT/$NAME-dfm.json" --md "$W/dfm.md" > "$W/dfm.log" 2>&1; G2=$?
+# the report exists only when the check ran; a crash is "did not run" (2; 3 = python module missing), not a fault of the board
+if [ -f "$W/dfm.md" ]; then { echo; cat "$W/dfm.md"; } >> "$OUT/ORDER-NOTES.md"; grep -E '^- \*\*FAIL' "$W/dfm.md" | head -8
+else [ $G2 -eq 3 ] || G2=2; echo "gerber DFM DID NOT RUN:"; tail -3 "$W/dfm.log"; fi
 # Sourcing gate (tools/sourcing): stock, part class, sold-out history, wrong codes and an assembly-fee estimate, offline.
-# Skipped with a note when the catalogue snapshot has not been fetched (tools/sourcing/fetch_data.sh).
+# NOT RUN when the catalogue snapshot has not been fetched (tools/sourcing/fetch_data.sh); the notes say so at the top.
+SRC=notrun
 if [ -f "${SOURCING_DATA:-$HOME/.cache/pcb-sourcing}/parts.db" ]; then
-  python3 "$HERE/../sourcing/gate.py" "$NL" --out "$OUT" --name "$NAME" --boards "${BOARDS:-5}" || echo "sourcing gate FAIL: read $OUT/sourcing.md before ordering"
-else echo "sourcing gate skipped: run tools/sourcing/fetch_data.sh first"; fi
+  SRC=ran; python3 "$HERE/../sourcing/gate.py" "$NL" --out "$OUT" --name "$NAME" --boards "${BOARDS:-5}" || echo "sourcing gate FAIL: read $OUT/sourcing.md before ordering"
+else echo "sourcing gate NOT RUN: run bash tools/sourcing/fetch_data.sh first"; fi
+python3 "$HERE/order_notes.py" finish "$OUT" "$NAME" "$PCB" $G1 $G2 "${DFM_STACKUP:--}" $SRC || G2=2
 exit $(( G1 || G2 ))

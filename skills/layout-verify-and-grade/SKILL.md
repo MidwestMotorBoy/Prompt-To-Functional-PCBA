@@ -11,6 +11,10 @@ renders. A board is done only when the gate passes and the renders look orderly.
 where the pack lacks one, that line is missing or meaningless (sections 3 and 5). Monolith's grading facts:
 `skills/layout-placement/references/monolith.md`.
 
+The grade does not look at labels, plugs, connector edges, screw heads or probe points. Run
+`python3 tools/review/usecheck.py <board>.kicad_pcb --design designs/<board>` as well; a board with an unwaived `FAIL` there is
+not done, whatever it scores.
+
 ## 1. Run it
 
 ```

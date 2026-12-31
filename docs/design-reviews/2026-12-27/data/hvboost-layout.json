@@ -1,0 +1,222 @@
+{
+ "board": "hvboost",
+ "role": "layout",
+ "findings": [
+  {
+   "id": "hvboost-L1",
+   "severity": "should_fix",
+   "title": "Feedback, over-voltage clamp, firmware monitor, bleeder and HV warning LED all hang on the output through one 0.3 mm via, one track and one more via",
+   "where": "Net HV: via (149.6,109.45), B.Cu track 0.3 mm wide from (149.6,109.45) to (149.6,130.05), via (149.6,130.05). Behind it: R209.1, D202.1, R401.1, R213.1, R215.1",
+   "evidence": "I rebuilt the connectivity of net HV from the board dump (fab/work/board.e.json) and removed one element at a time. Removing either via or the 20.6 mm B.Cu track splits the net into {D201.1, C208.1, C209.1, C210.1, J301.4} (the live output) and {R209.1 feedback, D202.1 over-voltage TVS, R401.1 monitor, R213.1 bleeder, R215.1 LED}. With that link open, FBX is pulled to 0 V by R212 and the LT3757 is asked for more output; D202 cannot see HV; HV_MON reads 0 V. README 'Safety' claims 'Two independent paths limit the output' and says D202 is what stops an open top resistor. Energy: L x Ipk^2 / 2 = 33 uH x 2.34^2 / 2 = 90 uJ per cycle; 2.1 uF from 171 to 250 V takes 35 mJ = about 390 cycles, to 400 V 137 mJ = about 1520 cycles. That is 4 ms and 15 ms at 100 kHz with no load, longer because the LT3757 lowers its frequency when FBX is near ground (foldback amount not read).",
+   "evidence_source": "computed",
+   "consequence": "The board works until that one link opens (cracked via, damaged track, bad rework). Then HV passes the 250 V capacitor rating and heads for the 400 V diode and 500 V FET, the red LED is dark, the ADC reads 0 V and nothing discharges the capacitors. Every indication says 'safe'.",
+   "fix": "Give D202 (and R401) their own connection to the HV pour, separate from the one that feeds R209: for example a second via in the pour next to C208.1 and a separate In2.Cu track (In2 is empty there). Use at least two vias at each layer change. Firmware should also stop EN if HV_MON stays near 0 V after enable.",
+   "confidence": 0.85,
+   "missed_because": "DRC and the open-net check only ask whether the net is connected. The circuit review sees one node called HV. Nobody asks whether a protection path and the thing it protects against share the same piece of copper.",
+   "general_rule": "A protection or monitor path must not share a single via or track with the control loop it backs up. For each pair of 'independent' paths, remove every via and track in turn and check that both are never lost together.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-L2",
+   "severity": "should_fix",
+   "title": "Nothing on the board says 171 V, and no terminal or header pin has a name",
+   "where": "F.Silkscreen, whole board; J301 (160.3,112.4 to 127.6), J101 (105.7,109.6/114.7), J401, J402, JP201 (125.95,115.5/118.1)",
+   "evidence": "clean.kicad_pcb holds 0 gr_text items, and every footprint's Value text is off the silkscreen, so 'HV LOAD', '12V IN', 'SWD', 'I2C' and 'HV ARM' are not printed. The only text is reference designators. J301 pin 4 = HV 171 V, pins 3 and 2 = switched collectors, pin 1 = GND: only a triangle marks pin 1. J401 (3V3, SWCLK, GND, SWDIO, NRST) and J402 (GND, 3V3, SDA, SCL) are the same 2.54 mm header side by side; pin 1 is 3V3 on one and GND on the other. fab/hvboost-top.png shows the same.",
+   "evidence_source": "computed",
+   "consequence": "Someone wiring J301 or J101 must count pins against a drawing, on a terminal that carries 171 V. An I2C cable pushed on J401 puts its ground on 3V3.",
+   "fix": "Add silkscreen: 'DANGER 171 V DC' with the high-voltage symbol by J301 and a line round the HV area on both sides; 'HV / OUT2 / OUT1 / GND' at J301; '+12V 9-16V / GND' at J101; pin names at J401 and J402; 'HV ARM' at JP201; 'HV ON' at D204.",
+   "confidence": 0.95,
+   "missed_because": "Silk checks look for overlap, edge and text size. None looks for text that ought to be there.",
+   "general_rule": "Every connector pin a person wires, every jumper and every LED needs its function in silkscreen, and any net above 60 V DC needs a printed voltage warning at the terminal and on the underside.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-L3",
+   "severity": "should_fix",
+   "title": "Many reference designators are printed on the neighbouring part, including R212, the part the bring-up plan tells a person to swap",
+   "where": "F.Silkscreen. R212 (part 133.0,126.8; text 134.43,126.8), C205 (134.7,126.7; text 136.13,126.7), R301/R302, R303/R304, D204/R217, C404/C405/R404/C403, C204/C206/R202, C203",
+   "evidence": "Distance from the centre of each reference text to the part centres: 'R212' is 0.29 mm from C205 and 1.43 mm from R212; 'C205' is 0.27 mm from R203; 'R301' is 0.27 mm from R302 and 'R302' 0.27 mm from R301 (same for R303/R304); 'D204' is 0.37 mm from R217 and 'R217' 0.37 mm from D204; 'C403' is 0.17 mm from C404. 15 references are within 0.5 mm of another part's centre. bringup/plan.md stage S4D has a person replace R212 (10.2k) by 39k for the 46 V first light, then restore it.",
+   "evidence_source": "computed",
+   "consequence": "The person at the bench lifts C205 (soft-start) instead of R212, or swaps a 1k base resistor with its 10k pull-down. The plan's S4A.R.FBX resistance check should catch the R212 mistake, if it is repeated. Text on pads is also clipped by the fab, so several names will be partly missing.",
+   "fix": "Move each text so its own part is the nearest one and it is off pads; where there is no room, remove it from the board and put it on the assembly drawing. At minimum fix R212, C205, R203, R301-R304, D204 and R217.",
+   "confidence": 0.9,
+   "missed_because": "DRC reports silk_overlap 69 and silk_over_copper 68 as counts of warnings. Neither says that a label names the wrong part.",
+   "general_rule": "The nearest part to a reference text must be the part it names. Check it by distance, and treat a swapped pair as an error, not as a cosmetic warning.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-L4",
+   "severity": "improve",
+   "title": "Ground pins of the hand-soldered terminals and headers are joined solidly to three copper layers",
+   "where": "J101.2 (105.7,114.7), J301.1 (160.3,127.6), J401.3, J402.1: F.Cu, In1.Cu, B.Cu",
+   "evidence": "The pad outline touches the zone fill over 100 % of its perimeter on F.Cu, In1.Cu and B.Cu for all four pins. In the board file 17 zones have '(connect_pads yes', which is solid. GND copper is 2360 mm2 on In1 and 2203 mm2 on B.Cu. top.py says these connectors are 'through-hole: hand-solder or consign'.",
+   "evidence_source": "computed",
+   "consequence": "The ground pins heat slowly and are easy to leave cold, on the 12 V return and on the load return.",
+   "fix": "Set thermal relief for through-hole pads on GND (0.3 mm gap, four 0.5 mm spokes): each spoke is ample for the 0.7 A supply. Keep solid joints for the SMD power pads.",
+   "confidence": 0.75,
+   "missed_because": "DRC accepts solid joints. The connection rule was chosen for copper resistance and applied to every pad type.",
+   "general_rule": "Through-hole pads that a person solders get thermal relief on every plane, unless their current needs a solid joint.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-L5",
+   "severity": "improve",
+   "title": "The controller's only ground pin, its exposed pad, has a single via to the ground plane",
+   "where": "U201 pad 11, GND; via (133.45,121.55), 0.3 mm drill",
+   "evidence": "The via list has one GND via inside the 1.68 x 1.88 mm pad; the pad also joins the F.Cu ground pour. LT3757 data sheet, Board Layout: 'The Exposed Pad of the package is the only GND terminal of the IC' and 'It is recommended that multiple vias in the printed circuit board be used to conduct heat away from the IC'. Its GND pin is also the negative terminal of the current-sense resistor. Heat is small here: about 16 V x (1.6 mA + 24.8 nC x 100 kHz) = 65 mW (supply current from memory).",
+   "evidence_source": "web",
+   "consequence": "Nothing visible in normal use. Gate-charge return and current-sense ground share one via and the pour.",
+   "fix": "Four 0.3 mm vias in the pad, between the paste windows, tented on the bottom.",
+   "confidence": 0.75,
+   "missed_because": "The via-in-pad check flags too many open vias in a pad, never too few in an exposed pad that is the ground terminal.",
+   "general_rule": "An exposed pad that is the chip's ground terminal needs at least four vias to the plane, whatever its heat.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-L6",
+   "severity": "improve",
+   "title": "The 171 V link crosses the underside for 20.6 mm although the inner layer above it is empty",
+   "where": "HV on B.Cu, x 149.6, y 109.45 to 130.05",
+   "evidence": "The B.Cu track is 0.3 mm wide with 1.25 mm clearance each side, so it opens a slot about 2.8 mm wide in the B.Cu ground. Only solder mask covers it. In2.Cu has no track or pour east of x = 140. The project's own rule needs 0.2 mm on inner layers (IPC-2221 B1, provisional). The J301 joints are live on the underside in any case.",
+   "evidence_source": "computed",
+   "consequence": "One more live line in the middle of the side a hand holds or a standoff or a metal bench touches.",
+   "fix": "Route it on In2.Cu, together with the second path of L1. Tent the vias. Keep the underside HV to the J301 joints and cover them.",
+   "confidence": 0.65,
+   "missed_because": "The spacing rules check clearance to copper, not whether HV copper could have been buried.",
+   "general_rule": "Put hazardous-voltage routing on inner layers when they are free; keep the outer faces, above all the bottom, for ground.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "hvboost-L7",
+   "severity": "improve",
+   "title": "There are no test points, though the bring-up plan depends on probing small pads and on a fixed probe at the switch node",
+   "where": "Whole board. HV_SW (Q201 tab 141,104), INTVCC at C203, SHDN at C204, FBX at R212, SW_SRC at R207, GND",
+   "evidence": "The footprint list has 71 entries (67 parts, 4 holes) and none is a test point. plan.md requires that the HV_SW and SW_SRC probes be attached with power off ('soldered test loop, probe-tip adapter or a spring tip held in a probe positioner'), and reads SHDN at C204, INTVCC at C203 and G_SW at R205. The ground points a clip can hold are the screw terminals and header pins that the supply, load and probe already use.",
+   "evidence_source": "computed",
+   "consequence": "The person must solder wires to a 172 V switching tab and to 0603 parts to follow the plan. A slip there shorts HV to its neighbours.",
+   "fix": "Add a ground loop near R207/C208, a second one on the low-voltage side, a loop or 2-pin footprint for HV_SW with a ground pad beside it, and 1.5 mm pads for SHDN, INTVCC, 3V3, V12 and SW_SRC on the low-voltage side.",
+   "confidence": 0.75,
+   "missed_because": "The bring-up plan is generated from the netlist after layout, and nothing compares its probe points with the board.",
+   "general_rule": "List the bring-up measurements before placement. Every one taken while hazardous voltage is on needs a fixed attachment point with a ground beside it.",
+   "checkable": "code"
+  },
+  {
+   "id": "hvboost-L8",
+   "severity": "improve",
+   "title": "The arming jumper sits in the middle of the board, beside the inductor and close to the switch node",
+   "where": "JP201 (125.95,115.5 and 118.1)",
+   "evidence": "JP201 pin 1 pad is 5.6 mm from the HV_SW pour, whose corner is at (131.0,111.0), and the inductor body ends at y = 113.3, 1.0 mm from the jumper body at 114.28. L201 carries the 172 V switching node on one end and has no winding-to-core rating (README item 4). The low-voltage area from about x 101 to 111, y 118.5 to 125.5 is free of parts.",
+   "evidence_source": "computed",
+   "consequence": "The jumper is the hardware interlock, so it is the one part a person reaches for when something looks wrong. The plan forbids live use, but the position puts fingers millimetres from the switch node.",
+   "fix": "Move JP201 to the free area at the left edge, near (104,122), with 'HV ARM' printed beside it. R201, R202 and C204 stay at U201.",
+   "confidence": 0.7,
+   "missed_because": "Placement scoring minimises wire length and has no notion of parts a hand touches.",
+   "general_rule": "Parts a person touches (jumpers, buttons, headers) go at a board edge on the low-voltage side. Give them a placement rule with a minimum distance to hazardous copper.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: safety review, isolation and terminal cover not decided",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 2: loop compensation",
+   "status": "UNCLEAR",
+   "note": "68k + 22 nF is in the BOM; the simulation was not rerun"
+  },
+  {
+   "item": "README 3 and 4: inductor saturation current and insulation unconfirmed",
+   "status": "STILL THERE",
+   "note": "HV_SW copper and GND pour both lie under the L201 body"
+  },
+  {
+   "item": "README 5: capacitance under bias",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 6: unconfirmed part data, terminal wire-entry side",
+   "status": "UNCLEAR",
+   "note": "the footprint's front lines (x 162.9-164.9 on J301, x 101.1-103.1 on J101) face the board edges, as intended; not compared with the Phoenix drawing"
+  },
+  {
+   "item": "README 7: parts without LCSC numbers",
+   "status": "STILL THERE",
+   "note": "listed in ORDER-NOTES.md"
+  },
+  {
+   "item": "README 8: fuse not chosen, C103 ripple rating not checked",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 9: no input under-voltage lockout",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 10 and SUMMARY.md row: D202 short lifts 3V3",
+   "status": "FIXED",
+   "note": "U403, R406, R407 are placed and routed on 3V3"
+  },
+  {
+   "item": "README 11: outputs not short-circuit proof",
+   "status": "STILL THERE",
+   "note": ""
+  },
+  {
+   "item": "README 12: HV copper to the board edge",
+   "status": "FIXED",
+   "note": "1.25 mm rules present and DRC clean; the standard rows are still provisional"
+  },
+  {
+   "item": "README 13: no I2C pull-ups",
+   "status": "STILL THERE",
+   "note": "intended"
+  },
+  {
+   "item": "README 14: Q201 heat",
+   "status": "STILL THERE",
+   "note": "score.md gives 44.2 of 45 K, 98 % of the budget"
+  },
+  {
+   "item": "README 15: no bring-up plan, no firmware",
+   "status": "UNCLEAR",
+   "note": "a bring-up plan now exists; firmware not looked for"
+  },
+  {
+   "item": "SUMMARY.md: X7R capacitance loss, I2C pull-ups",
+   "status": "STILL THERE",
+   "note": "both judged not real or margin there"
+  }
+ ],
+ "checked_ok": [
+  "HV net is one connected piece; DRC on the refilled board has 0 errors and 0 unconnected",
+  "Hot loop: C208, D201, Q201 and R207 sit side by side on F.Cu; seven GND vias at R207/C208 (145.4-147.3, 111.3-113.4); score.md gives 1.54 nH",
+  "In1.Cu ground is one unbroken piece of 2360 mm2 with only single-via openings and header or terminal clearances",
+  "All F.Cu ground islands have at least one via: C209/C210 patch 6, R207/C208 patch 7, R202 pocket 1, U402.5 pocket 1",
+  "VIN and V12 supply path is on F.Cu pour from J101 through F101 to L201 without a layer change",
+  "Current sense: R208 taps the source pad of R207 with its own 0.15 mm track, C207 is 2.1 mm from the SENSE pin",
+  "Gate resistor at the gate (2.5 mm); INTVCC capacitor 2.1 mm and VIN capacitor 2.3 mm from their pins",
+  "5 mm screw heads: 1.25 mm to GND and 3.37 mm to HV copper at H2; 0.2 mm to GND and 0.6 mm to VIN at H1",
+  "CH1, CH2, EN and the I2C and SWD tracks on In2 stay clear of all HV copper; the I2C and SWD headers are 6.2 mm or more from OVP_A pads and 1.6 mm from the nearest divider node (MON_B, 57 V behind megohms)",
+  "Q201, Q301, Q302 pad numbers against the symbols as declared in the packet (G-D-S and B-C-E)"
+ ],
+ "good_practice": [
+  "Resistor strings laid in a straight line, voltage falling from pad to pad, with no foreign track or via under them",
+  "The switch node stays on one layer and does not pass under the controller, the divider or the MCU",
+  "HV clearance rules are generated from a voltage table per net and per layer kind, and the mounting-hole keep-outs include the screw head plus the HV clearance",
+  "High voltage is on the right edge, low-voltage connectors on the left and bottom edges",
+  "The HV presence LED is driven by the output itself, not by firmware"
+ ],
+ "not_checked": [
+  "Coupling from HV_SW into FBX, HV_MON, VC and RT: score.md shows '-' for all four, only CS_P has a number. The FBX budget of 16 mV is therefore untested even though the gate passes",
+  "Amount of LT3757 frequency foldback at FBX = 0 V: the curve is a picture that was not read",
+  "Phoenix MKDS and Sunlord SWRB1205S drawings against the footprints: no data sheets in the folder and the web budget ran out",
+  "JLC assembly rotations: need their preview",
+  "IPC-2221 and IEC 60664 spacing rows: standards not available; values taken as the project states them",
+  "Temperatures: taken from score.md, not recomputed"
+ ]
+}

@@ -1,12 +1,12 @@
 {
  "board": "sensor",
- "generated": "2026-12-27T15:37:45Z",
+ "generated": "2026-12-27T23:09:22Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "d96f8b459e67",
-  "constraints": "6e9c1cf3e950",
-  "hints": "b3e92adcebd0",
-  "limits": "e2a4aad90730"
+  "netlist": "c0a022193bca",
+  "constraints": "ee8d20e37068",
+  "hints": "bcf96a9f9df0",
+  "limits": "dd5c7a878d00"
  },
  "grade": null,
  "sources": [
@@ -140,6 +140,12 @@
    "fets": {},
    "leds": [
     {
+     "ref": "D202",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: 5V0 not driven (GPIO with blank firmware?)"
+    },
+    {
      "ref": "D501",
      "rail": null,
      "a": 0.0,
@@ -203,6 +209,12 @@
    "fets": {},
    "leds": [
     {
+     "ref": "D202",
+     "rail": "5V0",
+     "a": 0.0006277,
+     "why": "(5.05 V - 2.1 V Vf) / R203 4.7k"
+    },
+    {
      "ref": "D501",
      "rail": null,
      "a": 0.0,
@@ -262,6 +274,12 @@
    "fets": {},
    "leds": [
     {
+     "ref": "D202",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: 5V0 not driven (GPIO with blank firmware?)"
+    },
+    {
      "ref": "D501",
      "rail": null,
      "a": 0.0,
@@ -269,7 +287,7 @@
     }
    ],
    "resistor_draw_a": {},
-   "note": "Checks the netlist-only stages do not make: the BAV199DW pinout (README open item 4), the Kelvin taps and filter resistors, the shield bleed, the bus.",
+   "note": "Checks the netlist-only stages do not make: the BAV199 clamps D402 / D403, the Kelvin taps and filter resistors, the shield bleed, the bus.",
    "assume": {},
    "supplies": {}
   },
@@ -321,6 +339,12 @@
    },
    "fets": {},
    "leds": [
+    {
+     "ref": "D202",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: 5V0 not driven (GPIO with blank firmware?)"
+    },
     {
      "ref": "D501",
      "rail": null,
@@ -387,6 +411,12 @@
    },
    "fets": {},
    "leds": [
+    {
+     "ref": "D202",
+     "rail": "5V0",
+     "a": 0.0006277,
+     "why": "(5.05 V - 2.1 V Vf) / R203 4.7k"
+    },
     {
      "ref": "D501",
      "rail": null,
@@ -455,6 +485,12 @@
    },
    "fets": {},
    "leds": [
+    {
+     "ref": "D202",
+     "rail": "5V0",
+     "a": 0.0006277,
+     "why": "(5.05 V - 2.1 V Vf) / R203 4.7k"
+    },
     {
      "ref": "D501",
      "rail": null,
@@ -529,10 +565,10 @@
     "S4A.R.bus"
    ],
    "stop_if": [
-    "either BAV199 check reads under 0.3 V or open: the diode pairs are not wired as drawn; do not power the board with a sensor connected"
+    "either BAV199 check reads under 0.3 V or open: a clamp is turned, missing or shorted; do not power the board with a sensor connected"
    ],
    "after": "S1",
-   "note": "Checks the netlist-only stages do not make: the BAV199DW pinout (README open item 4), the Kelvin taps and filter resistors, the shield bleed, the bus."
+   "note": "Checks the netlist-only stages do not make: the BAV199 clamps D402 / D403, the Kelvin taps and filter resistors, the shield bleed, the bus."
   },
   {
    "id": "S4B",
@@ -575,6 +611,7 @@
     "S2VIN24.V.ADC_CS",
     "S2VIN24.V.FB",
     "S2VIN24.V.REFP",
+    "S2VIN24.LED.D202",
     "S2VIN24.LED.D501"
    ],
    "stop_if": [
@@ -620,7 +657,7 @@
   {
    "id": "S4D",
    "title": "Programmed, ADC configured, bridge connected (excitation loaded)",
-   "setup": "Power off. Wire the bridge simulator to J401: four 350 ohm 0.1 % resistors as a bridge (pin 3 EXC+, pin 2 EXC-, pin 5 SIG+, pin 4 SIG-), short twisted leads, or a real 350 ohm load cell. Check the simulator alone first: 350 ohm between its EXC leads and between its SIG leads. Power on at 24 V, 100 mA limit. Firmware: RESET (06h), WREG 00h-03h = 0Eh 04h 40h 00h (AIN0-AIN1, gain 128, PGA on, 20 SPS normal mode, continuous, external reference REFP0/REFN0, no 50/60 filter), START/SYNC (08h), read on each DRDY falling edge, SPI mode 1.",
+   "setup": "Power off. Wire the bridge simulator to J401: four 350 ohm 0.1 % resistors as a bridge (pin 3 EXC+, pin 2 EXC-, pin 5 SIG+, pin 4 SIG-), short twisted leads, or a real 350 ohm load cell. Check the simulator alone first: 350 ohm between its EXC leads and between its SIG leads. Power on at 24 V, 100 mA limit. Firmware: RESET (06h), WREG 00h-03h = 0Eh 04h 50h 00h (AIN0-AIN1, gain 128, PGA on, 20 SPS normal mode, continuous, external reference REFP0/REFN0, 50 and 60 Hz rejection on: 50/60[1:0] = 01b, ADS1220 datasheet Table 8-13), START/SYNC (08h), read on each DRDY falling edge, SPI mode 1.",
    "state": "prog",
    "checks": [
     "S4D.V.3V3",
@@ -702,7 +739,7 @@
    "id": "S0.led",
    "stage": "S0",
    "kind": "visual",
-   "what": "LED cathode mark: D501",
+   "what": "LED cathode mark: D202, D501",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -726,7 +763,7 @@
    "id": "S0.tvs",
    "stage": "S0",
    "kind": "visual",
-   "what": "TVS / ESD part orientation: D102, D401, D402, D601",
+   "what": "TVS / ESD part orientation: D102, D401, D402, D403, D601",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -1013,11 +1050,11 @@
    "what": "input current at 24 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 1.637e-05,
+    "min": 0.0001507,
     "max": 0.04,
     "unit": "A"
    },
-   "basis": "16.4 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "basis": "151 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -1207,6 +1244,19 @@
    "hazardous": false
   },
   {
+   "id": "S2VIN24.LED.D202",
+   "stage": "S2VIN24",
+   "kind": "visual",
+   "what": "D202 lit",
+   "measure": "look",
+   "expect": {
+    "ok": "lit",
+    "i_a": 0.0006277
+   },
+   "basis": "(5.05 V - 2.1 V Vf) / R203 4.7k",
+   "feeds": "status LED resistor value"
+  },
+  {
    "id": "S2VIN24.LED.D501",
    "stage": "S2VIN24",
    "kind": "visual",
@@ -1375,15 +1425,15 @@
    "id": "S4A.D402.to_AVDD",
    "stage": "S4A",
    "kind": "diode",
-   "what": "D402 upper diodes: J401.5 (SIG+) to AVDD, then J401.4 (SIG-) to AVDD; record the higher",
-   "measure": "DMM diode mode, red on the J401 pin, black on AVDD (C410). Then swap the leads: must read open (OL) or climb slowly as AVDD's capacitors charge",
+   "what": "upper clamp diodes: J401.5 (SIG+, D402) to AVDD, then J401.4 (SIG-, D403) to AVDD; record the higher",
+   "measure": "DMM diode mode, red on the J401 pin, black on AVDD (TP4). Then swap the leads: must read open (OL) or climb slowly as AVDD's capacitors charge",
    "expect": {
     "min": 0.45,
     "max": 0.9,
     "unit": "V"
    },
-   "basis": "one low-leakage silicon junction at the meter's 1 mA; the parallel path through R406/R407 (1 k) and the ADC's input protection reads higher. A short (0 V) or open means the BAV199DW pinout guess in top.py is wrong (README open item 4)",
-   "feeds": "BAV199DW footprint pin order before any sensor is connected",
+   "basis": "one low-leakage silicon junction at the meter's 1 mA; the parallel path through R406/R407 (1 k) and the ADC's input protection reads higher. A short (0 V) or open means a clamp is turned, missing or shorted",
+   "feeds": "clamp orientation before any sensor is connected",
    "net": null,
    "hazardous": false
   },
@@ -1391,15 +1441,15 @@
    "id": "S4A.D402.from_GND",
    "stage": "S4A",
    "kind": "diode",
-   "what": "D402 lower diodes: GND to J401.5 (SIG+), then GND to J401.4 (SIG-); record the higher",
-   "measure": "DMM diode mode, red on GND, black on the J401 pin; swapped leads must read open",
+   "what": "lower clamp diodes: GND to J401.5 (SIG+, D402), then GND to J401.4 (SIG-, D403); record the higher",
+   "measure": "DMM diode mode, red on GND (TP6), black on the J401 pin; swapped leads must read open",
    "expect": {
     "min": 0.45,
     "max": 0.9,
     "unit": "V"
    },
    "basis": "one silicon junction, as above",
-   "feeds": "BAV199DW footprint pin order",
+   "feeds": "clamp orientation",
    "net": null,
    "hazardous": false
   },
@@ -1729,12 +1779,12 @@
    "what": "input current at 12 V, blank firmware, nothing connected",
    "measure": "DMM on mA in series with the supply (the bench readout is too coarse)",
    "expect": {
-    "value": 0.0024,
+    "value": 0.0026,
     "min": 0.0006,
     "max": 0.008,
     "unit": "A"
    },
-   "basis": "about 3.5 mA on 5V0 (blank MCU in its bootloader about 2.5 mA, SP3485 0.8 mA, LDO and ADC idle under 0.2 mA) = 18 mW, at about 65 % light-load efficiency. A blank ADS1220 converts once and goes to its low-power state",
+   "basis": "about 4 mA on 5V0 (blank MCU in its bootloader about 2.5 mA, SP3485 0.8 mA, power light D202 0.5 mA, LDO and ADC idle under 0.2 mA) = 20 mW, at about 65 % light-load efficiency. A blank ADS1220 converts once and goes to its low-power state",
    "feeds": "quiescent budget; a much higher value points at a part drawing current, not at the buck",
    "net": null,
    "hazardous": false
@@ -1746,12 +1796,12 @@
    "what": "input current at 24 V, blank firmware, nothing connected (tighter window than S2 I.idle)",
    "measure": "DMM on mA in series with the supply",
    "expect": {
-    "value": 0.0012,
+    "value": 0.0013,
     "min": 0.0003,
     "max": 0.004,
     "unit": "A"
    },
-   "basis": "the same 18 mW at 24 V",
+   "basis": "the same 20 mW at 24 V",
    "feeds": "quiescent budget",
    "net": null,
    "hazardous": false
@@ -1920,7 +1970,7 @@
    "what": "read back the four configuration registers (RREG 23h)",
    "measure": "firmware, over the RS-485 port or the debugger",
    "expect": {
-    "ok": "0E 04 40 00"
+    "ok": "0E 04 50 00"
    },
    "basis": "register map: MUX 0000 = AIN0/AIN1, GAIN 111 = 128, DR 000 = 20 SPS, CM = 1, VREF 01 = REFP0/REFN0",
    "feeds": "SPI wiring, mode and the 47 ohm series resistors; firmware driver",
@@ -1932,7 +1982,7 @@
    "stage": "S4D",
    "kind": "t",
    "what": "DRDY period (U401 pin 14, net ADC_DRDY)",
-   "measure": "scope or logic analyser on ADC_DRDY, 10 periods",
+   "measure": "scope or logic analyser on TP12 (DRDY), ground clip on TP8, 10 periods",
    "expect": {
     "value": 0.05,
     "min": 0.0488,
@@ -2022,7 +2072,7 @@
     "max": 0.009,
     "unit": "A"
    },
-   "basis": "about 14 mA on 5V0 (bridge 8.9 mA, ADC 0.5 mA, MCU 2 mA, LED 1.2 mA, transceiver 0.8 mA) = 70 mW at about 70 %",
+   "basis": "about 15 mA on 5V0 (bridge 8.9 mA, ADC 0.5 mA, MCU 2 mA, LED 1.2 mA, power light 0.5 mA, transceiver 0.8 mA) = 74 mW at about 70 %",
    "feeds": "power budget (README says 30 mA at the input: that figure is for the bus driven)",
    "net": null,
    "hazardous": false
@@ -2210,7 +2260,7 @@
     "max": 1.5e-07,
     "unit": "V"
    },
-   "basis": "ADC 90 nV with the thermal noise of 2 k + 350 ohm added (6 nV/rtHz, about 25 nV in the 20 SPS bandwidth). More than 1.3x the internal-short figure is pickup or thermocouple drift: look at lead dress and airflow first, then layout. At 20 SPS without the 50/60 filter the notches fall on multiples of 20 Hz, so 60 Hz is rejected and 50 Hz is not (UNVERIFIED from memory): where the mains is 50 Hz repeat with 02h = 50h before blaming the board",
+   "basis": "ADC 90 nV with the thermal noise of 2 k + 350 ohm added (6 nV/rtHz, about 25 nV in the 20 SPS bandwidth). More than 1.3x the internal-short figure is pickup or thermocouple drift: look at lead dress and airflow first, then layout. Register 02h must read 50h here: with 40h the 50/60 Hz filter is off and 50 Hz is only about 18 dB down (Figure 8-15), which looks like a bad layout. With 50h the datasheet gives 90 dB at 50 and 60 Hz +/-3 % (section 6.5), specified with an external clock; the internal oscillator is +/-2 %",
    "feeds": "layout pickup budget on AIN_P / AIN_N (0.1 uV); about 10 000 noise-free counts on a 2 mV/V cell",
    "net": null,
    "hazardous": false
@@ -2340,7 +2390,7 @@
    "stage": "S6",
    "kind": "v",
    "what": "5V0 ripple at C204, peak to peak: with no extra load (pulse skipping) and with 47 ohm; record the larger",
-   "measure": "scope, AC coupled, 20 MHz limit, spring-tip ground or a coax soldered across C204",
+   "measure": "scope, AC coupled, 20 MHz limit, spring-tip ground or a coax soldered across C204 (TP2 is for the DC reading)",
    "expect": {
     "max": 0.08,
     "unit": "V"
@@ -2354,8 +2404,8 @@
    "id": "S6.AVDD.ripple",
    "stage": "S6",
    "kind": "v",
-   "what": "AVDD ripple at C410, peak to peak, at the buck frequency and at the pulse-skip burst rate (both load cases of 5V0.ripple)",
-   "measure": "scope, AC coupled, 20 MHz limit, 1:1 probe or coax soldered across C410, 1 mV/div, averaging triggered from SW; or the scope's FFT. Take the reading with the probe tip shorted to its ground at the same spot first: that is the pickup floor",
+   "what": "AVDD ripple at TP4, peak to peak, at the buck frequency and at the pulse-skip burst rate (both load cases of 5V0.ripple)",
+   "measure": "scope, AC coupled, 20 MHz limit, 1:1 probe or coax soldered from TP4 to TP6, 2 mm apart, 1 mV/div, averaging triggered from SW; or the scope's FFT. Take the reading with the probe tip shorted to its ground at the same spot first: that is the pickup floor",
    "expect": {
     "max": 0.001,
     "unit": "V"
@@ -2400,7 +2450,7 @@
    "stage": "S6",
    "kind": "text",
    "what": "idle and turnaround: DE (U601 pins 2 and 3) low except during a frame; RX (PA3) high when idle",
-   "measure": "scope on RS485_DE and RS485_TX, trigger on DE: DE rises before the start bit and falls within one bit time after the last stop bit. Then unplug the adapter with JP601 bridged and watch RX",
+   "measure": "scope on TP9 (DE) and TP10 (TX), ground clip on TP8, trigger on DE: DE rises before the start bit and falls within one bit time after the last stop bit. Then unplug the adapter with JP601 bridged and watch TP11 (RX)",
    "expect": {
     "ok": "DE frames each transmission; RX stays high with the adapter connected"
    },
@@ -2425,7 +2475,7 @@
   },
   {
    "rule": "never short EXC+ (J401.3) to EXC- or to GND or the shield for more than a moment, and connect or change the bridge with the power off",
-   "why": "R401 / R402 are 10 ohm 0603: a short across the excitation draws 165 mA and puts 0.27 W in each (rated 0.1 W); EXC+ to ground draws up to the LP5907's current limit, about 1 W in R401. The resistors limit the current but do not survive it: a design finding for the schematic review"
+   "why": "R401 / R402 are 10 ohm 1206, 0.75 W: a short across the excitation draws 165 mA and puts 0.27 W in each, inside the rating. EXC+ to ground draws up to 330 mA or the LP5907's current limit, about 1 W in R401, over its rating"
   },
   {
    "rule": "J501 pin 1 is the board's own 3V3: use it as the probe's voltage reference only, never feed it",
@@ -2437,7 +2487,7 @@
   },
   {
    "rule": "handle J401 as an ESD-sensitive input until the sensor cable is in",
-   "why": "a strike on SIG+ / SIG- goes through D402 into AVDD, which only the 5 V TVS on EXC+ clamps, through R401 (README open item 5)"
+   "why": "a strike on SIG+ / SIG- goes through D402 / D403 into AVDD, which only the 5 V TVS on EXC+ clamps, through R401 (README open item 5)"
   }
  ],
  "findings": [
@@ -2451,8 +2501,6 @@
   }
  ],
  "decisions": [
-  "BAV199DW footprint pin order",
-  "BAV199DW footprint pin order before any sensor is connected",
   "FB301 / C301 filter and LDO placement; whether AVDD needs more filtering",
   "Kelvin taps and reference selection; whether AVDD tolerance matters to accuracy (it should not)",
   "PGA common-mode range",
@@ -2470,6 +2518,8 @@
   "bridge power and full-scale signal (2 mV/V x 3.12 V = 6.2 mV); this voltage is also the ADC reference",
   "brown-out behaviour of the MCU and ADC on a sagging 12 V supply (firmware reset strategy)",
   "buck frequency choice against the modulator; AVDD filter (FB301 / C301); switch-node and SPI distance rules",
+  "clamp orientation",
+  "clamp orientation before any sensor is connected",
   "data rate and the 50/60 Hz notch position (firmware timing; whether an external clock is needed)",
   "default state of the LED's driver",
   "diode or switch drop as designed",
@@ -2499,6 +2549,7 @@
   "reverse-polarity protection works; D101 orientation",
   "sequencing",
   "shield bleed fitted; a short here makes a ground loop through the cable shield",
+  "status LED resistor value",
   "stop and find the short if it does",
   "supply rejection over the whole input range",
   "symmetry and heat-source distance rules of the layout; warm-up time in the manual",

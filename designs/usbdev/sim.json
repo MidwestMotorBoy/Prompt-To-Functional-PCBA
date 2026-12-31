@@ -26,7 +26,7 @@
      "typ": 3.3,
      "min": 3.234,
      "max": 3.366,
-     "source": "AP7361C-33 output: ASSUMED +-2 % (top.py declares 3.3 V + 2 %); limits/AP7361C.json gives typ only"
+     "source": "AP7361C-33 output: datasheet p.1 gives +-1 %; +-2 % kept here for load and temperature (ASSUMED)"
     }
    },
    "windows": [
@@ -64,7 +64,7 @@
     },
     {
      "id": "v33",
-     "name": "3V3 with an assumed +-2 % regulator",
+     "name": "3V3 with a +-2 % regulator (datasheet +-1 %)",
      "unit": "V",
      "expr": "V",
      "bind": {

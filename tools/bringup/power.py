@@ -103,6 +103,8 @@ def regulators(d):
                 topo = "boost"
         if hint.get("kind"):
             kind = hint["kind"]
+        elif d.fact(ref, "LOAD_SWITCH"):                         # passes its input through, regulates nothing
+            kind = "switch"
         elif sw or names & {"GATE", "TG", "BG", "DRVH", "DRVL", "LG", "HG"}:
             kind = topo or ("boost" if tv and in_v and tv > in_v else "buck")
         else:
@@ -249,6 +251,9 @@ def propagate(d, sources, regs=None, assume=None):
                 new[ref], text[ref] = ("off", None), "off: " + "; ".join(why)
                 continue
             tv = R["target"]
+            if R["kind"] == "switch":
+                new[ref], text[ref] = ("on", round(vin, 3)), f"on, passes {vin:.2f} V" + (f" ({'; '.join(why)})" if why else "")
+                continue
             if tv is None:
                 new[ref], text[ref] = ("on", None), "on, output voltage unknown (no target in constraints, expect, facts or part name)"
                 continue

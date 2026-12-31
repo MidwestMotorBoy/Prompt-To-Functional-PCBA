@@ -1,0 +1,208 @@
+{
+ "board": "pdtap",
+ "role": "layout",
+ "findings": [
+  {
+   "id": "pdtap-L1",
+   "severity": "should_fix",
+   "title": "Q301's gate and drain pads are 0.14 mm apart, where TI's land pattern leaves 0.35 mm: on 2 oz copper a solder or etch bridge turns the output on by itself",
+   "where": "Q301 pads 3 (5V_OUT, 146.04,119.37) and 4 (SW_GATE, 146.04,118.73), F.Cu; same gap between pads 1, 2, 3",
+   "evidence": "Board file: pads 1-4 are 0.63 x 0.50 mm at 0.64-0.66 mm pitch, gap 0.140 mm. TI SLPS454B p.9 (7.2 and 7.3): mask openings and stencil openings of 4X (0.6) x (0.3) at 3X (0.65) = 0.35 mm gap. Paste per pad 0.315 mm2 against TI's 0.18 mm2 (1.75x). Repo's own fab table for 2 oz multilayer: 0.15 mm space; make_fab DFM: 'warn clearance 0.140 mm between Q301.3 and Q301.4'. The .kicad_dru was relaxed to 0.12 mm for this footprint only.",
+   "evidence_source": "datasheet",
+   "consequence": "Gate shorted to drain makes Q301 diode-connected: 5V_OUT's own load and R308+R309 (20k) pull the gate low against R305 (100k), so the terminal carries roughly 5 V minus a threshold with the MCU off or in reset. FLT-001 (off at reset) is lost and Q301 heats under load. A bridge between pins 1-3 is harmless.",
+   "fix": "Replace the stock KiCad footprint by TI's land pattern (SLPS454B p.9): pads 1-4 with 0.6 x 0.3 mm mask and paste openings at 0.65 mm pitch, centre 1.55 mm from the package centre. Remove the 0.12 mm exception from pdtap.kicad_dru. In assembly check pins 3-4 (S1: SW_GATE to 5V_OUT must be tens of kohm, not near 0 ohm).",
+   "confidence": 0.8,
+   "missed_because": "The DRC rule was loosened to fit the footprint, and the DFM result is only a warning; nobody compared the library footprint with the maker's land pattern.",
+   "general_rule": "A DRC exception made for a stock footprint is a reason to compare that footprint with the maker's land pattern.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-L2",
+   "severity": "should_fix",
+   "title": "The converter's heat is under-declared: with TI's own efficiency curve the copper under U201 rises about 76 K, not 56 K, over the 60 K budget, and the junction can pass 125 C at a 25 C room",
+   "where": "U201 (118.5,118), 5 V 3 A from 20 V; constraints heat U201 = 0.75 W",
+   "evidence": "SLVSDG6C p.1 and Fig. 7-2 p.19: about 90.5 % at 24 V in, 5 V, 3 A; 91 % assumed at 20 V gives 15 W x (1/0.91 - 1) = 1.48 W, less the declared 0.35 W in L201 = 1.13 W in the IC. tools/copper/thermal.py on this board, heat on pins 1-3: 0.75 W -> 54 K (56.5 K as graded), 1.0 W -> 68 K, 1.15 W -> 76 K. Junction: 25 + 76 + 1.15 x 34.8 (psiJB, 5.4) = 141 C, against 125 C recommended and 150 C absolute (5.1, 5.3). Lower bound with RthJA_EVM 57.2 K/W: 25 + 66 + about 12 from the other parts = 103 C. The committed score.json says 37 K; today's solver gives 56.5 K for the same board (0.94 of the budget) before any correction. requirements.yaml EFF-001 already notes that 1.48 W and the 1.10 W list do not agree.",
+   "evidence_source": "computed",
+   "consequence": "After some minutes at 3 A the board is about 100 C at U201; in a warm room or a box the converter runs past its rating and, at worst, goes into thermal hiccup. S5.TEMP.U201 only says 'record'.",
+   "fix": "Set heat('U201') to 1.15 W and re-grade. Then more copper on U201's own pins: a larger F.Cu GND pour at pin 1 (now 9.2 mm2) and VBUS pour at pin 3, more GND vias beside pin 1 (not in the pad). If it stays over 60 K, a converter with an exposed pad, or 3 A rated as a short-term load. Give S5.TEMP.U201 a stop limit. Not simulated: how much the larger pours gain.",
+   "confidence": 0.65,
+   "missed_because": "The gate used a heat figure from an estimate and passed at 0.94; the thermal model's error (1 sigma 19 %, reads high for small copper) was not applied.",
+   "general_rule": "Derive a converter's heat from the maker's efficiency curve at this input voltage and load, and treat a thermal result above 0.8 of the budget as open.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-L3",
+   "severity": "should_fix",
+   "title": "56 open 0.3 mm vias sit in solder pads, 22 of them in single pads of 0603 parts, and the order notes ask for unfilled vias",
+   "where": "46 pads, e.g. C403.1/.2, C404.1/.2, C402.1/.2, C401.1/.2, C201.2 (two), U201.1 (119.65,118.95), Q302.2, U301.2, U401.2, L201.2 (two), Q301.5 (two), R301 both pads",
+   "evidence": "Counted from the board file: via centre inside an F.Cu SMD pad, J101 excluded: 56 vias in 46 pads. ORDER-NOTES.md: 'Vias: tented both sides, not filled'. Tenting cannot cover a via in a pad because the pad opens the mask. The DFM gate names only 4 large pads. README item 7 speaks of 'power pads' only. Repo note dfm-jlcpcb.md section 2: solder wicks into open vias in pads, JLC disclaims it, filling and capping is free on 6 or more layers.",
+   "evidence_source": "computed",
+   "consequence": "Starved or tombstoned 0603s and a weak joint on U201's only ground pin; intermittent faults on a handful of boards that look good from above.",
+   "fix": "On this 6-layer board order filled and capped vias (check the option and price on the order form) and make order_notes.py say so. If the board becomes 4-layer (README item 6), move the vias off the pads instead.",
+   "confidence": 0.8,
+   "missed_because": "The DFM gate looks at large pads only; the order notes copy the board's tenting setting.",
+   "general_rule": "Count vias in every solder pad, not only large ones; if there are any, the order must say filled and capped.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-L4",
+   "severity": "should_fix",
+   "title": "The CC1 track runs on the top layer under the USB-C connector's grounded metal shell, with only solder mask between them",
+   "where": "CC1, F.Cu 0.15 mm, (107.5,111.9) - (106,113.4) - (106,115.3) - (107.4,116.7); J101 body (F.Fab) x 100.55 to 107.85, y 113.53 to 122.47. CC2's via (107.2,119.7) is under the body as well",
+   "evidence": "Board file: track and body outline as given; 0.17 mm from the shell tab pad J101.SH (107.33,113.68). The shell is on GND. The maker's drawing was not available, so the height of the shell's underside here was not checked.",
+   "evidence_source": "computed",
+   "consequence": "If the shell rests on the board and the mask is scratched, CC1 is shorted to GND: the charger sees no sink in one plug orientation and the board stays dead, and works with the plug turned over.",
+   "fix": "Take CC1 out behind the pads: via at (109.25,116.75), B.Cu (109.25,116.75) - (109.25,116.25) - (115.4,110.1) - (115.9,110.1), via (115.9,110.1) to U101.7. Checked on all layers: 0.24 mm or more to other vias and tracks, but the first via is 0.09 mm from the VBUS pour and 0.15 mm from the hand-laid VBUS track at x = 109.75, so move the pour edge and that track 0.2 mm to the right. CC2's via can go to (109.25,119.75) the same way. Redo it with the 1.01 mm move of J101.",
+   "confidence": 0.5,
+   "missed_because": "DRC sees mask over copper as insulated; the footprint has no keep-out under the shell.",
+   "general_rule": "No tracks or vias of other nets on the outer layer under a connector's metal shell.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-L5",
+   "severity": "improve",
+   "title": "The thermistor reads about 40 K below the hottest part",
+   "where": "TH301 (125.5,113.4); U201 (118.5,118); place_rules.json asks 'thermistor reads the hottest area'",
+   "evidence": "Same thermal runs with a 0.1 mW probe on TH301: 26 K rise at TH301 against 54 K at U201 (0.75 W), 34.5 K against 76 K (1.15 W). It sits beside L201's SW end, 8 mm from U201 centre to centre, and its GND pad has a via to the planes.",
+   "evidence_source": "computed",
+   "consequence": "Firmware that trips at an 85 C reading trips when U201's copper is far above 125 C. The bring-up check S4D.V.NTC.hot ('agree with the camera within 5 K') fails when the camera looks at U201.",
+   "fix": "Either place TH301 beside U201's GND pour, on the pin 1 side, or document the offset (about 0.55 K at U201 lost per K of U201 rise) and set the firmware limit from S5.TEMP.U201. Correct S4D.V.NTC.hot.",
+   "confidence": 0.6,
+   "missed_because": "The placement rule measures distance to the nearest of L201 or U201, not temperature.",
+   "general_rule": "State the thermistor's error in kelvin against the hottest part, from the thermal solve.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-L6",
+   "severity": "improve",
+   "title": "Both surge clamps have one ground via where the design's own rule asks for two, and the gate still passes",
+   "where": "D301.2 GND (148.6,126), one via (148.65,125.95); D101.2 GND (108,126), one via (108.05,125.95)",
+   "evidence": "layout.sh rules on this board: 'RULE FAIL soft esd_path:J101.VBUS>D101 ... gnd_vias 1 (min 2)' and the same for D301. There is no other ground copper on F.Cu at these pads. D101's part is being replaced, so only the count carries over. The rules are soft, so the grade says 'pass', and the README does not mention it.",
+   "evidence_source": "computed",
+   "consequence": "One 0.3 mm via, itself open in the pad, carries the whole surge current; if it is badly soldered or cracked the clamp is gone without a sign.",
+   "fix": "D301: add GND vias at (147.9,127.3) and (149.3,127.3) with a short wide F.Cu joint to pad 2 (no copper of another net within 0.3 mm on any layer). Give the new D101 at least two GND vias at its exposed pad and GND pins.",
+   "confidence": 0.85,
+   "missed_because": "Soft rule failures are not carried into the README or the gate result.",
+   "general_rule": "Print soft rule failures next to the gate result; each needs a fix or a reason.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-L7",
+   "severity": "improve",
+   "title": "The 5 V feedback hangs on two single vias; if either opens, the buck drives the 5 V rail towards 20 V and takes the monitor with it",
+   "where": "5V sense: L201.2 via (130.55,117.95), in the pad - In3.Cu - via (115.25,117.95) - R201 (113.9,115.4)",
+   "evidence": "Board file: the only 5V copper to R201 is this In3 track with one via at each end. With it open R202 (13.3k) holds FB at 0 V, and the converter's over-voltage comparator reads the same FB pin (SLVSDG6C 6.3.13), so it does not act. U401 is rated 6.5 V absolute maximum (AP2112 p.3) and feeds the MCU that would switch Q301 off.",
+   "evidence_source": "datasheet",
+   "consequence": "A cracked or unfilled via destroys U401 and probably the MCU. Q301 stays off only if the MCU never drove it.",
+   "fix": "Doubling is free: extend the In3 track from (130.55,117.95) to the existing 5V via (130.55,118.75), and add a second via at (115.25,118.45) joined on F.Cu and In3.Cu. Both positions are clear on all layers.",
+   "confidence": 0.6,
+   "missed_because": "Connectivity checks count a net as joined with one via.",
+   "general_rule": "Double the vias of a regulator's feedback where its over-voltage protection reads the same pin.",
+   "checkable": "code"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "usecheck: no text at J101, J301, J401, J402 (FAIL), D401, D402, SW401 (warn)",
+   "status": "STILL THERE",
+   "note": "Seen on the render: only references are printed. Rate as should_fix: J301 has two equal screws and no polarity (5 V is the lower one, y 120.5; GND y 115.42), and J401 and J402 are two look-alike headers in one line with 3V3 on pin 1 of one and GND on pin 1 of the other."
+  },
+  {
+   "item": "usecheck: J101 sits 1.01 mm too far from the board edge",
+   "status": "STILL THERE",
+   "note": "The body's front (F.Fab) is at x = 100.55, so the mouth is 0.55 mm inside the edge at x = 100. A plug's moulding can meet the board edge before it is fully in. Should_fix; maker's drawing or a real cable decides."
+  },
+  {
+   "item": "usecheck: no test points, 11 nets without a probe place",
+   "status": "STILL THERE",
+   "note": "The bring-up plan itself says to solder wires to C202 for the first 20 V."
+  },
+  {
+   "item": "usecheck: 32 references on other parts, 29 overlap",
+   "status": "STILL THERE",
+   "note": "J301's reference is printed beside Q301 and Q301's beside C304."
+  },
+  {
+   "item": "usecheck: U101 exposed pad has 1 ground via",
+   "status": "STILL THERE",
+   "note": "112.05,108.65; it is the chip's only ground."
+  },
+  {
+   "item": "usecheck: GND pins joined solidly to planes (J101, J301, J401, J402)",
+   "status": "STILL THERE",
+   "note": "J301.2 is solid on In1, In4 and B.Cu."
+  },
+  {
+   "item": "usecheck: no fiducials",
+   "status": "STILL THERE",
+   "note": "Owner to say which assembly service."
+  },
+  {
+   "item": "README 1: R101, R102 values",
+   "status": "UNCLEAR",
+   "note": "Circuit role; not reviewed."
+  },
+  {
+   "item": "README 2: L201 is a 3.5 A part",
+   "status": "STILL THERE",
+   "note": "MPN SRP7028A-100M in the BOM, value text says 5A, no order code."
+  },
+  {
+   "item": "README 3: D101 re-layout",
+   "status": "STILL THERE",
+   "note": "Known difference, not reviewed."
+  },
+  {
+   "item": "README 4: Q301 pin map",
+   "status": "FIXED",
+   "note": "SLPS454B p.1: D = 1-3, G = 4, S = 5-8 and tab. Board pads agree. The README item can be closed."
+  },
+  {
+   "item": "README 5: BOM lines with no order code",
+   "status": "STILL THERE",
+   "note": "Sourcing gate FAIL on 5 lines: L201, R202, SW401, TH301 without a code, U101 CH224K out of stock."
+  },
+  {
+   "item": "README 6: 6 layers, 2 oz instead of 4 layers",
+   "status": "STILL THERE",
+   "note": "The order notes also say that the stack-up is not named."
+  },
+  {
+   "item": "README 7: silk overlap, via in pad, rotations",
+   "status": "STILL THERE",
+   "note": "Via in pad goes well beyond the power pads, see pdtap-L3. 13 rotations unchecked."
+  },
+  {
+   "item": "README 8: no reviewer, no bring-up plan, no firmware",
+   "status": "UNCLEAR",
+   "note": "A bring-up plan now exists, so the README text is out of date. No firmware."
+  }
+ ],
+ "checked_ok": [
+  "DRC on refilled copper: 0 errors, 0 unconnected. The 6 netlist differences are all D101 (excluded)",
+  "5 V path L201 - R301 - Q301 - J301 and the GND return: copper loss 0.021 W of 0.075 W; the F.Cu pours are continuous and the path does not depend on vias",
+  "Hot loop 0.65 nH (limit 3.75); SW passes under C202 with 0.45 mm to each pad and does not run under U201",
+  "Coupling solve run here, which the committed grade had skipped (--no-coup): FB 7.3 mV of 12 mV",
+  "BTN between C203's pads: the switch node's coupling to all signals together is 45 fF, too little to false-trigger; dropped as a finding",
+  "Kelvin taps of R302 and R303 leave from the pads of R301",
+  "In1 and In4 GND planes are whole, only via clearances",
+  "Pad to net of U201, U301, Q301 against the datasheets",
+  "J301 wire entry faces the right edge, body about 0.6 mm inside it; no other part in the way of the wires",
+  "M2.5 holes: no copper of another net than GND under a 5 mm screw head; J401's body is clear of H3",
+  "C404, C102, C402, C203 within the design's distance rules"
+ ],
+ "good_practice": [
+  "Separate feedback track from the output, on In3 between ground planes, as SLVSDG6C 7.4.1 asks",
+  "Short FB node, 1.85 mm",
+  "All parts on top, nothing on the bottom"
+ ],
+ "not_checked": [
+  "Maker's drawings of J101, SW401, L201 and J301: no PDF. Footprints other than Q301 not compared with land patterns",
+  "USB-C plug insertion with a real cable (bench)",
+  "CH224K pins and heat: no datasheet file",
+  "Part rotations against JLC's preview",
+  "Gain of the larger copper proposed in pdtap-L2",
+  "JLC's present limits for 2 oz spacing and mask web, and the price of filled vias: from the repo's notes only",
+  "Circuit role (skipped as asked); no second engineer has tried to disprove these findings, only this reviewer's own re-check"
+ ]
+}

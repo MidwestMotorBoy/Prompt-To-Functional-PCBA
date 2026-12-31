@@ -1,0 +1,98 @@
+# STAGE 0. Stack: F.Cu 1oz, In1 GND plane (solid), In2 power+signal 0.5oz, B.Cu 1oz. Fixed: J101, J601 (left), J401 (right), J501 (bottom), H1-4.
+# Hot loop: HL_BUCK (C202, U201.VIN/SW, D201). Power nets all <=0.6 A (SW), no wide pours. Quiet: FB, EXC, SIG, REF, AIN pairs.
+# FLOORPLAN: supply J101 up into the top-left strip and rightward (x106-120, y100-112): F101, D101, D102, FB101, C102
+#   buck x119-133 y100-111, output on its east side; AP2112 3V3 just below it (x118-126 y111-115), above the MCU
+#   5V0 goes on east to the analog rail FB301/C301/U301 (x132-147 y104-110), AVDD drops straight into the front end
+#   ADC turned so pins 8/9 face J401: REF pair symmetric in y=123, AIN pair in from the north; digital end faces west to MCU
+#   MCU x117-125 y117-124; RS-485 x109-124 y116-132 at J601; SWD/LED at the bottom
+# --- supply input: one line left to right
+F101 109.3 103.6
+D101 115.95 101.95 r180        # VIN_F west, VIN_P east
+D102 113.67 108.3 r180         # clamp at the entry, VIN_P east under the ferrite
+FB101 115.5 104.7
+C101 115.0 111.5 r180          # at D102 VIN_P
+C102 119.1 108.9 r90           # VIN north
+# --- buck: VIN pins south-west, SW south-east, FB/GND/BOOT north
+U201 124.5 102.6 r90
+C202 123.8 105.6 r180          # hot loop: VIN pad under VIN pins
+D201 124.0 108.3 r180          # K under SW pin, A under C202 ground
+L201 130.1 105.97
+C203 127.1 102.0 r90           # BOOT north, SW south
+C201 119.75 105.2 r180
+R202 121.95 102.1 r90          # FB pad at the FB pin
+R201 120.35 102.1 r270
+C204 130.0 109.55 r180
+C205 130.4 102.2 r180
+# --- digital 3V3 between buck output and MCU
+U302 122.5 113.2 r180
+C304 125.5 113.2 r270
+C305 119.5 113.3 r270
+# --- analog 3V3
+FB301 134.4 106.5
+C301 137.5 108.0 r90
+C302 139.55 107.6 r90
+U301 142.5 108.0
+C303 145.4 107.8 r90
+# --- ADC, digital end west, reference pins east
+U401 131.5 123.0 r270
+C404 135.65 123.0 r90          # across the REF pins, pair passes between its pads
+C405 137.65 121.15 r270        # 2026-12-27: REF filter 1 to 1.9 mm west, room for D401 at the terminal
+C406 137.65 124.85 r90
+R404 141.55 122.2 r180         # Kelvin taps
+R405 141.55 123.8 r180
+C407 134.4 117.7               # AIN pair passes between its pads
+C408 137.65 113.2 r270
+C409 137.65 116.75 r90
+R406 140.05 114.2 r180
+R407 140.05 115.8 r180
+C410 131.25 117.5 r270
+C412 129.65 117.5 r270
+C411 130.4 115.1 
+R409 126.6 120.4
+R410 126.6 118.8 r180
+R408 126.6 125.9
+R411 129.6 128.0
+# --- sensor connector
+D402 143.3 112.6 r90           # BAV199, line pad facing SIG_P from above
+D403 143.3 116.95 r270         # BAV199, line pad facing SIG_N from below
+D401 144.07 120.55 r270         # EXC_P pad south, GND north
+C401 140.05 117.7 r180
+R401 140.76 120.1             # 1206
+R402 142.7 125.8 r180        # 1206
+C402 143.4 127.8 r180
+C403 142.6 129.85 r180
+R403 143.4 131.9 r180
+# --- MCU
+U501 121.0 120.55
+C502 116.35 118.0 r270
+C501 116.35 114.9 r270
+C503 116.2 121.15 r90
+R501 123.15 129.2
+D501 123.15 130.9 r180
+# --- RS-485
+D601 113.35 121.975            # bus pair runs between its pads, GND pad at the far end
+R603 110.31 119.85 r90         # BUS_A south, tap above the pair
+R604 110.31 124.1 r270         # BUS_B north, tap below the pair
+U601 117.8 127.5 r180
+R605 112.3 118.3 r270         # BUS_A south, at the clamp pad
+JP601 112.6 125.55 r270      # BUS_B north, at the clamp pad
+C601 115.0 131.15
+R601 123.15 125.4 r180
+R602 123.15 127.1 r180
+# --- power light (2026-12-27)
+R203 134.3 101.3
+D202 134.3 103.3 r180
+# --- test pads (2026-12-27): each beside its net, two ground pads for the scope at the digital row, one at the front end
+TP1 117.6 112.3                # VIN
+TP2 129.4 112.6                # 5V0
+TP3 135.2 109.1                # 5V0_A
+TP4 147.4 107.5                # AVDD
+TP5 114.4 115.2                # 3V3
+TP6 147.4 109.75               # GND, front end
+TP7 111.2 113.4                # GND, supply end
+TP8 127.0 134.2                # GND, digital
+TP9 126.0 131.0                # DE
+TP10 128.6 131.0               # TX
+TP11 131.2 131.0               # RX
+TP12 133.8 131.0               # DRDY
+TP13 136.4 131.0               # CS

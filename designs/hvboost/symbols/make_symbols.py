@@ -26,6 +26,16 @@ d = ('\t(symbol "ES1G" (pin_numbers (hide yes)) (pin_names (offset 1.016) (hide 
      + ' (polyline (pts (xy 1.27 0) (xy -1.27 0)) (stroke (width 0) (type default)) (fill (type none)))'
      + ' (polyline (pts (xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)) (stroke (width 0.254) (type default)) (fill (type none))))\n'
      + '\t\t(symbol "ES1G_1_1"\n' + pin("1", "K", "passive", -3.81, 0, 0).replace("(length 2.54)", "(length 2.54)") + pin("2", "A", "passive", 3.81, 0, 180) + '\t\t)\n\t)\n')
+# AO4485 (AOS, SO-8): 40 V P-FET. Pins 1-3 source, 4 gate, 5-8 drain (AOS data sheet pin drawing read as text; the common SO-8
+# order). Pin 1 is typed power_out: V12 is fed through this part. "PMOS" in the name: tools/bringup reads the channel type from it.
+q = "AO4485_PMOS"
+qp = "".join(pin(str(n), "S", "power_out" if n == 1 else "passive", W + 2.54, 5.08 - 2.54 * n, 180) for n in (1, 2, 3)) \
+   + pin("4", "G", "input", W + 2.54, -5.08, 180) + "".join(pin(str(n), "D", "passive", -W - 2.54, 5.08 - 2.54 * (n - 5), 0) for n in (5, 6, 7, 8))
+d += (f'\t(symbol "{q}" (exclude_from_sim no) (in_bom yes) (on_board yes)\n' + prop("Reference", "Q", -W, 8.89) + prop("Value", "AO4485", W - 5, 8.89)
+      + prop("Footprint", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", 0, 0, True) + prop("Datasheet", "https://www.aosmd.com/res/datasheets/AO4485.pdf", 0, 0, True)
+      + prop("Description", "-40 V 15 mohm P-channel MOSFET, SO-8", 0, 0, True)
+      + f'\t\t(symbol "{q}_0_1" (rectangle (start {-W} 7.62) (end {W} -7.62) (stroke (width 0.254) (type default)) (fill (type background))))\n'
+      + f'\t\t(symbol "{q}_1_1"\n{qp}\t\t)\n\t)\n')
 s = s[:-2] + d + ")\n"
 open("hvboost.kicad_sym", "w").write(s)
-print("hvboost.kicad_sym:", name, "ES1G")
+print("hvboost.kicad_sym:", name, "ES1G", q)

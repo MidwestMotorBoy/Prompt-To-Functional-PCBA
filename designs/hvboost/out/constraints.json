@@ -1,5 +1,6 @@
 {
  "across": {
+  "Q101.G": 12.7,
   "Q201.G": 7.5
  },
  "draw": {
@@ -86,7 +87,11 @@
   },
   "L201": {
    "w": 0.3,
-   "why": "0.85 A rms in about 0.1 ohm plus core loss at full flux swing, estimate"
+   "why": "0.85 A rms in 52 mohm (maker, max) = 0.04 W plus core loss at full flux swing, estimate"
+  },
+  "Q101": {
+   "w": 0.01,
+   "why": "0.6 A at 9 V in: 0.36 x 23 mohm = 8 mW"
   },
   "Q201": {
    "w": 0.8,
@@ -239,7 +244,15 @@
   },
   "OVP_A": {
    "max_v": 225,
-   "normal_v": 1.6
+   "normal_v": 0.1
+  },
+  "OVP_B": {
+   "max_v": 1,
+   "normal_v": 0.05
+  },
+  "RP_G": {
+   "max_v": 16,
+   "normal_v": 4.6
   },
   "RT": {
    "max_v": 1.5
@@ -284,6 +297,12 @@
    "kind": "power",
    "max_v": 28,
    "normal_v": 16
+  },
+  "VIN_F": {
+   "current_a": 0.7,
+   "kind": "power",
+   "max_v": 28,
+   "normal_v": 16
   }
  },
  "pin_pads": {
@@ -299,6 +318,9 @@
   "L201.1": [
    "1"
   ],
+  "Q101.G": [
+   "4"
+  ],
   "Q201.D": [
    "2"
   ],
@@ -307,6 +329,9 @@
   ],
   "Q201.S": [
    "3"
+  ],
+  "Q202.B": [
+   "1"
   ],
   "R207.1": [
    "1"
@@ -369,25 +394,29 @@
   "C208": "D201.K",
   "C209": "D201.K",
   "C210": "D201.K",
+  "C211": "Q202.B",
+  "C212": "U201.VC",
   "C401": "U401.VIN",
   "C402": "U401.VOUT",
   "C403": "U402.VDD",
   "C404": "U402.VDD",
   "C405": "U402.NRST",
   "C406": "U402.PA0",
+  "R101": "Q101.G",
   "R201": "U201.~{SHDN}/UVLO",
   "R202": "U201.~{SHDN}/UVLO",
   "R203": "U201.RT",
   "R204": "U201.VC",
   "R205": "Q201.G",
   "R212": "U201.FBX",
+  "R219": "Q202.B",
   "R404": "U402.PA0",
   "R406": "U403.REF",
   "R407": "U403.REF"
  },
  "waive": {
-  "exclusive: Boost/HV": "R218 (over-voltage path, no current below about 200 V) and D203 (clamp to 3V3, reverse biased at 1.6 V) sit on the FBX node on purpose; D202's leakage at 171 V through R212 is the error they add (README)",
+  "exclusive: Boost/HV": "D203 (clamp to 3V3, reverse biased at 1.6 V) sits on the FBX node on purpose",
   "standoff: D101": "V12's max_v (26 V) is D101's own clamping level during a surge; in normal use V12 is at most 16 V, D101's working voltage. A supply held above 16 V heats D101 until F101 opens",
-  "standoff: D202": "D202 is the over-voltage limiter: the 225 V max_v of HV and OVP_A is the level D202 itself sets (222 V highest breakdown + 3 V across R218/R212); in normal use HV is 171 V, under D202's 180 V working voltage"
+  "standoff: D202": "D202 is the over-voltage sensor, used at its breakdown (189-209 V at 1 mA, 25 C). HV is 164-178 V in normal use, up to 8 V over the 170 V working voltage but at least 6 V under the lowest breakdown at 0 C; its leakage there goes into R219 (50 uA needed to start turning Q202 on) and not into the feedback"
  }
 }

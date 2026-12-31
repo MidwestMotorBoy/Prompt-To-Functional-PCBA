@@ -1,0 +1,13 @@
+{
+ "_doc": "What mates with a board connector. plug_w: widest body of an ordinary cable plug in mm, for the spacing of neighbours. edge: distance from the KiCad footprint's origin to the board edge the maker asks for, along the footprint's own +y or -y (sign), for footprints that draw no 'PCB Edge' line. First match wins (regular expression on the footprint name).",
+ "plugs": [
+  {"match": "HDMI_A|HDMI-019|HDMI", "name": "HDMI type A", "plug_w": 20.6, "source": "StarTech 20.0/20.5 and Molex 20.6 cable drawings, read as text 2026-12-27; measure the cables you will use"},
+  {"match": "USB_A|USB3_A", "name": "USB type A", "plug_w": 16.0, "source": "USB 2.0 plug overmould limit as quoted by Wikipedia; UNVERIFIED against the standard"},
+  {"match": "USB_C", "name": "USB type C", "plug_w": 12.35, "source": "USB-C overmould limit, from memory: UNVERIFIED"},
+  {"match": "USB_B|USB3_B", "name": "USB type B", "plug_w": 12.5, "source": "from memory: UNVERIFIED"},
+  {"match": "RJ45", "name": "RJ45", "plug_w": 14.0, "source": "booted plug, from memory: UNVERIFIED"}
+ ],
+ "edges": [
+  {"match": "HRO_TYPE-C-31-M-12", "axis_y": 3.19, "source": "four separately drawn public footprints of the part put the edge 5.79 mm in front of the pegs (2026-12-27); the maker's drawing was not readable"}
+ ]
+}

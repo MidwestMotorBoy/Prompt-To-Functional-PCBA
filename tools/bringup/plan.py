@@ -102,12 +102,12 @@ class Plan:
         return prim + [c for c in cands if c not in prim]
 
     def reached(self, net, v):
-        """Nets a supply on `net` can reach with no regulator running but every FET channel on (the worst case: a switch
+        """Nets a supply on `net` can reach with no regulator running but every FET channel and load switch on (the worst case: a switch
         that turns on passes the full voltage), and the nets behind resistors from them (a high-impedance pin behind a
         series resistor sees the full voltage, a divider tap a fraction). Returns {net: fraction of the source voltage}.
         No diode drop is credited: at small currents a Schottky drops far less than its typical value."""
         d = self.d
-        P = propagate(d, {net: v}, self.regs, assume={**{r: False for r in self.regs},
+        P = propagate(d, {net: v}, self.regs, assume={**{r: R["kind"] == "switch" for r, R in self.regs.items()},
                                                      **{r: True for r, x in d.role.items() if x in ("fet_n", "fet_p")}})
         direct = {n for n, x in P["v"].items() if x and not d.near_ground(n)}
         frac = {n: 1.0 for n in direct}

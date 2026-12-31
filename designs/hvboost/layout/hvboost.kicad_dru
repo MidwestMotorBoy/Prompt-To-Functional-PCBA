@@ -1,0 +1,69 @@
+(version 1)
+
+# HV Boost: JLC 4-layer (JLC04161H-7628: 1 oz outer, 0.5 oz inner, 1.6 mm). Component-hole annular ring >= 0.25 mm.
+# Holes under 0.5 mm are vias (including thermal vias in exposed pads) and follow the via rules.
+(rule "PTH annular ring"
+	(constraint annular_width (min 0.25mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.Hole_Size_X >= 0.5mm"))
+
+# 0.25 mm copper-to-edge margin everywhere (no edge-mounted connector pads on this board).
+(rule "Edge margin"
+	(constraint edge_clearance (min 0.25mm))
+	(condition "A.Type != 'Pad' || A.Pad_Type != 'NPTH, mechanical'"))
+
+# JLC: non-plated holes >= 0.5 mm.
+(rule "NPTH minimum"
+	(constraint hole_size (min 0.5mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
+
+# Tracks and pours that carry current (VIN, V12, the switch node, SW_SRC) a little further from small-signal copper
+# (pads keep their footprints' own spacing). "Small signals" = nets in no other class (Default): KiCad 10 flags a rule
+# that names 'Default' as an undefined netclass, so it is written as the complement.
+(rule "HighCurrent copper to small signals"
+	(constraint clearance (min 0.25mm))
+	(condition "A.hasNetclass('HighCurrent') && !B.hasNetclass('HighCurrent') && !B.hasNetclass('Power') && !B.hasNetclass('GND') && !B.hasNetclass('GateDrive') && !B.hasNetclass('Kelvin') && !B.hasNetclass('HV') && !B.hasNetclass('HVmid') && A.Type != 'Pad' && B.Type != 'Pad'"))
+
+# JLC hole-to-hole: 0.2 mm between via holes (board setup minimum) and 0.45 mm where either hole is a pad
+# hole of 0.5 mm or more (terminal and header pins, mounting holes).
+(rule "Pad hole spacing"
+	(constraint hole_to_hole (min 0.45mm))
+	(condition "(A.Type == 'Pad' && A.Hole_Size_X >= 0.5mm) || (B.Type == 'Pad' && B.Hole_Size_X >= 0.5mm)"))
+
+# >>> spacing.py (generated: do not edit by hand; edit spacing.json and run tools/spacing/spacing.py)
+# Voltage spacing from designs/hvboost/spacing.json. PROVISIONAL (table rows not yet checked against the standard)
+# Functional spacing between conductors of one circuit (policy {"creepage": true, "edge": "outer", "inner": "B1", "insulation": "functional", "outer": "B2", "pollution_degree": 2}). Not a safety-isolation claim.
+
+# HVmid: 150 V peak / 150 V rms. outer 0.64 mm (IPC-2221 B2, up to 150 V; creepage IEC 60664-1 PWB PD2, up to 160 V = 0.4 mm); inner 0.2 mm (IPC-2221 B1, up to 150 V)
+(rule "spacing HVmid outer"
+	(layer outer)
+	(constraint clearance (min 0.64mm))
+	(condition "A.hasNetclass('HVmid') && A.Net != B.Net"))
+(rule "spacing HVmid inner"
+	(layer inner)
+	(constraint clearance (min 0.2mm))
+	(condition "A.hasNetclass('HVmid') && A.Net != B.Net"))
+(rule "spacing HVmid creepage"
+	(layer outer)
+	(constraint creepage (min 0.4mm))
+	(condition "A.hasNetclass('HVmid') && A.Net != B.Net"))
+(rule "spacing HVmid edge"
+	(constraint edge_clearance (min 0.64mm))
+	(condition "A.hasNetclass('HVmid')"))
+
+# HV: 250 V peak / 250 V rms. outer 1.25 mm (IPC-2221 B2, up to 250 V; creepage IEC 60664-1 PWB PD2, up to 250 V = 1 mm); inner 0.2 mm (IPC-2221 B1, up to 250 V)
+(rule "spacing HV outer"
+	(layer outer)
+	(constraint clearance (min 1.25mm))
+	(condition "A.hasNetclass('HV') && A.Net != B.Net"))
+(rule "spacing HV inner"
+	(layer inner)
+	(constraint clearance (min 0.2mm))
+	(condition "A.hasNetclass('HV') && A.Net != B.Net"))
+(rule "spacing HV creepage"
+	(layer outer)
+	(constraint creepage (min 1mm))
+	(condition "A.hasNetclass('HV') && A.Net != B.Net"))
+(rule "spacing HV edge"
+	(constraint edge_clearance (min 1.25mm))
+	(condition "A.hasNetclass('HV')"))
+# <<< spacing.py

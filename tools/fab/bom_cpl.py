@@ -3,10 +3,11 @@ Pre-fab gate and assembly files. Gate: DRC on the refilled board has 0 errors an
 is a pad on its net on the board and no pad carries a net the netlist does not give it. Then BOM (one line per
 unique part: Comment, Designator, Footprint, LCSC Part #, MPN, Qty) and CPL (Designator, Mid X, Mid Y, Layer,
 Rotation) for the parts that are fitted: a value starting with "DNP" and parts without a position row are left out
-and listed. Parts with no LCSC number are listed as "to source". Writes ORDER-NOTES.md with the board file's hash."""
+and listed. Parts with no LCSC number are listed as "to source". Writes ORDER-NOTES.md with the board
+file's hash and the board options for the order form (order_notes.py); make_fab.sh then writes the gate table into it."""
 import sys, os, json, csv, hashlib, collections, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import cpl_rot
+import cpl_rot, order_notes
 W, NLF, OUT, NAME, PCB = sys.argv[1:6]
 nl = json.load(open(NLF)); comps = nl["comps"]
 drc = json.load(open(os.path.join(W, "drc.json")))
@@ -55,6 +56,7 @@ ok = not errs and not unc and not diff and not bottom
 L = ["# Order notes: %s" % NAME, "", "Made %s by tools/fab/make_fab.sh from %s." % (datetime.date.today().isoformat(), head),
      "These files belong to that one board file. If the board changes, make the whole set again.", "",
      "**Nothing here has been ordered. The owner places every order.**", "",
+     order_notes.PENDING, ""] + order_notes.options(PCB, NLF) + [
      "## Pre-fab gate: %s" % ("pass" if ok else "FAIL"), "",
      "- DRC on the refilled board: %d errors, %d unconnected." % (len(errs), len(unc)),
      "- Warnings, by kind: %s." % (", ".join("%s %d" % kv for kv in warn.most_common()) or "none"),

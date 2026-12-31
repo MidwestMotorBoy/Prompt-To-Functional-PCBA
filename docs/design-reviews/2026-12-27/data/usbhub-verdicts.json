@@ -1,0 +1,113 @@
+{
+ "board": "usbhub",
+ "verdicts": [
+  {
+   "id": "usbhub-C1",
+   "verdict": "CONFIRMED",
+   "severity": "blocks",
+   "duplicate_of": null,
+   "what_i_checked": "Gender was confirmed by the lead. Fix checked from the footprint files (KiCad 10 library) and board.e.json. Present plug at rot 90: J311 pad 1 VBUS x=111.5, 2 D- 114.0, 3 D+ 116.0, 4 GND 118.5. USB1046 pads 1..4 at local x=-3.5/-1/+1/+3.5, y=-7.25, mouth to +y, 'PCB Edge' line y=+5.45; with the mouth to the top edge (rot 180) pad 1 lands at +3.5. The other female footprints (Connfly DS1095, Kycon KUSBX, Molex 67643, Stewart, TE 292303, XKB U231) have the same order, so the mirror is a property of a receptacle, not of one part. Widths: USB1046 body 14.5, courtyard 15.5 mm.",
+   "correction": "'Pad order may be mirrored' is certain, not possible: VBUS/GND and D-/D+ all swap sides. The 15 mm pitch cannot stay: USB1046 courtyards overlap by 0.5 mm; the through-hole females with 3.0-3.5 mm shell pads (Connfly DS1095, Kycon, Molex, Stewart, TE) are 16.1-16.9 mm wide over the pads, so neighbours' shell pads overlap at 15 mm.",
+   "fix_ok": "Right direction, incomplete. Named part: GCT USB1046-GF-0190-L-B-A, female USB 2.0 Type-A, SMD signal pins with through-hole shell legs, KiCad Connector_USB:USB_A_Receptacle_GCT_USB1046, LCSC C6307429 (code from the LCSC page address in a web search; stock and maker's drawing NOT read). Place at rot 180, y=105.45 (edge line on y=100; mouth 1.28 mm proud), signal pads at y=111.2-114.2, about 7 mm of board depth gained. Pin order left to right becomes GND, D+, D-, VBUS. At each U3k2 swap I/O1 and I/O2 (pads 1/6 to D-, 3/4 to D+; the channels are equal) and move C3k3/C3k4 to the right-hand side. The D+/D- order must then be reversed once on the way to the hub (see L1). Pitch and holes: see L2."
+  },
+  {
+   "id": "usbhub-C2",
+   "verdict": "CONFIRMED",
+   "severity": "blocks",
+   "duplicate_of": null,
+   "what_i_checked": "Fault confirmed by the lead. Fix: LCSC product page titles and the LCSC datasheet file name (web search) tie C70590 to YXC X322524MOB4SI; an LCSC page address for the same code reads YSX321SL-24MHZ-12PF-10PPM. That is the MPN already in the BOM. The page itself could not be opened (fetch budget used up), so stock and ESR were not read. Load: 18 pF in series with 18 pF = 9 + 3 pF stray = 12 pF.",
+   "correction": "",
+   "fix_ok": "Yes. Only the LCSC field changes (C9006 to C70590); footprint 3225-4 and C213/C214 stay. Check stock and ESR on the page."
+  },
+  {
+   "id": "usbhub-C3",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "TI TPS3839 data sheet (web): L30 2.564/2.63/2.669 V, K33 2.857/2.93/2.974, G33 3.003/3.08/3.126, hysteresis 26/29/31 mV; pins 1 GND, 2 RESET, 3 VDD. USB251xB data sheet (web): VDD33 and VDDA33 3.0-3.6 V; no brown-out threshold or internal reset is described. So the numbers are right. Likelihood: the hub is unprotected only while 3V3 rests between about 2.6 and 3.0 V, i.e. 5V at about 2.65-3.05 V, far below the 4.4 V a hub port gets. With about 14 uF on 3V3/VDDA33 and 0.155 A the rail crosses 0.44 V in about 40 us and the supervisor then does reset. Only a dip that bottoms out inside the window is missed.",
+   "correction": "Severity should_fix to improve. The G33 margin is overstated: the AP7361C's +/-1 % is at 25 C only; typical 100 ppm/K adds about 0.02 V at 85 C, and G33 releases at up to 3.126 + 0.031 = 3.157 V, against a 3V3 low of about 3.247 V before load regulation. That leaves 0.09 V, and up to 0.03 V less if the data sheet's +/-1 % load regulation is all used, not 0.14 V.",
+   "fix_ok": "Yes: same pinout, a free change because U202 has no order code yet. G33 is the only variant that never lets the hub run below 3.0 V; margin 0.06-0.09 V is thin but positive. K33 releases at 3.0 V maximum and leaves 0.14 V uncovered."
+  },
+  {
+   "id": "usbhub-C4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "USB251xB data sheet (web): one port 70/80 mA, +25 mA for each further port, so USB2514B 80 + 75 = 155 mA maximum against 120 mA in top.py. TPS2054B (web): IOS 0.75/1/1.25 A at 25 C, 0.7-1.3 A over temperature; OC deglitch 4/8/15 ms; 500 mA continuous. README item 5 does say 'near 0.5 A'.",
+   "correction": "The bus-powered budget itself is README item 5; new are the hub current and the true switch limit. A shorted port can draw 1.3 A plus the hub upstream.",
+   "fix_ok": "Yes. Also change U102's declared heat from 0.23 W to (5.25 - 3.3) x 0.16 = 0.31 W and VDDA33's current in top.py, then run the gates again."
+  },
+  {
+   "id": "usbhub-C5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "clean.kicad_pcb: 0 'TestPoint' matches; 62 footprints = 58 parts + 4 unplated holes; no designs/usbhub/bringup folder.",
+   "correction": "The free area is not lost when C1 is fixed: USB1046 ends at y=114.2 where the plug ends at 121.3, so about 7 mm more depth becomes free.",
+   "fix_ok": "Yes; merge with L6's list."
+  },
+  {
+   "id": "usbhub-L1",
+   "verdict": "CONFIRMED",
+   "severity": "blocks",
+   "duplicate_of": "usbhub-C1",
+   "what_i_checked": "Same fault as C1. The mirrored pin order was redone from the footprints (see C1) and is right. Side effect claimed for turning U201 by 180 deg (rot 90 to 270) computed from board.e.json: pads 1-9 now face down at y=136.94, x=135.5 (pad 1, DN1 D-) to 139.5 (pad 9, DN4 D+); after the turn they face up and read, left to right, 9,8,7,6,5,4,3,2,1 = DN4 D+, D-, DN3 D+, D-, VDDA33, DN2 D+, D-, DN1 D+, D-. The polarity then matches a female part.",
+   "correction": "The 'useful side effect' leaves out two costs. (1) The port order reverses: DN4 is at the left, so the left socket must become port 4, or PRTPWR, OCS and U301 outputs must be renumbered with it. (2) Upstream pads 30/31, XTAL 32/33, PLLFILT and RBIAS move from the hub's left side (x=134.56) to its right (x=140.44), away from the USB-C at the left edge; the upstream pair, 31.5 mm on F.Cu today without a via, must go round or under the hub, and crystal, C211/C212 and R201 must be placed again.",
+   "fix_ok": "Named part: GCT USB1046-GF-0190-L-B-A, female USB 2.0 Type-A, SMD signal pins with through-hole shell legs, KiCad Connector_USB:USB_A_Receptacle_GCT_USB1046, LCSC C6307429 (code from the LCSC page address in a web search; stock and maker's drawing NOT read). Turning U201 is a real option (four pairs lose their vias, one gets longer), not a free gain. The other option keeps U201 and reverses D+/D- once per port at the two vias each downstream net already has. The hub's own D+/D- swap (register FAh) needs SMBus or EEPROM, not a strap, so it is not available here."
+  },
+  {
+   "id": "usbhub-L2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Pitch 15.0 mm from mech.json and the board. 16 mm x 8 mm maximum plug overmold: only the reviewer's Wikipedia number and my memory of the USB 2.0 plug drawing; a new search gave no maker's or USB-IF page I could open. The female part settles it anyway: USB1046 courtyard 15.5 mm > 15.0. Fit at 17 mm: centres 110.5/127.5/144.5/161.5, bodies x=103.25-168.75, courtyards 102.75-169.25. The unplated holes H1 (101.4-103.6) and H2 (168.4-170.6) then lie under the connector bodies.",
+   "correction": "The 'side effect' (0.5 mm between shells) is in fact a courtyard violation. The board width is enough; only the top two holes are in the way.",
+   "fix_ok": "Yes. Concrete: 17 mm pitch, 72 mm width kept, H1 and H2 moved to about y=117.3 (x=102.5 and 169.5): below the connector courtyards (end y=114.7) and above J101's (starts y=122.6). Fallback if the holes must stay: 15.5 mm pitch needs 62 mm and fits between the hole courtyards (105.0-167.0), but wide plugs then collide."
+  },
+  {
+   "id": "usbhub-L3",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Geometry redone: J101 at x=104.2, rot -90, F.Fab front at local y=3.65, so the mouth is at x=100.55, 0.55 mm behind the edge; the courtyard (4.15 + line) ends at x=100.005, so the part was set by its courtyard. The consequence is not proven: overmold height, connector height and mated gap are from memory in the finding, and the HRO drawing could not be read by me either.",
+   "correction": "State it as 'mouth recessed 0.55 mm, plug seating not proven'. Not a proven latch fault.",
+   "fix_ok": "Yes and cheap since the board is laid out again: x=103.65 (flush). At 103.15 the front shell pads start at x=101.30, 1.3 mm from the edge: arithmetic right. R101, R102, U101 and the VBUS link move with it. Take the final value from the HRO drawing; same change on pdtap and usbdev."
+  },
+  {
+   "id": "usbhub-L4",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Tracks confirmed: VBUS F.Cu x=105.3, y=126.1-129.9, 1.0 mm, feeds 0.3 mm at y=125.8 and 130.2; USB_UP_DP at x=107.24, y=127.75-128.75, 0.25 mm. Body outline x=100.55-107.85, SH pads on GND, no fuse ahead of FB101. Whether the shell's underside is metal on the board there is unknown (drawing not read).",
+   "correction": "Correct as a risk only; the finding already says so.",
+   "fix_ok": "VBUS part: yes. D+ part: a B.Cu loop adds two vias to a 480 Mbit/s net; do that only if the drawing shows no standoff."
+  },
+  {
+   "id": "usbhub-L5",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "All nine vias (x=136/137.5/139, y=132.6/134/135.4, 0.3 mm) lie inside the 0.99 mm paste windows; plugging, filling and capping are off. Hole volume pi x 0.15^2 x 1.6 = 0.113 mm3 against 0.059 mm3 solder per window: right. I then tested the proposed new via spots against the B.Cu tracks.",
+   "correction": "The first fix shorts the board as routed: vias at x=136.88 and 138.12 land on the B.Cu tracks USB_DN2_DP (x=136.90, y=130.5-137.75) and USB_DN3_DM (x=138.10), overlapping by 0.335 mm.",
+   "fix_ok": "Not as written. For the present routing order plugged/filled and capped vias. If the pairs are routed again (needed for C1) and no longer pass under the hub, the gap positions work."
+  },
+  {
+   "id": "usbhub-L6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "usbhub-C5",
+   "what_i_checked": "0 gr_text and 0 test points in clean.kicad_pcb; 62 footprints = 58 + 4 holes; drc.json: 102 silk_overlap entries, 33 of them reference over reference.",
+   "correction": "The test-point half repeats C5; missing port, host and revision labels and unreadable references are new.",
+   "fix_ok": "Yes."
+  }
+ ],
+ "missed": [
+  {
+   "severity": "improve",
+   "title": "The plug-in charge counts the capacitors behind the LDO too, and may exceed the USB inrush limit",
+   "evidence": "The circuit review lists '4.7 uF + 0.2 uF after the bead stays under 10 uF' as checked OK. The LDO passes the charge of the 3V3 side as well: C102, C208, C205 = 3 x 4.7 uF plus about 0.2 uF = 14.3 uF to 3.3 V. Charge = 4.9 x 5 + 14.3 x 3.3 = 72 uC against 10 uF x 5 V = 50 uC. Nominal values; DC bias lowers them. The rule that charge behind a regulator counts (USB 2.0 section 7.2.4.1) is from memory. The checklist asks for these three capacitors, so real hosts very likely accept it.",
+   "fix": "Measure plug-in current at bring-up; if it matters, reduce C102 to 2.2 uF (the LDO's minimum) or add a soft-start load switch.",
+   "general_rule": "For a USB-powered board, sum the charge of every capacitor that fills at plug-in, including those behind a linear regulator, and compare it with 50 uC."
+  }
+ ]
+}

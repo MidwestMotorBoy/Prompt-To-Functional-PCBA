@@ -1,0 +1,202 @@
+{
+ "board": "pdtap",
+ "role": "circuit",
+ "findings": [
+  {
+   "id": "pdtap-C1",
+   "severity": "should_fix",
+   "title": "The board asks for 20 V, which PD chargers of 45 W and below need not offer, although it only needs about 17 W",
+   "where": "U101.CFG1 (pin 9), net PD_CFG1, R103 DNP; requirements SRC-001 and SRC-002",
+   "evidence": "CFG1 open requests 20 V (CH224K datasheet 5.2.1: 6.8k = 9 V, 24k = 12 V, 56k = 15 V, NC = 20 V; two copies read). Renesas 'USB Power Delivery 02', Table 1 'Normative Voltages and Currents for source': 5 V up to 15 W, 9 V from 15 W, 15 V from 27 W, 20 V only from 45 W. SRC-002's rationale says 'a 30 W charger is enough'; that is only true of a 30 W charger that happens to list the optional 20 V. Load need: 5.08 V x 3 A = 15.2 W, /0.92 = 16.6 W, so 1.84 A at 9 V. A 20 W charger commonly lists 9 V 2.22 A (memory) and would carry it. What the CH224K does when 20 V is not listed is not stated in any of the three datasheet copies read.",
+   "evidence_source": "web",
+   "consequence": "With a common 20 to 30 W phone charger the result is undefined: it may stay at 5 V, so the board cannot give 5 V 3 A, although the charger has the power at 9 V.",
+   "fix": "Fit R103 = 6.8k 1 % (9 V). The code is the same in the CH224K and CH224A tables, so it does not wait for that decision. Declare VBUS at 2 A for the re-layout, tell firmware the expected VIN is 9 V (VIN_SNS 1.17 V), and change SRC-001/002 to 9 V, 2 A (about 20 W). R101 then dissipates (9-3.3)^2/1k = 0.03 W instead of 0.28 W, the buck runs cooler, and surge margin to its 30 V limit grows. If 20 V is kept, state 'charger must list 20 V' in the README and requirements.",
+   "confidence": 0.8,
+   "missed_because": "The gates check that parts survive 20 V, not whether the requested contract is one that ordinary chargers must offer. The requirement was marked assumed/open and its rationale compared watts only.",
+   "general_rule": "For a PD sink, request the lowest voltage whose normative source power covers the load, and check it against the PD power-rule table; write down what the board does when the source does not list that voltage.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-C2",
+   "severity": "should_fix",
+   "title": "The 75 pF feed-forward capacitor of TI's 5 V design is missing across the top feedback resistor",
+   "where": "U201.FB (pin 4), R201 100k between 5V and FB, C204/C205/C304",
+   "evidence": "TPS54302 SLVSDG6C Fig. 7-1 (p.14) shows C6 = 75 pF across the 100k. Table 7-2 (p.18), 5 V row: 10 uH, 44 uF, 100k, 13.3k, 75 pF. The board copies every other value of that row. Section 7.2.3.5.3: with low-ESR ceramic outputs 'it could result in low phase margin'. The netlist has only R201, R202 and U201.4 on FB. Eq. 14: fo = 5.1/(5 V x 44 uF) = 23 kHz; eq. 16 then gives 1/(2 pi x 23k x 100k) = 69 pF. All output capacitors here are X5R/X7R MLCC.",
+   "evidence_source": "datasheet",
+   "consequence": "The buck may ring on load steps (0.3 to 3 A) or show low phase margin; without a footprint there is no neat way to add the part.",
+   "fix": "Add a 75 pF (68 or 82 pF) 50 V C0G 0402/0603 directly across R201, next to U201.4, before the re-layout. Check it with the load step already in the bring-up plan (S4D.STEP.load).",
+   "confidence": 0.88,
+   "missed_because": "The gate checks the divider ratio only. The bring-up plan merely asks later 'whether a feed-forward capacitor is needed'; the TI PDF could not be read when the circuit was written.",
+   "general_rule": "Compare every regulator part by part with the maker's reference schematic and its recommended-values table row; each part that is in the reference but not on the board needs a written reason.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "pdtap-C3",
+   "severity": "should_fix",
+   "title": "The output switch has no real soft start, so a load with a large input capacitor pulls down the rail that powers the MCU",
+   "where": "Q301, C308 (gate to source), R305, R306, 5V rail, U401.VIN",
+   "evidence": "The bring-up plan (S4C.V.dip) already doubts this network; new here is the size of the effect and that the design needs a change. C308 is gate to source, so it delays turn-on but does not limit dV/dt: (R305||R306) x C308 = 9.1k x 100n = 0.91 ms, and the gate moves about 4 V/ms through threshold on a 59 S FET (CSD25402Q3A 5.1). Own time-step model (/tmp/pdtap-circuit/sim.py; C204+C205 = 44 uF, buck 23 kHz loop, 5 A limit): no external load C: 5V dips to 4.6 V, 4.4 A peak; 220 uF: 2.3 V, 9.5 A; 470 uF: 1.6 V; 1000 uF: 1.2 V. STM32G030 VPDR is 1.96 to 2.04 V (DS12991, VPDR row), so with 1000 uF the model resets the MCU, if the LDO conducts backwards when 5V is below 3V3 (assumed). Separately, TPS54302 hiccup: overload for 512 cycles (1.28 ms) stops it for 16384 cycles (41 ms) (5.6, 6.3.11). At its 4 A minimum limit it can charge only about (4 - Iload) x 1.28 ms / 5.08 V = 1000 uF with no load current, 630 uF at 1.5 A, 250 uF at 3 A.",
+   "evidence_source": "computed",
+   "consequence": "Turning the output on into a board or LED strip with several hundred uF makes 5 V and 3V3 collapse; the MCU can reset, which switches the output off, and the board can cycle without ever starting the load.",
+   "fix": "Best: replace Q301/Q302/C308 with a 5 V load switch or eFuse of at least 4 A with adjustable slew rate and current limit (ideally reverse blocking), set for about 5 ms rise. That also handles the output short and back-feed hazards in the bring-up plan. Cheaper: move the capacitor from gate-source to gate-drain and raise R306 for a 5 ms ramp (470 uF then takes 0.47 A), rechecking turn-off time. State the maximum load capacitance.",
+   "confidence": 0.72,
+   "missed_because": "The part note claims 'about 1 ms turn-on, so the rail does not dip'; the gate cannot simulate it and accepts the note.",
+   "general_rule": "A capacitor from gate to source only delays a load switch; slew control needs gate-to-drain capacitance or a controlled gate current. Compute inrush for a stated maximum load capacitance, and check that the controller's own supply survives it.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-C4",
+   "severity": "should_fix",
+   "title": "The PD chip choice is still open, and the circuit as drawn is not right for the CH224A",
+   "where": "U101 pins 1, 8, 9; R101, R102, R103, C102; limits/CH224K.json",
+   "evidence": "docs/sourcing/replacements.md: CH224K (C970725) has 0 in stock, CH224A (C42459160) 43,470, same ESSOP-10 pin order. WCH CH224 datasheet V2.1 (atta.szlcsc.com PDF, read through WebFetch, twice for the numbers used): on the CH224A pin 1 is VHV (32 V input, 1 uF to GND, 'mind the voltage rating'), VBUS must be shorted to VHV, CFG1 is limited to 3.8 V, 20 V needs 120k on CFG1, and an open CFG1 is not specified; section 7.2.1: short or 0 ohm R1 and R2 and change Rset. The board has R101 = 1k, R102 = 10k, CFG1 open and a 25 V C102. With 0 ohm links C102 sits on VBUS, where D101 clamps at 27.7 V. For the CH224K, section 6.2's figure carries the labels 1k, 10k and 1 uF, which agree with R101, R102 and C102.",
+   "evidence_source": "web",
+   "consequence": "The CH224K version cannot be bought at JLC now. A CH224A dropped into the same circuit has an unspecified voltage request and its supply behind 1k.",
+   "fix": "KEEP CH224K: consign the chip; keep R101 1k, R102 10k, C102; keep R101 in 1206 if 20 V stays (0.28 W); look at figure 6.2 to confirm which resistor goes to which pin; CC pins stand only 8 V, so a CC-to-VBUS short at 20 V is over their limit. USE CH224A (recommended): R101 = R102 = 0 ohm; R103 fitted, 6.8k for 9 V or 120k for 20 V, never open; C102 1 uF 50 V X7R (0805); own limits file (VHV, VBUS, CC, PG 32 V; CFG1, DP, DM 3.8 V; CFG2/3 6.5 V); PD_VDD max_v 21 V; drop the U101.VBUS waiver. CC pins then stand 32 V. Confirm with WCH whether DP and DM stay shorted for PD-only use; the CH224A text does not say.",
+   "confidence": 0.85,
+   "missed_because": "The intent gate checks values against the CH224K file and never sees stock; the sourcing stage found the substitute but nothing carried its four value changes back into the design.",
+   "general_rule": "A pin-compatible substitute is a circuit change: re-run the pin table, strap table and absolute maximums for the new part and hold the design 'not buildable' until that is done.",
+   "checkable": "reviewer"
+  },
+  {
+   "id": "pdtap-C5",
+   "severity": "should_fix",
+   "title": "Buck and inductor heat are declared too low; on the design's own thermal figure the buck passes 125 C",
+   "where": "U201, L201; top.py heat() lines; requirements budgets.power and budgets.thermal",
+   "evidence": "TPS54302 Fig. 7-2 (p.19) read from the picture: about 90.5 % at 24 V in, 3 A, and about 92.5 % at 12 V, so roughly 91 % at 20 V: loss 15/0.91 - 15 = 1.48 W including TI's inductor. Taking about 0.25 W for that inductor leaves about 1.2 W in the IC against 0.75 W declared. With the budget's own 90 K/W: 25 + 1.2 x 90 = 133 C, over the 125 C recommended maximum. With the EVM's 57.2 C/W (section 5.4): 94 C. L201: a distributor listing gives SRP7028A-100M as 3.5 A, 85 mohm max (web search title), so 9 x 0.085 = 0.77 W against 0.35 W declared from '30 mohm'. The 91 % board efficiency (EFF-001) is then not met either.",
+   "evidence_source": "computed",
+   "consequence": "In still air at 3 A the buck runs far hotter than the plan expects and may shut down thermally if the copper is not as good as TI's evaluation board.",
+   "fix": "Declare U201 1.2 W (about 0.95 W at 9 to 12 V in). Give the re-layout a GND and VIN copper area with vias comparable to the EVM. When replacing L201 (README item 2) ask for Isat at least 6 A and DCR 30 mohm or less at 10 uH; that is probably a larger body than 7 x 7 mm, so choose it before placement. Requesting 9 V (C1) also cuts the loss.",
+   "confidence": 0.7,
+   "missed_because": "heat() values are typed-in estimates that the thermal budget trusts; requirements.yaml noticed that 1.10 W and 91 % disagree but left it as a comment.",
+   "general_rule": "Take converter loss from the maker's efficiency curve at the real input voltage and load, then split it; an estimate that disagrees with the declared efficiency must fail the budget.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-C6",
+   "severity": "improve",
+   "title": "Nothing lights until firmware is written, and there are no test points on the rails",
+   "where": "D401 (PA8 via R403), D402 (PB3 via R404), nets VBUS, 5V, 3V3, SW_GATE, PD_OK_N",
+   "evidence": "Both LEDs are driven only by MCU pins, there is no LED on any rail, and the switch is off by default (R305, R307). The netlist has no test-point parts; the bring-up plan itself proposes soldering wires to C202 because 'the board has no test pads'. No firmware exists (README item 8).",
+   "evidence_source": "computed",
+   "consequence": "A freshly assembled board plugged into a good charger looks dead: no light and 0 V on the terminal. The user cannot tell a missing PD contract from a dead buck.",
+   "fix": "Add a power LED from 3V3 (1 to 2.2k, not MCU-driven) and pads for VBUS, 5V, 5V_OUT, 3V3, PD_OK_N, ISENSE and two GND during the re-layout.",
+   "confidence": 0.8,
+   "missed_because": "The LEDs satisfy 'status LEDs' in the requirement and no check asks what a blank board shows.",
+   "general_rule": "At least one indicator must work with a blank MCU, and each rail and state signal used by the bring-up plan needs a probe point.",
+   "checkable": "code"
+  },
+  {
+   "id": "pdtap-C7",
+   "severity": "improve",
+   "title": "The CH224K limits file gives CFG1 a 13.5 V maximum; the datasheet says 8 V",
+   "where": "designs/pdtap/limits/CH224K.json, abs_max entry ['VBUS','CFG1']",
+   "evidence": "WCH CH224 datasheet V2.1 (atta.szlcsc.com PDF, read through WebFetch, twice for the numbers used), 8.1.3: VBUS pin -0.5 to 13.5 V; 'CC1, CC2, CFG1' -0.5 to 8 V. The file groups CFG1 with VBUS at 13.5 V. No harm on this board: CFG1 only meets R103.",
+   "evidence_source": "web",
+   "consequence": "A later design that ties CFG1 to a 9 to 12 V node would pass the gate and damage the pin.",
+   "fix": "Move CFG1 to the 8 V group and cite the V2.1 section. Do not reuse the file for the CH224A, whose CFG1 limit is 3.8 V.",
+   "confidence": 0.8,
+   "missed_because": "The file was written from a web summary and marked so; the gate treats an unverified limit like a verified one.",
+   "general_rule": "A limit read second-hand must be marked unverified in a way the gate reports, and rechecked per pin once the datasheet is available.",
+   "checkable": "reviewer"
+  }
+ ],
+ "known_status": [
+  {
+   "item": "README 1: R102/R101 values unconfirmed",
+   "status": "UNCLEAR",
+   "note": "V2.1 section 6.2 figure labels (1k, 10k, 1 uF) agree with the design; which resistor goes to which pin was not seen because only the text was readable. An older copy also says the CH224K VBUS pin may be left open in PD-only use. R101 is a 1206 in the circuit, so its 0.28 W is fine."
+  },
+  {
+   "item": "README 2: L201 rated 3.5 A",
+   "status": "STILL THERE",
+   "note": "top.py still names SRP7028A-100M; see C5 for its resistance."
+  },
+  {
+   "item": "README 3: D101 clamp",
+   "status": "FIXED",
+   "note": "TVS2200DRVR in the circuit; not on the old board."
+  },
+  {
+   "item": "README 4: Q301 pin map",
+   "status": "FIXED",
+   "note": "CSD25402Q3A p.1 top view: D 1-3, G 4, S 5-8 and pad; matches the netlist. The README item can be closed."
+  },
+  {
+   "item": "README 5: BOM lines without LCSC number, stock",
+   "status": "STILL THERE",
+   "note": "J301, J401, J402, L201, R202, SW401, TH301 have none; CH224K has no stock."
+  },
+  {
+   "item": "README 6/7: 6-layer stack, silkscreen, via-in-pad, rotations",
+   "status": "UNCLEAR",
+   "note": "Layout items of the outdated board; not reviewed."
+  },
+  {
+   "item": "README 8: no independent review, bring-up plan or firmware",
+   "status": "STILL THERE",
+   "note": "The plan now exists and this is a review; firmware is still missing."
+  },
+  {
+   "item": "SUMMARY: R101 0603 overload",
+   "status": "FIXED",
+   "note": "1206, CRCW1206-HP."
+  },
+  {
+   "item": "SUMMARY: D101 SMAJ20A clamp and standoff",
+   "status": "FIXED",
+   "note": ""
+  },
+  {
+   "item": "SUMMARY: D301 SMAJ5.0A standoff margin",
+   "status": "STILL THERE",
+   "note": "Buck set point can reach 5.20 V plus resistor tolerance."
+  },
+  {
+   "item": "SUMMARY: TPS54302 current margin",
+   "status": "STILL THERE",
+   "note": "Peak 3.47 A nominal at 20 V, about 3.8 A worst case, against 4 A minimum."
+  },
+  {
+   "item": "SUMMARY: Q301 pinout / slow turn-off",
+   "status": "FIXED",
+   "note": "Both were judged not real; I agree on the pinout. The slow turn-off remains a protection limit, named in the bring-up plan."
+  },
+  {
+   "item": "Bring-up hazards: back-feed through Q301, output short collapses 3V3, enabling the output on a 5 V port, header 3V3 pins",
+   "status": "STILL THERE",
+   "note": "No circuit change; the first three rely on procedure or firmware. The eFuse in C3 would remove the first two."
+  }
+ ],
+ "checked_ok": [
+  "TPS54302 pins 1 GND, 2 SW, 3 VIN, 4 FB, 5 EN, 6 BOOT match Table 4-1; EN open means enabled",
+  "5 V set point: 0.596 x (1 + 100/13.3) = 5.08 V; with VFB 0.581 to 0.611 V and 3 A drops, about 4.88 to 5.13 V at the terminal before copper and resistor tolerance",
+  "Inductor ripple 0.95 A at 20 V; bootstrap 100 nF; 10 uF + 100 nF input matches Fig. 7-1",
+  "INA180A2IDBVR pinout is the A version (1 OUT, 2 GND, 3 IN+, 4 IN-, 5 VS); 10 ohm filter resistors are at TI's limit and add 0.89 % gain error (9.1.3); 1.5 V at 3 A, full scale 6.5 A",
+  "STM32G030F6 TSSOP-20 pins against Fig. 4 and Table 12: supply, NRST, ADC pins, SWD, USART2, the PA9/PA10 remap for I2C1, button, LEDs",
+  "CSD25402Q3A pinout, 20 V / 12 V ratings against 5.5 V, 8.9 mohm max at 4.5 V, 0.08 W at 3 A",
+  "CH224K pins 1 to 11 against datasheet table 4-2 (web); DP shorted to DM and off the connector as section 5.5 asks; CFG2/CFG3 open allowed in single-resistor mode; no external CC pull-downs in WCH's CH224K figure labels",
+  "CH224K VDD: 16.7 mA at 20 V is inside the 30 mA shunt limit and 55 mW is under 400 mW",
+  "Output is off with the MCU blank, in reset or unpowered (R305, R307)",
+  "VIN_SNS 2.74 V at 21 V and VOUT_SNS 2.75 V at 5.5 V stay under 3.3 V"
+ ],
+ "good_practice": [
+  "SWD header order 3V3, SWCLK, GND, SWDIO, NRST matches ST's 5-pin order (memory)",
+  "P-FET switch is off by pull resistors in both stages, so firmware is never needed for safety at power-up",
+  "UART on PA2/PA3 is wired to the header",
+  "TVS chosen by clamp voltage against the buck's absolute maximum, not by standoff alone",
+  "The outdated fab package says so at the top of ORDER-NOTES.md",
+  "Unverified datasheet values are written as such, with the open question in the waiver"
+ ],
+ "not_checked": [
+  "CH224K and CH224A figures: the PDF was readable only as text through WebFetch (direct download blocked), so resistor-to-pin wiring in the figures was not seen",
+  "CH224K behaviour when the charger lacks the requested voltage, and PG in that state: not in the datasheets read; needs a bench test",
+  "Exposed-pad size of the CH224A against the CH224K footprint",
+  "DC-bias loss of C202, C204, C205, C304: no maker curve available",
+  "SRP7028A-100M datasheet itself; 85 mohm comes from a search result title",
+  "AP2112 reverse conduction, assumed in the C3 model",
+  "Web fetch budget ran out before a second look at the PD power-rule table",
+  "Live stock; the figures are those in docs/sourcing",
+  "The routed board and fab files, which are out of date"
+ ]
+}

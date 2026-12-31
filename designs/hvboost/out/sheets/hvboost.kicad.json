@@ -48,17 +48,17 @@
    "lib": "Device:C_Polarized",
    "sheet": "/Input/",
    "fields": {
-    "LCSC": "",
-    "MPN": "35 V 100 uF 6.3x7.7 aluminium",
-    "Notes": "carries part of the 0.85 A rms inductor ripple: ripple rating not checked",
+    "LCSC": "C2836437",
+    "MPN": "RVE100UF35V67RV0072",
+    "Notes": "0.23 A at 120 Hz, 0.6 ohm at 100 kHz (order-code data): the 2 x 10 uF ceramics carry most of the ripple",
     "Footprint": "Capacitor_SMD:CP_Elec_6.3x7.7",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "35 V 100 uF 6.3x7.7 aluminium",
-    "Notes": "carries part of the 0.85 A rms inductor ripple: ripple rating not checked",
+    "LCSC": "C2836437",
+    "MPN": "RVE100UF35V67RV0072",
+    "Notes": "0.23 A at 120 Hz, 0.6 ohm at 100 kHz (order-code data): the 2 x 10 uF ceramics carry most of the ripple",
     "Sheetname": "Input",
     "Sheetfile": "input.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -71,7 +71,7 @@
    "lib": "Device:D_TVS",
    "sheet": "/Input/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C151254",
     "MPN": "SMBJ16A",
     "Notes": "unidirectional: pad 1 is the cathode, on V12",
     "Footprint": "Diode_SMD:D_SMB",
@@ -79,12 +79,35 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C151254",
     "MPN": "SMBJ16A",
     "Notes": "unidirectional: pad 1 is the cathode, on V12",
     "Sheetname": "Input",
     "Sheetfile": "input.kicad_sch",
     "ki_keywords": "diode TVS thyrector",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "D102": {
+   "value": "BZT52C12",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "lib": "Device:D_Zener",
+   "sheet": "/Input/",
+   "fields": {
+    "LCSC": "C173429",
+    "MPN": "BZT52C12",
+    "Notes": "holds VGS of Q101 under 12.7 V when V12 surges to 26 V",
+    "Footprint": "Diode_SMD:D_SOD-123",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C173429",
+    "MPN": "BZT52C12",
+    "Notes": "holds VGS of Q101 under 12.7 V when V12 surges to 26 V",
+    "Sheetname": "Input",
+    "Sheetfile": "input.kicad_sch",
+    "ki_keywords": "diode",
     "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
    }
   },
@@ -94,17 +117,17 @@
    "lib": "Device:Fuse",
    "sheet": "/Input/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 2 A time-lag, 32 V or more",
-    "Notes": "part not chosen: I2t must be under the TVS's forward surge rating (reverse-supply case)",
+    "LCSC": "C187611",
+    "MPN": "0468002.NRHF",
+    "Notes": "Slo-Blo 63 V, melting I2t 0.51 A2s; for a short on the board, not for a reversed supply (Q101 does that)",
     "Footprint": "Fuse:Fuse_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 2 A time-lag, 32 V or more",
-    "Notes": "part not chosen: I2t must be under the TVS's forward surge rating (reverse-supply case)",
+    "LCSC": "C187611",
+    "MPN": "0468002.NRHF",
+    "Notes": "Slo-Blo 63 V, melting I2t 0.51 A2s; for a short on the board, not for a reversed supply (Q101 does that)",
     "Sheetname": "Input",
     "Sheetfile": "input.kicad_sch",
     "ki_keywords": "fuse",
@@ -117,21 +140,63 @@
    "lib": "Connector:Screw_Terminal_01x02",
    "sheet": "/Input/",
    "fields": {
-    "LCSC": "",
-    "MPN": "MKDS 1,5/2-5,08 (1715721)",
+    "LCSC": "C480516",
+    "MPN": "1715721",
     "Notes": "through-hole: hand-solder or consign",
     "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "MKDS 1,5/2-5,08 (1715721)",
+    "LCSC": "C480516",
+    "MPN": "1715721",
     "Notes": "through-hole: hand-solder or consign",
     "Sheetname": "Input",
     "Sheetfile": "input.kicad_sch",
     "ki_keywords": "screw terminal",
     "ki_fp_filters": "TerminalBlock*:*"
+   }
+  },
+  "Q101": {
+   "value": "AO4485",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "lib": "hvboost:AO4485_PMOS",
+   "sheet": "/Input/",
+   "fields": {
+    "LCSC": "C51499",
+    "MPN": "AO4485",
+    "Notes": "40 V P-FET, 23 mohm max hot: 8 mW at the 0.6 A of 9 V in. Drain to the fuse, source to V12",
+    "Footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C51499",
+    "MPN": "AO4485",
+    "Notes": "40 V P-FET, 23 mohm max hot: 8 mW at the 0.6 A of 9 V in. Drain to the fuse, source to V12",
+    "Sheetname": "Input",
+    "Sheetfile": "input.kicad_sch"
+   }
+  },
+  "R101": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Input/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "Input",
+    "Sheetfile": "input.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
    }
   },
   "C201": {
@@ -177,21 +242,21 @@
    }
   },
   "C203": {
-   "value": "4.7u 16V",
+   "value": "4.7u 25V",
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0805 X7R 4.7 uF 16 V",
+    "LCSC": "C98195",
+    "MPN": "CL21B475KAFNNNE",
     "Notes": "gate-drive reservoir (datasheet: 4.7 uF minimum on INTVCC)",
     "Footprint": "Capacitor_SMD:C_0805_2012Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0805 X7R 4.7 uF 16 V",
+    "LCSC": "C98195",
+    "MPN": "CL21B475KAFNNNE",
     "Notes": "gate-drive reservoir (datasheet: 4.7 uF minimum on INTVCC)",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
@@ -200,20 +265,22 @@
    }
   },
   "C204": {
-   "value": "100n 50V",
+   "value": "10n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104",
+    "LCSC": "C57112",
+    "MPN": "0603B103K500NT",
+    "Notes": "was 100 nF: smaller so that Q202 empties it in microseconds",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104",
+    "LCSC": "C57112",
+    "MPN": "0603B103K500NT",
+    "Notes": "was 100 nF: smaller so that Q202 empties it in microseconds",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -291,15 +358,15 @@
    "lib": "Device:C",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 X7R 100 nF 250 V",
+    "LCSC": "C106241",
+    "MPN": "CC1206KKX7RYBB104",
     "Footprint": "Capacitor_SMD:C_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 X7R 100 nF 250 V",
+    "LCSC": "C106241",
+    "MPN": "CC1206KKX7RYBB104",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -312,15 +379,15 @@
    "lib": "Device:C",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1812 X7R 1 uF 250 V",
+    "LCSC": "C381468",
+    "MPN": "FS43X105K251EGG",
     "Footprint": "Capacitor_SMD:C_1812_4532Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1812 X7R 1 uF 250 V",
+    "LCSC": "C381468",
+    "MPN": "FS43X105K251EGG",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -333,15 +400,61 @@
    "lib": "Device:C",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1812 X7R 1 uF 250 V",
+    "LCSC": "C381468",
+    "MPN": "FS43X105K251EGG",
     "Footprint": "Capacitor_SMD:C_1812_4532Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1812 X7R 1 uF 250 V",
+    "LCSC": "C381468",
+    "MPN": "FS43X105K251EGG",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C211": {
+   "value": "1n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C1588",
+    "MPN": "CL10B102KB8NNNC",
+    "Notes": "against pickup from the switch node",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1588",
+    "MPN": "CL10B102KB8NNNC",
+    "Notes": "against pickup from the switch node",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C212": {
+   "value": "22p 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C1653",
+    "MPN": "CL10C220JB8NNNC",
+    "Notes": "data sheet: 10 to 100 pF on VC against ripple and pickup; 106 kHz with R204, costs about 4 deg of phase margin",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1653",
+    "MPN": "CL10C220JB8NNNC",
+    "Notes": "data sheet: 10 to 100 pF on VC against ripple and pickup; 106 kHz with R204, costs about 4 deg of phase margin",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -354,7 +467,7 @@
    "lib": "hvboost:ES1G",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
+    "LCSC": "C124478",
     "MPN": "ES1G",
     "Notes": "400 V 1 A ultrafast (35 ns)",
     "Footprint": "Diode_SMD:D_SMA",
@@ -362,7 +475,7 @@
     "Description": ""
    },
    "props": {
-    "LCSC": "",
+    "LCSC": "C124478",
     "MPN": "ES1G",
     "Notes": "400 V 1 A ultrafast (35 ns)",
     "Sheetname": "Boost",
@@ -370,22 +483,22 @@
    }
   },
   "D202": {
-   "value": "SMAJ180A",
+   "value": "SMAJ170A",
    "footprint": "Diode_SMD:D_SMA",
    "lib": "Device:D_TVS",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "SMAJ180A",
-    "Notes": "unidirectional: pad 1 is the cathode, on HV",
+    "LCSC": "C148218",
+    "MPN": "SMAJ170A",
+    "Notes": "unidirectional: pad 1 is the cathode, on HV. Own copper to the output, apart from the feedback's (README)",
     "Footprint": "Diode_SMD:D_SMA",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "SMAJ180A",
-    "Notes": "unidirectional: pad 1 is the cathode, on HV",
+    "LCSC": "C148218",
+    "MPN": "SMAJ170A",
+    "Notes": "unidirectional: pad 1 is the cathode, on HV. Own copper to the output, apart from the feedback's (README)",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "diode TVS thyrector",
@@ -400,7 +513,7 @@
    "fields": {
     "LCSC": "C81598",
     "MPN": "1N4148W",
-    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it",
+    "Notes": "keeps FBX under its 6 V limit if R212 opens: up to 0.2 mA goes into the 3.3 V rail",
     "Footprint": "Diode_SMD:D_SOD-123",
     "Datasheet": "",
     "Description": ""
@@ -408,7 +521,7 @@
    "props": {
     "LCSC": "C81598",
     "MPN": "1N4148W",
-    "Notes": "keeps FBX under its 6 V limit if R212 opens or D202 shorts: the current goes into the 3.3 V rail, where shunt U403 takes it",
+    "Notes": "keeps FBX under its 6 V limit if R212 opens: up to 0.2 mA goes into the 3.3 V rail",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "diode",
@@ -422,16 +535,16 @@
    "sheet": "/Boost/",
    "fields": {
     "LCSC": "C2286",
-    "MPN": "0603 red LED",
-    "Notes": "HIGH VOLTAGE PRESENT: lit from about 20 V up, with or without firmware",
+    "MPN": "KT-0603R",
+    "Notes": "HIGH VOLTAGE PRESENT: starts to glow at 30-35 V, clear at 171 V, with or without firmware",
     "Footprint": "LED_SMD:LED_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
     "LCSC": "C2286",
-    "MPN": "0603 red LED",
-    "Notes": "HIGH VOLTAGE PRESENT: lit from about 20 V up, with or without firmware",
+    "MPN": "KT-0603R",
+    "Notes": "HIGH VOLTAGE PRESENT: starts to glow at 30-35 V, clear at 171 V, with or without firmware",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "LED diode",
@@ -462,22 +575,22 @@
    }
   },
   "L201": {
-   "value": "33u 2.6A",
-   "footprint": "Inductor_SMD:L_Sunlord_SWRB1205S",
+   "value": "33u 3.7A",
+   "footprint": "Inductor_SMD:L_Bourns_SRR1210A",
    "lib": "Device:L",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "C169386",
-    "MPN": "SWRB1205S-330MT",
-    "Notes": "saturation current must be above the 2.55 A current limit: NOT confirmed for this part",
-    "Footprint": "Inductor_SMD:L_Sunlord_SWRB1205S",
+    "LCSC": "C3224641",
+    "MPN": "SRR1210-330M",
+    "Notes": "Bourns table: Isat 3.7 A (20 % drop), Irms 4.4 A (40 K rise), 52 mohm max; the current limit is at most 2.58 A. 10 mm high",
+    "Footprint": "Inductor_SMD:L_Bourns_SRR1210A",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C169386",
-    "MPN": "SWRB1205S-330MT",
-    "Notes": "saturation current must be above the 2.55 A current limit: NOT confirmed for this part",
+    "LCSC": "C3224641",
+    "MPN": "SRR1210-330M",
+    "Notes": "Bourns table: Isat 3.7 A (20 % drop), Irms 4.4 A (40 K rise), 52 mohm max; the current limit is at most 2.58 A. 10 mm high",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "inductor choke coil reactor magnetic",
@@ -503,6 +616,29 @@
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "CoolMOS Power MOSFET N-MOS",
     "ki_fp_filters": "TO?252*"
+   }
+  },
+  "Q202": {
+   "value": "MMBT3904",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3904",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C81464",
+    "MPN": "MMBT3904LT1G",
+    "Notes": "over-voltage: pulls SHDN low",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C81464",
+    "MPN": "MMBT3904LT1G",
+    "Notes": "over-voltage: pulls SHDN low",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "NPN Transistor",
+    "ki_fp_filters": "SOT?23*"
    }
   },
   "R201": {
@@ -553,16 +689,16 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0603 1 % 140k",
+    "LCSC": "C22875",
+    "MPN": "0603WAF1403T5E",
     "Notes": "100 kHz (datasheet table 1)",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0603 1 % 140k",
+    "LCSC": "C22875",
+    "MPN": "0603WAF1403T5E",
     "Notes": "100 kHz (datasheet table 1)",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
@@ -618,15 +754,15 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 47 mohm 1 % 0.5 W current-sense",
+    "LCSC": "C201300",
+    "MPN": "STE1206M1W0R047F",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 47 mohm 1 % 0.5 W current-sense",
+    "LCSC": "C201300",
+    "MPN": "STE1206M1W0R047F",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -639,16 +775,16 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0603 1 % 22R",
+    "LCSC": "C23345",
+    "MPN": "0603WAF220JT5E",
     "Notes": "SENSE sources 65 uA: 1.4 mV across 22 ohm",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0603 1 % 22R",
+    "LCSC": "C23345",
+    "MPN": "0603WAF220JT5E",
     "Notes": "SENSE sources 65 uA: 1.4 mV across 22 ohm",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
@@ -662,15 +798,15 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 360k, 200 V working",
+    "LCSC": "C17931",
+    "MPN": "1206W4F3603T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 360k, 200 V working",
+    "LCSC": "C17931",
+    "MPN": "1206W4F3603T5E",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -683,15 +819,15 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 360k, 200 V working",
+    "LCSC": "C17931",
+    "MPN": "1206W4F3603T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 360k, 200 V working",
+    "LCSC": "C17931",
+    "MPN": "1206W4F3603T5E",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -704,15 +840,15 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 360k, 200 V working",
+    "LCSC": "C17931",
+    "MPN": "1206W4F3603T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 360k, 200 V working",
+    "LCSC": "C17931",
+    "MPN": "1206W4F3603T5E",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -725,15 +861,15 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0603 1 % 10.2k",
+    "LCSC": "C22772",
+    "MPN": "0603WAF1022T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0603 1 % 10.2k",
+    "LCSC": "C22772",
+    "MPN": "0603WAF1022T5E",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -746,15 +882,15 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 220k, 200 V working",
+    "LCSC": "C17956",
+    "MPN": "1206W4F2203T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 220k, 200 V working",
+    "LCSC": "C17956",
+    "MPN": "1206W4F2203T5E",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -767,15 +903,15 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 220k, 200 V working",
+    "LCSC": "C17956",
+    "MPN": "1206W4F2203T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 220k, 200 V working",
+    "LCSC": "C17956",
+    "MPN": "1206W4F2203T5E",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -788,15 +924,15 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 180k, 200 V working",
+    "LCSC": "C17923",
+    "MPN": "1206W4F1803T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 180k, 200 V working",
+    "LCSC": "C17923",
+    "MPN": "1206W4F1803T5E",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -809,15 +945,15 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 180k, 200 V working",
+    "LCSC": "C17923",
+    "MPN": "1206W4F1803T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 180k, 200 V working",
+    "LCSC": "C17923",
+    "MPN": "1206W4F1803T5E",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -830,16 +966,16 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0603 1 % 22k",
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
     "Notes": "keeps LED_HV_A near ground if the LED opens",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0603 1 % 22k",
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
     "Notes": "keeps LED_HV_A near ground if the LED opens",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
@@ -853,17 +989,40 @@
    "lib": "Device:R",
    "sheet": "/Boost/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 10k",
+    "LCSC": "C17902",
+    "MPN": "1206W4F1002T5E",
     "Notes": "1206 for its pad gap: OVP_A is at HV if D202 fails short",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 10k",
+    "LCSC": "C17902",
+    "MPN": "1206W4F1002T5E",
     "Notes": "1206 for its pad gap: OVP_A is at HV if D202 fails short",
+    "Sheetname": "Boost",
+    "Sheetfile": "boost.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R219": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Boost/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "D202's leakage must not turn Q202 on",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "D202's leakage must not turn Q202 on",
     "Sheetname": "Boost",
     "Sheetfile": "boost.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -899,16 +1058,16 @@
    "lib": "Connector:Screw_Terminal_01x04",
    "sheet": "/HV Outputs/",
    "fields": {
-    "LCSC": "",
-    "MPN": "MKDS 1,5/4-5,08 (1715747)",
+    "LCSC": "C5443561",
+    "MPN": "1715747",
     "Notes": "through-hole: hand-solder or consign; 2.48 mm between pads",
     "Footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4-5.08_1x04_P5.08mm_Horizontal",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "MKDS 1,5/4-5,08 (1715747)",
+    "LCSC": "C5443561",
+    "MPN": "1715747",
     "Notes": "through-hole: hand-solder or consign; 2.48 mm between pads",
     "Sheetname": "HV Outputs",
     "Sheetfile": "hv_outputs.kicad_sch",
@@ -1044,15 +1203,15 @@
    "lib": "Device:C",
    "sheet": "/MCU/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0805 X7R 1 uF 50 V",
+    "LCSC": "C28323",
+    "MPN": "CL21B105KBFNNNE",
     "Footprint": "Capacitor_SMD:C_0805_2012Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0805 X7R 1 uF 50 V",
+    "LCSC": "C28323",
+    "MPN": "CL21B105KBFNNNE",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -1060,20 +1219,20 @@
    }
   },
   "C402": {
-   "value": "10u 10V",
+   "value": "10u 25V",
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
    "sheet": "/MCU/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0805 X5R 10 uF 10 V",
+    "LCSC": "C15850",
+    "MPN": "CL21A106KAYNNNE",
     "Footprint": "Capacitor_SMD:C_0805_2012Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0805 X5R 10 uF 10 V",
+    "LCSC": "C15850",
+    "MPN": "CL21A106KAYNNNE",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -1081,20 +1240,20 @@
    }
   },
   "C403": {
-   "value": "4.7u 10V",
+   "value": "4.7u 16V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "sheet": "/MCU/",
    "fields": {
     "LCSC": "C19666",
-    "MPN": "CL10A475KQ8NNNC",
+    "MPN": "CL10A475KO8NNNC",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
     "LCSC": "C19666",
-    "MPN": "CL10A475KQ8NNNC",
+    "MPN": "CL10A475KO8NNNC",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -1150,14 +1309,14 @@
    "sheet": "/MCU/",
    "fields": {
     "LCSC": "C57112",
-    "MPN": "CL10B103KB8NNNC",
+    "MPN": "0603B103K500NT",
     "Footprint": "Capacitor_SMD:C_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
     "LCSC": "C57112",
-    "MPN": "CL10B103KB8NNNC",
+    "MPN": "0603B103K500NT",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "cap capacitor",
@@ -1235,15 +1394,15 @@
    "lib": "Device:R",
    "sheet": "/MCU/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 1M, 200 V working",
+    "LCSC": "C17927",
+    "MPN": "1206W4F1004T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 1M, 200 V working",
+    "LCSC": "C17927",
+    "MPN": "1206W4F1004T5E",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1256,15 +1415,15 @@
    "lib": "Device:R",
    "sheet": "/MCU/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 1M, 200 V working",
+    "LCSC": "C17927",
+    "MPN": "1206W4F1004T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 1M, 200 V working",
+    "LCSC": "C17927",
+    "MPN": "1206W4F1004T5E",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1277,15 +1436,15 @@
    "lib": "Device:R",
    "sheet": "/MCU/",
    "fields": {
-    "LCSC": "",
-    "MPN": "1206 1 % 1M, 200 V working",
+    "LCSC": "C17927",
+    "MPN": "1206W4F1004T5E",
     "Footprint": "Resistor_SMD:R_1206_3216Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "1206 1 % 1M, 200 V working",
+    "LCSC": "C17927",
+    "MPN": "1206W4F1004T5E",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1298,15 +1457,15 @@
    "lib": "Device:R",
    "sheet": "/MCU/",
    "fields": {
-    "LCSC": "",
-    "MPN": "0603 1 % 43k",
+    "LCSC": "C23172",
+    "MPN": "0603WAF4302T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "",
-    "MPN": "0603 1 % 43k",
+    "LCSC": "C23172",
+    "MPN": "0603WAF4302T5E",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -1426,7 +1585,7 @@
    "fields": {
     "LCSC": "C41283",
     "MPN": "TL431BIDBZR",
-    "Notes": "3V3 shunt clamp for the D202-short fault (README); off in normal use",
+    "Notes": "3V3 shunt clamp for current that enters through D203 (README); off in normal use",
     "Footprint": "Package_TO_SOT_SMD:SOT-23",
     "Datasheet": "",
     "Description": ""
@@ -1434,11 +1593,218 @@
    "props": {
     "LCSC": "C41283",
     "MPN": "TL431BIDBZR",
-    "Notes": "3V3 shunt clamp for the D202-short fault (README); off in normal use",
+    "Notes": "3V3 shunt clamp for current that enters through D203 (README); off in normal use",
     "Sheetname": "MCU",
     "Sheetfile": "mcu.kicad_sch",
     "ki_keywords": "diode device shunt regulator",
     "ki_fp_filters": "SOT?23*"
+   }
+  },
+  "TP1": {
+   "value": "GND",
+   "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP2": {
+   "value": "GND",
+   "footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Footprint": "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP3": {
+   "value": "V12",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP4": {
+   "value": "3V3",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP5": {
+   "value": "SHDN",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP6": {
+   "value": "INTVCC",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP7": {
+   "value": "SW_SRC",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP9": {
+   "value": "OVP_B",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP10": {
+   "value": "HV_MON",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Test points/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad or hole, not a part",
+    "Sheetname": "Test points",
+    "Sheetfile": "test_points.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
    }
   }
  },
@@ -1498,11 +1864,6 @@
    [
     "R212",
     "1",
-    ""
-   ],
-   [
-    "R218",
-    "2",
     ""
    ],
    [
@@ -1605,43 +1966,21 @@
     ""
    ]
   ],
-  "/Boost/SHDN": [
+  "/Boost/VC": [
    [
-    "C204",
+    "C212",
     "1",
     ""
    ],
    [
-    "R201",
-    "2",
-    ""
-   ],
-   [
-    "R202",
+    "R204",
     "1",
     ""
    ],
    [
     "U201",
-    "9",
-    "~{SHDN}/UVLO_9"
-   ]
-  ],
-  "/Boost/SW_SRC": [
-   [
-    "Q201",
-    "3",
-    "S_3"
-   ],
-   [
-    "R207",
     "1",
-    ""
-   ],
-   [
-    "R208",
-    "1",
-    ""
+    "VC_1"
    ]
   ],
   "/Boost/VC_RC": [
@@ -1714,6 +2053,23 @@
     "C_2"
    ]
   ],
+  "/Input/RP_G": [
+   [
+    "D102",
+    "2",
+    "A_2"
+   ],
+   [
+    "Q101",
+    "4",
+    "G_4"
+   ],
+   [
+    "R101",
+    "1",
+    ""
+   ]
+  ],
   "/Input/VIN": [
    [
     "F101",
@@ -1724,6 +2080,33 @@
     "J101",
     "1",
     "Pin_1_1"
+   ]
+  ],
+  "/Input/VIN_F": [
+   [
+    "F101",
+    "2",
+    ""
+   ],
+   [
+    "Q101",
+    "5",
+    "D_5"
+   ],
+   [
+    "Q101",
+    "6",
+    "D_6"
+   ],
+   [
+    "Q101",
+    "7",
+    "D_7"
+   ],
+   [
+    "Q101",
+    "8",
+    "D_8"
    ]
   ],
   "/MCU/CLAMP_REF": [
@@ -1743,26 +2126,16 @@
     "REF_2"
    ]
   ],
-  "/MCU/HV_MON": [
+  "/MCU/LED_ST": [
    [
-    "C406",
-    "1",
-    ""
-   ],
-   [
-    "R403",
-    "2",
-    ""
-   ],
-   [
-    "R404",
+    "R405",
     "1",
     ""
    ],
    [
     "U402",
-    "7",
-    "PA0_7"
+    "11",
+    "PA4_11"
    ]
   ],
   "/MCU/LED_ST_A": [
@@ -1903,6 +2276,11 @@
     ""
    ],
    [
+    "TP4",
+    "1",
+    "1_1"
+   ],
+   [
     "U401",
     "3",
     "VOUT_3"
@@ -2021,6 +2399,16 @@
     ""
    ],
    [
+    "C211",
+    "2",
+    ""
+   ],
+   [
+    "C212",
+    "2",
+    ""
+   ],
+   [
     "C401",
     "2",
     ""
@@ -2086,6 +2474,11 @@
     "Pin_1_1"
    ],
    [
+    "Q202",
+    "2",
+    "E_2"
+   ],
+   [
     "Q301",
     "3",
     "E_3"
@@ -2094,6 +2487,11 @@
     "Q302",
     "3",
     "E_3"
+   ],
+   [
+    "R101",
+    "2",
+    ""
    ],
    [
     "R202",
@@ -2126,6 +2524,11 @@
     ""
    ],
    [
+    "R219",
+    "2",
+    ""
+   ],
+   [
     "R302",
     "2",
     ""
@@ -2144,6 +2547,16 @@
     "R407",
     "2",
     ""
+   ],
+   [
+    "TP1",
+    "1",
+    "1_1"
+   ],
+   [
+    "TP2",
+    "1",
+    "1_1"
    ],
    [
     "U201",
@@ -2223,6 +2636,50 @@
     ""
    ]
   ],
+  "HV_MON": [
+   [
+    "C406",
+    "1",
+    ""
+   ],
+   [
+    "R403",
+    "2",
+    ""
+   ],
+   [
+    "R404",
+    "1",
+    ""
+   ],
+   [
+    "TP10",
+    "1",
+    "1_1"
+   ],
+   [
+    "U402",
+    "7",
+    "PA0_7"
+   ]
+  ],
+  "INTVCC": [
+   [
+    "C203",
+    "1",
+    ""
+   ],
+   [
+    "TP6",
+    "1",
+    "1_1"
+   ],
+   [
+    "U201",
+    "8",
+    "INTVCC_8"
+   ]
+  ],
   "Net-(Q201-G)": [
    [
     "Q201",
@@ -2233,18 +2690,6 @@
     "R205",
     "2",
     ""
-   ]
-  ],
-  "Net-(U201-INTVCC)": [
-   [
-    "C203",
-    "1",
-    ""
-   ],
-   [
-    "U201",
-    "8",
-    "INTVCC_8"
    ]
   ],
   "Net-(U201-RT)": [
@@ -2271,28 +2716,85 @@
     "SS_3"
    ]
   ],
-  "Net-(U201-VC)": [
+  "OVP_B": [
    [
-    "R204",
+    "C211",
     "1",
     ""
+   ],
+   [
+    "Q202",
+    "1",
+    "B_1"
+   ],
+   [
+    "R218",
+    "2",
+    ""
+   ],
+   [
+    "R219",
+    "1",
+    ""
+   ],
+   [
+    "TP9",
+    "1",
+    "1_1"
+   ]
+  ],
+  "SHDN": [
+   [
+    "C204",
+    "1",
+    ""
+   ],
+   [
+    "Q202",
+    "3",
+    "C_3"
+   ],
+   [
+    "R201",
+    "2",
+    ""
+   ],
+   [
+    "R202",
+    "1",
+    ""
+   ],
+   [
+    "TP5",
+    "1",
+    "1_1"
    ],
    [
     "U201",
-    "1",
-    "VC_1"
+    "9",
+    "~{SHDN}/UVLO_9"
    ]
   ],
-  "Net-(U402-PA4)": [
+  "SW_SRC": [
    [
-    "R405",
+    "Q201",
+    "3",
+    "S_3"
+   ],
+   [
+    "R207",
     "1",
     ""
    ],
    [
-    "U402",
-    "11",
-    "PA4_11"
+    "R208",
+    "1",
+    ""
+   ],
+   [
+    "TP7",
+    "1",
+    "1_1"
    ]
   ],
   "V12": [
@@ -2332,12 +2834,32 @@
     "A1_1"
    ],
    [
-    "F101",
-    "2",
-    ""
+    "D102",
+    "1",
+    "K_1"
    ],
    [
     "L201",
+    "1",
+    "1_1"
+   ],
+   [
+    "Q101",
+    "1",
+    "S_1"
+   ],
+   [
+    "Q101",
+    "2",
+    "S_2"
+   ],
+   [
+    "Q101",
+    "3",
+    "S_3"
+   ],
+   [
+    "TP3",
     "1",
     "1_1"
    ],
