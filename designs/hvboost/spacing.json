@@ -1,12 +1,14 @@
 {
  "_what": "Voltage domains of the HV Boost board for tools/spacing/spacing.py. Values come out PROVISIONAL until the owner signs off the table rows.",
  "policy": {
+  "standard": "IEC 60664-1",
   "insulation": "functional",
-  "outer": "B2",
-  "inner": "B1",
   "pollution_degree": 2,
-  "creepage": true,
-  "edge": "outer"
+  "material_group": "IIIa",
+  "inner": "PD1",
+  "altitude_m": 2000,
+  "edge": "outer",
+  "freq_hz": 100000
  },
  "lv_max_v": 30,
  "domains": [

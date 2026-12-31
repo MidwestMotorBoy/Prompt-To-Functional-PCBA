@@ -1,10 +1,10 @@
 """Seeded-fault test for tools/fab/gerber_dfm.py:  python3 tools/fab/tests/test_gerber_dfm.py [gerbers.zip]
-Takes a package that passes (default designs/pdtap/fab/pdtap-gerbers.zip, 6 layers, outline x 100..158, y 100..136),
+Takes a package that passes (default fixtures/pdtap-6l-gerbers.zip, the first PD Tap, 6 layers, outline x 100..158, y 100..136),
 plants one fault at a time by editing the gerber / Excellon text, and checks the gate fails on the right check
 and nothing unrelated turns red. Needs gerbonara and shapely."""
 import sys, os, re, json, shutil, zipfile, tempfile, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); FAB = os.path.dirname(HERE); ROOT = os.path.dirname(os.path.dirname(FAB))
-SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "designs/pdtap/fab/pdtap-gerbers.zip")
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "fixtures/pdtap-6l-gerbers.zip")
 
 def gerb_add(text, ap, cmds):
     """append strokes with a new aperture before M02 (gerber coords: 1e-6 mm, y as plotted = -KiCad y)"""

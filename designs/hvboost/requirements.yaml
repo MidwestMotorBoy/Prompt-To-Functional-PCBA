@@ -183,11 +183,11 @@ requirements:
 
   - id: SAF-001
     slot: safety
-    text: The board shall use IPC-2221B B2 functional spacing (1.25 mm at 171-250 V) and claim no safety isolation.
-    value: {min: 1.25, unit: mm}
-    source: assumed
+    text: The board shall use IEC 60664-1 functional spacing, pollution degree 2 (1.0 mm on outer layers at 200-250 V), and claim no safety isolation.
+    value: {min: 1.0, unit: mm}
+    source: stated
     status: open
-    rationale: README safety section; shares ground with the 12 V input and headers.
+    rationale: Owner chose IEC over IPC on 2026-12-29; and confirmed pollution degree 2 and material group IIIa (FR4 CTI 175 or more) on 2026-12-29; functional insulation is still assumed. README safety section; shares ground with the 12 V input and headers.
     verification: {method: gate, check: budgets.json clearance rules, board.kicad_dru}
     consumers: [budgets.json:rules, board.kicad_dru]
 
@@ -269,8 +269,8 @@ requirements:
 
   - id: STD-001
     slot: standards
-    text: The board shall meet IPC-2221B table 6-1 spacing and no other standard.
-    source: assumed
+    text: The board shall meet IEC 60664-1 functional spacing and no other standard.
+    source: stated
     status: open
     rationale: Hobby test-set board.
     verification: {method: gate, check: clearance rules}

@@ -858,7 +858,7 @@
       "unit": "V"
      },
      "basis": "simulated (sim/ovp.py, model only): 201 V nominal, 212.7 V with the highest D202 at 25 C, 223.7 V with D202 at 75 C, 225.9 V at 85 C; lowest trip 185.7 V at 0 C. Capacitors and terminal block are 250 V parts. Stop above 230 V",
-     "feeds": "the 225 V fault figure every HV rating and the 1.25 mm spacing rule rest on",
+     "feeds": "the 225 V fault figure every HV rating and the 1.0 mm spacing rule rest on",
      "hazardous": true,
      "net": "HV"
     },
@@ -1016,7 +1016,7 @@
   },
   {
    "rule": "HV_SW and SW_SRC: attach the probe with the power off (ground on TP2, HV_SW on the drain tab of Q201: it has no test pad on purpose; soldered loop, probe-tip adapter or a spring tip held in a probe positioner) and take the hand away. This replaces the generic 'spring-tip' rule above: a hand-held spring tip on a 172 V node is not acceptable",
-   "why": "172 V swing in 20 ns, 1.25 mm from other copper; a slip shorts HV_SW to its neighbours"
+   "why": "172 V swing in 20 ns, 1.0 mm from other copper; a slip shorts HV_SW to its neighbours"
   },
   {
    "rule": "all clips, loads and rework go on with the power off and HV under 5 V; while HV is on: one hand, nothing adjusted, nothing touched, no metal jewellery, board fixed on an insulating surface with clear space around it",

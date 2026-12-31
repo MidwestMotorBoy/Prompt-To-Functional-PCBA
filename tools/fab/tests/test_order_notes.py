@@ -13,7 +13,8 @@ try:
     pick = lambda p: O.choose(O.facts(p), R)
     assert pick(T("hbridge"))[:2] == ("jlc_4l_2oz", "exact"), pick(T("hbridge"))
     assert pick(T("usbhub"))[:2] == ("jlc_4l_1oz", "exact")
-    assert pick(os.path.join(ROOT, "designs/pdtap/layout/pdtap.kicad_pcb"))[:2] == ("jlc_6l_2oz", "exact")
+    assert pick(os.path.join(ROOT, "designs/pdtap/layout/pdtap.kicad_pcb"))[:2] == ("jlc_4l_1oz", "exact")
+    assert pick(os.path.join(ROOT, "designs/planarllc/layout/planarllc.kicad_pcb"))[:2] == ("jlc_6l_2oz", "exact")
     k, kind, why = pick(T("kvm")); assert (k, kind) == ("jlc_4l_1oz", "standin") and "NO RULE SET" in why and "6 copper layers, 1 oz" in why, why
     # no stack-up block: never a silent default
     p = os.path.join(tmp, "bare.kicad_pcb"); t = open(T("usbhub")).read(); open(p, "w").write(t.replace(O.stack._block(t, "(stackup"), ""))

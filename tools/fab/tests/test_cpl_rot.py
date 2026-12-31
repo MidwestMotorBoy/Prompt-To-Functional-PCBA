@@ -19,6 +19,6 @@ assert C.load_corrections() == {} and C.load_rules()
 F = os.path.join(ROOT, "designs", "pdtap")
 res = C.correct(C.load_rows(os.path.join(F, "fab", "pdtap-bom.csv"), os.path.join(F, "fab", "pdtap-cpl.csv"), os.path.join(F, "out", "netlist.json")))
 flags = {d["ref"] for d in res if d["status"] == "flag"}
-assert {"J101", "Q301", "Q302", "U101", "U201", "U301", "U401", "U402", "SW401"} <= flags, flags
+assert {"J101", "U101", "U301", "U401", "U402", "SW401"} <= flags, flags
 assert all(d["rot"] == d["rot_raw"] for d in res) and not any(d["status"] == "bottom" for d in res)
 print("cpl_rot: all tests pass")
