@@ -9,10 +9,10 @@ s = s[:a] + '''        zm, tt = wh / 2, wh + sp
 s = s.replace('YMin=-.05, YMax=core.get("gap", 0) + sp + .1', 'YMin=wh / 2 - .1, YMax=wh / 2 + sp + .1'); N = {**w.__dict__}; exec(s, N); mesh = N["mesh"]
 C = dict(leg=6.35, inner=25.4, outer=31.75, window_h=6.36, back=3.18, plate=3.18, gap=0.); X, TURN, IN = (3.9, 12.1), 92., 40.6; W0 = 2 * np.pi * q.F; rho = 1 / w.SIG
 def layers(boards, off, sp):
-    H = sum(sum(cu) + sum(d) for cu, d in boards) + .2 * (len(boards) - 1); z = (6.36 + sp - H) / 2 + off; L = []
+    H = sum(sum(cu) + sum(d) for cu, d in boards) + q.GAP * (len(boards) - 1); z = (6.36 + sp - H) / 2 + off; L = []
     for cu, d in boards:
         for k, t in enumerate(cu): L.append((z, t, *X)); z += t + (d[k] if k < len(d) else 0)
-        z += .2
+        z += q.GAP
     return L
 def imp(boards, groups, off=0., sp=.40):
     m, r = mesh(dict(C, spacer=sp), layers(boards, off, sp), 0, 0, .06); cu = [t for b_ in boards for t in b_[0]]

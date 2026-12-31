@@ -22,7 +22,7 @@ python3 - ../xfmr/three4/out/xfmr.kicad_pcb "$W" <<'E2'
 import sys
 s = open(sys.argv[1]).read(); open(sys.argv[2] + "/xf_bare.kicad_pcb", "w").write(s)
 m = lambda n, z: '(model "${KICAD10_3DMODEL_DIR}/own/%s.step" (offset (xyz 0 0 %.2f)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n' % (n, z)   # this board is the top one of three
-s = s[:s.rindex(")")] + '(footprint "parts" (layer "F.Cu") (uuid "00000000-0000-4000-8000-00000000abce") (at 60 100)\n' + m("transformer_parts", -16.02) + "".join(m(n, -1.54 - 1.74 * i) for i in (1, 2) for n in ("xfmr_board", "xfmr_copper")) + ")\n)\n"
+s = s[:s.rindex(")")] + '(footprint "parts" (layer "F.Cu") (uuid "00000000-0000-4000-8000-00000000abce") (at 60 100)\n' + m("transformer_parts", -16.62) + "".join(m(n, -1.54 - 2.04 * i) for i in (1, 2) for n in ("xfmr_board", "xfmr_copper")) + ")\n)\n"
 open(sys.argv[2] + "/xf.kicad_pcb", "w").write(s)
 E2
 PCB=/m/xf.kicad_pcb shot transformer --perspective --rotate "'-45,0,60'" --zoom 1.15 &

@@ -1,6 +1,6 @@
 """xfmr_heat.py: temperatures of the transformer boards with their cores, in three dimensions (finite volumes, 1 mm cells, every copper layer as drawn).
 Copper loss: each layer's share follows turns^2 / width, even over its winding copper. Core loss even in the ferrite. Values of K as in tools/planar/heat3d.py of PR 45.
-All outside faces cool with the same h (convection plus radiation): 13.7 W/m2K still air, 23 at 2 m/s (flat plate). The main board 11 mm below is not in the model. The two 6-layer boards have 0.2 mm polyimide film and 0.1 mm of air between them.
+All outside faces cool with the same h (convection plus radiation): 13.7 W/m2K still air, 23 at 2 m/s (flat plate). The main board 11 mm below is not in the model. The two 6-layer boards have 0.2 mm polyimide film and 0.1 mm of air between them, the three 4-layer boards 0.2 mm film and 0.3 mm of air.
 usage: xfmr_heat.py [cell mm]"""
 import json, os, sys, numpy as np, scipy.sparse as sp, shapely
 from concurrent.futures import ProcessPoolExecutor
@@ -14,7 +14,7 @@ B = dict(current=("", [.07] * 8, [.2, .45, .2, .2, .2, .45, .2], {1: 2, 2: 2, 7:
          three4=("three4/", [.035, .03, .03, .035], [.505, .4, .505], {1: 4, 4: 4}, {2: 5, 3: 5}, 3, 6.36 + .46, 3.18))
 WIN = dict(three4=10.2)                                                       # window of the big core: two E halves; the others have a plate
 R = {}                                                                       # winding resistances incl. AC factor, from the models that sizing.py uses
-X = json.load(open(H0 + "/planar_xfmr_jlc.json")); X["two6"] = json.load(open(H0 + "/planar_xfmr_2x6.json"))["y_standard_1080"]; X["three4"] = json.load(open(H0 + "/planar_xfmr_3x4.json")); RL = dict(current=9.83, jlc=10.33, two6=27.2, three4=39.4)      # the last two with AC loss, planar_ind_3x4.py
+X = json.load(open(H0 + "/planar_xfmr_jlc.json")); X["two6"] = json.load(open(H0 + "/planar_xfmr_2x6.json"))["y_standard_1080"]; X["three4"] = json.load(open(H0 + "/planar_xfmr_3x4.json")); RL = dict(current=9.83, jlc=10.33, two6=27.2, three4=42.0)      # the last two with AC loss, planar_ind_3x4.py
 def run(a):
     name, ip, isec, core, lcore, h, cell = a; d, cu, die, prim, sec, nb, win2, low2 = B[name]; G = json.load(open(H0 + "/../xfmr/" + d + "geom.json")); x0, y0, x1, y1 = G["out"]
     nx, ny = int(round((x1 - x0) / cell)), int(round((y1 - y0) / cell)); dx, dy = (x1 - x0) / nx, (y1 - y0) / ny; f = 5
@@ -25,7 +25,7 @@ def run(a):
     n = len(cu); T = []                                                      # bands top to bottom: (thickness, kind, layer, turned over, holes of which board)
     for b in range(nb):
         turned = b and nb == 2; o = range(n - 1, -1, -1) if turned else range(n)
-        if b: T.append((.3, "gap", 0, 0))
+        if b: T.append((.5 if nb == 3 else .3, "gap", 0, 0))
         for i, k in enumerate(o):
             T.append((cu[k], "cu", k + 1, turned))
             if i < n - 1: q = die[k - 1] if turned else die[k]; T += [(q / 2, "fr4", 0, turned)] * 2
@@ -40,7 +40,7 @@ def run(a):
     for t, kind, l, b in T:
         for k in np.where((mz < z) & (mz > z - t))[0]:
             solid[:, :, k] = brd; kk = K["xy"]
-            if kind == "gap": kx[:, :, k][brd] = ky[:, :, k][brd] = kz[:, :, k][brd] = K["gap"]
+            if kind == "gap": kx[:, :, k][brd] = ky[:, :, k][brd] = kz[:, :, k][brd] = .5 / (.2 / .16 + .3 / .027) if nb == 3 else K["gap"]
             elif kind == "fr4": kx[:, :, k][brd] = ky[:, :, k][brd] = K["xy"]; kz[:, :, k][brd] = (K["z"] + (bar[::-1] if b else bar) * K["cu"])[brd]
             else:
                 nets = G["cu"][str(l)]; m = sum(ras(poly(g)) for g in nets.values()).clip(0, 1); pass

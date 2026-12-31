@@ -1,7 +1,7 @@
 """planar_xfmr_3x4.py: three 4-layer 1 oz boards in parallel between two E64 halves.
 The boards find their own current shares (cross-section solve; end turns added as resistance). usage: planar_xfmr_3x4.py"""
 import json, os, numpy as np, window as w, planar_xfmr as x
-CU, D, GAP, F = (.035, .03, .03, .035), (.505, .4, .505), .2, 150e3        # JLC041611-7628H, film between boards
+CU, D, GAP, F = (.035, .03, .03, .035), (.505, .4, .505), .5, 150e3        # JLC041611-7628H, between the boards: 0.2 mm film and room for flat solder joints
 PX, PG, SX, SG = (5.9, 25.8), .5, (7.6, 24.0), .5                           # as drawn in xfmr/three4/geom.py
 def share(Z, groups, rend, want):
     """parallel boards: groups of currents that must sum to the values in want; Z per metre with end resistance rend"""

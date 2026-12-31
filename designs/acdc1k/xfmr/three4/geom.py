@@ -57,7 +57,7 @@ for k in range(1, 5): [row("PRI", [20.2, 21.4, 22.6], C[1] + TY[k] + d, "tab %d"
 for l in (1, 2, 3, 4): add(l, "PRI", Polygon([(19.8, T4 - 1.8), (19.8, T4 + 1.8), (28, T4 + 1.8), (35, T4 - 4), (35, -98.8), (22, -98.8), (22, T4 - 1.8)]))
 # ------- secondary, buried
 SX, SG = (7.6, 24.0), .5
-SA = (51.0, 52.8); row("SEC", span(-IY, IY, 11), sum(SA) / 2, "middle")
+SA = (51.6, 53.4); row("SEC", span(-IY, IY, 11), sum(SA) / 2, "middle")
 YP = 73.0; PINX = {"S2": -28.5, "S4": -9.5, "S3": 9.5, "S1": 28.5}
 def sec(n, bar, pin, mirror):
     """built with its near end at negative y, then turned over"""

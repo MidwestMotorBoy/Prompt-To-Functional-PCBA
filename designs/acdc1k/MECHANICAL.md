@@ -28,7 +28,7 @@ Fitting:
 
 The core plate hangs up to 6.4 mm below the transformer board, over parts 1 mm high. 11 mm leaves 4.6 mm between the plate and the main board, and the transformer board can be unplugged.
 
-**Since 2026-12-30 the transformer is three stacked 4-layer boards (`xfmr/three4`).** Sockets, spacers and the 11 mm height stay. Instead of the pin headers below use Samtec TSW-104-09-G-D (2) and MTSW-103-09-G-D-245 (4), and M3 x 12 nylon screws. Both cores are two E halves; hold the lower big half 1.3 mm below the boards, and it hangs 6.4 mm as before. Steps in `xfmr/three4/ORDER-NOTES.md`.
+**Since 2026-12-30 the transformer is three stacked 4-layer boards (`xfmr/three4`).** Sockets, spacers and the 11 mm height stay. Instead of the pin headers below use Samtec TSW-104-09-G-D (2) and MTSW-103-09-G-D-245 (4), M3 x 12 nylon screws, and 0.5 mm nylon washers between the boards. Both cores are two E halves; hold the lower big half 1.3 mm below the boards, and it hangs 6.4 mm as before. Steps in `xfmr/three4/ORDER-NOTES.md`.
 
 | Part | Quantity | Order code |
 | --- | --- | --- |
