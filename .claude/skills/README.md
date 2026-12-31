@@ -12,6 +12,7 @@ These are the electrical design, schematic and board-review techniques used to b
 | [pcb-loop-and-coupling-solvers](pcb-loop-and-coupling-solvers/SKILL.md) | Hot-loop and gate-loop inductance and switch-node coupling into signals, solved on the real copper; comparing layouts; finding the via that picks up noise |
 | [pcb-layout](pcb-layout/SKILL.md) | Laying out a board: stack-up, placement, hot loops, return paths, routing discipline, DFM, and the solver check loop for scripted layouts (with reference files and scripts) |
 | [schematic-design-review](schematic-design-review/SKILL.md) | Reviewing a schematic or netlist: pin-by-pin, net-by-net, ratings, derating, state and fault tables, config defaults, challenge round |
+| [schematic-drawing](schematic-drawing/SKILL.md) | Drawing a schematic a person can read. **Before any schematic is delivered or shown** |
 | [kicad-schematic-scripting](kicad-schematic-scripting/SKILL.md) | Editing `.kicad_sch` / `.kicad_sym` by script, with a netlist diff to prove the change |
 | [pcb-layout-review](pcb-layout-review/SKILL.md) | Reviewing a placed or routed board read-only, with fix coordinates for the layout owner |
 | [pcb-copper-resistance](pcb-copper-resistance/SKILL.md) | Solving copper resistance, loss, via current and Kelvin sense error from the `.kicad_pcb` |
