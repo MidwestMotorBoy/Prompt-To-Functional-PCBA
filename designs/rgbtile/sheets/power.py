@@ -2,7 +2,7 @@
 from board import *
 TITLE_TEXT = "Power"
 def draw(s):
-    s.head(purpose="Top: this park takes 15 V through its own small fuse, makes 5 V, and feeds the LEDs through a switch with a current limit. Middle: 3.3 V for the Wi-Fi module. Bottom: what turns the LEDs on and off. The 15 V passes on to the six sides without going through this fuse.")
+    s.head(purpose="Top: this park takes 15 V through its own small fuse, makes 5 V, and feeds the LEDs through a switch with a current limit. Middle: 3.3 V for the Wi-Fi module. Bottom: what turns the LEDs on and off. The 15 V passes on to the four sides without going through this fuse.")
     gnd = lambda x, y: s.gnd("GND", (x, y))
     s.title("This park's fuse", 8, 17); s.pwr("15V", (10, 24)); s.h("F1", 24, 10, 20, bold=True, text="t"); s.w((20, 24), (44, 24), bold=True); s.lab("15V_TILE", (21, 24), "r")
     s.v("C1", 24, 24, 31, text="l"); gnd(24, 31); s.v("C2", 30, 24, 31, text="r"); gnd(30, 31)
@@ -11,7 +11,7 @@ def draw(s):
     s.w("U1.BST", (55, 25), (55, 32), (60, 32)); s.v("C3", 60, 24, 32, flip=True, text="r"); s.lab("BOOT", (56, 32), "d"); s.w("U1.FB", (53, 26), (53, 36), (72, 36), (72, 24))
     s.w((70, 24), (95.5, 24), bold=True); s.pwr("5V", (78, 24)); s.v("C4", 78, 24, 31, text="l"); gnd(78, 31); s.v("C5", 84, 24, 31, text="r"); gnd(84, 31)
     s.para("R1 and R2 keep the converter off below about 10 V, so a park never drags down a weak or wrong supply.", 38, 42, 40)
-    s.title("LED supply, cut off above 0.47 A", 92, 17); s.add("U2", 100, 26, text=(100, 30.5, "c")); s.w("U2.GND", (94, 27)); gnd(94, 27); s.w("U2.EN", (90, 25), (90, 33)); s.lab("LED_EN", (90, 33), "d")
+    s.title("LED supply, cut off above 0.35 A", 92, 17); s.add("U2", 100, 26, text=(100, 30.5, "c")); s.w("U2.GND", (94, 27)); gnd(94, 27); s.w("U2.EN", (90, 25), (90, 33)); s.lab("LED_EN", (90, 33), "d")
     s.w("U2.ILIM", (108, 25)); s.v("R3", 108, 25, 32, text="r"); gnd(108, 32); s.w("U2.OUT", (128, 24), bold=True); s.v("C8", 119, 24, 31, text="l"); gnd(119, 31); s.v("C10", 128, 24, 31); gnd(128, 31); s.pwr("5V_LED", (119, 24))
     s.para("If the LEDs ask for too much, U2 turns them off and keeps them off until the power is cycled or the module switches them on again.", 96, 38, 42)
     y = 56; s.title("3.3 V supply", 8, y - 7); s.pwr("5V", (10, y)); s.h("D2", y, 10, 20, flip=True, text="t"); s.lab("USB_5V", (10, y + 7), "l"); s.h("D3", y + 7, 10, 20, flip=True, text="t"); s.w((20, y + 7), (22, y + 7), (22, y))

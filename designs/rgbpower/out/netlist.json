@@ -1,5 +1,41 @@
 {
  "comps": {
+  "B11": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 39,
+   "section": "Dead until a park is there",
+   "value": "block 15V"
+  },
+  "B12": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 40,
+   "section": "Dead until a park is there",
+   "value": "block GND"
+  },
+  "B13": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 41,
+   "section": "Dead until a park is there",
+   "value": "block DETECT"
+  },
   "C1": {
    "block": "Power",
    "fields": {
@@ -45,8 +81,32 @@
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "order": 15,
-   "section": "Main switch: 1.4 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 A limit, slow start, voltage window",
    "value": "47n 50V"
+  },
+  "C411": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C15850",
+    "MPN": "CL21A106KAYNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "order": 25,
+   "section": "Dead until a park is there",
+   "value": "10u 25V"
+  },
+  "C412": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 30,
+   "section": "Dead until a park is there",
+   "value": "100n 50V"
   },
   "C5": {
    "block": "Power",
@@ -70,30 +130,6 @@
    "lib": "Device:C",
    "order": 18,
    "section": "Output to the tiles",
-   "value": "100n 50V"
-  },
-  "C7": {
-   "block": "Side",
-   "fields": {
-    "LCSC": "C15850",
-    "MPN": "CL21A106KAYNNNE"
-   },
-   "footprint": "Capacitor_SMD:C_0805_2012Metric",
-   "lib": "Device:C",
-   "order": 25,
-   "section": "Dead until a park is there",
-   "value": "10u 25V"
-  },
-  "C8": {
-   "block": "Side",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 27,
-   "section": "Dead until a park is there",
    "value": "100n 50V"
   },
   "D1": {
@@ -133,6 +169,18 @@
    "section": "Output to the tiles",
    "value": "white ON"
   },
+  "D41": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C2128",
+    "MPN": "1N4148WS"
+   },
+   "footprint": "Diode_SMD:D_SOD-323",
+   "lib": "Device:D",
+   "order": 27,
+   "section": "Dead until a park is there",
+   "value": "1N4148WS"
+  },
   "J1": {
    "block": "Power",
    "fields": {
@@ -144,6 +192,42 @@
    "order": 0,
    "section": "USB-C input",
    "value": "USB-C 16P"
+  },
+  "P11": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 36,
+   "section": "Dead until a park is there",
+   "value": "pin 15V"
+  },
+  "P12": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 37,
+   "section": "Dead until a park is there",
+   "value": "pin GND"
+  },
+  "P13": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 38,
+   "section": "Dead until a park is there",
+   "value": "pin HERE"
   },
   "Q1": {
    "block": "Side",
@@ -157,6 +241,30 @@
    "section": "Dead until a park is there",
    "value": "AO3401A"
   },
+  "Q41": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C20526",
+    "MPN": "MMBT3904(RANGE:100-300)"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3904",
+   "order": 26,
+   "section": "Dead until a park is there",
+   "value": "MMBT3904"
+  },
+  "Q51": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C7420354",
+    "MPN": "MMBT3906"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3906",
+   "order": 33,
+   "section": "Dead until a park is there",
+   "value": "MMBT3906"
+  },
   "R1": {
    "block": "Power",
    "fields": {
@@ -168,30 +276,6 @@
    "order": 4,
    "section": "USB-C input",
    "value": "4.7k 1%"
-  },
-  "R10": {
-   "block": "Side",
-   "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
-   },
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "order": 26,
-   "section": "Dead until a park is there",
-   "value": "10k 1%"
-  },
-  "R11": {
-   "block": "Side",
-   "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
-   },
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "order": 28,
-   "section": "Dead until a park is there",
-   "value": "10k 1%"
   },
   "R2": {
    "block": "Power",
@@ -215,7 +299,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 10,
-   "section": "Main switch: 1.4 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 A limit, slow start, voltage window",
    "value": "100k 1%"
   },
   "R4": {
@@ -227,8 +311,92 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 11,
-   "section": "Main switch: 1.4 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 A limit, slow start, voltage window",
    "value": "10k 1%"
+  },
+  "R411": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C4216",
+    "MPN": "0603WAF3302T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 24,
+   "section": "Dead until a park is there",
+   "value": "33k 1%"
+  },
+  "R412": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 29,
+   "section": "Dead until a park is there",
+   "value": "10k 1%"
+  },
+  "R413": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C23178",
+    "MPN": "0603WAF4703T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 31,
+   "section": "Dead until a park is there",
+   "value": "470k 1%"
+  },
+  "R414": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 28,
+   "section": "Dead until a park is there",
+   "value": "100k 1%"
+  },
+  "R415": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 32,
+   "section": "Dead until a park is there",
+   "value": "27k 1%"
+  },
+  "R416": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 34,
+   "section": "Dead until a park is there",
+   "value": "4.7k 1%"
+  },
+  "R417": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C23221",
+    "MPN": "0603WAF6202T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 35,
+   "section": "Dead until a park is there",
+   "value": "62k 1%"
   },
   "R5": {
    "block": "Power",
@@ -239,7 +407,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 12,
-   "section": "Main switch: 1.4 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 A limit, slow start, voltage window",
    "value": "100k 1%"
   },
   "R6": {
@@ -251,20 +419,20 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 13,
-   "section": "Main switch: 1.4 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 A limit, slow start, voltage window",
    "value": "7.5k 1%"
   },
   "R7": {
    "block": "Power",
    "fields": {
-    "LCSC": "C22797",
-    "MPN": "0603WAF1302T5E"
+    "LCSC": "C4184",
+    "MPN": "0603WAF2002T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 14,
-   "section": "Main switch: 1.4 A limit, slow start, voltage window",
-   "value": "13k 1%"
+   "section": "Main switch: 0.9 A limit, slow start, voltage window",
+   "value": "20k 1%"
   },
   "R8": {
    "block": "Power",
@@ -278,18 +446,6 @@
    "section": "Output to the tiles",
    "value": "4.7k 1%"
   },
-  "R9": {
-   "block": "Side",
-   "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
-   },
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "order": 24,
-   "section": "Dead until a park is there",
-   "value": "10k 1%"
-  },
   "SW1": {
    "block": "Power",
    "fields": {
@@ -299,7 +455,7 @@
    "footprint": "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02",
    "lib": "Switch:SW_SPDT",
    "order": 16,
-   "section": "Main switch: 1.4 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 A limit, slow start, voltage window",
    "value": "ON OFF"
   },
   "TP2": {
@@ -341,47 +497,8 @@
    "footprint": "Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm",
    "lib": "rgbpower:TPS16630PWP",
    "order": 9,
-   "section": "Main switch: 1.4 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 A limit, slow start, voltage window",
    "value": "TPS16630"
-  },
-  "W1": {
-   "block": "Side",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 29,
-   "section": "Dead until a park is there",
-   "value": "DETECT"
-  },
-  "W2": {
-   "block": "Side",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 30,
-   "section": "Dead until a park is there",
-   "value": "GND"
-  },
-  "W3": {
-   "block": "Side",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 31,
-   "section": "Dead until a park is there",
-   "value": "15V"
   }
  },
  "nc": [
@@ -457,6 +574,10 @@
  "nets": {
   "15V": [
    [
+    "C411",
+    "1"
+   ],
+   [
     "C5",
     "1"
    ],
@@ -465,19 +586,31 @@
     "1"
    ],
    [
-    "C7",
-    "1"
-   ],
-   [
     "Q1",
     "2"
    ],
    [
-    "R8",
+    "Q41",
+    "3"
+   ],
+   [
+    "Q51",
+    "2"
+   ],
+   [
+    "R411",
     "1"
    ],
    [
-    "R9",
+    "R414",
+    "1"
+   ],
+   [
+    "R416",
+    "1"
+   ],
+   [
+    "R8",
     "1"
    ],
    [
@@ -495,24 +628,6 @@
    [
     "U2",
     "20"
-   ]
-  ],
-  "15V_EDGE": [
-   [
-    "C8",
-    "2"
-   ],
-   [
-    "Q1",
-    "3"
-   ],
-   [
-    "R11",
-    "1"
-   ],
-   [
-    "W3",
-    "1"
    ]
   ],
   "CC1": [
@@ -535,39 +650,77 @@
     "6"
    ]
   ],
-  "DETECT": [
+  "DETECT1": [
    [
-    "R10",
+    "B13",
+    "1"
+   ],
+   [
+    "R412",
     "2"
    ],
    [
-    "W1",
+    "R417",
+    "2"
+   ]
+  ],
+  "EDGE1": [
+   [
+    "B11",
+    "1"
+   ],
+   [
+    "C412",
+    "2"
+   ],
+   [
+    "P11",
+    "1"
+   ],
+   [
+    "Q1",
+    "3"
+   ],
+   [
+    "R413",
     "1"
    ]
   ],
-  "GATE": [
+  "GATE1": [
    [
-    "C7",
+    "C411",
     "2"
    ],
    [
-    "C8",
+    "C412",
     "1"
+   ],
+   [
+    "D41",
+    "2"
    ],
    [
     "Q1",
     "1"
    ],
    [
-    "R10",
-    "1"
+    "Q41",
+    "2"
    ],
    [
-    "R9",
+    "Q51",
+    "3"
+   ],
+   [
+    "R411",
     "2"
    ]
   ],
   "GND": [
+   [
+    "B12",
+    "1"
+   ],
    [
     "C1",
     "2"
@@ -625,8 +778,8 @@
     "SH"
    ],
    [
-    "R11",
-    "2"
+    "P12",
+    "1"
    ],
    [
     "R2",
@@ -634,6 +787,14 @@
    ],
    [
     "R4",
+    "2"
+   ],
+   [
+    "R413",
+    "2"
+   ],
+   [
+    "R415",
     "2"
    ],
    [
@@ -663,9 +824,15 @@
    [
     "U2",
     "9"
+   ]
+  ],
+  "HERE1": [
+   [
+    "P13",
+    "1"
    ],
    [
-    "W2",
+    "R415",
     "1"
    ]
   ],
@@ -696,6 +863,38 @@
    ],
    [
     "R1",
+    "2"
+   ]
+  ],
+  "LOCK1": [
+   [
+    "Q51",
+    "1"
+   ],
+   [
+    "R416",
+    "2"
+   ],
+   [
+    "R417",
+    "1"
+   ]
+  ],
+  "OFF1": [
+   [
+    "D41",
+    "1"
+   ],
+   [
+    "Q41",
+    "1"
+   ],
+   [
+    "R412",
+    "1"
+   ],
+   [
+    "R414",
     "2"
    ]
   ],

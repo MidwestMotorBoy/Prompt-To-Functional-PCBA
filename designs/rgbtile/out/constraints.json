@@ -5,14 +5,26 @@
   "C421": 8.7,
   "C431": 8.7,
   "C441": 8.7,
-  "C451": 8.7,
-  "C461": 8.7,
   "Q1.G": 8.7,
   "Q2.G": 8.7,
   "Q3.G": 8.7,
   "Q4.G": 8.7,
-  "Q5.G": 8.7,
-  "Q6.G": 8.7
+  "Q41.B": 1.5,
+  "Q41.E": 1.5,
+  "Q42.B": 1.5,
+  "Q42.E": 1.5,
+  "Q43.B": 1.5,
+  "Q43.E": 1.5,
+  "Q44.B": 1.5,
+  "Q44.E": 1.5,
+  "Q51.B": 1.3,
+  "Q51.E": 1.3,
+  "Q52.B": 1.3,
+  "Q52.E": 1.3,
+  "Q53.B": 1.3,
+  "Q53.E": 1.3,
+  "Q54.B": 1.3,
+  "Q54.E": 1.3
  },
  "draw": {},
  "expect": {
@@ -22,7 +34,7 @@
     "Rlim": "R3"
    },
    "expr": "23950 / (Rlim / 1000) ** 0.977",
-   "target": 469,
+   "target": 353,
    "tol": 0.03,
    "unit": "mA"
   },
@@ -44,8 +56,24 @@
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+  },
+  "D102": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+  },
+  "D103": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
   "D2": {
    "w": 0.035,
@@ -56,184 +84,128 @@
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
   "D202": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
   "D203": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
   "D204": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
-  },
-  "D205": {
-   "pads": [
-    "1",
-    "3"
-   ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
-  },
-  "D206": {
-   "pads": [
-    "1",
-    "3"
-   ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
   "D301": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
   "D302": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
   "D303": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
   "D304": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
-  "D305": {
+  "D401": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
-  "D306": {
+  "D402": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
-  "D307": {
+  "D403": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
-  "D308": {
+  "D404": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
-  },
-  "D309": {
-   "pads": [
-    "1",
-    "3"
-   ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
-  },
-  "D310": {
-   "pads": [
-    "1",
-    "3"
-   ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
-  },
-  "D311": {
-   "pads": [
-    "1",
-    "3"
-   ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
-  },
-  "D312": {
-   "pads": [
-    "1",
-    "3"
-   ],
-   "w": 0.084,
-   "why": "320 mA set in WLED, shared by 19, x 5 V; light output not subtracted"
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
   },
   "F1": {
    "w": 0.01,
    "why": "0.16 A squared x about 0.3 ohm"
   },
   "L1": {
-   "w": 0.06,
-   "why": "0.42 A squared x 0.105 ohm, and twice that for the core"
+   "w": 0.04,
+   "why": "0.34 A squared x 0.105 ohm, and twice that for the core"
   },
   "Q1": {
-   "w": 0.16,
-   "why": "1.4 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.08,
+   "why": "1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
   },
   "Q2": {
-   "w": 0.16,
-   "why": "1.4 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.08,
+   "why": "1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
   },
   "Q3": {
-   "w": 0.16,
-   "why": "1.4 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.08,
+   "why": "1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
   },
   "Q4": {
-   "w": 0.16,
-   "why": "1.4 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
-  },
-  "Q5": {
-   "w": 0.16,
-   "why": "1.4 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
-  },
-  "Q6": {
-   "w": 0.16,
-   "why": "1.4 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.08,
+   "why": "1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
   },
   "U1": {
-   "w": 0.22,
-   "why": "2.1 W out at about 88 % (AP63205 figure 4, 12 V in): 0.28 W, less the inductor"
+   "w": 0.18,
+   "why": "1.7 W out at about 88 % (AP63205 figure 4, 12 V in): 0.23 W, less the inductor"
   },
   "U2": {
-   "w": 0.015,
-   "why": "0.32 A squared x 0.15 ohm hot"
+   "w": 0.01,
+   "why": "0.24 A squared x 0.15 ohm hot"
   },
   "U3": {
    "w": 0.14,
@@ -262,7 +234,7 @@
  "near_mm": {},
  "nets": {
   "15V": {
-   "current_a": 1.5,
+   "current_a": 1.0,
    "kind": "power",
    "max_v": 17.4,
    "normal_v": 15
@@ -286,7 +258,7 @@
    "normal_v": 5.05
   },
   "5V_LED": {
-   "current_a": 0.5,
+   "current_a": 0.4,
    "kind": "power",
    "max_v": 5.2,
    "normal_v": 5.05
@@ -319,13 +291,21 @@
   "DETECT4": {
    "max_v": 17.4
   },
-  "DETECT5": {
-   "max_v": 17.4
-  },
-  "DETECT6": {
-   "max_v": 17.4
-  },
   "DO101": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO102": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO103": {
    "edge_ns": 20,
    "kind": "switching",
    "max_v": 5.2,
@@ -360,20 +340,6 @@
    "normal_v": 5.05,
    "swing_v": 5
   },
-  "DO205": {
-   "edge_ns": 20,
-   "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
-  },
-  "DO206": {
-   "edge_ns": 20,
-   "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
-  },
   "DO301": {
    "edge_ns": 20,
    "kind": "switching",
@@ -402,49 +368,21 @@
    "normal_v": 5.05,
    "swing_v": 5
   },
-  "DO305": {
+  "DO401": {
    "edge_ns": 20,
    "kind": "switching",
    "max_v": 5.2,
    "normal_v": 5.05,
    "swing_v": 5
   },
-  "DO306": {
+  "DO402": {
    "edge_ns": 20,
    "kind": "switching",
    "max_v": 5.2,
    "normal_v": 5.05,
    "swing_v": 5
   },
-  "DO307": {
-   "edge_ns": 20,
-   "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
-  },
-  "DO308": {
-   "edge_ns": 20,
-   "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
-  },
-  "DO309": {
-   "edge_ns": 20,
-   "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
-  },
-  "DO310": {
-   "edge_ns": 20,
-   "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
-  },
-  "DO311": {
+  "DO403": {
    "edge_ns": 20,
    "kind": "switching",
    "max_v": 5.2,
@@ -452,37 +390,25 @@
    "swing_v": 5
   },
   "EDGE1": {
-   "current_a": 1.5,
+   "current_a": 1.0,
    "kind": "power",
    "max_v": 17.4,
    "normal_v": 15
   },
   "EDGE2": {
-   "current_a": 1.5,
+   "current_a": 1.0,
    "kind": "power",
    "max_v": 17.4,
    "normal_v": 15
   },
   "EDGE3": {
-   "current_a": 1.5,
+   "current_a": 1.0,
    "kind": "power",
    "max_v": 17.4,
    "normal_v": 15
   },
   "EDGE4": {
-   "current_a": 1.5,
-   "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
-  },
-  "EDGE5": {
-   "current_a": 1.5,
-   "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
-  },
-  "EDGE6": {
-   "current_a": 1.5,
+   "current_a": 1.0,
    "kind": "power",
    "max_v": 17.4,
    "normal_v": 15
@@ -502,14 +428,20 @@
   "GATE4": {
    "max_v": 17.4
   },
-  "GATE5": {
-   "max_v": 17.4
-  },
-  "GATE6": {
-   "max_v": 17.4
-  },
   "GND": {
    "max_v": 0
+  },
+  "HERE1": {
+   "max_v": 17.4
+  },
+  "HERE2": {
+   "max_v": 17.4
+  },
+  "HERE3": {
+   "max_v": 17.4
+  },
+  "HERE4": {
+   "max_v": 17.4
   },
   "ILIM": {
    "kind": "sensitive",
@@ -538,11 +470,35 @@
   "LED_EN": {
    "max_v": 3.4
   },
+  "LOCK1": {
+   "max_v": 17.4
+  },
+  "LOCK2": {
+   "max_v": 17.4
+  },
+  "LOCK3": {
+   "max_v": 17.4
+  },
+  "LOCK4": {
+   "max_v": 17.4
+  },
   "MCU_LED_EN": {
    "max_v": 3.4
   },
   "MCU_TX": {
    "max_v": 3.6
+  },
+  "OFF1": {
+   "max_v": 17.4
+  },
+  "OFF2": {
+   "max_v": 17.4
+  },
+  "OFF3": {
+   "max_v": 17.4
+  },
+  "OFF4": {
+   "max_v": 17.4
   },
   "SET_RX": {
    "max_v": 3.6
@@ -572,6 +528,12 @@
   "D101.VDD": [
    "1"
   ],
+  "D102.VDD": [
+   "1"
+  ],
+  "D103.VDD": [
+   "1"
+  ],
   "D201.VDD": [
    "1"
   ],
@@ -582,12 +544,6 @@
    "1"
   ],
   "D204.VDD": [
-   "1"
-  ],
-  "D205.VDD": [
-   "1"
-  ],
-  "D206.VDD": [
    "1"
   ],
   "D301.VDD": [
@@ -602,28 +558,16 @@
   "D304.VDD": [
    "1"
   ],
-  "D305.VDD": [
+  "D401.VDD": [
    "1"
   ],
-  "D306.VDD": [
+  "D402.VDD": [
    "1"
   ],
-  "D307.VDD": [
+  "D403.VDD": [
    "1"
   ],
-  "D308.VDD": [
-   "1"
-  ],
-  "D309.VDD": [
-   "1"
-  ],
-  "D310.VDD": [
-   "1"
-  ],
-  "D311.VDD": [
-   "1"
-  ],
-  "D312.VDD": [
+  "D404.VDD": [
    "1"
   ],
   "L1.2": [
@@ -675,6 +619,8 @@
  "serves": {
   "C1": "U1.IN",
   "C101": "D101.VDD",
+  "C102": "D102.VDD",
+  "C103": "D103.VDD",
   "C11": "U3.VIN",
   "C12": "U3.VOUT",
   "C13": "U4.EN",
@@ -684,22 +630,16 @@
   "C202": "D202.VDD",
   "C203": "D203.VDD",
   "C204": "D204.VDD",
-  "C205": "D205.VDD",
-  "C206": "D206.VDD",
   "C3": "U1.BST",
   "C301": "D301.VDD",
   "C302": "D302.VDD",
   "C303": "D303.VDD",
   "C304": "D304.VDD",
-  "C305": "D305.VDD",
-  "C306": "D306.VDD",
-  "C307": "D307.VDD",
-  "C308": "D308.VDD",
-  "C309": "D309.VDD",
-  "C310": "D310.VDD",
-  "C311": "D311.VDD",
-  "C312": "D312.VDD",
   "C4": "L1.2",
+  "C401": "D401.VDD",
+  "C402": "D402.VDD",
+  "C403": "D403.VDD",
+  "C404": "D404.VDD",
   "C5": "L1.2",
   "C6": "U4.VCC",
   "C7": "U4.VCC",

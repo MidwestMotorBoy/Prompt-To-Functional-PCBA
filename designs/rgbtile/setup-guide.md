@@ -13,7 +13,7 @@ You need a USB-C charger with a 15 V output (30 W or more), and once per board a
 Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 
 ## 2. Join your Wi-Fi
-1. Power the group. Join the Wi-Fi network WLED-AP, password wled1234, within a few minutes. Do one park at a time.
+1. Join the tiles with the power board's switch off, then switch on. Join the Wi-Fi network WLED-AP, password wled1234, within a few minutes. Do one park at a time.
 2. Open http://4.3.2.1 and enter your home Wi-Fi.
 3. Give the park its name under Config, User Interface, for example "Yosemite". Write it on the NAME line of the board as well.
 
@@ -21,17 +21,17 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 | Setting | Value |
 |---|---|
 | Type | WS281x (RGB) |
-| Length | 36 |
+| Length | 15 |
 | Data GPIO | 3 |
 | Color order | GRB |
-| Maximum current | 300 mA for up to eight parks on one supply, 600 mA for up to four |
+| Maximum current | 240 mA for up to seven parks on one supply, 120 mA for up to eleven |
 | Milliamps per LED | custom, 36 mA |
 | Relay GPIO | 13, active high |
 | Button GPIO | 0 |
 
 White: the LEDs mix it from red, green and blue, and all three at full look a little warm or pink through the print. Start from red 150, green 210, blue 255, adjust by eye, and save it as a preset. This is a guess to start from, not a measured value.
 
-Segments: outer ring 0 to 17, middle ring 18 to 29, inner ring 30 to 35.
+Rows, in WLED's numbering: 0 to 2, 3 to 6 (back again), 7 to 10, 11 to 14 (back again).
 If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than 55 C and will come back by itself. Check the maximum current, then turn the light off and on.
 
 ## 4. Home Assistant

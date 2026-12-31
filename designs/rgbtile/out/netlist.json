@@ -1,5 +1,149 @@
 {
  "comps": {
+  "B11": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 16,
+   "section": "Side 1",
+   "value": "block 15V"
+  },
+  "B12": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 17,
+   "section": "Side 1",
+   "value": "block GND"
+  },
+  "B13": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 18,
+   "section": "Side 1",
+   "value": "block DETECT"
+  },
+  "B21": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 35,
+   "section": "Side 2",
+   "value": "block 15V"
+  },
+  "B22": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 36,
+   "section": "Side 2",
+   "value": "block GND"
+  },
+  "B23": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 37,
+   "section": "Side 2",
+   "value": "block DETECT"
+  },
+  "B31": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 54,
+   "section": "Side 3",
+   "value": "block 15V"
+  },
+  "B32": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 55,
+   "section": "Side 3",
+   "value": "block GND"
+  },
+  "B33": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 56,
+   "section": "Side 3",
+   "value": "block DETECT"
+  },
+  "B41": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 73,
+   "section": "Side 4",
+   "value": "block 15V"
+  },
+  "B42": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 74,
+   "section": "Side 4",
+   "value": "block GND"
+  },
+  "B43": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C53311270",
+    "MPN": "BTC-1032-BN02"
+   },
+   "footprint": "rgbset:SideBlock_10x3x2mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 75,
+   "section": "Side 4",
+   "value": "block DETECT"
+  },
   "C1": {
    "block": "Power",
    "fields": {
@@ -8,7 +152,7 @@
    },
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
    "lib": "Device:C",
-   "order": 55,
+   "order": 77,
    "section": "Fuse and 15 V to 5 V",
    "value": "10u 50V"
   },
@@ -20,20 +164,44 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 91,
+   "order": 113,
    "section": "LED data, 3.3 V to 5 V",
    "value": "22u 25V"
   },
   "C101": {
-   "block": "Middle",
+   "block": "Row 1",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104"
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 98,
-   "section": "Middle, LEDs 1 to 1",
+   "order": 120,
+   "section": "LEDs, row 1",
+   "value": "100n 50V"
+  },
+  "C102": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 122,
+   "section": "LEDs, row 1",
+   "value": "100n 50V"
+  },
+  "C103": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 124,
+   "section": "LEDs, row 1",
    "value": "100n 50V"
   },
   "C11": {
@@ -44,7 +212,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 71,
+   "order": 93,
    "section": "3.3 V supply",
    "value": "1u 50V"
   },
@@ -56,7 +224,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 72,
+   "order": 94,
    "section": "3.3 V supply",
    "value": "10u 25V"
   },
@@ -68,7 +236,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 77,
+   "order": 99,
    "section": "Wi-Fi module",
    "value": "1u 50V"
   },
@@ -80,7 +248,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 83,
+   "order": 105,
    "section": "Heat cut-off",
    "value": "100n 50V"
   },
@@ -92,80 +260,56 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 56,
+   "order": 78,
    "section": "Fuse and 15 V to 5 V",
    "value": "100n 50V"
   },
   "C201": {
-   "block": "Inner ring",
+   "block": "Row 2",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104"
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 100,
-   "section": "Inner ring, LEDs 1 to 6",
+   "order": 126,
+   "section": "LEDs, row 2",
    "value": "100n 50V"
   },
   "C202": {
-   "block": "Inner ring",
+   "block": "Row 2",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104"
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 102,
-   "section": "Inner ring, LEDs 1 to 6",
+   "order": 128,
+   "section": "LEDs, row 2",
    "value": "100n 50V"
   },
   "C203": {
-   "block": "Inner ring",
+   "block": "Row 2",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104"
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 104,
-   "section": "Inner ring, LEDs 1 to 6",
+   "order": 130,
+   "section": "LEDs, row 2",
    "value": "100n 50V"
   },
   "C204": {
-   "block": "Inner ring",
+   "block": "Row 2",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104"
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 106,
-   "section": "Inner ring, LEDs 1 to 6",
-   "value": "100n 50V"
-  },
-  "C205": {
-   "block": "Inner ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 108,
-   "section": "Inner ring, LEDs 1 to 6",
-   "value": "100n 50V"
-  },
-  "C206": {
-   "block": "Inner ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 110,
-   "section": "Inner ring, LEDs 1 to 6",
+   "order": 132,
+   "section": "LEDs, row 2",
    "value": "100n 50V"
   },
   "C3": {
@@ -176,144 +320,12 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 60,
+   "order": 82,
    "section": "Fuse and 15 V to 5 V",
    "value": "100n 50V"
   },
   "C301": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 112,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "100n 50V"
-  },
-  "C302": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 114,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "100n 50V"
-  },
-  "C303": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 116,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "100n 50V"
-  },
-  "C304": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 118,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "100n 50V"
-  },
-  "C305": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 120,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "100n 50V"
-  },
-  "C306": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 122,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "100n 50V"
-  },
-  "C307": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 124,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "100n 50V"
-  },
-  "C308": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 126,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "100n 50V"
-  },
-  "C309": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 128,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "100n 50V"
-  },
-  "C310": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 130,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "100n 50V"
-  },
-  "C311": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 132,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "100n 50V"
-  },
-  "C312": {
-   "block": "Outer ring",
+   "block": "Row 3",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104"
@@ -321,7 +333,43 @@
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "order": 134,
-   "section": "Outer ring, LEDs 7 to 12",
+   "section": "LEDs, row 3",
+   "value": "100n 50V"
+  },
+  "C302": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 136,
+   "section": "LEDs, row 3",
+   "value": "100n 50V"
+  },
+  "C303": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 138,
+   "section": "LEDs, row 3",
+   "value": "100n 50V"
+  },
+  "C304": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 140,
+   "section": "LEDs, row 3",
    "value": "100n 50V"
   },
   "C4": {
@@ -332,9 +380,57 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 62,
+   "order": 84,
    "section": "Fuse and 15 V to 5 V",
    "value": "22u 25V"
+  },
+  "C401": {
+   "block": "Row 4",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 142,
+   "section": "LEDs, row 4",
+   "value": "100n 50V"
+  },
+  "C402": {
+   "block": "Row 4",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 144,
+   "section": "LEDs, row 4",
+   "value": "100n 50V"
+  },
+  "C403": {
+   "block": "Row 4",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 146,
+   "section": "LEDs, row 4",
+   "value": "100n 50V"
+  },
+  "C404": {
+   "block": "Row 4",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 148,
+   "section": "LEDs, row 4",
+   "value": "100n 50V"
   },
   "C411": {
    "block": "Sides",
@@ -356,7 +452,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 4,
+   "order": 7,
    "section": "Side 1",
    "value": "100n 50V"
   },
@@ -368,7 +464,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 11,
+   "order": 21,
    "section": "Side 2",
    "value": "10u 25V"
   },
@@ -380,7 +476,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 13,
+   "order": 26,
    "section": "Side 2",
    "value": "100n 50V"
   },
@@ -392,7 +488,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 20,
+   "order": 40,
    "section": "Side 3",
    "value": "10u 25V"
   },
@@ -404,7 +500,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 22,
+   "order": 45,
    "section": "Side 3",
    "value": "100n 50V"
   },
@@ -416,7 +512,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 29,
+   "order": 59,
    "section": "Side 4",
    "value": "10u 25V"
   },
@@ -428,56 +524,8 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 31,
+   "order": 64,
    "section": "Side 4",
-   "value": "100n 50V"
-  },
-  "C451": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "C15850",
-    "MPN": "CL21A106KAYNNNE"
-   },
-   "footprint": "Capacitor_SMD:C_0805_2012Metric",
-   "lib": "Device:C",
-   "order": 38,
-   "section": "Side 5",
-   "value": "10u 25V"
-  },
-  "C452": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 40,
-   "section": "Side 5",
-   "value": "100n 50V"
-  },
-  "C461": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "C15850",
-    "MPN": "CL21A106KAYNNNE"
-   },
-   "footprint": "Capacitor_SMD:C_0805_2012Metric",
-   "lib": "Device:C",
-   "order": 47,
-   "section": "Side 6",
-   "value": "10u 25V"
-  },
-  "C462": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 49,
-   "section": "Side 6",
    "value": "100n 50V"
   },
   "C5": {
@@ -488,7 +536,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 63,
+   "order": 85,
    "section": "Fuse and 15 V to 5 V",
    "value": "22u 25V"
   },
@@ -500,7 +548,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 74,
+   "order": 96,
    "section": "Wi-Fi module",
    "value": "22u 25V"
   },
@@ -512,7 +560,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 75,
+   "order": 97,
    "section": "Wi-Fi module",
    "value": "100n 50V"
   },
@@ -524,7 +572,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 67,
+   "order": 89,
    "section": "LED supply switch with current limit",
    "value": "22u 25V"
   },
@@ -536,12 +584,12 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 89,
+   "order": 111,
    "section": "LED data, 3.3 V to 5 V",
    "value": "100n 50V"
   },
   "D101": {
-   "block": "Middle",
+   "block": "Row 1",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -549,8 +597,34 @@
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "order": 97,
-   "section": "Middle, LEDs 1 to 1",
+   "order": 119,
+   "section": "LEDs, row 1",
+   "value": "XL-5050RGBC"
+  },
+  "D102": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 121,
+   "section": "LEDs, row 1",
+   "value": "XL-5050RGBC"
+  },
+  "D103": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 123,
+   "section": "LEDs, row 1",
    "value": "XL-5050RGBC"
   },
   "D2": {
@@ -561,12 +635,12 @@
    },
    "footprint": "Diode_SMD:D_SOD-123",
    "lib": "Device:D_Schottky",
-   "order": 68,
+   "order": 90,
    "section": "3.3 V supply",
    "value": "B5819W"
   },
   "D201": {
-   "block": "Inner ring",
+   "block": "Row 2",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -574,12 +648,12 @@
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "order": 99,
-   "section": "Inner ring, LEDs 1 to 6",
+   "order": 125,
+   "section": "LEDs, row 2",
    "value": "XL-5050RGBC"
   },
   "D202": {
-   "block": "Inner ring",
+   "block": "Row 2",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -587,12 +661,12 @@
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "order": 101,
-   "section": "Inner ring, LEDs 1 to 6",
+   "order": 127,
+   "section": "LEDs, row 2",
    "value": "XL-5050RGBC"
   },
   "D203": {
-   "block": "Inner ring",
+   "block": "Row 2",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -600,12 +674,12 @@
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "order": 103,
-   "section": "Inner ring, LEDs 1 to 6",
+   "order": 129,
+   "section": "LEDs, row 2",
    "value": "XL-5050RGBC"
   },
   "D204": {
-   "block": "Inner ring",
+   "block": "Row 2",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -613,34 +687,8 @@
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "order": 105,
-   "section": "Inner ring, LEDs 1 to 6",
-   "value": "XL-5050RGBC"
-  },
-  "D205": {
-   "block": "Inner ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 107,
-   "section": "Inner ring, LEDs 1 to 6",
-   "value": "XL-5050RGBC"
-  },
-  "D206": {
-   "block": "Inner ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 109,
-   "section": "Inner ring, LEDs 1 to 6",
+   "order": 131,
+   "section": "LEDs, row 2",
    "value": "XL-5050RGBC"
   },
   "D3": {
@@ -651,155 +699,12 @@
    },
    "footprint": "Diode_SMD:D_SOD-123",
    "lib": "Device:D_Schottky",
-   "order": 69,
+   "order": 91,
    "section": "3.3 V supply",
    "value": "B5819W"
   },
   "D301": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 111,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "XL-5050RGBC"
-  },
-  "D302": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 113,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "XL-5050RGBC"
-  },
-  "D303": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 115,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "XL-5050RGBC"
-  },
-  "D304": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 117,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "XL-5050RGBC"
-  },
-  "D305": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 119,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "XL-5050RGBC"
-  },
-  "D306": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 121,
-   "section": "Outer ring, LEDs 1 to 6",
-   "value": "XL-5050RGBC"
-  },
-  "D307": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 123,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "XL-5050RGBC"
-  },
-  "D308": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 125,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "XL-5050RGBC"
-  },
-  "D309": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 127,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "XL-5050RGBC"
-  },
-  "D310": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 129,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "XL-5050RGBC"
-  },
-  "D311": {
-   "block": "Outer ring",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 131,
-   "section": "Outer ring, LEDs 7 to 12",
-   "value": "XL-5050RGBC"
-  },
-  "D312": {
-   "block": "Outer ring",
+   "block": "Row 3",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -808,8 +713,147 @@
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "order": 133,
-   "section": "Outer ring, LEDs 7 to 12",
+   "section": "LEDs, row 3",
    "value": "XL-5050RGBC"
+  },
+  "D302": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 135,
+   "section": "LEDs, row 3",
+   "value": "XL-5050RGBC"
+  },
+  "D303": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 137,
+   "section": "LEDs, row 3",
+   "value": "XL-5050RGBC"
+  },
+  "D304": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 139,
+   "section": "LEDs, row 3",
+   "value": "XL-5050RGBC"
+  },
+  "D401": {
+   "block": "Row 4",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 141,
+   "section": "LEDs, row 4",
+   "value": "XL-5050RGBC"
+  },
+  "D402": {
+   "block": "Row 4",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 143,
+   "section": "LEDs, row 4",
+   "value": "XL-5050RGBC"
+  },
+  "D403": {
+   "block": "Row 4",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 145,
+   "section": "LEDs, row 4",
+   "value": "XL-5050RGBC"
+  },
+  "D404": {
+   "block": "Row 4",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 147,
+   "section": "LEDs, row 4",
+   "value": "XL-5050RGBC"
+  },
+  "D41": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C2128",
+    "MPN": "1N4148WS"
+   },
+   "footprint": "Diode_SMD:D_SOD-323",
+   "lib": "Device:D",
+   "order": 4,
+   "section": "Side 1",
+   "value": "1N4148WS"
+  },
+  "D42": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C2128",
+    "MPN": "1N4148WS"
+   },
+   "footprint": "Diode_SMD:D_SOD-323",
+   "lib": "Device:D",
+   "order": 23,
+   "section": "Side 2",
+   "value": "1N4148WS"
+  },
+  "D43": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C2128",
+    "MPN": "1N4148WS"
+   },
+   "footprint": "Diode_SMD:D_SOD-323",
+   "lib": "Device:D",
+   "order": 42,
+   "section": "Side 3",
+   "value": "1N4148WS"
+  },
+  "D44": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C2128",
+    "MPN": "1N4148WS"
+   },
+   "footprint": "Diode_SMD:D_SOD-323",
+   "lib": "Device:D",
+   "order": 61,
+   "section": "Side 4",
+   "value": "1N4148WS"
   },
   "F1": {
    "block": "Power",
@@ -819,7 +863,7 @@
    },
    "footprint": "Fuse:Fuse_1206_3216Metric",
    "lib": "Device:Polyfuse",
-   "order": 54,
+   "order": 76,
    "section": "Fuse and 15 V to 5 V",
    "value": "0.5A 30V PTC"
   },
@@ -832,7 +876,7 @@
    },
    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
    "lib": "Connector_Generic:Conn_01x04",
-   "order": 81,
+   "order": 103,
    "section": "Wi-Fi module",
    "value": "DNP SETUP"
   },
@@ -844,9 +888,153 @@
    },
    "footprint": "Inductor_SMD:L_Changjiang_FXL0420",
    "lib": "Device:L",
-   "order": 61,
+   "order": 83,
    "section": "Fuse and 15 V to 5 V",
    "value": "4.7u 2.8A"
+  },
+  "P11": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 13,
+   "section": "Side 1",
+   "value": "pin 15V"
+  },
+  "P12": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 14,
+   "section": "Side 1",
+   "value": "pin GND"
+  },
+  "P13": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 15,
+   "section": "Side 1",
+   "value": "pin HERE"
+  },
+  "P21": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 32,
+   "section": "Side 2",
+   "value": "pin 15V"
+  },
+  "P22": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 33,
+   "section": "Side 2",
+   "value": "pin GND"
+  },
+  "P23": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 34,
+   "section": "Side 2",
+   "value": "pin HERE"
+  },
+  "P31": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 51,
+   "section": "Side 3",
+   "value": "pin 15V"
+  },
+  "P32": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 52,
+   "section": "Side 3",
+   "value": "pin GND"
+  },
+  "P33": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 53,
+   "section": "Side 3",
+   "value": "pin HERE"
+  },
+  "P41": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 70,
+   "section": "Side 4",
+   "value": "pin 15V"
+  },
+  "P42": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 71,
+   "section": "Side 4",
+   "value": "pin GND"
+  },
+  "P43": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C5203983",
+    "MPN": "YZ158115070F-01"
+   },
+   "footprint": "rgbset:SidePin_YZ158115070F",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 72,
+   "section": "Side 4",
+   "value": "pin HERE"
   },
   "Q1": {
    "block": "Sides",
@@ -868,7 +1056,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23",
    "lib": "Transistor_FET:AO3401A",
-   "order": 9,
+   "order": 19,
    "section": "Side 2",
    "value": "AO3401A"
   },
@@ -880,7 +1068,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23",
    "lib": "Transistor_FET:AO3401A",
-   "order": 18,
+   "order": 38,
    "section": "Side 3",
    "value": "AO3401A"
   },
@@ -892,33 +1080,105 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23",
    "lib": "Transistor_FET:AO3401A",
-   "order": 27,
+   "order": 57,
    "section": "Side 4",
    "value": "AO3401A"
   },
-  "Q5": {
+  "Q41": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C15127",
-    "MPN": "AO3401A"
+    "LCSC": "C20526",
+    "MPN": "MMBT3904(RANGE:100-300)"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "lib": "Transistor_FET:AO3401A",
-   "order": 36,
-   "section": "Side 5",
-   "value": "AO3401A"
+   "lib": "Transistor_BJT:MMBT3904",
+   "order": 3,
+   "section": "Side 1",
+   "value": "MMBT3904"
   },
-  "Q6": {
+  "Q42": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C15127",
-    "MPN": "AO3401A"
+    "LCSC": "C20526",
+    "MPN": "MMBT3904(RANGE:100-300)"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "lib": "Transistor_FET:AO3401A",
-   "order": 45,
-   "section": "Side 6",
-   "value": "AO3401A"
+   "lib": "Transistor_BJT:MMBT3904",
+   "order": 22,
+   "section": "Side 2",
+   "value": "MMBT3904"
+  },
+  "Q43": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C20526",
+    "MPN": "MMBT3904(RANGE:100-300)"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3904",
+   "order": 41,
+   "section": "Side 3",
+   "value": "MMBT3904"
+  },
+  "Q44": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C20526",
+    "MPN": "MMBT3904(RANGE:100-300)"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3904",
+   "order": 60,
+   "section": "Side 4",
+   "value": "MMBT3904"
+  },
+  "Q51": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C7420354",
+    "MPN": "MMBT3906"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3906",
+   "order": 10,
+   "section": "Side 1",
+   "value": "MMBT3906"
+  },
+  "Q52": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C7420354",
+    "MPN": "MMBT3906"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3906",
+   "order": 29,
+   "section": "Side 2",
+   "value": "MMBT3906"
+  },
+  "Q53": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C7420354",
+    "MPN": "MMBT3906"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3906",
+   "order": 48,
+   "section": "Side 3",
+   "value": "MMBT3906"
+  },
+  "Q54": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C7420354",
+    "MPN": "MMBT3906"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3906",
+   "order": 67,
+   "section": "Side 4",
+   "value": "MMBT3906"
   },
   "R1": {
    "block": "Power",
@@ -928,7 +1188,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 58,
+   "order": 80,
    "section": "Fuse and 15 V to 5 V",
    "value": "100k 1%"
   },
@@ -940,7 +1200,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 90,
+   "order": 112,
    "section": "LED data, 3.3 V to 5 V",
    "value": "100R 1%"
   },
@@ -952,7 +1212,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 78,
+   "order": 100,
    "section": "Wi-Fi module",
    "value": "10k 1%"
   },
@@ -964,7 +1224,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 84,
+   "order": 106,
    "section": "Heat cut-off",
    "value": "10k 1%"
   },
@@ -976,21 +1236,21 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 59,
+   "order": 81,
    "section": "Fuse and 15 V to 5 V",
    "value": "13k 1%"
   },
   "R3": {
    "block": "Power",
    "fields": {
-    "LCSC": "C23206",
-    "MPN": "0603WAF5602T5E"
+    "LCSC": "C23242",
+    "MPN": "0603WAF7502T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 65,
+   "order": 87,
    "section": "LED supply switch with current limit",
-   "value": "56k 1%"
+   "value": "75k 1%"
   },
   "R4": {
    "block": "Power",
@@ -1000,21 +1260,21 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 66,
+   "order": 88,
    "section": "LED supply switch with current limit",
    "value": "100k 1%"
   },
   "R411": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C4216",
+    "MPN": "0603WAF3302T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 1,
    "section": "Side 1",
-   "value": "10k 1%"
+   "value": "33k 1%"
   },
   "R412": {
    "block": "Sides",
@@ -1024,33 +1284,81 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 3,
+   "order": 6,
    "section": "Side 1",
    "value": "10k 1%"
   },
   "R413": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C23178",
+    "MPN": "0603WAF4703T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 8,
+   "section": "Side 1",
+   "value": "470k 1%"
+  },
+  "R414": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 5,
    "section": "Side 1",
-   "value": "10k 1%"
+   "value": "100k 1%"
+  },
+  "R415": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 9,
+   "section": "Side 1",
+   "value": "27k 1%"
+  },
+  "R416": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 11,
+   "section": "Side 1",
+   "value": "4.7k 1%"
+  },
+  "R417": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C23221",
+    "MPN": "0603WAF6202T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 12,
+   "section": "Side 1",
+   "value": "62k 1%"
   },
   "R421": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C4216",
+    "MPN": "0603WAF3302T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 10,
+   "order": 20,
    "section": "Side 2",
-   "value": "10k 1%"
+   "value": "33k 1%"
   },
   "R422": {
    "block": "Sides",
@@ -1060,33 +1368,81 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 12,
+   "order": 25,
    "section": "Side 2",
    "value": "10k 1%"
   },
   "R423": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C23178",
+    "MPN": "0603WAF4703T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 14,
+   "order": 27,
    "section": "Side 2",
-   "value": "10k 1%"
+   "value": "470k 1%"
+  },
+  "R424": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 24,
+   "section": "Side 2",
+   "value": "100k 1%"
+  },
+  "R425": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 28,
+   "section": "Side 2",
+   "value": "27k 1%"
+  },
+  "R426": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 30,
+   "section": "Side 2",
+   "value": "4.7k 1%"
+  },
+  "R427": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C23221",
+    "MPN": "0603WAF6202T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 31,
+   "section": "Side 2",
+   "value": "62k 1%"
   },
   "R431": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C4216",
+    "MPN": "0603WAF3302T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 19,
+   "order": 39,
    "section": "Side 3",
-   "value": "10k 1%"
+   "value": "33k 1%"
   },
   "R432": {
    "block": "Sides",
@@ -1096,33 +1452,81 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 21,
+   "order": 44,
    "section": "Side 3",
    "value": "10k 1%"
   },
   "R433": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C23178",
+    "MPN": "0603WAF4703T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 23,
+   "order": 46,
    "section": "Side 3",
-   "value": "10k 1%"
+   "value": "470k 1%"
+  },
+  "R434": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 43,
+   "section": "Side 3",
+   "value": "100k 1%"
+  },
+  "R435": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 47,
+   "section": "Side 3",
+   "value": "27k 1%"
+  },
+  "R436": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 49,
+   "section": "Side 3",
+   "value": "4.7k 1%"
+  },
+  "R437": {
+   "block": "Sides",
+   "fields": {
+    "LCSC": "C23221",
+    "MPN": "0603WAF6202T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 50,
+   "section": "Side 3",
+   "value": "62k 1%"
   },
   "R441": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C4216",
+    "MPN": "0603WAF3302T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 28,
+   "order": 58,
    "section": "Side 4",
-   "value": "10k 1%"
+   "value": "33k 1%"
   },
   "R442": {
    "block": "Sides",
@@ -1132,93 +1536,69 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 30,
+   "order": 63,
    "section": "Side 4",
    "value": "10k 1%"
   },
   "R443": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C23178",
+    "MPN": "0603WAF4703T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 32,
+   "order": 65,
    "section": "Side 4",
-   "value": "10k 1%"
+   "value": "470k 1%"
   },
-  "R451": {
+  "R444": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 37,
-   "section": "Side 5",
-   "value": "10k 1%"
+   "order": 62,
+   "section": "Side 4",
+   "value": "100k 1%"
   },
-  "R452": {
+  "R445": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 39,
-   "section": "Side 5",
-   "value": "10k 1%"
+   "order": 66,
+   "section": "Side 4",
+   "value": "27k 1%"
   },
-  "R453": {
+  "R446": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 41,
-   "section": "Side 5",
-   "value": "10k 1%"
+   "order": 68,
+   "section": "Side 4",
+   "value": "4.7k 1%"
   },
-  "R461": {
+  "R447": {
    "block": "Sides",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C23221",
+    "MPN": "0603WAF6202T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 46,
-   "section": "Side 6",
-   "value": "10k 1%"
-  },
-  "R462": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
-   },
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "order": 48,
-   "section": "Side 6",
-   "value": "10k 1%"
-  },
-  "R463": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
-   },
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "order": 50,
-   "section": "Side 6",
-   "value": "10k 1%"
+   "order": 69,
+   "section": "Side 4",
+   "value": "62k 1%"
   },
   "R5": {
    "block": "Controller",
@@ -1228,7 +1608,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 76,
+   "order": 98,
    "section": "Wi-Fi module",
    "value": "10k 1%"
   },
@@ -1240,7 +1620,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 79,
+   "order": 101,
    "section": "Wi-Fi module",
    "value": "470R 1%"
   },
@@ -1252,7 +1632,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 80,
+   "order": 102,
    "section": "Wi-Fi module",
    "value": "470R 1%"
   },
@@ -1264,7 +1644,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 86,
+   "order": 108,
    "section": "Button",
    "value": "10k 1%"
   },
@@ -1276,7 +1656,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 88,
+   "order": 110,
    "section": "LED data, 3.3 V to 5 V",
    "value": "100k 1%"
   },
@@ -1288,7 +1668,7 @@
    },
    "footprint": "Button_Switch_SMD:SW_SPST_TS-1088-xR020",
    "lib": "Switch:SW_Push",
-   "order": 85,
+   "order": 107,
    "section": "Button",
    "value": "BUTTON"
   },
@@ -1297,7 +1677,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 92,
+   "order": 114,
    "section": "Test points",
    "value": "5V"
   },
@@ -1306,7 +1686,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 93,
+   "order": 115,
    "section": "Test points",
    "value": "5V_LED"
   },
@@ -1315,7 +1695,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 94,
+   "order": 116,
    "section": "Test points",
    "value": "3V3"
   },
@@ -1324,7 +1704,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 95,
+   "order": 117,
    "section": "Test points",
    "value": "GND"
   },
@@ -1333,7 +1713,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 96,
+   "order": 118,
    "section": "Test points",
    "value": "LED DATA"
   },
@@ -1345,7 +1725,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
    "lib": "Regulator_Switching:AP63205WU",
-   "order": 57,
+   "order": 79,
    "section": "Fuse and 15 V to 5 V",
    "value": "AP63205"
   },
@@ -1357,7 +1737,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "lib": "rgbtile:TPS2553DBV",
-   "order": 64,
+   "order": 86,
    "section": "LED supply switch with current limit",
    "value": "TPS2553-1"
   },
@@ -1369,7 +1749,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
    "lib": "Regulator_Linear:AP2112K-3.3",
-   "order": 70,
+   "order": 92,
    "section": "3.3 V supply",
    "value": "AP2112K-3.3"
   },
@@ -1382,7 +1762,7 @@
    },
    "footprint": "RF_Module:ESP-12E",
    "lib": "RF_Module:ESP-12E",
-   "order": 73,
+   "order": 95,
    "section": "Wi-Fi module",
    "value": "ESP-12F"
   },
@@ -1394,7 +1774,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
    "lib": "74xGxx:74AHCT1G125",
-   "order": 87,
+   "order": 109,
    "section": "LED data, 3.3 V to 5 V",
    "value": "SN74AHCT1G125"
   },
@@ -1406,248 +1786,14 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-563",
    "lib": "rgbtile:TMP302A",
-   "order": 82,
+   "order": 104,
    "section": "Heat cut-off",
    "value": "TMP302A"
-  },
-  "W11": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 6,
-   "section": "Side 1",
-   "value": "15V"
-  },
-  "W12": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 7,
-   "section": "Side 1",
-   "value": "GND"
-  },
-  "W13": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 8,
-   "section": "Side 1",
-   "value": "DETECT"
-  },
-  "W21": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 15,
-   "section": "Side 2",
-   "value": "15V"
-  },
-  "W22": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 16,
-   "section": "Side 2",
-   "value": "GND"
-  },
-  "W23": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 17,
-   "section": "Side 2",
-   "value": "DETECT"
-  },
-  "W31": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 24,
-   "section": "Side 3",
-   "value": "15V"
-  },
-  "W32": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 25,
-   "section": "Side 3",
-   "value": "GND"
-  },
-  "W33": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 26,
-   "section": "Side 3",
-   "value": "DETECT"
-  },
-  "W41": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 33,
-   "section": "Side 4",
-   "value": "15V"
-  },
-  "W42": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 34,
-   "section": "Side 4",
-   "value": "GND"
-  },
-  "W43": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 35,
-   "section": "Side 4",
-   "value": "DETECT"
-  },
-  "W51": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 42,
-   "section": "Side 5",
-   "value": "15V"
-  },
-  "W52": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 43,
-   "section": "Side 5",
-   "value": "GND"
-  },
-  "W53": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 44,
-   "section": "Side 5",
-   "value": "DETECT"
-  },
-  "W61": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 51,
-   "section": "Side 6",
-   "value": "15V"
-  },
-  "W62": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 52,
-   "section": "Side 6",
-   "value": "GND"
-  },
-  "W63": {
-   "block": "Sides",
-   "fields": {
-    "LCSC": "",
-    "MPN": "",
-    "Notes": "plated hole for a soldered wire to the contact board"
-   },
-   "footprint": "rgbset:WireHole_D1.1mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 53,
-   "section": "Side 6",
-   "value": "DETECT"
   }
  },
  "nc": [
   [
-   "D312",
+   "D404",
    "2"
   ],
   [
@@ -1734,14 +1880,6 @@
     "1"
    ],
    [
-    "C451",
-    "1"
-   ],
-   [
-    "C461",
-    "1"
-   ],
-   [
     "F1",
     "1"
    ],
@@ -1762,11 +1900,35 @@
     "2"
    ],
    [
-    "Q5",
+    "Q41",
+    "3"
+   ],
+   [
+    "Q42",
+    "3"
+   ],
+   [
+    "Q43",
+    "3"
+   ],
+   [
+    "Q44",
+    "3"
+   ],
+   [
+    "Q51",
     "2"
    ],
    [
-    "Q6",
+    "Q52",
+    "2"
+   ],
+   [
+    "Q53",
+    "2"
+   ],
+   [
+    "Q54",
     "2"
    ],
    [
@@ -1774,7 +1936,23 @@
     "1"
    ],
    [
+    "R414",
+    "1"
+   ],
+   [
+    "R416",
+    "1"
+   ],
+   [
     "R421",
+    "1"
+   ],
+   [
+    "R424",
+    "1"
+   ],
+   [
+    "R426",
     "1"
    ],
    [
@@ -1782,15 +1960,23 @@
     "1"
    ],
    [
+    "R434",
+    "1"
+   ],
+   [
+    "R436",
+    "1"
+   ],
+   [
     "R441",
     "1"
    ],
    [
-    "R451",
+    "R444",
     "1"
    ],
    [
-    "R461",
+    "R446",
     "1"
    ]
   ],
@@ -1906,6 +2092,14 @@
     "1"
    ],
    [
+    "C102",
+    "1"
+   ],
+   [
+    "C103",
+    "1"
+   ],
+   [
     "C201",
     "1"
    ],
@@ -1919,14 +2113,6 @@
    ],
    [
     "C204",
-    "1"
-   ],
-   [
-    "C205",
-    "1"
-   ],
-   [
-    "C206",
     "1"
    ],
    [
@@ -1946,35 +2132,19 @@
     "1"
    ],
    [
-    "C305",
+    "C401",
     "1"
    ],
    [
-    "C306",
+    "C402",
     "1"
    ],
    [
-    "C307",
+    "C403",
     "1"
    ],
    [
-    "C308",
-    "1"
-   ],
-   [
-    "C309",
-    "1"
-   ],
-   [
-    "C310",
-    "1"
-   ],
-   [
-    "C311",
-    "1"
-   ],
-   [
-    "C312",
+    "C404",
     "1"
    ],
    [
@@ -1987,6 +2157,14 @@
    ],
    [
     "D101",
+    "1"
+   ],
+   [
+    "D102",
+    "1"
+   ],
+   [
+    "D103",
     "1"
    ],
    [
@@ -2006,14 +2184,6 @@
     "1"
    ],
    [
-    "D205",
-    "1"
-   ],
-   [
-    "D206",
-    "1"
-   ],
-   [
     "D301",
     "1"
    ],
@@ -2030,35 +2200,19 @@
     "1"
    ],
    [
-    "D305",
+    "D401",
     "1"
    ],
    [
-    "D306",
+    "D402",
     "1"
    ],
    [
-    "D307",
+    "D403",
     "1"
    ],
    [
-    "D308",
-    "1"
-   ],
-   [
-    "D309",
-    "1"
-   ],
-   [
-    "D310",
-    "1"
-   ],
-   [
-    "D311",
-    "1"
-   ],
-   [
-    "D312",
+    "D404",
     "1"
    ],
    [
@@ -2132,67 +2286,83 @@
   ],
   "DETECT1": [
    [
+    "B13",
+    "1"
+   ],
+   [
     "R412",
     "2"
    ],
    [
-    "W13",
-    "1"
+    "R417",
+    "2"
    ]
   ],
   "DETECT2": [
+   [
+    "B23",
+    "1"
+   ],
    [
     "R422",
     "2"
    ],
    [
-    "W23",
-    "1"
+    "R427",
+    "2"
    ]
   ],
   "DETECT3": [
+   [
+    "B33",
+    "1"
+   ],
    [
     "R432",
     "2"
    ],
    [
-    "W33",
-    "1"
+    "R437",
+    "2"
    ]
   ],
   "DETECT4": [
+   [
+    "B43",
+    "1"
+   ],
    [
     "R442",
     "2"
    ],
    [
-    "W43",
-    "1"
-   ]
-  ],
-  "DETECT5": [
-   [
-    "R452",
+    "R447",
     "2"
-   ],
-   [
-    "W53",
-    "1"
-   ]
-  ],
-  "DETECT6": [
-   [
-    "R462",
-    "2"
-   ],
-   [
-    "W63",
-    "1"
    ]
   ],
   "DO101": [
    [
     "D101",
+    "2"
+   ],
+   [
+    "D102",
+    "4"
+   ]
+  ],
+  "DO102": [
+   [
+    "D102",
+    "2"
+   ],
+   [
+    "D103",
+    "4"
+   ]
+  ],
+  "DO103": [
+   [
+    "D103",
     "2"
    ],
    [
@@ -2236,26 +2406,6 @@
     "2"
    ],
    [
-    "D205",
-    "4"
-   ]
-  ],
-  "DO205": [
-   [
-    "D205",
-    "2"
-   ],
-   [
-    "D206",
-    "4"
-   ]
-  ],
-  "DO206": [
-   [
-    "D206",
-    "2"
-   ],
-   [
     "D301",
     "4"
    ]
@@ -2296,84 +2446,52 @@
     "2"
    ],
    [
-    "D305",
+    "D401",
     "4"
    ]
   ],
-  "DO305": [
+  "DO401": [
    [
-    "D305",
+    "D401",
     "2"
    ],
    [
-    "D306",
+    "D402",
     "4"
    ]
   ],
-  "DO306": [
+  "DO402": [
    [
-    "D306",
+    "D402",
     "2"
    ],
    [
-    "D307",
+    "D403",
     "4"
    ]
   ],
-  "DO307": [
+  "DO403": [
    [
-    "D307",
+    "D403",
     "2"
    ],
    [
-    "D308",
-    "4"
-   ]
-  ],
-  "DO308": [
-   [
-    "D308",
-    "2"
-   ],
-   [
-    "D309",
-    "4"
-   ]
-  ],
-  "DO309": [
-   [
-    "D309",
-    "2"
-   ],
-   [
-    "D310",
-    "4"
-   ]
-  ],
-  "DO310": [
-   [
-    "D310",
-    "2"
-   ],
-   [
-    "D311",
-    "4"
-   ]
-  ],
-  "DO311": [
-   [
-    "D311",
-    "2"
-   ],
-   [
-    "D312",
+    "D404",
     "4"
    ]
   ],
   "EDGE1": [
    [
+    "B11",
+    "1"
+   ],
+   [
     "C412",
     "2"
+   ],
+   [
+    "P11",
+    "1"
    ],
    [
     "Q1",
@@ -2382,16 +2500,20 @@
    [
     "R413",
     "1"
-   ],
-   [
-    "W11",
-    "1"
    ]
   ],
   "EDGE2": [
    [
+    "B21",
+    "1"
+   ],
+   [
     "C422",
     "2"
+   ],
+   [
+    "P21",
+    "1"
    ],
    [
     "Q2",
@@ -2400,16 +2522,20 @@
    [
     "R423",
     "1"
-   ],
-   [
-    "W21",
-    "1"
    ]
   ],
   "EDGE3": [
    [
+    "B31",
+    "1"
+   ],
+   [
     "C432",
     "2"
+   ],
+   [
+    "P31",
+    "1"
    ],
    [
     "Q3",
@@ -2418,16 +2544,20 @@
    [
     "R433",
     "1"
-   ],
-   [
-    "W31",
-    "1"
    ]
   ],
   "EDGE4": [
    [
+    "B41",
+    "1"
+   ],
+   [
     "C442",
     "2"
+   ],
+   [
+    "P41",
+    "1"
    ],
    [
     "Q4",
@@ -2435,46 +2565,6 @@
    ],
    [
     "R443",
-    "1"
-   ],
-   [
-    "W41",
-    "1"
-   ]
-  ],
-  "EDGE5": [
-   [
-    "C452",
-    "2"
-   ],
-   [
-    "Q5",
-    "3"
-   ],
-   [
-    "R453",
-    "1"
-   ],
-   [
-    "W51",
-    "1"
-   ]
-  ],
-  "EDGE6": [
-   [
-    "C462",
-    "2"
-   ],
-   [
-    "Q6",
-    "3"
-   ],
-   [
-    "R463",
-    "1"
-   ],
-   [
-    "W61",
     "1"
    ]
   ],
@@ -2502,16 +2592,24 @@
     "1"
    ],
    [
+    "D41",
+    "2"
+   ],
+   [
     "Q1",
     "1"
    ],
    [
-    "R411",
+    "Q41",
     "2"
    ],
    [
-    "R412",
-    "1"
+    "Q51",
+    "3"
+   ],
+   [
+    "R411",
+    "2"
    ]
   ],
   "GATE2": [
@@ -2524,16 +2622,24 @@
     "1"
    ],
    [
+    "D42",
+    "2"
+   ],
+   [
     "Q2",
     "1"
    ],
    [
-    "R421",
+    "Q42",
     "2"
    ],
    [
-    "R422",
-    "1"
+    "Q52",
+    "3"
+   ],
+   [
+    "R421",
+    "2"
    ]
   ],
   "GATE3": [
@@ -2546,16 +2652,24 @@
     "1"
    ],
    [
+    "D43",
+    "2"
+   ],
+   [
     "Q3",
     "1"
    ],
    [
-    "R431",
+    "Q43",
     "2"
    ],
    [
-    "R432",
-    "1"
+    "Q53",
+    "3"
+   ],
+   [
+    "R431",
+    "2"
    ]
   ],
   "GATE4": [
@@ -2568,63 +2682,43 @@
     "1"
    ],
    [
+    "D44",
+    "2"
+   ],
+   [
     "Q4",
     "1"
    ],
    [
+    "Q44",
+    "2"
+   ],
+   [
+    "Q54",
+    "3"
+   ],
+   [
     "R441",
     "2"
-   ],
-   [
-    "R442",
-    "1"
-   ]
-  ],
-  "GATE5": [
-   [
-    "C451",
-    "2"
-   ],
-   [
-    "C452",
-    "1"
-   ],
-   [
-    "Q5",
-    "1"
-   ],
-   [
-    "R451",
-    "2"
-   ],
-   [
-    "R452",
-    "1"
-   ]
-  ],
-  "GATE6": [
-   [
-    "C461",
-    "2"
-   ],
-   [
-    "C462",
-    "1"
-   ],
-   [
-    "Q6",
-    "1"
-   ],
-   [
-    "R461",
-    "2"
-   ],
-   [
-    "R462",
-    "1"
    ]
   ],
   "GND": [
+   [
+    "B12",
+    "1"
+   ],
+   [
+    "B22",
+    "1"
+   ],
+   [
+    "B32",
+    "1"
+   ],
+   [
+    "B42",
+    "1"
+   ],
    [
     "C1",
     "2"
@@ -2635,6 +2729,14 @@
    ],
    [
     "C101",
+    "2"
+   ],
+   [
+    "C102",
+    "2"
+   ],
+   [
+    "C103",
     "2"
    ],
    [
@@ -2674,14 +2776,6 @@
     "2"
    ],
    [
-    "C205",
-    "2"
-   ],
-   [
-    "C206",
-    "2"
-   ],
-   [
     "C301",
     "2"
    ],
@@ -2698,39 +2792,23 @@
     "2"
    ],
    [
-    "C305",
-    "2"
-   ],
-   [
-    "C306",
-    "2"
-   ],
-   [
-    "C307",
-    "2"
-   ],
-   [
-    "C308",
-    "2"
-   ],
-   [
-    "C309",
-    "2"
-   ],
-   [
-    "C310",
-    "2"
-   ],
-   [
-    "C311",
-    "2"
-   ],
-   [
-    "C312",
-    "2"
-   ],
-   [
     "C4",
+    "2"
+   ],
+   [
+    "C401",
+    "2"
+   ],
+   [
+    "C402",
+    "2"
+   ],
+   [
+    "C403",
+    "2"
+   ],
+   [
+    "C404",
     "2"
    ],
    [
@@ -2758,6 +2836,14 @@
     "3"
    ],
    [
+    "D102",
+    "3"
+   ],
+   [
+    "D103",
+    "3"
+   ],
+   [
     "D201",
     "3"
    ],
@@ -2771,14 +2857,6 @@
    ],
    [
     "D204",
-    "3"
-   ],
-   [
-    "D205",
-    "3"
-   ],
-   [
-    "D206",
     "3"
    ],
    [
@@ -2798,40 +2876,40 @@
     "3"
    ],
    [
-    "D305",
+    "D401",
     "3"
    ],
    [
-    "D306",
+    "D402",
     "3"
    ],
    [
-    "D307",
+    "D403",
     "3"
    ],
    [
-    "D308",
-    "3"
-   ],
-   [
-    "D309",
-    "3"
-   ],
-   [
-    "D310",
-    "3"
-   ],
-   [
-    "D311",
-    "3"
-   ],
-   [
-    "D312",
+    "D404",
     "3"
    ],
    [
     "J7",
     "4"
+   ],
+   [
+    "P12",
+    "1"
+   ],
+   [
+    "P22",
+    "1"
+   ],
+   [
+    "P32",
+    "1"
+   ],
+   [
+    "P42",
+    "1"
    ],
    [
     "R11",
@@ -2850,7 +2928,15 @@
     "2"
    ],
    [
+    "R415",
+    "2"
+   ],
+   [
     "R423",
+    "2"
+   ],
+   [
+    "R425",
     "2"
    ],
    [
@@ -2858,15 +2944,15 @@
     "2"
    ],
    [
+    "R435",
+    "2"
+   ],
+   [
     "R443",
     "2"
    ],
    [
-    "R453",
-    "2"
-   ],
-   [
-    "R463",
+    "R445",
     "2"
    ],
    [
@@ -2916,29 +3002,45 @@
    [
     "U6",
     "6"
-   ],
+   ]
+  ],
+  "HERE1": [
    [
-    "W12",
+    "P13",
     "1"
    ],
    [
-    "W22",
+    "R415",
+    "1"
+   ]
+  ],
+  "HERE2": [
+   [
+    "P23",
     "1"
    ],
    [
-    "W32",
+    "R425",
+    "1"
+   ]
+  ],
+  "HERE3": [
+   [
+    "P33",
     "1"
    ],
    [
-    "W42",
+    "R435",
+    "1"
+   ]
+  ],
+  "HERE4": [
+   [
+    "P43",
     "1"
    ],
    [
-    "W52",
-    "1"
-   ],
-   [
-    "W62",
+    "R445",
     "1"
    ]
   ],
@@ -3012,6 +3114,62 @@
     "3"
    ]
   ],
+  "LOCK1": [
+   [
+    "Q51",
+    "1"
+   ],
+   [
+    "R416",
+    "2"
+   ],
+   [
+    "R417",
+    "1"
+   ]
+  ],
+  "LOCK2": [
+   [
+    "Q52",
+    "1"
+   ],
+   [
+    "R426",
+    "2"
+   ],
+   [
+    "R427",
+    "1"
+   ]
+  ],
+  "LOCK3": [
+   [
+    "Q53",
+    "1"
+   ],
+   [
+    "R436",
+    "2"
+   ],
+   [
+    "R437",
+    "1"
+   ]
+  ],
+  "LOCK4": [
+   [
+    "Q54",
+    "1"
+   ],
+   [
+    "R446",
+    "2"
+   ],
+   [
+    "R447",
+    "1"
+   ]
+  ],
   "MCU_LED_EN": [
    [
     "R12",
@@ -3030,6 +3188,78 @@
    [
     "U4",
     "22"
+   ]
+  ],
+  "OFF1": [
+   [
+    "D41",
+    "1"
+   ],
+   [
+    "Q41",
+    "1"
+   ],
+   [
+    "R412",
+    "1"
+   ],
+   [
+    "R414",
+    "2"
+   ]
+  ],
+  "OFF2": [
+   [
+    "D42",
+    "1"
+   ],
+   [
+    "Q42",
+    "1"
+   ],
+   [
+    "R422",
+    "1"
+   ],
+   [
+    "R424",
+    "2"
+   ]
+  ],
+  "OFF3": [
+   [
+    "D43",
+    "1"
+   ],
+   [
+    "Q43",
+    "1"
+   ],
+   [
+    "R432",
+    "1"
+   ],
+   [
+    "R434",
+    "2"
+   ]
+  ],
+  "OFF4": [
+   [
+    "D44",
+    "1"
+   ],
+   [
+    "Q44",
+    "1"
+   ],
+   [
+    "R442",
+    "1"
+   ],
+   [
+    "R444",
+    "2"
    ]
   ],
   "SET_RX": [
