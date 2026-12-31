@@ -5,9 +5,9 @@ with 15 V. Asked for 2026-12-31. **Work in progress: not reviewed, not ordered, 
 
 | Board | State |
 |---|---|
-| `rgbtile` rev B | one per park. Schematic checked. **Layout paused**: the tile size is being decided, and the board file here is the 150 mm one from before the cheaper LEDs and switches |
+| `rgbtile` rev C | one per park. **Unfinished draft, paused**: 100 mm round, 19 LEDs, `layout/geometry.py` never run through the rule check, LED page has 6 text overlaps. The board file in `layout/` is still the old 150 mm one with 36 LEDs. Waits for the tile shape and size |
 | `rgbpower` rev B | one per group. Schematic checked, laid out, DRC 0 errors |
-| `rgbedge` rev B | contact board, one per side of a park and one at the power board. Schematic checked, laid out, DRC 0 errors |
+| `rgbedge` rev C, 40 mm | contact board, one per side of a park and one at the power board. Schematic checked, laid out, DRC 0 errors |
 | `rgblink` | not used any more: spring pins and magnets replaced the link boards |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.

@@ -2,7 +2,7 @@
 from board import *
 TITLE_TEXT = "Wi-Fi control"
 def draw(s):
-    s.head(purpose="The Wi-Fi module runs WLED and sends one data line to all 36 LEDs. Its built-in address makes this park different from every other, and its name is set in the app.")
+    s.head(purpose="The Wi-Fi module runs WLED and sends one data line to all 19 LEDs. Its built-in address makes this park different from every other, and its name is set in the app.")
     gnd = lambda x, y: s.gnd("GND", (x, y))
     s.title("Wi-Fi module", 50, 27); s.add("U4", 62, 52, text=(64, 61, "l")); s.gnd("GND", "U4.GND")
     s.w("U4.VCC", (62, 34)); s.w((62, 34), (54, 34)); s.w((62, 34), (70, 34)); s.pwr("3V3", (62, 34)); s.v("C6", 54, 34, 40, text="l"); s.v("C7", 70, 34, 40, text="r"); gnd(54, 40); gnd(70, 40)

@@ -1,10 +1,10 @@
 """Three rings, one row each; the capacitor beside each LED is drawn in a row below it."""
 from board import *
-TITLE_TEXT = "36 LEDs in one data chain"
+TITLE_TEXT = "19 LEDs in one data chain"
 def draw(s):
-    s.head(purpose="Each LED takes its own color from the data line and passes the rest on, so one wire controls all 36. The chain runs outer ring, middle ring, inner ring. Every LED is an XL-5050RGBC (red, green, blue) with a 100 nF capacitor beside it.")
-    P = 8
-    for (title, base, n), y in zip((("Outer ring: LEDs 1 to 18", 100, 18), ("Middle ring: LEDs 19 to 30", 200, 12), ("Inner ring: LEDs 31 to 36", 300, 6)), (24, 56, 88)):
+    s.head(purpose="Each LED takes its own color from the data line and passes the rest on, so one wire controls all 19. The chain runs from the middle outward. Every LED is an XL-5050RGBC (red, green, blue) with a 100 nF capacitor beside it.")
+    P = 11
+    for (title, base, n), y in zip((("Middle: LED 1", 100, 1), ("Inner ring: LEDs 2 to 7", 200, 6), ("Outer ring: LEDs 8 to 19", 300, 12)), (24, 56, 88)):
         X = [12 + P * i for i in range(n)]; s.title(title, 6, y - 8.5); a, b = y - 4, y + 4
         s.w((X[0], a), (X[-1], a), bold=True); s.w((X[0], b), (X[-1], b), bold=True); s.pwr("5V_LED", (X[0], a)); s.gnd("GND", (X[0], b))
         for i, x in enumerate(X):
@@ -14,4 +14,4 @@ def draw(s):
         for yy in (y + 9, y + 15): s.w((X[0], yy), (X[-1], yy))
         s.pwr("5V_LED", (X[0], y + 9)); s.gnd("GND", (X[0], y + 15))
     s.lab("LED_DATA", "D101.DIN", "l")
-    for r, q in (("D118", "D201"), ("D212", "D301")): s.lab("DO" + r[1:], r + ".DOUT", "r"); s.lab("DO" + r[1:], q + ".DIN", "l")
+    for r, q in (("D101", "D201"), ("D206", "D301")): s.lab("DO" + r[1:], r + ".DOUT", "r"); s.lab("DO" + r[1:], q + ".DIN", "l")
