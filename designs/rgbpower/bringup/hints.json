@@ -1,0 +1,122 @@
+{
+ "_doc": "Bring-up facts for the USB-C power board. Written 2026-12-31 from the design files and the read data sheets. Nothing tried on hardware.",
+ "sources": [
+  {
+   "id": "bench5",
+   "name": "bench supply on VBUS, or a plain 5 V port",
+   "net": "VBUS",
+   "kind": "bench",
+   "v": 5.0,
+   "connector": "USB-C breakout plug in J1, CC open",
+   "i_first_a": 0.05,
+   "ovp_v": 5.5,
+   "why": "Below U2's 13.2 V turn-on, so the output must stay dead."
+  },
+  {
+   "id": "bench15",
+   "name": "bench supply on VBUS, 15 V",
+   "net": "VBUS",
+   "kind": "bench",
+   "v": 15.0,
+   "connector": "USB-C breakout plug in J1, CC open",
+   "i_first_a": 0.1,
+   "ovp_v": 16.0,
+   "why": "First full voltage before a real charger, which can give 3 A."
+  }
+ ],
+ "regulators": {
+  "U2": {
+   "assume": {
+    "blank": true
+   },
+   "why": "SHDN sits at 2.7 V when open (TPS1663 data sheet), so U2 is on above the UVLO point with the switch at ON"
+  },
+  "U1": {
+   "why": "PD sink controller, regulates nothing"
+  }
+ },
+ "states": [
+  {
+   "id": "uv",
+   "name": "5 V in, switch ON: below the turn-on point",
+   "sources": {
+    "VBUS": 5.0
+   },
+   "assume": {
+    "U2": false
+   },
+   "after": "S2",
+   "checks": [
+    {
+     "id": "DEAD",
+     "kind": "v",
+     "net": "15V",
+     "what": "15V output stays off at 5 V in",
+     "measure": "DMM on TP2",
+     "expect": {
+      "min": 0,
+      "max": 0.3,
+      "unit": "V"
+     },
+     "basis": "R3/R4: on above 13.2 V",
+     "feeds": "a charger without 15 V must not power the parks"
+    }
+   ]
+  }
+ ],
+ "skip_checks": {
+  "S2BENCH5.V.15V": "U2 is off at 5 V by its UVLO divider; checked as state uv instead"
+ },
+ "functional": [
+  {
+   "id": "PD",
+   "kind": "text",
+   "what": "a charger with a 15 V output gives 15 V; one without leaves the output dead",
+   "measure": "DMM on TP2, two or three different chargers",
+   "expect": {
+    "ok": "14.25 to 15.75 V, or dead"
+   },
+   "basis": "CH224A set to 15 V",
+   "feeds": "which chargers to name in the setup guide"
+  },
+  {
+   "id": "SWITCH",
+   "kind": "text",
+   "what": "slide switch ON and OFF as printed",
+   "measure": "DMM on TP2",
+   "expect": {
+    "ok": "OFF gives 0 V within a few seconds"
+   },
+   "basis": "pin 1 to ground turns U2 off",
+   "feeds": "silkscreen"
+  },
+  {
+   "id": "LIMIT",
+   "kind": "text",
+   "what": "load raised slowly on TP2: output cut and stays off",
+   "measure": "electronic load",
+   "expect": {
+    "ok": "cuts between 0.80 and 0.98 A, returns after the switch is cycled"
+   },
+   "basis": "18 / 20k = 0.9 A, 7 to 8 %, MODE open",
+   "feeds": "one spring pin is rated 1 A"
+  },
+  {
+   "id": "SIDE.dead",
+   "kind": "text",
+   "what": "15 V contact dead with no park joined",
+   "measure": "DMM",
+   "expect": {
+    "ok": "under 0.3 V"
+   },
+   "basis": "same side circuit as the park board",
+   "feeds": "dead until joined"
+  }
+ ],
+ "hazards": [
+  {
+   "rule": "Never two power boards on one group",
+   "why": "two chargers would feed each other through the parks"
+  }
+ ]
+}

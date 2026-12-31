@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2026-12-31T22:22:20")
+		(date "2026-12-31T22:39:46")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -6481,6 +6481,138 @@
 			)
 		)
 		(comp
+			(ref "R13")
+			(value "DNP 10k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25804")
+				(field
+					(name "MPN") "0603WAF1002T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1002T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power/")
+				(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
+			)
+			(tstamps "5c4793fb-7718-58aa-8069-756e4296d8ce")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R14")
+			(value "100k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25803")
+				(field
+					(name "MPN") "0603WAF1003T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1003T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power/")
+				(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
+			)
+			(tstamps "50cac31e-19de-5aa8-ba8d-2fded710fe06")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "TP1")
 			(value "5V")
 			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
@@ -12194,6 +12326,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R13")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R4")
 				(pin "1")
 				(pintype "passive")
@@ -12937,6 +13074,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R14")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R2")
 				(pin "2")
 				(pintype "passive")
@@ -13054,12 +13196,6 @@
 				(ref "U6")
 				(pin "4")
 				(pinfunction "HYSTSET_4")
-				(pintype "input")
-			)
-			(node
-				(ref "U6")
-				(pin "6")
-				(pinfunction "TRIPSET1_6")
 				(pintype "input")
 			)
 		)
@@ -13306,6 +13442,27 @@
 		)
 		(net
 			(code "61")
+			(name "Net-(U6-TRIPSET1)")
+			(class "Default")
+			(node
+				(ref "R13")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R14")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U6")
+				(pin "6")
+				(pinfunction "TRIPSET1_6")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "62")
 			(name "USB_5V")
 			(class "Default")
 			(node
@@ -13322,7 +13479,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "63")
 			(name "unconnected-(D404-DOUT-Pad2)")
 			(class "Default")
 			(node
@@ -13333,7 +13490,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "64")
 			(name "unconnected-(U2-~{FAULT}-Pad4)")
 			(class "Default")
 			(node
@@ -13344,7 +13501,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "65")
 			(name "unconnected-(U3-NC-Pad4)")
 			(class "Default")
 			(node
@@ -13355,7 +13512,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "66")
 			(name "unconnected-(U4-ADC-Pad2)")
 			(class "Default")
 			(node
@@ -13366,7 +13523,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "67")
 			(name "unconnected-(U4-CS0-Pad9)")
 			(class "Default")
 			(node
@@ -13377,7 +13534,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "68")
 			(name "unconnected-(U4-GPIO2-Pad17)")
 			(class "Default")
 			(node
@@ -13388,7 +13545,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "69")
 			(name "unconnected-(U4-GPIO4-Pad19)")
 			(class "Default")
 			(node
@@ -13399,7 +13556,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "70")
 			(name "unconnected-(U4-GPIO5-Pad20)")
 			(class "Default")
 			(node
@@ -13410,7 +13567,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "71")
 			(name "unconnected-(U4-GPIO9-Pad11)")
 			(class "Default")
 			(node
@@ -13421,7 +13578,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "72")
 			(name "unconnected-(U4-GPIO10-Pad12)")
 			(class "Default")
 			(node
@@ -13432,7 +13589,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "73")
 			(name "unconnected-(U4-GPIO12-Pad6)")
 			(class "Default")
 			(node
@@ -13443,7 +13600,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "74")
 			(name "unconnected-(U4-GPIO14-Pad5)")
 			(class "Default")
 			(node
@@ -13454,7 +13611,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "75")
 			(name "unconnected-(U4-GPIO16-Pad4)")
 			(class "Default")
 			(node
@@ -13465,7 +13622,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "76")
 			(name "unconnected-(U4-MISO-Pad10)")
 			(class "Default")
 			(node
@@ -13476,7 +13633,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "77")
 			(name "unconnected-(U4-MOSI-Pad13)")
 			(class "Default")
 			(node
@@ -13487,7 +13644,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "78")
 			(name "unconnected-(U4-SCLK-Pad14)")
 			(class "Default")
 			(node
@@ -13498,7 +13655,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "79")
 			(name "unconnected-(U4-~{RST}-Pad1)")
 			(class "Default")
 			(node

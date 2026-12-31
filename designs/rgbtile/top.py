@@ -76,7 +76,9 @@ with block("Controller"):
 
     section("Heat cut-off")                      # open drain on LED_EN: wins over the module, whose pin comes through R12
     t = part("rgbtile", "TMP302A", "U6", "TMP302A", "Package_TO_SOT_SMD:SOT-563", LCSC="C2877557", MPN="TMP302ADRLR")
-    t["VS"] += v3; t["GND"] += gnd; t["OUT"] += led_en; t["TRIPSET0"] += gnd; t["TRIPSET1"] += gnd; t["HYSTSET"] += gnd               # off at 50 C, back on at 45 C: keeps PLA above the board near 45 C (sim/closed_tile.py)
+    t["VS"] += v3; t["GND"] += gnd; t["OUT"] += led_en; t["TRIPSET0"] += gnd; t["HYSTSET"] += gnd; trip = declare(Net("TRIP_60C"), kind="logic", max_v=3.6); t["TRIPSET1"] += trip
+    # As drawn: off at 50 C, back on at 45 C, safe for any park. Fit R13 for 60 C / 55 C ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base (sim/closed_tile.py)
+    R("R14", "100k 1%", "0603", trip, gnd, serves="U6.TRIPSET1", **R100K); R("R13", "DNP 10k 1%", "0603", v3, trip, serves="U6.TRIPSET1", **R10K)
     C("C14", "100n 50V", "0603", v3, gnd, serves="U6.VS", **C100N); R("R12", "10k 1%", "0603", mcu_en, led_en, **R10K)
 
     section("Button")

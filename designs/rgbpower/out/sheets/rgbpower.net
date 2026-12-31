@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbpower.kicad_sch")
-		(date "2026-12-31T22:17:02")
+		(date "2026-12-31T22:39:43")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -2563,9 +2563,9 @@
 				)
 			)
 			(libsource
-				(lib "Switch")
-				(part "SW_SPDT")
-				(description "Switch, single pole double throw")
+				(lib "rgbpower")
+				(part "SW_SPDT_FRAME")
+				(description "Slide switch, one common and two throws, with a metal frame")
 			)
 			(property
 				(name "LCSC")
@@ -2583,10 +2583,6 @@
 				(name "Sheetfile")
 				(value "rgbpower.kicad_sch")
 			)
-			(property
-				(name "ki_keywords")
-				(value "switch single-pole double-throw spdt ON-ON")
-			)
 			(sheetpath
 				(names "/")
 				(tstamps "/")
@@ -2598,6 +2594,9 @@
 					(pins
 						(pin
 							(num "2")
+						)
+						(pin
+							(num "SH")
 						)
 						(pin
 							(num "1")
@@ -3302,42 +3301,6 @@
 			)
 		)
 		(libpart
-			(lib "Switch")
-			(part "SW_SPDT")
-			(description "Switch, single pole double throw")
-			(fields
-				(field
-					(name "Reference") "SW")
-				(field
-					(name "Value") "SW_SPDT")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Switch, single pole double throw")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "A")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "B")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "C")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
 			(lib "Transistor_BJT")
 			(part "MMBT3904")
 			(description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
@@ -3531,6 +3494,46 @@
 					(num "11")
 					(name "GND")
 					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "rgbpower")
+			(part "SW_SPDT_FRAME")
+			(description "Slide switch, one common and two throws, with a metal frame")
+			(fields
+				(field
+					(name "Reference") "SW")
+				(field
+					(name "Value") "SW_SPDT_FRAME")
+				(field
+					(name "Footprint") "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Slide switch, one common and two throws, with a metal frame")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "B")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "C")
+					(type "passive")
+				)
+				(pin
+					(num "SH")
+					(name "FRAME")
+					(type "passive")
 				)
 			)
 		)
@@ -4224,6 +4227,12 @@
 				(ref "SW1")
 				(pin "1")
 				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "SW1")
+				(pin "SH")
+				(pinfunction "FRAME_SH")
 				(pintype "passive")
 			)
 			(node

@@ -1,0 +1,167 @@
+{
+ "_doc": "Bring-up facts for the park board. Written 2026-12-31 from the design files, the read data sheets and sim/. Nothing tried on hardware.",
+ "sources": [
+  {
+   "id": "usb5",
+   "name": "USB serial adapter, 5 V",
+   "net": "USB_5V",
+   "kind": "bench",
+   "v": 5.0,
+   "connector": "J7, square hole = 5V, then TX, RX, GND",
+   "i_first_a": 0.35,
+   "i_idle_a": [
+    0.02,
+    0.3
+   ],
+   "ovp_v": 5.5,
+   "why": "Feeds only the 3.3 V supply and the Wi-Fi module; the LEDs stay dark. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V."
+  },
+  {
+   "id": "bench15",
+   "name": "bench supply on a side's bus",
+   "net": "15V",
+   "kind": "bench",
+   "v": 15.0,
+   "connector": "clip leads on F1's end marked 15V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen",
+   "i_first_a": 0.1,
+   "ovp_v": 16.0,
+   "i_idle_a": [
+    0.005,
+    0.09
+   ],
+   "why": "First full voltage from a limited supply. About 0.25 W idle for the module is 20 to 30 mA at 15 V, with short peaks near 90 mA."
+  }
+ ],
+ "rails": {
+  "5V": {
+   "expect_v": 5.0,
+   "tol": 0.03,
+   "why": "AP63205 fixed 5 V"
+  },
+  "3V3": {
+   "expect_v": 3.3,
+   "tol": 0.02,
+   "why": "AP2112K-3.3"
+  }
+ },
+ "regulators": {
+  "U1": {
+   "why": "EN divider R1/R2: on from about 10 V"
+  },
+  "U3": {
+   "why": "EN tied to its input"
+  }
+ },
+ "program": {
+  "U4": {
+   "how": "hold BUTTON while the adapter powers up, then install WLED 16.0.1 for ESP8266 4 MB from the browser",
+   "ok": "Wi-Fi network WLED-AP appears after a restart",
+   "idle_max_a": 0.3
+  }
+ },
+ "functional": [
+  {
+   "id": "LEDS",
+   "kind": "text",
+   "what": "15 LEDs light in order 1 to 15, right colors, cap set to 80 mA",
+   "measure": "WLED, one LED at a time",
+   "expect": {
+    "ok": "numbers match the print on the board, red is red"
+   },
+   "basis": "setup-guide.md",
+   "feeds": "LED type and color order; placement turned the right way"
+  },
+  {
+   "id": "BLUE",
+   "kind": "text",
+   "what": "the module's own blue light stays off in normal use",
+   "measure": "look in the dark",
+   "expect": {
+    "ok": "off after start-up"
+   },
+   "basis": "LED data moved to GPIO3",
+   "feeds": "light leaks in the print"
+  },
+  {
+   "id": "SIDE.dead",
+   "kind": "v",
+   "what": "each of the 8 spring pins and blocks marked 15 V with no neighbor, board powered",
+   "measure": "DMM, 15 V contact to GND on every side",
+   "expect": {
+    "min": 0,
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "side switch off without HERE; R4k3 pulls it down",
+   "feeds": "dead until joined, a rule of the owner",
+   "net": "EDGE1"
+  },
+  {
+   "id": "SIDE.touch",
+   "kind": "v",
+   "what": "HERE and DETECT contacts touched to GND and to 15 V with a 1 k resistor: 15 V contact stays dead",
+   "measure": "DMM on the 15 V contact",
+   "expect": {
+    "min": 0,
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "sim/detect_window.py",
+   "feeds": "lock-out resistor values"
+  },
+  {
+   "id": "SIDE.join",
+   "kind": "text",
+   "what": "27 k from DETECT to GND turns the side on, 15 V contact live within 50 ms; removing it turns the side off",
+   "measure": "scope on the 15 V contact",
+   "expect": {
+    "ok": "on in 17 to 48 ms, off when removed"
+   },
+   "basis": "sim/seam_lean.py, sim/detect_window.py",
+   "feeds": "R4k values, C4k1"
+  },
+  {
+   "id": "SHIFT",
+   "kind": "text",
+   "what": "two tiles pushed together one contact over, both ways, and upside down",
+   "measure": "DMM on the unpowered tile",
+   "expect": {
+    "ok": "second tile stays dead, nothing warms"
+   },
+   "basis": "sim/slide_cases.py, slide_short.py",
+   "feeds": "contact spacing"
+  },
+  {
+   "id": "CUTOFF",
+   "kind": "text",
+   "what": "warm U6 with a hair dryer, LEDs on, thermocouple on U6",
+   "measure": "temperature when the LEDs go off and when they return",
+   "expect": {
+    "ok": "off at 50 C, on at 45 C (R13 not fitted), within 2 C"
+   },
+   "basis": "TMP302A, R13/R14",
+   "feeds": "PLA safety; whether R13 may be fitted"
+  },
+  {
+   "id": "HEAT",
+   "kind": "text",
+   "what": "closed tile with four closed neighbors, 80 mA then 100 mA, two hours each: PLA under the rock, PLA rim at a contact tab, U6 spot, room",
+   "measure": "thermocouples",
+   "expect": {
+    "ok": "PLA at or below 45 C; estimate for a hollow park at 100 mA in a 25 C room: rock 35, rim 41 to 44, U6 48"
+   },
+   "basis": "sim/closed_tile.py, sim/rim.py",
+   "feeds": "brightness cap, R13, how high the park starts"
+  }
+ ],
+ "hazards": [
+  {
+   "rule": "Never connect the serial adapter's 5 V while clipping leads to other rails; its signals must be 3.3 V",
+   "why": "the module's pins are not 5 V tolerant by its data sheet"
+  },
+  {
+   "rule": "Join dark parks to a live group a few at a time",
+   "why": "14 W for a few ms in one AO3401A with ten dark parks joined at once (sim/seam_lean.py)"
+  }
+ ]
+}

@@ -49,11 +49,20 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
   | 160 mA | 38 / 43 C | 56 / 60 C |
   | 240 mA | 43 / 48 C | 67 / 71 C |
 
-  PLA then allows about 190 mA in a 30 C room, but the 50 C cut-off trips at about 80 mA there. If the park is hollow, set U6 to 60 C (TRIPSET1 to 3V3; PLA is 40 to 43 C at the trip) and start at 120 mA. Not changed yet: with solid rock, 60 C would let PLA reach about 51 to 53 C.
+  The park's bottom rim is the warmest PLA (`sim/rim.py`, section through the wall at a contact tab, 5.4 mm of PETG between; range = side open to the room / closed by a neighbor's park):
+  | LED cap | Rim, 25 C room | Rim, 30 C room |
+  |---|---|---|
+  | 80 mA | 39 to 42 C | 44 to 47 C |
+  | 100 mA | 41 to 44 C | 46 to 49 C |
+  | 120 mA | 43 to 46 C | 47 to 51 C |
+
+- Cut-off choice, one part: R13. As drawn it is not fitted, and U6 cuts at 50 C (back at 45 C), for any park; cap 80 mA. Fit R13 (10k) for 60 C (back at 55 C) and a cap of 100 mA ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base. With solid rock 60 C would let PLA reach about 51 to 53 C. Logan has confirmed neither yet.
 
 ## Before an order
 - The spring pin (C5203983) is rated 12 V and is used at 15 V, on a pin that is dead until joined. It comes loose in bags, so JLCPCB has to agree to place it.
-- Read the MMBT3906 maker's data sheet (C7420354); its limits here come from the parts catalog.
+- The spring pin had 959 in stock on 2026-12-31; one park uses 12, the power board 3.
+- `fab/` holds the factory files and `fab/ORDER-NOTES.md` the options to set. Nothing has been uploaded; JLCPCB's own check and the turn of every part in its preview are still to do.
+- `bringup/plan.md`: the first power-up, step by step. Same for the power board.
 - Pins and blocks hang over the edge. If JLCPCB asks for Standard assembly, the board also needs rails.
 - One screw, at the antenna corner, has to be plastic.
 

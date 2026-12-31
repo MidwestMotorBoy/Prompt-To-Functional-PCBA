@@ -42,7 +42,7 @@ with block("Power"):
     R("R7", "20k 1%", "0603", il, gnd, serves="U2.ILIM", LCSC="C4184", MPN="0603WAF2002T5E"); C("C4", "47n 50V", "0603", dv, gnd, serves="U2.dVdT", LCSC="C1622", MPN="CL10B473KB8NNNC")
     expect("turns on above", "1.2 * (1 + Rt / Rb)", 13.2, 0.035, "V", at="U2.UVLO", Rt="R3", Rb="R4"); expect("cuts off above", "1.2 * (1 + Rt / Rb)", 17.2, 0.045, "V", at="U2.OVP", Rt="R5", Rb="R6")
     expect("current limit", "18000 / Rl", 0.9, 0.02, "A", at="U2.ILIM", Rl="R7")
-    w = part("Switch", "SW_SPDT", "SW1", "ON OFF", "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02", LCSC="C431540", MPN="MSK12C02"); w["B"] += on; w["A"] += gnd; w["C"] += NC
+    w = part("rgbpower", "SW_SPDT_FRAME", "SW1", "ON OFF", "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02", LCSC="C431540", MPN="MSK12C02"); w["B"] += on; w["A"] += gnd; w["C"] += NC; w["FRAME"] += gnd
     heat("U2", 0.04, "0.9 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there")
 
     section("Output to the tiles")

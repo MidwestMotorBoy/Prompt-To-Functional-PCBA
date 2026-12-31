@@ -5,7 +5,7 @@ Draft. Written from the WLED documentation and forum, not yet tried on a built b
 You need a USB-C charger with a 15 V output (30 W or more), and once per board a USB serial adapter with 3.3 V signals and a 5 V pin.
 
 ## 1. First firmware, once per board
-1. Leave the 15 V supply off. Connect the adapter to the four holes: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
+1. Leave the 15 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
 2. Hold BUTTON, plug the adapter into the computer, let go.
 3. Open https://wled-install.github.io in Chrome or Edge. Pick WLED 16.0.1 and the ESP8266 build for 4 MB ("ESP02" file). Choose a full erase, then install.
 4. Unplug the adapter.
@@ -24,7 +24,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 | Length | 15 |
 | Data GPIO | 3 |
 | Color order | GRB |
-| Maximum current | 80 mA to start with, for heat. Raise it only after a closed tile has been measured; never above 240 mA |
+| Maximum current | 80 mA to start with, for heat (100 mA with a hollow PLA park, a PETG base and R13 fitted). Raise it only after a closed tile has been measured; never above 240 mA |
 | Milliamps per LED | custom, 36 mA |
 | Relay GPIO | 13, active high |
 | Button GPIO | 0 |
@@ -32,7 +32,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 White: the LEDs mix it from red, green and blue, and all three at full look a little warm or pink through the print. Start from red 150, green 210, blue 255, adjust by eye, and save it as a preset. This is a guess to start from, not a measured value.
 
 Rows, in WLED's numbering: 0 to 2, 3 to 6 (back again), 7 to 10, 11 to 14 (back again).
-If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than 50 C and will come back by itself. Check the maximum current, then turn the light off and on.
+If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than its heat cut-off (50 C, or 60 C with R13 fitted) and will come back by itself. Check the maximum current, then turn the light off and on.
 
 ## 4. Home Assistant
 Home Assistant finds each park by itself: Settings, Devices and services, WLED, Add. Each park is its own light with its own name. Group them there to switch all at once.

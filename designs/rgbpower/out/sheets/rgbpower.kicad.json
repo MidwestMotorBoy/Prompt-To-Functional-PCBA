@@ -784,7 +784,7 @@
   "SW1": {
    "value": "ON OFF",
    "footprint": "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02",
-   "lib": "Switch:SW_SPDT",
+   "lib": "rgbpower:SW_SPDT_FRAME",
    "sheet": "/",
    "fields": {
     "LCSC": "C431540",
@@ -797,8 +797,7 @@
     "LCSC": "C431540",
     "MPN": "MSK12C02",
     "Sheetname": "rgbpower",
-    "Sheetfile": "rgbpower.kicad_sch",
-    "ki_keywords": "switch single-pole double-throw spdt ON-ON"
+    "Sheetfile": "rgbpower.kicad_sch"
    }
   },
   "TP2": {
@@ -1336,6 +1335,11 @@
     "SW1",
     "1",
     "A_1"
+   ],
+   [
+    "SW1",
+    "SH",
+    "FRAME_SH"
    ],
    [
     "TP3",

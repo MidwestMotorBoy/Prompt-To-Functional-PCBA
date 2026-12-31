@@ -1,0 +1,2307 @@
+{
+ "board": "rgbtile",
+ "generated": "2026-12-31T22:39:06Z",
+ "status": "paper plan: worked out from the design files, not yet tried on hardware",
+ "inputs": {
+  "netlist": "7d282df56506",
+  "constraints": "5cbbe5faa810",
+  "hints": "e2a5d8f35c48",
+  "limits": "f9ebcc9c604f"
+ },
+ "grade": null,
+ "sources": [
+  {
+   "id": "usb5",
+   "name": "USB serial adapter, 5 V",
+   "net": "USB_5V",
+   "kind": "bench",
+   "v": 5.0,
+   "connector": "J7, square hole = 5V, then TX, RX, GND",
+   "i_first_a": 0.35,
+   "i_idle_a": [
+    0.02,
+    0.3
+   ],
+   "ovp_v": 5.5,
+   "why": "Feeds only the 3.3 V supply and the Wi-Fi module; the LEDs stay dark. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V.",
+   "ceiling_v": 5.5,
+   "never_v": 6.5,
+   "limited_by": "constraints max_v of 5V_OR on 5V_OR (declared 5.5 V)",
+   "unverified_limits": [],
+   "nets_touched": [
+    "5V_OR",
+    "USB_5V"
+   ],
+   "waived": [],
+   "i_full_a": 0.6
+  },
+  {
+   "id": "bench15",
+   "name": "bench supply on a side's bus",
+   "net": "15V",
+   "kind": "bench",
+   "v": 15.0,
+   "connector": "clip leads on F1's end marked 15V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen",
+   "i_first_a": 0.1,
+   "ovp_v": 16.0,
+   "i_idle_a": [
+    0.005,
+    0.09
+   ],
+   "why": "First full voltage from a limited supply. About 0.25 W idle for the module is 20 to 30 mA at 15 V, with short peaks near 90 mA.",
+   "ceiling_v": 17.4,
+   "never_v": 35.0,
+   "limited_by": "constraints max_v of EDGE2 on EDGE2 (declared 17.4 V)",
+   "unverified_limits": [],
+   "nets_touched": [
+    "15V",
+    "15V_TILE",
+    "DETECT1",
+    "DETECT2",
+    "DETECT3",
+    "DETECT4",
+    "EDGE1",
+    "EDGE2",
+    "EDGE3",
+    "EDGE4",
+    "GATE1",
+    "GATE2",
+    "GATE3",
+    "GATE4",
+    "LOCK1",
+    "LOCK2",
+    "LOCK3",
+    "LOCK4",
+    "OFF1",
+    "OFF2",
+    "OFF3",
+    "OFF4",
+    "START"
+   ],
+   "waived": [],
+   "i_full_a": 1.2
+  }
+ ],
+ "regulators": {
+  "U1": {
+   "in": [
+    "15V_TILE"
+   ],
+   "out": "5V",
+   "sw": "SW",
+   "en": [
+    [
+     "EN",
+     "START",
+     false
+    ]
+   ],
+   "target": 5.0,
+   "basis": "hints: AP63205 fixed 5 V",
+   "tol": 0.03,
+   "kind": "buck"
+  },
+  "U2": {
+   "in": [
+    "5V"
+   ],
+   "out": "5V_LED",
+   "sw": null,
+   "en": [
+    [
+     "EN",
+     "LED_EN",
+     false
+    ]
+   ],
+   "target": 5.05,
+   "basis": "constraints normal_v",
+   "tol": 0.05,
+   "kind": "switch"
+  },
+  "U3": {
+   "in": [
+    "5V_OR"
+   ],
+   "out": "3V3",
+   "sw": null,
+   "en": [
+    [
+     "EN",
+     "5V_OR",
+     false
+    ]
+   ],
+   "target": 3.3,
+   "basis": "hints: AP2112K-3.3",
+   "tol": 0.02,
+   "kind": "linear"
+  }
+ },
+ "states": [
+  {
+   "id": "off",
+   "name": "Unpowered",
+   "firmware": "blank",
+   "sources": {},
+   "rails": {
+    "15V": {
+     "v": null,
+     "how": "not powered"
+    },
+    "15V_TILE": {
+     "v": null,
+     "how": "not powered"
+    },
+    "3V3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V_LED": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V_OR": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE1": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE2": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE4": {
+     "v": null,
+     "how": "not powered"
+    },
+    "USB_5V": {
+     "v": null,
+     "how": "not powered"
+    }
+   },
+   "regulators": {
+    "U1": "off: no input",
+    "U2": "off: no input",
+    "U3": "off: no input"
+   },
+   "fets": {
+    "Q1": "off (source 15V not live)",
+    "Q2": "off (source 15V not live)",
+    "Q3": "off (source 15V not live)",
+    "Q4": "off (source 15V not live)"
+   },
+   "leds": [],
+   "resistor_draw_a": {},
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "usb5_blank",
+   "name": "USB serial adapter, 5 V at 5 V, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "USB_5V": 5.0
+   },
+   "rails": {
+    "15V": {
+     "v": null,
+     "how": "not powered"
+    },
+    "15V_TILE": {
+     "v": null,
+     "how": "not powered"
+    },
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U3 (hints: AP2112K-3.3)"
+    },
+    "5V": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V_LED": {
+     "v": null,
+     "how": "not powered"
+    },
+    "5V_OR": {
+     "v": 4.6,
+     "how": "from USB_5V through diode D3 (-0.4 V)"
+    },
+    "EDGE1": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE2": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE4": {
+     "v": null,
+     "how": "not powered"
+    },
+    "USB_5V": {
+     "v": 5.0,
+     "how": "applied source"
+    }
+   },
+   "regulators": {
+    "U1": "off: no input",
+    "U2": "off: no input",
+    "U3": "on, regulating (EN at 4.60 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+   },
+   "fets": {
+    "Q1": "off (source 15V not live)",
+    "Q2": "off (source 15V not live)",
+    "Q3": "off (source 15V not live)",
+    "Q4": "off (source 15V not live)"
+   },
+   "leds": [],
+   "resistor_draw_a": {},
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "bench15_blank",
+   "name": "bench supply on a side's bus at 15 V, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "15V": 15.0
+   },
+   "rails": {
+    "15V": {
+     "v": 15.0,
+     "how": "applied source"
+    },
+    "15V_TILE": {
+     "v": 15.0,
+     "how": "from 15V through F1"
+    },
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U3 (hints: AP2112K-3.3)"
+    },
+    "5V": {
+     "v": 5.0,
+     "how": "regulated by U1 (hints: AP63205 fixed 5 V)"
+    },
+    "5V_LED": {
+     "v": 5.0,
+     "how": "regulated by U2 (constraints normal_v)"
+    },
+    "5V_OR": {
+     "v": 4.6,
+     "how": "from 5V through diode D2 (-0.4 V)"
+    },
+    "EDGE1": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE2": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE4": {
+     "v": null,
+     "how": "not powered"
+    },
+    "USB_5V": {
+     "v": null,
+     "how": "not powered"
+    },
+    "SW": {
+     "v": null,
+     "how": "switching (U1)"
+    }
+   },
+   "regulators": {
+    "U1": "on, regulating (EN at 1.73 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U2": "on, passes 5.00 V (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U3": "on, regulating (EN at 4.60 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+   },
+   "fets": {
+    "Q1": "off (VGS +0.00 V against -2 V)",
+    "Q2": "off (VGS +0.00 V against -2 V)",
+    "Q3": "off (VGS +0.00 V against -2 V)",
+    "Q4": "off (VGS +0.00 V against -2 V)"
+   },
+   "leds": [],
+   "resistor_draw_a": {
+    "15V_TILE": 0.0001327
+   },
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "all_blank",
+   "name": "All inputs, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "USB_5V": 5.0,
+    "15V": 15.0
+   },
+   "rails": {
+    "15V": {
+     "v": 15.0,
+     "how": "applied source"
+    },
+    "15V_TILE": {
+     "v": 15.0,
+     "how": "from 15V through F1"
+    },
+    "3V3": {
+     "v": 3.3,
+     "how": "regulated by U3 (hints: AP2112K-3.3)"
+    },
+    "5V": {
+     "v": 5.0,
+     "how": "regulated by U1 (hints: AP63205 fixed 5 V)"
+    },
+    "5V_LED": {
+     "v": 5.0,
+     "how": "regulated by U2 (constraints normal_v)"
+    },
+    "5V_OR": {
+     "v": 4.6,
+     "how": "from 5V through diode D2 (-0.4 V)"
+    },
+    "EDGE1": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE2": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE4": {
+     "v": null,
+     "how": "not powered"
+    },
+    "USB_5V": {
+     "v": 5.0,
+     "how": "applied source"
+    },
+    "SW": {
+     "v": null,
+     "how": "switching (U1)"
+    }
+   },
+   "regulators": {
+    "U1": "on, regulating (EN at 1.73 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U2": "on, passes 5.00 V (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+    "U3": "on, regulating (EN at 4.60 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))"
+   },
+   "fets": {
+    "Q1": "off (VGS +0.00 V against -2 V)",
+    "Q2": "off (VGS +0.00 V against -2 V)",
+    "Q3": "off (VGS +0.00 V against -2 V)",
+    "Q4": "off (VGS +0.00 V against -2 V)"
+   },
+   "leds": [],
+   "resistor_draw_a": {
+    "15V_TILE": 0.0001327
+   },
+   "note": "",
+   "assume": {}
+  }
+ ],
+ "stages": [
+  {
+   "id": "S0",
+   "title": "Inspect, no power",
+   "setup": "Nothing connected.",
+   "checks": [
+    "S0.diode",
+    "S0.ic",
+    "S0.fet",
+    "S0.bridges"
+   ]
+  },
+  {
+   "id": "S1",
+   "title": "Unpowered resistance",
+   "setup": "Board unpowered, all caps discharged, nothing connected.",
+   "checks": [
+    "S1.R.15V",
+    "S1.R.15V_TILE",
+    "S1.R.3V3",
+    "S1.R.5V",
+    "S1.R.5V_LED",
+    "S1.R.5V_OR",
+    "S1.R.EDGE1",
+    "S1.R.EDGE2",
+    "S1.R.EDGE3",
+    "S1.R.EDGE4",
+    "S1.R.USB_5V",
+    "S1.R.SW",
+    "S1.R.5V_OR-3V3",
+    "S1.R.SW-15V_TILE",
+    "S1.D.D2",
+    "S1.D.D3",
+    "S1.D.D41",
+    "S1.D.D42",
+    "S1.D.D43",
+    "S1.D.D44"
+   ]
+  },
+  {
+   "id": "S2USB5",
+   "title": "First power: USB serial adapter, 5 V",
+   "setup": "Bench supply on USB_5V (J7, square hole = 5V, then TX, RX, GND): set 5 V, current limit 350 mA, output off while connecting. Set the supply's OVP to 5.5 V by hand (ceiling 5.5 V: constraints max_v of 5V_OR on 5V_OR (declared 5.5 V)).",
+   "source": "usb5",
+   "state": "usb5_blank",
+   "checks": [
+    "S2USB5.I.low",
+    "S2USB5.I.idle",
+    "S2USB5.V.15V",
+    "S2USB5.V.15V_TILE",
+    "S2USB5.V.5V",
+    "S2USB5.V.5V_LED",
+    "S2USB5.V.EDGE1",
+    "S2USB5.V.EDGE2",
+    "S2USB5.V.EDGE3",
+    "S2USB5.V.EDGE4",
+    "S2USB5.V.5V_OR",
+    "S2USB5.V.3V3",
+    "S2USB5.V.U1.EN",
+    "S2USB5.V.U2.EN",
+    "S2USB5.V.BUTTON",
+    "S2USB5.V.EN",
+    "S2USB5.V.LED_EN",
+    "S2USB5.V.MCU_LED_EN"
+   ],
+   "stop_if": [
+    "the supply reaches its current limit",
+    "any part gets hot to the touch (or above 20 K rise on a thermal camera)",
+    "any rail is outside its window",
+    "smell or smoke"
+   ]
+  },
+  {
+   "id": "S2BENCH15",
+   "title": "First power: bench supply on a side's bus",
+   "setup": "Bench supply on 15V (clip leads on F1's end marked 15V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 15 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 16 V by hand (ceiling 17.4 V: constraints max_v of EDGE2 on EDGE2 (declared 17.4 V)).",
+   "source": "bench15",
+   "state": "bench15_blank",
+   "checks": [
+    "S2BENCH15.I.low",
+    "S2BENCH15.I.idle",
+    "S2BENCH15.V.EDGE1",
+    "S2BENCH15.V.EDGE2",
+    "S2BENCH15.V.EDGE3",
+    "S2BENCH15.V.EDGE4",
+    "S2BENCH15.V.USB_5V",
+    "S2BENCH15.V.15V_TILE",
+    "S2BENCH15.V.5V",
+    "S2BENCH15.V.5V_LED",
+    "S2BENCH15.V.5V_OR",
+    "S2BENCH15.V.3V3",
+    "S2BENCH15.V.U1.EN",
+    "S2BENCH15.V.U2.EN",
+    "S2BENCH15.V.BUTTON",
+    "S2BENCH15.V.DETECT1",
+    "S2BENCH15.V.DETECT2",
+    "S2BENCH15.V.DETECT3",
+    "S2BENCH15.V.DETECT4",
+    "S2BENCH15.V.EN",
+    "S2BENCH15.V.LED_EN",
+    "S2BENCH15.V.MCU_LED_EN",
+    "S2BENCH15.V.START"
+   ],
+   "stop_if": [
+    "the supply reaches its current limit",
+    "any part gets hot to the touch (or above 20 K rise on a thermal camera)",
+    "any rail is outside its window",
+    "smell or smoke"
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "Load, switching and heat (feeds the models)",
+   "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
+   "checks": [
+    "S5.F.SW",
+    "S5.RING.HL_BUCK",
+    "S5.VLOAD.3V3",
+    "S5.VLOAD.5V",
+    "S5.VLOAD.5V_LED",
+    "S5.TEMP.D101",
+    "S5.TEMP.D102",
+    "S5.TEMP.D103",
+    "S5.TEMP.D2",
+    "S5.TEMP.D201",
+    "S5.TEMP.D202",
+    "S5.TEMP.D203",
+    "S5.TEMP.D204",
+    "S5.TEMP.D301",
+    "S5.TEMP.D302",
+    "S5.TEMP.D303",
+    "S5.TEMP.D304",
+    "S5.TEMP.D401",
+    "S5.TEMP.D402",
+    "S5.TEMP.D403",
+    "S5.TEMP.D404",
+    "S5.TEMP.F1",
+    "S5.TEMP.L1",
+    "S5.TEMP.Q1",
+    "S5.TEMP.Q2",
+    "S5.TEMP.Q3",
+    "S5.TEMP.Q4",
+    "S5.TEMP.U1",
+    "S5.TEMP.U2",
+    "S5.TEMP.U3",
+    "S5.TEMP.U4"
+   ]
+  },
+  {
+   "id": "S6",
+   "title": "Functional checks",
+   "setup": "Programmed board.",
+   "checks": [
+    "S6.LEDS",
+    "S6.BLUE",
+    "S6.SIDE.dead",
+    "S6.SIDE.touch",
+    "S6.SIDE.join",
+    "S6.SHIFT",
+    "S6.CUTOFF",
+    "S6.HEAT"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "S0.diode",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "diode cathode band: D2, D3, D41, D42, D43, D44",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.ic",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "pin 1 mark of each IC: D101, D102, D103, D201, D202, D203, D204, D301, D302, D303, D304, D401, D402, D403, D404, U1, U2, U3, U4, U5, U6",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.fet",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "transistor orientation: Q1, Q2, Q3, Q4, Q41, Q42, Q43, Q44, Q51, Q52, Q53, Q54",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.bridges",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "solder bridges on fine-pitch pins and no missing parts",
+   "measure": "microscope; compare the BOM count with the board",
+   "expect": {
+    "ok": "none"
+   },
+   "basis": "",
+   "feeds": "assembly rework"
+  },
+  {
+   "id": "S1.R.15V",
+   "stage": "S1",
+   "kind": "r",
+   "what": "15V to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 124300.0,
+    "model": 113000.0
+   },
+   "basis": "resistors alone give 113 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "15V",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.15V_TILE",
+   "stage": "S1",
+   "kind": "r",
+   "what": "15V_TILE to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 124300.0,
+    "model": 113000.0
+   },
+   "basis": "resistors alone give 113 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 10.1 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "15V_TILE",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.3V3",
+   "stage": "S1",
+   "kind": "r",
+   "what": "3V3 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading that climbs as 32.2 uF charges; 32.2 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.5V",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading that climbs as 44 uF charges; 44 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "5V",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.5V_LED",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V_LED to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading that climbs as 45.6 uF charges; 45.6 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "5V_LED",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.5V_OR",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V_OR to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading that climbs as 1 uF charges",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "5V_OR",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.EDGE1",
+   "stage": "S1",
+   "kind": "r",
+   "what": "EDGE1 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 517000.0,
+    "model": 470000.0
+   },
+   "basis": "resistors alone give 470 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "EDGE1",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.EDGE2",
+   "stage": "S1",
+   "kind": "r",
+   "what": "EDGE2 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 517000.0,
+    "model": 470000.0
+   },
+   "basis": "resistors alone give 470 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "EDGE2",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.EDGE3",
+   "stage": "S1",
+   "kind": "r",
+   "what": "EDGE3 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 517000.0,
+    "model": 470000.0
+   },
+   "basis": "resistors alone give 470 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "EDGE3",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.EDGE4",
+   "stage": "S1",
+   "kind": "r",
+   "what": "EDGE4 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 517000.0,
+    "model": 470000.0
+   },
+   "basis": "resistors alone give 470 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "EDGE4",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.USB_5V",
+   "stage": "S1",
+   "kind": "r",
+   "what": "USB_5V to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "USB_5V",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.SW",
+   "stage": "S1",
+   "kind": "r",
+   "what": "SW to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "SW",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.5V_OR-3V3",
+   "stage": "S1",
+   "kind": "r",
+   "what": "5V_OR to 3V3 (input to output of the part between them)",
+   "measure": "DMM ohms",
+   "expect": {
+    "min": 1000.0,
+    "unit": "ohm"
+   },
+   "basis": "a regulator or switch that is shorted input to output reads low here",
+   "feeds": "a low reading means a failed or misplaced regulator: fix before power",
+   "model": "netlist"
+  },
+  {
+   "id": "S1.R.SW-15V_TILE",
+   "stage": "S1",
+   "kind": "r",
+   "what": "SW (switch node of U1) to 15V_TILE",
+   "measure": "DMM ohms",
+   "expect": {
+    "min": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "a shorted high-side switch reads low",
+   "feeds": "replace the regulator"
+  },
+  {
+   "id": "S1.D.D2",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D2 forward drop, 5V to 5V_OR",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.1,
+    "max": 0.45,
+    "unit": "V"
+   },
+   "basis": "Schottky junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S1.D.D3",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D3 forward drop, USB_5V to 5V_OR",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.1,
+    "max": 0.45,
+    "unit": "V"
+   },
+   "basis": "Schottky junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S1.D.D41",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D41 forward drop, GATE1 to OFF1",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.4,
+    "max": 0.8,
+    "unit": "V"
+   },
+   "basis": "silicon junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S1.D.D42",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D42 forward drop, GATE2 to OFF2",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.4,
+    "max": 0.8,
+    "unit": "V"
+   },
+   "basis": "silicon junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S1.D.D43",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D43 forward drop, GATE3 to OFF3",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.4,
+    "max": 0.8,
+    "unit": "V"
+   },
+   "basis": "silicon junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S1.D.D44",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D44 forward drop, GATE4 to OFF4",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.4,
+    "max": 0.8,
+    "unit": "V"
+   },
+   "basis": "silicon junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S2USB5.I.low",
+   "stage": "S2USB5",
+   "kind": "i",
+   "what": "input current at 2.5 V, 350 mA limit",
+   "measure": "bench supply readout, ramp from 0 V",
+   "expect": {
+    "max": 0.28,
+    "unit": "A"
+   },
+   "basis": "the supply must not reach its current limit at half voltage (no short)",
+   "feeds": "stop and find the short if it does",
+   "supply": {
+    "net": "USB_5V",
+    "v": 2.5,
+    "i_limit_a": 0.35
+   }
+  },
+  {
+   "id": "S2USB5.I.idle",
+   "stage": "S2USB5",
+   "kind": "i",
+   "what": "input current at 5 V, blank firmware",
+   "measure": "bench supply readout or USB meter",
+   "expect": {
+    "min": 0.02,
+    "max": 0.3,
+    "unit": "A"
+   },
+   "basis": "0 A is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 350 mA",
+   "feeds": "firmware power states; quiescent budget",
+   "model": "netlist",
+   "supply": {
+    "net": "USB_5V",
+    "v": 5.0,
+    "i_limit_a": 0.35
+   }
+  },
+  {
+   "id": "S2USB5.V.15V",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "15V stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q1 off (source 15V not live)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "15V"
+  },
+  {
+   "id": "S2USB5.V.15V_TILE",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "15V_TILE stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: no path from the applied source",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "15V_TILE"
+  },
+  {
+   "id": "S2USB5.V.5V",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "5V stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: U1 off: no input",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "5V"
+  },
+  {
+   "id": "S2USB5.V.5V_LED",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "5V_LED stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: U2 off: no input",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "5V_LED"
+  },
+  {
+   "id": "S2USB5.V.EDGE1",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "EDGE1 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q1 off (source 15V not live)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE1"
+  },
+  {
+   "id": "S2USB5.V.EDGE2",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "EDGE2 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q2 off (source 15V not live)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE2"
+  },
+  {
+   "id": "S2USB5.V.EDGE3",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "EDGE3 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q3 off (source 15V not live)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE3"
+  },
+  {
+   "id": "S2USB5.V.EDGE4",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "EDGE4 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q4 off (source 15V not live)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE4"
+  },
+  {
+   "id": "S2USB5.V.5V_OR",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "5V_OR",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 4.6,
+    "min": 4.232,
+    "max": 4.968,
+    "unit": "V"
+   },
+   "basis": "from USB_5V through diode D3 (-0.4 V) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "5V_OR"
+  },
+  {
+   "id": "S2USB5.V.3V3",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 3.3,
+    "min": 3.234,
+    "max": 3.366,
+    "unit": "V"
+   },
+   "basis": "regulated by U3 (hints: AP2112K-3.3)",
+   "feeds": "regulator feedback resistors / part choice",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "3V3"
+  },
+  {
+   "id": "S2USB5.V.U1.EN",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "U1 EN (START)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 0.0,
+    "min": -0.02,
+    "max": 0.02,
+    "unit": "V"
+   },
+   "basis": "resistor network with blank firmware; off: no input",
+   "feeds": "enable divider / default state",
+   "net": "START",
+   "hazardous": false
+  },
+  {
+   "id": "S2USB5.V.U2.EN",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "U2 EN (LED_EN)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.115,
+    "max": 3.485,
+    "unit": "V"
+   },
+   "basis": "resistor network with blank firmware; off: no input",
+   "feeds": "enable divider / default state",
+   "net": "LED_EN",
+   "hazardous": false
+  },
+  {
+   "id": "S2USB5.V.BUTTON",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "BUTTON",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U4.GPIO0 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "BUTTON",
+   "hazardous": false
+  },
+  {
+   "id": "S2USB5.V.EN",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "EN",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "EN",
+   "hazardous": false
+  },
+  {
+   "id": "S2USB5.V.LED_EN",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "LED_EN",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U6.OUT must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "LED_EN",
+   "hazardous": false
+  },
+  {
+   "id": "S2USB5.V.MCU_LED_EN",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "MCU_LED_EN",
+   "measure": "DMM DC volts, 10 Mohm input (it loads this node)",
+   "expect": {
+    "value": 3.264,
+    "min": 3.091,
+    "max": 3.437,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U4.GPIO13 must be high-impedance (blank firmware); 3.3 V unloaded, 3.264 V as a 10 Mohm meter reads it (the expected value)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "MCU_LED_EN",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.I.low",
+   "stage": "S2BENCH15",
+   "kind": "i",
+   "what": "input current at 7.5 V, 100 mA limit",
+   "measure": "bench supply readout, ramp from 0 V",
+   "expect": {
+    "max": 0.08,
+    "unit": "A"
+   },
+   "basis": "the supply must not reach its current limit at half voltage (no short)",
+   "feeds": "stop and find the short if it does",
+   "supply": {
+    "net": "15V",
+    "v": 7.5,
+    "i_limit_a": 0.1
+   }
+  },
+  {
+   "id": "S2BENCH15.I.idle",
+   "stage": "S2BENCH15",
+   "kind": "i",
+   "what": "input current at 15 V, blank firmware",
+   "measure": "bench supply readout or USB meter",
+   "expect": {
+    "min": 0.005,
+    "max": 0.09,
+    "unit": "A"
+   },
+   "basis": "133 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
+   "feeds": "firmware power states; quiescent budget",
+   "model": "netlist",
+   "supply": {
+    "net": "15V",
+    "v": 15.0,
+    "i_limit_a": 0.1
+   }
+  },
+  {
+   "id": "S2BENCH15.V.EDGE1",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "EDGE1 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q1 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE1"
+  },
+  {
+   "id": "S2BENCH15.V.EDGE2",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "EDGE2 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q2 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE2"
+  },
+  {
+   "id": "S2BENCH15.V.EDGE3",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "EDGE3 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q3 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE3"
+  },
+  {
+   "id": "S2BENCH15.V.EDGE4",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "EDGE4 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q4 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE4"
+  },
+  {
+   "id": "S2BENCH15.V.USB_5V",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "USB_5V stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: no path from the applied source",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "USB_5V"
+  },
+  {
+   "id": "S2BENCH15.V.15V_TILE",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "15V_TILE",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 15.0,
+    "min": 14.25,
+    "max": 15.75,
+    "unit": "V"
+   },
+   "basis": "from 15V through F1 (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "15V_TILE"
+  },
+  {
+   "id": "S2BENCH15.V.5V",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "5V",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 5.0,
+    "min": 4.85,
+    "max": 5.15,
+    "unit": "V"
+   },
+   "basis": "regulated by U1 (hints: AP63205 fixed 5 V)",
+   "feeds": "regulator feedback resistors / part choice",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "5V"
+  },
+  {
+   "id": "S2BENCH15.V.5V_LED",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "5V_LED",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 5.0,
+    "min": 4.75,
+    "max": 5.25,
+    "unit": "V"
+   },
+   "basis": "regulated by U2 (constraints normal_v)",
+   "feeds": "regulator feedback resistors / part choice",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "5V_LED"
+  },
+  {
+   "id": "S2BENCH15.V.5V_OR",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "5V_OR",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 4.6,
+    "min": 4.232,
+    "max": 4.968,
+    "unit": "V"
+   },
+   "basis": "from 5V through diode D2 (-0.4 V) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "5V_OR"
+  },
+  {
+   "id": "S2BENCH15.V.3V3",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "3V3",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 3.3,
+    "min": 3.234,
+    "max": 3.366,
+    "unit": "V"
+   },
+   "basis": "regulated by U3 (hints: AP2112K-3.3)",
+   "feeds": "regulator feedback resistors / part choice",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "3V3"
+  },
+  {
+   "id": "S2BENCH15.V.U1.EN",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "U1 EN (START)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.726,
+    "min": 1.619,
+    "max": 1.832,
+    "unit": "V"
+   },
+   "basis": "resistor network with blank firmware; on, regulating (EN at 1.73 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+   "feeds": "enable divider / default state",
+   "net": "START",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.U2.EN",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "U2 EN (LED_EN)",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.115,
+    "max": 3.485,
+    "unit": "V"
+   },
+   "basis": "resistor network with blank firmware; on, passes 5.00 V (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
+   "feeds": "enable divider / default state",
+   "net": "LED_EN",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.BUTTON",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "BUTTON",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U4.GPIO0 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "BUTTON",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.DETECT1",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "DETECT1",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 15.0,
+    "min": 14.24,
+    "max": 15.76,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "DETECT1",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.DETECT2",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "DETECT2",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 15.0,
+    "min": 14.24,
+    "max": 15.76,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "DETECT2",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.DETECT3",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "DETECT3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 15.0,
+    "min": 14.24,
+    "max": 15.76,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "DETECT3",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.DETECT4",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "DETECT4",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 15.0,
+    "min": 14.24,
+    "max": 15.76,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "DETECT4",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.EN",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "EN",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "EN",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.LED_EN",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "LED_EN",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U6.OUT must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "LED_EN",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.MCU_LED_EN",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "MCU_LED_EN",
+   "measure": "DMM DC volts, 10 Mohm input (it loads this node)",
+   "expect": {
+    "value": 3.264,
+    "min": 3.091,
+    "max": 3.437,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U4.GPIO13 must be high-impedance (blank firmware); 3.3 V unloaded, 3.264 V as a 10 Mohm meter reads it (the expected value)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "MCU_LED_EN",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.START",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "START",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 1.726,
+    "min": 1.629,
+    "max": 1.822,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "START",
+   "hazardous": false
+  },
+  {
+   "id": "S5.F.SW",
+   "stage": "S5",
+   "kind": "f",
+   "what": "SW switching frequency (U1)",
+   "measure": "scope on the switch node, spring-tip ground",
+   "expect": {
+    "unit": "Hz"
+   },
+   "basis": "no FSW fact: record it",
+   "feeds": "inductor and loss estimates",
+   "net": "SW",
+   "hazardous": false
+  },
+  {
+   "id": "S5.RING.HL_BUCK",
+   "stage": "S5",
+   "kind": "ring",
+   "what": "hot loop HL_BUCK: ringing frequency on SW, then again with a known capacitor C_add across the low-side switch (about 1 to 2 x the switch's output capacitance, C0G, rated at least 2 x the switch-node swing; fit it with the board off and discharged)",
+   "measure": "scope, 20 MHz bandwidth limit off, spring-tip ground at the switch node; record f1, f2 and C_add (`bringup.py record ... --ring f1,f2,cadd_pF`), which gives the loop inductance. C_add dissipates C x V^2 x f_sw: keep the run short",
+   "expect": {
+    "unit": "nH"
+   },
+   "basis": "no layout grade given: the measured value is kept for when one is",
+   "feeds": "gate resistors and snubbers; calibrates the hot-loop solver",
+   "model": "peec_loop",
+   "loop": "HL_BUCK",
+   "net": "SW",
+   "hazardous": false
+  },
+  {
+   "id": "S5.VLOAD.3V3",
+   "stage": "S5",
+   "kind": "v",
+   "what": "3V3 at its declared load 0.5 A",
+   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
+   "expect": {
+    "value": 3.3,
+    "min": 3.234,
+    "max": 3.366,
+    "unit": "V"
+   },
+   "basis": "constraints current_a",
+   "feeds": "output capacitance and copper width",
+   "net": "3V3",
+   "hazardous": false
+  },
+  {
+   "id": "S5.VLOAD.5V",
+   "stage": "S5",
+   "kind": "v",
+   "what": "5V at its declared load 1 A",
+   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
+   "expect": {
+    "value": 5.0,
+    "min": 4.85,
+    "max": 5.15,
+    "unit": "V"
+   },
+   "basis": "constraints current_a",
+   "feeds": "output capacitance and copper width",
+   "net": "5V",
+   "hazardous": false
+  },
+  {
+   "id": "S5.VLOAD.5V_LED",
+   "stage": "S5",
+   "kind": "v",
+   "what": "5V_LED at its declared load 0.4 A",
+   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
+   "expect": {
+    "value": 5.05,
+    "min": 4.797,
+    "max": 5.303,
+    "unit": "V"
+   },
+   "basis": "constraints current_a",
+   "feeds": "output capacitance and copper width",
+   "net": "5V_LED",
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D101",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D101 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D102",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D102 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D103",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D103 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D2",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D2 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.035 W (0.35 V x 0.1 A)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.035,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D201",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D201 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D202",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D202 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D203",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D203 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D204",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D204 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D301",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D301 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D302",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D302 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D303",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D303 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D304",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D304 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D401",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D401 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D402",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D402 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D403",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D403 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D404",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D404 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.F1",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "F1 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.01 W (0.16 A squared x about 0.3 ohm)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.01,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.L1",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "L1 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.04 W (0.34 A squared x 0.105 ohm, and twice that for the core)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.04,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.Q1",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "Q1 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.Q2",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "Q2 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.Q3",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "Q3 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.Q4",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "Q4 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.U1",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "U1 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.18 W (1.7 W out at about 88 % (AP63205 figure 4, 12 V in): 0.23 W, less the inductor)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.18,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.U2",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "U2 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.01 W (0.24 A squared x 0.15 ohm hot)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.01,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.U3",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "U3 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.14 W ((4.7 - 3.3 V) x 0.1 A on average)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.14,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.U4",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "U4 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.26 W (3.3 V x 0.08 A on average)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.26,
+   "hazardous": false
+  },
+  {
+   "id": "S6.LEDS",
+   "stage": "S6",
+   "kind": "text",
+   "what": "15 LEDs light in order 1 to 15, right colors, cap set to 80 mA",
+   "measure": "WLED, one LED at a time",
+   "expect": {
+    "ok": "numbers match the print on the board, red is red"
+   },
+   "basis": "setup-guide.md",
+   "feeds": "LED type and color order; placement turned the right way",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.BLUE",
+   "stage": "S6",
+   "kind": "text",
+   "what": "the module's own blue light stays off in normal use",
+   "measure": "look in the dark",
+   "expect": {
+    "ok": "off after start-up"
+   },
+   "basis": "LED data moved to GPIO3",
+   "feeds": "light leaks in the print",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.SIDE.dead",
+   "stage": "S6",
+   "kind": "v",
+   "what": "each of the 8 spring pins and blocks marked 15 V with no neighbor, board powered",
+   "measure": "DMM, 15 V contact to GND on every side",
+   "expect": {
+    "min": 0,
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "side switch off without HERE; R4k3 pulls it down",
+   "feeds": "dead until joined, a rule of the owner",
+   "net": "EDGE1",
+   "hazardous": false
+  },
+  {
+   "id": "S6.SIDE.touch",
+   "stage": "S6",
+   "kind": "v",
+   "what": "HERE and DETECT contacts touched to GND and to 15 V with a 1 k resistor: 15 V contact stays dead",
+   "measure": "DMM on the 15 V contact",
+   "expect": {
+    "min": 0,
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "sim/detect_window.py",
+   "feeds": "lock-out resistor values",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.SIDE.join",
+   "stage": "S6",
+   "kind": "text",
+   "what": "27 k from DETECT to GND turns the side on, 15 V contact live within 50 ms; removing it turns the side off",
+   "measure": "scope on the 15 V contact",
+   "expect": {
+    "ok": "on in 17 to 48 ms, off when removed"
+   },
+   "basis": "sim/seam_lean.py, sim/detect_window.py",
+   "feeds": "R4k values, C4k1",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.SHIFT",
+   "stage": "S6",
+   "kind": "text",
+   "what": "two tiles pushed together one contact over, both ways, and upside down",
+   "measure": "DMM on the unpowered tile",
+   "expect": {
+    "ok": "second tile stays dead, nothing warms"
+   },
+   "basis": "sim/slide_cases.py, slide_short.py",
+   "feeds": "contact spacing",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.CUTOFF",
+   "stage": "S6",
+   "kind": "text",
+   "what": "warm U6 with a hair dryer, LEDs on, thermocouple on U6",
+   "measure": "temperature when the LEDs go off and when they return",
+   "expect": {
+    "ok": "off at 50 C, on at 45 C (R13 not fitted), within 2 C"
+   },
+   "basis": "TMP302A, R13/R14",
+   "feeds": "PLA safety; whether R13 may be fitted",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.HEAT",
+   "stage": "S6",
+   "kind": "text",
+   "what": "closed tile with four closed neighbors, 80 mA then 100 mA, two hours each: PLA under the rock, PLA rim at a contact tab, U6 spot, room",
+   "measure": "thermocouples",
+   "expect": {
+    "ok": "PLA at or below 45 C; estimate for a hollow park at 100 mA in a 25 C room: rock 35, rim 41 to 44, U6 48"
+   },
+   "basis": "sim/closed_tile.py, sim/rim.py",
+   "feeds": "brightness cap, R13, how high the park starts",
+   "net": null,
+   "hazardous": false
+  }
+ ],
+ "hazards": [
+  {
+   "rule": "USB_5V: never above 6.5 V; keep the supply at or under 5.5 V (OVP 5.5 V, set by hand)",
+   "why": "constraints max_v of 5V_OR on 5V_OR (declared 5.5 V)"
+  },
+  {
+   "rule": "USB_5V has no fuse or TVS on it: the supply's current limit is the only protection",
+   "why": "first power at a low current limit"
+  },
+  {
+   "rule": "15V: never above 35.0 V; keep the supply at or under 17.4 V (OVP 16.0 V, set by hand)",
+   "why": "constraints max_v of EDGE2 on EDGE2 (declared 17.4 V)"
+  },
+  {
+   "rule": "Never connect the serial adapter's 5 V while clipping leads to other rails; its signals must be 3.3 V",
+   "why": "the module's pins are not 5 V tolerant by its data sheet"
+  },
+  {
+   "rule": "Join dark parks to a live group a few at a time",
+   "why": "14 W for a few ms in one AO3401A with ten dark parks joined at once (sim/seam_lean.py)"
+  }
+ ],
+ "findings": [],
+ "decisions": [
+  "LED type and color order; placement turned the right way",
+  "PLA safety; whether R13 may be fitted",
+  "R4k values, C4k1",
+  "a low reading means a failed or misplaced regulator: fix before power",
+  "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+  "assembly rework",
+  "assembly rework before any power",
+  "brightness cap, R13, how high the park starts",
+  "contact spacing",
+  "dead until joined, a rule of the owner",
+  "diode or switch drop as designed",
+  "enable divider / default state",
+  "firmware power states; quiescent budget",
+  "gate resistors and snubbers; calibrates the hot-loop solver",
+  "inductor and loss estimates",
+  "light leaks in the print",
+  "lock-out resistor values",
+  "orientation and part check",
+  "output capacitance and copper width",
+  "power sequencing / default-off design intent",
+  "pull-up / divider values",
+  "regulator feedback resistors / part choice",
+  "replace the regulator",
+  "stop and find the short if it does",
+  "thermal derating and copper area; calibrates the thermal model"
+ ],
+ "hints_why": {
+  "rails": {
+   "5V": "AP63205 fixed 5 V",
+   "3V3": "AP2112K-3.3"
+  },
+  "regulators": {
+   "U1": "EN divider R1/R2: on from about 10 V",
+   "U3": "EN tied to its input"
+  },
+  "program": {
+   "U4": null
+  }
+ }
+}

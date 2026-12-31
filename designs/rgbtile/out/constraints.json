@@ -517,6 +517,10 @@
    "normal_v": 15,
    "swing_v": 17.4
   },
+  "TRIP_60C": {
+   "kind": "logic",
+   "max_v": 3.6
+  },
   "USB_5V": {
    "current_a": 0.5,
    "kind": "power",
@@ -612,6 +616,9 @@
   "U5.VCC": [
    "5"
   ],
+  "U6.TRIPSET1": [
+   "6"
+  ],
   "U6.VS": [
    "5"
   ]
@@ -647,6 +654,8 @@
   "C9": "U5.VCC",
   "R10": "U5.4",
   "R11": "U4.GPIO15",
+  "R13": "U6.TRIPSET1",
+  "R14": "U6.TRIPSET1",
   "R3": "U2.ILIM",
   "R5": "U4.EN",
   "R9": "U5.2"

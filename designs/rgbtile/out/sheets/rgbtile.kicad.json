@@ -1995,6 +1995,48 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R13": {
+   "value": "DNP 10k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R14": {
+   "value": "100k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "TP1": {
    "value": "5V",
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
@@ -3964,6 +4006,11 @@
     ""
    ],
    [
+    "R13",
+    "1",
+    ""
+   ],
+   [
     "R4",
     "1",
     ""
@@ -4632,6 +4679,11 @@
     ""
    ],
    [
+    "R14",
+    "2",
+    ""
+   ],
+   [
     "R2",
     "2",
     ""
@@ -4740,11 +4792,6 @@
     "U6",
     "4",
     "HYSTSET_4"
-   ],
-   [
-    "U6",
-    "6",
-    "TRIPSET1_6"
    ]
   ],
   "LED_DATA": [
@@ -4918,6 +4965,23 @@
     "U2",
     "5",
     "ILIM_5"
+   ]
+  ],
+  "Net-(U6-TRIPSET1)": [
+   [
+    "R13",
+    "2",
+    ""
+   ],
+   [
+    "R14",
+    "1",
+    ""
+   ],
+   [
+    "U6",
+    "6",
+    "TRIPSET1_6"
    ]
   ],
   "USB_5V": [
