@@ -1,113 +1,6 @@
 {
  "comps": {
-  "C1": {
-   "value": "4.7u 50V",
-   "footprint": "Capacitor_SMD:C_0805_2012Metric",
-   "lib": "Device:C",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C98192",
-    "MPN": "CL21A475KBQNNNE",
-    "Footprint": "Capacitor_SMD:C_0805_2012Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C98192",
-    "MPN": "CL21A475KBQNNNE",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "C2": {
-   "value": "100n 50V",
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104",
-    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "cap capacitor",
-    "ki_fp_filters": "C_*"
-   }
-  },
-  "D1": {
-   "value": "PESD24VL1BA",
-   "footprint": "Diode_SMD:D_SOD-323",
-   "lib": "Device:D_TVS",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C2687132",
-    "MPN": "PESD24VL1BA",
-    "Footprint": "Diode_SMD:D_SOD-323",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C2687132",
-    "MPN": "PESD24VL1BA",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "diode TVS thyrector",
-    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
-   }
-  },
-  "J1": {
-   "value": "TO LED BOARD",
-   "footprint": "Connector_JST:JST_PH_B7B-PH-SM4-TB_1x07-1MP_P2.00mm_Vertical",
-   "lib": "Connector_Generic_MountingPin:Conn_01x07_MountingPin",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C495700",
-    "MPN": "B7B-PH-SM4-TB(LF)(SN)",
-    "Notes": "reads the same from both ends, so a cable made either way round works",
-    "Footprint": "Connector_JST:JST_PH_B7B-PH-SM4-TB_1x07-1MP_P2.00mm_Vertical",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C495700",
-    "MPN": "B7B-PH-SM4-TB(LF)(SN)",
-    "Notes": "reads the same from both ends, so a cable made either way round works",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "connector",
-    "ki_fp_filters": "Connector*:*_1x??-1MP*"
-   }
-  },
   "P1": {
-   "value": "pin 4 mm",
-   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
-   "lib": "Connector:Conn_01x01_Pin",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C2826549",
-    "MPN": "BWCD-L5.0W2.0H2.5",
-    "Footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C2826549",
-    "MPN": "BWCD-L5.0W2.0H2.5",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "connector",
-    "ki_fp_filters": "Connector*:*_1x??_*"
-   }
-  },
-  "P2": {
    "value": "pin 8 mm",
    "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
    "lib": "Connector:Conn_01x01_Pin",
@@ -128,28 +21,7 @@
     "ki_fp_filters": "Connector*:*_1x??_*"
    }
   },
-  "P3": {
-   "value": "pin 12 mm",
-   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
-   "lib": "Connector:Conn_01x01_Pin",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C2826549",
-    "MPN": "BWCD-L5.0W2.0H2.5",
-    "Footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C2826549",
-    "MPN": "BWCD-L5.0W2.0H2.5",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "connector",
-    "ki_fp_filters": "Connector*:*_1x??_*"
-   }
-  },
-  "P4": {
+  "P2": {
    "value": "pin 16 mm",
    "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
    "lib": "Connector:Conn_01x01_Pin",
@@ -170,28 +42,7 @@
     "ki_fp_filters": "Connector*:*_1x??_*"
    }
   },
-  "P5": {
-   "value": "pin 20 mm",
-   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
-   "lib": "Connector:Conn_01x01_Pin",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C2826549",
-    "MPN": "BWCD-L5.0W2.0H2.5",
-    "Footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C2826549",
-    "MPN": "BWCD-L5.0W2.0H2.5",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "connector",
-    "ki_fp_filters": "Connector*:*_1x??_*"
-   }
-  },
-  "P6": {
+  "P3": {
    "value": "pin 24 mm",
    "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
    "lib": "Connector:Conn_01x01_Pin",
@@ -212,272 +63,23 @@
     "ki_fp_filters": "Connector*:*_1x??_*"
    }
   },
-  "Q1": {
-   "value": "AO4407A",
-   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-   "lib": "Transistor_FET:IRF7404",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C2841482",
-    "MPN": "AO4407A",
-    "Footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C2841482",
-    "MPN": "AO4407A",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "P-Channel MOSFET",
-    "ki_fp_filters": "SOIC*3.9x4.9mm*P1.27mm*"
-   }
-  },
-  "Q2": {
-   "value": "2N7002DW",
-   "footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
-   "lib": "Transistor_FET:Q_Dual_NMOS_S1G1D2S2G2D1",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C83571",
-    "MPN": "2N7002DW-7-F",
-    "Footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C83571",
-    "MPN": "2N7002DW-7-F",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "transistor NMOS N-MOS N-MOSFET"
-   }
-  },
-  "Q3": {
-   "value": "BSS138",
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "lib": "Transistor_FET:BSS138",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C7420339",
-    "MPN": "BSS138",
-    "Footprint": "Package_TO_SOT_SMD:SOT-23",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C7420339",
-    "MPN": "BSS138",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "N-Channel MOSFET",
-    "ki_fp_filters": "SOT?23*"
-   }
-  },
-  "Q4": {
-   "value": "BSS84",
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "lib": "Transistor_FET:BSS84",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C82079",
-    "MPN": "BSS84LT1G",
-    "Footprint": "Package_TO_SOT_SMD:SOT-23",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C82079",
-    "MPN": "BSS84LT1G",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "P-Channel MOSFET",
-    "ki_fp_filters": "SOT?23*"
-   }
-  },
   "R1": {
-   "value": "100k 1%",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E",
-    "Footprint": "Resistor_SMD:R_0603_1608Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "R res resistor",
-    "ki_fp_filters": "R_*"
-   }
-  },
-  "R2": {
-   "value": "470k 1%",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C23178",
-    "MPN": "0603WAF4703T5E",
-    "Footprint": "Resistor_SMD:R_0603_1608Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C23178",
-    "MPN": "0603WAF4703T5E",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "R res resistor",
-    "ki_fp_filters": "R_*"
-   }
-  },
-  "R3": {
-   "value": "1M 1%",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C22935",
-    "MPN": "0603WAF1004T5E",
-    "Footprint": "Resistor_SMD:R_0603_1608Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C22935",
-    "MPN": "0603WAF1004T5E",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "R res resistor",
-    "ki_fp_filters": "R_*"
-   }
-  },
-  "R4": {
-   "value": "220k 1%",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C22961",
-    "MPN": "0603WAF2203T5E",
-    "Footprint": "Resistor_SMD:R_0603_1608Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C22961",
-    "MPN": "0603WAF2203T5E",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "R res resistor",
-    "ki_fp_filters": "R_*"
-   }
-  },
-  "R5": {
-   "value": "47k 1%",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C25819",
-    "MPN": "0603WAF4702T5E",
-    "Footprint": "Resistor_SMD:R_0603_1608Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C25819",
-    "MPN": "0603WAF4702T5E",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "R res resistor",
-    "ki_fp_filters": "R_*"
-   }
-  },
-  "R6": {
-   "value": "100k 1%",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E",
-    "Footprint": "Resistor_SMD:R_0603_1608Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "R res resistor",
-    "ki_fp_filters": "R_*"
-   }
-  },
-  "R7": {
-   "value": "100k 1%",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E",
-    "Footprint": "Resistor_SMD:R_0603_1608Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "R res resistor",
-    "ki_fp_filters": "R_*"
-   }
-  },
-  "R8": {
    "value": "10k 1%",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E",
-    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Notes": "0402 so that nothing on the outer face is taller than 0.4 mm; 15 V across it is 0.03 W",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E",
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "R res resistor",
-    "ki_fp_filters": "R_*"
-   }
-  },
-  "R9": {
-   "value": "10k 1%",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lib": "Device:R",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E",
-    "Footprint": "Resistor_SMD:R_0603_1608Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E",
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Notes": "0402 so that nothing on the outer face is taller than 0.4 mm; 15 V across it is 0.03 W",
     "Sheetname": "rgbedge",
     "Sheetfile": "rgbedge.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -485,12 +87,12 @@
    }
   },
   "TP1": {
-   "value": "pad 4 mm",
-   "footprint": "rgbset:ContactPad_D2.8mm",
+   "value": "pad 8 mm",
+   "footprint": "rgbset:ContactPad_D4.5mm",
    "lib": "Connector:TestPoint",
    "sheet": "/",
    "fields": {
-    "Footprint": "rgbset:ContactPad_D2.8mm",
+    "Footprint": "rgbset:ContactPad_D4.5mm",
     "Datasheet": "",
     "Description": ""
    },
@@ -502,12 +104,12 @@
    }
   },
   "TP2": {
-   "value": "pad 8 mm",
-   "footprint": "rgbset:ContactPad_D2.8mm",
+   "value": "pad 16 mm",
+   "footprint": "rgbset:ContactPad_D4.5mm",
    "lib": "Connector:TestPoint",
    "sheet": "/",
    "fields": {
-    "Footprint": "rgbset:ContactPad_D2.8mm",
+    "Footprint": "rgbset:ContactPad_D4.5mm",
     "Datasheet": "",
     "Description": ""
    },
@@ -519,63 +121,12 @@
    }
   },
   "TP3": {
-   "value": "pad 12 mm",
-   "footprint": "rgbset:ContactPad_D2.8mm",
-   "lib": "Connector:TestPoint",
-   "sheet": "/",
-   "fields": {
-    "Footprint": "rgbset:ContactPad_D2.8mm",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "test point tp",
-    "ki_fp_filters": "Pin* Test*"
-   }
-  },
-  "TP4": {
-   "value": "pad 16 mm",
-   "footprint": "rgbset:ContactPad_D2.8mm",
-   "lib": "Connector:TestPoint",
-   "sheet": "/",
-   "fields": {
-    "Footprint": "rgbset:ContactPad_D2.8mm",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "test point tp",
-    "ki_fp_filters": "Pin* Test*"
-   }
-  },
-  "TP5": {
-   "value": "pad 20 mm",
-   "footprint": "rgbset:ContactPad_D2.8mm",
-   "lib": "Connector:TestPoint",
-   "sheet": "/",
-   "fields": {
-    "Footprint": "rgbset:ContactPad_D2.8mm",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "Sheetname": "rgbedge",
-    "Sheetfile": "rgbedge.kicad_sch",
-    "ki_keywords": "test point tp",
-    "ki_fp_filters": "Pin* Test*"
-   }
-  },
-  "TP6": {
    "value": "pad 24 mm",
-   "footprint": "rgbset:ContactPad_D2.8mm",
+   "footprint": "rgbset:ContactPad_D4.5mm",
    "lib": "Connector:TestPoint",
    "sheet": "/",
    "fields": {
-    "Footprint": "rgbset:ContactPad_D2.8mm",
+    "Footprint": "rgbset:ContactPad_D4.5mm",
     "Datasheet": "",
     "Description": ""
    },
@@ -584,340 +135,84 @@
     "Sheetfile": "rgbedge.kicad_sch",
     "ki_keywords": "test point tp",
     "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "W1": {
+   "value": "DETECT",
+   "footprint": "rgbset:WirePad_3x4mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad on the back for a soldered wire",
+    "Footprint": "rgbset:WirePad_3x4mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad on the back for a soldered wire",
+    "Sheetname": "rgbedge",
+    "Sheetfile": "rgbedge.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "W2": {
+   "value": "GND",
+   "footprint": "rgbset:WirePad_3x4mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad on the back for a soldered wire",
+    "Footprint": "rgbset:WirePad_3x4mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad on the back for a soldered wire",
+    "Sheetname": "rgbedge",
+    "Sheetfile": "rgbedge.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "W3": {
+   "value": "15V",
+   "footprint": "rgbset:WirePad_3x4mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad on the back for a soldered wire",
+    "Footprint": "rgbset:WirePad_3x4mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad on the back for a soldered wire",
+    "Sheetname": "rgbedge",
+    "Sheetfile": "rgbedge.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
    }
   }
  },
  "nets": {
   "/15V_EDGE": [
    [
-    "C2",
-    "2",
-    ""
-   ],
-   [
-    "P4",
-    "1",
-    "Pin_1_1"
-   ],
-   [
-    "P5",
-    "1",
-    "Pin_1_1"
-   ],
-   [
-    "Q1",
-    "5",
-    "D_5"
-   ],
-   [
-    "Q1",
-    "6",
-    "D_6"
-   ],
-   [
-    "Q1",
-    "7",
-    "D_7"
-   ],
-   [
-    "Q1",
-    "8",
-    "D_8"
-   ],
-   [
-    "R8",
-    "1",
-    ""
-   ],
-   [
-    "TP4",
-    "1",
-    "1_1"
-   ],
-   [
-    "TP5",
-    "1",
-    "1_1"
-   ]
-  ],
-  "/DATA": [
-   [
-    "J1",
-    "4",
-    "Pin_4_4"
-   ],
-   [
-    "P1",
-    "1",
-    "Pin_1_1"
-   ],
-   [
-    "TP1",
-    "1",
-    "1_1"
-   ]
-  ],
-  "/DETECT": [
-   [
-    "D1",
-    "1",
-    "A1_1"
-   ],
-   [
-    "P6",
-    "1",
-    "Pin_1_1"
-   ],
-   [
-    "R1",
-    "2",
-    ""
-   ],
-   [
-    "R9",
-    "1",
-    ""
-   ]
-  ],
-  "/DET_G": [
-   [
-    "Q2",
-    "2",
-    "G_2"
-   ],
-   [
-    "Q2",
-    "5",
-    "G_5"
-   ],
-   [
-    "R9",
-    "2",
-    ""
-   ]
-  ],
-  "/GATE": [
-   [
-    "C2",
-    "1",
-    ""
-   ],
-   [
-    "Q1",
-    "4",
-    "G_4"
-   ],
-   [
-    "Q4",
-    "3",
-    "D_3"
-   ],
-   [
-    "R5",
-    "1",
-    ""
-   ],
-   [
-    "R6",
-    "2",
-    ""
-   ]
-  ],
-  "/GATE_ON": [
-   [
-    "Q3",
-    "3",
-    "D_3"
-   ],
-   [
-    "R5",
-    "2",
-    ""
-   ]
-  ],
-  "/HOLD": [
-   [
-    "Q2",
-    "3",
-    "D_3"
-   ],
-   [
-    "Q4",
-    "1",
-    "G_1"
-   ],
-   [
-    "R7",
-    "2",
-    ""
-   ]
-  ],
-  "/TIMER": [
-   [
-    "C1",
-    "1",
-    ""
-   ],
-   [
-    "Q2",
-    "6",
-    "D_6"
-   ],
-   [
-    "R2",
-    "2",
-    ""
-   ],
-   [
-    "R3",
-    "1",
-    ""
-   ]
-  ],
-  "/TIMER_G": [
-   [
-    "Q3",
-    "1",
-    "G_1"
-   ],
-   [
-    "R3",
-    "2",
-    ""
-   ],
-   [
-    "R4",
-    "1",
-    ""
-   ]
-  ],
-  "15V": [
-   [
-    "J1",
-    "1",
-    "Pin_1_1"
-   ],
-   [
-    "J1",
-    "7",
-    "Pin_7_7"
-   ],
-   [
-    "Q1",
-    "1",
-    "S_1"
-   ],
-   [
-    "Q1",
-    "2",
-    "S_2"
-   ],
-   [
-    "Q1",
-    "3",
-    "S_3"
-   ],
-   [
-    "Q4",
-    "2",
-    "S_2"
-   ],
-   [
-    "R1",
-    "1",
-    ""
-   ],
-   [
-    "R2",
-    "1",
-    ""
-   ],
-   [
-    "R6",
-    "1",
-    ""
-   ],
-   [
-    "R7",
-    "1",
-    ""
-   ]
-  ],
-  "GND": [
-   [
-    "C1",
-    "2",
-    ""
-   ],
-   [
-    "D1",
-    "2",
-    "A2_2"
-   ],
-   [
-    "J1",
-    "2",
-    "Pin_2_2"
-   ],
-   [
-    "J1",
-    "3",
-    "Pin_3_3"
-   ],
-   [
-    "J1",
-    "5",
-    "Pin_5_5"
-   ],
-   [
-    "J1",
-    "6",
-    "Pin_6_6"
-   ],
-   [
-    "J1",
-    "MP",
-    "MountPin_MP"
-   ],
-   [
-    "P2",
-    "1",
-    "Pin_1_1"
-   ],
-   [
     "P3",
     "1",
     "Pin_1_1"
-   ],
-   [
-    "Q2",
-    "1",
-    "S_1"
-   ],
-   [
-    "Q2",
-    "4",
-    "S_4"
-   ],
-   [
-    "Q3",
-    "2",
-    "S_2"
-   ],
-   [
-    "R4",
-    "2",
-    ""
-   ],
-   [
-    "R8",
-    "2",
-    ""
-   ],
-   [
-    "TP2",
-    "1",
-    "1_1"
    ],
    [
     "TP3",
@@ -925,9 +220,55 @@
     "1_1"
    ],
    [
-    "TP6",
+    "W3",
+    "1",
+    "Pin_1_1"
+   ]
+  ],
+  "/DETECT": [
+   [
+    "TP2",
     "1",
     "1_1"
+   ],
+   [
+    "W1",
+    "1",
+    "Pin_1_1"
+   ]
+  ],
+  "/HERE": [
+   [
+    "P2",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "R1",
+    "1",
+    ""
+   ]
+  ],
+  "GND": [
+   [
+    "P1",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "R1",
+    "2",
+    ""
+   ],
+   [
+    "TP1",
+    "1",
+    "1_1"
+   ],
+   [
+    "W2",
+    "1",
+    "Pin_1_1"
    ]
   ]
  }
