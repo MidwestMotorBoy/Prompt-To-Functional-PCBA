@@ -1,4 +1,4 @@
-"""rgbtile: board A of the linked light set. Round 150 mm, 36 addressable red-green-blue-white LEDs, an ESP-12F (ESP8266) module that runs WLED
+"""rgbtile: board A of the linked light set. Round 150 mm, 36 addressable red-green-blue LEDs, an ESP-12F (ESP8266) module that runs WLED
 (Wi-Fi, updates over the air, its own device in Home Assistant). Each of the six sides has a contact board (rgbedge) on three wires,
 and a switch here that keeps it dead until a neighbour is there. The LED supply latches off above about 0.79 A, so a wrong setting in the app cannot overheat the PLA around it.
 Asked for by Logan 2026-12-31. README.md has the choices and their reasons."""
@@ -25,11 +25,11 @@ with block("Sides"):
     for k in range(1, 7):                        # one per side: 15 V goes out only while the neighbour's DETECT pin is there (sim/seam_lean.py)
         section(f"Side {k}")
         edge, gate, det = declare(Net(f"EDGE{k}"), kind="power", current_a=1.5, max_v=17.4, normal_v=15), Net(f"GATE{k}"), Net(f"DETECT{k}"); volts(17.4, gate, det)
-        q = part("Transistor_FET", "IRF7404", f"Q{k}", "AO4407A", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", LCSC="C2841482", MPN="AO4407A"); q["S"] += bus; q["G"] += gate; q["D"] += edge
-        R(f"R4{k}1", "22k 1%", "0603", bus, gate, LCSC="C31850", MPN="0603WAF2202T5E"); C(f"C4{k}1", "10u 25V", "0805", bus, gate, **C10U); across(9.2, f"C4{k}1")
+        q = part("Transistor_FET", "AO3401A", f"Q{k}", "AO3401A", "Package_TO_SOT_SMD:SOT-23", LCSC="C15127", MPN="AO3401A"); q["S"] += bus; q["G"] += gate; q["D"] += edge
+        R(f"R4{k}1", "10k 1%", "0603", bus, gate, **R10K); C(f"C4{k}1", "10u 25V", "0805", bus, gate, **C10U); across(8.7, f"C4{k}1", f"Q{k}.G")
         R(f"R4{k}2", "10k 1%", "0603", gate, det, **R10K); C(f"C4{k}2", "100n 50V", "0603", gate, edge, **C100N); R(f"R4{k}3", "10k 1%", "0603", edge, gnd, **R10K)
         for w, n, v in ((1, edge, "15V"), (2, gnd, "GND"), (3, det, "DETECT")): part("Connector", "Conn_01x01_Pin", f"W{k}{w}", v, "rgbset:WireHole_D1.1mm", LCSC="", MPN="", Notes="plated hole for a soldered wire to the contact board")[1] += n
-        heat(f"Q{k}", 0.03, "1.5 A squared x 0.0115 ohm hot")
+        heat(f"Q{k}", 0.16, "1.4 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot")
 
 with block("Power"):
     section("Fuse and 15 V to 5 V")
@@ -66,7 +66,7 @@ with block("Power"):
 
 with block("Controller"):
     section("Wi-Fi module")
-    m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C82891", MPN="ESP-12F(ESP8266MOD)", Notes="C19949064 (DOIT) has the same pads and costs less")
+    m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads")
     en, boot, io15 = Net("EN"), Net("BUTTON"), Net("BOOT_LOW"); volts(3.4, en, boot, io15)
     m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["GPIO13"] += mcu_en; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15
     for p in m.pins:                             # RST has its pull-up inside the module; GPIO2 also drives the module's blue light, so it stays unused
@@ -103,12 +103,12 @@ for title, base, count in (("Outer ring", 100, 18), ("Middle ring", 200, 12), ("
     with block(title):
         for i in range(1, count + 1):
             if i % 6 == 1: section(f"LEDs {i} to {i + 5}")
-            n = base + i; led = part("LED", "SK6812", f"D{n}", "SKC6812RGBW-BW", "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm", LCSC="C5181320", MPN="SKC6812RGBW-BW")
+            n = base + i; led = part("LED", "WS2812B", f"D{n}", "XL-5050RGBC", "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm", LCSC="C22461793", MPN="XL-5050RGBC-2812B-S", Notes="C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
             led["VDD"] += vled; led["VSS"] += gnd; led["DIN"] += chain
             if n == 306: led["DOUT"] += NC
             else: chain = Net(f"DO{n}"); declare(chain, kind="switching", swing_v=5, edge_ns=20, max_v=5.2, normal_v=5.05); led["DOUT"] += chain
             C(f"C{n}", "100n 50V", "0603", vled, gnd, serves=f"D{n}.VDD", **C100N)
-            heat(f"D{n}", 0.084, "white alone at full: 16.8 mA x 5 V, light output not subtracted", pads=["1", "3"])
+            heat(f"D{n}", 0.084, "600 mA set in WLED, shared by 36, x 5 V; light output not subtracted", pads=["1", "3"])
 
 if __name__ == "__main__":
     comps, nets = build(sys.argv[1] if len(sys.argv) > 1 else "out"); print(len(comps), "parts,", len(nets), "nets")

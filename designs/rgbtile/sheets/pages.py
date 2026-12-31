@@ -1,6 +1,6 @@
-COMPANY = "rgbtile: Wi-Fi park board, 36 RGBW LEDs, six 15 V sides"
+COMPANY = "rgbtile: Wi-Fi park board, 36 RGB LEDs, six 15 V sides"
 PAGES = ["sides", "power", "control", "leds"]
-OVERVIEW = dict(title="Park board (one under every tile)", purpose="36 red-green-blue-white LEDs with their own Wi-Fi module, so every park is its own light with its own name. Each of the six sides can take in 15 V or pass it on, and stays dead until a neighbor is there.",
+OVERVIEW = dict(title="Park board (one under every tile)", purpose="36 red-green-blue LEDs with their own Wi-Fi module, so every park is its own light with its own name. Each of the six sides can take in 15 V or pass it on, and stays dead until a neighbor is there.",
     boxes={"sides": (50, 26, 54, 14, "Six equal switches, each with three wires to a contact board: 15 V, ground, DETECT"),
            "power": (50, 48, 54, 14, "Fuse, 15 V to 5 V, the switch that cuts the LEDs off if they draw too much or get too hot, and the 3.3 V supply"),
            "control": (50, 70, 54, 14, "Wi-Fi module running WLED, button, holes for the first firmware, LED data"),

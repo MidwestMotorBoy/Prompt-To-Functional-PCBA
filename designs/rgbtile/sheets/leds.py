@@ -2,7 +2,7 @@
 from board import *
 TITLE_TEXT = "36 LEDs in one data chain"
 def draw(s):
-    s.head(purpose="Each LED takes its own color from the data line and passes the rest on, so one wire controls all 36. The chain runs outer ring, middle ring, inner ring. Every LED is an SKC6812RGBW-BW with a 100 nF capacitor beside it.")
+    s.head(purpose="Each LED takes its own color from the data line and passes the rest on, so one wire controls all 36. The chain runs outer ring, middle ring, inner ring. Every LED is an XL-5050RGBC (red, green, blue) with a 100 nF capacitor beside it.")
     P = 8
     for (title, base, n), y in zip((("Outer ring: LEDs 1 to 18", 100, 18), ("Middle ring: LEDs 19 to 30", 200, 12), ("Inner ring: LEDs 31 to 36", 300, 6)), (24, 56, 88)):
         X = [12 + P * i for i in range(n)]; s.title(title, 6, y - 8.5); a, b = y - 4, y + 4

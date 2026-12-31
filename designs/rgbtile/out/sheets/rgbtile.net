@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2026-12-31T20:38:04")
+		(date "2026-12-31T20:52:37")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -10,7 +10,7 @@
 			(tstamps "/")
 			(title_block
 				(title "Overview")
-				(company "rgbtile: Wi-Fi park board, 36 RGBW LEDs, six 15 V sides")
+				(company "rgbtile: Wi-Fi park board, 36 RGB LEDs, six 15 V sides")
 				(rev)
 				(date)
 				(source "rgbtile.kicad_sch")
@@ -58,7 +58,7 @@
 			(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
 			(title_block
 				(title "Six sides")
-				(company "rgbtile: Wi-Fi park board, 36 RGBW LEDs, six 15 V sides")
+				(company "rgbtile: Wi-Fi park board, 36 RGB LEDs, six 15 V sides")
 				(rev)
 				(date)
 				(source "sides.kicad_sch")
@@ -106,7 +106,7 @@
 			(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
 			(title_block
 				(title "Power")
-				(company "rgbtile: Wi-Fi park board, 36 RGBW LEDs, six 15 V sides")
+				(company "rgbtile: Wi-Fi park board, 36 RGB LEDs, six 15 V sides")
 				(rev)
 				(date)
 				(source "power.kicad_sch")
@@ -154,7 +154,7 @@
 			(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
 			(title_block
 				(title "Wi-Fi control")
-				(company "rgbtile: Wi-Fi park board, 36 RGBW LEDs, six 15 V sides")
+				(company "rgbtile: Wi-Fi park board, 36 RGB LEDs, six 15 V sides")
 				(rev)
 				(date)
 				(source "control.kicad_sch")
@@ -202,7 +202,7 @@
 			(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			(title_block
 				(title "36 LEDs in one data chain")
-				(company "rgbtile: Wi-Fi park board, 36 RGBW LEDs, six 15 V sides")
+				(company "rgbtile: Wi-Fi park board, 36 RGB LEDs, six 15 V sides")
 				(rev)
 				(date)
 				(source "leds.kicad_sch")
@@ -1040,15 +1040,15 @@
 		)
 		(comp
 			(ref "Q1")
-			(value "AO4407A")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(value "AO3401A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
 			(fields
 				(field
-					(name "LCSC") "C2841482")
+					(name "LCSC") "C15127")
 				(field
-					(name "MPN") "AO4407A")
+					(name "MPN") "AO3401A")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
 					(name "Datasheet")
 				)
@@ -1058,16 +1058,16 @@
 			)
 			(libsource
 				(lib "Transistor_FET")
-				(part "IRF7404")
-				(description "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
+				(part "AO3401A")
+				(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
 			)
 			(property
 				(name "LCSC")
-				(value "C2841482")
+				(value "C15127")
 			)
 			(property
 				(name "MPN")
-				(value "AO4407A")
+				(value "AO3401A")
 			)
 			(property
 				(name "Sheetname")
@@ -1083,7 +1083,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm*")
+				(value "SOT?23*")
 			)
 			(sheetpath
 				(names "/Six sides/")
@@ -1095,28 +1095,13 @@
 					(name "A")
 					(pins
 						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "7")
-						)
-						(pin
-							(num "8")
-						)
-						(pin
 							(num "1")
 						)
 						(pin
-							(num "2")
+							(num "3")
 						)
 						(pin
-							(num "3")
+							(num "2")
 						)
 					)
 				)
@@ -1124,15 +1109,15 @@
 		)
 		(comp
 			(ref "Q2")
-			(value "AO4407A")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(value "AO3401A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
 			(fields
 				(field
-					(name "LCSC") "C2841482")
+					(name "LCSC") "C15127")
 				(field
-					(name "MPN") "AO4407A")
+					(name "MPN") "AO3401A")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
 					(name "Datasheet")
 				)
@@ -1142,16 +1127,16 @@
 			)
 			(libsource
 				(lib "Transistor_FET")
-				(part "IRF7404")
-				(description "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
+				(part "AO3401A")
+				(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
 			)
 			(property
 				(name "LCSC")
-				(value "C2841482")
+				(value "C15127")
 			)
 			(property
 				(name "MPN")
-				(value "AO4407A")
+				(value "AO3401A")
 			)
 			(property
 				(name "Sheetname")
@@ -1167,7 +1152,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm*")
+				(value "SOT?23*")
 			)
 			(sheetpath
 				(names "/Six sides/")
@@ -1179,28 +1164,13 @@
 					(name "A")
 					(pins
 						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "7")
-						)
-						(pin
-							(num "8")
-						)
-						(pin
 							(num "1")
 						)
 						(pin
-							(num "2")
+							(num "3")
 						)
 						(pin
-							(num "3")
+							(num "2")
 						)
 					)
 				)
@@ -1208,15 +1178,15 @@
 		)
 		(comp
 			(ref "Q3")
-			(value "AO4407A")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(value "AO3401A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
 			(fields
 				(field
-					(name "LCSC") "C2841482")
+					(name "LCSC") "C15127")
 				(field
-					(name "MPN") "AO4407A")
+					(name "MPN") "AO3401A")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
 					(name "Datasheet")
 				)
@@ -1226,16 +1196,16 @@
 			)
 			(libsource
 				(lib "Transistor_FET")
-				(part "IRF7404")
-				(description "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
+				(part "AO3401A")
+				(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
 			)
 			(property
 				(name "LCSC")
-				(value "C2841482")
+				(value "C15127")
 			)
 			(property
 				(name "MPN")
-				(value "AO4407A")
+				(value "AO3401A")
 			)
 			(property
 				(name "Sheetname")
@@ -1251,7 +1221,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm*")
+				(value "SOT?23*")
 			)
 			(sheetpath
 				(names "/Six sides/")
@@ -1263,28 +1233,13 @@
 					(name "A")
 					(pins
 						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "7")
-						)
-						(pin
-							(num "8")
-						)
-						(pin
 							(num "1")
 						)
 						(pin
-							(num "2")
+							(num "3")
 						)
 						(pin
-							(num "3")
+							(num "2")
 						)
 					)
 				)
@@ -1292,15 +1247,15 @@
 		)
 		(comp
 			(ref "Q4")
-			(value "AO4407A")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(value "AO3401A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
 			(fields
 				(field
-					(name "LCSC") "C2841482")
+					(name "LCSC") "C15127")
 				(field
-					(name "MPN") "AO4407A")
+					(name "MPN") "AO3401A")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
 					(name "Datasheet")
 				)
@@ -1310,16 +1265,16 @@
 			)
 			(libsource
 				(lib "Transistor_FET")
-				(part "IRF7404")
-				(description "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
+				(part "AO3401A")
+				(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
 			)
 			(property
 				(name "LCSC")
-				(value "C2841482")
+				(value "C15127")
 			)
 			(property
 				(name "MPN")
-				(value "AO4407A")
+				(value "AO3401A")
 			)
 			(property
 				(name "Sheetname")
@@ -1335,7 +1290,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm*")
+				(value "SOT?23*")
 			)
 			(sheetpath
 				(names "/Six sides/")
@@ -1347,28 +1302,13 @@
 					(name "A")
 					(pins
 						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "7")
-						)
-						(pin
-							(num "8")
-						)
-						(pin
 							(num "1")
 						)
 						(pin
-							(num "2")
+							(num "3")
 						)
 						(pin
-							(num "3")
+							(num "2")
 						)
 					)
 				)
@@ -1376,15 +1316,15 @@
 		)
 		(comp
 			(ref "Q5")
-			(value "AO4407A")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(value "AO3401A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
 			(fields
 				(field
-					(name "LCSC") "C2841482")
+					(name "LCSC") "C15127")
 				(field
-					(name "MPN") "AO4407A")
+					(name "MPN") "AO3401A")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
 					(name "Datasheet")
 				)
@@ -1394,16 +1334,16 @@
 			)
 			(libsource
 				(lib "Transistor_FET")
-				(part "IRF7404")
-				(description "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
+				(part "AO3401A")
+				(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
 			)
 			(property
 				(name "LCSC")
-				(value "C2841482")
+				(value "C15127")
 			)
 			(property
 				(name "MPN")
-				(value "AO4407A")
+				(value "AO3401A")
 			)
 			(property
 				(name "Sheetname")
@@ -1419,7 +1359,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm*")
+				(value "SOT?23*")
 			)
 			(sheetpath
 				(names "/Six sides/")
@@ -1431,28 +1371,13 @@
 					(name "A")
 					(pins
 						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "7")
-						)
-						(pin
-							(num "8")
-						)
-						(pin
 							(num "1")
 						)
 						(pin
-							(num "2")
+							(num "3")
 						)
 						(pin
-							(num "3")
+							(num "2")
 						)
 					)
 				)
@@ -1460,15 +1385,15 @@
 		)
 		(comp
 			(ref "Q6")
-			(value "AO4407A")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(value "AO3401A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
 			(fields
 				(field
-					(name "LCSC") "C2841482")
+					(name "LCSC") "C15127")
 				(field
-					(name "MPN") "AO4407A")
+					(name "MPN") "AO3401A")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
 					(name "Datasheet")
 				)
@@ -1478,16 +1403,16 @@
 			)
 			(libsource
 				(lib "Transistor_FET")
-				(part "IRF7404")
-				(description "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
+				(part "AO3401A")
+				(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
 			)
 			(property
 				(name "LCSC")
-				(value "C2841482")
+				(value "C15127")
 			)
 			(property
 				(name "MPN")
-				(value "AO4407A")
+				(value "AO3401A")
 			)
 			(property
 				(name "Sheetname")
@@ -1503,7 +1428,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm*")
+				(value "SOT?23*")
 			)
 			(sheetpath
 				(names "/Six sides/")
@@ -1515,28 +1440,13 @@
 					(name "A")
 					(pins
 						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "7")
-						)
-						(pin
-							(num "8")
-						)
-						(pin
 							(num "1")
 						)
 						(pin
-							(num "2")
+							(num "3")
 						)
 						(pin
-							(num "3")
+							(num "2")
 						)
 					)
 				)
@@ -1544,13 +1454,13 @@
 		)
 		(comp
 			(ref "R411")
-			(value "22k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C31850")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF2202T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1567,11 +1477,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C31850")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF2202T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -1742,13 +1652,13 @@
 		)
 		(comp
 			(ref "R421")
-			(value "22k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C31850")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF2202T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1765,11 +1675,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C31850")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF2202T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -1940,13 +1850,13 @@
 		)
 		(comp
 			(ref "R431")
-			(value "22k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C31850")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF2202T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1963,11 +1873,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C31850")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF2202T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2138,13 +2048,13 @@
 		)
 		(comp
 			(ref "R441")
-			(value "22k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C31850")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF2202T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2161,11 +2071,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C31850")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF2202T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2336,13 +2246,13 @@
 		)
 		(comp
 			(ref "R451")
-			(value "22k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C31850")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF2202T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2359,11 +2269,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C31850")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF2202T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2534,13 +2444,13 @@
 		)
 		(comp
 			(ref "R461")
-			(value "22k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C31850")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF2202T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2557,11 +2467,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C31850")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF2202T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -6684,11 +6594,11 @@
 			(footprint "RF_Module:ESP-12E")
 			(fields
 				(field
-					(name "LCSC") "C82891")
+					(name "LCSC") "C19949064")
 				(field
-					(name "MPN") "ESP-12F(ESP8266MOD)")
+					(name "MPN") "ESP-12F")
 				(field
-					(name "Notes") "C19949064 (DOIT) has the same pads and costs less")
+					(name "Notes") "DOIT. C82891 (Ai-Thinker) has the same pads")
 				(field
 					(name "Footprint") "RF_Module:ESP-12E")
 				(field
@@ -6705,15 +6615,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C82891")
+				(value "C19949064")
 			)
 			(property
 				(name "MPN")
-				(value "ESP-12F(ESP8266MOD)")
+				(value "ESP-12F")
 			)
 			(property
 				(name "Notes")
-				(value "C19949064 (DOIT) has the same pads and costs less")
+				(value "DOIT. C82891 (Ai-Thinker) has the same pads")
 			)
 			(property
 				(name "Sheetname")
@@ -9263,15 +9173,17 @@
 		)
 		(comp
 			(ref "D101")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9281,16 +9193,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9306,7 +9222,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9318,16 +9234,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9335,15 +9251,17 @@
 		)
 		(comp
 			(ref "D102")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9353,16 +9271,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9378,7 +9300,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9390,16 +9312,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9407,15 +9329,17 @@
 		)
 		(comp
 			(ref "D103")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9425,16 +9349,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9450,7 +9378,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9462,16 +9390,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9479,15 +9407,17 @@
 		)
 		(comp
 			(ref "D104")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9497,16 +9427,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9522,7 +9456,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9534,16 +9468,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9551,15 +9485,17 @@
 		)
 		(comp
 			(ref "D105")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9569,16 +9505,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9594,7 +9534,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9606,16 +9546,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9623,15 +9563,17 @@
 		)
 		(comp
 			(ref "D106")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9641,16 +9583,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9666,7 +9612,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9678,16 +9624,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9695,15 +9641,17 @@
 		)
 		(comp
 			(ref "D107")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9713,16 +9661,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9738,7 +9690,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9750,16 +9702,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9767,15 +9719,17 @@
 		)
 		(comp
 			(ref "D108")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9785,16 +9739,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9810,7 +9768,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9822,16 +9780,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9839,15 +9797,17 @@
 		)
 		(comp
 			(ref "D109")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9857,16 +9817,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9882,7 +9846,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9894,16 +9858,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9911,15 +9875,17 @@
 		)
 		(comp
 			(ref "D110")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -9929,16 +9895,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -9954,7 +9924,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -9966,16 +9936,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -9983,15 +9953,17 @@
 		)
 		(comp
 			(ref "D111")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10001,16 +9973,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10026,7 +10002,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10038,16 +10014,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10055,15 +10031,17 @@
 		)
 		(comp
 			(ref "D112")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10073,16 +10051,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10098,7 +10080,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10110,16 +10092,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10127,15 +10109,17 @@
 		)
 		(comp
 			(ref "D113")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10145,16 +10129,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10170,7 +10158,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10182,16 +10170,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10199,15 +10187,17 @@
 		)
 		(comp
 			(ref "D114")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10217,16 +10207,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10242,7 +10236,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10254,16 +10248,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10271,15 +10265,17 @@
 		)
 		(comp
 			(ref "D115")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10289,16 +10285,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10314,7 +10314,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10326,16 +10326,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10343,15 +10343,17 @@
 		)
 		(comp
 			(ref "D116")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10361,16 +10363,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10386,7 +10392,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10398,16 +10404,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10415,15 +10421,17 @@
 		)
 		(comp
 			(ref "D117")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10433,16 +10441,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10458,7 +10470,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10470,16 +10482,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10487,15 +10499,17 @@
 		)
 		(comp
 			(ref "D118")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10505,16 +10519,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10530,7 +10548,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10542,16 +10560,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10559,15 +10577,17 @@
 		)
 		(comp
 			(ref "D201")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10577,16 +10597,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10602,7 +10626,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10614,16 +10638,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10631,15 +10655,17 @@
 		)
 		(comp
 			(ref "D202")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10649,16 +10675,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10674,7 +10704,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10686,16 +10716,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10703,15 +10733,17 @@
 		)
 		(comp
 			(ref "D203")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10721,16 +10753,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10746,7 +10782,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10758,16 +10794,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10775,15 +10811,17 @@
 		)
 		(comp
 			(ref "D204")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10793,16 +10831,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10818,7 +10860,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10830,16 +10872,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10847,15 +10889,17 @@
 		)
 		(comp
 			(ref "D205")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10865,16 +10909,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10890,7 +10938,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10902,16 +10950,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10919,15 +10967,17 @@
 		)
 		(comp
 			(ref "D206")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -10937,16 +10987,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -10962,7 +11016,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -10974,16 +11028,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -10991,15 +11045,17 @@
 		)
 		(comp
 			(ref "D207")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11009,16 +11065,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11034,7 +11094,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11046,16 +11106,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11063,15 +11123,17 @@
 		)
 		(comp
 			(ref "D208")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11081,16 +11143,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11106,7 +11172,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11118,16 +11184,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11135,15 +11201,17 @@
 		)
 		(comp
 			(ref "D209")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11153,16 +11221,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11178,7 +11250,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11190,16 +11262,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11207,15 +11279,17 @@
 		)
 		(comp
 			(ref "D210")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11225,16 +11299,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11250,7 +11328,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11262,16 +11340,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11279,15 +11357,17 @@
 		)
 		(comp
 			(ref "D211")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11297,16 +11377,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11322,7 +11406,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11334,16 +11418,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11351,15 +11435,17 @@
 		)
 		(comp
 			(ref "D212")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11369,16 +11455,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11394,7 +11484,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11406,16 +11496,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11423,15 +11513,17 @@
 		)
 		(comp
 			(ref "D301")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11441,16 +11533,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11466,7 +11562,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11478,16 +11574,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11495,15 +11591,17 @@
 		)
 		(comp
 			(ref "D302")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11513,16 +11611,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11538,7 +11640,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11550,16 +11652,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11567,15 +11669,17 @@
 		)
 		(comp
 			(ref "D303")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11585,16 +11689,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11610,7 +11718,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11622,16 +11730,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11639,15 +11747,17 @@
 		)
 		(comp
 			(ref "D304")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11657,16 +11767,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11682,7 +11796,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11694,16 +11808,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11711,15 +11825,17 @@
 		)
 		(comp
 			(ref "D305")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11729,16 +11845,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11754,7 +11874,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11766,16 +11886,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -11783,15 +11903,17 @@
 		)
 		(comp
 			(ref "D306")
-			(value "SKC6812RGBW-BW")
-			(footprint "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C5181320")
+					(name "LCSC") "C22461793")
 				(field
-					(name "MPN") "SKC6812RGBW-BW")
+					(name "MPN") "XL-5050RGBC-2812B-S")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11801,16 +11923,20 @@
 			)
 			(libsource
 				(lib "LED")
-				(part "SK6812")
+				(part "WS2812B")
 				(description "RGB LED with integrated controller")
 			)
 			(property
 				(name "LCSC")
-				(value "C5181320")
+				(value "C22461793")
 			)
 			(property
 				(name "MPN")
-				(value "SKC6812RGBW-BW")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
 			)
 			(property
 				(name "Sheetname")
@@ -11826,7 +11952,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
 				(names "/36 LEDs in one data chain/")
@@ -11838,16 +11964,16 @@
 					(name "A")
 					(pins
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
+							(num "4")
 						)
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -12189,44 +12315,44 @@
 		)
 		(libpart
 			(lib "LED")
-			(part "SK6812")
+			(part "WS2812B")
 			(description "RGB LED with integrated controller")
-			(docs "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
+			(docs "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf")
 			(footprints
-				(fp "LED*SK6812*PLCC*5.0x5.0mm*P3.2mm*")
+				(fp "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(fields
 				(field
 					(name "Reference") "D")
 				(field
-					(name "Value") "SK6812")
+					(name "Value") "WS2812B")
 				(field
-					(name "Footprint") "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
-					(name "Datasheet") "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
+					(name "Datasheet") "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf")
 				(field
 					(name "Description") "RGB LED with integrated controller")
 			)
 			(pins
 				(pin
 					(num "1")
-					(name "VSS")
-					(type "power_in")
-				)
-				(pin
-					(num "2")
-					(name "DIN")
-					(type "input")
-				)
-				(pin
-					(num "3")
 					(name "VDD")
 					(type "power_in")
 				)
 				(pin
-					(num "4")
+					(num "2")
 					(name "DOUT")
 					(type "output")
+				)
+				(pin
+					(num "3")
+					(name "VSS")
+					(type "power_in")
+				)
+				(pin
+					(num "4")
+					(name "DIN")
+					(type "input")
 				)
 			)
 		)
@@ -12497,29 +12623,29 @@
 		)
 		(libpart
 			(lib "Transistor_FET")
-			(part "IRF7404")
-			(description "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
-			(docs "http://www.infineon.com/dgdl/irf7404.pdf?fileId=5546d462533600a4015355fa2b5b1b9e")
+			(part "AO3401A")
+			(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
+			(docs "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf")
 			(footprints
-				(fp "SOIC*3.9x4.9mm*P1.27mm*")
+				(fp "SOT?23*")
 			)
 			(fields
 				(field
 					(name "Reference") "Q")
 				(field
-					(name "Value") "IRF7404")
+					(name "Value") "AO3401A")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
-					(name "Datasheet") "http://www.infineon.com/dgdl/irf7404.pdf?fileId=5546d462533600a4015355fa2b5b1b9e")
+					(name "Datasheet") "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf")
 				(field
-					(name "Description") "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
+					(name "Description") "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
 			)
 			(pins
 				(pin
 					(num "1")
-					(name "S")
-					(type "passive")
+					(name "G")
+					(type "input")
 				)
 				(pin
 					(num "2")
@@ -12528,31 +12654,6 @@
 				)
 				(pin
 					(num "3")
-					(name "S")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "G")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "D")
-					(type "passive")
-				)
-				(pin
-					(num "6")
-					(name "D")
-					(type "passive")
-				)
-				(pin
-					(num "7")
-					(name "D")
-					(type "passive")
-				)
-				(pin
-					(num "8")
 					(name "D")
 					(type "passive")
 				)
@@ -12667,14 +12768,14 @@
 			(class "Default")
 			(node
 				(ref "D118")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D201")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -12684,14 +12785,14 @@
 			(class "Default")
 			(node
 				(ref "D212")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D301")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -12953,26 +13054,8 @@
 			)
 			(node
 				(ref "Q1")
-				(pin "5")
-				(pinfunction "D_5")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
-				(pin "6")
-				(pinfunction "D_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
-				(pin "7")
-				(pinfunction "D_7")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
-				(pin "8")
-				(pinfunction "D_8")
+				(pin "3")
+				(pinfunction "D_3")
 				(pintype "passive")
 			)
 			(node
@@ -12998,26 +13081,8 @@
 			)
 			(node
 				(ref "Q2")
-				(pin "5")
-				(pinfunction "D_5")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q2")
-				(pin "6")
-				(pinfunction "D_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q2")
-				(pin "7")
-				(pinfunction "D_7")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q2")
-				(pin "8")
-				(pinfunction "D_8")
+				(pin "3")
+				(pinfunction "D_3")
 				(pintype "passive")
 			)
 			(node
@@ -13043,26 +13108,8 @@
 			)
 			(node
 				(ref "Q3")
-				(pin "5")
-				(pinfunction "D_5")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q3")
-				(pin "6")
-				(pinfunction "D_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q3")
-				(pin "7")
-				(pinfunction "D_7")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q3")
-				(pin "8")
-				(pinfunction "D_8")
+				(pin "3")
+				(pinfunction "D_3")
 				(pintype "passive")
 			)
 			(node
@@ -13088,26 +13135,8 @@
 			)
 			(node
 				(ref "Q4")
-				(pin "5")
-				(pinfunction "D_5")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q4")
-				(pin "6")
-				(pinfunction "D_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q4")
-				(pin "7")
-				(pinfunction "D_7")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q4")
-				(pin "8")
-				(pinfunction "D_8")
+				(pin "3")
+				(pinfunction "D_3")
 				(pintype "passive")
 			)
 			(node
@@ -13133,26 +13162,8 @@
 			)
 			(node
 				(ref "Q5")
-				(pin "5")
-				(pinfunction "D_5")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q5")
-				(pin "6")
-				(pinfunction "D_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q5")
-				(pin "7")
-				(pinfunction "D_7")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q5")
-				(pin "8")
-				(pinfunction "D_8")
+				(pin "3")
+				(pinfunction "D_3")
 				(pintype "passive")
 			)
 			(node
@@ -13178,26 +13189,8 @@
 			)
 			(node
 				(ref "Q6")
-				(pin "5")
-				(pinfunction "D_5")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q6")
-				(pin "6")
-				(pinfunction "D_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q6")
-				(pin "7")
-				(pinfunction "D_7")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q6")
-				(pin "8")
-				(pinfunction "D_8")
+				(pin "3")
+				(pinfunction "D_3")
 				(pintype "passive")
 			)
 			(node
@@ -13228,9 +13221,9 @@
 			)
 			(node
 				(ref "Q1")
-				(pin "4")
-				(pinfunction "G_4")
-				(pintype "passive")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
 			)
 			(node
 				(ref "R411")
@@ -13259,9 +13252,9 @@
 			)
 			(node
 				(ref "Q2")
-				(pin "4")
-				(pinfunction "G_4")
-				(pintype "passive")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
 			)
 			(node
 				(ref "R421")
@@ -13290,9 +13283,9 @@
 			)
 			(node
 				(ref "Q3")
-				(pin "4")
-				(pinfunction "G_4")
-				(pintype "passive")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
 			)
 			(node
 				(ref "R431")
@@ -13321,9 +13314,9 @@
 			)
 			(node
 				(ref "Q4")
-				(pin "4")
-				(pinfunction "G_4")
-				(pintype "passive")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
 			)
 			(node
 				(ref "R441")
@@ -13352,9 +13345,9 @@
 			)
 			(node
 				(ref "Q5")
-				(pin "4")
-				(pinfunction "G_4")
-				(pintype "passive")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
 			)
 			(node
 				(ref "R451")
@@ -13383,9 +13376,9 @@
 			)
 			(node
 				(ref "Q6")
-				(pin "4")
-				(pinfunction "G_4")
-				(pintype "passive")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
 			)
 			(node
 				(ref "R461")
@@ -13862,218 +13855,218 @@
 			)
 			(node
 				(ref "D101")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D102")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D103")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D104")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D105")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D106")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D107")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D108")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D109")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D110")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D111")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D112")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D113")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D114")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D115")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D116")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D117")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D118")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D201")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D202")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D203")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D204")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D205")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D206")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D207")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D208")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D209")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D210")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D211")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D212")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D301")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D302")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D303")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D304")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D305")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D306")
-				(pin "3")
-				(pinfunction "VDD_3")
+				(pin "1")
+				(pinfunction "VDD_1")
 				(pintype "power_in")
 			)
 			(node
@@ -14136,44 +14129,14 @@
 			)
 			(node
 				(ref "Q1")
-				(pin "1")
-				(pinfunction "S_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
-				(pin "2")
-				(pinfunction "S_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
-				(pin "3")
-				(pinfunction "S_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q2")
-				(pin "1")
-				(pinfunction "S_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q2")
 				(pin "2")
 				(pinfunction "S_2")
 				(pintype "passive")
 			)
 			(node
 				(ref "Q2")
-				(pin "3")
-				(pinfunction "S_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q3")
-				(pin "1")
-				(pinfunction "S_1")
+				(pin "2")
+				(pinfunction "S_2")
 				(pintype "passive")
 			)
 			(node
@@ -14183,33 +14146,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "Q3")
-				(pin "3")
-				(pinfunction "S_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q4")
-				(pin "1")
-				(pinfunction "S_1")
-				(pintype "passive")
-			)
-			(node
 				(ref "Q4")
 				(pin "2")
 				(pinfunction "S_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q4")
-				(pin "3")
-				(pinfunction "S_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q5")
-				(pin "1")
-				(pinfunction "S_1")
 				(pintype "passive")
 			)
 			(node
@@ -14219,27 +14158,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "Q5")
-				(pin "3")
-				(pinfunction "S_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q6")
-				(pin "1")
-				(pinfunction "S_1")
-				(pintype "passive")
-			)
-			(node
 				(ref "Q6")
 				(pin "2")
 				(pinfunction "S_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q6")
-				(pin "3")
-				(pinfunction "S_3")
 				(pintype "passive")
 			)
 			(node
@@ -14524,218 +14445,218 @@
 			)
 			(node
 				(ref "D101")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D102")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D103")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D104")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D105")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D106")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D107")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D108")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D109")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D110")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D111")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D112")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D113")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D114")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D115")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D116")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D117")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D118")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D201")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D202")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D203")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D204")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D205")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D206")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D207")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D208")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D209")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D210")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D211")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D212")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D301")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D302")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D303")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D304")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D305")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
 				(ref "D306")
-				(pin "1")
-				(pinfunction "VSS_1")
+				(pin "3")
+				(pinfunction "VSS_3")
 				(pintype "power_in")
 			)
 			(node
@@ -14902,8 +14823,8 @@
 			(class "Default")
 			(node
 				(ref "D101")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 			(node
@@ -14940,14 +14861,14 @@
 			(class "Default")
 			(node
 				(ref "D101")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D102")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -14957,14 +14878,14 @@
 			(class "Default")
 			(node
 				(ref "D102")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D103")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -14974,14 +14895,14 @@
 			(class "Default")
 			(node
 				(ref "D103")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D104")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -14991,14 +14912,14 @@
 			(class "Default")
 			(node
 				(ref "D104")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D105")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15008,14 +14929,14 @@
 			(class "Default")
 			(node
 				(ref "D105")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D106")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15025,14 +14946,14 @@
 			(class "Default")
 			(node
 				(ref "D106")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D107")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15042,14 +14963,14 @@
 			(class "Default")
 			(node
 				(ref "D107")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D108")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15059,14 +14980,14 @@
 			(class "Default")
 			(node
 				(ref "D108")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D109")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15076,14 +14997,14 @@
 			(class "Default")
 			(node
 				(ref "D109")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D110")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15093,14 +15014,14 @@
 			(class "Default")
 			(node
 				(ref "D110")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D111")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15110,14 +15031,14 @@
 			(class "Default")
 			(node
 				(ref "D111")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D112")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15127,14 +15048,14 @@
 			(class "Default")
 			(node
 				(ref "D112")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D113")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15144,14 +15065,14 @@
 			(class "Default")
 			(node
 				(ref "D113")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D114")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15161,14 +15082,14 @@
 			(class "Default")
 			(node
 				(ref "D114")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D115")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15178,14 +15099,14 @@
 			(class "Default")
 			(node
 				(ref "D115")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D116")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15195,14 +15116,14 @@
 			(class "Default")
 			(node
 				(ref "D116")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D117")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15212,14 +15133,14 @@
 			(class "Default")
 			(node
 				(ref "D117")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D118")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15229,14 +15150,14 @@
 			(class "Default")
 			(node
 				(ref "D201")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D202")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15246,14 +15167,14 @@
 			(class "Default")
 			(node
 				(ref "D202")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D203")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15263,14 +15184,14 @@
 			(class "Default")
 			(node
 				(ref "D203")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D204")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15280,14 +15201,14 @@
 			(class "Default")
 			(node
 				(ref "D204")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D205")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15297,14 +15218,14 @@
 			(class "Default")
 			(node
 				(ref "D205")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D206")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15314,14 +15235,14 @@
 			(class "Default")
 			(node
 				(ref "D206")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D207")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15331,14 +15252,14 @@
 			(class "Default")
 			(node
 				(ref "D207")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D208")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15348,14 +15269,14 @@
 			(class "Default")
 			(node
 				(ref "D208")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D209")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15365,14 +15286,14 @@
 			(class "Default")
 			(node
 				(ref "D209")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D210")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15382,14 +15303,14 @@
 			(class "Default")
 			(node
 				(ref "D210")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D211")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15399,14 +15320,14 @@
 			(class "Default")
 			(node
 				(ref "D211")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D212")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15416,14 +15337,14 @@
 			(class "Default")
 			(node
 				(ref "D301")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D302")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15433,14 +15354,14 @@
 			(class "Default")
 			(node
 				(ref "D302")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D303")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15450,14 +15371,14 @@
 			(class "Default")
 			(node
 				(ref "D303")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D304")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15467,14 +15388,14 @@
 			(class "Default")
 			(node
 				(ref "D304")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D305")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15484,14 +15405,14 @@
 			(class "Default")
 			(node
 				(ref "D305")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output")
 			)
 			(node
 				(ref "D306")
-				(pin "2")
-				(pinfunction "DIN_2")
+				(pin "4")
+				(pinfunction "DIN_4")
 				(pintype "input")
 			)
 		)
@@ -15530,12 +15451,12 @@
 		)
 		(net
 			(code "77")
-			(name "unconnected-(D306-DOUT-Pad4)")
+			(name "unconnected-(D306-DOUT-Pad2)")
 			(class "Default")
 			(node
 				(ref "D306")
-				(pin "4")
-				(pinfunction "DOUT_4")
+				(pin "2")
+				(pinfunction "DOUT_2")
 				(pintype "output+no_connect")
 			)
 		)

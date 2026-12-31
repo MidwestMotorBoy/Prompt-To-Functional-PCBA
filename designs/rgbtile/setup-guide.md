@@ -20,14 +20,16 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 ## 3. LED settings (Config, LED Preferences)
 | Setting | Value |
 |---|---|
-| Type | SK6812 / WS2814 RGBW |
+| Type | WS281x (RGB) |
 | Length | 36 |
 | Data GPIO | 3 |
 | Color order | GRB |
-| Maximum current | 300 mA for up to eight parks on one supply, 750 mA for up to four |
-| Milliamps per LED | custom, 66 mA |
+| Maximum current | 300 mA for up to eight parks on one supply, 600 mA for up to four |
+| Milliamps per LED | custom, 36 mA |
 | Relay GPIO | 13, active high |
 | Button GPIO | 0 |
+
+White: the LEDs mix it from red, green and blue, and all three at full look a little warm or pink through the print. Start from red 150, green 210, blue 255, adjust by eye, and save it as a preset. This is a guess to start from, not a measured value.
 
 Segments: outer ring 0 to 17, middle ring 18 to 29, inner ring 30 to 35.
 If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than 55 C and will come back by itself. Check the maximum current, then turn the light off and on.

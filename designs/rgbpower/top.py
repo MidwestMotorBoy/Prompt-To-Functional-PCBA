@@ -47,16 +47,16 @@ with block("Power"):
     c = part("Device", "C_Polarized", "C5", "100u 35V", "Capacitor_SMD:CP_Elec_6.3x7.7", LCSC="C2836437", MPN="RVE100UF35V67RV0072"); c[1] += bus; c[2] += gnd
     C("C6", "100n 50V", "0603", bus, gnd, serves="U2.OUT", **C100N)
     dg = Net("LED_ON"); volts(3.3, dg)
-    R("R8", "4.7k 1%", "0603", bus, dg, **R4K7); g = part("Device", "LED", "D3", "green ON", "LED_SMD:LED_0603_1608Metric", LCSC="C84267", MPN="NCD0603G1"); g["A"] += dg; g["K"] += gnd
+    R("R8", "4.7k 1%", "0603", bus, dg, **R4K7); g = part("Device", "LED", "D3", "white ON", "LED_SMD:LED_0603_1608Metric", LCSC="C2290", MPN="KT-0603W"); g["A"] += dg; g["K"] += gnd
     tp(2, bus, "15V"); tp(3, gnd, "GND")
 
 with block("Side"):
     section("Dead until a park is there")
     edge, gate, det = declare(Net("15V_EDGE"), kind="power", current_a=1.5, max_v=17.4, normal_v=15), Net("GATE"), Net("DETECT"); volts(17.4, gate, det)
-    q = part("Transistor_FET", "IRF7404", "Q1", "AO4407A", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", LCSC="C2841482", MPN="AO4407A"); q["S"] += bus; q["G"] += gate; q["D"] += edge
-    R("R9", "22k 1%", "0603", bus, gate, LCSC="C31850", MPN="0603WAF2202T5E"); C("C7", "10u 25V", "0805", bus, gate, LCSC="C15850", MPN="CL21A106KAYNNNE"); across(9.2, "C7")
+    q = part("Transistor_FET", "AO3401A", "Q1", "AO3401A", "Package_TO_SOT_SMD:SOT-23", LCSC="C15127", MPN="AO3401A"); q["S"] += bus; q["G"] += gate; q["D"] += edge
+    R("R9", "10k 1%", "0603", bus, gate, LCSC="C25804", MPN="0603WAF1002T5E"); C("C7", "10u 25V", "0805", bus, gate, LCSC="C15850", MPN="CL21A106KAYNNNE"); across(8.7, "C7", "Q1.G")
     R("R10", "10k 1%", "0603", gate, det, LCSC="C25804", MPN="0603WAF1002T5E"); C("C8", "100n 50V", "0603", gate, edge, **C100N); R("R11", "10k 1%", "0603", edge, gnd, LCSC="C25804", MPN="0603WAF1002T5E")
     for k, n, v in ((1, det, "DETECT"), (2, gnd, "GND"), (3, edge, "15V")): part("Connector", "Conn_01x01_Pin", f"W{k}", v, "rgbset:WireHole_D1.1mm", LCSC="", MPN="", Notes="plated hole for a soldered wire to the contact board")[1] += n
-    heat("Q1", 0.03, "1.5 A squared x 0.0115 ohm hot")
+    heat("Q1", 0.16, "1.4 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot")
 if __name__ == "__main__":
     comps, nets = build(sys.argv[1] if len(sys.argv) > 1 else "out"); print(len(comps), "parts,", len(nets), "nets")

@@ -1,0 +1,36 @@
+{
+ "part": "XL-5050RGBC-2812B-S",
+ "pdf": "XL-5050RGBC-WS2812B-S, Xinglight, LCSC C22461793, read 2026-12-31",
+ "abs_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 5.5,
+   "page": 3,
+   "quote": "supply 3.5 to 5.5 V"
+  },
+  {
+   "pins": [
+    "DIN",
+    "DOUT"
+   ],
+   "max_v": 0.5,
+   "follows": "VDD",
+   "page": 0,
+   "quote": "UNVERIFIED: usual WS2812B input rating, VDD + 0.5 V"
+  }
+ ],
+ "facts": {
+  "I_RGB": {
+   "value": 12,
+   "unit": "mA",
+   "page": 2,
+   "quote": "preset 12mA / channel constant current mode"
+  }
+ },
+ "notes": [
+  "Page 11, top view: 1 = VDD, 2 = DO, 3 = GND at the cut corner, 4 = DI, 3.2 mm pitch: the same places as KiCad's LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm.",
+  "VIH 0.7 VDD = 3.5 V at 5 V, so the 3.3 V data needs U5."
+ ]
+}

@@ -27,7 +27,7 @@ for base, r, A, d in ((100, 57, OUT, 180), (200, 36, MID, 0), (300, 18, INN, 180
     for i, a in enumerate(A): led[base + i + 1] = (P(r, a), a + d)
 L = lambda k, x, y: rot((x, y), led[k][1], led[k][0])
 for n, (k, (o, th)) in enumerate(led.items(), 1):
-    place[f"D{k}"] = (*o, th); place[f"C{k}"] = (*L(k, 2.3, 3.75), th + 180)      # capacitor: 5 V end beside the LED's supply pad
+    place[f"D{k}"] = (*o, th + 180); place[f"C{k}"] = (*L(k, 2.3, 3.75), th + 180)      # capacitor: 5 V end beside the LED's supply pad
     x1 = 2.0
     Z("GND", 20, Polygon([L(k, x, y) for x, y in ((-3.4, -4.4), (x1, -4.4), (x1, -2.8), (1.1, -2.8), (1.1, -1.0), (-3.4, -1.0))]))
     via("GND", *[L(k, x, y) for x, y in ((-2.9, -3.9), (-1.7, -3.9), (-.5, -3.9), (.7, -3.9), (-2.9, -2.85), (-1.7, -2.85), (-.5, -2.85), (-.8, -1.6), (.5, -1.6))])
@@ -45,9 +45,9 @@ tr("DO212", .25, L(212, 2.45, -1.6), L(212, 4.1, -1.6), (4.0, -30.5), (4.0, -18.
 for k, a in enumerate((40, 100, 140, -140, -80, -20), 1):
     S = lambda t, r: (r * math.sin(math.radians(a)) + t * math.cos(math.radians(a)), r * math.cos(math.radians(a)) - t * math.sin(math.radians(a)))
     n = lambda x: f"{x}{k}"; ps = lambda *q: Polygon([S(*x) for x in q]); OUTW = a - 90         # OUTW: a part's pad 1 inwards, pad 2 outwards
-    place[f"Q{k}"] = (*S(-5, 67), 90 + a); place[f"C4{k}1"] = (*S(0, 68.6), a + 90); place[f"R4{k}1"] = (*S(2.4, 68.5), a + 90); place[f"R4{k}2"] = (*S(4.6, 66.85), a + 90)
+    place[f"Q{k}"] = (*S(-5, 66.4), 90 + a); place[f"C4{k}1"] = (*S(0, 68.6), a + 90); place[f"R4{k}1"] = (*S(2.4, 68.5), a + 90); place[f"R4{k}2"] = (*S(4.6, 66.85), a + 90)
     place[f"C4{k}2"] = (*S(-.2, 65.3), a + 90); place[f"R4{k}3"] = (*S(2.2, 63.3), a)
-    tr(n("GATE"), .3, S(-3.095, 69.475), S(-3.095, 67.65), S(4.6, 67.65)); tr(n("GATE"), .3, S(-.2, 67.65), S(-.2, 66.1)); tr(n("DETECT"), .3, S(4.6, 66.05), S(4.6, 62.5), S(4, 61))
+    g0, g1 = S(-5.95, 68.7), S(-2.3, 67.65); via(n("GATE"), g0, g1, d=.5); tr(n("GATE"), .3, S(-5.95, 67.34), g0); tr(n("GATE"), .3, g0, S(-3.35, 68.7), g1, layer="B.Cu"); tr(n("GATE"), .3, g1, S(4.6, 67.65)); tr(n("GATE"), .3, S(-.2, 67.65), S(-.2, 66.1)); tr(n("DETECT"), .3, S(4.6, 66.05), S(4.6, 62.5), S(4, 61))
     Z(n("EDGE"), 21, ps((-7.7, 63), (-7.7, 65.9), (-2.2, 65.9), (-2.2, 65.1), (1.9, 65.1), (1.9, 62.8), (-2.4, 62.8), (-2.4, 59.7), (-5.6, 59.7), (-5.6, 63)))
     via("GND", S(3, 64.6)); tr("GND", .4, S(3, 63.3), S(3, 64.6))
     for w, t, h in ((1, -4, "15V"), (2, 0, "GND"), (3, 4, "DET")): place[f"W{k}{w}"] = (*S(t, 61), a); texts.append((h, *S(t, 63.2), .9, a if abs(a) < 90 else a - 180, 1))
@@ -122,7 +122,7 @@ tr("MCU_TX", .25, (7.6, yp(22)), (0, yp(22)), (0, -44.4), (-.1, -43.9)); tr("SET
 # loose parts
 place["C10"] = (*P(46, 135), 45); q = rot((2.4, 0), 45, P(46, 135)); via("GND", q); tr("GND", .5, rot((.95, 0), 45, P(46, 135)), q)
 place["TP2"] = (*P(46, 100), 0); place["TP3"] = (14.4, -48.7, 0); tr("3V3", .4, (12.4, yx), (14.4, -48.7)); place["TP4"] = (*P(46, 80), 0); q = P(48.5, 80); via("GND", q); tr("GND", .6, P(46, 80), q)
-texts += [("PARK BOARD", 0, -5.0, 1.5), ("RGBTILE REV B", 0, -2.2, 1.2), ("36 RGBW  15V IN", 0, .2, 1.0), ("NAME", 0, 3.2, 1.0), ("____________", 0, 5.2, 1.2),
+texts += [("PARK BOARD", 0, -5.0, 1.5), ("RGBTILE REV B", 0, -2.2, 1.2), ("36 RGB  15V IN", 0, .2, 1.0), ("NAME", 0, 3.2, 1.0), ("____________", 0, 5.2, 1.2),
   ("5V TX RX GND", 0, -37.4, .9), ("BUTTON", 14.3, -47.05, .8), ("5V", *T(16.0, -1.6), .9), ("LED5V", *P(43.6, 97), .9), ("GND", *P(43.4, 84), .9), ("PARK BOARD", 0, 0, 2.0, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 4, 1.5, 0, 1), ("SOLDER SIDE WIRES HERE, THEN GLUE THEM", 0, 8, 1.5, 0, 1)]
 show = ["U1", "U2", "F1", "L1"]; refs = {"U1": T(-3.0, -2.9), "U2": T(8.2, 6.6), "L1": T(5.4, -5.3), "F1": P(53, 237)}
 def ring(p): return [[round(x, 4), round(y, 4)] for x, y in p.simplify(0.003).exterior.coords[:-1]]

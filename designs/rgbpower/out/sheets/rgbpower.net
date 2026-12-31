@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbpower.kicad_sch")
-		(date "2026-12-31T20:37:52")
+		(date "2026-12-31T20:52:45")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -722,13 +722,13 @@
 		)
 		(comp
 			(ref "D3")
-			(value "green ON")
+			(value "white ON")
 			(footprint "LED_SMD:LED_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C84267")
+					(name "LCSC") "C2290")
 				(field
-					(name "MPN") "NCD0603G1")
+					(name "MPN") "KT-0603W")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
 				(field
@@ -745,11 +745,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C84267")
+				(value "C2290")
 			)
 			(property
 				(name "MPN")
-				(value "NCD0603G1")
+				(value "KT-0603W")
 			)
 			(property
 				(name "Sheetname")
@@ -899,15 +899,15 @@
 		)
 		(comp
 			(ref "Q1")
-			(value "AO4407A")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(value "AO3401A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
 			(fields
 				(field
-					(name "LCSC") "C2841482")
+					(name "LCSC") "C15127")
 				(field
-					(name "MPN") "AO4407A")
+					(name "MPN") "AO3401A")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
 					(name "Datasheet")
 				)
@@ -917,16 +917,16 @@
 			)
 			(libsource
 				(lib "Transistor_FET")
-				(part "IRF7404")
-				(description "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
+				(part "AO3401A")
+				(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
 			)
 			(property
 				(name "LCSC")
-				(value "C2841482")
+				(value "C15127")
 			)
 			(property
 				(name "MPN")
-				(value "AO4407A")
+				(value "AO3401A")
 			)
 			(property
 				(name "Sheetname")
@@ -942,7 +942,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm*")
+				(value "SOT?23*")
 			)
 			(sheetpath
 				(names "/")
@@ -954,28 +954,13 @@
 					(name "A")
 					(pins
 						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "7")
-						)
-						(pin
-							(num "8")
-						)
-						(pin
 							(num "1")
 						)
 						(pin
-							(num "2")
+							(num "3")
 						)
 						(pin
-							(num "3")
+							(num "2")
 						)
 					)
 				)
@@ -1517,13 +1502,13 @@
 		)
 		(comp
 			(ref "R9")
-			(value "22k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C31850")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF2202T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1540,11 +1525,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C31850")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF2202T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2680,29 +2665,29 @@
 		)
 		(libpart
 			(lib "Transistor_FET")
-			(part "IRF7404")
-			(description "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
-			(docs "http://www.infineon.com/dgdl/irf7404.pdf?fileId=5546d462533600a4015355fa2b5b1b9e")
+			(part "AO3401A")
+			(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
+			(docs "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf")
 			(footprints
-				(fp "SOIC*3.9x4.9mm*P1.27mm*")
+				(fp "SOT?23*")
 			)
 			(fields
 				(field
 					(name "Reference") "Q")
 				(field
-					(name "Value") "IRF7404")
+					(name "Value") "AO3401A")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
-					(name "Datasheet") "http://www.infineon.com/dgdl/irf7404.pdf?fileId=5546d462533600a4015355fa2b5b1b9e")
+					(name "Datasheet") "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf")
 				(field
-					(name "Description") "-6.7A Id, -20V Vds, P-Channel HEXFET Power MOSFET, SO-8")
+					(name "Description") "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
 			)
 			(pins
 				(pin
 					(num "1")
-					(name "S")
-					(type "passive")
+					(name "G")
+					(type "input")
 				)
 				(pin
 					(num "2")
@@ -2711,31 +2696,6 @@
 				)
 				(pin
 					(num "3")
-					(name "S")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "G")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "D")
-					(type "passive")
-				)
-				(pin
-					(num "6")
-					(name "D")
-					(type "passive")
-				)
-				(pin
-					(num "7")
-					(name "D")
-					(type "passive")
-				)
-				(pin
-					(num "8")
 					(name "D")
 					(type "passive")
 				)
@@ -2955,26 +2915,8 @@
 			)
 			(node
 				(ref "Q1")
-				(pin "5")
-				(pinfunction "D_5")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
-				(pin "6")
-				(pinfunction "D_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
-				(pin "7")
-				(pinfunction "D_7")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
-				(pin "8")
-				(pinfunction "D_8")
+				(pin "3")
+				(pinfunction "D_3")
 				(pintype "passive")
 			)
 			(node
@@ -3055,9 +2997,9 @@
 			)
 			(node
 				(ref "Q1")
-				(pin "4")
-				(pinfunction "G_4")
-				(pintype "passive")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
 			)
 			(node
 				(ref "R10")
@@ -3247,20 +3189,8 @@
 			)
 			(node
 				(ref "Q1")
-				(pin "1")
-				(pinfunction "S_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
 				(pin "2")
 				(pinfunction "S_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q1")
-				(pin "3")
-				(pinfunction "S_3")
 				(pintype "passive")
 			)
 			(node
