@@ -1,0 +1,81 @@
+{
+ "part": "UCC21520",
+ "pdf": "SLUSCJ9 (TI)",
+ "abs_max": [
+  {
+   "pins": [
+    "VCCI"
+   ],
+   "max_v": 20,
+   "page": 5,
+   "quote": "VCCI to GND -0.3 20 V"
+  },
+  {
+   "pins": [
+    "INA",
+    "INB",
+    "DIS",
+    "DT"
+   ],
+   "max_v": 0.3,
+   "page": 5,
+   "quote": "INA, INB, DIS, DT to GND -0.3 VCCI + 0.3",
+   "follows": "VCCI"
+  },
+  {
+   "pins": [
+    "VDDA"
+   ],
+   "max_v": 30,
+   "page": 5,
+   "quote": "VDDA-VSSA -0.3 30 V",
+   "ref": "VSSA"
+  },
+  {
+   "pins": [
+    "VDDB"
+   ],
+   "max_v": 30,
+   "page": 5,
+   "quote": "VDDB-VSSB -0.3 30 V",
+   "ref": "VSSB"
+  },
+  {
+   "pins": [
+    "OUTA"
+   ],
+   "max_v": 30,
+   "page": 5,
+   "quote": "OUTA to VSSA -0.3 VDDA + 0.3",
+   "ref": "VSSA"
+  },
+  {
+   "pins": [
+    "OUTB"
+   ],
+   "max_v": 30,
+   "page": 5,
+   "quote": "OUTB to VSSB -0.3 VDDB + 0.3",
+   "ref": "VSSB"
+  },
+  {
+   "pins": [
+    "VSSA",
+    "VSSB"
+   ],
+   "max_v": 1500,
+   "page": 5,
+   "quote": "Channel to channel voltage 1500 V; to the input side the isolation rating applies"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VCCI"
+   ],
+   "max_v": 18,
+   "page": 5,
+   "quote": "VCCI Input supply voltage 3 18 V"
+  }
+ ]
+}

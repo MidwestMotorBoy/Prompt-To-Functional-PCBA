@@ -1,0 +1,22 @@
+{
+ "part": "LM4040",
+ "pdf": "SLOS456 (TI)",
+ "abs_max": [],
+ "facts": {
+  "VREF": {
+   "value": 2.5,
+   "unit": "V",
+   "page": 9,
+   "quote": "VZ Reverse breakdown voltage IZ = 100 uA 2.5 V"
+  }
+ },
+ "no_limit": [
+  {
+   "pins": [
+    "K",
+    "A"
+   ],
+   "why": "shunt reference: current limited, 25 mA absolute maximum (p. 5); fed through 1k or 2.2k"
+  }
+ ]
+}

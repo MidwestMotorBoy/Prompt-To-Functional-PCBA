@@ -1,0 +1,77 @@
+{
+ "part": "UCC28951",
+ "pdf": "SLUSDB2 (TI)",
+ "abs_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 20,
+   "page": 4,
+   "quote": "Input supply voltage, VDD -0.4 20 V"
+  },
+  {
+   "pins": [
+    "OUTA",
+    "OUTB",
+    "OUTC",
+    "OUTD",
+    "OUTE",
+    "OUTF"
+   ],
+   "max_v": 0.4,
+   "page": 4,
+   "quote": "OUTA to OUTF -0.4 VDD + 0.4",
+   "follows": "VDD"
+  },
+  {
+   "pins": [
+    "VREF"
+   ],
+   "max_v": 5.6,
+   "page": 4,
+   "quote": "Output voltage on VREF -0.4 5.6 V"
+  },
+  {
+   "pins": [
+    "DELAB",
+    "DELCD",
+    "DELEF",
+    "SS/EN",
+    "DCM",
+    "TMIN",
+    "RT",
+    "SYNC",
+    "RSUM",
+    "EA+",
+    "EA-",
+    "COMP",
+    "CS",
+    "ADEL",
+    "ADELEF"
+   ],
+   "max_v": 0.4,
+   "page": 4,
+   "quote": "-0.4 VREF + 0.4",
+   "follows": "VREF"
+  }
+ ],
+ "facts": {
+  "VREF": {
+   "value": 5.0,
+   "unit": "V",
+   "page": 5,
+   "quote": "VREF 5 V nominal"
+  }
+ },
+ "rec_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 17,
+   "page": 4,
+   "quote": "Supply voltage, VDD 8 12 17 V"
+  }
+ ]
+}

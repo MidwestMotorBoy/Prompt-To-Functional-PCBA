@@ -1,0 +1,1695 @@
+{
+ "across": {
+  "C111": 13,
+  "C112": 13,
+  "C304": 16,
+  "C308": 16,
+  "Q101.G": 13,
+  "Q102.G": 13,
+  "Q103.G": 13,
+  "Q104.G": 13,
+  "Q201.G": 16,
+  "Q301.G": 16,
+  "Q302.G": 16,
+  "Q303.G": 16,
+  "Q304.G": 16,
+  "Q401.G": 16,
+  "U301.OUTA": 16,
+  "U301.VDDA": 16,
+  "U302.OUTA": 16,
+  "U302.VDDA": 16
+ },
+ "draw": {},
+ "expect": {
+  "Output Control/OVP": {
+   "at": "U603.2",
+   "bind": {
+    "R1": "R614",
+    "R2": "R615",
+    "R3": "R616",
+    "Rb": "R617",
+    "Rb2": "R620",
+    "Rt2": "R619",
+    "VR": "LM4040.VREF"
+   },
+   "expr": "VR * Rb2 / (Rt2 + Rb2) * (1 + (R1 + R2 + R3) / Rb)",
+   "target": 425,
+   "tol": 0.035,
+   "unit": "V"
+  },
+  "Power Factor Stage/BUS": {
+   "at": "U201.VSENSE",
+   "bind": {
+    "R1": "R213",
+    "R2": "R214",
+    "R3": "R215",
+    "R4": "R216",
+    "Rb": "R217",
+    "VREF": "UCC28180.VREF"
+   },
+   "expr": "VREF * (1 + (R1 + R2 + R3 + R4) / Rb)",
+   "target": 390,
+   "tol": 0.04,
+   "unit": "V"
+  },
+  "Primary Control/BUS_OV": {
+   "at": "U404.10",
+   "bind": {
+    "R1": "R427",
+    "R2": "R428",
+    "R3": "R429",
+    "R4": "R430",
+    "Rb": "R431",
+    "VR": "LM4040.VREF"
+   },
+   "expr": "VR * (1 + (R1 + R2 + R3 + R4) / Rb)",
+   "target": 436.5,
+   "tol": 0.035,
+   "unit": "V"
+  },
+  "Primary Control/FSW": {
+   "at": "U401.RT",
+   "bind": {
+    "RT": "R401",
+    "VREF": "UCC28951.VREF"
+   },
+   "expr": "2500 / (RT / 1000 / (VREF - 2.5) + 1)",
+   "target": 150,
+   "tol": 0.05,
+   "unit": "kHz"
+  }
+ },
+ "heat": {
+  "C204": {
+   "w": 1.0,
+   "why": "3.5 A ripple shared by two"
+  },
+  "C205": {
+   "w": 1.0,
+   "why": "3.5 A ripple shared by two"
+  },
+  "D202": {
+   "w": 4.5,
+   "why": "sim/sizing.json"
+  },
+  "D501": {
+   "w": 3.3,
+   "why": "sim/sizing.json at 5 A: 1.3 V half the time"
+  },
+  "D502": {
+   "w": 3.3,
+   "why": "sim/sizing.json at 5 A: 1.3 V half the time"
+  },
+  "D503": {
+   "w": 3.3,
+   "why": "sim/sizing.json at 5 A: 1.3 V half the time"
+  },
+  "D504": {
+   "w": 3.3,
+   "why": "sim/sizing.json at 5 A: 1.3 V half the time"
+  },
+  "L101": {
+   "w": 2.0,
+   "why": "12 A rated, 2 x 8.5 mohm at 11 A"
+  },
+  "L102": {
+   "w": 2.0,
+   "why": "12 A rated, 2 x 8.5 mohm at 11 A"
+  },
+  "L201": {
+   "pads": [
+    "1"
+   ],
+   "w": 10.2,
+   "why": "sim/sizing.json, 108 V"
+  },
+  "L501": {
+   "pads": [
+    "1"
+   ],
+   "w": 7.8,
+   "why": "sim/sizing.json at 200 V 5 A"
+  },
+  "Q101": {
+   "w": 2.1,
+   "why": "sim/sizing.json, 108 V full load"
+  },
+  "Q102": {
+   "w": 2.1,
+   "why": "sim/sizing.json, 108 V full load"
+  },
+  "Q103": {
+   "w": 2.1,
+   "why": "sim/sizing.json, 108 V full load"
+  },
+  "Q104": {
+   "w": 2.1,
+   "why": "sim/sizing.json, 108 V full load"
+  },
+  "Q201": {
+   "w": 9.2,
+   "why": "sim/sizing.json, 108 V full load"
+  },
+  "Q301": {
+   "w": 2.8,
+   "why": "sim/sizing.json at 200 V 5 A"
+  },
+  "Q302": {
+   "w": 2.8,
+   "why": "sim/sizing.json at 200 V 5 A"
+  },
+  "Q303": {
+   "w": 2.8,
+   "why": "sim/sizing.json at 200 V 5 A"
+  },
+  "Q304": {
+   "w": 2.8,
+   "why": "sim/sizing.json at 200 V 5 A"
+  },
+  "R201": {
+   "w": 0.65,
+   "why": "11 A in 5 mohm"
+  },
+  "R202": {
+   "w": 0.65,
+   "why": "11 A in 5 mohm"
+  },
+  "R203": {
+   "w": 0.65,
+   "why": "11 A in 5 mohm"
+  },
+  "R218": {
+   "w": 0.52,
+   "why": "130 V in 33 k"
+  },
+  "R219": {
+   "w": 0.52,
+   "why": "130 V in 33 k"
+  },
+  "R220": {
+   "w": 0.52,
+   "why": "130 V in 33 k"
+  },
+  "R307": {
+   "w": 1.3,
+   "why": "sim/ct_ring.py, 80 nH in the T301 path"
+  },
+  "R308": {
+   "w": 1.3,
+   "why": "sim/ct_ring.py, 80 nH in the T301 path"
+  },
+  "R501": {
+   "w": 1.7,
+   "why": "5.1 W in three, sim/psfb_wave.json at 100 V 5 A"
+  },
+  "R502": {
+   "w": 1.7,
+   "why": "5.1 W in three, sim/psfb_wave.json at 100 V 5 A"
+  },
+  "R503": {
+   "w": 1.7,
+   "why": "5.1 W in three, sim/psfb_wave.json at 100 V 5 A"
+  },
+  "R506": {
+   "w": 0.2,
+   "why": "5 A in 8 mohm"
+  },
+  "R509": {
+   "w": 0.53,
+   "why": "133 V in 33 k"
+  },
+  "R510": {
+   "w": 0.53,
+   "why": "133 V in 33 k"
+  },
+  "R511": {
+   "w": 0.53,
+   "why": "133 V in 33 k"
+  },
+  "T302": {
+   "pads": [
+    "1"
+   ],
+   "w": 14.6,
+   "why": "sim/sizing.json at 400 V, core 13 W"
+  },
+  "U407": {
+   "w": 0.2,
+   "why": "20 mA from 15 V"
+  },
+  "U605": {
+   "w": 0.9,
+   "why": "3 V at 0.3 A"
+  },
+  "U606": {
+   "w": 0.8,
+   "why": "10 V at 80 mA"
+  }
+ },
+ "hot_loops": {
+  "HL_A": {
+   "caps": [
+    "C311"
+   ],
+   "ret": "PGND",
+   "supply": "BUS_BR",
+   "switch_pins": [
+    "Q301.D",
+    "Q301.S",
+    "Q302.D",
+    "Q302.S"
+   ]
+  },
+  "HL_C": {
+   "caps": [
+    "C313"
+   ],
+   "ret": "PGND",
+   "supply": "BUS_BR",
+   "switch_pins": [
+    "Q303.D",
+    "Q303.S",
+    "Q304.D",
+    "Q304.S"
+   ]
+  },
+  "HL_PFC": {
+   "caps": [
+    "C202",
+    "C203"
+   ],
+   "ret": "PGND",
+   "supply": "BUS",
+   "switch_pins": [
+    "D202.K",
+    "D202.A",
+    "Q201.D",
+    "Q201.S"
+   ]
+  }
+ },
+ "kelvin": {
+  "K_OUT": {
+   "neg": "RECT_N",
+   "pos": "GND",
+   "resistor": "R506"
+  }
+ },
+ "near_mm": {},
+ "nets": {
+  "12V_FAN": {
+   "current_a": 0.3,
+   "kind": "power",
+   "max_v": 12.6
+  },
+  "15VP": {
+   "current_a": 0.3,
+   "kind": "power",
+   "max_v": 16,
+   "normal_v": 15.4
+  },
+  "15VS": {
+   "current_a": 0.67,
+   "kind": "power",
+   "max_v": 16,
+   "normal_v": 15.4
+  },
+  "3V3": {
+   "current_a": 0.1,
+   "kind": "power",
+   "max_v": 3.5,
+   "normal_v": 3.37
+  },
+  "5VP": {
+   "current_a": 0.05,
+   "kind": "power",
+   "max_v": 5.3,
+   "normal_v": 5.2
+  },
+  "5VS": {
+   "current_a": 0.2,
+   "kind": "power",
+   "max_v": 5.3,
+   "normal_v": 5.2
+  },
+  "AB_BOOT_L": {
+   "max_v": 408,
+   "normal_v": 199
+  },
+  "AB_BOOT_R": {
+   "max_v": 408,
+   "normal_v": 199
+  },
+  "AB_GHL": {
+   "max_v": 408,
+   "normal_v": 199
+  },
+  "AB_GHR": {
+   "max_v": 408,
+   "normal_v": 199
+  },
+  "AB_GLL": {
+   "max_v": 13,
+   "normal_v": 12.1
+  },
+  "AB_GLR": {
+   "max_v": 13,
+   "normal_v": 12.1
+  },
+  "AB_VCC": {
+   "max_v": 13,
+   "normal_v": 12.1
+  },
+  "ADC_I": {
+   "max_v": 3.5
+  },
+  "ADC_V": {
+   "max_v": 3.5
+  },
+  "ADEL": {
+   "max_v": 5.3
+  },
+  "BFB_1": {
+   "max_v": 300,
+   "normal_v": 265
+  },
+  "BFB_2": {
+   "max_v": 155,
+   "normal_v": 135
+  },
+  "BFB_3": {
+   "max_v": 12
+  },
+  "BLD_1": {
+   "max_v": 300,
+   "normal_v": 265
+  },
+  "BLD_2": {
+   "max_v": 155,
+   "normal_v": 135
+  },
+  "BLD_3": {
+   "max_v": 3
+  },
+  "BMON_1": {
+   "max_v": 300,
+   "normal_v": 265
+  },
+  "BMON_2": {
+   "max_v": 155,
+   "normal_v": 135
+  },
+  "BMON_3": {
+   "max_v": 12
+  },
+  "BOOT_A": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 462,
+   "normal_v": 407,
+   "swing_v": 390
+  },
+  "BOOT_C": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 462,
+   "normal_v": 407,
+   "swing_v": 390
+  },
+  "BOOT_RA": {
+   "max_v": 16
+  },
+  "BOOT_RC": {
+   "max_v": 16
+  },
+  "BOV_1": {
+   "max_v": 300,
+   "normal_v": 265
+  },
+  "BOV_2": {
+   "max_v": 155,
+   "normal_v": 135
+  },
+  "BOV_3": {
+   "max_v": 12
+  },
+  "BRIDGE_OFF": {
+   "max_v": 5.3
+  },
+  "BUS": {
+   "current_a": 12.6,
+   "kind": "power",
+   "max_v": 446,
+   "normal_v": 392
+  },
+  "BUS_BR": {
+   "current_a": 12.6,
+   "kind": "power",
+   "max_v": 446,
+   "normal_v": 392
+  },
+  "BUS_DA": {
+   "max_v": 446,
+   "normal_v": 392
+  },
+  "BUS_DC": {
+   "max_v": 446,
+   "normal_v": 392
+  },
+  "BUS_MON": {
+   "max_v": 5.3
+  },
+  "BUS_MON_F": {
+   "max_v": 5.3
+  },
+  "BUS_OK_P": {
+   "max_v": 5.3
+  },
+  "BUS_OK_S": {
+   "max_v": 3.5
+  },
+  "BUS_OV": {
+   "max_v": 5.3
+  },
+  "BUTTON": {
+   "max_v": 3.5
+  },
+  "CC_N": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "CC_OUT": {
+   "max_v": 5.3
+  },
+  "CC_Z": {
+   "max_v": 5.3
+  },
+  "CLAMP": {
+   "max_v": 1000,
+   "normal_v": 900
+  },
+  "CLR_1": {
+   "max_v": 815,
+   "normal_v": 735
+  },
+  "CLR_2": {
+   "max_v": 625,
+   "normal_v": 570
+  },
+  "COMP": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "CS": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "CT_A": {
+   "max_v": 33
+  },
+  "CT_SENSE": {
+   "kind": "sensitive",
+   "max_v": 5
+  },
+  "CV_N": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "CV_OUT": {
+   "max_v": 5.3
+  },
+  "CV_X": {
+   "max_v": 5.3
+  },
+  "CV_Z": {
+   "max_v": 5.3
+  },
+  "DAC_I": {
+   "max_v": 3.5
+  },
+  "DAC_V": {
+   "max_v": 3.5
+  },
+  "DELAB": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "DELCD": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "DELEF": {
+   "max_v": 5.3
+  },
+  "DEMAND": {
+   "kind": "sensitive",
+   "max_v": 3
+  },
+  "DEMAND_F": {
+   "max_v": 3
+  },
+  "DEM_N": {
+   "max_v": 5.3
+  },
+  "DEM_P": {
+   "max_v": 5.3
+  },
+  "DRV_A": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "normal_v": 15.4,
+   "swing_v": 15
+  },
+  "DRV_B": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "normal_v": 15.4,
+   "swing_v": 15
+  },
+  "DRV_C": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "normal_v": 15.4,
+   "swing_v": 15
+  },
+  "DRV_D": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "normal_v": 15.4,
+   "swing_v": 15
+  },
+  "DT_A": {
+   "max_v": 5
+  },
+  "DT_C": {
+   "max_v": 5
+  },
+  "EA_N": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "EA_P": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "ENC_A": {
+   "max_v": 3.5
+  },
+  "ENC_B": {
+   "max_v": 3.5
+  },
+  "FAN_G": {
+   "max_v": 3.5
+  },
+  "FAN_PWM": {
+   "max_v": 5.3
+  },
+  "FAN_TACH": {
+   "max_v": 3.5
+  },
+  "GH_A": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 462,
+   "normal_v": 407,
+   "swing_v": 390
+  },
+  "GH_C": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 462,
+   "normal_v": 407,
+   "swing_v": 390
+  },
+  "GL_A": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "swing_v": 15
+  },
+  "GL_C": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "swing_v": 15
+  },
+  "GND": {
+   "current_a": 5,
+   "kind": "power",
+   "max_v": 0
+  },
+  "GOFF201": {
+   "max_v": 16
+  },
+  "GOFF301": {
+   "max_v": 462,
+   "normal_v": 407
+  },
+  "GOFF302": {
+   "max_v": 16
+  },
+  "GOFF303": {
+   "max_v": 462,
+   "normal_v": 407
+  },
+  "GOFF304": {
+   "max_v": 16
+  },
+  "HEATSINK_T": {
+   "max_v": 3.5
+  },
+  "ISENSE_OUT": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "ISET": {
+   "kind": "sensitive",
+   "max_v": 2.6
+  },
+  "LEDG_A": {
+   "max_v": 3.5
+  },
+  "LEDR_A": {
+   "max_v": 3.5
+  },
+  "LED_FAULT": {
+   "max_v": 3.5
+  },
+  "LED_RUN": {
+   "max_v": 3.5
+  },
+  "LEG_A": {
+   "current_a": 12.6,
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 446,
+   "normal_v": 392,
+   "swing_v": 390
+  },
+  "LEG_C": {
+   "current_a": 12.6,
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 446,
+   "normal_v": 392,
+   "swing_v": 390
+  },
+  "LINE_NEG": {
+   "current_a": 12,
+   "kind": "power",
+   "max_v": 1
+  },
+  "L_1": {
+   "current_a": 11,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "L_2": {
+   "current_a": 11,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "L_3": {
+   "current_a": 11,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "L_BIAS": {
+   "current_a": 0.5,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "L_F": {
+   "current_a": 11,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "L_IN": {
+   "current_a": 11,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "MCU_RUN": {
+   "max_v": 3.5
+  },
+  "N": {
+   "current_a": 11,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "NRST": {
+   "max_v": 3.5
+  },
+  "N_1": {
+   "current_a": 11,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "N_2": {
+   "current_a": 11,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "OBL_1": {
+   "max_v": 290,
+   "normal_v": 267
+  },
+  "OBL_2": {
+   "max_v": 147,
+   "normal_v": 135
+  },
+  "OBL_3": {
+   "max_v": 3
+  },
+  "ODIV_1": {
+   "max_v": 290,
+   "normal_v": 267
+  },
+  "ODIV_2": {
+   "max_v": 147,
+   "normal_v": 135
+  },
+  "OH_A": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 462,
+   "normal_v": 407,
+   "swing_v": 390
+  },
+  "OH_C": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 462,
+   "normal_v": 407,
+   "swing_v": 390
+  },
+  "OL_A": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "swing_v": 15
+  },
+  "OL_C": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "swing_v": 15
+  },
+  "OVP_N": {
+   "max_v": 3.5
+  },
+  "OVP_REF": {
+   "max_v": 2.6
+  },
+  "OVP_S": {
+   "max_v": 2.6
+  },
+  "OVP_TRIP": {
+   "max_v": 5.3
+  },
+  "PE": {
+   "current_a": 15,
+   "kind": "power",
+   "max_v": 0
+  },
+  "PFC_DRV": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "normal_v": 15.4,
+   "swing_v": 15
+  },
+  "PFC_FB": {
+   "kind": "sensitive",
+   "max_v": 5.6
+  },
+  "PFC_FREQ": {
+   "max_v": 5
+  },
+  "PFC_G": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 16,
+   "normal_v": 15.4,
+   "swing_v": 15
+  },
+  "PFC_ICOMP": {
+   "kind": "sensitive",
+   "max_v": 5
+  },
+  "PFC_IS": {
+   "kind": "sensitive",
+   "max_v": 1
+  },
+  "PFC_SW": {
+   "current_a": 18,
+   "edge_ns": 15,
+   "kind": "switching",
+   "max_v": 450,
+   "normal_v": 392,
+   "swing_v": 390
+  },
+  "PFC_VC2": {
+   "max_v": 5
+  },
+  "PFC_VCOMP": {
+   "kind": "sensitive",
+   "max_v": 5
+  },
+  "PGND": {
+   "current_a": 12.6,
+   "kind": "power",
+   "max_v": 0
+  },
+  "RECT_N": {
+   "current_a": 5,
+   "kind": "power",
+   "max_v": 1
+  },
+  "RECT_P": {
+   "current_a": 5,
+   "edge_ns": 50,
+   "kind": "switching",
+   "max_v": 1000,
+   "normal_v": 900,
+   "swing_v": 900
+  },
+  "REF25_ADC": {
+   "max_v": 2.6
+  },
+  "REF25_OVP": {
+   "max_v": 2.6
+  },
+  "REF25_P": {
+   "max_v": 2.6
+  },
+  "RELAY_N": {
+   "max_v": 16
+  },
+  "RELAY_ON": {
+   "max_v": 16
+  },
+  "RELAY_P": {
+   "max_v": 16
+  },
+  "RSUM": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "RT": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "RUN_P": {
+   "max_v": 5.3
+  },
+  "RUN_S": {
+   "max_v": 3.5
+  },
+  "SCL": {
+   "max_v": 3.5
+  },
+  "SDA": {
+   "max_v": 3.5
+  },
+  "SEC_1": {
+   "current_a": 5,
+   "edge_ns": 50,
+   "kind": "switching",
+   "max_v": 1000,
+   "normal_v": 900,
+   "swing_v": 900
+  },
+  "SEC_2": {
+   "current_a": 5,
+   "edge_ns": 50,
+   "kind": "switching",
+   "max_v": 1000,
+   "normal_v": 900,
+   "swing_v": 900
+  },
+  "SEC_MID": {
+   "current_a": 5,
+   "edge_ns": 50,
+   "kind": "switching",
+   "max_v": 1000,
+   "normal_v": 900,
+   "swing_v": 450
+  },
+  "SHP_1": {
+   "current_a": 12,
+   "kind": "power",
+   "max_v": 1
+  },
+  "SHP_2": {
+   "current_a": 12,
+   "kind": "power",
+   "max_v": 1
+  },
+  "SH_N": {
+   "max_v": 1
+  },
+  "SH_P": {
+   "max_v": 1
+  },
+  "SS": {
+   "max_v": 5.3
+  },
+  "SWCLK": {
+   "max_v": 3.5
+  },
+  "SWDIO": {
+   "max_v": 3.5
+  },
+  "THERMOSTAT": {
+   "max_v": 16
+  },
+  "TIMER": {
+   "max_v": 16
+  },
+  "TMIN": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "UART_RX": {
+   "max_v": 3.5
+  },
+  "UART_TX": {
+   "max_v": 3.5
+  },
+  "UGND": {
+   "max_v": 0
+  },
+  "USB_5V": {
+   "current_a": 0.5,
+   "kind": "power",
+   "max_v": 5.5
+  },
+  "USB_CC1": {
+   "max_v": 5.5
+  },
+  "USB_CC2": {
+   "max_v": 5.5
+  },
+  "USB_DM": {
+   "max_v": 3.6
+  },
+  "USB_DP": {
+   "max_v": 3.6
+  },
+  "USB_SHLD": {
+   "max_v": 1
+  },
+  "USB_V3": {
+   "max_v": 3.6
+  },
+  "USB_VBUS": {
+   "current_a": 0.5,
+   "kind": "power",
+   "max_v": 5.5
+  },
+  "U_RXD": {
+   "max_v": 5.5
+  },
+  "U_TXD": {
+   "max_v": 5.5
+  },
+  "VDIV_1": {
+   "max_v": 290,
+   "normal_v": 267
+  },
+  "VDIV_2": {
+   "max_v": 147,
+   "normal_v": 135
+  },
+  "VOUT": {
+   "current_a": 5,
+   "kind": "power",
+   "max_v": 435,
+   "normal_v": 400
+  },
+  "VOUT_DIV": {
+   "kind": "sensitive",
+   "max_v": 2.5
+  },
+  "VRECT": {
+   "current_a": 12,
+   "kind": "power",
+   "max_v": 395,
+   "normal_v": 187
+  },
+  "VREF_P": {
+   "max_v": 5.3
+  },
+  "VSENSE": {
+   "kind": "sensitive",
+   "max_v": 5.3
+  },
+  "VSET": {
+   "kind": "sensitive",
+   "max_v": 2.6
+  },
+  "X_MID": {
+   "max_v": 200
+  }
+ },
+ "notes": {
+  "AC Input|": [
+   "120 V outlet in. Everything on this page and the next five (to page 8) is LIVE mains: PGND is not earth and is not the output's minus.",
+   "Drawn left to right: terminal, fuse, surge clamp, two filter stages, inrush limiter, active bridge rectifier."
+  ],
+  "AC Input|Active bridge rectifier": [
+   "Four transistors do the job of a diode bridge: U101 turns on the pair that a diode would use. It saves about 8 W at full load.",
+   "Before U101 wakes up, and if it fails, the transistors' own body diodes rectify."
+  ],
+  "AC Input|Bias supplies": [
+   "Two sealed modules make 15 V from the mains. PS101 feeds the live side, PS102 the output side. PS102's own insulation is part of the safety barrier.",
+   "They are fed straight after the main fuse: they carry their own noise filters, and the board layout stays free of long mains tracks."
+  ],
+  "AC Input|Conducted noise filter": [
+   "Two common-mode chokes with X capacitors (line to neutral) and Y capacitors (to earth). The Y capacitors are the only parts that let current flow to earth: under 0.5 mA in total."
+  ],
+  "AC Input|Inrush limiter": [
+   "RT101 limits the first charge of the bus capacitors to about 35 A. After 0.2 s relay K101 shorts it, so it wastes nothing in normal use."
+  ],
+  "AC Input|Mains terminal, fuse and surge clamp": [
+   "F101 opens on a short; 15 A because full load at a sagging 108 V is close to 11 A.",
+   "RV101 clamps surges from the outlet. R101 and R102 empty the filter capacitors within a second of unplugging."
+  ],
+  "Controller and USB|": [
+   "A small microcontroller sets voltage and current, enforces the 1000 W limit and talks over USB. The analog loops and the over-voltage trip work without it.",
+   "The panel and programming headers sit at the OUTPUT's potential: up to 400 V from earth. Only the USB socket is safe to touch."
+  ],
+  "Controller and USB|Heatsink sensor, lights, headers": [
+   "J701: 10 k sensor (NTC) on the rectifier heatsink; a 3-pin plug, so it can not be swapped with the live 2-pin J401. J702: programming. J703: optional front panel with display, knob and button."
+  ],
+  "Controller and USB|STM32G071 microcontroller": [
+   "With blank firmware RUN stays low and both set points stay at zero: no output.",
+   "VREF+ comes from U702, 2.5 V within 0.2 %, so the set points do not follow the 3.3 V rail."
+  ],
+  "Controller and USB|USB, isolated": [
+   "U703 is the second reinforced barrier: the output may float 400 V away from the computer. Everything on the USB side is powered by the USB cable."
+  ],
+  "Isolated Bridge|": [
+   "Four transistors turn the 390 V bus into a 150 kHz square wave for transformer T302. Both legs always run at 50 %; the time they overlap sets the power."
+  ],
+  "Isolated Bridge|Bus feed and current sensing": [
+   "All bridge current passes T301 (1 to 100), so R301 shows 0.15 V per ampere. D301 lets only forward pulses through; D302 catches the reverse pulse at each commutation.",
+   "Check T301's polarity at low voltage first: reversed, the current limit sees nothing."
+  ],
+  "Isolated Bridge|Leg A and leg C": [
+   "U301 and U302 switch one leg each. Their dead-time pins (51 ns) stop both transistors of a leg from ever being on together, whatever the controller does.",
+   "High sides are fed by bootstrap: D303 and C304, D304 and C308.",
+   "Behind T301 only 10 nF per leg sits directly on BUS_BR. R307 with C312, and R308 with C314, damp it: 400 nF without them would ring against T301 and upset the current limit."
+  ],
+  "Isolated Bridge|Transformer": [
+   "T302 is a separate 8-layer board: 8 turns in, 10 turns out in two halves of 5, all board copper, with a ferrite core clamped on. The output turns are buried inside it: that is the main barrier between mains and output.",
+   "A 4 uH inductor on the same board sits in series with P1. It lets the transistors switch softly and slows the rectifier edges."
+  ],
+  "Output Control|": [
+   "Two amplifiers watch the output, one for voltage and one for current. Whichever asks for less wins and becomes DEMAND, so the supply slides from constant voltage to constant current by itself."
+  ],
+  "Output Control|Independent over-voltage trip, 425 V": [
+   "Own divider, own reference, own comparator. It stops the converter two ways: OVP_TRIP shuts the isolated amplifier, OVP_N drops RUN.",
+   "D602 pulls the threshold down after a trip, so it stays tripped until the output is below about 60 V."
+  ],
+  "Output Control|Set points": [
+   "The controller's two DAC outputs, 0 to 2.5 V: 200 V per volt, 2.5 A per volt. With blank firmware R612 and R613 hold both at zero."
+  ],
+  "Output Control|Supplies and fan": [
+   "15 V to 12 V for the fan, to 5 V for the analog parts, to 3.3 V for the logic. The fan runs at full speed until the controller slows it."
+  ],
+  "Output Control|Voltage loop, current loop, lowest wins": [
+   "D601 joins both amplifiers: only the lower one can pull DEMAND down. The capacitors feed back from DEMAND itself, so the idle loop is ready to take over without a jump."
+  ],
+  "Output Control|Voltage sense": [
+   "Divides the output by 199: 400 V reads as 2.0 V. U601A buffers it for the loop and for the controller."
+  ],
+  "Power Factor Stage|": [
+   "A boost converter that draws a clean sine wave of current from the outlet and holds the internal bus at 390 V. Without it the outlet current would be too peaky for 1000 W from a 15 A circuit."
+  ],
+  "Power Factor Stage|Boost converter, 65 kHz": [
+   "Q201 stores energy in L201; D202 passes it to the bus. C202 and C203 sit right beside them so the fast current loop stays small.",
+   "D201 carries the first charge of the bus and lightning surges around L201."
+  ],
+  "Power Factor Stage|Bus discharge and warning light": [
+   "Empties the bus in about 4 minutes after unplugging. D203 glows while the bus holds a dangerous voltage."
+  ],
+  "Power Factor Stage|Bus voltage feedback": [
+   "Three 330 k in series because one resistor may only stand 200 V. 1 M over 13 k sets 390 V."
+  ],
+  "Power Factor Stage|UCC28180 controller": [
+   "Average current mode. ISENSE sees the line current as a negative voltage across R201 to R203: 15 mohm in all, limit at least 17 A.",
+   "R212 and C212 with C213 hold the bus loop below 10 Hz so it does not follow the 120 Hz ripple."
+  ],
+  "Primary Control|": [
+   "Runs the bridge from the demand voltage that arrives through the isolated amplifier, and decides when it is safe to start."
+  ],
+  "Primary Control|Demand amplifier": [
+   "Turns the isolated amplifier's difference signal into COMP with a gain of 1.7. No signal, or no power on the output side, gives COMP = 0: the bridge stops."
+  ],
+  "Primary Control|Isolated signals across the barrier": [
+   "U402 carries the demand, U403 carries RUN in and BUS_OK out. In U402 the left half sits on the output side; in U403 it is the right half."
+  ],
+  "Primary Control|Run logic and 5 V": [
+   "BRIDGE_OFF is high unless both RUN and BUS_OK are high. It stops the bridge twice over: at the drivers, and by holding soft-start low."
+  ],
+  "Primary Control|Start order and bus supervision": [
+   "U404A closes the inrush relay after 0.2 s. U404B then frees the power factor stage, at 0.45 s. U404D reports BUS_OK above 350 V and drops it below 290 V.",
+   "U404C is a second over-voltage guard with its own divider: above about 436 V it stops the power factor stage.",
+   "The heatsink thermostat (opens when hot) feeds the timer: too hot, or unplugged, and the power factor stage stops."
+  ],
+  "Primary Control|UCC28951 phase-shift controller": [
+   "Peak current mode: a higher demand lets more current through each pulse. R301 reaching 2 V is a hard limit, about 12 A in the transformer's primary.",
+   "Unused: its synchronous rectifier outputs (OUTE, OUTF)."
+  ],
+  "Rectifier and Output|": [
+   "From here on everything is on the isolated side. GND is the output's minus terminal; it may float up to 400 V from earth."
+  ],
+  "Rectifier and Output|Current shunt and amplifier": [
+   "All output current returns through R506. U501 makes 0.4 V per ampere: 2.0 V at 5 A."
+  ],
+  "Rectifier and Output|Output filter": [
+   "L501 smooths the pulses into DC. The output capacitors are only 200 uF, so a short circuit dumps little energy (16 J at 400 V)."
+  ],
+  "Rectifier and Output|Output terminal and protection": [
+   "D506 protects the output if a battery or motor is connected backwards for a moment. R509 to R511 drain the output when nothing else does; D507 glows while it holds a dangerous voltage."
+  ],
+  "Rectifier and Output|Rectifier bridge with clamp": [
+   "One bridge of 1200 V diodes. The ringing at every edge peaks near 890 V.",
+   "D505 with C501 catches that ringing. R501 to R503 pass most of the energy on to the output."
+  ]
+ },
+ "overview": {
+  "links": [
+   [
+    "120 V outlet",
+    "AC Input",
+    "120 V"
+   ],
+   [
+    "AC Input",
+    "Power Factor Stage",
+    "rectified line"
+   ],
+   [
+    "Power Factor Stage",
+    "Isolated Bridge",
+    "390 V bus"
+   ],
+   [
+    "Isolated Bridge",
+    "Rectifier and Output",
+    "transformer, ISOLATED"
+   ],
+   [
+    "Rectifier and Output",
+    "Load",
+    "0 to 400 V"
+   ],
+   [
+    "Primary Control",
+    "Isolated Bridge",
+    "DRV_A to DRV_D"
+   ],
+   [
+    "Output Control",
+    "Primary Control",
+    "DEMAND, RUN, ISOLATED"
+   ],
+   [
+    "Rectifier and Output",
+    "Output Control",
+    "voltage and current"
+   ],
+   [
+    "Controller and USB",
+    "Output Control",
+    "VSET, ISET, RUN"
+   ],
+   [
+    "Controller and USB",
+    "Computer",
+    "USB, ISOLATED"
+   ]
+  ],
+  "notes": [
+   "DANGER: AC Input, Power Factor Stage, Isolated Bridge and Primary Control are live mains. The bus holds 390 V for minutes after unplugging.",
+   "Three grounds that must never be joined: PGND = live side, GND = output minus, UGND = USB. PE = earth, on the heatsinks only.",
+   "Where the barrier is crossed: T302, PS102, U402, U403 and C414 between mains and output; U703 between output and USB.",
+   "The output limit is 5 A up to 200 V and 1000 W above it. The analog loop holds the set current; the controller lowers it as the voltage rises.",
+   "Part numbers: 1xx AC Input, 2xx Power Factor Stage, 3xx Isolated Bridge, 4xx Primary Control, 5xx Rectifier and Output, 6xx Output Control, 7xx Controller and USB."
+  ],
+  "sheets": {
+   "120 V outlet": [
+    0,
+    0,
+    "15 A circuit, earthed plug"
+   ],
+   "AC Input": [
+    1,
+    0,
+    "Fuse, filter, inrush limiter, active bridge, bias supplies"
+   ],
+   "Computer": [
+    5,
+    2,
+    "USB-C"
+   ],
+   "Controller and USB": [
+    4,
+    2,
+    "Set points, 1000 W limit, isolated USB"
+   ],
+   "Isolated Bridge": [
+    3,
+    0,
+    "Four transistors at 150 kHz and the transformer"
+   ],
+   "Load": [
+    5,
+    0,
+    "0 to 400 V, floats from earth"
+   ],
+   "Output Control": [
+    4,
+    1,
+    "Voltage and current loops, over-voltage trip, fan"
+   ],
+   "Power Factor Stage": [
+    2,
+    0,
+    "Boost converter: sine-wave line current, 390 V bus"
+   ],
+   "Primary Control": [
+    3,
+    1,
+    "Phase-shift controller, start order, signals across the barrier"
+   ],
+   "Rectifier and Output": [
+    4,
+    0,
+    "Rectifier, clamp, output filter, shunt"
+   ]
+  },
+  "title": "1000 W isolated supply: 120 V AC in, 0 to 400 V DC out, 5 A or 1000 W"
+ },
+ "pin_pads": {
+  "D202.A": [
+   "2"
+  ],
+  "D202.K": [
+   "1"
+  ],
+  "D505.K": [
+   "1"
+  ],
+  "PS101.+Vo": [
+   "4"
+  ],
+  "PS102.+Vo": [
+   "4"
+  ],
+  "Q201.D": [
+   "2"
+  ],
+  "Q201.G": [
+   "1"
+  ],
+  "Q201.S": [
+   "3"
+  ],
+  "Q301.D": [
+   "2"
+  ],
+  "Q301.G": [
+   "1"
+  ],
+  "Q301.S": [
+   "3"
+  ],
+  "Q302.D": [
+   "2"
+  ],
+  "Q302.G": [
+   "1"
+  ],
+  "Q302.S": [
+   "3"
+  ],
+  "Q303.D": [
+   "2"
+  ],
+  "Q303.G": [
+   "1"
+  ],
+  "Q303.S": [
+   "3"
+  ],
+  "Q304.D": [
+   "2"
+  ],
+  "Q304.G": [
+   "1"
+  ],
+  "Q304.S": [
+   "3"
+  ],
+  "R307.2": [
+   "2"
+  ],
+  "R308.2": [
+   "2"
+  ],
+  "T301.P1": [
+   "8"
+  ],
+  "U101.VCC": [
+   "6"
+  ],
+  "U101.VCCHL": [
+   "2"
+  ],
+  "U101.VCCHR": [
+   "11"
+  ],
+  "U201.FREQ": [
+   "4"
+  ],
+  "U201.ICOMP": [
+   "2"
+  ],
+  "U201.ISENSE": [
+   "3"
+  ],
+  "U201.VCC": [
+   "7"
+  ],
+  "U201.VCOMP": [
+   "5"
+  ],
+  "U201.VSENSE": [
+   "6"
+  ],
+  "U301.DT": [
+   "6"
+  ],
+  "U301.VCCI": [
+   "3",
+   "8"
+  ],
+  "U301.VDDA": [
+   "16"
+  ],
+  "U301.VDDB": [
+   "11"
+  ],
+  "U302.DT": [
+   "6"
+  ],
+  "U302.VCCI": [
+   "3",
+   "8"
+  ],
+  "U302.VDDA": [
+   "16"
+  ],
+  "U302.VDDB": [
+   "11"
+  ],
+  "U401.ADEL": [
+   "14"
+  ],
+  "U401.CS": [
+   "15"
+  ],
+  "U401.DELAB": [
+   "6"
+  ],
+  "U401.DELCD": [
+   "7"
+  ],
+  "U401.DELEF": [
+   "8"
+  ],
+  "U401.EA+": [
+   "2"
+  ],
+  "U401.EA-": [
+   "3"
+  ],
+  "U401.RSUM": [
+   "11"
+  ],
+  "U401.RT": [
+   "10"
+  ],
+  "U401.SS/EN": [
+   "5"
+  ],
+  "U401.TMIN": [
+   "9"
+  ],
+  "U401.VDD": [
+   "23"
+  ],
+  "U401.VREF": [
+   "1"
+  ],
+  "U402.IN": [
+   "2"
+  ],
+  "U402.VDD1": [
+   "1"
+  ],
+  "U402.VDD2": [
+   "8"
+  ],
+  "U403.VCC1": [
+   "1"
+  ],
+  "U403.VCC2": [
+   "8"
+  ],
+  "U404.V+": [
+   "3"
+  ],
+  "U406.VCC": [
+   "5"
+  ],
+  "U407.IN": [
+   "3"
+  ],
+  "U407.OUT": [
+   "1"
+  ],
+  "U501.+": [
+   "3"
+  ],
+  "U501.-": [
+   "4"
+  ],
+  "U501.V+": [
+   "5"
+  ],
+  "U601.6": [
+   "6"
+  ],
+  "U601.9": [
+   "9"
+  ],
+  "U601.V+": [
+   "4"
+  ],
+  "U603.V+": [
+   "8"
+  ],
+  "U604.VCC": [
+   "5"
+  ],
+  "U605.VI": [
+   "1"
+  ],
+  "U605.VO": [
+   "3"
+  ],
+  "U606.VI": [
+   "1"
+  ],
+  "U606.VO": [
+   "3"
+  ],
+  "U607.VIN": [
+   "1"
+  ],
+  "U607.VOUT": [
+   "5"
+  ],
+  "U701.10": [
+   "10"
+  ],
+  "U701.11": [
+   "11"
+  ],
+  "U701.12": [
+   "12"
+  ],
+  "U701.VDD": [
+   "6"
+  ],
+  "U701.VREF+": [
+   "5"
+  ],
+  "U702.IN": [
+   "1"
+  ],
+  "U703.VCC1": [
+   "1"
+  ],
+  "U703.VCC2": [
+   "8"
+  ],
+  "U704.V3": [
+   "10"
+  ],
+  "U704.VCC": [
+   "7"
+  ]
+ },
+ "serves": {
+  "C108": "PS101.+Vo",
+  "C109": "PS102.+Vo",
+  "C110": "U101.VCC",
+  "C111": "U101.VCCHL",
+  "C112": "U101.VCCHR",
+  "C202": "D202.K",
+  "C203": "D202.K",
+  "C206": "U201.VCC",
+  "C207": "U201.VCC",
+  "C208": "U201.ISENSE",
+  "C209": "U201.ICOMP",
+  "C213": "U201.VCOMP",
+  "C214": "U201.VSENSE",
+  "C301": "T301.P1",
+  "C303": "U301.VCCI",
+  "C304": "U301.VDDA",
+  "C305": "U301.VDDB",
+  "C306": "U301.DT",
+  "C307": "U302.VCCI",
+  "C308": "U302.VDDA",
+  "C309": "U302.VDDB",
+  "C310": "U302.DT",
+  "C311": "Q301.D",
+  "C312": "R307.2",
+  "C313": "Q303.D",
+  "C314": "R308.2",
+  "C401": "U401.VDD",
+  "C402": "U401.VREF",
+  "C403": "U401.SS/EN",
+  "C404": "U401.CS",
+  "C405": "U401.EA+",
+  "C406": "U401.EA-",
+  "C407": "U402.IN",
+  "C408": "U402.VDD1",
+  "C409": "U402.VDD1",
+  "C410": "U402.VDD2",
+  "C411": "U402.VDD2",
+  "C412": "U403.VCC1",
+  "C413": "U403.VCC2",
+  "C417": "U404.V+",
+  "C421": "U406.VCC",
+  "C422": "U407.IN",
+  "C423": "U407.OUT",
+  "C501": "D505.K",
+  "C507": "U501.+",
+  "C508": "U501.V+",
+  "C602": "U601.V+",
+  "C604": "U601.6",
+  "C610": "U603.V+",
+  "C611": "U604.VCC",
+  "C612": "U605.VI",
+  "C613": "U605.VO",
+  "C614": "U606.VI",
+  "C615": "U606.VO",
+  "C616": "U607.VIN",
+  "C617": "U607.VOUT",
+  "C701": "U701.VDD",
+  "C702": "U701.VDD",
+  "C703": "U701.VREF+",
+  "C704": "U701.10",
+  "C705": "U702.IN",
+  "C706": "U701.11",
+  "C707": "U701.12",
+  "C710": "U704.VCC",
+  "C711": "U704.VCC",
+  "C712": "U704.V3",
+  "C713": "U703.VCC1",
+  "C714": "U703.VCC2",
+  "R204": "Q201.G",
+  "R206": "Q201.G",
+  "R207": "U201.ISENSE",
+  "R208": "U201.FREQ",
+  "R212": "U201.VCOMP",
+  "R217": "U201.VSENSE",
+  "R303": "U301.DT",
+  "R305": "U302.DT",
+  "R310": "Q301.G",
+  "R312": "Q301.G",
+  "R315": "Q302.G",
+  "R317": "Q302.G",
+  "R330": "Q303.G",
+  "R332": "Q303.G",
+  "R335": "Q304.G",
+  "R337": "Q304.G",
+  "R401": "U401.RT",
+  "R402": "U401.DELAB",
+  "R403": "U401.DELCD",
+  "R404": "U401.DELEF",
+  "R405": "U401.TMIN",
+  "R406": "U401.RSUM",
+  "R407": "U401.CS",
+  "R408": "U401.ADEL",
+  "R409": "U401.ADEL",
+  "R410": "U401.EA+",
+  "R411": "U401.EA+",
+  "R412": "U401.EA-",
+  "R413": "U401.EA-",
+  "R414": "U402.IN",
+  "R507": "U501.+",
+  "R508": "U501.-",
+  "R605": "U601.6",
+  "R606": "U601.6",
+  "R607": "U601.9",
+  "R608": "U601.9"
+ },
+ "waive": {
+  "exclusive: Output Control/OVP": "C608 only filters",
+  "exclusive: Power Factor Stage/BUS": "C214 filters; U404 pulls the node low through open collectors to stop the stage",
+  "exclusive: Primary Control/BUS_OV": "C420 only filters",
+  "ground: U101.7": "the bridge controller's ground is the bridge minus node, 15 mohm from PGND",
+  "ground: supply pin U301.9 (VSSB)": "a ground pin of the part under another name",
+  "ground: supply pin U302.9 (VSSB)": "a ground pin of the part under another name",
+  "ground: supply pin U402.4 (GND1)": "a ground pin of the part under another name",
+  "ground: supply pin U402.5 (GND2)": "a ground pin of the part under another name",
+  "ground: supply pin U403.4 (GND1)": "a ground pin of the part under another name",
+  "ground: supply pin U403.5 (GND2)": "a ground pin of the part under another name",
+  "ground: supply pin U404.12 (V-)": "a ground pin of the part under another name",
+  "ground: supply pin U601.11 (V-)": "a ground pin of the part under another name",
+  "ground: supply pin U603.4 (V-)": "a ground pin of the part under another name",
+  "ground: supply pin U703.4 (GND1)": "a ground pin of the part under another name",
+  "ground: supply pin U703.5 (GND2)": "a ground pin of the part under another name"
+ }
+}
