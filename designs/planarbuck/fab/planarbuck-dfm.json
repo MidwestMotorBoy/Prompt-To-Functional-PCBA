@@ -1,0 +1,197 @@
+{
+ "result": "pass",
+ "stackup": "jlc_6l_2oz",
+ "checks": {
+  "layers": "warn",
+  "outline": "pass",
+  "extents": "warn",
+  "edge": "pass",
+  "clearance": "pass",
+  "drill": "pass",
+  "ring": "pass",
+  "paste": "warn",
+  "silk": "pass"
+ },
+ "summary": {
+  "board_mm": [
+   62.0,
+   48.0
+  ],
+  "copper_layers": 4,
+  "holes": 395,
+  "min_drill": 0.3,
+  "large_pads": [
+   {
+    "pad": "C1.1, net VIN",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C1.2, net GND",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "L1.1, net SW",
+    "mm2": 9.72,
+    "paste": 0.0,
+    "vias": 0
+   },
+   {
+    "pad": "L1.2, net 3V3",
+    "mm2": 9.85,
+    "paste": 0.0,
+    "vias": 12
+   },
+   {
+    "pad": "D1.1, net VIN",
+    "mm2": 5.7,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "D1.2, net GND",
+    "mm2": 5.7,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "L1.2, net 3V3",
+    "mm2": 9.85,
+    "paste": 0.0,
+    "vias": 12
+   }
+  ]
+ },
+ "findings": [
+  {
+   "check": "layers",
+   "severity": "warn",
+   "layer": "",
+   "what": "rules are for 6 layers (jlc_6l_2oz), the zip has 4: pass --stackup",
+   "at": null
+  },
+  {
+   "check": "extents",
+   "severity": "warn",
+   "layer": "top silk",
+   "what": "top silk: 0.60 mm2 outside the board, 0.08 mm past the edge (J2)",
+   "at": [
+    158.04,
+    111.78
+   ]
+  },
+  {
+   "check": "extents",
+   "severity": "warn",
+   "layer": "top silk",
+   "what": "top silk: 0.60 mm2 outside the board, 0.08 mm past the edge (J1)",
+   "at": [
+    95.96,
+    112.82
+   ]
+  },
+  {
+   "check": "extents",
+   "severity": "warn",
+   "layer": "top silk",
+   "what": "top silk: 0.42 mm2 outside the board, 0.69 mm past the edge (J2)",
+   "at": [
+    158.435,
+    115.8
+   ]
+  },
+  {
+   "check": "extents",
+   "severity": "warn",
+   "layer": "top silk",
+   "what": "top silk: 0.42 mm2 outside the board, 0.69 mm past the edge (J1)",
+   "at": [
+    95.565,
+    108.8
+   ]
+  },
+  {
+   "check": "extents",
+   "severity": "warn",
+   "layer": "top silk",
+   "what": "top silk: 0.19 mm2 outside the board, 0.08 mm past the edge (J2)",
+   "at": [
+    158.04,
+    117.28
+   ]
+  },
+  {
+   "check": "extents",
+   "severity": "warn",
+   "layer": "top silk",
+   "what": "top silk: 0.19 mm2 outside the board, 0.08 mm past the edge (J1)",
+   "at": [
+    95.96,
+    107.32
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (L1.1, net SW, 9.72 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    126.0,
+    115.25
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (L1.2, net 3V3, 9.85 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    134.375,
+    115.25
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "L1.2, net 3V3: only 0 % paste on a 9.9 mm2 pad with vias: the part may float",
+   "at": [
+    134.375,
+    115.25
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP1.1, net SW, 0.78 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    122.85,
+    114.9
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "bottom paste",
+   "what": "SMD pad with no paste (L1.2, net 3V3, 9.85 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    134.375,
+    115.25
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "bottom paste",
+   "what": "L1.2, net 3V3: only 0 % paste on a 9.9 mm2 pad with vias: the part may float",
+   "at": [
+    134.375,
+    115.25
+   ]
+  }
+ ]
+}

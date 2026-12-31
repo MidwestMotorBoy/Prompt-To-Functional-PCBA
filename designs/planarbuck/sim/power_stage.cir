@@ -1,0 +1,27 @@
+* planarbuck power stage, fixed duty, 12 V to 3.3 V, 6 A, 2.077 MHz. The LM61460 control loop is NOT modelled (TI publishes no constants).
+.param fs=2077k T={1/fs} D=0.292 L=0.83u
+Vin vin 0 12
+Vg g 0 pulse(0 5 0 2n 2n {D*T} {T})
+Sh vin sw g 0 HS
+Sl sw 0 0 g LS
+.model HS sw(vt=2.5 vh=0.1 ron=41m roff=1meg)
+.model LS sw(vt=-2.5 vh=0.1 ron=21m roff=1meg)
+Vsense sw a 0
+L1 a b {L} ic=6
+Rl b out 9.3m
+* three 47 uF 1210 at 3.3 V: 40 uF each, 3 mohm, 0.6 nH
+C1 out c1 120u ic=3.3
+R1 c1 c2 1m
+Lc c2 0 0.2n
+Iload out 0 pwl(0 6 150u 6 151u 3 230u 3)
+.tran 5n 230u 0 5n uic
+.control
+run
+meas tran vavg avg v(out) from=140u to=149u
+meas tran vpp pp v(out) from=147u to=149u
+meas tran ipk max i(vsense) from=147u to=149u
+meas tran imin min i(vsense) from=147u to=149u
+meas tran iavg avg i(vsense) from=140u to=149u
+meas tran iin avg i(Vin) from=145u to=149.8u
+.endc
+.end

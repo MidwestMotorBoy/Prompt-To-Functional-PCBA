@@ -1,0 +1,91 @@
+{
+ "part": "LM61460",
+ "pdf": "https://www.ti.com/lit/ds/symlink/lm61460.pdf (SNVSBD5D, July 2022)",
+ "abs_max": [
+  {
+   "pins": [
+    "VIN1",
+    "VIN2"
+   ],
+   "max_v": 42,
+   "page": 4,
+   "quote": "VIN1, VIN2 to AGND, PGND -0.3 42"
+  },
+  {
+   "pins": [
+    "EN/SYNC"
+   ],
+   "max_v": 42,
+   "page": 4,
+   "quote": "EN/SYNC to AGND, PGND -0.3 42"
+  },
+  {
+   "pins": [
+    "BIAS",
+    "FB"
+   ],
+   "max_v": 16,
+   "page": 4,
+   "quote": "BIAS to AGND, PGND -0.3 16; FB to AGND, PGND -0.3 16"
+  },
+  {
+   "pins": [
+    "RT",
+    "VCC"
+   ],
+   "max_v": 5.5,
+   "page": 4,
+   "quote": "RT -0.3 5.5; VCC -0.3 5.5"
+  },
+  {
+   "pins": [
+    "PGOOD"
+   ],
+   "max_v": 20,
+   "page": 4,
+   "quote": "PGOOD to AGND, PGND 0 20"
+  },
+  {
+   "pins": [
+    "SW"
+   ],
+   "max_v": 42.3,
+   "page": 4,
+   "quote": "SW to AGND, PGND -0.3 VIN+0.3"
+  },
+  {
+   "pins": [
+    "CBOOT",
+    "RBOOT"
+   ],
+   "max_v": 47.8,
+   "page": 4,
+   "quote": "CBOOT to SW, RBOOT to SW -0.3 5.5"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VIN1",
+    "VIN2"
+   ],
+   "max_v": 36,
+   "page": 4,
+   "quote": "Input voltage range after start-up 3 36"
+  }
+ ],
+ "facts": {
+  "VFB": {
+   "value": 1.0,
+   "unit": "V",
+   "page": 30,
+   "quote": "VREF is nominally 1 V; accuracy -1% 1% (page 6)"
+  },
+  "IHS_LIMIT_MAX": {
+   "value": 11500,
+   "unit": "mA",
+   "page": 6,
+   "quote": "High-side switch current limit, duty cycle approaches 0%: 8.9 10.3 11.5 A"
+  }
+ }
+}

@@ -1,0 +1,8938 @@
+(export
+	(version "E")
+	(design
+		(source "/w/planarllc.kicad_sch")
+		(date "2026-12-29T22:55:35")
+		(tool "Eeschema 10.0.9")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "planarllc")
+				(company)
+				(rev)
+				(date)
+				(source "planarllc.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "2")
+			(name "/48 V input and bias/")
+			(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			(title_block
+				(title "48 V input and bias")
+				(company)
+				(rev)
+				(date)
+				(source "48_v_input_and_bias.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "3")
+			(name "/Half bridge and resonant tank/")
+			(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			(title_block
+				(title "Half bridge and resonant tank")
+				(company)
+				(rev)
+				(date)
+				(source "half_bridge_and_resonant_tank.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "4")
+			(name "/Rectifier and output/")
+			(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			(title_block
+				(title "Rectifier and output")
+				(company)
+				(rev)
+				(date)
+				(source "rectifier_and_output.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "5")
+			(name "/Feedback and over-voltage/")
+			(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			(title_block
+				(title "Feedback and over-voltage")
+				(company)
+				(rev)
+				(date)
+				(source "feedback_and_over-voltage.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components
+		(comp
+			(ref "C1")
+			(value "100u 80V")
+			(footprint "Capacitor_SMD:CP_Elec_10x10.5")
+			(fields
+				(field
+					(name "LCSC") "C46550424")
+				(field
+					(name "MPN") "JVJ80V100M10X10")
+				(field
+					(name "Notes") "damps the supply lead against the ceramics")
+				(field
+					(name "Footprint") "Capacitor_SMD:CP_Elec_10x10.5")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Polarized")
+				(description "Polarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C46550424")
+			)
+			(property
+				(name "MPN")
+				(value "JVJ80V100M10X10")
+			)
+			(property
+				(name "Notes")
+				(value "damps the supply lead against the ceramics")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "CP_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "bbadd593-27b8-533d-8acc-873f961bf57b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C2")
+			(value "2.2u 100V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(fields
+				(field
+					(name "LCSC") "C577211")
+				(field
+					(name "MPN") "CC1206KKX7R0BB225")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C577211")
+			)
+			(property
+				(name "MPN")
+				(value "CC1206KKX7R0BB225")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "43322c43-fafa-5531-8374-2869838ccd89")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C3")
+			(value "100n 100V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C15725")
+				(field
+					(name "MPN") "CL10B104KC8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15725")
+			)
+			(property
+				(name "MPN")
+				(value "CL10B104KC8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "ae76c09f-3caf-53ad-922a-07917df3b70c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C4")
+			(value "100n 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C14663")
+				(field
+					(name "MPN") "CC0603KRX7R9BB104")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
+			)
+			(property
+				(name "MPN")
+				(value "CC0603KRX7R9BB104")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "cd8ac3eb-b0b6-566d-8eb3-db06458b59c2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C5")
+			(value "10u 25V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "LCSC") "C15850")
+				(field
+					(name "MPN") "CL21A106KAYNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15850")
+			)
+			(property
+				(name "MPN")
+				(value "CL21A106KAYNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "5bc46da2-3d2c-5416-a643-3bb338f6b5f9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C6")
+			(value "10u 25V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "LCSC") "C15850")
+				(field
+					(name "MPN") "CL21A106KAYNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15850")
+			)
+			(property
+				(name "MPN")
+				(value "CL21A106KAYNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "28336861-9b96-57e4-ac18-b68be5a66312")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D1")
+			(value "SMBJ58A")
+			(footprint "Diode_SMD:D_SMB")
+			(fields
+				(field
+					(name "LCSC") "C135085")
+				(field
+					(name "MPN") "SMBJ58A-13-F")
+				(field
+					(name "Notes") "pin 1 is the cathode end; also conducts and blows F1 if the input is reversed")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMB")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D_TVS")
+				(description "Bidirectional transient-voltage-suppression diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C135085")
+			)
+			(property
+				(name "MPN")
+				(value "SMBJ58A-13-F")
+			)
+			(property
+				(name "Notes")
+				(value "pin 1 is the cathode end; also conducts and blows F1 if the input is reversed")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode TVS thyrector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "24f2ee96-5e68-5e45-9347-ea7555379193")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "F1")
+			(value "5A 125V")
+			(footprint "Fuse:Fuse_Littelfuse-NANO2-451_453")
+			(fields
+				(field
+					(name "LCSC") "C48467")
+				(field
+					(name "MPN") "0451005.MRL")
+				(field
+					(name "Footprint") "Fuse:Fuse_Littelfuse-NANO2-451_453")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "Fuse")
+				(description "Fuse")
+			)
+			(property
+				(name "LCSC")
+				(value "C48467")
+			)
+			(property
+				(name "MPN")
+				(value "0451005.MRL")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "fuse")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "*Fuse*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "5ee52f18-ac55-51ff-af4c-a6ab5e31d6cf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J1")
+			(value "42-56V IN")
+			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+			(fields
+				(field
+					(name "LCSC") "C8465")
+				(field
+					(name "MPN") "WJ500V-5.08-2P")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "Screw_Terminal_01x02")
+				(description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "LCSC")
+				(value "C8465")
+			)
+			(property
+				(name "MPN")
+				(value "WJ500V-5.08-2P")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "screw terminal")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TerminalBlock*:*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "2b454a29-a266-5c68-9d5c-0fff4cfb0356")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "L2")
+			(value "47uH 1.2A")
+			(footprint "Inductor_SMD:L_Sunlord_SWPA6045S")
+			(fields
+				(field
+					(name "LCSC") "C36414")
+				(field
+					(name "MPN") "SWPA6045S470MT")
+				(field
+					(name "Footprint") "Inductor_SMD:L_Sunlord_SWPA6045S")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "L")
+				(description "Inductor")
+			)
+			(property
+				(name "LCSC")
+				(value "C36414")
+			)
+			(property
+				(name "MPN")
+				(value "SWPA6045S470MT")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "inductor choke coil reactor magnetic")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Choke_* *Coil* Inductor_* L_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "3282c645-8a14-5154-9144-6f4569985af7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1")
+			(value "300k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23024")
+				(field
+					(name "MPN") "0603WAF3003T5E")
+				(field
+					(name "Notes") "with R2: starts at 38.8 V, stops at 34 V")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23024")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF3003T5E")
+			)
+			(property
+				(name "Notes")
+				(value "with R2: starts at 38.8 V, stops at 34 V")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "3185bd15-b3c8-54d5-9073-60a194d3dfaa")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R2")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25804")
+				(field
+					(name "MPN") "0603WAF1002T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1002T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "2e061b1c-ef8b-5364-9604-4389073b3d72")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R3")
+			(value "64.9k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C14891")
+				(field
+					(name "MPN") "0603WAF6492T5E")
+				(field
+					(name "Notes") "400 kHz")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C14891")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF6492T5E")
+			)
+			(property
+				(name "Notes")
+				(value "400 kHz")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "8912a628-3f6c-5fb0-9eb1-57a2fee1412c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R4")
+			(value "110k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25805")
+				(field
+					(name "MPN") "0603WAF1103T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25805")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1103T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "3b5a7539-9e6b-55cf-b780-64588219ecd4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R5")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25804")
+				(field
+					(name "MPN") "0603WAF1002T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1002T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "35663cc3-8f79-5179-a0df-71e12f54e5d7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U3")
+			(value "LMR38010SDDAR")
+			(footprint "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias")
+			(fields
+				(field
+					(name "LCSC") "C5219310")
+				(field
+					(name "MPN") "LMR38010SDDAR")
+				(field
+					(name "Footprint") "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "planarllc")
+				(part "LMR38010")
+				(description "4.2 V to 80 V, 1 A synchronous buck")
+			)
+			(property
+				(name "LCSC")
+				(value "C5219310")
+			)
+			(property
+				(name "MPN")
+				(value "LMR38010SDDAR")
+			)
+			(property
+				(name "Sheetname")
+				(value "48 V input and bias")
+			)
+			(property
+				(name "Sheetfile")
+				(value "48_v_input_and_bias.kicad_sch")
+			)
+			(sheetpath
+				(names "/48 V input and bias/")
+				(tstamps "/bf9e3cb6-2bf3-5273-b980-0551ba27fa5a/")
+			)
+			(tstamps "328617ac-4ffd-5b17-81e4-78dfcfb08b85")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C7")
+			(value "1u 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C15849")
+				(field
+					(name "MPN") "CL10A105KB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
+			)
+			(property
+				(name "MPN")
+				(value "CL10A105KB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "6da5d2b5-b0c0-57ef-9b6c-ca4a55991ba9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C8")
+			(value "470n 25V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C1623")
+				(field
+					(name "MPN") "CL10B474KA8NNNC")
+				(field
+					(name "Notes") "about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1623")
+			)
+			(property
+				(name "MPN")
+				(value "CL10B474KA8NNNC")
+			)
+			(property
+				(name "Notes")
+				(value "about 0.3 s soft start; a shorter one overshoots towards the over-voltage trip")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "eb68bab6-a62a-5c2d-8ee2-6a27e4dc4ed7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C9")
+			(value "1u 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C15849")
+				(field
+					(name "MPN") "CL10A105KB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
+			)
+			(property
+				(name "MPN")
+				(value "CL10A105KB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "5fdda412-38db-58a0-981b-ac2b30334d1e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C10")
+			(value "100n 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C14663")
+				(field
+					(name "MPN") "CC0603KRX7R9BB104")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
+			)
+			(property
+				(name "MPN")
+				(value "CC0603KRX7R9BB104")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "e06eab06-2b83-598b-9bcc-b785f2392d3c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C11")
+			(value "4.7u 100V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C381466")
+				(field
+					(name "MPN") "FS32X475K101EGG")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C381466")
+			)
+			(property
+				(name "MPN")
+				(value "FS32X475K101EGG")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "5000d832-dbd6-51de-a91c-c766f63aac42")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C12")
+			(value "4.7u 100V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C381466")
+				(field
+					(name "MPN") "FS32X475K101EGG")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C381466")
+			)
+			(property
+				(name "MPN")
+				(value "FS32X475K101EGG")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "91724369-a5d1-5551-90fb-8a5a2b8c6367")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C13")
+			(value "4.7u 100V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C381466")
+				(field
+					(name "MPN") "FS32X475K101EGG")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C381466")
+			)
+			(property
+				(name "MPN")
+				(value "FS32X475K101EGG")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "1ed5670f-926a-5782-9c5e-8eb7d43ebf56")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C14")
+			(value "4.7u 100V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C381466")
+				(field
+					(name "MPN") "FS32X475K101EGG")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C381466")
+			)
+			(property
+				(name "MPN")
+				(value "FS32X475K101EGG")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "ad150462-e309-5770-9835-1c33b878f64f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C15")
+			(value "100n C0G 100V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(fields
+				(field
+					(name "LCSC") "C405303")
+				(field
+					(name "MPN") "GRM31C5C2A104JA01L")
+				(field
+					(name "Notes") "resonant capacitor: C0G only")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C405303")
+			)
+			(property
+				(name "MPN")
+				(value "GRM31C5C2A104JA01L")
+			)
+			(property
+				(name "Notes")
+				(value "resonant capacitor: C0G only")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "af8070bd-c88d-5fca-90b5-4b4fa6fbc31f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C16")
+			(value "100n C0G 100V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(fields
+				(field
+					(name "LCSC") "C405303")
+				(field
+					(name "MPN") "GRM31C5C2A104JA01L")
+				(field
+					(name "Notes") "resonant capacitor: C0G only")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C405303")
+			)
+			(property
+				(name "MPN")
+				(value "GRM31C5C2A104JA01L")
+			)
+			(property
+				(name "Notes")
+				(value "resonant capacitor: C0G only")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "46d4df91-d256-59e6-ab0d-fabf8bf030e1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C17")
+			(value "100n C0G 100V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(fields
+				(field
+					(name "LCSC") "C405303")
+				(field
+					(name "MPN") "GRM31C5C2A104JA01L")
+				(field
+					(name "Notes") "resonant capacitor: C0G only")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C405303")
+			)
+			(property
+				(name "MPN")
+				(value "GRM31C5C2A104JA01L")
+			)
+			(property
+				(name "Notes")
+				(value "resonant capacitor: C0G only")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "1140c0ed-9cdd-516a-bd5a-22c96fe3a0d8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C18")
+			(value "100n C0G 100V")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(fields
+				(field
+					(name "LCSC") "C405303")
+				(field
+					(name "MPN") "GRM31C5C2A104JA01L")
+				(field
+					(name "Notes") "resonant capacitor: C0G only")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C405303")
+			)
+			(property
+				(name "MPN")
+				(value "GRM31C5C2A104JA01L")
+			)
+			(property
+				(name "Notes")
+				(value "resonant capacitor: C0G only")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "8ad98047-8ea2-5d1a-8d43-9751667851db")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C19")
+			(value "4.7n 100V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C327158")
+				(field
+					(name "MPN") "AC0603KRX7R0BB472")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C327158")
+			)
+			(property
+				(name "MPN")
+				(value "AC0603KRX7R0BB472")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "d0bfb47c-a400-59c8-a552-5d3ec373af0a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C20")
+			(value "68n 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C31658")
+				(field
+					(name "MPN") "CL10B683KB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C31658")
+			)
+			(property
+				(name "MPN")
+				(value "CL10B683KB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "655264f6-d3dd-5526-b8e9-7a554704a4a2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D2")
+			(value "BAV99")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C2500")
+				(field
+					(name "MPN") "BAV99,215")
+				(field
+					(name "Notes") "pin 1 anode, pin 2 cathode, pin 3 the joint")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Diode")
+				(part "BAV99")
+				(description "BAV99 High-speed switching diodes, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C2500")
+			)
+			(property
+				(name "MPN")
+				(value "BAV99,215")
+			)
+			(property
+				(name "Notes")
+				(value "pin 1 anode, pin 2 cathode, pin 3 the joint")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "ef6ba6da-8a72-5e32-af72-f1fe2e09eabc")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "L1")
+			(value "1.8uH 2T")
+			(footprint "planarllc:L_PCB_E22_2T")
+			(fields
+				(field
+					(name "MPN") "E22/6/16/R-3C95 + PLT22/16/2.5/S-3C95 + CLM-E22/PLT22")
+				(field
+					(name "Notes") "two turns of board copper; 0.127 mm Kapton under all three legs of the core")
+				(field
+					(name "Footprint") "planarllc:L_PCB_E22_2T")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "planarllc")
+				(part "L_PCB2")
+				(description "Inductor made of board copper around a planar ferrite core")
+			)
+			(property
+				(name "MPN")
+				(value "E22/6/16/R-3C95 + PLT22/16/2.5/S-3C95 + CLM-E22/PLT22")
+			)
+			(property
+				(name "Notes")
+				(value "two turns of board copper; 0.127 mm Kapton under all three legs of the core")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "4acaf588-77ba-5240-9271-9ca5cde1d670")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q1")
+			(value "BSC070N10NS5")
+			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(fields
+				(field
+					(name "LCSC") "C534364")
+				(field
+					(name "MPN") "BSC070N10NS5")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "BSC070N10NS5")
+				(description "80A Id, 100V Vds, OptiMOS N-Channel Power MOSFET, 7.0mOhm Ron, Qg (typ) 30.0nC, PG-TDSON-8")
+			)
+			(property
+				(name "LCSC")
+				(value "C534364")
+			)
+			(property
+				(name "MPN")
+				(value "BSC070N10NS5")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "OptiMOS Power MOSFET N-MOS")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TDSON*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "825c1b66-c34d-5ba7-a007-5a2b562d39c6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q2")
+			(value "BSC070N10NS5")
+			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(fields
+				(field
+					(name "LCSC") "C534364")
+				(field
+					(name "MPN") "BSC070N10NS5")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "BSC070N10NS5")
+				(description "80A Id, 100V Vds, OptiMOS N-Channel Power MOSFET, 7.0mOhm Ron, Qg (typ) 30.0nC, PG-TDSON-8")
+			)
+			(property
+				(name "LCSC")
+				(value "C534364")
+			)
+			(property
+				(name "MPN")
+				(value "BSC070N10NS5")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "OptiMOS Power MOSFET N-MOS")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TDSON*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "2f01b2fa-138e-56d9-84f2-9ad3474ca352")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q5")
+			(value "BC847BPDW1")
+			(footprint "Package_TO_SOT_SMD:SOT-363_SC-70-6")
+			(fields
+				(field
+					(name "LCSC") "C164103")
+				(field
+					(name "MPN") "LBC847BPDW1T1G")
+				(field
+					(name "Notes") "start-up helper: raises the first switching frequency from 224 to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 65 A")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_BJT")
+				(part "BC847BPDW1")
+				(description "100mA IC, 45V Vce, Dual NPN/PNP Transistors, SOT-363")
+			)
+			(property
+				(name "LCSC")
+				(value "C164103")
+			)
+			(property
+				(name "MPN")
+				(value "LBC847BPDW1T1G")
+			)
+			(property
+				(name "Notes")
+				(value "start-up helper: raises the first switching frequency from 224 to about 335 kHz and fades out as SS passes 2.5 V. Without it the first pulses reach 65 A")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN/PNP Transistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?363*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "075eb782-3ed1-5315-b9d1-3dc49f765952" "01a09d35-dfb1-5ed6-99cb-d66483c1d524")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R6")
+			(value "7.5k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23234")
+				(field
+					(name "MPN") "0603WAF7501T5E")
+				(field
+					(name "Notes") "200 ns dead time")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23234")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF7501T5E")
+			)
+			(property
+				(name "Notes")
+				(value "200 ns dead time")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "95fac442-c70e-5e0a-ad4d-a0cf9112b5dc")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R7")
+			(value "1.54k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22842")
+				(field
+					(name "MPN") "0603WAF1541T5E")
+				(field
+					(name "Notes") "lowest frequency 130 kHz")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22842")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1541T5E")
+			)
+			(property
+				(name "Notes")
+				(value "lowest frequency 130 kHz")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "1c374d47-48b7-544e-93ae-87f4fc9a362f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R8")
+			(value "820R")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23253")
+				(field
+					(name "MPN") "0603WAF8200T5E")
+				(field
+					(name "Notes") "limits the highest frequency to about 330 kHz")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23253")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF8200T5E")
+			)
+			(property
+				(name "Notes")
+				(value "limits the highest frequency to about 330 kHz")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "d51be316-0493-591e-a1b5-f77d52b45fd2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R9")
+			(value "4.7R")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "LCSC") "C17675")
+				(field
+					(name "MPN") "0805W8F470KT5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C17675")
+			)
+			(property
+				(name "MPN")
+				(value "0805W8F470KT5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "33dbba73-dc93-5d27-99b6-37a15ddf1683")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R10")
+			(value "4.7R")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "LCSC") "C17675")
+				(field
+					(name "MPN") "0805W8F470KT5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C17675")
+			)
+			(property
+				(name "MPN")
+				(value "0805W8F470KT5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "2ba83106-41f4-53ef-b27f-96e8f94d5ce1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R11")
+			(value "13k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22797")
+				(field
+					(name "MPN") "0603WAF1302T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22797")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1302T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "0dfe858c-13e4-51bb-8d23-2d5e2f52ffaa")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R12")
+			(value "1.2k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22765")
+				(field
+					(name "MPN") "0603WAF1201T5E")
+				(field
+					(name "Notes") "trips at about 35 V peak on the resonant capacitor, 1.3 times full load at 42 V")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22765")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1201T5E")
+			)
+			(property
+				(name "Notes")
+				(value "trips at about 35 V peak on the resonant capacitor, 1.3 times full load at 42 V")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "78a6a26e-86bf-5281-9791-2bcf6a046a3d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R28")
+			(value "820R")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23253")
+				(field
+					(name "MPN") "0603WAF8200T5E")
+				(field
+					(name "Notes") "keeps the RT pin below its 5 mA limit")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23253")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF8200T5E")
+			)
+			(property
+				(name "Notes")
+				(value "keeps the RT pin below its 5 mA limit")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "e54cf8c5-a01c-5d13-82ad-90428d6a6a6a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R29")
+			(value "22k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C31850")
+				(field
+					(name "MPN") "0603WAF2202T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C31850")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2202T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "b623585d-8d67-5eb6-945f-fd22ea12301f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "T1")
+			(value "4T:2T+2T Lp 7uH")
+			(footprint "planarllc:T_PCB_E22_4T_2x2T")
+			(fields
+				(field
+					(name "MPN") "E22/6/16/R-3C95 + PLT22/16/2.5/S-3C95 + CLM-E22/PLT22")
+				(field
+					(name "Notes") "board copper; 0.127 mm Kapton under all three legs of the core; functional insulation only")
+				(field
+					(name "Footprint") "planarllc:T_PCB_E22_4T_2x2T")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "planarllc")
+				(part "T_PCB")
+				(description "Transformer made of board copper, 4 turns to 2 + 2 turns, on a planar ferrite core")
+			)
+			(property
+				(name "MPN")
+				(value "E22/6/16/R-3C95 + PLT22/16/2.5/S-3C95 + CLM-E22/PLT22")
+			)
+			(property
+				(name "Notes")
+				(value "board copper; 0.127 mm Kapton under all three legs of the core; functional insulation only")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "69b9690b-f515-5e68-a012-dd1f8673f21c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U1")
+			(value "UCC25600DR")
+			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(fields
+				(field
+					(name "LCSC") "C130223")
+				(field
+					(name "MPN") "UCC25600DR")
+				(field
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Regulator_Controller")
+				(part "UCC25600")
+				(description "High-Performance Resonant Mode Controller, SOIC-8")
+			)
+			(property
+				(name "LCSC")
+				(value "C130223")
+			)
+			(property
+				(name "MPN")
+				(value "UCC25600DR")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "SMPS PWM Controller")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOIC*3.9x4.9mm*P1.27mm*")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "b013a811-2fdd-57c0-8cea-86258913977b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U2")
+			(value "UCC27201ADR")
+			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(fields
+				(field
+					(name "LCSC") "C913823")
+				(field
+					(name "MPN") "UCC27201ADR")
+				(field
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "planarllc")
+				(part "UCC27201A")
+				(description "120 V boot, 3 A half-bridge driver, TTL inputs")
+			)
+			(property
+				(name "LCSC")
+				(value "C913823")
+			)
+			(property
+				(name "MPN")
+				(value "UCC27201ADR")
+			)
+			(property
+				(name "Sheetname")
+				(value "Half bridge and resonant tank")
+			)
+			(property
+				(name "Sheetfile")
+				(value "half_bridge_and_resonant_tank.kicad_sch")
+			)
+			(sheetpath
+				(names "/Half bridge and resonant tank/")
+				(tstamps "/6603846d-ad66-596a-80c8-b74f81789e8d/")
+			)
+			(tstamps "cfc1c5d0-59bb-5c9c-a00b-8d9ab360b8bd")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "8")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C21")
+			(value "1u 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C15849")
+				(field
+					(name "MPN") "CL10A105KB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
+			)
+			(property
+				(name "MPN")
+				(value "CL10A105KB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "b0a14717-6d51-56cb-bbbb-e0cf5b61da65")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C22")
+			(value "2.2u 25V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C57895")
+				(field
+					(name "MPN") "CL10A225KA8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C57895")
+			)
+			(property
+				(name "MPN")
+				(value "CL10A225KA8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "21cf3fa1-4461-5c36-ac7c-9d97d48784b8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C23")
+			(value "1n C0G 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C163508")
+				(field
+					(name "MPN") "CL10C102JB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C163508")
+			)
+			(property
+				(name "MPN")
+				(value "CL10C102JB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "52559a4e-2c25-5d27-9d65-85739021cfbb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C24")
+			(value "1n C0G 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C163508")
+				(field
+					(name "MPN") "CL10C102JB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C163508")
+			)
+			(property
+				(name "MPN")
+				(value "CL10C102JB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "7664bc5a-f2bf-5792-9791-3b4565387c5e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C25")
+			(value "22u 25V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C309062")
+				(field
+					(name "MPN") "CL32B226KAJNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C309062")
+			)
+			(property
+				(name "MPN")
+				(value "CL32B226KAJNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "c954b980-4769-5508-8335-c1446b243202")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C26")
+			(value "22u 25V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C309062")
+				(field
+					(name "MPN") "CL32B226KAJNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C309062")
+			)
+			(property
+				(name "MPN")
+				(value "CL32B226KAJNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "29a27def-ca1f-5c2d-92f3-9aaa8ee9c506")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C27")
+			(value "22u 25V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C309062")
+				(field
+					(name "MPN") "CL32B226KAJNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C309062")
+			)
+			(property
+				(name "MPN")
+				(value "CL32B226KAJNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "f488b4c5-028c-5a6a-982c-db66a581ce0a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C28")
+			(value "22u 25V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C309062")
+				(field
+					(name "MPN") "CL32B226KAJNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C309062")
+			)
+			(property
+				(name "MPN")
+				(value "CL32B226KAJNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "c4e8430c-54eb-5596-8687-33902e32474d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C29")
+			(value "22u 25V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C309062")
+				(field
+					(name "MPN") "CL32B226KAJNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C309062")
+			)
+			(property
+				(name "MPN")
+				(value "CL32B226KAJNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "50ab0f2b-f4ff-5aed-a993-5e5a11b997a0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C30")
+			(value "22u 25V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "LCSC") "C309062")
+				(field
+					(name "MPN") "CL32B226KAJNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C309062")
+			)
+			(property
+				(name "MPN")
+				(value "CL32B226KAJNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "8ebd1cbd-6bae-552f-a900-80d67be0e913")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C31")
+			(value "470u 16V")
+			(footprint "Capacitor_SMD:CP_Elec_8x10")
+			(fields
+				(field
+					(name "LCSC") "C46550462")
+				(field
+					(name "MPN") "MA16V470M8X10")
+				(field
+					(name "Notes") "polymer, 18 mohm")
+				(field
+					(name "Footprint") "Capacitor_SMD:CP_Elec_8x10")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Polarized")
+				(description "Polarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C46550462")
+			)
+			(property
+				(name "MPN")
+				(value "MA16V470M8X10")
+			)
+			(property
+				(name "Notes")
+				(value "polymer, 18 mohm")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "CP_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "4d841c30-c267-5367-a975-e399c2fd2b64")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D3")
+			(value "red")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C2286")
+				(field
+					(name "MPN") "KT-0603R")
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C2286")
+			)
+			(property
+				(name "MPN")
+				(value "KT-0603R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "aa8f98e8-ff18-5cdc-b8b8-5b2757ec201c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J2")
+			(value "12V 10A OUT")
+			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+			(fields
+				(field
+					(name "LCSC") "C8465")
+				(field
+					(name "MPN") "WJ500V-5.08-2P")
+				(field
+					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "Screw_Terminal_01x02")
+				(description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "LCSC")
+				(value "C8465")
+			)
+			(property
+				(name "MPN")
+				(value "WJ500V-5.08-2P")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "screw terminal")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TerminalBlock*:*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "9e39ffd0-0317-54ce-b90c-774491c1c724")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q3")
+			(value "BSC026N04LS")
+			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(fields
+				(field
+					(name "LCSC") "C3039672")
+				(field
+					(name "MPN") "BSC026N04LS")
+				(field
+					(name "Notes") "45 nC gate charge: two of them take 22 mA at 222 kHz from U4, whose regulator is only sure to give 41 mA")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "Q_NMOS_SSSGD_AvalancheRated")
+				(description "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
+			)
+			(property
+				(name "LCSC")
+				(value "C3039672")
+			)
+			(property
+				(name "MPN")
+				(value "BSC026N04LS")
+			)
+			(property
+				(name "Notes")
+				(value "45 nC gate charge: two of them take 22 mA at 222 kHz from U4, whose regulator is only sure to give 41 mA")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor NMOS N-MOS N-MOSFET")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "5a0ada88-465a-550e-b975-0f44786706fa")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q4")
+			(value "BSC026N04LS")
+			(footprint "Package_TO_SOT_SMD:TDSON-8-1")
+			(fields
+				(field
+					(name "LCSC") "C3039672")
+				(field
+					(name "MPN") "BSC026N04LS")
+				(field
+					(name "Notes") "45 nC gate charge: two of them take 22 mA at 222 kHz from U4, whose regulator is only sure to give 41 mA")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "Q_NMOS_SSSGD_AvalancheRated")
+				(description "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
+			)
+			(property
+				(name "LCSC")
+				(value "C3039672")
+			)
+			(property
+				(name "MPN")
+				(value "BSC026N04LS")
+			)
+			(property
+				(name "Notes")
+				(value "45 nC gate charge: two of them take 22 mA at 222 kHz from U4, whose regulator is only sure to give 41 mA")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor NMOS N-MOS N-MOSFET")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "372c606e-1e5a-505c-a70b-8ea2b380576e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R13")
+			(value "4.7R")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "LCSC") "C17675")
+				(field
+					(name "MPN") "0805W8F470KT5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C17675")
+			)
+			(property
+				(name "MPN")
+				(value "0805W8F470KT5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "b27e7641-30e7-56ef-84d7-a96ed156def1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R14")
+			(value "4.7R")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "LCSC") "C17675")
+				(field
+					(name "MPN") "0805W8F470KT5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C17675")
+			)
+			(property
+				(name "MPN")
+				(value "0805W8F470KT5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "0530f221-145e-5b4f-a834-a497cfe46f2a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R15")
+			(value "2.2R")
+			(footprint "Resistor_SMD:R_1206_3216Metric")
+			(fields
+				(field
+					(name "LCSC") "C17947")
+				(field
+					(name "MPN") "1206W4F220KT5E")
+				(field
+					(name "Notes") "snubber; change after looking at the ringing")
+				(field
+					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C17947")
+			)
+			(property
+				(name "MPN")
+				(value "1206W4F220KT5E")
+			)
+			(property
+				(name "Notes")
+				(value "snubber; change after looking at the ringing")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "54f83ad1-439d-5d14-8cda-88029ca2bdfc")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R16")
+			(value "2.2R")
+			(footprint "Resistor_SMD:R_1206_3216Metric")
+			(fields
+				(field
+					(name "LCSC") "C17947")
+				(field
+					(name "MPN") "1206W4F220KT5E")
+				(field
+					(name "Notes") "snubber; change after looking at the ringing")
+				(field
+					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C17947")
+			)
+			(property
+				(name "MPN")
+				(value "1206W4F220KT5E")
+			)
+			(property
+				(name "Notes")
+				(value "snubber; change after looking at the ringing")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "b5476b04-507a-503e-9c8a-badd1668fec1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R17")
+			(value "2.2k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C4190")
+				(field
+					(name "MPN") "0603WAF2201T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C4190")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2201T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "ece9a587-f179-5d48-a9e4-e8c39be33f16")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U4")
+			(value "UCC24624DR")
+			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(fields
+				(field
+					(name "LCSC") "C2862446")
+				(field
+					(name "MPN") "UCC24624DR")
+				(field
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "planarllc")
+				(part "UCC24624")
+				(description "Dual synchronous rectifier controller for LLC converters")
+			)
+			(property
+				(name "LCSC")
+				(value "C2862446")
+			)
+			(property
+				(name "MPN")
+				(value "UCC24624DR")
+			)
+			(property
+				(name "Sheetname")
+				(value "Rectifier and output")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rectifier_and_output.kicad_sch")
+			)
+			(sheetpath
+				(names "/Rectifier and output/")
+				(tstamps "/429c3c9a-908f-502a-8998-a8d5c415e319/")
+			)
+			(tstamps "1b4467ca-a09c-5f7a-ba48-6cc1bec6fa24")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "8")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C32")
+			(value "10u 25V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "LCSC") "C15850")
+				(field
+					(name "MPN") "CL21A106KAYNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15850")
+			)
+			(property
+				(name "MPN")
+				(value "CL21A106KAYNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "017d11d8-f9b6-548a-9049-4f3a1250e11c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C33")
+			(value "1n C0G 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C163508")
+				(field
+					(name "MPN") "CL10C102JB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C163508")
+			)
+			(property
+				(name "MPN")
+				(value "CL10C102JB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "225d96a0-b745-532a-837f-1e27748ed345")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C34")
+			(value "10n 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C1589")
+				(field
+					(name "MPN") "CL10B103KB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1589")
+			)
+			(property
+				(name "MPN")
+				(value "CL10B103KB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "8bbb08ca-1445-5a78-8513-17e229d58fbc")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C35")
+			(value "150p C0G 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C37298")
+				(field
+					(name "MPN") "CL10C151JB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C37298")
+			)
+			(property
+				(name "MPN")
+				(value "CL10C151JB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "3f5a1b06-6177-5e23-b507-79c163560b6d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C36")
+			(value "2.2n 2kV")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(fields
+				(field
+					(name "LCSC") "C41018")
+				(field
+					(name "MPN") "1206B222K202NT")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C41018")
+			)
+			(property
+				(name "MPN")
+				(value "1206B222K202NT")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "c41beb8b-e781-5dd5-9565-6fde71c84741")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D4")
+			(value "BZT52C13")
+			(footprint "Diode_SMD:D_SOD-123")
+			(fields
+				(field
+					(name "LCSC") "C173428")
+				(field
+					(name "MPN") "BZT52C13")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-123")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D_Zener")
+				(description "Zener diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C173428")
+			)
+			(property
+				(name "MPN")
+				(value "BZT52C13")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "e2c429b9-2e6d-54a9-ba52-9894b58758fd")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R18")
+			(value "10R")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22859")
+				(field
+					(name "MPN") "0603WAF100JT5E")
+				(field
+					(name "Notes") "injection resistor for a loop measurement: TP3 and TP4")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22859")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF100JT5E")
+			)
+			(property
+				(name "Notes")
+				(value "injection resistor for a loop measurement: TP3 and TP4")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "583e8d70-13bc-5934-922d-6ca57b10e70f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R19")
+			(value "100R")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Notes") "with C32 removes the direct path from the output into the opto-coupler")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Notes")
+				(value "with C32 removes the direct path from the output into the opto-coupler")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "b9396b5c-0424-5f8f-a8e9-7d10c13c1b3c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R20")
+			(value "2.2k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C4190")
+				(field
+					(name "MPN") "0603WAF2201T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C4190")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2201T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "c7c32a9c-0ed0-5707-9502-70f3b94967cb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R21")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C21190")
+				(field
+					(name "MPN") "0603WAF1001T5E")
+				(field
+					(name "Notes") "feeds the TL431 its minimum current")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1001T5E")
+			)
+			(property
+				(name "Notes")
+				(value "feeds the TL431 its minimum current")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "8051108f-40c7-5804-bcb3-b3a34cd3f0a0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R22")
+			(value "38.3k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23034")
+				(field
+					(name "MPN") "0603WAF3832T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23034")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF3832T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "95b83282-a4f5-5a0b-8ec3-5e67642a38aa")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R23")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25804")
+				(field
+					(name "MPN") "0603WAF1002T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1002T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "6e9461d0-1a1b-56f5-a465-6f3dc430081a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R24")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C21190")
+				(field
+					(name "MPN") "0603WAF1001T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1001T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "9096ec31-e947-5788-b7f3-3e9529e8add4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R25")
+			(value "6.8k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23212")
+				(field
+					(name "MPN") "0603WAF6801T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23212")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF6801T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "c5d8e624-8f2d-59c3-beb8-7827e0b9f57f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R26")
+			(value "220R")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22962")
+				(field
+					(name "MPN") "0603WAF2200T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22962")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2200T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "ef6baae9-e1ab-56ae-8307-6e67d9024a12")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R27")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C21190")
+				(field
+					(name "MPN") "0603WAF1001T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1001T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "c5ec8ad2-2fbd-5e77-b53d-67f566bc8b37")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP1")
+			(value "SW")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "a2d68dc8-a65f-5457-acee-ad77379a2716")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP2")
+			(value "SS")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "a935a9c4-3805-581d-af61-5c656fc38a63")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP3")
+			(value "12V")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "604b3dbe-8cc0-590a-8e7d-12243838e733")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP4")
+			(value "VSENSE")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "1be7c9b2-9dda-5f23-b209-624b104dd607")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP5")
+			(value "CR")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "89d4b206-43f7-5959-9887-f1eeb8aa473c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U5")
+			(value "LTV-817S-TA1-B")
+			(footprint "Package_DIP:SMDIP-4_W9.53mm")
+			(fields
+				(field
+					(name "LCSC") "C109226")
+				(field
+					(name "MPN") "LTV-817S-TA1-B")
+				(field
+					(name "Footprint") "Package_DIP:SMDIP-4_W9.53mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Isolator")
+				(part "LTV-817S")
+				(description "DC Optocoupler, Vce 35V, CTR 50%, SMDIP-4")
+			)
+			(property
+				(name "LCSC")
+				(value "C109226")
+			)
+			(property
+				(name "MPN")
+				(value "LTV-817S-TA1-B")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN DC Optocoupler")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SMDIP*W9.53mm*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "9f1e0a16-a790-5ac2-bce0-c15aee933ad5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U6")
+			(value "TL431AIDBZR")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C23892")
+				(field
+					(name "MPN") "TL431AIDBZR")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Reference_Voltage")
+				(part "TL431DBZ")
+				(description "Shunt Regulator, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C23892")
+			)
+			(property
+				(name "MPN")
+				(value "TL431AIDBZR")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode device shunt regulator")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "0f2ca84c-2118-576a-9d09-fb8ad66068af")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U7")
+			(value "LTV-817S-TA1-B")
+			(footprint "Package_DIP:SMDIP-4_W9.53mm")
+			(fields
+				(field
+					(name "LCSC") "C109226")
+				(field
+					(name "MPN") "LTV-817S-TA1-B")
+				(field
+					(name "Notes") "pulls OC above 2 V: the converter stays off until the input is removed")
+				(field
+					(name "Footprint") "Package_DIP:SMDIP-4_W9.53mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Isolator")
+				(part "LTV-817S")
+				(description "DC Optocoupler, Vce 35V, CTR 50%, SMDIP-4")
+			)
+			(property
+				(name "LCSC")
+				(value "C109226")
+			)
+			(property
+				(name "MPN")
+				(value "LTV-817S-TA1-B")
+			)
+			(property
+				(name "Notes")
+				(value "pulls OC above 2 V: the converter stays off until the input is removed")
+			)
+			(property
+				(name "Sheetname")
+				(value "Feedback and over-voltage")
+			)
+			(property
+				(name "Sheetfile")
+				(value "feedback_and_over-voltage.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN DC Optocoupler")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SMDIP*W9.53mm*")
+			)
+			(sheetpath
+				(names "/Feedback and over-voltage/")
+				(tstamps "/27284683-f223-5711-b834-fa95a64d2a87/")
+			)
+			(tstamps "37eddf23-2a86-579d-9688-74df9c5b787b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+	)
+	(groups)
+	(variants)
+	(libparts
+		(libpart
+			(lib "Connector")
+			(part "Screw_Terminal_01x02")
+			(description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			(footprints
+				(fp "TerminalBlock*:*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Screw_Terminal_01x02")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Connector")
+			(part "TestPoint")
+			(description "test point")
+			(footprints
+				(fp "Pin*")
+				(fp "Test*")
+			)
+			(fields
+				(field
+					(name "Reference") "TP")
+				(field
+					(name "Value") "TestPoint")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "test point")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "C")
+			(description "Unpolarized capacitor")
+			(footprints
+				(fp "C_*")
+			)
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "C")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "C_Polarized")
+			(description "Polarized capacitor")
+			(footprints
+				(fp "CP_*")
+			)
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "C_Polarized")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Polarized capacitor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "D_TVS")
+			(description "Bidirectional transient-voltage-suppression diode")
+			(footprints
+				(fp "TO-???*")
+				(fp "*_Diode_*")
+				(fp "*SingleDiode*")
+				(fp "D_*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D_TVS")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Bidirectional transient-voltage-suppression diode")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "D_Zener")
+			(description "Zener diode")
+			(footprints
+				(fp "TO-???*")
+				(fp "*_Diode_*")
+				(fp "*SingleDiode*")
+				(fp "D_*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D_Zener")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Zener diode")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "Fuse")
+			(description "Fuse")
+			(footprints
+				(fp "*Fuse*")
+			)
+			(fields
+				(field
+					(name "Reference") "F")
+				(field
+					(name "Value") "Fuse")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Fuse")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "L")
+			(description "Inductor")
+			(footprints
+				(fp "Choke_*")
+				(fp "*Coil*")
+				(fp "Inductor_*")
+				(fp "L_*")
+			)
+			(fields
+				(field
+					(name "Reference") "L")
+				(field
+					(name "Value") "L")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Inductor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "LED")
+			(description "Light emitting diode")
+			(footprints
+				(fp "LED*")
+				(fp "LED_SMD:*")
+				(fp "LED_THT:*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "LED")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Light emitting diode")
+				(field
+					(name "Sim.Pins") "1=K 2=A")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "R")
+			(description "Resistor")
+			(footprints
+				(fp "R_*")
+			)
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "R")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Diode")
+			(part "BAV99")
+			(description "BAV99 High-speed switching diodes, SOT-23")
+			(docs "https://assets.nexperia.com/documents/data-sheet/BAV99_SER.pdf")
+			(footprints
+				(fp "SOT?23*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "BAV99")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet") "https://assets.nexperia.com/documents/data-sheet/BAV99_SER.pdf")
+				(field
+					(name "Description") "BAV99 High-speed switching diodes, SOT-23")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "K")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Isolator")
+			(part "LTV-817S")
+			(description "DC Optocoupler, Vce 35V, CTR 50%, SMDIP-4")
+			(docs "http://www.us.liteon.com/downloads/LTV-817-827-847.PDF")
+			(footprints
+				(fp "SMDIP*W9.53mm*")
+			)
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "LTV-817S")
+				(field
+					(name "Footprint") "Package_DIP:SMDIP-4_W9.53mm")
+				(field
+					(name "Datasheet") "http://www.us.liteon.com/downloads/LTV-817-827-847.PDF")
+				(field
+					(name "Description") "DC Optocoupler, Vce 35V, CTR 50%, SMDIP-4")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Reference_Voltage")
+			(part "TL431DBZ")
+			(description "Shunt Regulator, SOT-23")
+			(docs "http://www.ti.com/lit/ds/symlink/tl431.pdf")
+			(footprints
+				(fp "SOT?23*")
+			)
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "TL431DBZ")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/tl431.pdf")
+				(field
+					(name "Description") "Shunt Regulator, SOT-23")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "REF")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Regulator_Controller")
+			(part "UCC25600")
+			(description "High-Performance Resonant Mode Controller, SOIC-8")
+			(docs "http://www.ti.com/lit/ds/symlink/ucc25600.pdf")
+			(footprints
+				(fp "SOIC*3.9x4.9mm*P1.27mm*")
+			)
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "UCC25600")
+				(field
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+				(field
+					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/ucc25600.pdf")
+				(field
+					(name "Description") "High-Performance Resonant Mode Controller, SOIC-8")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "DT")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "RT")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "OC")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "SS")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "GD2")
+					(type "output")
+				)
+				(pin
+					(num "6")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "7")
+					(name "VCC")
+					(type "power_in")
+				)
+				(pin
+					(num "8")
+					(name "GD1")
+					(type "output")
+				)
+			)
+		)
+		(libpart
+			(lib "Transistor_BJT")
+			(part "BC847BPDW1")
+			(description "100mA IC, 45V Vce, Dual NPN/PNP Transistors, SOT-363")
+			(docs "http://www.onsemi.com/pub_link/Collateral/BC846BPDW1T1-D.PDF")
+			(footprints
+				(fp "SOT?363*")
+			)
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "BC847BPDW1")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet") "http://www.onsemi.com/pub_link/Collateral/BC846BPDW1T1-D.PDF")
+				(field
+					(name "Description") "100mA IC, 45V Vce, Dual NPN/PNP Transistors, SOT-363")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "E1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "B1")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "C2")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "E2")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "B2")
+					(type "input")
+				)
+				(pin
+					(num "6")
+					(name "C1")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Transistor_FET")
+			(part "BSC070N10NS5")
+			(description "80A Id, 100V Vds, OptiMOS N-Channel Power MOSFET, 7.0mOhm Ron, Qg (typ) 30.0nC, PG-TDSON-8")
+			(docs "http://www.infineon.com/dgdl/Infineon-BSC070N10NS5-DS-v02_01-EN.pdf?fileId=5546d4624a0bf290014a0fc62d9d6b3c")
+			(footprints
+				(fp "TDSON*")
+			)
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "BSC070N10NS5")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:TDSON-8-1")
+				(field
+					(name "Datasheet") "http://www.infineon.com/dgdl/Infineon-BSC070N10NS5-DS-v02_01-EN.pdf?fileId=5546d4624a0bf290014a0fc62d9d6b3c")
+				(field
+					(name "Description") "80A Id, 100V Vds, OptiMOS N-Channel Power MOSFET, 7.0mOhm Ron, Qg (typ) 30.0nC, PG-TDSON-8")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "D")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Transistor_FET")
+			(part "Q_NMOS_SSSGD_AvalancheRated")
+			(description "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "Q_NMOS_SSSGD_AvalancheRated")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "N-MOSFET transistor, source (pins 1-3)/gate/drain (pin 5), SO-8/SO-8F/SO-8FL/SON-8/PowerPAK-8/TDSON-8/VSON-8")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "D")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "planarllc")
+			(part "LMR38010")
+			(description "4.2 V to 80 V, 1 A synchronous buck")
+			(docs "https://www.ti.com/lit/ds/symlink/lmr38010.pdf")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "LMR38010")
+				(field
+					(name "Footprint") "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/lmr38010.pdf")
+				(field
+					(name "Description") "4.2 V to 80 V, 1 A synchronous buck")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "EN")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "VIN")
+					(type "power_in")
+				)
+				(pin
+					(num "4")
+					(name "RT/SYNC")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "FB")
+					(type "input")
+				)
+				(pin
+					(num "6")
+					(name "PG")
+					(type "open_collector")
+				)
+				(pin
+					(num "7")
+					(name "BOOT")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "SW")
+					(type "output")
+				)
+				(pin
+					(num "9")
+					(name "EP")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "planarllc")
+			(part "L_PCB2")
+			(description "Inductor made of board copper around a planar ferrite core")
+			(docs "~")
+			(fields
+				(field
+					(name "Reference") "L")
+				(field
+					(name "Value") "L_PCB2")
+				(field
+					(name "Footprint") "planarllc:L_PCB_E22_2T")
+				(field
+					(name "Datasheet") "~")
+				(field
+					(name "Description") "Inductor made of board copper around a planar ferrite core")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "planarllc")
+			(part "T_PCB")
+			(description "Transformer made of board copper, 4 turns to 2 + 2 turns, on a planar ferrite core")
+			(docs "~")
+			(fields
+				(field
+					(name "Reference") "T")
+				(field
+					(name "Value") "T_PCB")
+				(field
+					(name "Footprint") "planarllc:T_PCB_E22_4T_2x2T")
+				(field
+					(name "Datasheet") "~")
+				(field
+					(name "Description") "Transformer made of board copper, 4 turns to 2 + 2 turns, on a planar ferrite core")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "P1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "P2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "D1")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "CT")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "D2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "planarllc")
+			(part "UCC24624")
+			(description "Dual synchronous rectifier controller for LLC converters")
+			(docs "https://www.ti.com/lit/ds/symlink/ucc24624.pdf")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "UCC24624")
+				(field
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/ucc24624.pdf")
+				(field
+					(name "Description") "Dual synchronous rectifier controller for LLC converters")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VG1")
+					(type "output")
+				)
+				(pin
+					(num "2")
+					(name "PGND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "REG")
+					(type "power_out")
+				)
+				(pin
+					(num "4")
+					(name "VD1")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "VSS")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "VD2")
+					(type "input")
+				)
+				(pin
+					(num "7")
+					(name "VDD")
+					(type "power_in")
+				)
+				(pin
+					(num "8")
+					(name "VG2")
+					(type "output")
+				)
+			)
+		)
+		(libpart
+			(lib "planarllc")
+			(part "UCC27201A")
+			(description "120 V boot, 3 A half-bridge driver, TTL inputs")
+			(docs "https://www.ti.com/lit/ds/symlink/ucc27201a.pdf")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "UCC27201A")
+				(field
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+				(field
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/ucc27201a.pdf")
+				(field
+					(name "Description") "120 V boot, 3 A half-bridge driver, TTL inputs")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VDD")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "HB")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "HO")
+					(type "output")
+				)
+				(pin
+					(num "4")
+					(name "HS")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "HI")
+					(type "input")
+				)
+				(pin
+					(num "6")
+					(name "LI")
+					(type "input")
+				)
+				(pin
+					(num "7")
+					(name "VSS")
+					(type "power_in")
+				)
+				(pin
+					(num "8")
+					(name "LO")
+					(type "output")
+				)
+			)
+		)
+	)
+	(libraries)
+	(nets
+		(net
+			(code "1")
+			(name "/48 V input and bias/EN_BIAS")
+			(class "Default")
+			(node
+				(ref "R1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "2")
+				(pinfunction "EN_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "2")
+			(name "/48 V input and bias/FB_BIAS")
+			(class "Default")
+			(node
+				(ref "R4")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R5")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "5")
+				(pinfunction "FB_5")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "3")
+			(name "/48 V input and bias/SW_BIAS")
+			(class "Default")
+			(node
+				(ref "C4")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "L2")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "8")
+				(pinfunction "SW_8")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "4")
+			(name "/48 V input and bias/VIN_CONN")
+			(class "Default")
+			(node
+				(ref "F1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "5")
+			(name "/Feedback and over-voltage/COMP")
+			(class "Default")
+			(node
+				(ref "C34")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R25")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "6")
+			(name "/Feedback and over-voltage/FF")
+			(class "Default")
+			(node
+				(ref "C33")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R24")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "7")
+			(name "/Feedback and over-voltage/OPTO_A")
+			(class "Default")
+			(node
+				(ref "R20")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R21")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "8")
+			(name "/Feedback and over-voltage/OVP_Z")
+			(class "Default")
+			(node
+				(ref "D4")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R26")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
+			(name "/Feedback and over-voltage/TL_K")
+			(class "Default")
+			(node
+				(ref "C34")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C35")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R21")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U6")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "10")
+			(name "/Feedback and over-voltage/TL_REF")
+			(class "Default")
+			(node
+				(ref "C33")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C35")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R22")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R23")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R25")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U6")
+				(pin "2")
+				(pinfunction "REF_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "11")
+			(name "/Feedback and over-voltage/VSENSE")
+			(class "Default")
+			(node
+				(ref "R18")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R19")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R22")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R24")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP4")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "12")
+			(name "/Feedback and over-voltage/V_LED")
+			(class "Default")
+			(node
+				(ref "C32")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R19")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R20")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "13")
+			(name "/Half bridge and resonant tank/GD1")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "8")
+				(pinfunction "GD1_8")
+				(pintype "output")
+			)
+			(node
+				(ref "U2")
+				(pin "5")
+				(pinfunction "HI_5")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "14")
+			(name "/Half bridge and resonant tank/GD2")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "5")
+				(pinfunction "GD2_5")
+				(pintype "output")
+			)
+			(node
+				(ref "U2")
+				(pin "6")
+				(pinfunction "LI_6")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "15")
+			(name "/Half bridge and resonant tank/HO")
+			(class "Default")
+			(node
+				(ref "R9")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "3")
+				(pinfunction "HO_3")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "16")
+			(name "/Half bridge and resonant tank/LO")
+			(class "Default")
+			(node
+				(ref "R10")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "8")
+				(pinfunction "LO_8")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "17")
+			(name "/Half bridge and resonant tank/LX")
+			(class "Default")
+			(node
+				(ref "L1")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "T1")
+				(pin "1")
+				(pinfunction "P1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "18")
+			(name "/Half bridge and resonant tank/OC_A")
+			(class "Default")
+			(node
+				(ref "D2")
+				(pin "3")
+				(pinfunction "K_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R11")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "19")
+			(name "/Half bridge and resonant tank/OC_S")
+			(class "Default")
+			(node
+				(ref "C19")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R11")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "20")
+			(name "/Half bridge and resonant tank/RT")
+			(class "Default")
+			(node
+				(ref "R28")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R8")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "2")
+				(pinfunction "RT_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "21")
+			(name "/Half bridge and resonant tank/RT_H")
+			(class "Default")
+			(node
+				(ref "Q5")
+				(pin "4")
+				(pinfunction "E2_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "R28")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "22")
+			(name "/Half bridge and resonant tank/SS_F")
+			(class "Default")
+			(node
+				(ref "Q5")
+				(pin "1")
+				(pinfunction "E1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q5")
+				(pin "5")
+				(pinfunction "B2_5")
+				(pintype "input")
+			)
+			(node
+				(ref "R29")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "23")
+			(name "/Rectifier and output/LED_A")
+			(class "Default")
+			(node
+				(ref "D3")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R17")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "24")
+			(name "/Rectifier and output/SNUB1")
+			(class "Default")
+			(node
+				(ref "C23")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R15")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "25")
+			(name "/Rectifier and output/SNUB2")
+			(class "Default")
+			(node
+				(ref "C24")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R16")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "26")
+			(name "/Rectifier and output/VG1")
+			(class "Default")
+			(node
+				(ref "R13")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "1")
+				(pinfunction "VG1_1")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "27")
+			(name "/Rectifier and output/VG2")
+			(class "Default")
+			(node
+				(ref "R14")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "8")
+				(pinfunction "VG2_8")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "28")
+			(name "12V")
+			(class "Default")
+			(node
+				(ref "C21")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C25")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C26")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C27")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C28")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C29")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C30")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C31")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D4")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R17")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R18")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "T1")
+				(pin "4")
+				(pinfunction "CT_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP3")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "7")
+				(pinfunction "VDD_7")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "29")
+			(name "CR")
+			(class "Default")
+			(node
+				(ref "C15")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C16")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C17")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C18")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C19")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "T1")
+				(pin "2")
+				(pinfunction "P2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP5")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "30")
+			(name "GND")
+			(class "Default")
+			(node
+				(ref "C21")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C22")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C23")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C24")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C25")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C26")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C27")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C28")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C29")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C30")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C31")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C32")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C36")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D3")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q3")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q3")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q3")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q4")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q4")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q4")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R23")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "2")
+				(pinfunction "PGND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U4")
+				(pin "5")
+				(pinfunction "VSS_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "U6")
+				(pin "3")
+				(pinfunction "A_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U7")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "31")
+			(name "Net-(Q1-G)")
+			(class "Default")
+			(node
+				(ref "Q1")
+				(pin "4")
+				(pinfunction "G_4")
+				(pintype "input")
+			)
+			(node
+				(ref "R9")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "32")
+			(name "Net-(Q2-G)")
+			(class "Default")
+			(node
+				(ref "Q2")
+				(pin "4")
+				(pinfunction "G_4")
+				(pintype "input")
+			)
+			(node
+				(ref "R10")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "33")
+			(name "Net-(Q3-G)")
+			(class "Default")
+			(node
+				(ref "Q3")
+				(pin "4")
+				(pinfunction "G_4")
+				(pintype "input")
+			)
+			(node
+				(ref "R13")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "34")
+			(name "Net-(Q4-G)")
+			(class "Default")
+			(node
+				(ref "Q4")
+				(pin "4")
+				(pinfunction "G_4")
+				(pintype "input")
+			)
+			(node
+				(ref "R14")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "35")
+			(name "Net-(R26-Pad2)")
+			(class "Default")
+			(node
+				(ref "R26")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U7")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "36")
+			(name "Net-(R27-Pad1)")
+			(class "Default")
+			(node
+				(ref "R27")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U7")
+				(pin "3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "37")
+			(name "Net-(U1-DT)")
+			(class "Default")
+			(node
+				(ref "R6")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "1")
+				(pinfunction "DT_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "38")
+			(name "Net-(U2-HB)")
+			(class "Default")
+			(node
+				(ref "C10")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "2")
+				(pinfunction "HB_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "39")
+			(name "Net-(U3-BOOT)")
+			(class "Default")
+			(node
+				(ref "C4")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "7")
+				(pinfunction "BOOT_7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "40")
+			(name "Net-(U3-RT{slash}SYNC)")
+			(class "Default")
+			(node
+				(ref "R3")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "4")
+				(pinfunction "RT/SYNC_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "41")
+			(name "Net-(U4-REG)")
+			(class "Default")
+			(node
+				(ref "C22")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "3")
+				(pinfunction "REG_3")
+				(pintype "power_out")
+			)
+		)
+		(net
+			(code "42")
+			(name "OC")
+			(class "Default")
+			(node
+				(ref "C20")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D2")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R12")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R27")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "3")
+				(pinfunction "OC_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "43")
+			(name "PGND")
+			(class "Default")
+			(node
+				(ref "C1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C11")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C12")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C13")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C14")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C15")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C16")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C17")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C18")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C20")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C3")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C36")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C5")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C6")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C7")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C8")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C9")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D1")
+				(pin "2")
+				(pinfunction "A2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D2")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q2")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q2")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q2")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q5")
+				(pin "3")
+				(pinfunction "C2_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R12")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R29")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R3")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R5")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R6")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "6")
+				(pinfunction "GND_6")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U2")
+				(pin "7")
+				(pinfunction "VSS_7")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U3")
+				(pin "1")
+				(pinfunction "GND_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U3")
+				(pin "9")
+				(pinfunction "EP_9")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U5")
+				(pin "3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "44")
+			(name "RT_OPTO")
+			(class "Default")
+			(node
+				(ref "R8")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "45")
+			(name "SR1_D")
+			(class "Default")
+			(node
+				(ref "Q3")
+				(pin "5")
+				(pinfunction "D_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "R15")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "T1")
+				(pin "3")
+				(pinfunction "D1_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "4")
+				(pinfunction "VD1_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "46")
+			(name "SR2_D")
+			(class "Default")
+			(node
+				(ref "Q4")
+				(pin "5")
+				(pinfunction "D_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "R16")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "T1")
+				(pin "5")
+				(pinfunction "D2_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "6")
+				(pinfunction "VD2_6")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "47")
+			(name "SS")
+			(class "Default")
+			(node
+				(ref "C8")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q5")
+				(pin "2")
+				(pinfunction "B1_2")
+				(pintype "input")
+			)
+			(node
+				(ref "TP2")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "4")
+				(pinfunction "SS_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "48")
+			(name "SW")
+			(class "Default")
+			(node
+				(ref "C10")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "L1")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q1")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q1")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q1")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q2")
+				(pin "5")
+				(pinfunction "D_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP1")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "4")
+				(pinfunction "HS_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "49")
+			(name "VCC")
+			(class "Default")
+			(node
+				(ref "C5")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C6")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C7")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C9")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "L2")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q5")
+				(pin "6")
+				(pinfunction "C1_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "R4")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "7")
+				(pinfunction "VCC_7")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U2")
+				(pin "1")
+				(pinfunction "VDD_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U7")
+				(pin "4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "50")
+			(name "VIN")
+			(class "Default")
+			(node
+				(ref "C1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C11")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C12")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C13")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C14")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C3")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D1")
+				(pin "1")
+				(pinfunction "A1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "F1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q1")
+				(pin "5")
+				(pinfunction "D_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "3")
+				(pinfunction "VIN_3")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "51")
+			(name "unconnected-(U3-PG-Pad6)")
+			(class "Default")
+			(node
+				(ref "U3")
+				(pin "6")
+				(pinfunction "PG_6")
+				(pintype "open_collector+no_connect")
+			)
+		)
+	)
+)
