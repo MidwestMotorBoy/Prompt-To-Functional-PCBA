@@ -1,8 +1,8 @@
 #!/bin/bash
-# make_board.sh <rgbtile|rgblink|rgbpower>: geometry.py + make_board.py -> board file, KiCad's rule check, pictures. Run the design's build.sh first. Needs Docker and python3 with shapely.
+# make_board.sh <rgbtile|rgbedge|rgbpower>: geometry.py + make_board.py -> board file, KiCad's rule check, pictures. Run the design's build.sh first. Needs Docker and python3 with shapely.
 set -e
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); B=$1; cd "$R/designs/$B/layout"; mkdir -p pics; T=$(mktemp -d); chmod 777 "$T"
-PYTHONPATH="$H" python3 geometry.py geo.json; cp geo.json ../out/netlist.json "$H/make_board.py" "$T/"; cp "$H/rgbset.kicad_dru" "$T/$B.kicad_dru"; cp "$H/rgbset.kicad_dru" "$B.kicad_dru"
+PYTHONPATH="$H" python3 geometry.py geo.json; cp geo.json ../out/netlist.json "$H/make_board.py" "$T/"; cp "$H/rgbset.kicad_dru" "$T/$B.kicad_dru"; [ ! -d ../rgbset.pretty ] || cp -r ../rgbset.pretty "$T/"; cp "$H/rgbset.kicad_dru" "$B.kicad_dru"
 python3 - $R/tools/layout/boards/sensor/template/board.kicad_pro "$T/keep.pro" $B <<'P'
 import json,sys
 d=json.load(open(sys.argv[1])); r=d["board"]["design_settings"]["rules"]; r.update(min_clearance=0.15,min_track_width=0.2,min_connection=0.2,min_copper_edge_clearance=0.3)

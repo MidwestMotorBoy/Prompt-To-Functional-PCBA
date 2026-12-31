@@ -1,0 +1,616 @@
+{
+ "comps": {
+  "C1": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C98192",
+    "MPN": "CL21A475KBQNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "order": 18,
+   "section": "Wait about a second",
+   "value": "4.7u 50V"
+  },
+  "C2": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 25,
+   "section": "15 V switch",
+   "value": "100n 50V"
+  },
+  "D1": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C2687132",
+    "MPN": "PESD24VL1BA"
+   },
+   "footprint": "Diode_SMD:D_SOD-323",
+   "lib": "Device:D_TVS",
+   "order": 14,
+   "section": "Neighbour there?",
+   "value": "PESD24VL1BA"
+  },
+  "J1": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C495700",
+    "MPN": "B7B-PH-SM4-TB(LF)(SN)",
+    "Notes": "reads the same from both ends, so a cable made either way round works"
+   },
+   "footprint": "Connector_JST:JST_PH_B7B-PH-SM4-TB_1x07-1MP_P2.00mm_Vertical",
+   "lib": "Connector_Generic_MountingPin:Conn_01x07_MountingPin",
+   "order": 0,
+   "section": "Cable to the LED board",
+   "value": "TO LED BOARD"
+  },
+  "P1": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C2826549",
+    "MPN": "BWCD-L5.0W2.0H2.5"
+   },
+   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 1,
+   "section": "Spring pins",
+   "value": "pin 4 mm"
+  },
+  "P2": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C2826549",
+    "MPN": "BWCD-L5.0W2.0H2.5"
+   },
+   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 2,
+   "section": "Spring pins",
+   "value": "pin 8 mm"
+  },
+  "P3": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C2826549",
+    "MPN": "BWCD-L5.0W2.0H2.5"
+   },
+   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 3,
+   "section": "Spring pins",
+   "value": "pin 12 mm"
+  },
+  "P4": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C2826549",
+    "MPN": "BWCD-L5.0W2.0H2.5"
+   },
+   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 4,
+   "section": "Spring pins",
+   "value": "pin 16 mm"
+  },
+  "P5": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C2826549",
+    "MPN": "BWCD-L5.0W2.0H2.5"
+   },
+   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 5,
+   "section": "Spring pins",
+   "value": "pin 20 mm"
+  },
+  "P6": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C2826549",
+    "MPN": "BWCD-L5.0W2.0H2.5"
+   },
+   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 6,
+   "section": "Spring pins",
+   "value": "pin 24 mm"
+  },
+  "Q1": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C2841482",
+    "MPN": "AO4407A"
+   },
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "lib": "Transistor_FET:IRF7404",
+   "order": 22,
+   "section": "15 V switch",
+   "value": "AO4407A"
+  },
+  "Q2": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C83571",
+    "MPN": "2N7002DW-7-F"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+   "lib": "Transistor_FET:Q_Dual_NMOS_S1G1D2S2G2D1",
+   "order": 16,
+   "section": "Neighbour there?",
+   "value": "2N7002DW"
+  },
+  "Q3": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C7420339",
+    "MPN": "BSS138"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_FET:BSS138",
+   "order": 21,
+   "section": "Wait about a second",
+   "value": "BSS138"
+  },
+  "Q4": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C82079",
+    "MPN": "BSS84LT1G"
+   },
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_FET:BSS84",
+   "order": 27,
+   "section": "15 V switch",
+   "value": "BSS84"
+  },
+  "R1": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 13,
+   "section": "Neighbour there?",
+   "value": "100k 1%"
+  },
+  "R2": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C23178",
+    "MPN": "0603WAF4703T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 17,
+   "section": "Wait about a second",
+   "value": "470k 1%"
+  },
+  "R3": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C22935",
+    "MPN": "0603WAF1004T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 19,
+   "section": "Wait about a second",
+   "value": "1M 1%"
+  },
+  "R4": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C22961",
+    "MPN": "0603WAF2203T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 20,
+   "section": "Wait about a second",
+   "value": "220k 1%"
+  },
+  "R5": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C25819",
+    "MPN": "0603WAF4702T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 23,
+   "section": "15 V switch",
+   "value": "47k 1%"
+  },
+  "R6": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 24,
+   "section": "15 V switch",
+   "value": "100k 1%"
+  },
+  "R7": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 28,
+   "section": "15 V switch",
+   "value": "100k 1%"
+  },
+  "R8": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 26,
+   "section": "15 V switch",
+   "value": "10k 1%"
+  },
+  "R9": {
+   "block": "Switch",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 15,
+   "section": "Neighbour there?",
+   "value": "10k 1%"
+  },
+  "TP1": {
+   "block": "Contacts",
+   "fields": {},
+   "footprint": "rgbset:ContactPad_D2.8mm",
+   "lib": "Connector:TestPoint",
+   "order": 7,
+   "section": "Bare pads",
+   "value": "pad 4 mm"
+  },
+  "TP2": {
+   "block": "Contacts",
+   "fields": {},
+   "footprint": "rgbset:ContactPad_D2.8mm",
+   "lib": "Connector:TestPoint",
+   "order": 8,
+   "section": "Bare pads",
+   "value": "pad 8 mm"
+  },
+  "TP3": {
+   "block": "Contacts",
+   "fields": {},
+   "footprint": "rgbset:ContactPad_D2.8mm",
+   "lib": "Connector:TestPoint",
+   "order": 9,
+   "section": "Bare pads",
+   "value": "pad 12 mm"
+  },
+  "TP4": {
+   "block": "Contacts",
+   "fields": {},
+   "footprint": "rgbset:ContactPad_D2.8mm",
+   "lib": "Connector:TestPoint",
+   "order": 10,
+   "section": "Bare pads",
+   "value": "pad 16 mm"
+  },
+  "TP5": {
+   "block": "Contacts",
+   "fields": {},
+   "footprint": "rgbset:ContactPad_D2.8mm",
+   "lib": "Connector:TestPoint",
+   "order": 11,
+   "section": "Bare pads",
+   "value": "pad 20 mm"
+  },
+  "TP6": {
+   "block": "Contacts",
+   "fields": {},
+   "footprint": "rgbset:ContactPad_D2.8mm",
+   "lib": "Connector:TestPoint",
+   "order": 12,
+   "section": "Bare pads",
+   "value": "pad 24 mm"
+  }
+ },
+ "nc": [],
+ "nets": {
+  "15V": [
+   [
+    "J1",
+    "1"
+   ],
+   [
+    "J1",
+    "7"
+   ],
+   [
+    "Q1",
+    "1"
+   ],
+   [
+    "Q1",
+    "2"
+   ],
+   [
+    "Q1",
+    "3"
+   ],
+   [
+    "Q4",
+    "2"
+   ],
+   [
+    "R1",
+    "1"
+   ],
+   [
+    "R2",
+    "1"
+   ],
+   [
+    "R6",
+    "1"
+   ],
+   [
+    "R7",
+    "1"
+   ]
+  ],
+  "15V_EDGE": [
+   [
+    "C2",
+    "2"
+   ],
+   [
+    "P4",
+    "1"
+   ],
+   [
+    "P5",
+    "1"
+   ],
+   [
+    "Q1",
+    "5"
+   ],
+   [
+    "Q1",
+    "6"
+   ],
+   [
+    "Q1",
+    "7"
+   ],
+   [
+    "Q1",
+    "8"
+   ],
+   [
+    "R8",
+    "1"
+   ],
+   [
+    "TP4",
+    "1"
+   ],
+   [
+    "TP5",
+    "1"
+   ]
+  ],
+  "DATA": [
+   [
+    "J1",
+    "4"
+   ],
+   [
+    "P1",
+    "1"
+   ],
+   [
+    "TP1",
+    "1"
+   ]
+  ],
+  "DETECT": [
+   [
+    "D1",
+    "1"
+   ],
+   [
+    "P6",
+    "1"
+   ],
+   [
+    "R1",
+    "2"
+   ],
+   [
+    "R9",
+    "1"
+   ]
+  ],
+  "DET_G": [
+   [
+    "Q2",
+    "2"
+   ],
+   [
+    "Q2",
+    "5"
+   ],
+   [
+    "R9",
+    "2"
+   ]
+  ],
+  "GATE": [
+   [
+    "C2",
+    "1"
+   ],
+   [
+    "Q1",
+    "4"
+   ],
+   [
+    "Q4",
+    "3"
+   ],
+   [
+    "R5",
+    "1"
+   ],
+   [
+    "R6",
+    "2"
+   ]
+  ],
+  "GATE_ON": [
+   [
+    "Q3",
+    "3"
+   ],
+   [
+    "R5",
+    "2"
+   ]
+  ],
+  "GND": [
+   [
+    "C1",
+    "2"
+   ],
+   [
+    "D1",
+    "2"
+   ],
+   [
+    "J1",
+    "2"
+   ],
+   [
+    "J1",
+    "3"
+   ],
+   [
+    "J1",
+    "5"
+   ],
+   [
+    "J1",
+    "6"
+   ],
+   [
+    "J1",
+    "MP"
+   ],
+   [
+    "P2",
+    "1"
+   ],
+   [
+    "P3",
+    "1"
+   ],
+   [
+    "Q2",
+    "1"
+   ],
+   [
+    "Q2",
+    "4"
+   ],
+   [
+    "Q3",
+    "2"
+   ],
+   [
+    "R4",
+    "2"
+   ],
+   [
+    "R8",
+    "2"
+   ],
+   [
+    "TP2",
+    "1"
+   ],
+   [
+    "TP3",
+    "1"
+   ],
+   [
+    "TP6",
+    "1"
+   ]
+  ],
+  "HOLD": [
+   [
+    "Q2",
+    "3"
+   ],
+   [
+    "Q4",
+    "1"
+   ],
+   [
+    "R7",
+    "2"
+   ]
+  ],
+  "TIMER": [
+   [
+    "C1",
+    "1"
+   ],
+   [
+    "Q2",
+    "6"
+   ],
+   [
+    "R2",
+    "2"
+   ],
+   [
+    "R3",
+    "1"
+   ]
+  ],
+  "TIMER_G": [
+   [
+    "Q3",
+    "1"
+   ],
+   [
+    "R3",
+    "2"
+   ],
+   [
+    "R4",
+    "1"
+   ]
+  ]
+ }
+}

@@ -6,7 +6,7 @@ def deck(name,vb=15,vtn=1.2,vtp=-2.0,ct=4.7,cload=32,iload=.27,tau_slide=0,toff=
     def sw(p,bus,edge,det): return f"""
 Mq1{p} {edge} g{p} {bus} PM
 R1{p} {bus} {det} 100k
-R9{p} {det} dg{p} 1k
+R9{p} {det} dg{p} 10k
 Mq2{p} t{p} dg{p} 0 NS
 Mq5{p} x{p} dg{p} 0 NS
 R7{p} {bus} x{p} 100k
