@@ -126,6 +126,48 @@
     "ki_fp_filters": "C_*"
    }
   },
+  "C7": {
+   "value": "10u 25V",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C15850",
+    "MPN": "CL21A106KAYNNNE",
+    "Footprint": "Capacitor_SMD:C_0805_2012Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15850",
+    "MPN": "CL21A106KAYNNNE",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C8": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
   "D1": {
    "value": "SMBJ16A",
    "footprint": "Diode_SMD:D_SMB",
@@ -212,27 +254,25 @@
     "ki_fp_filters": "USB*C*Receptacle*"
    }
   },
-  "J2": {
-   "value": "TILE",
-   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left",
-   "lib": "Connector_Generic:Conn_01x05",
+  "Q1": {
+   "value": "AO4407A",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "lib": "Transistor_FET:IRF7404",
    "sheet": "/",
    "fields": {
-    "LCSC": "C2979991",
-    "MPN": "PZ254VS-11-05-A",
-    "Notes": "surface mount, 2.5 mm base, 6 mm pins",
-    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left",
+    "LCSC": "C2841482",
+    "MPN": "AO4407A",
+    "Footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C2979991",
-    "MPN": "PZ254VS-11-05-A",
-    "Notes": "surface mount, 2.5 mm base, 6 mm pins",
+    "LCSC": "C2841482",
+    "MPN": "AO4407A",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
-    "ki_keywords": "connector",
-    "ki_fp_filters": "Connector*:*_1x??_*"
+    "ki_keywords": "P-Channel MOSFET",
+    "ki_fp_filters": "SOIC*3.9x4.9mm*P1.27mm*"
    }
   },
   "R1": {
@@ -364,20 +404,20 @@
    }
   },
   "R7": {
-   "value": "5.1k 1%",
+   "value": "13k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C23186",
-    "MPN": "0603WAF5101T5E",
+    "LCSC": "C22797",
+    "MPN": "0603WAF1302T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C23186",
-    "MPN": "0603WAF5101T5E",
+    "LCSC": "C22797",
+    "MPN": "0603WAF1302T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -405,6 +445,69 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R9": {
+   "value": "22k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R10": {
+   "value": "10k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R11": {
+   "value": "10k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "SW1": {
    "value": "ON OFF",
    "footprint": "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02",
@@ -423,23 +526,6 @@
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "switch single-pole double-throw spdt ON-ON"
-   }
-  },
-  "TP1": {
-   "value": "DATA",
-   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
-   "lib": "Connector:TestPoint",
-   "sheet": "/",
-   "fields": {
-    "Footprint": "TestPoint:TestPoint_Pad_D1.5mm",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "Sheetname": "rgbpower",
-    "Sheetfile": "rgbpower.kicad_sch",
-    "ki_keywords": "test point tp",
-    "ki_fp_filters": "Pin* Test*"
    }
   },
   "TP2": {
@@ -513,9 +599,115 @@
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch"
    }
+  },
+  "W1": {
+   "value": "DETECT",
+   "footprint": "rgbset:WireHole_D1.1mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "plated hole for a soldered wire to the contact board",
+    "Footprint": "rgbset:WireHole_D1.1mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "plated hole for a soldered wire to the contact board",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "W2": {
+   "value": "GND",
+   "footprint": "rgbset:WireHole_D1.1mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "plated hole for a soldered wire to the contact board",
+    "Footprint": "rgbset:WireHole_D1.1mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "plated hole for a soldered wire to the contact board",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "W3": {
+   "value": "15V",
+   "footprint": "rgbset:WireHole_D1.1mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "plated hole for a soldered wire to the contact board",
+    "Footprint": "rgbset:WireHole_D1.1mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "plated hole for a soldered wire to the contact board",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
   }
  },
  "nets": {
+  "/15V_EDGE": [
+   [
+    "C8",
+    "2",
+    ""
+   ],
+   [
+    "Q1",
+    "5",
+    "D_5"
+   ],
+   [
+    "Q1",
+    "6",
+    "D_6"
+   ],
+   [
+    "Q1",
+    "7",
+    "D_7"
+   ],
+   [
+    "Q1",
+    "8",
+    "D_8"
+   ],
+   [
+    "R11",
+    "1",
+    ""
+   ],
+   [
+    "W3",
+    "1",
+    "Pin_1_1"
+   ]
+  ],
   "/CC1": [
    [
     "J1",
@@ -540,16 +732,43 @@
     "CC2_6"
    ]
   ],
-  "/DATA": [
+  "/DETECT": [
    [
-    "J2",
-    "3",
-    "Pin_3_3"
+    "R10",
+    "2",
+    ""
    ],
    [
-    "TP1",
+    "W1",
     "1",
-    "1_1"
+    "Pin_1_1"
+   ]
+  ],
+  "/GATE": [
+   [
+    "C7",
+    "2",
+    ""
+   ],
+   [
+    "C8",
+    "1",
+    ""
+   ],
+   [
+    "Q1",
+    "4",
+    "G_4"
+   ],
+   [
+    "R10",
+    "1",
+    ""
+   ],
+   [
+    "R9",
+    "2",
+    ""
    ]
   ],
   "/ILIM": [
@@ -682,17 +901,32 @@
     ""
    ],
    [
-    "J2",
+    "C7",
     "1",
-    "Pin_1_1"
+    ""
    ],
    [
-    "J2",
-    "5",
-    "Pin_5_5"
+    "Q1",
+    "1",
+    "S_1"
+   ],
+   [
+    "Q1",
+    "2",
+    "S_2"
+   ],
+   [
+    "Q1",
+    "3",
+    "S_3"
    ],
    [
     "R8",
+    "1",
+    ""
+   ],
+   [
+    "R9",
     "1",
     ""
    ],
@@ -789,14 +1023,9 @@
     "SHIELD_SH"
    ],
    [
-    "J2",
+    "R11",
     "2",
-    "Pin_2_2"
-   ],
-   [
-    "J2",
-    "4",
-    "Pin_4_4"
+    ""
    ],
    [
     "R2",
@@ -842,6 +1071,11 @@
     "U2",
     "9",
     "GND_9"
+   ],
+   [
+    "W2",
+    "1",
+    "Pin_1_1"
    ]
   ],
   "VBUS": [

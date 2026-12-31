@@ -1,7 +1,7 @@
 from board import *
 TITLE_TEXT = "USB-C power board"
 def draw(s):
-    s.head(purpose="One of these feeds the whole set. It asks a USB-C charger for 15 V, checks that it got it, then switches the parks on slowly. If only the yellow light is on, the switch is off or the charger cannot give 15 V.")
+    s.head(purpose="One of these feeds the whole set. It asks a USB-C charger for 15 V, checks that it got it, then switches the parks on slowly. Its own contacts stay dead until a park touches them. If only the yellow light is on, the switch is off or the charger cannot give 15 V.")
     gnd = lambda x, y: s.gnd("GND", (x, y))
     s.title("USB-C input", 6, 22); s.add("J1", 14, 40, text="tl"); s.gnd("GND", "J1.GND"); s.gnd("GND", "J1.SHIELD")
     s.w("J1.VBUS", (24, 34), (24, 28), (87, 28), bold=True); s.pwr("VBUS", (28, 28))
@@ -13,17 +13,21 @@ def draw(s):
     s.pwr("VBUS", (58, 53)); s.v("C3", 58, 53, 60, text="r"); gnd(58, 60)
     s.para("R3 and R4: on above 13.2 V. R5 and R6: off above 17.2 V.", 62, 70, 18)
     s.add("U2", 96, 34, text=(96, 42.5, "c")); s.w((87, 28), "U2.1", bold=True); s.w("U2.2", (88, 29), (88, 28)); s.w("U2.3", (88, 30), (88, 29)); s.w("U2.P_IN", (88, 31), (88, 30))
-    s.title("Main switch, 3.5 A limit", 84, 22)
+    s.title("Main switch, 1.4 A limit", 84, 22)
     s.chain(["R3", "R4"], 74, 50, 64); s.pwr("VBUS", (74, 50)); gnd(74, 64); s.w((74, 57), (79, 57), (79, 33), "U2.UVLO"); s.lab("UVLO", (79, 54), "r")
     s.chain(["R5", "R6"], 68, 28, 42); gnd(68, 42); s.w((68, 35), "U2.OVP"); s.lab("OVP", (72, 35), "r")
     s.w("U2.9", (90.5, 40), "U2.21"); s.gnd("GND", "U2.21")
     s.w("U2.ILIM", (106, 36)); s.v("R7", 106, 36, 43, text="r"); gnd(106, 43); s.w("U2.dVdT", (103, 37), (103, 47)); s.v("C4", 103, 47, 53, text="r"); gnd(103, 53); s.lab("ILIM", (102, 36), "r"); s.lab("RAMP", (103, 46), "r")
     s.title("On / off slide switch", 86, 57); s.w("U2.~{SHDN}", (84, 37), (84, 62)); s.add("SW1", 90, 62, text=(88, 65.5, "l")); s.w((84, 62), "SW1.B"); s.lab("ON_OFF", (84, 49), "r"); s.w("SW1.A", (94, 61), (97, 61), (97, 64)); gnd(97, 64)
-    s.para("The slide switch only pulls a 2.7 V signal low, so it never carries the 3 A. After an overload, slide it off and on again.", 84, 76, 34)
-    s.title("Output to the parks", 118, 22); s.w("U2.18", (145, 28), bold=True); s.w("U2.19", (103, 29), (103, 28)); s.w("U2.20", (103, 30), (103, 29)); s.pwr("15V", (118, 28))
+    s.para("The slide switch only pulls a 2.7 V signal low, so it never carries the supply current. After an overload, slide it off and on again.", 86, 70, 30)
+    s.title("Output, on to the side switch", 118, 22); s.w("U2.18", (132, 28), bold=True); s.w("U2.19", (103, 29), (103, 28)); s.w("U2.20", (103, 30), (103, 29)); s.pwr("15V", (118, 28))
     s.v("C5", 118, 28, 35, text="l"); gnd(118, 35); s.v("C6", 124, 28, 35, text="r"); gnd(124, 35); s.chain(["R8", "D3"], 132, 28, 42, flip=("D3",)); gnd(132, 42); s.lab("LED_ON", (132, 35), "r")
-    s.add("J2", 154, 32, text=(150, 40, "l")); s.w((145, 28), (145, 30), "J2.1", bold=True); s.w((145, 30), (145, 34), "J2.5", bold=True); s.w("J2.2", (148.5, 31), (148.5, 33), "J2.4"); s.w((148.5, 33), (148.5, 36)); gnd(148.5, 36)
-    s.lab("DATA", "J2.3", "l")
+    s.title("Dead until a park is there", 8, 78); s.pwr("15V", (12, 84)); s.add("Q1", 34, 85, rot=90, mirror=True, text=(35.5, 88, "l")); s.w((12, 84), "Q1.1", bold=True)
+    s.v("R9", 18, 84, 94, text="l"); s.v("C7", 26, 84, 94, text="l"); s.w((18, 94), (26, 94)); s.w((26, 94), (34, 94)); s.w((34, 94), (44, 94)); s.w("Q1.4", (34, 94)); s.lab("GATE", (28, 94), "r")
+    s.w("Q1.5", (70, 84), bold=True); s.v("C8", 44, 84, 94, flip=True, text="r"); s.v("R11", 53, 84, 94, text="r"); gnd(53, 94); s.lab("15V_EDGE", (58, 84), "r")
+    s.v("R10", 34, 94, 102, text="r"); s.w((34, 102), (70, 102)); s.lab("DETECT", (58, 102), "r"); s.title("Wires to the contact board", 56, 78)
+    for r, y in (("W3", 84), ("W2", 93), ("W1", 102)): s.add(r, 74, y, mirror=True, text=(76, y, "l")); s.w((70, y), f"{r}.1", bold=r == "W3")
+    gnd(70, 93)
     s.title("Test points", 120, 64)
-    for i, n in enumerate(("DATA", "15V", "GND")):
-        x = 123 + 8 * i; s.add(f"TP{i + 1}", x, 71, text="t"); s.w((x, 71), (x, 72)); s.gnd(n, (x, 72)) if n == "GND" else s.lab(n, (x, 72), "d")
+    for i, n in enumerate(("15V", "GND")):
+        x = 123 + 8 * i; s.add(f"TP{i + 2}", x, 71, text="t"); s.w((x, 71), (x, 72)); s.gnd(n, (x, 72)) if n == "GND" else s.lab(n, (x, 72), "d")

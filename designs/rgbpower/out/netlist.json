@@ -45,7 +45,7 @@
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "order": 15,
-   "section": "Main switch: 3.5 A limit, slow start, voltage window",
+   "section": "Main switch: 1.4 A limit, slow start, voltage window",
    "value": "47n 50V"
   },
   "C5": {
@@ -70,6 +70,30 @@
    "lib": "Device:C",
    "order": 18,
    "section": "Output to the tiles",
+   "value": "100n 50V"
+  },
+  "C7": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C15850",
+    "MPN": "CL21A106KAYNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_0805_2012Metric",
+   "lib": "Device:C",
+   "order": 25,
+   "section": "Dead until a park is there",
+   "value": "10u 25V"
+  },
+  "C8": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 27,
+   "section": "Dead until a park is there",
    "value": "100n 50V"
   },
   "D1": {
@@ -121,18 +145,17 @@
    "section": "USB-C input",
    "value": "USB-C 16P"
   },
-  "J2": {
-   "block": "Power",
+  "Q1": {
+   "block": "Side",
    "fields": {
-    "LCSC": "C2979991",
-    "MPN": "PZ254VS-11-05-A",
-    "Notes": "surface mount, 2.5 mm base, 6 mm pins"
+    "LCSC": "C2841482",
+    "MPN": "AO4407A"
    },
-   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left",
-   "lib": "Connector_Generic:Conn_01x05",
-   "order": 21,
-   "section": "Output to the tiles",
-   "value": "TILE"
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "lib": "Transistor_FET:IRF7404",
+   "order": 23,
+   "section": "Dead until a park is there",
+   "value": "AO4407A"
   },
   "R1": {
    "block": "Power",
@@ -145,6 +168,30 @@
    "order": 4,
    "section": "USB-C input",
    "value": "4.7k 1%"
+  },
+  "R10": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 26,
+   "section": "Dead until a park is there",
+   "value": "10k 1%"
+  },
+  "R11": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 28,
+   "section": "Dead until a park is there",
+   "value": "10k 1%"
   },
   "R2": {
    "block": "Power",
@@ -168,7 +215,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 10,
-   "section": "Main switch: 3.5 A limit, slow start, voltage window",
+   "section": "Main switch: 1.4 A limit, slow start, voltage window",
    "value": "100k 1%"
   },
   "R4": {
@@ -180,7 +227,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 11,
-   "section": "Main switch: 3.5 A limit, slow start, voltage window",
+   "section": "Main switch: 1.4 A limit, slow start, voltage window",
    "value": "10k 1%"
   },
   "R5": {
@@ -192,7 +239,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 12,
-   "section": "Main switch: 3.5 A limit, slow start, voltage window",
+   "section": "Main switch: 1.4 A limit, slow start, voltage window",
    "value": "100k 1%"
   },
   "R6": {
@@ -204,20 +251,20 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 13,
-   "section": "Main switch: 3.5 A limit, slow start, voltage window",
+   "section": "Main switch: 1.4 A limit, slow start, voltage window",
    "value": "7.5k 1%"
   },
   "R7": {
    "block": "Power",
    "fields": {
-    "LCSC": "C23186",
-    "MPN": "0603WAF5101T5E"
+    "LCSC": "C22797",
+    "MPN": "0603WAF1302T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 14,
-   "section": "Main switch: 3.5 A limit, slow start, voltage window",
-   "value": "5.1k 1%"
+   "section": "Main switch: 1.4 A limit, slow start, voltage window",
+   "value": "13k 1%"
   },
   "R8": {
    "block": "Power",
@@ -231,6 +278,18 @@
    "section": "Output to the tiles",
    "value": "4.7k 1%"
   },
+  "R9": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 24,
+   "section": "Dead until a park is there",
+   "value": "22k 1%"
+  },
   "SW1": {
    "block": "Power",
    "fields": {
@@ -240,24 +299,15 @@
    "footprint": "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02",
    "lib": "Switch:SW_SPDT",
    "order": 16,
-   "section": "Main switch: 3.5 A limit, slow start, voltage window",
+   "section": "Main switch: 1.4 A limit, slow start, voltage window",
    "value": "ON OFF"
-  },
-  "TP1": {
-   "block": "Power",
-   "fields": {},
-   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
-   "lib": "Connector:TestPoint",
-   "order": 22,
-   "section": "Output to the tiles",
-   "value": "DATA"
   },
   "TP2": {
    "block": "Power",
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 23,
+   "order": 21,
    "section": "Output to the tiles",
    "value": "15V"
   },
@@ -266,7 +316,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 24,
+   "order": 22,
    "section": "Output to the tiles",
    "value": "GND"
   },
@@ -291,8 +341,47 @@
    "footprint": "Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm",
    "lib": "rgbpower:TPS16630PWP",
    "order": 9,
-   "section": "Main switch: 3.5 A limit, slow start, voltage window",
+   "section": "Main switch: 1.4 A limit, slow start, voltage window",
    "value": "TPS16630"
+  },
+  "W1": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "plated hole for a soldered wire to the contact board"
+   },
+   "footprint": "rgbset:WireHole_D1.1mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 29,
+   "section": "Dead until a park is there",
+   "value": "DETECT"
+  },
+  "W2": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "plated hole for a soldered wire to the contact board"
+   },
+   "footprint": "rgbset:WireHole_D1.1mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 30,
+   "section": "Dead until a park is there",
+   "value": "GND"
+  },
+  "W3": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "plated hole for a soldered wire to the contact board"
+   },
+   "footprint": "rgbset:WireHole_D1.1mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 31,
+   "section": "Dead until a park is there",
+   "value": "15V"
   }
  },
  "nc": [
@@ -376,15 +465,27 @@
     "1"
    ],
    [
-    "J2",
+    "C7",
     "1"
    ],
    [
-    "J2",
-    "5"
+    "Q1",
+    "1"
+   ],
+   [
+    "Q1",
+    "2"
+   ],
+   [
+    "Q1",
+    "3"
    ],
    [
     "R8",
+    "1"
+   ],
+   [
+    "R9",
     "1"
    ],
    [
@@ -402,6 +503,36 @@
    [
     "U2",
     "20"
+   ]
+  ],
+  "15V_EDGE": [
+   [
+    "C8",
+    "2"
+   ],
+   [
+    "Q1",
+    "5"
+   ],
+   [
+    "Q1",
+    "6"
+   ],
+   [
+    "Q1",
+    "7"
+   ],
+   [
+    "Q1",
+    "8"
+   ],
+   [
+    "R11",
+    "1"
+   ],
+   [
+    "W3",
+    "1"
    ]
   ],
   "CC1": [
@@ -424,14 +555,36 @@
     "6"
    ]
   ],
-  "DATA": [
+  "DETECT": [
    [
-    "J2",
-    "3"
+    "R10",
+    "2"
    ],
    [
-    "TP1",
+    "W1",
     "1"
+   ]
+  ],
+  "GATE": [
+   [
+    "C7",
+    "2"
+   ],
+   [
+    "C8",
+    "1"
+   ],
+   [
+    "Q1",
+    "4"
+   ],
+   [
+    "R10",
+    "1"
+   ],
+   [
+    "R9",
+    "2"
    ]
   ],
   "GND": [
@@ -492,12 +645,8 @@
     "SH"
    ],
    [
-    "J2",
+    "R11",
     "2"
-   ],
-   [
-    "J2",
-    "4"
    ],
    [
     "R2",
@@ -534,6 +683,10 @@
    [
     "U2",
     "9"
+   ],
+   [
+    "W2",
+    "1"
    ]
   ],
   "ILIM": [

@@ -1,4 +1,7 @@
 {
+ "across": {
+  "C7": 9.2
+ },
  "draw": {},
  "expect": {
   "Power/current limit": {
@@ -7,7 +10,7 @@
     "Rl": "R7"
    },
    "expr": "18000 / Rl",
-   "target": 3.53,
+   "target": 1.385,
    "tol": 0.02,
    "unit": "A"
   },
@@ -35,13 +38,17 @@
   }
  },
  "heat": {
+  "Q1": {
+   "w": 0.03,
+   "why": "1.5 A squared x 0.0115 ohm hot"
+  },
   "U1": {
    "w": 0.18,
    "why": "12 mA (the larger figure in the data sheet) x 15 V"
   },
   "U2": {
-   "w": 0.41,
-   "why": "3 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there"
+   "w": 0.1,
+   "why": "1.5 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there"
   }
  },
  "hot_loops": {},
@@ -49,7 +56,13 @@
  "near_mm": {},
  "nets": {
   "15V": {
-   "current_a": 3.0,
+   "current_a": 1.5,
+   "kind": "power",
+   "max_v": 17.4,
+   "normal_v": 15
+  },
+  "15V_EDGE": {
+   "current_a": 1.5,
    "kind": "power",
    "max_v": 17.4,
    "normal_v": 15
@@ -60,8 +73,11 @@
   "CC2": {
    "max_v": 5.5
   },
-  "DATA": {
-   "max_v": 3.6
+  "DETECT": {
+   "max_v": 17.4
+  },
+  "GATE": {
+   "max_v": 17.4
   },
   "GND": {
    "max_v": 0
@@ -95,7 +111,7 @@
    "max_v": 2.1
   },
   "VBUS": {
-   "current_a": 3.0,
+   "current_a": 1.5,
    "kind": "power",
    "max_v": 21,
    "normal_v": 15

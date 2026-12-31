@@ -1,6 +1,6 @@
 """geometry.py <out.json>: every coordinate of the rgbpower board. Origin: middle of the 50 x 40 mm body, y down, mm. USB-C and the switch sit on the
-top edge, power runs down through the chip in the middle and leaves through the tongue at the bottom. Top copper: 21 V input side, then 15 V. Bottom: ground.
-The tongue is the first version of the tile connection; it goes if the tiles change to spring pins and magnets."""
+top edge, power runs down through the chip in the middle and leaves through three wires at the bottom, behind a switch that keeps them dead until a park is there. Top copper: 21 V input side, then 15 V. Bottom: ground.
+"""
 import sys, json, math
 place, zones, vias, texts, T_ = {}, [], [], [], []
 B = lambda x0, y0, x1, y1: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
@@ -10,7 +10,7 @@ def via(net, *pts, d=0.6):
     for p in pts: vias.append((net, p[0], p[1], d))
 def gv(a, *pts, w=.6):                    # pad to ground vias
     for p in pts: via("GND", p); tr("GND", w, a, p)
-Z("GND", 0, [[-24.4, -19.4], [24.4, -19.4], [24.4, 19.4], [3.4, 19.4], [3.4, 34.4], [6.4, 34.4], [6.4, 46.4], [-6.4, 46.4], [-6.4, 34.4], [-3.4, 34.4], [-3.4, 19.4], [-24.4, 19.4]], layer="B.Cu")
+Z("GND", 0, B(-24.4, -19.4, 24.4, 19.4), layer="B.Cu")
 Z("GND", 0, B(-24.4, -19.4, 24.4, 19.4))                                      # ground also fills what is left on top
 via("GND", *[(x, y) for x in (-23, 23) for y in (-9, -3, 3, 9)], (-14, 18), (15.5, 18), (-19, 3), (20, -1), (13, -4), (13, -10))
 
@@ -49,14 +49,17 @@ W = (13, -18.2); place["SW1"] = (*W, 180); o0, o1 = (bot(13)[0], 3.4), (7.6, 3.3
 via("ON_OFF", o0, o1, d=.5); tr("ON_OFF", .25, bot(13), o0); tr("ON_OFF", .25, o0, o1, layer="B.Cu"); tr("ON_OFF", .25, o1, (10.6, .3), (10.6, -14.2), (W[0] - .75, -15.9), (W[0] - .75, -16.25)); gv((W[0] + 2.25, -16.25), (W[0] + 2.25, -14.6), w=.4)
 
 # ---- 15 V out
-Z("15V", 10, [[-10.6, 4.3], [-1.0, 4.3], [-1.0, 1.0], [1.25, 1.0], [2.0, 1.5], [3.2, 1.5], [3.2, 4.3], [10, 4.3], [10, 19.4], [3.5, 19.4], [3.5, 34.5], [6.5, 34.5], [6.5, 46.5], [-6.5, 46.5], [-6.5, 34.5], [-3.5, 34.5], [-3.5, 19.4], [-10.6, 19.4]])
+Z("15V", 10, [[-10.6, 4.3], [-1.0, 4.3], [-1.0, 1.0], [1.25, 1.0], [2.0, 1.5], [3.2, 1.5], [3.2, 4.3], [10, 4.3], [10, 12.0], [-10.6, 12.0]])
 place["C6"] = (3.4, 2.2, 0); gv((4.2, 2.2), (5.6, 2.2)); place["C5"] = (11, 8, 0); gv((13.7, 8), (16.2, 7.2), (16.2, 8), (16.2, 8.8), w=.8)
-place["R8"] = (-11.4, 9, 180); place["D3"] = (-14.6, 9, 0); tr("LED_ON", .3, (-12.2, 9), (-13.8, 9)); gv((-15.4, 9), (-16.8, 9)); place["TP2"] = (6.5, 14.5, 0); place["TP3"] = (12.5, 14.5, 0); gv((12.5, 14.5), (14.4, 14.5))
-place["J2"] = (0, 43.6, 90); tr("DATA", .3, (0, 45.255), (0, 37.4)); place["TP1"] = (0, 37.4, 0)
-for s in (-1, 1):
-    x0, x1 = sorted((s * .7, s * 3.35)); Z("GND", 15, B(x0, 39.2, x1, 43.4)); via("GND", *[(s * x, y) for x in (1.15, 2.05, 2.95) for y in (39.5, 40.3)])
-texts += [("RGBPOWER REV A", 0, 11.2, 1.2), ("15 V 3 A OUT", 0, 13.4, 1.0), ("USB", -18.1, -8.4, .9), ("ON", -14.6, 7.4, .9), ("ON", W[0] - 4.9, -14.6, .9), ("OFF", W[0] + 5.2, -14.6, .9), ("15V", 6.5, 12.6, .9), ("GND", 12.5, 12.6, .9),
+place["R8"] = (-11.4, 9, 180); place["D3"] = (-14.6, 9, 0); tr("LED_ON", .3, (-12.2, 9), (-13.8, 9)); gv((-15.4, 9), (-16.8, 9)); place["TP2"] = (-8.0, 7.0, 0); place["TP3"] = (12.5, 14.5, 0); gv((12.5, 14.5), (14.4, 14.5))
+
+# ---- side switch: sources up, drains down
+place["Q1"] = (3, 13.5, -90); place["C7"] = (-1.4, 12.2, -90); place["R9"] = (-3.6, 12.6, -90); place["R10"] = (-6.0, 13.4, 180); place["C8"] = (-1.4, 15.8, -90); place["R11"] = (-4.8, 17.3, 180)
+tr("GATE", .3, (1.095, 11.025), (1.095, 13.4), (-5.2, 13.4)); tr("GATE", .3, (-1.4, 13.2), (-1.4, 15.0))
+Z("15V_EDGE", 10, B(-4.4, 16.0, 9.6, 19.4)); Z("15V_EDGE", 11, B(.6, 14.9, 9.6, 17.2)); gv((-5.6, 17.3), (-7.0, 17.3), w=.4)
+place["W3"] = (7.6, 17.2, 0); place["W2"] = (12.4, 17.4, 0); place["W1"] = (-10.0, 17.2, 0); tr("DETECT", .3, (-6.8, 13.4), (-10.0, 13.4), (-10.0, 17.2))
+texts += [("RGBPOWER REV B", -14, 4.6, 1.2), ("DET", -12.6, 17.2, .9), ("15V", 7.6, 14.8, .9), ("GND", 15.2, 17.4, .9), ("USB", -18.1, -8.4, .9), ("ON", -14.6, 7.4, .9), ("ON", W[0] - 4.9, -14.6, .9), ("OFF", W[0] + 5.2, -14.6, .9), ("15V", -5.6, 7.0, .9), ("GND", 12.5, 12.6, .9),
   ("USB-C CHARGER, 45 W OR MORE, WITH 15 V", 0, -3, 1.2, 0, 1), ("FOR PARK BOARDS ONLY", 0, 0, 1.2, 0, 1)]
-P = [(-25, -20), (25, -20), (25, 20), (4, 20), (4, 34), (7, 34), (7, 47), (-7, 47), (-7, 34), (-4, 34), (-4, 20), (-25, 20)]
+P = [(-25, -20), (25, -20), (25, 20), (-25, 20)]
 json.dump(dict(place=place, zones=zones, vias=vias, tracks=T_, texts=texts, refs={"U1": (3.5, -18.4), "U2": (-9.0, 0)}, show=["U1", "U2"], holes={f"H{i + 1}": (x, y) for i, (x, y) in enumerate(((-21, -16), (21, -16), (-21, 16), (21, 16)))},
   silk_y={"J1": [-19.6, 99], "SW1": [-19.6, 99]}, outline=[[P[i], P[(i + 1) % len(P)]] for i in range(len(P))]), open(sys.argv[1], "w"))
