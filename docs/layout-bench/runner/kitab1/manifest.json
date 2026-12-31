@@ -1,0 +1,277 @@
+{
+ "created": "2026-12-26T20:46:41+00:00",
+ "kit": "597d73de6e64512dba1247c3ae6c9e7fa51722dd",
+ "kit_ref": "597d73d",
+ "prompt_template": "docs/layout-bench/suite/prompt.txt",
+ "prompt_sha256": "f29cc9ffd951f1f6f407c361f54ef54c2047b88e091116996784e73fb70e4957",
+ "budget_usd": 60.0,
+ "arms": [
+  {
+   "name": "old",
+   "backend": "agent",
+   "model": "opus",
+   "effort": null,
+   "kit": "6cf407f3ced44b4f591e91b5ee9fa42b97bafdd7"
+  },
+  {
+   "name": "new",
+   "backend": "agent",
+   "model": "opus",
+   "effort": null,
+   "kit": "597d73de6e64512dba1247c3ae6c9e7fa51722dd"
+  }
+ ],
+ "boards": [
+  "pdtap",
+  "hbridge",
+  "sensor",
+  "usbdev",
+  "hvboost"
+ ],
+ "reps": 3,
+ "seed": 20261226,
+ "waves": 5,
+ "runs": [
+  {
+   "id": "old-r1-pdtap",
+   "arm": "old",
+   "board": "pdtap",
+   "rep": 1,
+   "pair": "pdtap-r1",
+   "wave": 4
+  },
+  {
+   "id": "new-r1-pdtap",
+   "arm": "new",
+   "board": "pdtap",
+   "rep": 1,
+   "pair": "pdtap-r1",
+   "wave": 4
+  },
+  {
+   "id": "old-r1-hbridge",
+   "arm": "old",
+   "board": "hbridge",
+   "rep": 1,
+   "pair": "hbridge-r1",
+   "wave": 3
+  },
+  {
+   "id": "new-r1-hbridge",
+   "arm": "new",
+   "board": "hbridge",
+   "rep": 1,
+   "pair": "hbridge-r1",
+   "wave": 3
+  },
+  {
+   "id": "old-r1-sensor",
+   "arm": "old",
+   "board": "sensor",
+   "rep": 1,
+   "pair": "sensor-r1",
+   "wave": 1
+  },
+  {
+   "id": "new-r1-sensor",
+   "arm": "new",
+   "board": "sensor",
+   "rep": 1,
+   "pair": "sensor-r1",
+   "wave": 1
+  },
+  {
+   "id": "old-r1-usbdev",
+   "arm": "old",
+   "board": "usbdev",
+   "rep": 1,
+   "pair": "usbdev-r1",
+   "wave": 2
+  },
+  {
+   "id": "new-r1-usbdev",
+   "arm": "new",
+   "board": "usbdev",
+   "rep": 1,
+   "pair": "usbdev-r1",
+   "wave": 2
+  },
+  {
+   "id": "old-r1-hvboost",
+   "arm": "old",
+   "board": "hvboost",
+   "rep": 1,
+   "pair": "hvboost-r1",
+   "wave": 2
+  },
+  {
+   "id": "new-r1-hvboost",
+   "arm": "new",
+   "board": "hvboost",
+   "rep": 1,
+   "pair": "hvboost-r1",
+   "wave": 2
+  },
+  {
+   "id": "old-r2-pdtap",
+   "arm": "old",
+   "board": "pdtap",
+   "rep": 2,
+   "pair": "pdtap-r2",
+   "wave": 2
+  },
+  {
+   "id": "new-r2-pdtap",
+   "arm": "new",
+   "board": "pdtap",
+   "rep": 2,
+   "pair": "pdtap-r2",
+   "wave": 2
+  },
+  {
+   "id": "old-r2-hbridge",
+   "arm": "old",
+   "board": "hbridge",
+   "rep": 2,
+   "pair": "hbridge-r2",
+   "wave": 4
+  },
+  {
+   "id": "new-r2-hbridge",
+   "arm": "new",
+   "board": "hbridge",
+   "rep": 2,
+   "pair": "hbridge-r2",
+   "wave": 4
+  },
+  {
+   "id": "old-r2-sensor",
+   "arm": "old",
+   "board": "sensor",
+   "rep": 2,
+   "pair": "sensor-r2",
+   "wave": 5
+  },
+  {
+   "id": "new-r2-sensor",
+   "arm": "new",
+   "board": "sensor",
+   "rep": 2,
+   "pair": "sensor-r2",
+   "wave": 5
+  },
+  {
+   "id": "old-r2-usbdev",
+   "arm": "old",
+   "board": "usbdev",
+   "rep": 2,
+   "pair": "usbdev-r2",
+   "wave": 3
+  },
+  {
+   "id": "new-r2-usbdev",
+   "arm": "new",
+   "board": "usbdev",
+   "rep": 2,
+   "pair": "usbdev-r2",
+   "wave": 3
+  },
+  {
+   "id": "old-r2-hvboost",
+   "arm": "old",
+   "board": "hvboost",
+   "rep": 2,
+   "pair": "hvboost-r2",
+   "wave": 4
+  },
+  {
+   "id": "new-r2-hvboost",
+   "arm": "new",
+   "board": "hvboost",
+   "rep": 2,
+   "pair": "hvboost-r2",
+   "wave": 4
+  },
+  {
+   "id": "old-r3-pdtap",
+   "arm": "old",
+   "board": "pdtap",
+   "rep": 3,
+   "pair": "pdtap-r3",
+   "wave": 3
+  },
+  {
+   "id": "new-r3-pdtap",
+   "arm": "new",
+   "board": "pdtap",
+   "rep": 3,
+   "pair": "pdtap-r3",
+   "wave": 3
+  },
+  {
+   "id": "old-r3-hbridge",
+   "arm": "old",
+   "board": "hbridge",
+   "rep": 3,
+   "pair": "hbridge-r3",
+   "wave": 5
+  },
+  {
+   "id": "new-r3-hbridge",
+   "arm": "new",
+   "board": "hbridge",
+   "rep": 3,
+   "pair": "hbridge-r3",
+   "wave": 5
+  },
+  {
+   "id": "old-r3-sensor",
+   "arm": "old",
+   "board": "sensor",
+   "rep": 3,
+   "pair": "sensor-r3",
+   "wave": 5
+  },
+  {
+   "id": "new-r3-sensor",
+   "arm": "new",
+   "board": "sensor",
+   "rep": 3,
+   "pair": "sensor-r3",
+   "wave": 5
+  },
+  {
+   "id": "old-r3-usbdev",
+   "arm": "old",
+   "board": "usbdev",
+   "rep": 3,
+   "pair": "usbdev-r3",
+   "wave": 1
+  },
+  {
+   "id": "new-r3-usbdev",
+   "arm": "new",
+   "board": "usbdev",
+   "rep": 3,
+   "pair": "usbdev-r3",
+   "wave": 1
+  },
+  {
+   "id": "old-r3-hvboost",
+   "arm": "old",
+   "board": "hvboost",
+   "rep": 3,
+   "pair": "hvboost-r3",
+   "wave": 1
+  },
+  {
+   "id": "new-r3-hvboost",
+   "arm": "new",
+   "board": "hvboost",
+   "rep": 3,
+   "pair": "hvboost-r3",
+   "wave": 1
+  }
+ ],
+ "leakscan": "checked by make_checkout.sh per run"
+}

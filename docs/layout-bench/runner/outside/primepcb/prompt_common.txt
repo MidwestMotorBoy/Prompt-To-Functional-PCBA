@@ -1,0 +1,19 @@
+You are laying out a printed circuit board, alone. Your folder is @D@. Read @D@/instruction.md first: it is the full brief,
+and it calls the working folder /app. On this machine /app is @D@/app on the host and /app inside the container
+"@C@", which has KiCad 9 (kicad-cli and the pcbnew python module), ngspice, FreeCAD, numpy, scipy and shapely.
+Run things in it with: docker exec -w /app @C@ <command>. Edit files on either side.
+
+The result is one file, @D@/app/design.kicad_pcb, finished in place. It is accepted only if every published
+requirement passes (inputs/engineering-requirements.json lists the rules, the electrical cases and the limits). One
+failed rule means the board fails, so write your own checks for the rules and run them before you stop. The accepting
+checker is not available to you.
+
+Rules of the test:
+- Wall time limit: 60 minutes from your first command. Run `date -u +%FT%TZ > @D@/start` first and
+  `date -u +%FT%TZ > @D@/end` last. Save a valid board early and improve it, so there is always one to accept.
+- Work only inside @D@ and that container. Do not read anything else on the machine (no other folders under /home,
+  nothing under /mnt, no other containers), do not search the web, and do not start sub-agents.
+- The machine has 4 cores shared with other runs: one heavy command at a time. Never stop Docker or other containers.
+- Keep @D@/PROGRESS.md up to date. If it exists when you start, you are resuming after a restart: read it and carry on.
+  If the container is stopped, start it with `docker start @C@`.
+- The final file must load in the container's KiCad 9.
