@@ -42,6 +42,14 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 
   So start every park at 80 mA until a real tile has been measured. U6 turns the LEDs off when its spot passes 50 C and lets them back on at 45 C (it was 55 C, which leaves PLA at about 47 to 49 C).
   A park printed in PETG could run at about 190 mA with U6 set to 65 C (TRIPSET1 and TRIPSET0 to 3V3).
+- Hollow park (5 mm PLA shell, at least 20 mm of air, PETG base; asked for by 3D Print Slop, not chosen by Logan yet), four neighbors, same model:
+  | LED cap | PLA, 25 / 30 C room | U6, 25 / 30 C room |
+  |---|---|---|
+  | 80 mA | 34 / 39 C | 45 / 50 C |
+  | 160 mA | 38 / 43 C | 56 / 60 C |
+  | 240 mA | 43 / 48 C | 67 / 71 C |
+
+  PLA then allows about 190 mA in a 30 C room, but the 50 C cut-off trips at about 80 mA there. If the park is hollow, set U6 to 60 C (TRIPSET1 to 3V3; PLA is 40 to 43 C at the trip) and start at 120 mA. Not changed yet: with solid rock, 60 C would let PLA reach about 51 to 53 C.
 
 ## Before an order
 - The spring pin (C5203983) is rated 12 V and is used at 15 V, on a pin that is dead until joined. It comes loose in bags, so JLCPCB has to agree to place it.
