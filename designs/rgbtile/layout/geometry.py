@@ -1,7 +1,7 @@
 """geometry.py <out.json>: every coordinate of the rgbtile board. Plain python + shapely. Origin: board centre, y down, mm.
 Angle a is measured from the bottom (+y) towards +x, so P(r, a) = (r sin a, r cos a). The Wi-Fi module sits at a = 180 (top), midway between two
 sockets and on a side with no hole. Logan's angles are these plus 30 degrees: sockets at 30, 90 ... here are 0, 60 ... there.
-Top copper, from the rim: 15 V ring (r 62.5 to 74.4) over the sockets, the DATA ring (r 62.1), then 5V_LED fills the rest. Bottom copper: ground.
+Top copper, from the rim: 15 V ring (r 62.5 to 74.4) with the six side switches in it, then 5V_LED fills the rest. Bottom copper: ground.
 Power block: left of the module, drawn in its own frame turned by 45 degrees (T)."""
 import sys, json, math
 from shapely.geometry import Polygon, LineString, Point, box
@@ -20,7 +20,7 @@ R, EDGE = 75.0, 0.6
 HOLES = {f"H{i + 1}": P(71, a) for i, a in enumerate((0, 120, 240))}
 
 # ---- LEDs: ring in chain order (ref base, radius, angles, KiCad angle minus a)
-OUT = [167, 150, 130, 110, 90, 70, 50, 30, 10, -10, -30, -50, -70, -90, -110, -130, -150, -167]
+OUT = [165, 150, 130, 110, 90, 70, 50, 30, 10, -10, -30, -50, -70, -90, -110, -130, -150, -165]
 MID, INN = list(range(-165, 166, 30)), [150, 90, 30, -30, -90, -150]
 led = {}
 for base, r, A, d in ((100, 57, OUT, 180), (200, 36, MID, 0), (300, 18, INN, 180)):
@@ -41,18 +41,19 @@ for A, n in ((100, 18), (200, 12), (300, 6)):
 a0, b0 = (-9.75, -58.3), (-9.75, -41.4); tr("DO118", .25, L(118, 2.45, -1.6), a0); via("DO118", a0, b0, d=.5); tr("DO118", .25, a0, b0, layer="B.Cu"); tr("DO118", .25, b0, (-7.9, -39.55), L(201, -2.45, 1.6))
 tr("DO212", .25, L(212, 2.45, -1.6), L(212, 4.1, -1.6), (4.0, -30.5), (4.0, -18.0), L(301, -2.45, 1.6))
 
-# ---- sockets underneath, rim copper
-for i in range(6):
-    a = 30 + 60 * i; th = a + 270; o = P(66, a); place[f"J{i + 1}"] = (*o, th, "B")
+# ---- six side switches in the rim, one block each, turned; frame S: t along the rim, r outwards. The block sits in the gap between two outer LEDs
+for k, a in enumerate((40, 100, 140, -140, -80, -20), 1):
     S = lambda t, r: (r * math.sin(math.radians(a)) + t * math.cos(math.radians(a)), r * math.cos(math.radians(a)) - t * math.sin(math.radians(a)))
-    for s in (-1, 1):
-        Z("15V", 20, Polygon([S(s * 4.1, 62.9), S(s * 8.4, 62.9), S(s * 8.4, 69.0), S(s * 4.1, 69.0)]), layer="B.Cu")
-        via("15V", *[S(s * t, r) for t in (6.75, 7.85) for r in (63.5, 64.7, 65.9, 67.1, 68.3)], *[S(s * 5.1, r) for r in (67.1, 68.3)])
-    via("DATA", S(0, 62.15)); tr("DATA", .3, S(0, 64.3), S(0, 62.15), layer="B.Cu")
-    for t, h in ((-7.6, "15V"), (0, "LINK"), (7.6, "15V")): texts.append((h, *S(t, 70.2 if h == "15V" else 71.3), 1.0, a if abs(a - 180) > 90 else a - 180, 1))
+    n = lambda x: f"{x}{k}"; ps = lambda *q: Polygon([S(*x) for x in q]); OUTW = a - 90         # OUTW: a part's pad 1 inwards, pad 2 outwards
+    place[f"Q{k}"] = (*S(-5, 67), 90 + a); place[f"C4{k}1"] = (*S(0, 68.6), a + 90); place[f"R4{k}1"] = (*S(2.4, 68.5), a + 90); place[f"R4{k}2"] = (*S(4.6, 66.85), a + 90)
+    place[f"C4{k}2"] = (*S(-.2, 65.3), a + 90); place[f"R4{k}3"] = (*S(2.2, 63.3), a)
+    tr(n("GATE"), .3, S(-3.095, 69.475), S(-3.095, 67.65), S(4.6, 67.65)); tr(n("GATE"), .3, S(-.2, 67.65), S(-.2, 66.1)); tr(n("DETECT"), .3, S(4.6, 66.05), S(4.6, 62.5), S(4, 61))
+    Z(n("EDGE"), 21, ps((-7.7, 63), (-7.7, 65.9), (-2.2, 65.9), (-2.2, 65.1), (1.9, 65.1), (1.9, 62.8), (-2.4, 62.8), (-2.4, 59.7), (-5.6, 59.7), (-5.6, 63)))
+    via("GND", S(3, 64.6)); tr("GND", .4, S(3, 63.3), S(3, 64.6))
+    for w, t, h in ((1, -4, "15V"), (2, 0, "GND"), (3, 4, "DET")): place[f"W{k}{w}"] = (*S(t, 61), a); texts.append((h, *S(t, 63.2), .9, a if abs(a) < 90 else a - 180, 1))
+    texts.append((f"SIDE {k}", *S(0, 65), 1.0, a if abs(a) < 90 else a - 180, 1))
 Z("15V", 5, sector(62.55, 74.4, -157.5, 157.5))
 arc = lambda r, a0, a1, n=120: [P(r, a0 + (a1 - a0) * i / n) for i in range(n + 1)]
-tr("DATA", .25, *arc(62.15, -150, 160))
 zones.append(dict(net="5V_LED", layer="F.Cu", pri=0, poly=Point(0, 0).buffer(61.75, 128))); zones.append(dict(net="GND", layer="B.Cu", pri=0, poly=Point(0, 0).buffer(R - EDGE, 128)))
 
 # ---- power block, frame T: X towards the module, Y towards the centre
@@ -82,44 +83,47 @@ pt("D2", 18.6, 0, 180)
 Z("5V_LED", 22, TB(-9.6, .1, -6.4, 7.4), layer="B.Cu"); via("5V_LED", *[T(x, y) for x in (-9, -8, -7) for y in (.7, 6.8)])
 
 # ---- Wi-Fi module and what stands around it, board axes
-U4 = (0, -55.2); place["U4"] = (*U4, 0); M = lambda x, y: (U4[0] + x, U4[1] + y)
-via("GND", *[M(x, y) for x in (-.825, .825) for y in (1.725, 3.375)], M(-4, 0), M(4, 0), M(-4, 4), M(4, 4), M(-2, 7.6), M(2, 7.6), M(-4.6, 7.2), M(4.6, 7.2))
-Z("GND", 22, Polygon([M(-7.6, -4.9), M(7.6, -4.9), M(7.6, 9.95), M(-7.6, 9.95)]))
-ypin = lambda n: U4[1] - 3.4 + .85 * (n - 1) if n < 16 else U4[1] + 8.5 - .85 * (n - 31); xb = lambda n: -5.95 + .85 * (n - 16); yb = U4[1] + 9.55
+U4 = (0, -61.5); place["U4"] = (*U4, 0); M = lambda x, y: (U4[0] + x, U4[1] + y)
+Z("GND", 22, box(-6.1, -66.0, 6.1, -50.7)); via("GND", *[M(x, y) for x in (-2, 2) for y in (0, 5, 9)], M(-4.9, 4), M(4.9, 0), M(10.1, 11.2), M(8.9, 11.7), d=.5); tr("GND", .5, M(8.2, 10.5), M(8.9, 11.7))
+yp = lambda n: U4[1] + (2 * n - 5.5 if n < 9 else 40.5 - 2 * n); XI = 5.93                 # y of a side pad; XI: the lane between the corner pads
 # 3.3 V: regulator left of the module, a strip up its left side
 place["U3"] = (-14.6, -45.9, 0); via("GND", (-14.6, -45.9)); tr("GND", .4, (-15.74, -45.9), (-14.6, -45.9))
 place["C11"] = (-18.3, -44.15, -90); K = T(20.25, 0); tr("5V_OR", .8, K, (-18.3, -44.95)); tr("5V_OR", .5, (-18.3, -44.95), (-16.85, -46.75), (-15.74, -46.85)); tr("5V_OR", .3, (-16.85, -46.75), (-16.85, -44.95), (-15.74, -44.95))
 via("GND", (-19.6, -43.35)); tr("GND", .5, (-18.3, -43.35), (-19.6, -43.35))
 place["D3"] = (-13.4, -42.3, 0); tr("5V_OR", .5, (-15.05, -42.3), (-16.2, -42.3), (-16.85, -42.95), (-16.85, -44.95)); tr("USB_5V", .5, (-11.75, -42.3), (-6.0, -42.3), (-3.81, -39.9))
 yv = -46.85
-Z("3V3", 25, box(-14.0, -47.8, -8.0, -46.8), box(-14.0, -47.8, -12.85, -46.5), box(-10.6, -51.2, -8.0, -45.6), box(-8.95, ypin(3) - .25, -8.0, -43.7), box(-8.95, ypin(3) - .25, -6.65, ypin(3) + .2))
+Z("3V3", 25, box(-14.0, -47.8, -8.0, -46.8), box(-14.0, -47.8, -12.85, -46.5), box(-10.6, -51.5, -8.0, -45.6), box(-8.95, -46, -8.0, -43.7))
 place["C12"] = (-10.8, -46.1, 180); via("GND", (-12.0, -44.7)); tr("GND", .5, (-12.0, -46.1), (-12.0, -44.7))
-place["C6"] = (-11.3, -48.6, 180); via("GND", (-13.5, -48.6)); tr("GND", .5, (-12.25, -48.6), (-13.5, -48.6)); place["C7"] = (-10.7, -50.4, 180); via("GND", (-12.6, -50.4)); tr("GND", .5, (-11.5, -50.4), (-12.6, -50.4))
-place["R4"] = (-7.6, -43.8, 0); tr("LED_EN", .25, (xb(16), yb), (xb(16), -43.8)); via("LED_EN", (-5.5, -43.6), d=.5); tr("LED_EN", .25, (-6.8, -43.8), (-5.95, -43.8), (-5.5, -43.6))
-tr("LED_EN", .25, (-5.5, -43.6), (-7.0, -42.1), (-7.0, -40.3), (-22.3, -40.3), e0, layer="B.Cu")
+place["C6"] = (-10.8, -48.35, 180); via("GND", (-13.5, -48.4)); tr("GND", .5, (-12.25, -48.4), (-13.5, -48.4)); place["C7"] = (-10.7, -50.1, 180); via("GND", (-12.6, -50.1)); tr("GND", .5, (-11.5, -50.1), (-12.6, -50.1))
+place["R4"] = (-7.6, -43.8, 0); place["R12"] = (-4.3, -43.9, 180); tr("MCU_LED_EN", .25, (-7.6, yp(7)), (-XI, yp(7)), (-XI, -44.85), (-3.9, -44.85), (-3.5, -44.45), (-3.5, -43.9)); via("LED_EN", (-6.0, -43.2), d=.5); tr("LED_EN", .25, (-6.8, -43.8), (-5.1, -43.9)); tr("LED_EN", .25, (-6.0, -43.8), (-6.0, -43.2))
+tr("LED_EN", .25, (-6.0, -43.2), (-7.0, -42.2), (-7.0, -40.3), (-22.3, -40.3), e0, layer="B.Cu")
+# heat cut-off between the middle and inner rings, away from the converter and the module; both wires come down on the bottom
+X6, Y6 = -3.0, -24.5; place["U6"] = (X6, Y6, 0); place["C14"] = (X6, Y6 - 2.2, 0)
+tr("LED_EN", .25, (-7.0, -40.3), (-7.0, -37.6), (-4.6, -35.2), (-4.6, -29.0), (-5.4, -28.2), (-5.4, -23.4), layer="B.Cu"); via("LED_EN", (-5.4, -23.4), d=.5); tr("LED_EN", .2, (-5.4, -23.4), (-4.1, -24.0), (X6 - .7, Y6 + .5))
+tr("3V3", .3, (-3.3, -48.6), (-3.3, -43.2), (-5.6, -40.9), (-5.6, -38.2), (-3.4, -36.0), (-3.4, -28.2), layer="B.Cu"); via("3V3", (-3.4, -28.2), d=.5); tr("3V3", .3, (-3.4, -28.2), (X6 - .8, Y6 - 2.2)); tr("3V3", .2, (X6 - .8, Y6 - 2.2), (X6 - .8, Y6 - .5)); tr("3V3", .2, (X6 - .7, Y6 - .5), (X6, Y6 - .5), (X6, Y6), (X6 + .7, Y6))
+via("GND", (X6 + 1.9, Y6 - 2.2), (X6 + 1.8, Y6 - .5), (X6 + 1.8, Y6 + .5), (X6 - 1.6, Y6), d=.5); tr("GND", .4, (X6 + .8, Y6 - 2.2), (X6 + 1.9, Y6 - 2.2))
+for x, y in ((1.8, -.5), (1.8, .5), (-1.6, 0)): tr("GND", .2, (X6 + math.copysign(.7, x), Y6 + y), (X6 + x, Y6 + y))
+texts.append(("55C CUT-OFF", X6, Y6 + 2.2, .8))
 # button and EN on the right; 3.3 V crosses below the module on the bottom
-yx = -49.6; via("3V3", (-8.5, yx - .5), (-8.5, yx + .5)); via("3V3", (12.4, yx)); tr("3V3", .5, (-8.5, yx), (12.4, yx), layer="B.Cu")
-place["R5"] = (10.4, -49.3, 180); place["C13"] = (10.4, -50.9, 0); tr("3V3", .4, (11.2, -49.3), (12.4, yx))
-tr("EN", .25, (7.0, ypin(45)), (8.4, ypin(45)), (8.4, -52.4), (9.6, -51.2), (9.6, -49.3)); tr("GND", .4, (11.2, -50.9), L(101, .3, 3.75))
-place["R8"] = (10.4, -47.7, 180); tr("3V3", .4, (11.2, -47.7), (12.4, yx)); q0, q1 = (-5.75, ypin(4)), (8.3, -50.5)
-via("BUTTON", q0, q1, d=.5); tr("BUTTON", .25, (-7, ypin(4)), q0); tr("BUTTON", .25, q0, (7.6, ypin(4)), (8.3, ypin(4) + .7), q1, layer="B.Cu"); tr("BUTTON", .25, q1, (8.3, -47.7), (9.6, -47.7), (9.6, -46.2), (11.4, -44.9))
+yx = -48.6; via("3V3", (-8.5, yx - .5), (-8.5, yx + .5)); via("3V3", (12.4, yx)); tr("3V3", .5, (-8.5, yx), (12.4, yx), layer="B.Cu")
+tr("EN", .25, (-7.6, yp(3)), (-4, yp(3)), (-4, -45.9)); place["R5"] = (-3.2, -47.4, 180); place["C13"] = (-3.2, -45.9, 0); via("3V3", (-1.2, -47.4), d=.5); tr("3V3", .4, (-2.4, -47.4), (-1.2, -47.4)); via("GND", (-1.2, -45.9), d=.5); tr("GND", .4, (-2.4, -45.9), (-1.2, -45.9))
+tr("3V3", .4, (-1.2, -47.4), (-1.2, yx), layer="B.Cu"); place["R11"] = (9.85, -52.2, -90); tr("BOOT_LOW", .25, (7.6, yp(16)), (10.1, yp(16))); tr("GND", .4, (10.1, -51.4), (8.2, -51.0)); tr("GND", .4, (10.1, -51.4), (10.1, -50.3))
+place["R8"] = (10.6, -47.7, 180); tr("3V3", .4, (11.2, -47.7), (12.4, yx)); tr("BUTTON", .25, (7.6, yp(18)), (XI, yp(18)), (XI, -48.0), (XI + .3, -47.7), (9.6, -47.7), (9.6, -46.2), (11.4, -44.9))
 place["SW1"] = (13.6, -44.9, 0); via("GND", (15.83, -46.7)); tr("GND", .5, (15.83, -44.9), (15.83, -46.7))
 # data for the LEDs and the shared wire
-tr("LED_DATA_3V3", .25, (xb(20), yb), (xb(20), -43.7)); via("LED_DATA_3V3", (xb(20), -43.7), (5.5, -43.7), d=.5); tr("LED_DATA_3V3", .25, (xb(20), -43.7), (5.5, -43.7), layer="B.Cu"); tr("LED_DATA_3V3", .25, (5.5, -43.7), (6.6, -43.4), (7.6, -43.4), (8.9, -42.1), (8.9, -41.3), (10.46, -41.3))
+tr("LED_DATA_3V3", .25, (7.6, yp(21)), (4, yp(21)), (4, -45.2), (5.5, -43.7), (6.6, -43.4), (7.6, -43.4), (8.9, -42.1), (8.9, -41.3), (10.46, -41.3)); tr("LED_DATA_3V3", .25, (4, -45.2), (2.3, -45.2), (1.5, -44.4), (1.5, -43.9))
 place["R9"] = (6.6, -42.6, -90); via("GND", (6.6, -40.5)); tr("GND", .4, (6.6, -41.8), (6.6, -40.5))
 place["U5"] = (11.6, -41.3, 0); via("GND", (11.6, -41.3), d=.5); tr("GND", .3, (10.46, -42.25), (11.6, -42.25), (11.6, -40.35), (10.46, -40.35)); place["C9"] = (15.4, -42.2, 0); via("GND", (17.0, -43.0)); tr("GND", .4, (16.2, -42.2), (17.0, -43.0))
 place["R10"] = (15.4, -40.35, 0); tr("LED_DATA_5V", .25, (12.74, -40.35), (14.6, -40.35)); tr("LED_DATA", .25, (16.2, -40.35), (18.2, -42.35), (18.2, -47.0)); place["TP5"] = (18.2, -44.6, 0)
-via("LED_DATA", (18.2, -47.0), (10.9, -53.5), d=.5); tr("LED_DATA", .25, (18.2, -47.0), (14.9, -50.3), (13.6, -52.8), (10.9, -53.5), layer="B.Cu"); tr("LED_DATA", .25, (10.9, -53.5), L(101, -2.45, 1.6))
-via("MCU_DATA", (xb(21), -44.6), (20.0, -45.4), d=.5); tr("MCU_DATA", .25, (xb(21), yb), (xb(21), -44.6)); tr("MCU_DATA", .25, (xb(21), -44.6), (18.9, -44.6), (20.0, -45.4), layer="B.Cu"); tr("MCU_DATA", .25, (20.0, -45.4), (21.2, -45.6), (21.85, -43.9))
-place["R12"] = (21.2, -46.6, -90); place["D4"] = (22.9, -43.9, 0); via("GND", (25.2, -43.9)); tr("GND", .4, (23.95, -43.9), (25.2, -43.9)); via("DATA", P(62.15, 160), (21.2, -48.6)); tr("DATA", .25, P(62.15, 160), (21.2, -57.0), (21.2, -48.6), layer="B.Cu"); tr("DATA", .25, (21.2, -48.6), (21.2, -47.4))
-# USB holes for the first firmware
+via("LED_DATA", (18.2, -47.0), (12.0, -52.6), d=.5); tr("LED_DATA", .25, (18.2, -47.0), (16.9, -48.3), (14.3, -48.3), (13.2, -49.4), (13.2, -51.4), (12.0, -52.6), layer="B.Cu"); tr("LED_DATA", .25, (12.0, -52.6), L(101, -2.45, 1.6))
+# holes for a serial adapter, first firmware
 place["J7"] = (-3.81, -39.6, 90); place["R7"] = (-.1, -43.1, 90); place["R6"] = (1.5, -43.1, 90)
-tr("MCU_D-", .25, (xb(23), yb), (xb(23), -44.2)); tr("MCU_D+", .25, (xb(24), yb), (xb(24), -45.1), (1.5, -44.1)); tr("USB_D-", .25, (-.1, -42.3), (-1.27, -41.1), (-1.27, -39.6)); tr("USB_D+", .25, (1.5, -42.3), (1.27, -39.6))
+tr("MCU_TX", .25, (7.6, yp(22)), (0, yp(22)), (0, -44.4), (-.1, -43.9)); tr("SET_TX", .25, (-.1, -42.3), (-1.27, -41.1), (-1.27, -39.6)); tr("SET_RX", .25, (1.5, -42.3), (1.27, -39.6))
 # loose parts
 place["C10"] = (*P(46, 135), 45); q = rot((2.4, 0), 45, P(46, 135)); via("GND", q); tr("GND", .5, rot((.95, 0), 45, P(46, 135)), q)
 place["TP2"] = (*P(46, 100), 0); place["TP3"] = (14.4, -48.7, 0); tr("3V3", .4, (12.4, yx), (14.4, -48.7)); place["TP4"] = (*P(46, 80), 0); q = P(48.5, 80); via("GND", q); tr("GND", .6, P(46, 80), q)
-texts += [("PARK BOARD", 0, -5.0, 1.5), ("RGBTILE REV A", 0, -2.2, 1.2), ("36 RGBW  15V IN", 0, .2, 1.0), ("NAME", 0, 3.2, 1.0), ("____________", 0, 5.2, 1.2),
-  ("USB SETUP", 0, -37.4, .9), ("BUTTON", 13.9, -47.05, .8), ("5V", *T(16.0, -1.6), .9), ("LED5V", *P(43.6, 97), .9), ("GND", *P(43.4, 84), .9), ("PARK BOARD - 15 V LINKS", 0, 0, 2.0, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 4, 1.5, 0, 1), ("PINS 15V GND DATA GND 15V", 0, 8, 1.5, 0, 1)]
+texts += [("PARK BOARD", 0, -5.0, 1.5), ("RGBTILE REV B", 0, -2.2, 1.2), ("36 RGBW  15V IN", 0, .2, 1.0), ("NAME", 0, 3.2, 1.0), ("____________", 0, 5.2, 1.2),
+  ("5V TX RX GND", 0, -37.4, .9), ("BUTTON", 14.3, -47.05, .8), ("5V", *T(16.0, -1.6), .9), ("LED5V", *P(43.6, 97), .9), ("GND", *P(43.4, 84), .9), ("PARK BOARD", 0, 0, 2.0, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 4, 1.5, 0, 1), ("SOLDER SIDE WIRES HERE, THEN GLUE THEM", 0, 8, 1.5, 0, 1)]
 show = ["U1", "U2", "F1", "L1"]; refs = {"U1": T(-3.0, -2.9), "U2": T(8.2, 6.6), "L1": T(5.4, -5.3), "F1": P(53, 237)}
 def ring(p): return [[round(x, 4), round(y, 4)] for x, y in p.simplify(0.003).exterior.coords[:-1]]
 Zo = []

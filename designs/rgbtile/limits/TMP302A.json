@@ -1,0 +1,46 @@
+{
+ "part": "TMP302A",
+ "pdf": "tmp302.pdf (TI SBOS488E, read 2026-12-31, not in the repo)",
+ "abs_max": [
+  {
+   "pins": [
+    "VS"
+   ],
+   "max_v": 4,
+   "page": 4,
+   "quote": "Voltage Supply 4 V"
+  },
+  {
+   "pins": [
+    "OUT"
+   ],
+   "max_v": 4,
+   "page": 4,
+   "quote": "Output pin (OUT) -0.5 to 4 V"
+  },
+  {
+   "pins": [
+    "TRIPSET0",
+    "TRIPSET1",
+    "HYSTSET"
+   ],
+   "max_v": 0.3,
+   "follows": "VS",
+   "page": 4,
+   "quote": "Input pin max VS + 0.3 and <= 4 V"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VS"
+   ],
+   "max_v": 3.6,
+   "page": 4,
+   "quote": "Power supply voltage 1.4 to 3.6 V"
+  }
+ ],
+ "notes": [
+  "Trip point 50 C; TRIPSET0 = VS adds 5, TRIPSET1 = VS adds 10. HYSTSET = GND: 5 C. OUT open drain, pull-up 10k to 100k."
+ ]
+}

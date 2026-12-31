@@ -2,7 +2,7 @@
 # JLC 2 layers 1 oz. Copper spacing here is 0.15 mm or more; the process needs 0.1.
 (rule "Copper to board edge, Logan's 0.5 mm"
 	(constraint edge_clearance (min 0.5mm))
-	(condition "A.Type != 'Pad'"))
+	(condition "A.Type != 'Pad' && B.Type != 'Pad'"))
 (rule "PTH annular ring"
 	(constraint annular_width (min 0.18mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'"))

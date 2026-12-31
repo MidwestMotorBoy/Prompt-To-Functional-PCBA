@@ -1,0 +1,33 @@
+{
+ "part": "ESP-12F",
+ "pdf": "Ai-Thinker ESP-12F V1 (LCSC C82891), read 2026-12-31, not in the repo",
+ "abs_max": [
+  {
+   "pins": [
+    "VCC"
+   ],
+   "max_v": 3.6,
+   "page": 5,
+   "quote": "Power Supply Voltage 3.0V ~ 3.6V Typical 3.3V Current >500mA"
+  },
+  {
+   "pins": [
+    "EN",
+    "GPIO0",
+    "GPIO13",
+    "GPIO3/RXD",
+    "GPIO1/TXD",
+    "GPIO15"
+   ],
+   "max_v": 3.6,
+   "page": 8,
+   "quote": "VIL/VIH max 0.25VIO / 3.6 V"
+  }
+ ],
+ "notes": [
+  "Pin diagram figure 2.1 read against KiCad's ESP-12E symbol 2026-12-31: all 22 equal.",
+  "Application circuit: 10k pull-ups on RST, EN and GPIO0, 10k to ground on GPIO15, 10 uF and 100 nF. RST already has 12k and 1 uF inside the module (section 6).",
+  "Run mode: GPIO15 low, GPIO0 high, GPIO2 high, TXD0 high. Download mode: GPIO0 low.",
+  "VCC supply must give 0.5 A."
+ ]
+}
