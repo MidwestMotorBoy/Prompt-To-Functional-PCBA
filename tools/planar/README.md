@@ -12,7 +12,7 @@ Transformers and 6-layer parts (example `designs/planarllc`):
 - `winding6.py footprints|resistance <core>`: 4 : 2 + 2 turn transformer and 2-turn inductor for an E22 core, with the same shorted-turn, via and pad checks.
 - `box3d.py`: 3-D field model for self and leakage inductance, fringing and end turns included. Run it alone to compare with the maker's AL values.
 - `window.py` `admittance()` / `windings()`: AC resistance of coupled windings.
-- `copper_dump.py` (KiCad's python) and `heat3d.py`: 3-D temperature of a finished board with its cores. Job file format in the script; `designs/planarllc/layout/heat.sh` shows the use.
+- `copper_dump.py` (KiCad's python) and `heat3d.py`: 3-D temperature of a finished board with its cores. Job file format in the script; `designs/planarllc/layout/heat.sh` shows the use. A core can have its own `core` and `spacer`, and `windings` names a file with other windings (8 layers, two core sizes: `designs/planarllc8`).
 - `picture6.py`: drawing of all six layers.
 
 Needs pyamg, numpy, scipy, shapely, gmsh (`apt-get install libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1`), scikit-fem. The winding pattern is fixed at three turns; another count needs new `TABS`.
