@@ -20,8 +20,8 @@ def draw(s):
     s.title("Test points", 112, y - 7)
     for i, n in enumerate(("5V", "5V_LED", "3V3", "GND")):
         x = 115 + 8 * i; s.add(f"TP{i + 1}", x, y, text="t"); s.w((x, y), (x, y + 1)); s.gnd(n, (x, y + 1)) if n == "GND" else s.lab(n, (x, y + 1), "d")
-    s.title("Heat cut-off at 55 °C", 8, 76); s.pwr("3V3", (12, 84)); s.v("C14", 12, 84, 91, text="r"); gnd(12, 91)
-    s.add("U6", 36, 86, text=(36, 80, "c")); s.w((12, 84), (26, 84)); s.w((26, 84), "U6.VS"); s.w((26, 84), (26, 85), "U6.TRIPSET0"); s.w("U6.TRIPSET1", (28, 86), (28, 87)); s.w("U6.HYSTSET", (28, 87)); s.w((28, 87), (28, 88)); s.w("U6.GND", (28, 88)); s.w((28, 88), (28, 91)); gnd(28, 91)
+    s.title("Heat cut-off at 50 °C", 8, 76); s.pwr("3V3", (12, 84)); s.v("C14", 12, 84, 91, text="r"); gnd(12, 91)
+    s.add("U6", 36, 86, text=(36, 80, "c")); s.w((12, 84), "U6.VS"); s.w("U6.TRIPSET0", (28, 85), (28, 86)); s.w("U6.TRIPSET1", (28, 86)); s.w((28, 86), (28, 87)); s.w("U6.HYSTSET", (28, 87)); s.w((28, 87), (28, 88)); s.w("U6.GND", (28, 88)); s.w((28, 88), (28, 91)); gnd(28, 91)
     s.title("LED supply on or off", 56, 76); s.lab("MCU_LED_EN", (58, 86), "l"); s.w((58, 86), (62, 86)); s.h("R12", 86, 62, 70, text="t"); s.w((70, 86), (73, 86)); s.w((73, 86), (78, 86)); s.v("R4", 78, 79, 86, text="r"); s.pwr("3V3", (78, 79)); s.w((78, 86), (86, 86)); s.lab("LED_EN", (86, 86), "r")
     s.w("U6.OUT", (44, 84), (44, 93), (73, 93), (73, 86))
-    s.para("LED_EN high lights the LEDs. The Wi-Fi module can pull it low through R12 to turn them off. If the board passes 55 °C, U6 holds it low until the board is back at 50 °C, whatever the module says.", 98, 82, 46)
+    s.para("LED_EN high lights the LEDs. The Wi-Fi module can pull it low through R12 to turn them off. If the board passes 50 °C, U6 holds it low until the board is back at 45 °C, whatever the module says.", 98, 82, 46)

@@ -24,7 +24,7 @@ def make(b, name, dy):
         elif f.startswith("SideBlock"): put(box(3, 10, 2).translate((0, 3.2, 0)), x, y, a, "block_" + r, gold)
         elif f.startswith("ESP-12"): put(box(16, 24, .8).union(box(12.2, 15, 3.5).translate((0, -3.5, 0))), x, y, a, "wifi_module", black)
         elif f.startswith("USB_C"): put(box(8.94, 7.35, 3.2), x, y, a, "usb_c", cq.Color(.7, .7, .7))
-        elif f.startswith("SW_SPDT"): put(box(6.7, 2.7, 1.4), x, y, a, "slide_switch", black)
+        elif f.startswith("SW_SPDT"): put(box(6.7, 2.8, 1.4).union(box(1.3, 1.45, 1.0).translate((-.8, 2.125, .2))).union(box(1.3, 1.45, 1.0).translate((.8, 2.125, .2))), x, y, a, "slide_switch_lever_in_both_positions", black)
         else:
             k = [k for k in SIZE if f == k or f.startswith(k + "_") or f.startswith(k) and k[-1].isdigit() and not f[len(k):len(k) + 1] == "-"]
             if k: put(box(*SIZE[max(k, key=len)]), x, y, a, r, white if r[0] == "D" and "WS2812" in f else black)

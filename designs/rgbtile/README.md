@@ -28,11 +28,20 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 
 ## Numbers, all calculated or simulated, none measured
 - Tile: about 1.8 W from 15 V with WLED set to 240 mA. The LED supply latches off at about 0.35 A.
-- Group limit 0.9 A nominal, because one 1 A spring pin can end up carrying it all: seven parks at full brightness, more when dimmed. Never two power boards on one group.
+- Group limit 0.9 A nominal, because one 1 A spring pin can end up carrying it all: seven parks at 240 mA each by current; heat asks for less, see below. Never two power boards on one group.
 - Side switch, generic transistor models: on 17 to 48 ms after contact, at most 3.1 W for a few ms in one AO3401A with one dark park, 14 W with ten dark parks joined at once.
   The AO3401A data sheet allows about 12 W for 10 ms, so join parks to a live group a few at a time, or with the switch off.
-- Heat, bare board in still air at full brightness, passing 1 A on: average 10 C above room, LEDs 12 to 16 C, 21 C at the converter. Inside a closed print it will be warmer; not modelled.
-  U6 turns the LEDs off when its spot on the board passes 55 C and lets them back on at 50 C.
+- Heat, bare board in still air at full brightness, passing 1 A on: average 10 C above room, LEDs 12 to 16 C, 21 C at the converter. 
+- Heat in the print (`sim/closed_tile.py`, hand model with guessed plastics, roughly a third of the rise either way, 25 C room, all heat counted). The hottest PLA is the underside of rock 5 mm above the board.
+  | Tile | LED cap | Board | U6 | PLA |
+  |---|---|---|---|---|
+  | alone | 240 mA | 48 C | 50 C | 43 C |
+  | four neighbors, next to the power board | 240 mA | 66 C | 71 C | 59 C |
+  | the same | 120 mA | 50 C | 53 C | 46 C |
+  | the same | 80 mA | 45 C | 47 C | 42 C |
+
+  So start every park at 80 mA until a real tile has been measured. U6 turns the LEDs off when its spot passes 50 C and lets them back on at 45 C (it was 55 C, which leaves PLA at about 47 to 49 C).
+  A park printed in PETG could run at about 190 mA with U6 set to 65 C (TRIPSET1 and TRIPSET0 to 3V3).
 
 ## Before an order
 - The spring pin (C5203983) is rated 12 V and is used at 15 V, on a pin that is dead until joined. It comes loose in bags, so JLCPCB has to agree to place it.

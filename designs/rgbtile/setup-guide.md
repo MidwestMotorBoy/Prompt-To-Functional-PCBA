@@ -24,7 +24,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 | Length | 15 |
 | Data GPIO | 3 |
 | Color order | GRB |
-| Maximum current | 240 mA for up to seven parks on one supply, 120 mA for up to eleven |
+| Maximum current | 80 mA to start with, for heat. Raise it only after a closed tile has been measured; never above 240 mA |
 | Milliamps per LED | custom, 36 mA |
 | Relay GPIO | 13, active high |
 | Button GPIO | 0 |
@@ -32,7 +32,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 White: the LEDs mix it from red, green and blue, and all three at full look a little warm or pink through the print. Start from red 150, green 210, blue 255, adjust by eye, and save it as a preset. This is a guess to start from, not a measured value.
 
 Rows, in WLED's numbering: 0 to 2, 3 to 6 (back again), 7 to 10, 11 to 14 (back again).
-If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than 55 C and will come back by itself. Check the maximum current, then turn the light off and on.
+If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than 50 C and will come back by itself. Check the maximum current, then turn the light off and on.
 
 ## 4. Home Assistant
 Home Assistant finds each park by itself: Settings, Devices and services, WLED, Add. Each park is its own light with its own name. Group them there to switch all at once.
