@@ -65,7 +65,9 @@
   }
  ],
  "skip_checks": {
-  "S2BENCH5.V.15V": "U2 is off at 5 V by its UVLO divider; checked as state uv instead"
+  "S2BENCH5.V.15V": "U2 is off at 5 V by its UVLO divider; checked as state uv instead",
+  "S5.VLOAD.15V": "the limit is 0.9 A and latches: load at 0.75 A, trip in LIMIT",
+  "S2BENCH5.LED.D3": "U2 is off at 5 V in, so the white ON light must stay dark"
  },
  "functional": [
   {

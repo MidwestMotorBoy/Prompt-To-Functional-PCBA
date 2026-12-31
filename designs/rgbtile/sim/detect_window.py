@@ -1,6 +1,6 @@
 """detect_window.py: which contact on the DETECT block switches a side on? Steady state, needs ngspice.
 Only the neighbour's HERE pin (27k to ground) may do it. GND must not (Q5k, the lock-out transistor, holds the gate off when the block is pulled too low),
-nor a dead 15 V pin (470k to ground, too weak), nor an open or a live 15 V. Swept over supply, temperature, transistor gain and Vbe. Prints the worst gate drive in volts."""
+nor an open or a live 15 V. A dead 15 V pin of a DARK tile is a known gap: behind its 470k sits the body diode of that tile's AO3401A into empty capacitors and R1 + R2 (113k), and that can switch a side on (last line). Swept over supply, temperature, transistor gain and Vbe. Prints the worst gate drive in volts."""
 import subprocess, tempfile, itertools, sys
 from concurrent.futures import ThreadPoolExecutor
 RG, RD, RH, RP, RA, RB, RBLEED = 33e3, 10e3, 27e3, 100e3, 4.7e3, 62e3, 470e3
@@ -31,7 +31,7 @@ print v(bus)-v(g) v(bus)-v(d)
     with tempfile.NamedTemporaryFile("w", suffix=".cir") as f:
         f.write(c); f.flush(); o = subprocess.run(["ngspice", "-b", f.name], capture_output=True, text=True).stdout
     return [float(l.split("=")[1]) for l in o.splitlines() if l.startswith("v(bus)-v(")]
-L = {"HERE pin": f"R1 d 0 {RH}", "HERE pin, 2k of dirt": f"R1 d 0 {RH + 2e3}", "GND pin": "R1 d 0 .1", "GND pin, 500 ohm of dirt": "R1 d 0 500", "dead 15 V pin": f"R1 d 0 {RBLEED}", "open": "R1 d 0 1g", "live 15 V pin": "R1 d bus .1"}
+L = {"HERE pin": f"R1 d 0 {RH}", "HERE pin, 2k of dirt": f"R1 d 0 {RH + 2e3}", "GND pin": "R1 d 0 .1", "GND pin, 500 ohm of dirt": "R1 d 0 500", "dead 15 V pin, its bus live": f"R1 d 0 {RBLEED}", "open": "R1 d 0 1g", "live 15 V pin": "R1 d bus .1", "dead 15 V pin, dark tile": f"R1 d 0 {RBLEED}\nDb d nb DB\nR2 nb 0 113k\n.model DB D(Is=1e-10 Rs=.05)"}
 if __name__ == "__main__":
     S = list(itertools.product((13.2, 15, 17.4), (0, 25, 60), (100, 300), (.3, 1, 3)))
     with ThreadPoolExecutor(8) as ex:

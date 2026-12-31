@@ -1,12 +1,12 @@
 {
  "board": "rgbtile",
- "generated": "2026-12-31T22:39:06Z",
+ "generated": "2026-12-31T22:57:15Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "7d282df56506",
-  "constraints": "5cbbe5faa810",
-  "hints": "e2a5d8f35c48",
-  "limits": "f9ebcc9c604f"
+  "netlist": "ec840184a897",
+  "constraints": "2c39eb3648a7",
+  "hints": "8e90e30ed229",
+  "limits": "4341539a8959"
  },
  "grade": null,
  "sources": [
@@ -51,7 +51,7 @@
    "why": "First full voltage from a limited supply. About 0.25 W idle for the module is 20 to 30 mA at 15 V, with short peaks near 90 mA.",
    "ceiling_v": 17.4,
    "never_v": 35.0,
-   "limited_by": "constraints max_v of EDGE2 on EDGE2 (declared 17.4 V)",
+   "limited_by": "constraints max_v of 15V_TILE on 15V_TILE (declared 17.4 V)",
    "unverified_limits": [],
    "nets_touched": [
     "15V",
@@ -487,6 +487,7 @@
     "S2USB5.V.3V3",
     "S2USB5.V.U1.EN",
     "S2USB5.V.U2.EN",
+    "S2USB5.V.BOOT_HIGH",
     "S2USB5.V.BUTTON",
     "S2USB5.V.EN",
     "S2USB5.V.LED_EN",
@@ -502,7 +503,7 @@
   {
    "id": "S2BENCH15",
    "title": "First power: bench supply on a side's bus",
-   "setup": "Bench supply on 15V (clip leads on F1's end marked 15V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 15 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 16 V by hand (ceiling 17.4 V: constraints max_v of EDGE2 on EDGE2 (declared 17.4 V)).",
+   "setup": "Bench supply on 15V (clip leads on F1's end marked 15V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 15 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 16 V by hand (ceiling 17.4 V: constraints max_v of 15V_TILE on 15V_TILE (declared 17.4 V)).",
    "source": "bench15",
    "state": "bench15_blank",
    "checks": [
@@ -512,7 +513,6 @@
     "S2BENCH15.V.EDGE2",
     "S2BENCH15.V.EDGE3",
     "S2BENCH15.V.EDGE4",
-    "S2BENCH15.V.USB_5V",
     "S2BENCH15.V.15V_TILE",
     "S2BENCH15.V.5V",
     "S2BENCH15.V.5V_LED",
@@ -520,6 +520,7 @@
     "S2BENCH15.V.3V3",
     "S2BENCH15.V.U1.EN",
     "S2BENCH15.V.U2.EN",
+    "S2BENCH15.V.BOOT_HIGH",
     "S2BENCH15.V.BUTTON",
     "S2BENCH15.V.DETECT1",
     "S2BENCH15.V.DETECT2",
@@ -546,7 +547,6 @@
     "S5.RING.HL_BUCK",
     "S5.VLOAD.3V3",
     "S5.VLOAD.5V",
-    "S5.VLOAD.5V_LED",
     "S5.TEMP.D101",
     "S5.TEMP.D102",
     "S5.TEMP.D103",
@@ -587,7 +587,9 @@
     "S6.SIDE.join",
     "S6.SHIFT",
     "S6.CUTOFF",
-    "S6.HEAT"
+    "S6.HEAT",
+    "S6.LEDTRIP",
+    "S6.BACKFEED"
    ]
   }
  ],
@@ -1204,6 +1206,24 @@
    "hazardous": false
   },
   {
+   "id": "S2USB5.V.BOOT_HIGH",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "BOOT_HIGH",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U4.GPIO2 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "BOOT_HIGH",
+   "hazardous": false
+  },
+  {
    "id": "S2USB5.V.BUTTON",
    "stage": "S2USB5",
    "kind": "v",
@@ -1378,22 +1398,6 @@
    "net": "EDGE4"
   },
   {
-   "id": "S2BENCH15.V.USB_5V",
-   "stage": "S2BENCH15",
-   "kind": "v",
-   "what": "USB_5V stays off",
-   "measure": "DMM DC volts to GND",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "not powered in this state: no path from the applied source",
-   "feeds": "power sequencing / default-off design intent",
-   "hazardous": false,
-   "net": "USB_5V"
-  },
-  {
    "id": "S2BENCH15.V.15V_TILE",
    "stage": "S2BENCH15",
    "kind": "v",
@@ -1515,6 +1519,24 @@
    "basis": "resistor network with blank firmware; on, passes 5.00 V (EN at 3.30 V against 1.2 V (assumed 1.2 V (no threshold in the limits file)))",
    "feeds": "enable divider / default state",
    "net": "LED_EN",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH15.V.BOOT_HIGH",
+   "stage": "S2BENCH15",
+   "kind": "v",
+   "what": "BOOT_HIGH",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 3.3,
+    "min": 3.125,
+    "max": 3.475,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed; U4.GPIO2 must be high-impedance (blank firmware)",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "BOOT_HIGH",
    "hazardous": false
   },
   {
@@ -1741,23 +1763,6 @@
    "basis": "constraints current_a",
    "feeds": "output capacitance and copper width",
    "net": "5V",
-   "hazardous": false
-  },
-  {
-   "id": "S5.VLOAD.5V_LED",
-   "stage": "S5",
-   "kind": "v",
-   "what": "5V_LED at its declared load 0.4 A",
-   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
-   "expect": {
-    "value": 5.05,
-    "min": 4.797,
-    "max": 5.303,
-    "unit": "V"
-   },
-   "basis": "constraints current_a",
-   "feeds": "output capacitance and copper width",
-   "net": "5V_LED",
    "hazardous": false
   },
   {
@@ -2156,7 +2161,7 @@
    "id": "S6.SIDE.dead",
    "stage": "S6",
    "kind": "v",
-   "what": "each of the 8 spring pins and blocks marked 15 V with no neighbor, board powered",
+   "what": "each of the 8 spring pins and blocks marked 15 V with no neighbor, board powered, one second after power comes on (they jump to about 13 V for some 0.1 s, harmless)",
    "measure": "DMM, 15 V contact to GND on every side",
    "expect": {
     "min": 0,
@@ -2202,10 +2207,10 @@
    "id": "S6.SHIFT",
    "stage": "S6",
    "kind": "text",
-   "what": "two tiles pushed together one contact over, both ways, and upside down",
+   "what": "two bare boards pushed together one contact over (5 mm), supply limited to 0.2 A",
    "measure": "DMM on the unpowered tile",
    "expect": {
-    "ok": "second tile stays dead, nothing warms"
+    "ok": "the second board stays dark and nothing warms. The live board's own 15 V contacts MAY come on in this position: known, the print has to prevent it"
    },
    "basis": "sim/slide_cases.py, slide_short.py",
    "feeds": "contact spacing",
@@ -2239,6 +2244,36 @@
    "feeds": "brightness cap, R13, how high the park starts",
    "net": null,
    "hazardous": false
+  },
+  {
+   "id": "S6.LEDTRIP",
+   "stage": "S6",
+   "kind": "text",
+   "what": "LED supply holds 0.28 A and cuts off above that",
+   "measure": "electronic load on TP2, raised slowly",
+   "expect": {
+    "ok": "about 5 V at 0.28 A; latches off between 0.31 and 0.40 A; back after the light is switched off and on"
+   },
+   "basis": "TPS2553-1 with 75k",
+   "feeds": "LED current limit",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.BACKFEED",
+   "stage": "S6",
+   "kind": "v",
+   "what": "no 5 V comes out of the setup header while the board runs from 15 V",
+   "measure": "10k from the 5V hole to GND, DMM across it",
+   "expect": {
+    "min": 0,
+    "max": 0.3,
+    "unit": "V"
+   },
+   "basis": "D3 blocks",
+   "feeds": "safe to plug in an adapter",
+   "net": "USB_5V",
+   "hazardous": false
   }
  ],
  "hazards": [
@@ -2252,7 +2287,7 @@
   },
   {
    "rule": "15V: never above 35.0 V; keep the supply at or under 17.4 V (OVP 16.0 V, set by hand)",
-   "why": "constraints max_v of EDGE2 on EDGE2 (declared 17.4 V)"
+   "why": "constraints max_v of 15V_TILE on 15V_TILE (declared 17.4 V)"
   },
   {
    "rule": "Never connect the serial adapter's 5 V while clipping leads to other rails; its signals must be 3.3 V",
@@ -2263,8 +2298,14 @@
    "why": "14 W for a few ms in one AO3401A with ten dark parks joined at once (sim/seam_lean.py)"
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "level": "info",
+   "text": "2 generated checks left out by hints.json skip_checks (reasons in the hints file): S2BENCH15.V.USB_5V, S5.VLOAD.5V_LED"
+  }
+ ],
  "decisions": [
+  "LED current limit",
   "LED type and color order; placement turned the right way",
   "PLA safety; whether R13 may be fitted",
   "R4k values, C4k1",
@@ -2288,6 +2329,7 @@
   "pull-up / divider values",
   "regulator feedback resistors / part choice",
   "replace the regulator",
+  "safe to plug in an adapter",
   "stop and find the short if it does",
   "thermal derating and copper area; calibrates the thermal model"
  ],

@@ -18,11 +18,41 @@
    97.6
   ],
   "copper_layers": 2,
-  "holes": 297,
+  "holes": 300,
   "min_drill": 0.3,
   "large_pads": [
    {
-    "pad": "P33.1, net HERE3",
+    "pad": "B41.1, net EDGE4",
+    "mm2": 21.84,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "B12.1, net GND",
+    "mm2": 21.84,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "P12.1, net GND",
+    "mm2": 5.12,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "P31.1, net EDGE3",
+    "mm2": 5.12,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "B43.1, net DETECT4",
+    "mm2": 21.84,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "P22.1, net GND",
     "mm2": 5.12,
     "paste": 1.0,
     "vias": 0
@@ -34,20 +64,20 @@
     "vias": 0
    },
    {
-    "pad": "P43.1, net HERE4",
+    "pad": "B13.1, net DETECT1",
+    "mm2": 21.84,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "P33.1, net HERE3",
     "mm2": 5.12,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "P32.1, net GND",
-    "mm2": 5.12,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "P11.1, net EDGE1",
-    "mm2": 5.12,
+    "pad": "B22.1, net GND",
+    "mm2": 21.84,
     "paste": 1.0,
     "vias": 0
    },
@@ -58,7 +88,7 @@
     "vias": 0
    },
    {
-    "pad": "B11.1, net EDGE1",
+    "pad": "B42.1, net GND",
     "mm2": 21.84,
     "paste": 1.0,
     "vias": 0
@@ -76,55 +106,7 @@
     "vias": 0
    },
    {
-    "pad": "B23.1, net DETECT2",
-    "mm2": 21.84,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "P31.1, net EDGE3",
-    "mm2": 5.12,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "P12.1, net GND",
-    "mm2": 5.12,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B22.1, net GND",
-    "mm2": 21.84,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B43.1, net DETECT4",
-    "mm2": 21.84,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B21.1, net EDGE2",
-    "mm2": 21.84,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B12.1, net GND",
-    "mm2": 21.84,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B31.1, net EDGE3",
-    "mm2": 21.84,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "P22.1, net GND",
+    "pad": "P43.1, net HERE4",
     "mm2": 5.12,
     "paste": 1.0,
     "vias": 0
@@ -136,7 +118,37 @@
     "vias": 0
    },
    {
-    "pad": "B42.1, net GND",
+    "pad": "B21.1, net EDGE2",
+    "mm2": 21.84,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "P11.1, net EDGE1",
+    "mm2": 5.12,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "B11.1, net EDGE1",
+    "mm2": 21.84,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "P42.1, net GND",
+    "mm2": 5.12,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "B31.1, net EDGE3",
+    "mm2": 21.84,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "B23.1, net DETECT2",
     "mm2": 21.84,
     "paste": 1.0,
     "vias": 0
@@ -148,20 +160,8 @@
     "vias": 0
    },
    {
-    "pad": "P42.1, net GND",
+    "pad": "P32.1, net GND",
     "mm2": 5.12,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B13.1, net DETECT1",
-    "mm2": 21.84,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B41.1, net EDGE4",
-    "mm2": 21.84,
     "paste": 1.0,
     "vias": 0
    }
@@ -172,10 +172,20 @@
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
-   "what": "SMD pad with no paste (TP4.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare",
+   "what": "SMD pad with no paste (TP3.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare",
    "at": [
-    136.0,
-    122.0
+    125.7,
+    97.7
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP5.1, net LED_DATA, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    149.0,
+    77.0
    ]
   },
   {
@@ -202,20 +212,10 @@
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
-   "what": "SMD pad with no paste (TP3.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare",
+   "what": "SMD pad with no paste (TP4.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare",
    "at": [
-    125.7,
-    97.7
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "top paste",
-   "what": "SMD pad with no paste (TP5.1, net LED_DATA, 1.76 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    149.0,
-    77.0
+    136.0,
+    122.0
    ]
   }
  ]

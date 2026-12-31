@@ -14,7 +14,9 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 
 ## Contacts
 - Seen from outside: spring pins right of the middle, GND 6, HERE 11, 15 V 16 mm; blocks left of it, GND 6, DETECT 11, 15 V 16 mm. Contact row 15.35 mm above the table.
-- A side switches on only for the neighbor's 27k resistor. A ground pin, a dead 15 V pin or a live 15 V pin on DETECT leaves it off (`sim/detect_window.py`), so tiles that sit one contact over stay dead.
+- A side switches on only for the neighbor's 27k resistor. A ground pin or a live 15 V pin on DETECT leaves it off (`sim/detect_window.py`).
+- Known gap, found in review: tiles pushed together one contact over (3 to 7 mm) CAN switch a live side on, because DETECT then sits on the dark tile's 15 V pin, whose empty capacitors look much like the 27k. The dark tile stays dark. If the live contact also touches the neighbor's ground block it drops to about 0 V and at most 2 mA flows, since that ground returns only through 27k (`sim/shift_block.py`). A real short needs a second fault too, and then the power board's limit cuts off the group.
+  What closes it is the print: 2.5 mm bumps and pockets on every side (3D Print Slop, in their model) keep the faces apart when out of place. Circuit options, not used: a second AO3401A per side (about $0.20 to $0.40 a park and a new layout; better, but not proven off in the worst corner), HERE and GND swapped (worse, can feed a dark tile backwards), other spacing (moves the gap to another offset).
 - When the neighbor leaves, the current falls below 1 A within 20 ms, before the pins can reach a wrong block (`sim/seam_lean.py`, `sim/slide_cases.py`, `sim/slide_short.py`).
 
 ## Changed from the written request
@@ -28,7 +30,7 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 
 ## Numbers, all calculated or simulated, none measured
 - Tile: about 1.8 W from 15 V with WLED set to 240 mA. The LED supply latches off at about 0.35 A.
-- Group limit 0.9 A nominal, because one 1 A spring pin can end up carrying it all: seven parks at 240 mA each by current; heat asks for less, see below. Never two power boards on one group.
+- Group limit 0.9 A nominal, because one 1 A spring pin can end up carrying it all: allowing for its lowest limit, a 14.25 V charger and radio peaks: five parks at 240 mA, seven at 160 mA. The start caps below are lower. A short in one park cuts off the whole group. Never two power boards on one group.
 - Side switch, generic transistor models: on 17 to 48 ms after contact, at most 3.1 W for a few ms in one AO3401A with one dark park, 14 W with ten dark parks joined at once.
   The AO3401A data sheet allows about 12 W for 10 ms, so join parks to a live group a few at a time, or with the switch off.
 - Heat, bare board in still air at full brightness, passing 1 A on: average 10 C above room, LEDs 12 to 16 C, 21 C at the converter. 

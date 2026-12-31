@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2026-12-31T22:39:46")
+		(date "2026-12-31T22:57:12")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -7916,6 +7916,72 @@
 			)
 		)
 		(comp
+			(ref "R16")
+			(value "10k 1%")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C25744")
+				(field
+					(name "MPN") "0402WGF1002TCE")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25744")
+			)
+			(property
+				(name "MPN")
+				(value "0402WGF1002TCE")
+			)
+			(property
+				(name "Sheetname")
+				(value "Wi-Fi control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Wi-Fi control/")
+				(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
+			)
+			(tstamps "2acc0948-c96e-5ee8-a712-811e6b5e0ba7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "SW1")
 			(value "BUTTON")
 			(footprint "Button_Switch_SMD:SW_SPST_TS-1088-xR020")
@@ -12155,6 +12221,22 @@
 		)
 		(net
 			(code "34")
+			(name "/Wi-Fi control/BOOT_HIGH")
+			(class "Default")
+			(node
+				(ref "R16")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "17")
+				(pinfunction "GPIO2_17")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "35")
 			(name "/Wi-Fi control/BOOT_LOW")
 			(class "Default")
 			(node
@@ -12170,7 +12252,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "/Wi-Fi control/BUTTON")
 			(class "Default")
 			(node
@@ -12192,7 +12274,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
 			(name "/Wi-Fi control/EN")
 			(class "Default")
 			(node
@@ -12207,13 +12289,19 @@
 			)
 			(node
 				(ref "U4")
+				(pin "1")
+				(pinfunction "~{RST}_1")
+				(pintype "input")
+			)
+			(node
+				(ref "U4")
 				(pin "3")
 				(pinfunction "EN_3")
 				(pintype "input")
 			)
 		)
 		(net
-			(code "37")
+			(code "38")
 			(name "/Wi-Fi control/LED_DATA_3V3")
 			(class "Default")
 			(node
@@ -12239,7 +12327,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "39")
 			(name "/Wi-Fi control/LED_DATA_5V")
 			(class "Default")
 			(node
@@ -12254,7 +12342,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "40")
 			(name "/Wi-Fi control/MCU_TX")
 			(class "Default")
 			(node
@@ -12270,7 +12358,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "41")
 			(name "/Wi-Fi control/SET_RX")
 			(class "Default")
 			(node
@@ -12286,7 +12374,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "42")
 			(name "/Wi-Fi control/SET_TX")
 			(class "Default")
 			(node
@@ -12302,7 +12390,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "43")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -12327,6 +12415,11 @@
 			)
 			(node
 				(ref "R13")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R16")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -12371,7 +12464,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "44")
 			(name "5V")
 			(class "Default")
 			(node
@@ -12416,7 +12509,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "45")
 			(name "5V_LED")
 			(class "Default")
 			(node
@@ -12619,7 +12712,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "46")
 			(name "15V")
 			(class "Default")
 			(node
@@ -12781,7 +12874,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "47")
 			(name "GND")
 			(class "Default")
 			(node
@@ -13200,7 +13293,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "48")
 			(name "LED_DATA")
 			(class "Default")
 			(node
@@ -13222,7 +13315,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "49")
 			(name "MCU_LED_EN")
 			(class "Default")
 			(node
@@ -13238,7 +13331,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "50")
 			(name "Net-(D101-DOUT)")
 			(class "Default")
 			(node
@@ -13255,7 +13348,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "51")
 			(name "Net-(D102-DOUT)")
 			(class "Default")
 			(node
@@ -13272,7 +13365,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "52")
 			(name "Net-(D201-DOUT)")
 			(class "Default")
 			(node
@@ -13289,7 +13382,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "53")
 			(name "Net-(D202-DOUT)")
 			(class "Default")
 			(node
@@ -13306,7 +13399,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "54")
 			(name "Net-(D203-DOUT)")
 			(class "Default")
 			(node
@@ -13323,7 +13416,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "55")
 			(name "Net-(D301-DOUT)")
 			(class "Default")
 			(node
@@ -13340,7 +13433,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "56")
 			(name "Net-(D302-DOUT)")
 			(class "Default")
 			(node
@@ -13357,7 +13450,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "57")
 			(name "Net-(D303-DOUT)")
 			(class "Default")
 			(node
@@ -13374,7 +13467,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "58")
 			(name "Net-(D401-DOUT)")
 			(class "Default")
 			(node
@@ -13391,7 +13484,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "59")
 			(name "Net-(D402-DOUT)")
 			(class "Default")
 			(node
@@ -13408,7 +13501,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "60")
 			(name "Net-(D403-DOUT)")
 			(class "Default")
 			(node
@@ -13425,7 +13518,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "61")
 			(name "Net-(U2-ILIM)")
 			(class "Default")
 			(node
@@ -13441,7 +13534,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "62")
 			(name "Net-(U6-TRIPSET1)")
 			(class "Default")
 			(node
@@ -13462,7 +13555,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "63")
 			(name "USB_5V")
 			(class "Default")
 			(node
@@ -13479,7 +13572,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "64")
 			(name "unconnected-(D404-DOUT-Pad2)")
 			(class "Default")
 			(node
@@ -13490,7 +13583,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "65")
 			(name "unconnected-(U2-~{FAULT}-Pad4)")
 			(class "Default")
 			(node
@@ -13501,7 +13594,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "66")
 			(name "unconnected-(U3-NC-Pad4)")
 			(class "Default")
 			(node
@@ -13512,7 +13605,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "67")
 			(name "unconnected-(U4-ADC-Pad2)")
 			(class "Default")
 			(node
@@ -13523,7 +13616,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "68")
 			(name "unconnected-(U4-CS0-Pad9)")
 			(class "Default")
 			(node
@@ -13531,17 +13624,6 @@
 				(pin "9")
 				(pinfunction "CS0_9")
 				(pintype "input+no_connect")
-			)
-		)
-		(net
-			(code "68")
-			(name "unconnected-(U4-GPIO2-Pad17)")
-			(class "Default")
-			(node
-				(ref "U4")
-				(pin "17")
-				(pinfunction "GPIO2_17")
-				(pintype "bidirectional+no_connect")
 			)
 		)
 		(net
@@ -13652,17 +13734,6 @@
 				(pin "14")
 				(pinfunction "SCLK_14")
 				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "79")
-			(name "unconnected-(U4-~{RST}-Pad1)")
-			(class "Default")
-			(node
-				(ref "U4")
-				(pin "1")
-				(pinfunction "~{RST}_1")
-				(pintype "input+no_connect")
 			)
 		)
 	)

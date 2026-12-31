@@ -1,11 +1,11 @@
 {
  "board": "rgbpower",
- "generated": "2026-12-31T22:39:07Z",
+ "generated": "2026-12-31T22:57:43Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "40266ea01fbc",
   "constraints": "2e55b32226bc",
-  "hints": "6f43ae956d88",
+  "hints": "6b107b81093e",
   "limits": "f2be3d039865"
  },
  "grade": null,
@@ -381,8 +381,7 @@
     "S2BENCH5.V.DETECT1",
     "S2BENCH5.V.OVP",
     "S2BENCH5.V.UVLO",
-    "S2BENCH5.LED.D2",
-    "S2BENCH5.LED.D3"
+    "S2BENCH5.LED.D2"
    ],
    "stop_if": [
     "the supply reaches its current limit",
@@ -435,7 +434,6 @@
    "title": "Load, switching and heat (feeds the models)",
    "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
    "checks": [
-    "S5.VLOAD.15V",
     "S5.TEMP.Q1",
     "S5.TEMP.U1",
     "S5.TEMP.U2"
@@ -760,19 +758,6 @@
    "feeds": "status LED resistor value"
   },
   {
-   "id": "S2BENCH5.LED.D3",
-   "stage": "S2BENCH5",
-   "kind": "visual",
-   "what": "D3 lit",
-   "measure": "look",
-   "expect": {
-    "ok": "lit",
-    "i_a": 0.0004468
-   },
-   "basis": "(5.00 V - 2.9 V Vf) / R8 4.7k 1%",
-   "feeds": "status LED resistor value"
-  },
-  {
    "id": "S2BENCH15.I.low",
    "stage": "S2BENCH15",
    "kind": "i",
@@ -990,23 +975,6 @@
    "hazardous": false
   },
   {
-   "id": "S5.VLOAD.15V",
-   "stage": "S5",
-   "kind": "v",
-   "what": "15V at its declared load 1 A",
-   "measure": "electronic load or power resistor at the far end of the rail, DMM at the load",
-   "expect": {
-    "value": 15,
-    "min": 14.25,
-    "max": 15.75,
-    "unit": "V"
-   },
-   "basis": "constraints current_a",
-   "feeds": "output capacitance and copper width",
-   "net": "15V",
-   "hazardous": false
-  },
-  {
    "id": "S5.TEMP.Q1",
    "stage": "S5",
    "kind": "temp",
@@ -1122,7 +1090,7 @@
  "findings": [
   {
    "level": "info",
-   "text": "1 generated checks left out by hints.json skip_checks (reasons in the hints file): S2BENCH5.V.15V"
+   "text": "3 generated checks left out by hints.json skip_checks (reasons in the hints file): S2BENCH5.V.15V, S2BENCH5.LED.D3, S5.VLOAD.15V"
   }
  ],
  "decisions": [
@@ -1136,7 +1104,6 @@
   "firmware power states; quiescent budget",
   "one spring pin is rated 1 A",
   "orientation and part check",
-  "output capacitance and copper width",
   "power sequencing / default-off design intent",
   "pull-up / divider values",
   "regulator feedback resistors / part choice",

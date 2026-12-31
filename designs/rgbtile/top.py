@@ -62,13 +62,13 @@ with block("Power"):
 with block("Controller"):
     section("Wi-Fi module")
     m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads")
-    en, boot, io15 = Net("EN"), Net("BUTTON"), Net("BOOT_LOW"); volts(3.4, en, boot, io15)
-    m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["GPIO13"] += mcu_en; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15
-    for p in m.pins:                             # RST has its pull-up inside the module; GPIO2 also drives the module's blue light, so it stays unused
+    en, boot, io15, io2 = Net("EN"), Net("BUTTON"), Net("BOOT_LOW"), Net("BOOT_HIGH"); volts(3.4, en, boot, io15, io2)
+    m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["GPIO13"] += mcu_en; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15; m["~{RST}"] += en; m["GPIO2"] += io2      # DOIT sheet p.9: RST and GPIO2 need pull-ups. RST shares R5; R16 also keeps the module's blue light off
+    for p in m.pins:
         if ("U4", p["num"]) not in CIRCUIT["pinnet"]: m[int(p["num"])] += NC
     C("C6", "22u 25V", "0805", v3, gnd, serves="U4.VCC", **C22U); C("C7", "100n 50V", "0603", v3, gnd, serves="U4.VCC", **C100N)
     R("R5", "10k 1%", "0603", v3, en, serves="U4.EN", **R10K); C("C13", "1u 50V", "0603", en, gnd, serves="U4.EN", **C1U)
-    R("R11", "10k 1%", "0603", io15, gnd, serves="U4.GPIO15", **R10K)
+    R("R11", "10k 1%", "0603", io15, gnd, serves="U4.GPIO15", **R10K); R("R16", "10k 1%", "0402", v3, io2, serves="U4.GPIO2", LCSC="C25744", MPN="0402WGF1002TCE")
     R("R6", "470R 1%", "0603", rx_h, din3, **R470); R("R7", "470R 1%", "0603", tx_h, txd, **R470)
     j = part("Connector_Generic", "Conn_01x04", "J7", "DNP SETUP", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", LCSC="", MPN="", Notes="four holes, nothing fitted: a USB serial adapter with 3.3 V signals goes in for the first firmware")
     j[1] += vusb; j[2] += tx_h; j[3] += rx_h; j[4] += gnd

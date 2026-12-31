@@ -55,7 +55,7 @@ Each contact board carries a switch transistor (30 V P-channel, SO-8) in its 15 
 - **Outer edges:** the 15 V contacts are off. A coin on GND and 15 V does nothing. Metal that also bridges DETECT can turn an edge on; the power board then cuts off at about 3.5 A and stays off until it is switched off and on.
 - **Snapping a tile on while live:** the switch waits until DETECT has been steady for about 300 ms, then brings power up over a few milliseconds. So no 15 V flows while pins still slide. When DETECT opens, the switch turns off in under about 2 ms. These are targets; the circuit is not simulated yet.
 - **A dark tile:** still works. Its switch lets power in from the edge, and then turns on fully.
-- **Shifted by one contact:** no GND pin meets a DETECT pad, so both sides stay off.
+- **Shifted by one contact:** no GND pin meets a DETECT pad, so both sides stay off. (Old hexagon design. Not true for the square tile: see Contacts in `README.md`.)
 - **Shared data wire:** gets a larger series resistor (330 ohm becomes 2.2 k), so touching 15 V does not harm the chip.
 - **Pulling a tile off:** every tile beyond it goes dark and restarts when it is back. No damage.
 

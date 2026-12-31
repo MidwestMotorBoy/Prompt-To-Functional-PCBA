@@ -3,7 +3,7 @@
 Order size 5 boards. Catalogue snapshot 2026-12-31T11:58 (pcbparts-mcp 5d705b1, basic list 2026-12-31). Live checks override the snapshot when newer.
 Nothing here was ordered or quoted; the fee lines are an estimate from JLC's published fee sheet.
 
-38 lines: 0 FAIL, 11 warn.
+39 lines: 0 FAIL, 11 warn.
 
 ## Warnings
 
@@ -25,14 +25,14 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 |---|---|---|
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
-| loading | $33.77 | $50.49 |
-| joints | $2.75 | $2.75 |
+| loading | $33.77 | $52.02 |
+| joints | $2.77 | $2.77 |
 | hand solder | $0.00 | $0.00 |
-| parts | $67.25 | $67.25 |
-| total | $113.48 | $154.26 |
-| per board | $22.70 | $30.85 |
+| parts | $67.27 | $67.27 |
+| total | $113.51 | $155.82 |
+| per board | $22.70 | $31.16 |
 
-33 SMT lines (11 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1720 SMT joints, 0 through-hole lines.
+34 SMT lines (11 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1730 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
@@ -57,6 +57,7 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | R1,R14,R4,R414,R424,R434,R444,R9 | 100k 1% | C25803 | basic | 13844111 | 50 | ok |
 | R10 | 100R 1% | C22775 | basic | 12635992 | 15 | ok |
 | R11,R12,R412,R422,R432,R442,R5,R8 | 10k 1% | C25804 | basic | 46853454 | 50 | ok |
+| R16 | 10k 1% | C25744 | basic | 33557068 | 20 | ok |
 | R2 | 13k 1% | C22797 | basic | 466451 | 15 | ok |
 | R3 | 75k 1% | C23242 | basic | 499108 | 15 | ok |
 | R411,R421,R431,R441 | 33k 1% | C4216 | basic | 1618237 | 30 | ok |

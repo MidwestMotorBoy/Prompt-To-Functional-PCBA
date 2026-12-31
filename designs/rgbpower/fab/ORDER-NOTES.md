@@ -1,6 +1,6 @@
 # Order notes: rgbpower
 
-Made 2026-12-31 by tools/fab/make_fab.sh from board file rgbpower.kicad_pcb, sha256 4dd8238edf4a5fd9.
+Made 2026-12-31 by tools/fab/make_fab.sh from board file rgbpower.kicad_pcb, sha256 1f6c450d962286d2.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -86,7 +86,7 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_2l_1oz`. Positions are KiCad boa
 | silk | pass |
 
 Board 50.00 x 47.80 mm, 2 copper layers, 95 holes, smallest drill 0.30 mm.
-Large pads, paste cover: B11.1, net EDGE1 21.8 mm2 100 %; P13.1, net HERE1 5.1 mm2 100 %; D1.1, net VBUS 5.7 mm2 100 %; D1.2, net GND 5.7 mm2 100 %; B12.1, net GND 21.8 mm2 100 %; P12.1, net GND 5.1 mm2 100 %; B13.1, net DETECT1 21.8 mm2 100 %; C5.1, net 15V 5.5 mm2 100 %; C5.2, net GND 5.5 mm2 100 %; P11.1, net EDGE1 5.1 mm2 100 %.
+Large pads, paste cover: B11.1, net EDGE1 21.8 mm2 100 %; P12.1, net GND 5.1 mm2 100 %; B12.1, net GND 21.8 mm2 100 %; P11.1, net EDGE1 5.1 mm2 100 %; C5.1, net 15V 5.5 mm2 100 %; C5.2, net GND 5.5 mm2 100 %; B13.1, net DETECT1 21.8 mm2 100 %; D1.1, net VBUS 5.7 mm2 100 %; D1.2, net GND 5.7 mm2 100 %; P13.1, net HERE1 5.1 mm2 100 %.
 
 - warn ring (top copper): top ring 0.200 mm on a 0.60 mm hole (J1.SH, net GND) at (139.68, 86.32)
 - warn ring (top copper): top ring 0.200 mm on a 0.60 mm hole (J1.SH, net GND) at (148.32, 86.32)
@@ -98,3 +98,9 @@ Large pads, paste cover: B11.1, net EDGE1 21.8 mm2 100 %; P13.1, net HERE1 5.1 m
 - warn ring (bottom copper): bottom ring 0.200 mm on a 0.60 mm hole (J1.SH, net GND) at (148.32, 82.14)
 - warn paste (top paste): SMD pad with no paste (TP3.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare at (170.50, 108.00)
 - warn paste (top paste): SMD pad with no paste (TP2.1, net 15V, 1.76 mm2): check it is a test pad or meant to be bare at (142.00, 107.00)
+
+## Added by hand (make_fab.sh removes this section when it runs again)
+
+- `rgbpower-assembly.pdf`: part names and outlines from the top, made by `tools/fab/assembly_drawing.sh`.
+- Solder mask: any color.
+- Spring pins C5203983 come loose in bags and hang over the board edge, as do the brass blocks. JLCPCB must agree to place them.

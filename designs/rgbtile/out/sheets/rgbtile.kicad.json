@@ -2439,6 +2439,27 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R16": {
+   "value": "10k 1%",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "sheet": "/Wi-Fi control/",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Footprint": "Resistor_SMD:R_0402_1005Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Sheetname": "Wi-Fi control",
+    "Sheetfile": "control.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "SW1": {
    "value": "BUTTON",
    "footprint": "Button_Switch_SMD:SW_SPST_TS-1088-xR020",
@@ -3868,6 +3889,18 @@
     "SW_5"
    ]
   ],
+  "/Wi-Fi control/BOOT_HIGH": [
+   [
+    "R16",
+    "2",
+    ""
+   ],
+   [
+    "U4",
+    "17",
+    "GPIO2_17"
+   ]
+  ],
   "/Wi-Fi control/BOOT_LOW": [
    [
     "R11",
@@ -3907,6 +3940,11 @@
     "R5",
     "2",
     ""
+   ],
+   [
+    "U4",
+    "1",
+    "~{RST}_1"
    ],
    [
     "U4",
@@ -4007,6 +4045,11 @@
    ],
    [
     "R13",
+    "1",
+    ""
+   ],
+   [
+    "R16",
     "1",
     ""
    ],
@@ -5031,13 +5074,6 @@
     "CS0_9"
    ]
   ],
-  "unconnected-(U4-GPIO2-Pad17)": [
-   [
-    "U4",
-    "17",
-    "GPIO2_17"
-   ]
-  ],
   "unconnected-(U4-GPIO4-Pad19)": [
    [
     "U4",
@@ -5106,13 +5142,6 @@
     "U4",
     "14",
     "SCLK_14"
-   ]
-  ],
-  "unconnected-(U4-~{RST}-Pad1)": [
-   [
-    "U4",
-    "1",
-    "~{RST}_1"
    ]
   ]
  }

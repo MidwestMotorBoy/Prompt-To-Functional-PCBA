@@ -7,7 +7,7 @@ You need a USB-C charger with a 15 V output (30 W or more), and once per board a
 ## 1. First firmware, once per board
 1. Leave the 15 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
 2. Hold BUTTON, plug the adapter into the computer, let go.
-3. Open https://wled-install.github.io in Chrome or Edge. Pick WLED 16.0.1 and the ESP8266 build for 4 MB ("ESP02" file). Choose a full erase, then install.
+3. Open https://wled-install.github.io in Chrome or Edge. Pick WLED 16.0.1 and the ESP8266 build for 4 MB (the file named "ESP8266", not "ESP02", which is for 2 MB). Choose a full erase, then install.
 4. Unplug the adapter.
 
 Every later update goes over Wi-Fi from the WLED app or Home Assistant.
@@ -24,7 +24,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 | Length | 15 |
 | Data GPIO | 3 |
 | Color order | GRB |
-| Maximum current | 80 mA to start with, for heat (100 mA with a hollow PLA park, a PETG base and R13 fitted). Raise it only after a closed tile has been measured; never above 240 mA |
+| Maximum current | 80 mA to start with, for heat (100 mA with a hollow PLA park, a PETG base and R13 fitted). Raise it only after a closed tile has been measured; never above 240 mA, or 160 mA with seven parks |
 | Milliamps per LED | custom, 36 mA |
 | Relay GPIO | 13, active high |
 | Button GPIO | 0 |
@@ -33,6 +33,7 @@ White: the LEDs mix it from red, green and blue, and all three at full look a li
 
 Rows, in WLED's numbering: 0 to 2, 3 to 6 (back again), 7 to 10, 11 to 14 (back again).
 If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than its heat cut-off (50 C, or 60 C with R13 fitted) and will come back by itself. Check the maximum current, then turn the light off and on.
+If the whole group goes dark, one park may have a fault. Switch off, take parks away one at a time, and switch on again.
 
 ## 4. Home Assistant
 Home Assistant finds each park by itself: Settings, Devices and services, WLED, Add. Each park is its own light with its own name. Group them there to switch all at once.

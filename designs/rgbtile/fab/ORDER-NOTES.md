@@ -1,6 +1,6 @@
 # Order notes: rgbtile
 
-Made 2026-12-31 by tools/fab/make_fab.sh from board file rgbtile.kicad_pcb, sha256 431df7d87192644b.
+Made 2026-12-31 by tools/fab/make_fab.sh from board file rgbtile.kicad_pcb, sha256 b71c3371bf3fb3e1.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -30,14 +30,14 @@ Read from the board file. The form's defaults are not this board: set every line
 ## Pre-fab gate: pass
 
 - DRC on the refilled board: 0 errors, 0 unconnected.
-- Warnings, by kind: lib_footprint_issues 155.
+- Warnings, by kind: lib_footprint_issues 156.
 - Board pads against the code netlist: 0 differences.
 - Parts on the bottom side (project rule: top only): none.
 
 ## Files
 
 - `rgbtile-gerbers.zip`: copper, mask, paste, silkscreen, outline and drill files.
-- `rgbtile-bom.csv`: 42 lines, 149 parts fitted.
+- `rgbtile-bom.csv`: 43 lines, 150 parts fitted.
 - `rgbtile-cpl.csv`: placement, top side. Rotations are KiCad's except where `tools/fab/cpl_corrections.csv` holds a confirmed fix for that LCSC part. Check every part in JLC's preview anyway, the flagged ones below first. `rgbtile-cpl-check.png` marks them.
 
 ## Rotations to check in JLC's placement preview
@@ -114,11 +114,17 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_2l_1oz`. Positions are KiCad boa
 | paste | warn |
 | silk | pass |
 
-Board 97.60 x 97.60 mm, 2 copper layers, 297 holes, smallest drill 0.30 mm.
-Large pads, paste cover: P33.1, net HERE3 5.1 mm2 100 %; P13.1, net HERE1 5.1 mm2 100 %; P43.1, net HERE4 5.1 mm2 100 %; P32.1, net GND 5.1 mm2 100 %; P11.1, net EDGE1 5.1 mm2 100 %; P41.1, net EDGE4 5.1 mm2 100 %; B11.1, net EDGE1 21.8 mm2 100 %; P21.1, net EDGE2 5.1 mm2 100 %; B33.1, net DETECT3 21.8 mm2 100 %; B23.1, net DETECT2 21.8 mm2 100 %; P31.1, net EDGE3 5.1 mm2 100 %; P12.1, net GND 5.1 mm2 100 %; B22.1, net GND 21.8 mm2 100 %; B43.1, net DETECT4 21.8 mm2 100 %; B21.1, net EDGE2 21.8 mm2 100 %; B12.1, net GND 21.8 mm2 100 %; B31.1, net EDGE3 21.8 mm2 100 %; P22.1, net GND 5.1 mm2 100 %; B32.1, net GND 21.8 mm2 100 %; B42.1, net GND 21.8 mm2 100 %; P23.1, net HERE2 5.1 mm2 100 %; P42.1, net GND 5.1 mm2 100 %; B13.1, net DETECT1 21.8 mm2 100 %; B41.1, net EDGE4 21.8 mm2 100 %.
+Board 97.60 x 97.60 mm, 2 copper layers, 300 holes, smallest drill 0.30 mm.
+Large pads, paste cover: B41.1, net EDGE4 21.8 mm2 100 %; B12.1, net GND 21.8 mm2 100 %; P12.1, net GND 5.1 mm2 100 %; P31.1, net EDGE3 5.1 mm2 100 %; B43.1, net DETECT4 21.8 mm2 100 %; P22.1, net GND 5.1 mm2 100 %; P13.1, net HERE1 5.1 mm2 100 %; B13.1, net DETECT1 21.8 mm2 100 %; P33.1, net HERE3 5.1 mm2 100 %; B22.1, net GND 21.8 mm2 100 %; P41.1, net EDGE4 5.1 mm2 100 %; B42.1, net GND 21.8 mm2 100 %; P21.1, net EDGE2 5.1 mm2 100 %; B33.1, net DETECT3 21.8 mm2 100 %; P43.1, net HERE4 5.1 mm2 100 %; B32.1, net GND 21.8 mm2 100 %; B21.1, net EDGE2 21.8 mm2 100 %; P11.1, net EDGE1 5.1 mm2 100 %; B11.1, net EDGE1 21.8 mm2 100 %; P42.1, net GND 5.1 mm2 100 %; B31.1, net EDGE3 21.8 mm2 100 %; B23.1, net DETECT2 21.8 mm2 100 %; P23.1, net HERE2 5.1 mm2 100 %; P32.1, net GND 5.1 mm2 100 %.
 
-- warn paste (top paste): SMD pad with no paste (TP4.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare at (136.00, 122.00)
-- warn paste (top paste): SMD pad with no paste (TP2.1, net 5V_LED, 1.76 mm2): check it is a test pad or meant to be bare at (171.50, 98.50)
-- warn paste (top paste): SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare at (160.40, 100.00)
 - warn paste (top paste): SMD pad with no paste (TP3.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare at (125.70, 97.70)
 - warn paste (top paste): SMD pad with no paste (TP5.1, net LED_DATA, 1.76 mm2): check it is a test pad or meant to be bare at (149.00, 77.00)
+- warn paste (top paste): SMD pad with no paste (TP2.1, net 5V_LED, 1.76 mm2): check it is a test pad or meant to be bare at (171.50, 98.50)
+- warn paste (top paste): SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare at (160.40, 100.00)
+- warn paste (top paste): SMD pad with no paste (TP4.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare at (136.00, 122.00)
+
+## Added by hand (make_fab.sh removes this section when it runs again)
+
+- `rgbtile-assembly.pdf`: part names and outlines from the top, made by `tools/fab/assembly_drawing.sh`.
+- Solder mask: **white, with black print**, asked for in the spec because it reflects light. Ask the owner first: JLCPCB's Economic assembly may allow white only with leaded solder, which would change the finish line above.
+- Spring pins C5203983 come loose in bags and hang over the board edge, as do the brass blocks. JLCPCB must agree to place them.
