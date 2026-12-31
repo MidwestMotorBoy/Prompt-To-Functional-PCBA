@@ -1,0 +1,936 @@
+{
+ "across": {
+  "C3": 5.5
+ },
+ "draw": {},
+ "expect": {
+  "Power/LED current limit": {
+   "at": "U2.ILIM",
+   "bind": {
+    "Rlim": "R3"
+   },
+   "expr": "23950 / (Rlim / 1000) ** 0.977",
+   "target": 786,
+   "tol": 0.03,
+   "unit": "mA"
+  },
+  "Power/start voltage": {
+   "at": "U1.EN",
+   "bind": {
+    "Rb": "R2",
+    "Rt": "R1"
+   },
+   "expr": "1.18 * (1 + Rt / Rb) - 0.0000015 * Rt",
+   "target": 10.1,
+   "tol": 0.04,
+   "unit": "V"
+  }
+ },
+ "heat": {
+  "D101": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D102": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D103": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D104": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D105": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D106": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D107": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D108": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D109": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D110": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D111": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D112": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D113": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D114": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D115": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D116": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D117": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D118": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D2": {
+   "w": 0.035,
+   "why": "0.35 V x 0.1 A"
+  },
+  "D201": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D202": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D203": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D204": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D205": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D206": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D207": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D208": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D209": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D210": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D211": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D212": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D301": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D302": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D303": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D304": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D305": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "D306": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.084,
+   "why": "white alone at full: 16.8 mA x 5 V, light output not subtracted"
+  },
+  "F1": {
+   "w": 0.02,
+   "why": "0.28 A squared x about 0.3 ohm"
+  },
+  "L1": {
+   "w": 0.08,
+   "why": "0.72 A squared x 0.105 ohm, and as much again for the core"
+  },
+  "U1": {
+   "w": 0.33,
+   "why": "3.7 W out at about 89 % (AP63205 figure 4, 12 V in): 0.45 W, less the inductor"
+  },
+  "U2": {
+   "w": 0.055,
+   "why": "0.604 A squared x 0.15 ohm hot"
+  },
+  "U3": {
+   "w": 0.14,
+   "why": "(4.7 - 3.3 V) x 0.1 A on average"
+  },
+  "U4": {
+   "w": 0.33,
+   "why": "3.3 V x 0.1 A on average"
+  }
+ },
+ "hot_loops": {
+  "HL_BUCK": {
+   "caps": [
+    "C2",
+    "C1"
+   ],
+   "ret": "GND",
+   "supply": "15V_TILE",
+   "switch_pins": [
+    "U1.IN",
+    "U1.GND"
+   ]
+  }
+ },
+ "kelvin": {},
+ "near_mm": {},
+ "nets": {
+  "15V": {
+   "current_a": 3.0,
+   "kind": "power",
+   "max_v": 17.4,
+   "normal_v": 15
+  },
+  "15V_TILE": {
+   "current_a": 0.35,
+   "kind": "power",
+   "max_v": 17.4,
+   "normal_v": 15
+  },
+  "3V3": {
+   "current_a": 0.36,
+   "kind": "power",
+   "max_v": 3.4,
+   "normal_v": 3.35
+  },
+  "5V": {
+   "current_a": 1.2,
+   "kind": "power",
+   "max_v": 5.2,
+   "normal_v": 5.05
+  },
+  "5V_LED": {
+   "current_a": 0.79,
+   "kind": "power",
+   "max_v": 5.2,
+   "normal_v": 5.05
+  },
+  "5V_OR": {
+   "current_a": 0.36,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 4.8
+  },
+  "BOOT": {
+   "max_v": 22.6,
+   "normal_v": 20
+  },
+  "BUTTON": {
+   "max_v": 3.4
+  },
+  "DATA": {
+   "max_v": 3.6
+  },
+  "DO101": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO102": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO103": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO104": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO105": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO106": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO107": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO108": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO109": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO110": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO111": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO112": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO113": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO114": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO115": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO116": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO117": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO118": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO201": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO202": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO203": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO204": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO205": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO206": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO207": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO208": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO209": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO210": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO211": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO212": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO301": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO302": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO303": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO304": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO305": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "EN": {
+   "max_v": 3.4
+  },
+  "GND": {
+   "max_v": 0
+  },
+  "ILIM": {
+   "kind": "sensitive",
+   "max_v": 5.5
+  },
+  "LED_DATA": {
+   "edge_ns": 5,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "LED_DATA_3V3": {
+   "edge_ns": 5,
+   "kind": "switching",
+   "max_v": 3.4,
+   "swing_v": 3.3
+  },
+  "LED_DATA_5V": {
+   "edge_ns": 5,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "LED_EN": {
+   "max_v": 3.4
+  },
+  "MCU_D+": {
+   "max_v": 3.6
+  },
+  "MCU_D-": {
+   "max_v": 3.6
+  },
+  "MCU_DATA": {
+   "max_v": 3.6
+  },
+  "START": {
+   "max_v": 2.1
+  },
+  "SW": {
+   "current_a": 1.2,
+   "edge_ns": 5,
+   "kind": "switching",
+   "max_v": 17.4,
+   "normal_v": 15,
+   "swing_v": 17.4
+  },
+  "USB_5V": {
+   "current_a": 0.36,
+   "kind": "power",
+   "max_v": 5.5,
+   "normal_v": 5
+  },
+  "USB_D+": {
+   "max_v": 3.6
+  },
+  "USB_D-": {
+   "max_v": 3.6
+  }
+ },
+ "pin_pads": {
+  "D101.VDD": [
+   "3"
+  ],
+  "D102.VDD": [
+   "3"
+  ],
+  "D103.VDD": [
+   "3"
+  ],
+  "D104.VDD": [
+   "3"
+  ],
+  "D105.VDD": [
+   "3"
+  ],
+  "D106.VDD": [
+   "3"
+  ],
+  "D107.VDD": [
+   "3"
+  ],
+  "D108.VDD": [
+   "3"
+  ],
+  "D109.VDD": [
+   "3"
+  ],
+  "D110.VDD": [
+   "3"
+  ],
+  "D111.VDD": [
+   "3"
+  ],
+  "D112.VDD": [
+   "3"
+  ],
+  "D113.VDD": [
+   "3"
+  ],
+  "D114.VDD": [
+   "3"
+  ],
+  "D115.VDD": [
+   "3"
+  ],
+  "D116.VDD": [
+   "3"
+  ],
+  "D117.VDD": [
+   "3"
+  ],
+  "D118.VDD": [
+   "3"
+  ],
+  "D201.VDD": [
+   "3"
+  ],
+  "D202.VDD": [
+   "3"
+  ],
+  "D203.VDD": [
+   "3"
+  ],
+  "D204.VDD": [
+   "3"
+  ],
+  "D205.VDD": [
+   "3"
+  ],
+  "D206.VDD": [
+   "3"
+  ],
+  "D207.VDD": [
+   "3"
+  ],
+  "D208.VDD": [
+   "3"
+  ],
+  "D209.VDD": [
+   "3"
+  ],
+  "D210.VDD": [
+   "3"
+  ],
+  "D211.VDD": [
+   "3"
+  ],
+  "D212.VDD": [
+   "3"
+  ],
+  "D301.VDD": [
+   "3"
+  ],
+  "D302.VDD": [
+   "3"
+  ],
+  "D303.VDD": [
+   "3"
+  ],
+  "D304.VDD": [
+   "3"
+  ],
+  "D305.VDD": [
+   "3"
+  ],
+  "D306.VDD": [
+   "3"
+  ],
+  "L1.2": [
+   "2"
+  ],
+  "U1.BST": [
+   "6"
+  ],
+  "U1.GND": [
+   "4"
+  ],
+  "U1.IN": [
+   "3"
+  ],
+  "U2.ILIM": [
+   "5"
+  ],
+  "U2.OUT": [
+   "6"
+  ],
+  "U3.VIN": [
+   "1"
+  ],
+  "U3.VOUT": [
+   "5"
+  ],
+  "U4.3V3": [
+   "3"
+  ],
+  "U4.EN": [
+   "45"
+  ],
+  "U4.USB_D+": [
+   "24"
+  ],
+  "U4.USB_D-": [
+   "23"
+  ],
+  "U5.2": [
+   "2"
+  ],
+  "U5.4": [
+   "4"
+  ],
+  "U5.VCC": [
+   "5"
+  ]
+ },
+ "serves": {
+  "C1": "U1.IN",
+  "C101": "D101.VDD",
+  "C102": "D102.VDD",
+  "C103": "D103.VDD",
+  "C104": "D104.VDD",
+  "C105": "D105.VDD",
+  "C106": "D106.VDD",
+  "C107": "D107.VDD",
+  "C108": "D108.VDD",
+  "C109": "D109.VDD",
+  "C11": "U3.VIN",
+  "C110": "D110.VDD",
+  "C111": "D111.VDD",
+  "C112": "D112.VDD",
+  "C113": "D113.VDD",
+  "C114": "D114.VDD",
+  "C115": "D115.VDD",
+  "C116": "D116.VDD",
+  "C117": "D117.VDD",
+  "C118": "D118.VDD",
+  "C12": "U3.VOUT",
+  "C13": "U4.EN",
+  "C2": "U1.IN",
+  "C201": "D201.VDD",
+  "C202": "D202.VDD",
+  "C203": "D203.VDD",
+  "C204": "D204.VDD",
+  "C205": "D205.VDD",
+  "C206": "D206.VDD",
+  "C207": "D207.VDD",
+  "C208": "D208.VDD",
+  "C209": "D209.VDD",
+  "C210": "D210.VDD",
+  "C211": "D211.VDD",
+  "C212": "D212.VDD",
+  "C3": "U1.BST",
+  "C301": "D301.VDD",
+  "C302": "D302.VDD",
+  "C303": "D303.VDD",
+  "C304": "D304.VDD",
+  "C305": "D305.VDD",
+  "C306": "D306.VDD",
+  "C4": "L1.2",
+  "C5": "L1.2",
+  "C6": "U4.3V3",
+  "C7": "U4.3V3",
+  "C8": "U2.OUT",
+  "C9": "U5.VCC",
+  "R10": "U5.4",
+  "R3": "U2.ILIM",
+  "R5": "U4.EN",
+  "R6": "U4.USB_D+",
+  "R7": "U4.USB_D-",
+  "R9": "U5.2"
+ },
+ "waive": {
+  "clamp: D4": "ESD part on a 3.3 V pin behind 330 ohm: clamps at about 11 V only at 8.5 A; the pin's own diodes take the rest",
+  "standoff: D4": "3.4 V supply at its highest against 3.3 V stand-off, breakdown is 5.6 V"
+ }
+}

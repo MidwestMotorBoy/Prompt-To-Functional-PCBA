@@ -1,0 +1,79 @@
+{
+ "comps": {
+  "J1": {
+   "block": "Link",
+   "fields": {
+    "LCSC": "C2979991",
+    "MPN": "PZ254VS-11-05-A",
+    "Notes": "surface mount, 2.5 mm base, 6 mm pins"
+   },
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left",
+   "lib": "Connector_Generic:Conn_01x05",
+   "order": 0,
+   "section": "Two headers, facing pins joined",
+   "value": "TILE"
+  },
+  "J2": {
+   "block": "Link",
+   "fields": {
+    "LCSC": "C2979991",
+    "MPN": "PZ254VS-11-05-A",
+    "Notes": "surface mount, 2.5 mm base, 6 mm pins"
+   },
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left",
+   "lib": "Connector_Generic:Conn_01x05",
+   "order": 1,
+   "section": "Two headers, facing pins joined",
+   "value": "TILE"
+  }
+ },
+ "nc": [],
+ "nets": {
+  "15V": [
+   [
+    "J1",
+    "1"
+   ],
+   [
+    "J1",
+    "5"
+   ],
+   [
+    "J2",
+    "1"
+   ],
+   [
+    "J2",
+    "5"
+   ]
+  ],
+  "DATA": [
+   [
+    "J1",
+    "3"
+   ],
+   [
+    "J2",
+    "3"
+   ]
+  ],
+  "GND": [
+   [
+    "J1",
+    "2"
+   ],
+   [
+    "J1",
+    "4"
+   ],
+   [
+    "J2",
+    "2"
+   ],
+   [
+    "J2",
+    "4"
+   ]
+  ]
+ }
+}

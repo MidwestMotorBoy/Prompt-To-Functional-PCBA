@@ -1,0 +1,33 @@
+{
+ "part": "ESP32-S3-MINI-1-N4R2",
+ "pdf": "esp32-s3-mini-1_mini-1u_datasheet_en (Espressif, web version read 2026-12-31, not in the repo)",
+ "abs_max": [
+  {
+   "pins": [
+    "3V3"
+   ],
+   "max_v": 3.6,
+   "page": 0,
+   "quote": "UNVERIFIED page: power supply 3.0 to 3.6 V"
+  },
+  {
+   "pins": [
+    "EN",
+    "IO0",
+    "IO12",
+    "IO16", "IO17",
+    "USB_D+",
+    "USB_D-"
+   ],
+   "max_v": 0.3,
+   "follows": "3V3",
+   "page": 0,
+   "quote": "UNVERIFIED page: input high level at most VDD + 0.3 V"
+  }
+ ],
+ "notes": [
+  "Pin table read against KiCad's symbol 2026-12-31: 1, 2, 42, 43, 46 to 65 GND; 3 3V3; 4 to 15 IO0 to IO11; 16 to 25 IO12 to IO21; 39 TXD0; 40 RXD0; 41 IO45; 44 IO46; 45 EN: equal.",
+  "IO26 is used by the PSRAM inside the N4R2.",
+  "3V3 supply must give 0.5 A; transmit peak 355 mA."
+ ]
+}
