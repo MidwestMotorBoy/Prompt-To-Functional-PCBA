@@ -106,7 +106,7 @@ class T:
         return dict(T=at,P=P,own=own,cu=cu,fet=qf,con=con,board=x[0],U6=at(s.u6),hot=float(mx.max())+ta,at=p,Qin=max(float(T3[0][B.heat[f'Q{a}'][1]>0].max())+ta,0),tabhot=max(tabs.values()),collar0=col(x[0])[0],collar=col(max(tabs.values()))[0],rim=col(max(tabs.values()))[1],r=r,info=i)
 
 if __name__ == "__main__":
-    # sides 1 and 2: the worst of all six pairs in every case, checked 2027-01-01
+    # sides 1 and 2 give the warmest U6 of all six pairs, checked 2027-01-01. The other spots are up to 2 C warmer with another pair; README.md has the highest of all six
     t = T(W); PAIRS = [(1, 2)];  K = ("board", "U6", "hot", "tabhot", "collar", "rim", "P", "cu")
     print(f"{'passing on A':>13}{'sides open':>11}{'room':>6}{'LED mA':>8}" + "".join(f"{k:>8}" for k in K) + "   worst pair of sides; W = copper, tabhot = warmest contact tab")
     def line(I, free, ta, ma, pairs=PAIRS, nm=""):
