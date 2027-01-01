@@ -22,7 +22,7 @@ It is soldered by hand from a bare board. Print `rgbpower-assembly.pdf` and have
 4. Brass blocks B11 and B12, flat and hanging 1.8 mm over the edge. They need a hot iron or hot air. Spring pins last, as above.
 5. Before plugging in: no short between 20V and GND. Then plug in the charger with no park attached. The yellow light comes on and 20V reads 19 to 21 V. The same voltage is on the contacts at the edge, so let nothing metal touch them.
 
-If you only have a charger without 20 V, the yellow light comes on but the parks stay dark.
+Use only a charger with a 20 V output. With a weaker one the yellow light still comes on, and at 15 V the parks may even light, but below about 14 V a side can switch on when it should not. If 20V reads under 19 V, unplug it.
 
 ## 1. First firmware, once per board
 1. Do one park at a time, not joined to any other. Leave the 20 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
@@ -43,6 +43,8 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 - Keep metal away from the power board's contacts. Only the charger stops a short there, and a partial one can get hot.
 - Use a charger of a known brand with a 20 V output and **45 W at most**.
 - Fit the printed cover under every tile and check that its locating bumps are whole. They keep tiles from touching the wrong contacts when they are out of line.
+- Plug the power board into side 1 or 2 of the first park. The heat sensor reads up to 4 °C low when power comes in through side 3 or 4.
+- Never join two power boards into one group.
 - Use the parks indoors, dry, away from metal dust. Unplug if anything smells or gets hot.
 
 **How many parks:** up to about 19 at WLED maximum current 160 mA, about 15 at 240 mA. A 30 W charger that offers 20 V is enough for about 10.

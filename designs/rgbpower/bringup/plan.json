@@ -1,11 +1,11 @@
 {
  "board": "rgbpower",
- "generated": "2027-01-01T04:38:02Z",
+ "generated": "2027-01-01T23:29:49Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "62d592f09cf7",
   "constraints": "9d0b80527739",
-  "hints": "5fde01f3e7d7",
+  "hints": "8d5bbc43cccb",
   "limits": "cf06fd107eab"
  },
  "grade": null,
@@ -424,7 +424,7 @@
    "id": "S6.PD",
    "stage": "S6",
    "kind": "text",
-   "what": "a charger with a 20 V output gives 20 V; one without stays at 5 to 15 V and the parks stay dark",
+   "what": "a charger with a 20 V output gives 20 V; one without stays at 5 to 15 V: do not use it, parks may light at 15 V and the lock-out fails below 14 V",
    "measure": "DMM on TP2, two or three different chargers",
    "expect": {
     "ok": "19 to 21 V; a lower voltage means the charger has no 20 V output"

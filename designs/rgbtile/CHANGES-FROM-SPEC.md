@@ -20,13 +20,13 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | No microcontrollers | A Wi-Fi module (ESP8266) running WLED in every park | Logan |
 | 12 V, up to 3 A | 20 V, up to about 1.5 A. USB-C chargers of 45 W or more offer 20 V, but 12 V is optional | Logan, for more parks |
 | Sockets on the bottom | Contacts at the board edge. All parts on top except the Wi-Fi module, which lies underneath so that the LED grid is even | Logan |
-| Ten tiles on one master | About 19 at one third brightness. One 5 cent spring pin is rated 1.5 A | Logan chose 24 before asking for a lower price |
+| Ten tiles on one master | About 19 with 80 mA for the LEDs of each. One 5 cent spring pin is rated 1.5 A | Logan chose 24 before asking for a lower price |
 | Three 3.2 mm holes at 71 mm | Four 3.2 mm holes near the corners | design |
 | Master: 50 x 40 mm with a 27 mm tongue, two M3 holes | 50 x 47.8 mm with a 40 mm wide edge and four holes | design |
 | 3 A slide switch | None: it only worked through the detect circuit, which the power board no longer has. Pull the plug | design, following Logan's choice |
 | SMBJ13A | SMBJ20A, for 20 V | design |
 | 100 uF on the master | 10 uF, all a USB-C charger should see at its input | design |
-| Temperature rise under 15 C | About 11 C average for the bare board in open air, 23 C at the hottest part. A closed tile runs warmer, so LEDs start at a third of full, and the firmware dims them from 45 C and turns them off at 50 C on the board | not met at the hottest part |
+| Temperature rise under 15 C | About 11 C average for the bare board in open air, 23 C at the hottest part. A closed tile runs warmer, so the LEDs start at 80 mA a park (about 14 % of what the LEDs could draw at full white), and the firmware dims them from 45 C and turns them off at 50 C on the board | not met at the hottest part |
 | Parts at most 3 mm tall | The Wi-Fi module and contacts are taller. The print was drawn around the 3D file | not met |
 
 ## Kept

@@ -1,12 +1,12 @@
 {
  "board": "rgbtile",
- "generated": "2027-01-01T21:06:56Z",
+ "generated": "2027-01-01T23:30:11Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "574a670f445e",
   "constraints": "742aee19545c",
-  "hints": "da6f6e7d07d7",
-  "limits": "0a3c29674781"
+  "hints": "84b21151ad60",
+  "limits": "35841f971c84"
  },
  "grade": null,
  "sources": [
@@ -1887,9 +1887,9 @@
    "what": "every joint of the finished group, all parks lit for 10 minutes: voltage from one board to the next, once between the 20V IN ends of F1, once between the GND test pads",
    "measure": "DMM, millivolts",
    "expect": {
-    "ok": "up to about 150 mV beside the power board with 19 parks, less farther out; above 300 mV the joint is bad: clean or replace it"
+    "ok": "20 V: up to about 250 mV beside the power board with 19 parks, less farther out, above 350 mV bad. GND: up to about 60 mV. One lost contact of a pair hardly shows: with the charger unplugged, tape over one 20 V block, then the other, then the same for GND; the next park must light each time"
    },
-   "basis": "two contacts of 50 milliohm at most and the copper, at 1.3 A",
+   "basis": "two contacts of 50 milliohm at most, the copper and, in 20 V, two side transistors of about 60 milliohm, at 1.3 A",
    "feeds": "finds a contact that heats up; nothing in the electronics can",
    "net": null,
    "hazardous": false
