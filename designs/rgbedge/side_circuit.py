@@ -7,7 +7,7 @@ def side(k, bus, gnd, so8=False):
     """20 V goes out only while the neighbour's HERE pin, and no other, is on the DETECT block (sim/seam_lean.py, sim/detect_window.py in designs/rgbtile)"""
     edge, gate, det, base, lock, here = declare(Net(f"EDGE{k}"), kind="power", current_a=1.65, max_v=23.7, normal_v=20), Net(f"GATE{k}"), Net(f"DETECT{k}"), Net(f"OFF{k}"), Net(f"LOCK{k}"), Net(f"HERE{k}"); volts(23.7, gate, det, base, lock, here)
     if so8: q = part("Transistor_FET", "IRF7404", f"Q{k}", "AO4407A", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", LCSC="C2841482", MPN="AO4407A", Notes="UMW; SO-8, so that an iron can solder it")
-    else: q = part("Transistor_FET", "SiS443DN", f"Q{k}", "AONR21357", "Package_SO:Vishay_PowerPAK_1212-8_Single", LCSC="C22379638", MPN="AONR21357-ES")
+    else: q = part("Transistor_FET", "Si2319CDS", f"Q{k}", "HL3407A", "Package_TO_SOT_SMD:SOT-23", LCSC="C28646269", MPN="HL3407A", Notes="JLCPCB adds no loading fee for it. 30 V, 20 V gate. Second source: AO3407A, same pads")
     q["S"] += bus; q["G"] += gate; q["D"] += edge
     R(f"R4{k}1", "33k 1%", "0603", bus, gate, **R33K); C(f"C4{k}1", "10u 25V", "0805", bus, gate, **C10U); across(8.7, f"C4{k}1", f"Q{k}.G")
     # fast off: the moment DETECT opens, R4k4 lifts the base and Q4k empties C4k1, so a tile yanked sideways is harmless before its pins meet the wrong ones (sim/slide_cases.py)
@@ -20,7 +20,7 @@ def side(k, bus, gnd, so8=False):
     R(f"R4{k}6", "3.9k 1%", "0603", bus, lock, LCSC="C23018", MPN="0603WAF3901T5E"); R(f"R4{k}7", "62k 1%", "0603", lock, det, LCSC="C23221", MPN="0603WAF6202T5E")
     for j, n, v in ((1, edge, "20V"), (2, gnd, "GND"), (3, here, "HERE")): part("Connector", "Conn_01x01_Pin", f"P{k}{j}", f"pin {v}", "rgbset:SidePin_BWCD-L6.5", LCSC="C2826552", MPN="BWCD-L6.5W2.0H2.0", ByHand="The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")[1] += n
     for j, n, v in ((1, edge, "20V"), (2, gnd, "GND"), (3, det, "DETECT")): part("Connector", "Conn_01x01_Pin", f"B{k}{j}", f"block {v}", "rgbset:SideBlock_10x3x2mm", LCSC="C53311270", MPN="BTC-1032-BN02")[1] += n
-    heat(f"Q{k}", 0.04, "1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot")
+    heat(f"Q{k}", 0.04 if so8 else 0.17, "1.5 A squared x 0.06 ohm at 6 V drive x 1.25 hot")
     return base
 
 def side_live(k, bus, gnd):

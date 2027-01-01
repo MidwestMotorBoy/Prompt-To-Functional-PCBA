@@ -74,7 +74,7 @@ class Sol:
         r['GND'],info['GND']=s.solve('GND',g,acc); return r,info
 C0=json.load(open(CONS))
 class T:
-    def __init__(s,d,oz=1.,rq=.019,rc=.050,u6=(22.,-16.),ma=80):
+    def __init__(s,d,oz=1.,rq=.060,rc=.050,u6=(22.,-16.),ma=80):
         s.sol=Sol(d,oz=oz); s.pcb=thermal.load_copper(d+'/b.kicad_pcb'); s.rq,s.rc,s.u6,s.ma,s.oz=rq,rc,u6,ma,oz
         s.D=json.load(open(d+'/cu.json'))
         for x in s.D['stackup']: x['t_mm']*=oz

@@ -39,7 +39,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 ## 2. Join your Wi-Fi
 **Open sides of a park are dead until another tile is joined. The contacts of the small power board are different: they are live whenever its charger is plugged in. It has no switch and no fuse, so pulling the plug turns the set off.**
 
-- Unplug the charger before you join or separate anything, above all the power board.
+- Unplug the charger before you join or separate anything, above all the power board. If a lit tile was ever pulled away sideways, measure its open sides before using it again: 20V to GND must read under 0.5 V. If not, that side's transistor has failed and the side is live.
 - Keep metal away from the power board's contacts. Only the charger stops a short there, and a partial one can get hot.
 - Use a charger of a known brand with a 20 V output and **45 W at most**.
 - Fit the printed cover under every tile and check that its locating bumps are whole. They keep tiles from touching the wrong contacts when they are out of line.

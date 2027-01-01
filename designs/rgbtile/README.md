@@ -5,12 +5,27 @@ all four sides. One USB-C board feeds the group with 20 V (Logan, 2026-12-31, fo
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev K | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbtile` rev L | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
 | `rgbpower` rev I | one per group, 50 x 47.8 mm | the same |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev L: a cheaper transistor in the side switches
+Logan, 2027-01-01: the "home-made PFET driver" meant the detect switch of the sides; is a ready-made chip cheaper once JLCPCB's assembly is counted?
+- Park boards with assembly and duty, 3 / 5 / 10 / 19 parks (`sim/trim_side.py` for what works):
+  | Side switch | 3 | 5 | 10 | 19 |
+  |---|---|---|---|---|
+  | rev K: 13 parts a side, AONR21357-ES (carries a $3.07 loading fee) | 99 | 117 | 167 | 255 |
+  | ready-made switch ETA7014 with its bare minimum, two resistors (does not work here: it switches on with a high level, DETECT pulls low) | 96 | 113 | 158 | 243 |
+  | the same with what it needs around it: a transistor to turn DETECT round, lock-out, capacitors | 97 | 115 | 161 | 249 |
+  | **rev L: the same 13 parts, HL3407A (no fee)** | **93** | **110** | **155** | **240** |
+  | rev L without fast-off: fails, 28 to 52 A at contact bounce | 92 | 108 | 152 | 235 |
+  | rev L without fast-off and lock-out: fails the same way | 91 | 107 | 151 | 232 |
+- ETA7014 also gives no soft-start time and nothing about current from OUT to IN, which every side needs, and its cut-off is specified only up to 20 V.
+- HL3407A (C28646269, SOT-23, 30 V, gate 20 V, 53 mOhm typical at 4.5 V, 35,431 in stock): the first park runs 0.5 C warmer with 10 parks, 2 C with 19, up to 3 C with all radios at their peak.
+- **Given up:** it is rated for 15 A pulses, not 200 A. A live tile yanked sideways onto a ground pin takes 38 to 45 A, which can destroy the side's transistor and leave that side always live. The bumps, the cover and "unplug first" are what prevent it. Repeat check SIDE.dead after any such accident.
 
 ## Park rev K: heat guarded by firmware, no LED switch
 Logan, 2027-01-01: why does anything need to do the switching, can the limit be tuned later, custom software is fine, use a watchdog, then "look holistically at your design approach" (the LED switch was a home-made driver of six parts).
@@ -55,17 +70,17 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - Tile: about 1.0 W from 20 V on average at 80 mA of LEDs, 1.2 W with the radio at its peak. Its own fuse F1 holds 0.16 A (0.12 A at 60 C) and trips at 0.37 A, so a fault inside one park ends at about 3 to 7 W, where the earlier 0.5 A fuse let through 7 to 14 W. WLED's maximum current must stay at 240 mA (160 mA of LEDs) or less, or F1 can trip in a warm tile.
 - **What is given up.** A hard short is ended by the charger alone. A partial short between tiles can take up to the charger's full 45 W for good (rev G's fuse: 20 W for good; rev F's chip: 18 W). Nothing electronic sees it. Each park's own fuse still ends a fault inside that park at about 3 to 7 W. Never two power boards on one group.
 - A poor contact in series is not seen either: 1.6 W for 1 ohm at 19 to 24 parks. Measure every joint once with all parks lit (check JOINT in `bringup/plan.md`): under about 150 mV is healthy, over 300 mV is a bad joint.
-- Side switch (AONR21357-ES), generic transistor models: on 20 to 65 ms after contact, at most 2.5 W for a few ms with one dark park, 13 W with ten dark parks wired straight to one side. That last case also pulls about 2 A for a moment, so join parks a few at a time, or with the switch off.
-- A tile yanked sideways onto a live ground pin: up to about 160 A and 11 mJ in 0.1 ms from the capacitors, then what the charger gives until it cuts off (`sim/slide_short.py`; the same with 5 A and the 10 uF of power board rev G: 163 A, 11 mJ in 3 ms). The park's part is rated for 200 A pulses and 80 mJ.
-- First park (the one on the power board), park rev J, LEDs at 80 mA, hollow park on a PETG base, cover on, worst pair of sides, from the finished copper (`sim/first_park.py`, 2027-01-01; replaces the table made for rev F). Calculated, the rise could be a third off either way. "U6" is the spot of the old cut-off chip, where RT1 sits now (1.5 mm away):
+- Side switch (HL3407A), generic transistor models: on 20 to 65 ms after contact, at most 4 W for a few ms with one dark park, 15 W with ten dark parks wired straight to one side. That last case also pulls about 2 A for a moment, so join parks a few at a time, or with the switch off.
+- A tile yanked sideways onto a live ground pin: up to about 160 A and 11 mJ in 0.1 ms from the capacitors, then what the charger gives until it cuts off (figures for the rev K transistor, `sim/slide_short.py`; the same with 5 A and the 10 uF of power board rev G: 163 A, 11 mJ in 3 ms). Rev K's part was rated for 200 A pulses and 80 mJ. HL3407A is not: 38 to 45 A and up to 29 mJ against a 15 A pulse rating, so it may fail shorted.
+- First park (the one on the power board), park rev L, LEDs at 80 mA, hollow park on a PETG base, cover on, worst of three pairs of sides, from the finished copper (`sim/first_park.py`, 2027-01-01; replaces the table made for rev F). Calculated, the rise could be a third off either way. "U6" is the spot of the old cut-off chip, where RT1 sits now (1.5 mm away):
   | Parks in the set (passing on) | Sides | Room | U6 | Hottest spot | Collar | Rim |
   |---|---|---|---|---|---|---|
-  | 10 (0.5 A) | four closed | 25 / 30 C | 45 / 49 C | 54 / 59 C | 41 / 46 C | 45 / 49 C |
-  | 19 (1.0 A) | four closed | 25 / 30 C | 46 / 51 C | 56 / 60 C | 42 / 47 C | 47 / 51 C |
-  | 19, every radio at its peak (1.25 A) | four closed | 25 / 30 C | 48 / 52 C | 57 / 62 C | 43 / 48 C | 48 / 53 C |
-  | 19 (1.0 A) | one open | 25 / 30 C | 44 / 48 C | 53 / 58 C | 40 / 45 C | 44 / 49 C |
+  | 10 (0.5 A) | four closed | 25 C | 45 C | 55 C | 41 C | 45 C |
+  | 19 (1.0 A) | four closed | 25 / 30 C | 49 / 53 C | 58 / 62 C | 44 / 48 C | 48 / 53 C |
+  | 19, every radio at its peak (1.25 A) | four closed | 25 C | 51 C | 61 C | 45 C | 51 C |
+  | 19 (1.0 A) | one open | 25 C | 46 C | 55 C | 41 C | 46 C |
 
-  So with 19 parks in a 30 C room that park dims itself a little. Rev K's copper differs only around the old switch; not recalculated. Heat in that park: 1.0 to 1.2 W.
+  So with 19 parks that park dims itself, in a 25 C room a little and in a 30 C room more. Heat in that park: 1.1 to 1.3 W.
 - Heat, bare board in still air at full brightness, passing 1 A on: average 11 C above room, LEDs 11 to 17 C, 23 C at the converter and 19 C at the 3.3 V supply.
 - The 20 V ring around the board is open at the antenna corner since rev G, so side 1 to side 4 goes the long way round: 26 milliohm, 0.09 W at 1.8 A. The other pairs are 9 to 18 milliohm.
 - Heat in the print (`sim/closed_tile.py`, hand model with guessed plastics, roughly a third of the rise either way, 25 C room, all heat counted). The hottest PLA is the underside of rock 5 mm above the board.

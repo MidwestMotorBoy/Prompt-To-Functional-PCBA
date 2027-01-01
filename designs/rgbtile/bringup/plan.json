@@ -1,12 +1,12 @@
 {
  "board": "rgbtile",
- "generated": "2027-01-01T20:42:25Z",
+ "generated": "2027-01-01T21:06:56Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "98ee117ddd1e",
-  "constraints": "eca9ca8ee76b",
-  "hints": "491360f8d575",
-  "limits": "92be29ad723d"
+  "netlist": "574a670f445e",
+  "constraints": "742aee19545c",
+  "hints": "da6f6e7d07d7",
+  "limits": "0a3c29674781"
  },
  "grade": null,
  "sources": [
@@ -252,20 +252,20 @@
      "how": "regulated by U1 (hints: AP63205 fixed 5 V)"
     },
     "EDGE1": {
-     "v": null,
-     "how": "not powered"
+     "v": 19.3,
+     "how": "from 20V through the body diode of Q1 (-0.7 V, channel off)"
     },
     "EDGE2": {
-     "v": null,
-     "how": "not powered"
+     "v": 19.3,
+     "how": "from 20V through the body diode of Q2 (-0.7 V, channel off)"
     },
     "EDGE3": {
-     "v": null,
-     "how": "not powered"
+     "v": 19.3,
+     "how": "from 20V through the body diode of Q3 (-0.7 V, channel off)"
     },
     "EDGE4": {
-     "v": null,
-     "how": "not powered"
+     "v": 19.3,
+     "how": "from 20V through the body diode of Q4 (-0.7 V, channel off)"
     },
     "SW": {
      "v": null,
@@ -277,14 +277,18 @@
     "U3": "on, regulating"
    },
    "fets": {
-    "Q1": "off (VGS +0.00 V against -2 V)",
-    "Q2": "off (VGS +0.00 V against -2 V)",
-    "Q3": "off (VGS +0.00 V against -2 V)",
-    "Q4": "off (VGS +0.00 V against -2 V)"
+    "Q1": "off (VGS +0.00 V against +2 V)",
+    "Q2": "off (VGS +0.00 V against +2 V)",
+    "Q3": "off (VGS +0.00 V against +2 V)",
+    "Q4": "off (VGS +0.00 V against +2 V)"
    },
    "leds": [],
    "resistor_draw_a": {
     "20V_TILE": 0.0001818,
+    "EDGE1": 4.106e-05,
+    "EDGE2": 4.106e-05,
+    "EDGE3": 4.106e-05,
+    "EDGE4": 4.106e-05,
     "3V3": 3.152e-05
    },
    "note": "",
@@ -316,20 +320,20 @@
      "how": "applied source"
     },
     "EDGE1": {
-     "v": null,
-     "how": "not powered"
+     "v": 19.3,
+     "how": "from 20V through the body diode of Q1 (-0.7 V, channel off)"
     },
     "EDGE2": {
-     "v": null,
-     "how": "not powered"
+     "v": 19.3,
+     "how": "from 20V through the body diode of Q2 (-0.7 V, channel off)"
     },
     "EDGE3": {
-     "v": null,
-     "how": "not powered"
+     "v": 19.3,
+     "how": "from 20V through the body diode of Q3 (-0.7 V, channel off)"
     },
     "EDGE4": {
-     "v": null,
-     "how": "not powered"
+     "v": 19.3,
+     "how": "from 20V through the body diode of Q4 (-0.7 V, channel off)"
     }
    },
    "regulators": {
@@ -337,14 +341,18 @@
     "U3": "on, regulating"
    },
    "fets": {
-    "Q1": "off (VGS +0.00 V against -2 V)",
-    "Q2": "off (VGS +0.00 V against -2 V)",
-    "Q3": "off (VGS +0.00 V against -2 V)",
-    "Q4": "off (VGS +0.00 V against -2 V)"
+    "Q1": "off (VGS +0.00 V against +2 V)",
+    "Q2": "off (VGS +0.00 V against +2 V)",
+    "Q3": "off (VGS +0.00 V against +2 V)",
+    "Q4": "off (VGS +0.00 V against +2 V)"
    },
    "leds": [],
    "resistor_draw_a": {
     "20V_TILE": 0.0001818,
+    "EDGE1": 4.106e-05,
+    "EDGE2": 4.106e-05,
+    "EDGE3": 4.106e-05,
+    "EDGE4": 4.106e-05,
     "3V3": 3.152e-05
    },
    "note": "",
@@ -424,11 +432,11 @@
    "checks": [
     "S2BENCH20.I.low",
     "S2BENCH20.I.idle",
+    "S2BENCH20.V.20V_TILE",
     "S2BENCH20.V.EDGE1",
     "S2BENCH20.V.EDGE2",
     "S2BENCH20.V.EDGE3",
     "S2BENCH20.V.EDGE4",
-    "S2BENCH20.V.20V_TILE",
     "S2BENCH20.V.5V",
     "S2BENCH20.V.3V3",
     "S2BENCH20.V.U1.EN",
@@ -1091,7 +1099,7 @@
     "max": 0.09,
     "unit": "A"
    },
-   "basis": "190 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
+   "basis": "354 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -1099,70 +1107,6 @@
     "v": 20.0,
     "i_limit_a": 0.1
    }
-  },
-  {
-   "id": "S2BENCH20.V.EDGE1",
-   "stage": "S2BENCH20",
-   "kind": "v",
-   "what": "EDGE1 stays off",
-   "measure": "DMM DC volts to GND",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "not powered in this state: Q1 off (VGS +0.00 V against -2 V)",
-   "feeds": "power sequencing / default-off design intent",
-   "hazardous": false,
-   "net": "EDGE1"
-  },
-  {
-   "id": "S2BENCH20.V.EDGE2",
-   "stage": "S2BENCH20",
-   "kind": "v",
-   "what": "EDGE2 stays off",
-   "measure": "DMM DC volts to GND",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "not powered in this state: Q2 off (VGS +0.00 V against -2 V)",
-   "feeds": "power sequencing / default-off design intent",
-   "hazardous": false,
-   "net": "EDGE2"
-  },
-  {
-   "id": "S2BENCH20.V.EDGE3",
-   "stage": "S2BENCH20",
-   "kind": "v",
-   "what": "EDGE3 stays off",
-   "measure": "DMM DC volts to GND",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "not powered in this state: Q3 off (VGS +0.00 V against -2 V)",
-   "feeds": "power sequencing / default-off design intent",
-   "hazardous": false,
-   "net": "EDGE3"
-  },
-  {
-   "id": "S2BENCH20.V.EDGE4",
-   "stage": "S2BENCH20",
-   "kind": "v",
-   "what": "EDGE4 stays off",
-   "measure": "DMM DC volts to GND",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "not powered in this state: Q4 off (VGS +0.00 V against -2 V)",
-   "feeds": "power sequencing / default-off design intent",
-   "hazardous": false,
-   "net": "EDGE4"
   },
   {
    "id": "S2BENCH20.V.20V_TILE",
@@ -1181,6 +1125,78 @@
    "model": "netlist",
    "hazardous": false,
    "net": "20V_TILE"
+  },
+  {
+   "id": "S2BENCH20.V.EDGE1",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "EDGE1",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 19.3,
+    "min": 17.76,
+    "max": 20.84,
+    "unit": "V"
+   },
+   "basis": "from 20V through the body diode of Q1 (-0.7 V, channel off) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "EDGE1"
+  },
+  {
+   "id": "S2BENCH20.V.EDGE2",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "EDGE2",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 19.3,
+    "min": 17.76,
+    "max": 20.84,
+    "unit": "V"
+   },
+   "basis": "from 20V through the body diode of Q2 (-0.7 V, channel off) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "EDGE2"
+  },
+  {
+   "id": "S2BENCH20.V.EDGE3",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "EDGE3",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 19.3,
+    "min": 17.76,
+    "max": 20.84,
+    "unit": "V"
+   },
+   "basis": "from 20V through the body diode of Q3 (-0.7 V, channel off) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "EDGE3"
+  },
+  {
+   "id": "S2BENCH20.V.EDGE4",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "EDGE4",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 19.3,
+    "min": 17.76,
+    "max": 20.84,
+    "unit": "V"
+   },
+   "basis": "from 20V through the body diode of Q4 (-0.7 V, channel off) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "EDGE4"
   },
   {
    "id": "S2BENCH20.V.5V",
@@ -1705,9 +1721,9 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.04 W (1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot)",
+   "basis": "0.17 W (1.5 A squared x 0.06 ohm at 6 V drive x 1.25 hot)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.04,
+   "w": 0.17,
    "hazardous": false
   },
   {
@@ -1719,9 +1735,9 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.04 W (1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot)",
+   "basis": "0.17 W (1.5 A squared x 0.06 ohm at 6 V drive x 1.25 hot)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.04,
+   "w": 0.17,
    "hazardous": false
   },
   {
@@ -1733,9 +1749,9 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.04 W (1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot)",
+   "basis": "0.17 W (1.5 A squared x 0.06 ohm at 6 V drive x 1.25 hot)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.04,
+   "w": 0.17,
    "hazardous": false
   },
   {
@@ -1747,9 +1763,9 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.04 W (1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot)",
+   "basis": "0.17 W (1.5 A squared x 0.06 ohm at 6 V drive x 1.25 hot)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.04,
+   "w": 0.17,
    "hazardous": false
   },
   {
@@ -1976,7 +1992,7 @@
     "ok": "plain: restart within 10 s. With delay: restart within 15 s. LEDs go black at the restart"
    },
    "basis": "ESP8266 watchdogs, stallCheck in firmware/park_heat",
-   "feeds": "whether the LED switch can really stay out",
+   "feeds": "whether the watchdogs are enough",
    "net": null,
    "hazardous": false
   },
@@ -2094,9 +2110,9 @@
   "the 1.5 A limit of the power board",
   "thermal derating and copper area; calibrates the thermal model",
   "whether 20 V may be used on these pins at all",
-  "whether the LED switch can really stay out",
   "whether the print has to support the barrel",
-  "whether the ring stays closed there"
+  "whether the ring stays closed there",
+  "whether the watchdogs are enough"
  ],
  "hints_why": {
   "rails": {

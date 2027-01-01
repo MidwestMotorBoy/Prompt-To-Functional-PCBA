@@ -3,7 +3,7 @@
 Order size 5 boards. Catalogue snapshot 2026-12-31T11:58 (pcbparts-mcp 5d705b1, basic list 2026-12-31). Live checks override the snapshot when newer.
 Nothing here was ordered or quoted; the fee lines are an estimate from JLC's published fee sheet.
 
-36 lines: 0 FAIL, 10 warn.
+36 lines: 0 FAIL, 9 warn.
 
 ## Warnings
 
@@ -12,7 +12,6 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 - **F1** 0.16A 33V PTC, Fuse_1206_3216Metric, C5373978 (extended, 2463 in stock): extended part ($3.07 loading fee on Economic)
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
 - **P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43** pin 20V, SidePin_BWCD-L6.5, C2826552 (extended, 6022 in stock): extended part ($3.07 loading fee on Economic)
-- **Q1,Q2,Q3,Q4** AONR21357, Vishay_PowerPAK_1212-8_Single, C22379638 (extended, 18765 in stock): sold out at JLC 1 time(s) since 2026-09-02, last on 2026-09-16; extended part ($3.07 loading fee on Economic)
 - **RT1** 100k NTC B4250, R_0402_1005Metric, C95942 (extended, 20186 in stock): extended part ($3.07 loading fee on Economic)
 - **U1** AP63205, TSOT-23-6, C2071056 (extended, 31606 in stock): extended part ($3.07 loading fee on Economic)
 - **U4** ESP-12F, ESP-12E, C19949064 (extended, 2741 in stock): extended part ($3.07 loading fee on Economic)
@@ -24,14 +23,14 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 |---|---|---|
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
-| loading | $30.70 | $48.96 |
-| joints | $2.70 | $2.70 |
+| loading | $27.63 | $48.96 |
+| joints | $2.64 | $2.64 |
 | hand solder | $0.00 | $0.00 |
-| parts | $42.35 | $42.35 |
-| total | $85.46 | $127.78 |
-| per board | $17.09 | $25.56 |
+| parts | $39.50 | $39.50 |
+| total | $79.48 | $124.87 |
+| per board | $15.90 | $24.97 |
 
-32 SMT lines (10 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1690 SMT joints, 0 through-hole lines.
+32 SMT lines (9 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1650 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
@@ -50,7 +49,7 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | F1 | 0.16A 33V PTC | C5373978 | extended | 2463 | 7 | warn |
 | L1 | 4.7u 2.8A | C167208 | extended | 195795 | 7 | warn |
 | P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43 | pin 20V | C2826552 | extended | 6022 | 63 | warn |
-| Q1,Q2,Q3,Q4 | AONR21357 | C22379638 | extended | 18765 | 22 | warn |
+| Q1,Q2,Q3,Q4 | HL3407A | C28646269 | preferred | 35431 | 24 | ok |
 | Q41,Q42,Q43,Q44 | MMBT3904 | C20526 | basic | 2907616 | 25 | ok |
 | Q51,Q52,Q53,Q54 | MMBT3906 | C7420354 | preferred | 372858 | 25 | ok |
 | R1,R414,R424,R434,R444,R9 | 100k 1% | C25803 | basic | 13844111 | 40 | ok |
