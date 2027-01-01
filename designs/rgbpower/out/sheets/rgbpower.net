@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbpower.kicad_sch")
-		(date "2027-01-01T01:46:27")
+		(date "2027-01-01T03:53:38")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -1154,7 +1154,7 @@
 		)
 		(comp
 			(ref "JP1")
-			(value "11 to 24 parks")
+			(value "11 to 19 parks")
 			(footprint "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm")
 			(fields
 				(field
@@ -1209,14 +1209,16 @@
 		(comp
 			(ref "P11")
 			(value "pin 20V")
-			(footprint "rgbset:SidePin_YZ137915075F")
+			(footprint "rgbset:SidePin_BWCD-L6.5")
 			(fields
 				(field
-					(name "LCSC") "C54930008")
+					(name "ByHand") "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
 				(field
-					(name "MPN") "YZ137915075F-01")
+					(name "LCSC") "C2826552")
 				(field
-					(name "Footprint") "rgbset:SidePin_YZ137915075F")
+					(name "MPN") "BWCD-L6.5W2.0H2.0")
+				(field
+					(name "Footprint") "rgbset:SidePin_BWCD-L6.5")
 				(field
 					(name "Datasheet")
 				)
@@ -1230,12 +1232,16 @@
 				(description "Generic connector, single row, 01x01, script generated")
 			)
 			(property
+				(name "ByHand")
+				(value "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
+			)
+			(property
 				(name "LCSC")
-				(value "C54930008")
+				(value "C2826552")
 			)
 			(property
 				(name "MPN")
-				(value "YZ137915075F-01")
+				(value "BWCD-L6.5W2.0H2.0")
 			)
 			(property
 				(name "Sheetname")
@@ -1272,14 +1278,16 @@
 		(comp
 			(ref "P12")
 			(value "pin GND")
-			(footprint "rgbset:SidePin_YZ137915075F")
+			(footprint "rgbset:SidePin_BWCD-L6.5")
 			(fields
 				(field
-					(name "LCSC") "C54930008")
+					(name "ByHand") "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
 				(field
-					(name "MPN") "YZ137915075F-01")
+					(name "LCSC") "C2826552")
 				(field
-					(name "Footprint") "rgbset:SidePin_YZ137915075F")
+					(name "MPN") "BWCD-L6.5W2.0H2.0")
+				(field
+					(name "Footprint") "rgbset:SidePin_BWCD-L6.5")
 				(field
 					(name "Datasheet")
 				)
@@ -1293,12 +1301,16 @@
 				(description "Generic connector, single row, 01x01, script generated")
 			)
 			(property
+				(name "ByHand")
+				(value "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
+			)
+			(property
 				(name "LCSC")
-				(value "C54930008")
+				(value "C2826552")
 			)
 			(property
 				(name "MPN")
-				(value "YZ137915075F-01")
+				(value "BWCD-L6.5W2.0H2.0")
 			)
 			(property
 				(name "Sheetname")
@@ -1335,14 +1347,16 @@
 		(comp
 			(ref "P13")
 			(value "pin HERE")
-			(footprint "rgbset:SidePin_YZ137915075F")
+			(footprint "rgbset:SidePin_BWCD-L6.5")
 			(fields
 				(field
-					(name "LCSC") "C54930008")
+					(name "ByHand") "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
 				(field
-					(name "MPN") "YZ137915075F-01")
+					(name "LCSC") "C2826552")
 				(field
-					(name "Footprint") "rgbset:SidePin_YZ137915075F")
+					(name "MPN") "BWCD-L6.5W2.0H2.0")
+				(field
+					(name "Footprint") "rgbset:SidePin_BWCD-L6.5")
 				(field
 					(name "Datasheet")
 				)
@@ -1356,12 +1370,16 @@
 				(description "Generic connector, single row, 01x01, script generated")
 			)
 			(property
+				(name "ByHand")
+				(value "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
+			)
+			(property
 				(name "LCSC")
-				(value "C54930008")
+				(value "C2826552")
 			)
 			(property
 				(name "MPN")
-				(value "YZ137915075F-01")
+				(value "BWCD-L6.5W2.0H2.0")
 			)
 			(property
 				(name "Sheetname")
@@ -2144,13 +2162,13 @@
 		)
 		(comp
 			(ref "R9")
-			(value "20k 1%")
+			(value "30k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C4184")
+					(name "LCSC") "C22984")
 				(field
-					(name "MPN") "0603WAF2002T5E")
+					(name "MPN") "0603WAF3002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2167,11 +2185,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C4184")
+				(value "C22984")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF2002T5E")
+				(value "0603WAF3002T5E")
 			)
 			(property
 				(name "Sheetname")

@@ -65,7 +65,7 @@ def gnd(a, *pts, w=.4, d=.5):
     for p in pts: via("GND", p, d=d); tr("GND", w, a, p)
 side(1, 0, lambda t, r: (t, r + DY), globals())
 texts[:] = [("PARK", *q[1:]) if q[0] == "SIDE 1" else q for q in texts]
-texts += [("RGBPOWER REV E", -14, 5.0, 1.2), ("JOIN JP1 FOR 11 TO 24 PARKS", -9.9, 3.5, .8), ("USB", -18.1, -8.4, .9), ("USB-C 20V", -11.9, -15.9, .9, 90), ("ON", -14.6, 7.4, .9), ("ON", W[0] - 4.9, -14.6, .9), ("OFF", W[0] + 5.2, -14.6, .9), ("20V", -5.6, 7.0, .9), ("GND", 20.5, 9.9, .9),
+texts += [("RGBPOWER REV F", -14, 5.0, 1.2), ("JOIN JP1 FOR 11 TO 19 PARKS", -9.9, 3.5, .8), ("USB", -18.1, -8.4, .9), ("USB-C 20V", -11.9, -15.9, .9, 90), ("ON", -14.6, 7.4, .9), ("ON", W[0] - 4.9, -14.6, .9), ("OFF", W[0] + 5.2, -14.6, .9), ("20V", -5.6, 7.0, .9), ("GND", 20.5, 9.9, .9),
   ("USB-C CHARGER, 45 W OR MORE, WITH 20 V", 0, -3, 1.2, 0, 1), ("FOR PARK BOARDS ONLY", 0, 0, 1.2, 0, 1)]
 P = [(-25, -20), (25, -20), (25, 21.5), (20, 21.5), (20, 27.8), (-20, 27.8), (-20, 21.5), (-25, 21.5)]
 json.dump(dict(place=place, zones=zones, vias=vias, tracks=T_, texts=texts, refs={"U1": (3.5, -18.4), "U2": (3.0, -1.2)}, show=["U1", "U2"], holes={f"H{i + 1}": (x, y) for i, (x, y) in enumerate(((-21, -16), (21, -16), (-21, 16), (21, 16)))},

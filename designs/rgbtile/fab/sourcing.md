@@ -11,7 +11,7 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 - **D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404** XL-5050RGBC, LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793 (extended, 659155 in stock): extended part ($3.07 loading fee on Economic)
 - **F1** 0.16A 33V PTC, Fuse_1206_3216Metric, C5373978 (extended, 2463 in stock): extended part ($3.07 loading fee on Economic)
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
-- **P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43** pin 20V, SidePin_YZ137915075F, C54930008 (extended, 300 in stock): thin stock: 300, under 10x the need of 63; extended part ($3.07 loading fee on Economic)
+- **P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43** pin 20V, SidePin_BWCD-L6.5, C2826552 (extended, 6022 in stock): extended part ($3.07 loading fee on Economic)
 - **Q1,Q2,Q3,Q4** AONR21357, Vishay_PowerPAK_1212-8_Single, C22379638 (extended, 18765 in stock): sold out at JLC 1 time(s) since 2026-09-02, last on 2026-09-16; extended part ($3.07 loading fee on Economic)
 - **U1** AP63205, TSOT-23-6, C2071056 (extended, 31606 in stock): extended part ($3.07 loading fee on Economic)
 - **U2** TPS2553-1, SOT-23-6, C111738 (extended, 21706 in stock): sold out at JLC 2 time(s) since 2026-09-02, last on 2026-11-11; extended part ($3.07 loading fee on Economic)
@@ -29,9 +29,9 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 | loading | $36.84 | $50.49 |
 | joints | $2.88 | $2.88 |
 | hand solder | $0.00 | $0.00 |
-| parts | $78.28 | $78.28 |
-| total | $127.71 | $165.42 |
-| per board | $25.54 | $33.08 |
+| parts | $46.70 | $46.70 |
+| total | $96.13 | $133.84 |
+| per board | $19.23 | $26.77 |
 
 33 SMT lines (12 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1800 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
@@ -51,7 +51,7 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | D41,D42,D43,D44 | 1N4148WS | C2128 | basic | 3217371 | 32 | ok |
 | F1 | 0.16A 33V PTC | C5373978 | extended | 2463 | 7 | warn |
 | L1 | 4.7u 2.8A | C167208 | extended | 195795 | 7 | warn |
-| P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43 | pin 20V | C54930008 | extended | 300 | 63 | warn |
+| P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43 | pin 20V | C2826552 | extended | 6022 | 63 | warn |
 | Q1,Q2,Q3,Q4 | AONR21357 | C22379638 | extended | 18765 | 22 | warn |
 | Q41,Q42,Q43,Q44 | MMBT3904 | C20526 | basic | 2907616 | 25 | ok |
 | Q51,Q52,Q53,Q54 | MMBT3906 | C7420354 | preferred | 372858 | 25 | ok |

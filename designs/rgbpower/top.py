@@ -1,5 +1,5 @@
 """rgbpower: board C of the linked light set, one per set. USB-C in, asks the charger for 20 V, passes it to the tiles through a TPS16630
-switch that starts slowly, cuts off at about 0.9 A, or 1.8 A with solder bridge JP1 closed, so that one 2 A spring pin can carry it all, and stays off below 17.2 V or above 22.6 V. The slide switch only carries the chip's
+switch that starts slowly, cuts off at about 0.9 A, or 1.5 A with solder bridge JP1 closed, so that one 1.5 A spring pin can carry it all, and stays off below 17.2 V or above 22.6 V. The slide switch only carries the chip's
 2.7 V enable signal, never the supply current. Its front edge has the same spring pins and blocks as a side of a park. README.md in designs/rgbtile covers the whole set."""
 import os, sys
 from kernel import *
@@ -7,8 +7,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../
 from side_circuit import side
 gnd, vbus, bus = Net("GND"), Net("VBUS"), Net("20V")
 volts(0, gnd)
-declare(vbus, kind="power", current_a=1.95, max_v=21, normal_v=20)      # 21 V: 20 V + 5 %, the highest a charger may put there; OVP opens above 22.6 V
-declare(bus, kind="power", current_a=1.95, max_v=23.7, normal_v=20)
+declare(vbus, kind="power", current_a=1.65, max_v=21, normal_v=20)      # 21 V: 20 V + 5 %, the highest a charger may put there; OVP opens above 22.6 V
+declare(bus, kind="power", current_a=1.65, max_v=23.7, normal_v=20)
 C100N, C1U, C10U = dict(LCSC="C14663", MPN="CC0603KRX7R9BB104"), dict(LCSC="C15849", MPN="CL10A105KB8NNNC"), dict(LCSC="C13585", MPN="CL31A106KBHNNNE")
 R10K, R100K = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C25803", MPN="0603WAF1003T5E")
 def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "TestPoint:TestPoint_Pad_D1.5mm")[1] += net
@@ -33,7 +33,7 @@ with block("Power"):
     R("R2", "120k 1%", "0603", cfg, gnd, serves="U1.CFG1", LCSC="C25808", MPN="0603WAF1203T5E", Notes="120k asks for 20 V")
     C("C3", "1u 50V", "0603", vbus, gnd, serves="U1.VHV", **C1U); heat("U1", 0.24, "12 mA (the larger figure in the data sheet) x 20 V")
 
-    section("Main switch: 0.9 or 1.8 A limit, slow start, voltage window")
+    section("Main switch: 0.9 or 1.5 A limit, slow start, voltage window")
     s = part("rgbpower", "TPS16630PWP", "U2", "TPS16630", "Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm", LCSC="C1849461", MPN="TPS16630PWPR")
     uv, ov, dv, il, on = Net("UVLO"), Net("OVP"), Net("RAMP"), Net("ILIM"), Net("ON_OFF"); volts(2.1, uv, ov); volts(4.75, dv); volts(3.3, il, on); declare(il, kind="sensitive", max_v=3.3)
     s["IN"] += vbus; s["P_IN"] += vbus; s["OUT"] += bus; s["GND"] += gnd; s["UVLO"] += uv; s["OVP"] += ov; s["dVdT"] += dv; s["ILIM"] += il; s["~{SHDN}"] += on
@@ -41,14 +41,14 @@ with block("Power"):
     R("R3", "100k 1%", "0603", vbus, uv, **R100K); R("R4", "7.5k 1%", "0603", uv, gnd, LCSC="C23234", MPN="0603WAF7501T5E")
     R("R5", "100k 1%", "0603", vbus, ov, **R100K); R("R6", "5.6k 1%", "0603", ov, gnd, LCSC="C23189", MPN="0603WAF5601T5E")
     R20K = dict(LCSC="C4184", MPN="0603WAF2002T5E"); il2 = Net("ILIM_HIGH"); volts(3.3, il2)
-    R("R7", "20k 1%", "0603", il, gnd, serves="U2.ILIM", **R20K); R("R9", "20k 1%", "0603", il2, gnd, **R20K)
-    jp = part("Jumper", "SolderJumper_2_Open", "JP1", "11 to 24 parks", "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"); jp[1] += il; jp[2] += il2         # open: 0.9 A for up to 10 parks
+    R("R7", "20k 1%", "0603", il, gnd, serves="U2.ILIM", **R20K); R("R9", "30k 1%", "0603", il2, gnd, LCSC="C22984", MPN="0603WAF3002T5E")
+    jp = part("Jumper", "SolderJumper_2_Open", "JP1", "11 to 19 parks", "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"); jp[1] += il; jp[2] += il2         # open: 0.9 A for up to 10 parks
     C("C4", "47n 50V", "0603", dv, gnd, serves="U2.dVdT", LCSC="C1622", MPN="CL10B473KB8NNNC")
     expect("turns on above", "1.2 * (1 + Rt / Rb)", 17.2, 0.045, "V", at="U2.UVLO", Rt="R3", Rb="R4"); expect("cuts off above", "1.2 * (1 + Rt / Rb)", 22.6, 0.05, "V", at="U2.OVP", Rt="R5", Rb="R6")
     for x in ("current limit, up to 10 parks", "current limit, JP1 closed"): waive("exclusive: Power/" + x, "JP1 is the choice between the two limits: open it leaves R7 alone, closed it puts R9 beside it. Both are checked")
-    expect("current limit, up to 10 parks", "18000 / Rl", 0.9, 0.02, "A", at="U2.ILIM", Rl="R7"); expect("current limit, JP1 closed", "18000 * (1 / Rl + 1 / Rh)", 1.8, 0.02, "A", at="U2.ILIM", Rl="R7", Rh="R9")
+    expect("current limit, up to 10 parks", "18000 / Rl", 0.9, 0.02, "A", at="U2.ILIM", Rl="R7"); expect("current limit, JP1 closed", "18000 * (1 / Rl + 1 / Rh)", 1.5, 0.02, "A", at="U2.ILIM", Rl="R7", Rh="R9")
     w = part("rgbpower", "SW_SPDT_FRAME", "SW1", "ON OFF", "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02", LCSC="C431540", MPN="MSK12C02"); w["B"] += on; w["A"] += gnd; w["C"] += NC; w["FRAME"] += gnd
-    heat("U2", 0.15, "1.8 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there")
+    heat("U2", 0.10, "1.5 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there")
 
     section("Output to the tiles")
     c = part("Device", "C_Polarized", "C5", "100u 35V", "Capacitor_SMD:CP_Elec_6.3x7.7", LCSC="C2836437", MPN="RVE100UF35V67RV0072"); c[1] += bus; c[2] += gnd

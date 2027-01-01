@@ -10,7 +10,7 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | TLC555 dimmer, 100k knob, DIM wire | Brightness and color over Wi-Fi, from Home Assistant | Logan |
 | 5.5 x 2.1 mm barrel jack | USB-C | Logan |
 | Reverse-polarity P-MOSFET | None: USB-C can't be plugged in backwards | design |
-| 3 A resettable fuse on the master | Electronic cut-off at 0.9 A for up to 10 parks, or 1.8 A for up to about 24 with a solder bridge closed, that stays off until power is cycled | design |
+| 3 A resettable fuse on the master | Electronic cut-off at 0.9 A for up to 10 parks, or 1.5 A for up to about 19 with a solder bridge closed, that stays off until power is cycled | design |
 
 ## Changed
 | Spec | Now | Who |
@@ -18,9 +18,9 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | Tile: 150 mm circle | 4 inch (101.6 mm) square tile, board 97.6 mm across | Logan |
 | 36 white LEDs, 12 strings, one MOSFET | 16 RGB LEDs, each controlled on its own. White is mixed from the colors | Logan chose RGB, no separate white, and addressable; 16 in an even grid: Logan |
 | No microcontrollers | A Wi-Fi module (ESP8266) running WLED in every park | Logan |
-| 12 V, up to 3 A | 20 V, up to about 1.8 A. USB-C chargers of 45 W or more offer 20 V, but 12 V is optional | Logan, for more parks |
+| 12 V, up to 3 A | 20 V, up to about 1.5 A. USB-C chargers of 45 W or more offer 20 V, but 12 V is optional | Logan, for more parks |
 | Sockets on the bottom | Contacts at the board edge. All parts on top except the Wi-Fi module, which lies underneath so that the LED grid is even | Logan |
-| Ten tiles on one master | About 24 at one third brightness, the limit for heat. One spring pin is rated 2 A | Logan chose 24 |
+| Ten tiles on one master | About 19 at one third brightness. One 5 cent spring pin is rated 1.5 A | Logan chose 24 before asking for a lower price |
 | Three 3.2 mm holes at 71 mm | Four 3.2 mm holes near the corners | design |
 | Master: 50 x 40 mm with a 27 mm tongue, two M3 holes | 50 x 47.8 mm with a 40 mm wide edge and four holes | design |
 | 3 A slide switch | A small slide switch that only signals the cut-off chip | design |
@@ -34,6 +34,6 @@ Two layers, 1.6 mm, 1 oz copper; a resettable fuse in every tile (0.16 A, where 
 ## Not done, or not possible here
 - **White solder mask:** not set yet. The files work with any color. JLCPCB's cheaper assembly may allow white only with leaded solder, so it is Logan's choice when ordering.
 - **Not measured:** heat, Wi-Fi range, colors through the print, contact force. All are calculated or simulated.
-- **JLCPCB has not seen the files:** no upload, quote or order was made. They must agree to place the loose spring pins.
+- **JLCPCB has not seen the files:** no upload, quote or order was made. They must agree to place the brass blocks, which hang over the edge.
 - **Wi-Fi approval:** the chosen module's maker shows no certificate that we found. The Ai-Thinker module fits the same pads for about $0.74 more.
 - **One contact out of place:** a side can switch on when two tiles are pushed together 3 to 7 mm out of line. In simulation nothing is harmed. The printed bumps keep the faces apart there, as long as the printed cover is on.

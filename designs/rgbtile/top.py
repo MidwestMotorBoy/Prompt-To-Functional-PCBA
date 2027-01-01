@@ -9,7 +9,7 @@ from side_circuit import side
 
 gnd, bus, vin, v5, vled, v3 = Net("GND"), Net("20V"), Net("20V_TILE"), Net("5V"), Net("5V_LED"), Net("3V3")
 volts(0, gnd)
-declare(bus, kind="power", current_a=1.95, max_v=23.7, normal_v=20)        # 23.7 V: the power board's over-voltage cut-off at its highest
+declare(bus, kind="power", current_a=1.65, max_v=23.7, normal_v=20)        # 23.7 V: the power board's over-voltage cut-off at its highest
 declare(vin, kind="power", current_a=0.35, max_v=23.7, normal_v=20)
 declare(v5, kind="power", current_a=1.0, max_v=5.2, normal_v=5.05)
 declare(vled, kind="power", current_a=0.4, max_v=5.2, normal_v=5.05)

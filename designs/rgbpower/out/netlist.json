@@ -81,7 +81,7 @@
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "order": 17,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
    "value": "47n 50V"
   },
   "C411": {
@@ -199,16 +199,17 @@
    "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
    "lib": "Jumper:SolderJumper_2_Open",
    "order": 16,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
-   "value": "11 to 24 parks"
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
+   "value": "11 to 19 parks"
   },
   "P11": {
    "block": "Side",
    "fields": {
-    "LCSC": "C54930008",
-    "MPN": "YZ137915075F-01"
+    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
+    "LCSC": "C2826552",
+    "MPN": "BWCD-L6.5W2.0H2.0"
    },
-   "footprint": "rgbset:SidePin_YZ137915075F",
+   "footprint": "rgbset:SidePin_BWCD-L6.5",
    "lib": "Connector:Conn_01x01_Pin",
    "order": 38,
    "section": "Dead until a park is there",
@@ -217,10 +218,11 @@
   "P12": {
    "block": "Side",
    "fields": {
-    "LCSC": "C54930008",
-    "MPN": "YZ137915075F-01"
+    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
+    "LCSC": "C2826552",
+    "MPN": "BWCD-L6.5W2.0H2.0"
    },
-   "footprint": "rgbset:SidePin_YZ137915075F",
+   "footprint": "rgbset:SidePin_BWCD-L6.5",
    "lib": "Connector:Conn_01x01_Pin",
    "order": 39,
    "section": "Dead until a park is there",
@@ -229,10 +231,11 @@
   "P13": {
    "block": "Side",
    "fields": {
-    "LCSC": "C54930008",
-    "MPN": "YZ137915075F-01"
+    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
+    "LCSC": "C2826552",
+    "MPN": "BWCD-L6.5W2.0H2.0"
    },
-   "footprint": "rgbset:SidePin_YZ137915075F",
+   "footprint": "rgbset:SidePin_BWCD-L6.5",
    "lib": "Connector:Conn_01x01_Pin",
    "order": 40,
    "section": "Dead until a park is there",
@@ -308,7 +311,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 10,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
    "value": "100k 1%"
   },
   "R4": {
@@ -320,7 +323,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 11,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
    "value": "7.5k 1%"
   },
   "R411": {
@@ -416,7 +419,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 12,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
    "value": "100k 1%"
   },
   "R6": {
@@ -428,7 +431,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 13,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
    "value": "5.6k 1%"
   },
   "R7": {
@@ -440,7 +443,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 14,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
    "value": "20k 1%"
   },
   "R8": {
@@ -458,14 +461,14 @@
   "R9": {
    "block": "Power",
    "fields": {
-    "LCSC": "C4184",
-    "MPN": "0603WAF2002T5E"
+    "LCSC": "C22984",
+    "MPN": "0603WAF3002T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 15,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
-   "value": "20k 1%"
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
+   "value": "30k 1%"
   },
   "SW1": {
    "block": "Power",
@@ -476,7 +479,7 @@
    "footprint": "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02",
    "lib": "rgbpower:SW_SPDT_FRAME",
    "order": 18,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
    "value": "ON OFF"
   },
   "TP2": {
@@ -518,7 +521,7 @@
    "footprint": "Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm",
    "lib": "rgbpower:TPS16630PWP",
    "order": 9,
-   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.5 A limit, slow start, voltage window",
    "value": "TPS16630"
   }
  },

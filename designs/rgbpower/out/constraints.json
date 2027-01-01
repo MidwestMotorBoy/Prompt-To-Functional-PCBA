@@ -16,7 +16,7 @@
     "Rl": "R7"
    },
    "expr": "18000 * (1 / Rl + 1 / Rh)",
-   "target": 1.8,
+   "target": 1.5,
    "tol": 0.02,
    "unit": "A"
   },
@@ -55,16 +55,16 @@
  },
  "heat": {
   "Q1": {
-   "w": 0.06,
-   "why": "1.8 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.04,
+   "why": "1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
   },
   "U1": {
    "w": 0.24,
    "why": "12 mA (the larger figure in the data sheet) x 20 V"
   },
   "U2": {
-   "w": 0.15,
-   "why": "1.8 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there"
+   "w": 0.1,
+   "why": "1.5 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there"
   }
  },
  "hot_loops": {},
@@ -72,7 +72,7 @@
  "near_mm": {},
  "nets": {
   "20V": {
-   "current_a": 1.95,
+   "current_a": 1.65,
    "kind": "power",
    "max_v": 23.7,
    "normal_v": 20
@@ -87,7 +87,7 @@
    "max_v": 23.7
   },
   "EDGE1": {
-   "current_a": 1.95,
+   "current_a": 1.65,
    "kind": "power",
    "max_v": 23.7,
    "normal_v": 20
@@ -139,7 +139,7 @@
    "max_v": 2.1
   },
   "VBUS": {
-   "current_a": 1.95,
+   "current_a": 1.65,
    "kind": "power",
    "max_v": 21,
    "normal_v": 20

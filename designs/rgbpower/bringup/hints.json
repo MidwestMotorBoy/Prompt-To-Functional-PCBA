@@ -109,10 +109,10 @@
    "what": "only if JP1 is soldered closed: the same test",
    "measure": "electronic load",
    "expect": {
-    "ok": "cuts between 1.65 and 1.95 A"
+    "ok": "cuts between 1.38 and 1.62 A"
    },
-   "basis": "18 / 10k = 1.8 A",
-   "feeds": "11 to 24 parks; one spring pin is rated 2 A"
+   "basis": "18 / 12k = 1.5 A",
+   "feeds": "11 to 19 parks; one spring pin is rated 1.5 A"
   },
   {
    "id": "START",
@@ -122,7 +122,7 @@
    "expect": {
     "ok": "no cut-off; TP2 never sags for more than 20 ms"
    },
-   "basis": "simulated: 10 parks at 0.9 A and 24 at 1.8 A never reach the limit for long; it latches after 129 ms",
+   "basis": "simulated: 10 parks at 0.9 A and 24 at 1.8 A (now 19 at 1.5 A) never reach the limit for long; it latches after 129 ms",
    "feeds": "parks per setting of JP1"
   },
   {
