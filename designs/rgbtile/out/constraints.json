@@ -45,7 +45,7 @@
     "Rt": "R1"
    },
    "expr": "1.18 * (1 + Rt / Rb) - 0.0000015 * Rt",
-   "target": 10.1,
+   "target": 12.8,
    "tol": 0.04,
    "unit": "V"
   }
@@ -184,20 +184,20 @@
    "why": "0.34 A squared x 0.105 ohm, and twice that for the core"
   },
   "Q1": {
-   "w": 0.08,
-   "why": "1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.06,
+   "why": "1.8 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
   },
   "Q2": {
-   "w": 0.08,
-   "why": "1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.06,
+   "why": "1.8 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
   },
   "Q3": {
-   "w": 0.08,
-   "why": "1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.06,
+   "why": "1.8 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
   },
   "Q4": {
-   "w": 0.08,
-   "why": "1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.06,
+   "why": "1.8 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
   },
   "U1": {
    "w": 0.18,
@@ -223,7 +223,7 @@
     "C1"
    ],
    "ret": "GND",
-   "supply": "15V_TILE",
+   "supply": "20V_TILE",
    "switch_pins": [
     "U1.IN",
     "U1.GND"
@@ -233,17 +233,17 @@
  "kelvin": {},
  "near_mm": {},
  "nets": {
-  "15V": {
-   "current_a": 1.0,
+  "20V": {
+   "current_a": 1.95,
    "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
+   "max_v": 23.7,
+   "normal_v": 20
   },
-  "15V_TILE": {
+  "20V_TILE": {
    "current_a": 0.35,
    "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
+   "max_v": 23.7,
+   "normal_v": 20
   },
   "3V3": {
    "current_a": 0.5,
@@ -270,8 +270,8 @@
    "normal_v": 4.8
   },
   "BOOT": {
-   "max_v": 22.6,
-   "normal_v": 20
+   "max_v": 28.9,
+   "normal_v": 25
   },
   "BOOT_HIGH": {
    "max_v": 3.4
@@ -283,16 +283,16 @@
    "max_v": 3.4
   },
   "DETECT1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "DETECT2": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "DETECT3": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "DETECT4": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "DO101": {
    "edge_ns": 20,
@@ -393,58 +393,58 @@
    "swing_v": 5
   },
   "EDGE1": {
-   "current_a": 1.0,
+   "current_a": 1.95,
    "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
+   "max_v": 23.7,
+   "normal_v": 20
   },
   "EDGE2": {
-   "current_a": 1.0,
+   "current_a": 1.95,
    "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
+   "max_v": 23.7,
+   "normal_v": 20
   },
   "EDGE3": {
-   "current_a": 1.0,
+   "current_a": 1.95,
    "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
+   "max_v": 23.7,
+   "normal_v": 20
   },
   "EDGE4": {
-   "current_a": 1.0,
+   "current_a": 1.95,
    "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
+   "max_v": 23.7,
+   "normal_v": 20
   },
   "EN": {
    "max_v": 3.4
   },
   "GATE1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "GATE2": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "GATE3": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "GATE4": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "GND": {
    "max_v": 0
   },
   "HERE1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "HERE2": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "HERE3": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "HERE4": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "ILIM": {
    "kind": "sensitive",
@@ -474,16 +474,16 @@
    "max_v": 3.4
   },
   "LOCK1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "LOCK2": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "LOCK3": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "LOCK4": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "MCU_LED_EN": {
    "max_v": 3.4
@@ -492,16 +492,16 @@
    "max_v": 3.6
   },
   "OFF1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "OFF2": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "OFF3": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "OFF4": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "SET_RX": {
    "max_v": 3.6
@@ -510,15 +510,15 @@
    "max_v": 3.6
   },
   "START": {
-   "max_v": 2.1
+   "max_v": 2.5
   },
   "SW": {
    "current_a": 1.2,
    "edge_ns": 5,
    "kind": "switching",
-   "max_v": 17.4,
-   "normal_v": 15,
-   "swing_v": 17.4
+   "max_v": 23.7,
+   "normal_v": 20,
+   "swing_v": 23.7
   },
   "TRIP_60C": {
    "kind": "logic",

@@ -7,10 +7,10 @@ from kernel import *
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../rgbedge"))
 from side_circuit import side
 
-gnd, bus, vin, v5, vled, v3 = Net("GND"), Net("15V"), Net("15V_TILE"), Net("5V"), Net("5V_LED"), Net("3V3")
+gnd, bus, vin, v5, vled, v3 = Net("GND"), Net("20V"), Net("20V_TILE"), Net("5V"), Net("5V_LED"), Net("3V3")
 volts(0, gnd)
-declare(bus, kind="power", current_a=1.0, max_v=17.4, normal_v=15)        # 17.4 V: the power board's over-voltage cut-off at its highest
-declare(vin, kind="power", current_a=0.35, max_v=17.4, normal_v=15)
+declare(bus, kind="power", current_a=1.95, max_v=23.7, normal_v=20)        # 23.7 V: the power board's over-voltage cut-off at its highest
+declare(vin, kind="power", current_a=0.35, max_v=23.7, normal_v=20)
 declare(v5, kind="power", current_a=1.0, max_v=5.2, normal_v=5.05)
 declare(vled, kind="power", current_a=0.4, max_v=5.2, normal_v=5.05)
 declare(v3, kind="power", current_a=0.5, max_v=3.4, normal_v=3.35)       # AP2112K 3.3 V + 1.5 %; 0.5 A peak in the module's data sheet, about 0.08 A on average
@@ -19,7 +19,7 @@ led_en, mcu_en, din3, data = Net("LED_EN"), Net("MCU_LED_EN"), Net("LED_DATA_3V3
 declare(din3, kind="switching", swing_v=3.3, edge_ns=5); declare(data, kind="switching", swing_v=5, edge_ns=5)
 
 R10K, R100, R470 = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C22775", MPN="0603WAF1000T5E"), dict(LCSC="C23179", MPN="0603WAF4700T5E")
-R100K, R75K, R13K = dict(LCSC="C25803", MPN="0603WAF1003T5E"), dict(LCSC="C23242", MPN="0603WAF7502T5E"), dict(LCSC="C22797", MPN="0603WAF1302T5E")
+R100K, R75K = dict(LCSC="C25803", MPN="0603WAF1003T5E"), dict(LCSC="C23242", MPN="0603WAF7502T5E")
 C100N, C1U, C10U, C22U = dict(LCSC="C14663", MPN="CC0603KRX7R9BB104"), dict(LCSC="C15849", MPN="CL10A105KB8NNNC"), dict(LCSC="C15850", MPN="CL21A106KAYNNNE"), dict(LCSC="C45783", MPN="CL21A226MAQNNNE")
 def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "TestPoint:TestPoint_Pad_D1.5mm")[1] += net
 
@@ -27,14 +27,14 @@ with block("Sides"):
     for k in range(1, 5): section(f"Side {k}"); side(k, bus, gnd)
 
 with block("Power"):
-    section("Fuse and 15 V to 5 V")
+    section("Fuse and 20 V to 5 V")
     f = part("Device", "Polyfuse", "F1", "0.5A 30V PTC", "Fuse:Fuse_1206_3216Metric", LCSC="C883126", MPN="BSMD1206-050-30V"); f[1] += bus; f[2] += vin
     C("C1", "10u 50V", "1206", vin, gnd, serves="U1.IN", LCSC="C13585", MPN="CL31A106KBHNNNE"); C("C2", "100n 50V", "0603", vin, gnd, serves="U1.IN", **C100N)
     u = part("Regulator_Switching", "AP63205WU", "U1", "AP63205", "Package_TO_SOT_SMD:TSOT-23-6", LCSC="C2071056", MPN="AP63205WU-7")
-    sw = declare(Net("SW"), kind="switching", current_a=1.2, swing_v=17.4, edge_ns=5, max_v=17.4, normal_v=15); bst, uv = Net("BOOT"), Net("START"); volts(22.6, bst, normal=20); volts(2.1, uv)
+    sw = declare(Net("SW"), kind="switching", current_a=1.2, swing_v=23.7, edge_ns=5, max_v=23.7, normal_v=20); bst, uv = Net("BOOT"), Net("START"); volts(28.9, bst, normal=25); volts(2.5, uv)
     u["IN"] += vin; u["GND"] += gnd; u["SW"] += sw; u["BST"] += bst; u["FB"] += v5; u["EN"] += uv
-    R("R1", "100k 1%", "0603", vin, uv, **R100K); R("R2", "13k 1%", "0603", uv, gnd, **R13K)
-    expect("start voltage", "1.18 * (1 + Rt / Rb) - 0.0000015 * Rt", 10.1, 0.04, "V", at="U1.EN", Rt="R1", Rb="R2")       # the chip feeds 1.5 uA into EN
+    R("R1", "100k 1%", "0603", vin, uv, **R100K); R("R2", "10k 1%", "0603", uv, gnd, **R10K)
+    expect("start voltage", "1.18 * (1 + Rt / Rb) - 0.0000015 * Rt", 12.8, 0.04, "V", at="U1.EN", Rt="R1", Rb="R2")       # the chip feeds 1.5 uA into EN
     C("C3", "100n 50V", "0603", bst, sw, serves="U1.BST", **C100N); across(5.5, "C3")
     l = part("Device", "L", "L1", "4.7u 2.8A", "Inductor_SMD:L_Changjiang_FXL0420", LCSC="C167208", MPN="FXL0420-4R7-M"); l[1] += sw; l[2] += v5
     C("C4", "22u 25V", "0805", v5, gnd, serves="L1.2", **C22U); C("C5", "22u 25V", "0805", v5, gnd, serves="L1.2", **C22U)

@@ -1,7 +1,7 @@
 {
  "comps": {
   "B11": {
-   "value": "block 15V",
+   "value": "block 20V",
    "footprint": "rgbset:SideBlock_10x3x2mm",
    "lib": "Connector:Conn_01x01_Pin",
    "sheet": "/",
@@ -232,21 +232,21 @@
    }
   },
   "D1": {
-   "value": "SMBJ16A",
+   "value": "SMBJ20A",
    "footprint": "Diode_SMD:D_SMB",
    "lib": "Device:D_Zener",
    "sheet": "/",
    "fields": {
-    "LCSC": "C19077571",
-    "MPN": "SMBJ16A",
+    "LCSC": "C19077575",
+    "MPN": "SMBJ20A",
     "Notes": "one-way surge clamp, drawn as a zener",
     "Footprint": "Diode_SMD:D_SMB",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C19077571",
-    "MPN": "SMBJ16A",
+    "LCSC": "C19077575",
+    "MPN": "SMBJ20A",
     "Notes": "one-way surge clamp, drawn as a zener",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
@@ -339,20 +339,20 @@
    }
   },
   "P11": {
-   "value": "pin 15V",
-   "footprint": "rgbset:SidePin_YZ158115070F",
+   "value": "pin 20V",
+   "footprint": "rgbset:SidePin_YZ137915075F",
    "lib": "Connector:Conn_01x01_Pin",
    "sheet": "/",
    "fields": {
-    "LCSC": "C5203983",
-    "MPN": "YZ158115070F-01",
-    "Footprint": "rgbset:SidePin_YZ158115070F",
+    "LCSC": "C54930008",
+    "MPN": "YZ137915075F-01",
+    "Footprint": "rgbset:SidePin_YZ137915075F",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C5203983",
-    "MPN": "YZ158115070F-01",
+    "LCSC": "C54930008",
+    "MPN": "YZ137915075F-01",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "connector",
@@ -361,19 +361,19 @@
   },
   "P12": {
    "value": "pin GND",
-   "footprint": "rgbset:SidePin_YZ158115070F",
+   "footprint": "rgbset:SidePin_YZ137915075F",
    "lib": "Connector:Conn_01x01_Pin",
    "sheet": "/",
    "fields": {
-    "LCSC": "C5203983",
-    "MPN": "YZ158115070F-01",
-    "Footprint": "rgbset:SidePin_YZ158115070F",
+    "LCSC": "C54930008",
+    "MPN": "YZ137915075F-01",
+    "Footprint": "rgbset:SidePin_YZ137915075F",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C5203983",
-    "MPN": "YZ158115070F-01",
+    "LCSC": "C54930008",
+    "MPN": "YZ137915075F-01",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "connector",
@@ -382,19 +382,19 @@
   },
   "P13": {
    "value": "pin HERE",
-   "footprint": "rgbset:SidePin_YZ158115070F",
+   "footprint": "rgbset:SidePin_YZ137915075F",
    "lib": "Connector:Conn_01x01_Pin",
    "sheet": "/",
    "fields": {
-    "LCSC": "C5203983",
-    "MPN": "YZ158115070F-01",
-    "Footprint": "rgbset:SidePin_YZ158115070F",
+    "LCSC": "C54930008",
+    "MPN": "YZ137915075F-01",
+    "Footprint": "rgbset:SidePin_YZ137915075F",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C5203983",
-    "MPN": "YZ158115070F-01",
+    "LCSC": "C54930008",
+    "MPN": "YZ137915075F-01",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "connector",
@@ -402,24 +402,24 @@
    }
   },
   "Q1": {
-   "value": "AO3401A",
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "lib": "Transistor_FET:AO3401A",
+   "value": "AONR21357",
+   "footprint": "Package_SO:Vishay_PowerPAK_1212-8_Single",
+   "lib": "Transistor_FET:SiS443DN",
    "sheet": "/",
    "fields": {
-    "LCSC": "C15127",
-    "MPN": "AO3401A",
-    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "LCSC": "C22379638",
+    "MPN": "AONR21357-ES",
+    "Footprint": "Package_SO:Vishay_PowerPAK_1212-8_Single",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C15127",
-    "MPN": "AO3401A",
+    "LCSC": "C22379638",
+    "MPN": "AONR21357-ES",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "P-Channel MOSFET",
-    "ki_fp_filters": "SOT?23*"
+    "ki_fp_filters": "Vishay*PowerPAK*1212*Single*"
    }
   },
   "Q41": {
@@ -465,20 +465,20 @@
    }
   },
   "R1": {
-   "value": "4.7k 1%",
+   "value": "10k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C23162",
-    "MPN": "0603WAF4701T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C23162",
-    "MPN": "0603WAF4701T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -486,22 +486,22 @@
    }
   },
   "R2": {
-   "value": "56k 1%",
+   "value": "120k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C23206",
-    "MPN": "0603WAF5602T5E",
-    "Notes": "56k asks for 15 V",
+    "LCSC": "C25808",
+    "MPN": "0603WAF1203T5E",
+    "Notes": "120k asks for 20 V",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C23206",
-    "MPN": "0603WAF5602T5E",
-    "Notes": "56k asks for 15 V",
+    "LCSC": "C25808",
+    "MPN": "0603WAF1203T5E",
+    "Notes": "120k asks for 20 V",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -530,20 +530,20 @@
    }
   },
   "R4": {
-   "value": "10k 1%",
+   "value": "7.5k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E",
+    "LCSC": "C23234",
+    "MPN": "0603WAF7501T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E",
+    "LCSC": "C23234",
+    "MPN": "0603WAF7501T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -572,20 +572,20 @@
    }
   },
   "R6": {
-   "value": "7.5k 1%",
+   "value": "5.6k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C23234",
-    "MPN": "0603WAF7501T5E",
+    "LCSC": "C23189",
+    "MPN": "0603WAF5601T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C23234",
-    "MPN": "0603WAF7501T5E",
+    "LCSC": "C23189",
+    "MPN": "0603WAF5601T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -593,20 +593,20 @@
    }
   },
   "R7": {
-   "value": "20k 1%",
+   "value": "10k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C4184",
-    "MPN": "0603WAF2002T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C4184",
-    "MPN": "0603WAF2002T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -614,20 +614,20 @@
    }
   },
   "R8": {
-   "value": "4.7k 1%",
+   "value": "10k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C23162",
-    "MPN": "0603WAF4701T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C23162",
-    "MPN": "0603WAF4701T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -740,20 +740,20 @@
    }
   },
   "R416": {
-   "value": "4.7k 1%",
+   "value": "3.9k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C23162",
-    "MPN": "0603WAF4701T5E",
+    "LCSC": "C23018",
+    "MPN": "0603WAF3901T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C23162",
-    "MPN": "0603WAF4701T5E",
+    "LCSC": "C23018",
+    "MPN": "0603WAF3901T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -801,7 +801,7 @@
    }
   },
   "TP2": {
-   "value": "15V",
+   "value": "20V",
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
    "sheet": "/",
@@ -933,8 +933,8 @@
    ],
    [
     "Q1",
-    "3",
-    "D_3"
+    "5",
+    "D_5"
    ],
    [
     "R413",
@@ -960,8 +960,8 @@
    ],
    [
     "Q1",
-    "1",
-    "G_1"
+    "4",
+    "G_4"
    ],
    [
     "Q41",
@@ -1148,7 +1148,7 @@
     "UVLO_7"
    ]
   ],
-  "15V": [
+  "20V": [
    [
     "C411",
     "1",
@@ -1166,8 +1166,18 @@
    ],
    [
     "Q1",
+    "1",
+    "S_1"
+   ],
+   [
+    "Q1",
     "2",
     "S_2"
+   ],
+   [
+    "Q1",
+    "3",
+    "S_3"
    ],
    [
     "Q41",

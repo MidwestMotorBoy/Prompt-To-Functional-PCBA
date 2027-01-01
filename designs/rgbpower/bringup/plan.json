@@ -1,12 +1,12 @@
 {
  "board": "rgbpower",
- "generated": "2026-12-31T22:57:43Z",
+ "generated": "2027-01-01T01:25:36Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "40266ea01fbc",
-  "constraints": "2e55b32226bc",
-  "hints": "6b107b81093e",
-  "limits": "f2be3d039865"
+  "netlist": "1fe430e9ad77",
+  "constraints": "10437cd1f4be",
+  "hints": "f6759ef5311f",
+  "limits": "1c9c5288a247"
  },
  "grade": null,
  "sources": [
@@ -19,13 +19,13 @@
    "connector": "USB-C breakout plug in J1, CC open",
    "i_first_a": 0.05,
    "ovp_v": 5.5,
-   "why": "Below U2's 13.2 V turn-on, so the output must stay dead.",
-   "ceiling_v": 16.0,
+   "why": "Below U2's 17.2 V turn-on, so the output must stay dead.",
+   "ceiling_v": 20.0,
    "never_v": 32.0,
-   "limited_by": "D1 (SMBJ16A working voltage) on VBUS (standoff 16 V)",
+   "limited_by": "D1 (SMBJ20A working voltage) on VBUS (standoff 20 V)",
    "unverified_limits": [],
    "nets_touched": [
-    "15V",
+    "20V",
     "DETECT1",
     "EDGE1",
     "GATE1",
@@ -38,24 +38,24 @@
     "VBUS"
    ],
    "waived": [],
-   "i_full_a": 1.2
+   "i_full_a": 2.34
   },
   {
-   "id": "bench15",
-   "name": "bench supply on VBUS, 15 V",
+   "id": "bench19",
+   "name": "bench supply on VBUS, 19 V",
    "net": "VBUS",
    "kind": "bench",
-   "v": 15.0,
+   "v": 19.0,
    "connector": "USB-C breakout plug in J1, CC open",
    "i_first_a": 0.1,
-   "ovp_v": 16.0,
-   "why": "First full voltage before a real charger, which can give 3 A.",
-   "ceiling_v": 16.0,
+   "ovp_v": 20.0,
+   "why": "First full voltage before a real charger, which can give 3 A or more. 19 V, so that the surge clamp D1 stays idle.",
+   "ceiling_v": 20.0,
    "never_v": 32.0,
-   "limited_by": "D1 (SMBJ16A working voltage) on VBUS (standoff 16 V)",
+   "limited_by": "D1 (SMBJ20A working voltage) on VBUS (standoff 20 V)",
    "unverified_limits": [],
    "nets_touched": [
-    "15V",
+    "20V",
     "DETECT1",
     "EDGE1",
     "GATE1",
@@ -68,7 +68,7 @@
     "VBUS"
    ],
    "waived": [],
-   "i_full_a": 1.2
+   "i_full_a": 2.34
   }
  ],
  "regulators": {
@@ -76,7 +76,7 @@
    "in": [
     "VBUS"
    ],
-   "out": "15V",
+   "out": "20V",
    "sw": null,
    "en": [
     [
@@ -90,7 +90,7 @@
      true
     ]
    ],
-   "target": 15,
+   "target": 20,
    "basis": "constraints normal_v",
    "tol": 0.05,
    "kind": "switch"
@@ -103,7 +103,7 @@
    "firmware": "blank",
    "sources": {},
    "rails": {
-    "15V": {
+    "20V": {
      "v": null,
      "how": "not powered"
     },
@@ -133,7 +133,7 @@
      "ref": "D3",
      "rail": null,
      "a": 0.0,
-     "why": "off: 15V not driven (GPIO with blank firmware?)"
+     "why": "off: 20V not driven (GPIO with blank firmware?)"
     }
    ],
    "resistor_draw_a": {},
@@ -148,13 +148,13 @@
     "VBUS": 5.0
    },
    "rails": {
-    "15V": {
+    "20V": {
      "v": 5.0,
      "how": "regulated by U2 (constraints normal_v)"
     },
     "EDGE1": {
-     "v": null,
-     "how": "not powered"
+     "v": 4.3,
+     "how": "from 20V through the body diode of Q1 (-0.7 V, channel off)"
     },
     "VBUS": {
      "v": 5.0,
@@ -165,24 +165,25 @@
     "U2": "on, passes 5.00 V (set by hints.json)"
    },
    "fets": {
-    "Q1": "off (VGS +0.00 V against -2 V)"
+    "Q1": "off (VGS +0.00 V against +2 V)"
    },
    "leds": [
     {
      "ref": "D2",
      "rail": "VBUS",
-     "a": 0.0006383,
-     "why": "(5.00 V - 2.0 V Vf) / R1 4.7k 1%"
+     "a": 0.0003,
+     "why": "(5.00 V - 2.0 V Vf) / R1 10k 1%"
     },
     {
      "ref": "D3",
-     "rail": "15V",
-     "a": 0.0004468,
-     "why": "(5.00 V - 2.9 V Vf) / R8 4.7k 1%"
+     "rail": "20V",
+     "a": 0.00021,
+     "why": "(5.00 V - 2.9 V Vf) / R8 10k 1%"
     }
    ],
    "resistor_draw_a": {
-    "VBUS": 9.197e-05
+    "VBUS": 9.386e-05,
+    "EDGE1": 9.149e-06
    },
    "note": "",
    "assume": {
@@ -190,48 +191,49 @@
    }
   },
   {
-   "id": "bench15_blank",
-   "name": "bench supply on VBUS, 15 V at 15 V, blank firmware",
+   "id": "bench19_blank",
+   "name": "bench supply on VBUS, 19 V at 19 V, blank firmware",
    "firmware": "blank",
    "sources": {
-    "VBUS": 15.0
+    "VBUS": 19.0
    },
    "rails": {
-    "15V": {
-     "v": 15.0,
+    "20V": {
+     "v": 19.0,
      "how": "regulated by U2 (constraints normal_v)"
     },
     "EDGE1": {
-     "v": null,
-     "how": "not powered"
+     "v": 18.3,
+     "how": "from 20V through the body diode of Q1 (-0.7 V, channel off)"
     },
     "VBUS": {
-     "v": 15.0,
+     "v": 19.0,
      "how": "applied source"
     }
    },
    "regulators": {
-    "U2": "on, passes 15.00 V (set by hints.json)"
+    "U2": "on, passes 19.00 V (set by hints.json)"
    },
    "fets": {
-    "Q1": "off (VGS +0.00 V against -2 V)"
+    "Q1": "off (VGS +0.00 V against +2 V)"
    },
    "leds": [
     {
      "ref": "D2",
      "rail": "VBUS",
-     "a": 0.002766,
-     "why": "(15.00 V - 2.0 V Vf) / R1 4.7k 1%"
+     "a": 0.0017,
+     "why": "(19.00 V - 2.0 V Vf) / R1 10k 1%"
     },
     {
      "ref": "D3",
-     "rail": "15V",
-     "a": 0.002574,
-     "why": "(15.00 V - 2.9 V Vf) / R8 4.7k 1%"
+     "rail": "20V",
+     "a": 0.00161,
+     "why": "(19.00 V - 2.9 V Vf) / R8 10k 1%"
     }
    ],
    "resistor_draw_a": {
-    "VBUS": 0.0002759
+    "VBUS": 0.0003567,
+    "EDGE1": 3.894e-05
    },
    "note": "",
    "assume": {
@@ -243,44 +245,45 @@
    "name": "All inputs, blank firmware",
    "firmware": "blank",
    "sources": {
-    "VBUS": 15.0
+    "VBUS": 19.0
    },
    "rails": {
-    "15V": {
-     "v": 15.0,
+    "20V": {
+     "v": 19.0,
      "how": "regulated by U2 (constraints normal_v)"
     },
     "EDGE1": {
-     "v": null,
-     "how": "not powered"
+     "v": 18.3,
+     "how": "from 20V through the body diode of Q1 (-0.7 V, channel off)"
     },
     "VBUS": {
-     "v": 15.0,
+     "v": 19.0,
      "how": "applied source"
     }
    },
    "regulators": {
-    "U2": "on, passes 15.00 V (set by hints.json)"
+    "U2": "on, passes 19.00 V (set by hints.json)"
    },
    "fets": {
-    "Q1": "off (VGS +0.00 V against -2 V)"
+    "Q1": "off (VGS +0.00 V against +2 V)"
    },
    "leds": [
     {
      "ref": "D2",
      "rail": "VBUS",
-     "a": 0.002766,
-     "why": "(15.00 V - 2.0 V Vf) / R1 4.7k 1%"
+     "a": 0.0017,
+     "why": "(19.00 V - 2.0 V Vf) / R1 10k 1%"
     },
     {
      "ref": "D3",
-     "rail": "15V",
-     "a": 0.002574,
-     "why": "(15.00 V - 2.9 V Vf) / R8 4.7k 1%"
+     "rail": "20V",
+     "a": 0.00161,
+     "why": "(19.00 V - 2.9 V Vf) / R8 10k 1%"
     }
    ],
    "resistor_draw_a": {
-    "VBUS": 0.0002759
+    "VBUS": 0.0003567,
+    "EDGE1": 3.894e-05
    },
    "note": "",
    "assume": {
@@ -295,7 +298,7 @@
     "VBUS": 5.0
    },
    "rails": {
-    "15V": {
+    "20V": {
      "v": null,
      "how": "not powered"
     },
@@ -318,18 +321,18 @@
     {
      "ref": "D2",
      "rail": "VBUS",
-     "a": 0.0006383,
-     "why": "(5.00 V - 2.0 V Vf) / R1 4.7k 1%"
+     "a": 0.0003,
+     "why": "(5.00 V - 2.0 V Vf) / R1 10k 1%"
     },
     {
      "ref": "D3",
      "rail": null,
      "a": 0.0,
-     "why": "off: 15V not driven (GPIO with blank firmware?)"
+     "why": "off: 20V not driven (GPIO with blank firmware?)"
     }
    ],
    "resistor_draw_a": {
-    "VBUS": 9.197e-05
+    "VBUS": 9.386e-05
    },
    "note": "",
    "assume": {
@@ -360,17 +363,17 @@
    "title": "Unpowered resistance",
    "setup": "Board unpowered, all caps discharged, nothing connected.",
    "checks": [
-    "S1.R.15V",
+    "S1.R.20V",
     "S1.R.EDGE1",
     "S1.R.VBUS",
-    "S1.R.VBUS-15V",
+    "S1.R.VBUS-20V",
     "S1.D.D41"
    ]
   },
   {
    "id": "S2BENCH5",
    "title": "First power: bench supply on VBUS, or a plain 5 V port",
-   "setup": "Bench supply on VBUS (USB-C breakout plug in J1, CC open): set 5 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 5.5 V by hand (ceiling 16 V: D1 (SMBJ16A working voltage) on VBUS (standoff 16 V)).",
+   "setup": "Bench supply on VBUS (USB-C breakout plug in J1, CC open): set 5 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 5.5 V by hand (ceiling 20 V: D1 (SMBJ20A working voltage) on VBUS (standoff 20 V)).",
    "source": "bench5",
    "state": "bench5_blank",
    "checks": [
@@ -391,22 +394,22 @@
    ]
   },
   {
-   "id": "S2BENCH15",
-   "title": "First power: bench supply on VBUS, 15 V",
-   "setup": "Bench supply on VBUS (USB-C breakout plug in J1, CC open): set 15 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 16 V by hand (ceiling 16 V: D1 (SMBJ16A working voltage) on VBUS (standoff 16 V)).",
-   "source": "bench15",
-   "state": "bench15_blank",
+   "id": "S2BENCH19",
+   "title": "First power: bench supply on VBUS, 19 V",
+   "setup": "Bench supply on VBUS (USB-C breakout plug in J1, CC open): set 19 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 20 V by hand (ceiling 20 V: D1 (SMBJ20A working voltage) on VBUS (standoff 20 V)).",
+   "source": "bench19",
+   "state": "bench19_blank",
    "checks": [
-    "S2BENCH15.I.low",
-    "S2BENCH15.I.idle",
-    "S2BENCH15.V.EDGE1",
-    "S2BENCH15.V.15V",
-    "S2BENCH15.V.U2.UVLO",
-    "S2BENCH15.V.DETECT1",
-    "S2BENCH15.V.OVP",
-    "S2BENCH15.V.UVLO",
-    "S2BENCH15.LED.D2",
-    "S2BENCH15.LED.D3"
+    "S2BENCH19.I.low",
+    "S2BENCH19.I.idle",
+    "S2BENCH19.V.20V",
+    "S2BENCH19.V.EDGE1",
+    "S2BENCH19.V.U2.UVLO",
+    "S2BENCH19.V.DETECT1",
+    "S2BENCH19.V.OVP",
+    "S2BENCH19.V.UVLO",
+    "S2BENCH19.LED.D2",
+    "S2BENCH19.LED.D3"
    ],
    "stop_if": [
     "the supply reaches its current limit",
@@ -421,7 +424,7 @@
    "setup": "",
    "state": "uv",
    "checks": [
-    "S4A.V.15V",
+    "S4A.V.20V",
     "S4A.V.EDGE1",
     "S4A.DEAD"
    ],
@@ -537,10 +540,10 @@
    "feeds": "assembly rework"
   },
   {
-   "id": "S1.R.15V",
+   "id": "S1.R.20V",
    "stage": "S1",
    "kind": "r",
-   "what": "15V to GND",
+   "what": "20V to GND",
    "measure": "DMM ohms, black lead on GND",
    "expect": {
     "min": 10.0,
@@ -550,7 +553,7 @@
    "basis": "no resistor path to GND: expect a high reading that climbs as 100 uF charges; 100 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "15V",
+   "net": "20V",
    "hazardous": false
   },
   {
@@ -582,20 +585,20 @@
     "min": 10.0,
     "warn_below": 100.0,
     "unit": "ohm",
-    "max": 59800.0,
-    "model": 54370.0
+    "max": 58600.0,
+    "model": 53270.0
    },
-   "basis": "resistors alone give 54.4 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "basis": "resistors alone give 53.3 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "VBUS",
    "hazardous": false
   },
   {
-   "id": "S1.R.VBUS-15V",
+   "id": "S1.R.VBUS-20V",
    "stage": "S1",
    "kind": "r",
-   "what": "VBUS to 15V (input to output of the part between them)",
+   "what": "VBUS to 20V (input to output of the part between them)",
    "measure": "DMM ohms",
    "expect": {
     "min": 1000.0,
@@ -644,11 +647,11 @@
    "what": "input current at 5 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 0.001177,
+    "min": 0.000613,
     "max": 0.04,
     "unit": "A"
    },
-   "basis": "1.18 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "basis": "613 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -661,15 +664,17 @@
    "id": "S2BENCH5.V.EDGE1",
    "stage": "S2BENCH5",
    "kind": "v",
-   "what": "EDGE1 stays off",
+   "what": "EDGE1",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "max": 0.3,
-    "abs": true,
+    "value": 4.3,
+    "min": 3.956,
+    "max": 4.644,
     "unit": "V"
    },
-   "basis": "not powered in this state: Q1 off (VGS +0.00 V against -2 V)",
-   "feeds": "power sequencing / default-off design intent",
+   "basis": "from 20V through the body diode of Q1 (-0.7 V, channel off) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
    "hazardous": false,
    "net": "EDGE1"
   },
@@ -680,9 +685,9 @@
    "what": "U2 UVLO (UVLO)",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 0.4545,
-    "min": 0.4118,
-    "max": 0.4973,
+    "value": 0.3488,
+    "min": 0.3114,
+    "max": 0.3863,
     "unit": "V"
    },
    "basis": "resistor network with blank firmware; on, passes 5.00 V (set by hints.json)",
@@ -715,9 +720,9 @@
    "what": "OVP",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 0.3488,
-    "min": 0.3214,
-    "max": 0.3763,
+    "value": 0.2652,
+    "min": 0.2419,
+    "max": 0.2884,
     "unit": "V"
    },
    "basis": "resistor network with the live rails fixed",
@@ -733,9 +738,9 @@
    "what": "UVLO",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 0.4545,
-    "min": 0.4218,
-    "max": 0.4873,
+    "value": 0.3488,
+    "min": 0.3214,
+    "max": 0.3763,
     "unit": "V"
    },
    "basis": "resistor network with the live rails fixed",
@@ -752,16 +757,16 @@
    "measure": "look",
    "expect": {
     "ok": "lit",
-    "i_a": 0.0006383
+    "i_a": 0.0003
    },
-   "basis": "(5.00 V - 2.0 V Vf) / R1 4.7k 1%",
+   "basis": "(5.00 V - 2.0 V Vf) / R1 10k 1%",
    "feeds": "status LED resistor value"
   },
   {
-   "id": "S2BENCH15.I.low",
-   "stage": "S2BENCH15",
+   "id": "S2BENCH19.I.low",
+   "stage": "S2BENCH19",
    "kind": "i",
-   "what": "input current at 7.5 V, 100 mA limit",
+   "what": "input current at 9.5 V, 100 mA limit",
    "measure": "bench supply readout, ramp from 0 V",
    "expect": {
     "max": 0.08,
@@ -771,91 +776,93 @@
    "feeds": "stop and find the short if it does",
    "supply": {
     "net": "VBUS",
-    "v": 7.5,
+    "v": 9.5,
     "i_limit_a": 0.1
    }
   },
   {
-   "id": "S2BENCH15.I.idle",
-   "stage": "S2BENCH15",
+   "id": "S2BENCH19.I.idle",
+   "stage": "S2BENCH19",
    "kind": "i",
-   "what": "input current at 15 V, blank firmware",
+   "what": "input current at 19 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 0.005616,
+    "min": 0.003706,
     "max": 0.08,
     "unit": "A"
    },
-   "basis": "5.62 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
+   "basis": "3.71 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
     "net": "VBUS",
-    "v": 15.0,
+    "v": 19.0,
     "i_limit_a": 0.1
    }
   },
   {
-   "id": "S2BENCH15.V.EDGE1",
-   "stage": "S2BENCH15",
+   "id": "S2BENCH19.V.20V",
+   "stage": "S2BENCH19",
    "kind": "v",
-   "what": "EDGE1 stays off",
+   "what": "20V",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "not powered in this state: Q1 off (VGS +0.00 V against -2 V)",
-   "feeds": "power sequencing / default-off design intent",
-   "hazardous": false,
-   "net": "EDGE1"
-  },
-  {
-   "id": "S2BENCH15.V.15V",
-   "stage": "S2BENCH15",
-   "kind": "v",
-   "what": "15V",
-   "measure": "DMM DC volts to GND",
-   "expect": {
-    "value": 15.0,
-    "min": 14.25,
-    "max": 15.75,
+    "value": 19.0,
+    "min": 18.05,
+    "max": 19.95,
     "unit": "V"
    },
    "basis": "regulated by U2 (constraints normal_v)",
    "feeds": "regulator feedback resistors / part choice",
    "model": "netlist",
    "hazardous": false,
-   "net": "15V"
+   "net": "20V"
   },
   {
-   "id": "S2BENCH15.V.U2.UVLO",
-   "stage": "S2BENCH15",
+   "id": "S2BENCH19.V.EDGE1",
+   "stage": "S2BENCH19",
+   "kind": "v",
+   "what": "EDGE1",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "value": 18.3,
+    "min": 16.84,
+    "max": 19.76,
+    "unit": "V"
+   },
+   "basis": "from 20V through the body diode of Q1 (-0.7 V, channel off) (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "EDGE1"
+  },
+  {
+   "id": "S2BENCH19.V.U2.UVLO",
+   "stage": "S2BENCH19",
    "kind": "v",
    "what": "U2 UVLO (UVLO)",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 1.364,
-    "min": 1.275,
-    "max": 1.452,
+    "value": 1.326,
+    "min": 1.239,
+    "max": 1.412,
     "unit": "V"
    },
-   "basis": "resistor network with blank firmware; on, passes 15.00 V (set by hints.json)",
+   "basis": "resistor network with blank firmware; on, passes 19.00 V (set by hints.json)",
    "feeds": "enable divider / default state",
    "net": "UVLO",
    "hazardous": false
   },
   {
-   "id": "S2BENCH15.V.DETECT1",
-   "stage": "S2BENCH15",
+   "id": "S2BENCH19.V.DETECT1",
+   "stage": "S2BENCH19",
    "kind": "v",
    "what": "DETECT1",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 15.0,
-    "min": 14.24,
-    "max": 15.76,
+    "value": 19.0,
+    "min": 18.04,
+    "max": 19.96,
     "unit": "V"
    },
    "basis": "resistor network with the live rails fixed",
@@ -865,15 +872,15 @@
    "hazardous": false
   },
   {
-   "id": "S2BENCH15.V.OVP",
-   "stage": "S2BENCH15",
+   "id": "S2BENCH19.V.OVP",
+   "stage": "S2BENCH19",
    "kind": "v",
    "what": "OVP",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 1.047,
-    "min": 0.9842,
-    "max": 1.109,
+    "value": 1.008,
+    "min": 0.9472,
+    "max": 1.068,
     "unit": "V"
    },
    "basis": "resistor network with the live rails fixed",
@@ -883,15 +890,15 @@
    "hazardous": false
   },
   {
-   "id": "S2BENCH15.V.UVLO",
-   "stage": "S2BENCH15",
+   "id": "S2BENCH19.V.UVLO",
+   "stage": "S2BENCH19",
    "kind": "v",
    "what": "UVLO",
    "measure": "DMM DC volts",
    "expect": {
-    "value": 1.364,
-    "min": 1.285,
-    "max": 1.442,
+    "value": 1.326,
+    "min": 1.249,
+    "max": 1.402,
     "unit": "V"
    },
    "basis": "resistor network with the live rails fixed",
@@ -901,36 +908,36 @@
    "hazardous": false
   },
   {
-   "id": "S2BENCH15.LED.D2",
-   "stage": "S2BENCH15",
+   "id": "S2BENCH19.LED.D2",
+   "stage": "S2BENCH19",
    "kind": "visual",
    "what": "D2 lit",
    "measure": "look",
    "expect": {
     "ok": "lit",
-    "i_a": 0.002766
+    "i_a": 0.0017
    },
-   "basis": "(15.00 V - 2.0 V Vf) / R1 4.7k 1%",
+   "basis": "(19.00 V - 2.0 V Vf) / R1 10k 1%",
    "feeds": "status LED resistor value"
   },
   {
-   "id": "S2BENCH15.LED.D3",
-   "stage": "S2BENCH15",
+   "id": "S2BENCH19.LED.D3",
+   "stage": "S2BENCH19",
    "kind": "visual",
    "what": "D3 lit",
    "measure": "look",
    "expect": {
     "ok": "lit",
-    "i_a": 0.002574
+    "i_a": 0.00161
    },
-   "basis": "(15.00 V - 2.9 V Vf) / R8 4.7k 1%",
+   "basis": "(19.00 V - 2.9 V Vf) / R8 10k 1%",
    "feeds": "status LED resistor value"
   },
   {
-   "id": "S4A.V.15V",
+   "id": "S4A.V.20V",
    "stage": "S4A",
    "kind": "v",
-   "what": "15V stays off",
+   "what": "20V stays off",
    "measure": "DMM DC volts",
    "expect": {
     "max": 0.3,
@@ -939,7 +946,7 @@
    },
    "basis": "U2 off: set by hints.json",
    "feeds": "sequencing",
-   "net": "15V",
+   "net": "20V",
    "hazardous": false
   },
   {
@@ -962,16 +969,16 @@
    "id": "S4A.DEAD",
    "stage": "S4A",
    "kind": "v",
-   "what": "15V output stays off at 5 V in",
+   "what": "20V output stays off at 5 V in",
    "measure": "DMM on TP2",
    "expect": {
     "min": 0,
     "max": 0.3,
     "unit": "V"
    },
-   "basis": "R3/R4: on above 13.2 V",
-   "feeds": "a charger without 15 V must not power the parks",
-   "net": "15V",
+   "basis": "R3/R4: on above 17.2 V",
+   "feeds": "a charger without 20 V must not power the parks",
+   "net": "20V",
    "hazardous": false
   },
   {
@@ -983,9 +990,9 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot)",
+   "basis": "0.06 W (1.8 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.08,
+   "w": 0.06,
    "hazardous": false
   },
   {
@@ -997,9 +1004,9 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.18 W (12 mA (the larger figure in the data sheet) x 15 V)",
+   "basis": "0.24 W (12 mA (the larger figure in the data sheet) x 20 V)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.18,
+   "w": 0.24,
    "hazardous": false
   },
   {
@@ -1011,21 +1018,21 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.04 W (0.9 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there)",
+   "basis": "0.15 W (1.8 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.04,
+   "w": 0.15,
    "hazardous": false
   },
   {
    "id": "S6.PD",
    "stage": "S6",
    "kind": "text",
-   "what": "a charger with a 15 V output gives 15 V; one without leaves the output dead",
+   "what": "a charger with a 20 V output gives 20 V; one without leaves the output dead",
    "measure": "DMM on TP2, two or three different chargers",
    "expect": {
-    "ok": "14.25 to 15.75 V, or dead"
+    "ok": "19 to 21 V, or dead"
    },
-   "basis": "CH224A set to 15 V",
+   "basis": "CH224A set to 20 V",
    "feeds": "which chargers to name in the setup guide",
    "net": null,
    "hazardous": false
@@ -1051,10 +1058,10 @@
    "what": "load raised slowly on TP2: output cut and stays off",
    "measure": "electronic load",
    "expect": {
-    "ok": "cuts between 0.80 and 0.98 A, returns after the switch is cycled"
+    "ok": "cuts between 1.65 and 1.95 A, returns after the switch is cycled"
    },
-   "basis": "18 / 20k = 0.9 A, 7 to 8 %, MODE open",
-   "feeds": "one spring pin is rated 1 A",
+   "basis": "18 / 10k = 1.8 A, 7 to 8 %, MODE open",
+   "feeds": "one spring pin is rated 2 A",
    "net": null,
    "hazardous": false
   },
@@ -1062,7 +1069,7 @@
    "id": "S6.SIDE.dead",
    "stage": "S6",
    "kind": "text",
-   "what": "15 V contact dead with no park joined",
+   "what": "20 V contact dead with no park joined",
    "measure": "DMM",
    "expect": {
     "ok": "under 0.3 V"
@@ -1075,12 +1082,12 @@
  ],
  "hazards": [
   {
-   "rule": "VBUS: never above 32.0 V; keep the supply at or under 16.0 V (OVP 5.5 V, set by hand)",
-   "why": "D1 (SMBJ16A working voltage) on VBUS (standoff 16 V)"
+   "rule": "VBUS: never above 32.0 V; keep the supply at or under 20.0 V (OVP 5.5 V, set by hand)",
+   "why": "D1 (SMBJ20A working voltage) on VBUS (standoff 20 V)"
   },
   {
-   "rule": "VBUS: never above 32.0 V; keep the supply at or under 16.0 V (OVP 16.0 V, set by hand)",
-   "why": "D1 (SMBJ16A working voltage) on VBUS (standoff 16 V)"
+   "rule": "VBUS: never above 32.0 V; keep the supply at or under 20.0 V (OVP 20.0 V, set by hand)",
+   "why": "D1 (SMBJ20A working voltage) on VBUS (standoff 20 V)"
   },
   {
    "rule": "Never two power boards on one group",
@@ -1090,21 +1097,21 @@
  "findings": [
   {
    "level": "info",
-   "text": "3 generated checks left out by hints.json skip_checks (reasons in the hints file): S2BENCH5.V.15V, S2BENCH5.LED.D3, S5.VLOAD.15V"
+   "text": "3 generated checks left out by hints.json skip_checks (reasons in the hints file): S2BENCH5.V.20V, S2BENCH5.LED.D3, S5.VLOAD.20V"
   }
  ],
  "decisions": [
-  "a charger without 15 V must not power the parks",
+  "a charger without 20 V must not power the parks",
   "a low reading means a failed or misplaced regulator: fix before power",
   "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
   "assembly rework",
   "assembly rework before any power",
   "dead until joined",
+  "diode or switch drop as designed",
   "enable divider / default state",
   "firmware power states; quiescent budget",
-  "one spring pin is rated 1 A",
+  "one spring pin is rated 2 A",
   "orientation and part check",
-  "power sequencing / default-off design intent",
   "pull-up / divider values",
   "regulator feedback resistors / part choice",
   "sequencing",

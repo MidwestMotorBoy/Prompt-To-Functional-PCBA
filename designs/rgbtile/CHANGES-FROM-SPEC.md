@@ -6,11 +6,11 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | Spec | Now | Who |
 |---|---|---|
 | Board B, the dog-bone link | None. Tiles touch directly through spring pins and brass blocks | Logan |
-| 1x5 sockets and headers, shared 12V / GND / DIM / GND / 12V | Three circuits per side: ground, a "neighbor is here" signal, 15 V | design, after Logan chose spring pins |
+| 1x5 sockets and headers, shared 12V / GND / DIM / GND / 12V | Three circuits per side: ground, a "neighbor is here" signal, 20 V | design, after Logan chose spring pins |
 | TLC555 dimmer, 100k knob, DIM wire | Brightness and color over Wi-Fi, from Home Assistant | Logan |
 | 5.5 x 2.1 mm barrel jack | USB-C | Logan |
 | Reverse-polarity P-MOSFET | None: USB-C can't be plugged in backwards | design |
-| 3 A resettable fuse on the master | Electronic cut-off at about 0.9 A that stays off until power is cycled | design |
+| 3 A resettable fuse on the master | Electronic cut-off at about 1.8 A that stays off until power is cycled | design |
 
 ## Changed
 | Spec | Now | Who |
@@ -18,13 +18,13 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | Tile: 150 mm circle | 4 inch (101.6 mm) square tile, board 97.6 mm across | Logan |
 | 36 white LEDs, 12 strings, one MOSFET | 15 RGB LEDs, each controlled on its own. White is mixed from the colors | Logan chose RGB, no separate white, and addressable; 15 is design |
 | No microcontrollers | A Wi-Fi module (ESP8266) running WLED in every park | Logan |
-| 12 V, up to 3 A | 15 V, about 0.9 A. Most USB-C chargers over 27 W offer 15 V, but 12 V is optional | design |
+| 12 V, up to 3 A | 20 V, up to about 1.8 A. USB-C chargers of 45 W or more offer 20 V, but 12 V is optional | Logan, for more parks |
 | Sockets on the bottom | Contacts at the board edge, all parts on top | Logan |
-| Ten tiles on one master | Five at full brightness by the lowest limits, seven at two thirds, more when dimmer. One spring pin is rated 1 A | design |
+| Ten tiles on one master | About 24 at one third brightness, the limit for heat. One spring pin is rated 2 A | Logan chose 24 |
 | Three 3.2 mm holes at 71 mm | Four 3.2 mm holes near the corners | design |
 | Master: 50 x 40 mm with a 27 mm tongue, two M3 holes | 50 x 47.8 mm with a 40 mm wide edge and four holes | design |
 | 3 A slide switch | A small slide switch that only signals the cut-off chip | design |
-| SMBJ13A | SMBJ16A, for 15 V | design |
+| SMBJ13A | SMBJ20A, for 20 V | design |
 | Temperature rise under 15 C | About 10 C average for the bare board in open air, 21 C at the hottest part. A closed tile runs warmer, so LEDs start at a third of full and cut off at 50 C on the board | not met at the hottest part |
 | Parts at most 3 mm tall | The Wi-Fi module and contacts are taller. The print was drawn around the 3D file | not met |
 

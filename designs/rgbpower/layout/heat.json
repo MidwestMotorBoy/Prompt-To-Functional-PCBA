@@ -1,17 +1,17 @@
 {
  "h_W_per_m2K": 10.27,
- "heat_W": 0.31,
- "copper_loss_W": 0.01,
- "max_rise_K": 10.4,
+ "heat_W": 0.47,
+ "copper_loss_W": 0.02,
+ "max_rise_K": 15.0,
  "at": [
   150.8,
   86.2
  ],
- "mean_rise_K": 4.4,
+ "mean_rise_K": 6.7,
  "parts": {
-  "Q1": 8.6,
-  "U1": 10.4,
-  "U2": 5.8
+  "Q1": 7.9,
+  "U1": 15.0,
+  "U2": 9.9
  },
  "model": "multilayer 2026-12-26",
  "params": {
@@ -26,22 +26,22 @@
   "nets": true
  },
  "layer_max_K": {
-  "F.Cu": 10.4,
-  "B.Cu": 7.9
+  "F.Cu": 15.0,
+  "B.Cu": 11.6
  },
  "layer_mean_K": {
-  "F.Cu": 4.5,
-  "B.Cu": 4.4
+  "F.Cu": 6.8,
+  "B.Cu": 6.6
  },
  "parts_layer": {
   "Q1": "F.Cu",
   "U1": "F.Cu",
   "U2": "F.Cu"
  },
- "surface_loss_W": 0.306,
+ "surface_loss_W": 0.467,
  "energy_balance_pct": 0.0,
- "min_rise_K": 3.0,
+ "min_rise_K": 4.604,
  "iterations": 3,
  "error_bar": "board under pad: model x (1 +- 0.19) (1 sigma, bare board, still air); add theta-JC x P for a junction",
- "seconds": 0.16
+ "seconds": 0.32
 }

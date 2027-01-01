@@ -1,5 +1,5 @@
 """geometry.py <out.json>: every coordinate of the rgbpower board. 50 mm wide, 47.8 mm deep with the 40 mm wide front tab, y down, mm. USB-C and the switch sit on the
-top edge, power runs down through the chip in the middle and leaves through the spring pins at the bottom edge, behind the same side switch as a park. Top copper: 21 V input side, then 15 V. Bottom: ground.
+top edge, power runs down through the chip in the middle and leaves through the spring pins at the bottom edge, behind the same side switch as a park. Top copper: 21 V input side, then 20 V. Bottom: ground.
 """
 import sys, json, math, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbedge"))
@@ -25,7 +25,7 @@ Z("GND", 12, B(-3.0, -13.51, -1.2, -10.7)); via("GND", (-2.55, -11.25), (-1.75, 
 place["D1"] = (-12.5, -4.5, -90); gv((-12.5, -2.35), (-13.2, -.4), (-12.5, -.4), (-11.8, -.4), w=.8)
 place["R1"] = (-14.9, -10, 180); place["D2"] = (-18.1, -10, 0); tr("LED_USB", .3, (-15.7, -10), (-17.3, -10)); gv((-18.9, -10), (-20.3, -10))
 
-# ---- U1 asks for 15 V: turned so its CC pins face the connector
+# ---- U1 asks for 20 V: turned so its CC pins face the connector
 O = (3.5, -13.8); place["U1"] = (*O, 180); pin = lambda n: (O[0] + 2.64, O[1] + 2 - (n - 1)) if n < 6 else (O[0] - 2.64, O[1] - 2 + (n - 6))
 via("GND", *[(O[0] + a, O[1] + b) for a in (-.6, .6) for b in (-1.1, 0, 1.1)])
 c1, c2 = (-4.75, -11.15), (-7.75, -11.15); e1, e2 = (-.5, -14.8), (-.5, -16.0)
@@ -50,8 +50,8 @@ place["C2"] = (3.0, -4.6, 0); place["C1"] = (3.0, -6.3, 0); gv((3.8, -4.6), (5.0
 W = (13, -18.2); place["SW1"] = (*W, 180); o0, o1 = (bot(13)[0], 3.4), (7.6, 3.3)
 via("ON_OFF", o0, o1, d=.5); tr("ON_OFF", .25, bot(13), o0); tr("ON_OFF", .25, o0, o1, layer="B.Cu"); tr("ON_OFF", .25, o1, (10.6, .3), (10.6, -14.2), (W[0] - .75, -15.9), (W[0] - .75, -16.25)); gv((W[0] + 2.25, -16.25), (W[0] + 2.25, -14.6), w=.4)
 
-# ---- 15 V out
-Z("15V", 10, [[-10.6, 4.3], [-1.0, 4.3], [-1.0, 1.0], [1.25, 1.0], [2.0, 1.5], [3.2, 1.5], [3.2, 4.3], [10, 4.3], [10, 12.9], [-14, 12.9], [-14, 10.6], [-10.6, 10.6]])
+# ---- 20 V out
+Z("20V", 10, [[-10.6, 4.3], [-1.0, 4.3], [-1.0, 1.0], [1.25, 1.0], [2.0, 1.5], [3.2, 1.5], [3.2, 4.3], [10, 4.3], [10, 12.9], [-14, 12.9], [-14, 10.6], [-10.6, 10.6]])
 place["C6"] = (3.4, 2.2, 0); gv((4.2, 2.2), (5.6, 2.2)); place["C5"] = (11, 8, 0); gv((13.7, 8), (16.2, 7.2), (16.2, 8), (16.2, 8.8), w=.8)
 place["R8"] = (-11.4, 9, 180); place["D3"] = (-14.6, 9, 0); tr("LED_ON", .3, (-12.2, 9), (-13.8, 9)); gv((-15.4, 9), (-16.8, 9)); place["TP2"] = (-8.0, 7.0, 0); place["TP3"] = (20.5, 8.0, 0); gv((20.5, 8.0), (20.5, 6.2))
 
@@ -64,8 +64,8 @@ def gnd(a, *pts, w=.4, d=.5):
     for p in pts: via("GND", p, d=d); tr("GND", w, a, p)
 side(1, 0, lambda t, r: (t, r + DY), globals())
 texts[:] = [("PARK", *q[1:]) if q[0] == "SIDE 1" else q for q in texts]
-texts += [("RGBPOWER REV C", -14, 4.6, 1.2), ("USB", -18.1, -8.4, .9), ("USB-C 15V", -11.9, -15.9, .9, 90), ("ON", -14.6, 7.4, .9), ("ON", W[0] - 4.9, -14.6, .9), ("OFF", W[0] + 5.2, -14.6, .9), ("15V", -5.6, 7.0, .9), ("GND", 20.5, 9.9, .9),
-  ("USB-C CHARGER, 45 W OR MORE, WITH 15 V", 0, -3, 1.2, 0, 1), ("FOR PARK BOARDS ONLY", 0, 0, 1.2, 0, 1)]
+texts += [("RGBPOWER REV D", -14, 4.6, 1.2), ("USB", -18.1, -8.4, .9), ("USB-C 20V", -11.9, -15.9, .9, 90), ("ON", -14.6, 7.4, .9), ("ON", W[0] - 4.9, -14.6, .9), ("OFF", W[0] + 5.2, -14.6, .9), ("20V", -5.6, 7.0, .9), ("GND", 20.5, 9.9, .9),
+  ("USB-C CHARGER, 45 W OR MORE, WITH 20 V", 0, -3, 1.2, 0, 1), ("FOR PARK BOARDS ONLY", 0, 0, 1.2, 0, 1)]
 P = [(-25, -20), (25, -20), (25, 21.5), (20, 21.5), (20, 27.8), (-20, 27.8), (-20, 21.5), (-25, 21.5)]
 json.dump(dict(place=place, zones=zones, vias=vias, tracks=T_, texts=texts, refs={"U1": (3.5, -18.4), "U2": (-9.0, 0)}, show=["U1", "U2"], holes={f"H{i + 1}": (x, y) for i, (x, y) in enumerate(((-21, -16), (21, -16), (-21, 16), (21, 16)))},
   silk_y={"J1": [-19.6, 99], "SW1": [-19.6, 99]}, outline=[[P[i], P[(i + 1) % len(P)]] for i in range(len(P))]), open(sys.argv[1], "w"))

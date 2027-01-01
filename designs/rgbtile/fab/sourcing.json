@@ -27,7 +27,7 @@
     "B43"
    ],
    "qty": 12,
-   "value": "block 15V",
+   "value": "block 20V",
    "footprint": "SideBlock_10x3x2mm",
    "lcsc": "C53311270",
    "mpn": "BTC-1032-BN02",
@@ -421,34 +421,31 @@
     "P43"
    ],
    "qty": 12,
-   "value": "pin 15V",
-   "footprint": "SidePin_YZ158115070F",
-   "lcsc": "C5203983",
-   "mpn": "YZ158115070F-01",
+   "value": "pin 20V",
+   "footprint": "SidePin_YZ137915075F",
+   "lcsc": "C54930008",
+   "mpn": "YZ137915075F-01",
    "joints": 12,
    "tht": false,
    "status": "warn",
    "fail": [],
    "warn": [
+    "thin stock: 300, under 10x the need of 63",
     "extended part ($3.07 loading fee on Economic)"
    ],
    "suggest": [],
-   "stock": 959,
+   "stock": 300,
    "type": "e",
-   "price": 0.4391,
+   "price": 0.5784,
    "source": "snapshot 2026-12-31",
-   "cat_mpn": "YZ158115070F-01",
+   "cat_mpn": "YZ137915075F-01",
    "maker": "Xinyangze",
    "need": 63,
    "history": {
-    "gone_dates": [
-     "2026-02-24",
-     "2026-03-02",
-     "2026-06-07"
-    ],
+    "gone_dates": [],
     "gone_recent": [],
-    "min_stock_seen": 0,
-    "events": 12
+    "min_stock_seen": 300,
+    "events": 1
    }
   },
   {
@@ -459,28 +456,35 @@
     "Q4"
    ],
    "qty": 4,
-   "value": "AO3401A",
-   "footprint": "SOT-23",
-   "lcsc": "C15127",
-   "mpn": "AO3401A",
-   "joints": 12,
+   "value": "AONR21357",
+   "footprint": "Vishay_PowerPAK_1212-8_Single",
+   "lcsc": "C22379638",
+   "mpn": "AONR21357-ES",
+   "joints": 20,
    "tht": false,
-   "status": "ok",
+   "status": "warn",
    "fail": [],
-   "warn": [],
+   "warn": [
+    "sold out at JLC 1 time(s) since 2026-09-02, last on 2026-09-16",
+    "extended part ($3.07 loading fee on Economic)"
+   ],
    "suggest": [],
-   "stock": 1376250,
-   "type": "b",
-   "price": 0.0793,
+   "stock": 18765,
+   "type": "e",
+   "price": 0.184,
    "source": "snapshot 2026-12-31",
-   "cat_mpn": "AO3401A",
-   "maker": "Alpha & Omega Semicon",
-   "need": 24,
+   "cat_mpn": "AONR21357-ES",
+   "maker": "ElecSuper",
+   "need": 22,
    "history": {
-    "gone_dates": [],
-    "gone_recent": [],
-    "min_stock_seen": null,
-    "events": 0
+    "gone_dates": [
+     "2026-09-16"
+    ],
+    "gone_recent": [
+     "2026-09-16"
+    ],
+    "min_stock_seen": 0,
+    "events": 6
    }
   },
   {
@@ -616,6 +620,7 @@
    "refs": [
     "R11",
     "R12",
+    "R2",
     "R412",
     "R422",
     "R432",
@@ -623,12 +628,12 @@
     "R5",
     "R8"
    ],
-   "qty": 8,
+   "qty": 9,
    "value": "10k 1%",
    "footprint": "R_0603_1608Metric",
    "lcsc": "C25804",
    "mpn": "0603WAF1002T5E",
-   "joints": 16,
+   "joints": 18,
    "tht": false,
    "status": "ok",
    "fail": [],
@@ -640,7 +645,7 @@
    "source": "snapshot 2026-12-31",
    "cat_mpn": "0603WAF1002T5E",
    "maker": "UNI-ROYAL(Uniroyal Elec)",
-   "need": 50,
+   "need": 55,
    "history": {
     "gone_dates": [
      "2026-06-17",
@@ -691,35 +696,6 @@
     "gone_recent": [],
     "min_stock_seen": 0,
     "events": 8
-   }
-  },
-  {
-   "refs": [
-    "R2"
-   ],
-   "qty": 1,
-   "value": "13k 1%",
-   "footprint": "R_0603_1608Metric",
-   "lcsc": "C22797",
-   "mpn": "0603WAF1302T5E",
-   "joints": 2,
-   "tht": false,
-   "status": "ok",
-   "fail": [],
-   "warn": [],
-   "suggest": [],
-   "stock": 466451,
-   "type": "b",
-   "price": 0.0016,
-   "source": "snapshot 2026-12-31",
-   "cat_mpn": "0603WAF1302T5E",
-   "maker": "UNI-ROYAL(Uniroyal Elec)",
-   "need": 15,
-   "history": {
-    "gone_dates": [],
-    "gone_recent": [],
-    "min_stock_seen": null,
-    "events": 0
    }
   },
   {
@@ -855,21 +831,21 @@
     "R446"
    ],
    "qty": 4,
-   "value": "4.7k 1%",
+   "value": "3.9k 1%",
    "footprint": "R_0603_1608Metric",
-   "lcsc": "C23162",
-   "mpn": "0603WAF4701T5E",
+   "lcsc": "C23018",
+   "mpn": "0603WAF3901T5E",
    "joints": 8,
    "tht": false,
    "status": "ok",
    "fail": [],
    "warn": [],
    "suggest": [],
-   "stock": 19321178,
+   "stock": 628721,
    "type": "b",
-   "price": 0.0014,
+   "price": 0.0016,
    "source": "snapshot 2026-12-31",
-   "cat_mpn": "0603WAF4701T5E",
+   "cat_mpn": "0603WAF3901T5E",
    "maker": "UNI-ROYAL(Uniroyal Elec)",
    "need": 30,
    "history": {
@@ -1260,34 +1236,34 @@
  ],
  "cost": {
   "boards": 5,
-  "parts": 67.27,
+  "parts": 78.18,
   "unpriced_lines": [],
-  "smt_joints": 1730,
+  "smt_joints": 1770,
   "tht_joints": 0,
-  "extended_lines": 11,
-  "smt_lines": 34,
+  "extended_lines": 12,
+  "smt_lines": 33,
   "tht_lines": 0,
   "economic": {
    "setup": 8.18,
    "stencil": 1.53,
-   "loading": 33.77,
-   "joints": 2.77,
+   "loading": 36.84,
+   "joints": 2.83,
    "hand_solder": 0.0,
-   "parts": 67.27,
-   "total": 113.51,
-   "per_board": 22.7
+   "parts": 78.18,
+   "total": 127.56,
+   "per_board": 25.51
   },
   "standard": {
    "setup": 25.56,
    "stencil": 8.21,
-   "loading": 52.02,
-   "joints": 2.77,
+   "loading": 50.49,
+   "joints": 2.83,
    "hand_solder": 0.0,
-   "parts": 67.27,
-   "total": 155.82,
-   "per_board": 31.16
+   "parts": 78.18,
+   "total": 165.27,
+   "per_board": 33.05
   }
  },
  "fail": 0,
- "warn": 11
+ "warn": 12
 }

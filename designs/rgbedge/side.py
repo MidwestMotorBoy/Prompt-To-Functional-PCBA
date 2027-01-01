@@ -1,5 +1,5 @@
 """side.py: copper and parts of one switched side with its contacts, the same on the LED board and the power board. S(t, r): t along the edge, to the right seen from outside, r outwards;
-the board's edge is at r = 48.8, the 15 V copper it feeds from ends at r = 33.6. a: KiCad angle of the frame. g: the calling geometry.py's own names (place, texts, Z, tr, via, gnd)."""
+the board's edge is at r = 48.8, the 20 V copper it feeds from ends at r = 33.6. a: KiCad angle of the frame. g: the calling geometry.py's own names (place, texts, Z, tr, via, gnd)."""
 from shapely.geometry import Polygon
 FACE, B = 48.8, "B.Cu"
 def side(k, a, S, g):
@@ -7,16 +7,16 @@ def side(k, a, S, g):
     n = lambda x: f"{x}{k}"; ps = lambda *q: Polygon([S(*x) for x in q]); bx = lambda t0, r0, t1, r1: ps((t0, r0), (t1, r0), (t1, r1), (t0, r1)); IN, OUT = a - 90, a + 90
     P_ = lambda ref, t, r, th: place.__setitem__(ref, (*S(t, r), th))
     P_(f"Q5{k}", -12.6, 36.0, IN); P_(f"R4{k}6", -10.0, 35.4, IN); P_(f"R4{k}7", -8.2, 35.4, OUT); P_(f"R4{k}2", -6.4, 35.4, IN); P_(f"R4{k}4", -4.9, 35.4, IN); P_(f"Q4{k}", -2.4, 35.4, OUT); P_(f"C4{k}1", .3, 35.4, IN)
-    P_(f"R4{k}1", 2.05, 35.4, IN); P_(f"C4{k}2", 3.55, 35.4, IN); P_(f"Q{k}", 6.0, 35.4, IN); P_(f"D4{k}", -2.4, 38.4, a); P_(f"R4{k}3", 10.0, 36.9, OUT); P_(f"R4{k}5", 11, 42.6, OUT)
-    Z("15V", 21, bx(-5.4, 33, 2.5, 34.95), bx(4.5, 33, 5.6, 34.9)); Z("15V", 25, bx(-13.9, 33.35, -4.7, 34.0), bx(-13.9, 33.35, -13.2, 35.4), bx(-10.4, 33.35, -9.6, 34.95))
+    P_(f"R4{k}1", 2.05, 35.4, IN); P_(f"C4{k}2", 3.55, 35.4, IN); P_(f"Q{k}", 6.25, 35.95, IN); P_(f"D4{k}", -2.4, 38.4, a); P_(f"R4{k}3", 10.0, 36.9, OUT); P_(f"R4{k}5", 11, 42.6, OUT)
+    Z("20V", 21, bx(-5.4, 33, 2.5, 34.95), bx(5.6, 33, 7.6, 34.95)); Z("20V", 25, bx(-13.9, 33.35, -4.7, 34.0), bx(-13.9, 33.35, -13.2, 35.4), bx(-10.4, 33.35, -9.6, 34.95))
     tr(n("LOCK"), .25, S(-8.2, 36.2), S(-10.0, 36.2), S(-11.65, 35.06)); d0, d1 = S(-6.4, 37.6), S(-8.9, 41.6); via(n("DETECT"), d0, d1, d=.5); tr(n("DETECT"), .25, S(-8.2, 34.6), S(-6.4, 36.2), d0); tr(n("DETECT"), .25, d0, S(-8.9, 40.1), d1, layer=B); tr(n("DETECT"), .25, d1, S(-11, 41.6))
-    tr(n("OFF"), .25, S(-3.45, 38.4), S(-3.35, 36.34), S(-4.9, 36.2), S(-5.65, 35.9), S(-5.65, 34.6), S(-6.4, 34.6)); tr(n("GATE"), .3, S(-1.35, 38.4), S(-1.45, 36.34), S(2.05, 36.3)); tr(n("GATE"), .25, S(2.05, 36.2), S(3.55, 34.62))
-    g0, g1, g2 = S(-12.6, 37.9), S(.3, 37.6), S(8.25, 35.4); via(n("GATE"), g0, g1, g2, d=.5); tr(n("GATE"), .25, S(-12.6, 36.94), g0); tr(n("GATE"), .25, S(.3, 36.3), g1); tr(n("GATE"), .25, g0, S(-11.6, 36.9), S(-.4, 36.9), g1, S(1.0, 36.9), S(6.75, 36.9), g2, layer=B); tr(n("GATE"), .25, g2, S(6.95, 34.6))
-    Z(n("EDGE"), 21, bx(3.1, 35.85, 6.9, 40), bx(-17.4, 39.5, 17.4, 40.8), bx(14.9, 39.5, 17.4, 46.6), bx(-17.4, 39.5, -14.6, 42.5))
-    tr(n("EDGE"), .4, S(10, 37.7), S(10, 40)); gnd(S(10, 36.1), S(10, 34.9)); tr(n("HERE"), .3, S(11, 43.4), S(11, 45.6)); gnd(S(11, 41.8), S(12.2, 41.8))
-    via("GND", S(6, 44.4), S(4.2, 46), S(7.8, 46), S(0, 42), S(0, 46), S(-3.6, 42), S(-3.6, 46), S(-8.5, 44), S(-8.5, 47), S(3, 42), S(12.5, 36), S(-9.3, 37.9), S(-15.2, 36), S(14, 36))
+    tr(n("OFF"), .25, S(-3.45, 38.4), S(-3.35, 36.34), S(-4.9, 36.2), S(-5.65, 35.9), S(-5.65, 34.6), S(-6.4, 34.6)); tr(n("GATE"), .3, S(-1.35, 38.4), S(-1.45, 36.34), S(2.05, 36.3)); tr(n("GATE"), .25, S(2.05, 36.2), S(3.55, 34.62), S(5.28, 34.5))
+    g0, g1 = S(-12.6, 37.9), S(.3, 37.6); via(n("GATE"), g0, g1, d=.5); tr(n("GATE"), .25, S(-12.6, 36.94), g0); tr(n("GATE"), .25, S(.3, 36.3), g1); tr(n("GATE"), .25, g0, S(-11.6, 36.9), S(-.4, 36.9), g1, layer=B)
+    Z(n("EDGE"), 21, bx(4.6, 35.4, 7.5, 40), bx(3.1, 35.85, 8.2, 40), bx(-17.4, 39.5, 17.4, 40.8), bx(12.75, 39.5, 17.4, 46.6), bx(-17.4, 39.5, -14.6, 42.5), bx(-17.4, 38.5, -4.3, 40.8), bx(-3.9, 39.1, 10.0, 43.7))
+    tr(n("EDGE"), .4, S(10, 37.7), S(10, 40)); tr(n("HERE"), .3, S(11, 43.4), S(11, 45.6)); gnd(S(11, 41.8), S(12.2, 41.8))
+    via("GND", S(4.2, 46), S(7.8, 46), S(4.2, 44.6), S(7.8, 44.6), S(0, 44.8), S(0, 46.6), S(-1.8, 44.8), S(-1.8, 46.6), S(-3.6, 44.8), S(-3.6, 46.6), S(-8.5, 44), S(-8.5, 47), S(2.2, 46), S(12.5, 36), S(-9.3, 37.9), S(-15.2, 36), S(14, 36))
     fl = 0 if a in (0, 180) else 90
-    for j, t, h in ((1, 16, "15V"), (2, 6, "GND"), (3, 11, "HERE")): P_(f"P{k}{j}", t, FACE, a); texts.append((h, *S(t, 43.6 if j < 3 else 47.6), .8, fl) if j < 3 else (h, *S(8.5, 47.7), .8, fl))
+    for j, t, h in ((1, 16, "20V"), (2, 6, "GND"), (3, 11, "HERE")): P_(f"P{k}{j}", t, FACE, a); texts.append((h, *S(t, 43.6 if j < 3 else 47.6), .8, fl) if j < 3 else (h, *S(8.5, 47.7), .8, fl))
     for j, t in ((1, -16), (2, -6), (3, -11)): P_(f"B{k}{j}", t, FACE - 3.2, a)          # the block's origin is its middle, as a placement machine wants it
-    for h, t in (("15V", -16), ("DET", -11), ("GND", -6)): texts.append((h, *S(t, 39.75), .8, fl))
+    for h, t in (("20V", -16), ("DET", -11), ("GND", -6)): texts.append((h, *S(t, 39.75), .8, fl))
     texts.append((f"SIDE {k}", *S(0, 44), 1.2, fl))

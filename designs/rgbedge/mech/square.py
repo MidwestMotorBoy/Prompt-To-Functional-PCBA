@@ -3,7 +3,7 @@ Frame: millimeters, seen from above, X right, Y up, Z = 0 is the table. Tile fra
 import cadquery as cq, json, os, sys, zipfile
 H = os.path.dirname(os.path.abspath(__file__)); out = sys.argv[1]; os.makedirs(out, exist_ok=True); Z0, T = 13.0, 1.6; TOP = Z0 + T
 SIZE = {"LED_WS2812B": (5, 5, 1.6), "ESP-12E": None, "TSOT-23-6": (2.9, 1.6, 1.0), "SOT-23": (2.9, 1.3, 1.1), "SOT-23-5": (2.9, 1.6, 1.3), "SOT-23-6": (2.9, 1.6, 1.3), "L_Changjiang_FXL0420": (4.2, 4.2, 2.0), "C_1206": (3.2, 1.6, 1.6), "C_0805": (2, 1.25, 1.35), "Fuse_1206": (3.2, 1.6, 1.0),
-  "D_SOD-123": (2.7, 1.6, 1.2), "SW_SPST_TS-1088": (3.9, 3.0, 2.0), "CP_Elec_6.3x7.7": (6.6, 6.6, 7.7), "D_SMB": (4.6, 3.6, 2.4), "SSOP-10": (4.9, 3.9, 1.7), "HTSSOP-20": (6.5, 4.4, 1.2)}
+  "D_SOD-123": (2.7, 1.6, 1.2), "SW_SPST_TS-1088": (3.9, 3.0, 2.0), "CP_Elec_6.3x7.7": (6.6, 6.6, 7.7), "D_SMB": (4.6, 3.6, 2.4), "Vishay_PowerPAK_1212-8": (3.3, 3.3, 0.8), "SSOP-10": (4.9, 3.9, 1.7), "HTSSOP-20": (6.5, 4.4, 1.2)}
 gold, white, black = cq.Color(.85, .65, .2), cq.Color(.95, .95, .95), cq.Color(.2, .2, .2)
 def make(b, name, dy):
     G = json.load(open(f"{H}/../../{b}/layout/geo.json")); C = json.load(open(f"{H}/../../{b}/out/netlist.json"))["comps"]; P = lambda q: (q[0], -(q[1] + dy)); A = cq.Assembly(name=name)
@@ -18,9 +18,9 @@ def make(b, name, dy):
     box = lambda x, y, z: cq.Workplane("XY").box(x, y, z, centered=(True, True, False))
     for r, (x, y, a, *_) in G["place"].items():
         f = C[r]["footprint"].split(":")[1]
-        if f.startswith("SidePin"):                       # lies on the board, outward is the footprint's +y (down)
-            cy = lambda rr, a0, a1: cq.Workplane("XZ").circle(rr).extrude(a1 - a0).translate((0, -a0, .75))
-            put(cy(.75, -3.5, 1).union(cy(.5, 1, 3.5)), x, y, a, "spring_pin_" + r, gold)
+        if f.startswith("SidePin"):                       # YZ137915075F-01, drawn free: foot 2.1 high, axis 0.80 up, tip 3.35 past the board edge; outward is the footprint's +y (down)
+            cy = lambda rr, a0, a1: cq.Workplane("XZ").circle(rr).extrude(a1 - a0).translate((0, -a0, .80))
+            put(box(1.52, 2.3, 2.1).translate((0, 3.0, 0)).union(cy(.765, -1.85, .85)).union(cy(.45, .85, 3.35)), x, y, a, "spring_pin_" + r, gold)
         elif f.startswith("SideBlock"): put(box(3, 10, 2), x, y, a, "block_" + r, gold)
         elif f.startswith("ESP-12"): put(box(16, 24, .8).union(box(12.2, 15, 3.5).translate((0, -3.5, 0))), x, y, a, "wifi_module", black)
         elif f.startswith("USB_C"): put(box(8.94, 7.3, 3.2).cut(box(8.3, 6.2, 2.5).translate((0, -.55, .35))).union(box(6.7, 4.5, .7).translate((0, -.4, 1.25))), x, y, a, "usb_c_mouth_open", cq.Color(.7, .7, .7))     # mouth on the footprint's +y side, pads behind

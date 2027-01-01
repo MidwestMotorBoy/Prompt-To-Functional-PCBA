@@ -15,7 +15,7 @@
     "Rl": "R7"
    },
    "expr": "18000 / Rl",
-   "target": 0.9,
+   "target": 1.8,
    "tol": 0.02,
    "unit": "A"
   },
@@ -26,8 +26,8 @@
     "Rt": "R5"
    },
    "expr": "1.2 * (1 + Rt / Rb)",
-   "target": 17.2,
-   "tol": 0.045,
+   "target": 22.6,
+   "tol": 0.05,
    "unit": "V"
   },
   "Power/turns on above": {
@@ -37,34 +37,34 @@
     "Rt": "R3"
    },
    "expr": "1.2 * (1 + Rt / Rb)",
-   "target": 13.2,
-   "tol": 0.035,
+   "target": 17.2,
+   "tol": 0.045,
    "unit": "V"
   }
  },
  "heat": {
   "Q1": {
-   "w": 0.08,
-   "why": "1 A squared x 0.06 ohm at 4.5 V drive x 1.35 hot"
+   "w": 0.06,
+   "why": "1.8 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
   },
   "U1": {
-   "w": 0.18,
-   "why": "12 mA (the larger figure in the data sheet) x 15 V"
+   "w": 0.24,
+   "why": "12 mA (the larger figure in the data sheet) x 20 V"
   },
   "U2": {
-   "w": 0.04,
-   "why": "0.9 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there"
+   "w": 0.15,
+   "why": "1.8 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there"
   }
  },
  "hot_loops": {},
  "kelvin": {},
  "near_mm": {},
  "nets": {
-  "15V": {
-   "current_a": 1.0,
+  "20V": {
+   "current_a": 1.95,
    "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
+   "max_v": 23.7,
+   "normal_v": 20
   },
   "CC1": {
    "max_v": 5.5
@@ -73,22 +73,22 @@
    "max_v": 5.5
   },
   "DETECT1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "EDGE1": {
-   "current_a": 1.0,
+   "current_a": 1.95,
    "kind": "power",
-   "max_v": 17.4,
-   "normal_v": 15
+   "max_v": 23.7,
+   "normal_v": 20
   },
   "GATE1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "GND": {
    "max_v": 0
   },
   "HERE1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "ILIM": {
    "kind": "sensitive",
@@ -101,10 +101,10 @@
    "max_v": 2.6
   },
   "LOCK1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "OFF1": {
-   "max_v": 17.4
+   "max_v": 23.7
   },
   "ON_OFF": {
    "max_v": 3.3
@@ -125,10 +125,10 @@
    "max_v": 2.1
   },
   "VBUS": {
-   "current_a": 1.0,
+   "current_a": 1.95,
    "kind": "power",
    "max_v": 21,
-   "normal_v": 15
+   "normal_v": 20
   }
  },
  "pin_pads": {
@@ -165,6 +165,7 @@
   "R7": "U2.ILIM"
  },
  "waive": {
-  "standoff: D1": "works to 16 V, the 15 V contract is 15.75 V at most. 21 V would be a charger fault: D1 then conducts and U2 has already opened"
+  "clamp: D1": "32.4 V is the clamp at 18.5 A; a cable plugged in live drives a few amperes at most, where D1 holds about 25 V. U1 takes 32 V",
+  "standoff: D1": "stands off 20 V and breaks down above 22.2 V; the 20 V contract is 21 V at most, where it only leaks. The next size up would clamp above what U1 takes"
  }
 }

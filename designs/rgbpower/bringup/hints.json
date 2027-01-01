@@ -10,18 +10,18 @@
    "connector": "USB-C breakout plug in J1, CC open",
    "i_first_a": 0.05,
    "ovp_v": 5.5,
-   "why": "Below U2's 13.2 V turn-on, so the output must stay dead."
+   "why": "Below U2's 17.2 V turn-on, so the output must stay dead."
   },
   {
-   "id": "bench15",
-   "name": "bench supply on VBUS, 15 V",
+   "id": "bench19",
+   "name": "bench supply on VBUS, 19 V",
    "net": "VBUS",
    "kind": "bench",
-   "v": 15.0,
+   "v": 19.0,
    "connector": "USB-C breakout plug in J1, CC open",
    "i_first_a": 0.1,
-   "ovp_v": 16.0,
-   "why": "First full voltage before a real charger, which can give 3 A."
+   "ovp_v": 20.0,
+   "why": "First full voltage before a real charger, which can give 3 A or more. 19 V, so that the surge clamp D1 stays idle."
   }
  ],
  "regulators": {
@@ -50,35 +50,35 @@
     {
      "id": "DEAD",
      "kind": "v",
-     "net": "15V",
-     "what": "15V output stays off at 5 V in",
+     "net": "20V",
+     "what": "20V output stays off at 5 V in",
      "measure": "DMM on TP2",
      "expect": {
       "min": 0,
       "max": 0.3,
       "unit": "V"
      },
-     "basis": "R3/R4: on above 13.2 V",
-     "feeds": "a charger without 15 V must not power the parks"
+     "basis": "R3/R4: on above 17.2 V",
+     "feeds": "a charger without 20 V must not power the parks"
     }
    ]
   }
  ],
  "skip_checks": {
-  "S2BENCH5.V.15V": "U2 is off at 5 V by its UVLO divider; checked as state uv instead",
-  "S5.VLOAD.15V": "the limit is 0.9 A and latches: load at 0.75 A, trip in LIMIT",
+  "S2BENCH5.V.20V": "U2 is off at 5 V by its UVLO divider; checked as state uv instead",
+  "S5.VLOAD.20V": "the limit is 1.8 A and latches: load at 1.5 A, trip in LIMIT",
   "S2BENCH5.LED.D3": "U2 is off at 5 V in, so the white ON light must stay dark"
  },
  "functional": [
   {
    "id": "PD",
    "kind": "text",
-   "what": "a charger with a 15 V output gives 15 V; one without leaves the output dead",
+   "what": "a charger with a 20 V output gives 20 V; one without leaves the output dead",
    "measure": "DMM on TP2, two or three different chargers",
    "expect": {
-    "ok": "14.25 to 15.75 V, or dead"
+    "ok": "19 to 21 V, or dead"
    },
-   "basis": "CH224A set to 15 V",
+   "basis": "CH224A set to 20 V",
    "feeds": "which chargers to name in the setup guide"
   },
   {
@@ -98,15 +98,15 @@
    "what": "load raised slowly on TP2: output cut and stays off",
    "measure": "electronic load",
    "expect": {
-    "ok": "cuts between 0.80 and 0.98 A, returns after the switch is cycled"
+    "ok": "cuts between 1.65 and 1.95 A, returns after the switch is cycled"
    },
-   "basis": "18 / 20k = 0.9 A, 7 to 8 %, MODE open",
-   "feeds": "one spring pin is rated 1 A"
+   "basis": "18 / 10k = 1.8 A, 7 to 8 %, MODE open",
+   "feeds": "one spring pin is rated 2 A"
   },
   {
    "id": "SIDE.dead",
    "kind": "text",
-   "what": "15 V contact dead with no park joined",
+   "what": "20 V contact dead with no park joined",
    "measure": "DMM",
    "expect": {
     "ok": "under 0.3 V"

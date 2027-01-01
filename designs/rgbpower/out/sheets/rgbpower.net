@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbpower.kicad_sch")
-		(date "2026-12-31T22:57:41")
+		(date "2027-01-01T01:25:13")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -56,7 +56,7 @@
 	(components
 		(comp
 			(ref "B11")
-			(value "block 15V")
+			(value "block 20V")
 			(footprint "rgbset:SideBlock_10x3x2mm")
 			(fields
 				(field
@@ -773,13 +773,13 @@
 		)
 		(comp
 			(ref "D1")
-			(value "SMBJ16A")
+			(value "SMBJ20A")
 			(footprint "Diode_SMD:D_SMB")
 			(fields
 				(field
-					(name "LCSC") "C19077571")
+					(name "LCSC") "C19077575")
 				(field
-					(name "MPN") "SMBJ16A")
+					(name "MPN") "SMBJ20A")
 				(field
 					(name "Notes") "one-way surge clamp, drawn as a zener")
 				(field
@@ -798,11 +798,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C19077571")
+				(value "C19077575")
 			)
 			(property
 				(name "MPN")
-				(value "SMBJ16A")
+				(value "SMBJ20A")
 			)
 			(property
 				(name "Notes")
@@ -1154,15 +1154,15 @@
 		)
 		(comp
 			(ref "P11")
-			(value "pin 15V")
-			(footprint "rgbset:SidePin_YZ158115070F")
+			(value "pin 20V")
+			(footprint "rgbset:SidePin_YZ137915075F")
 			(fields
 				(field
-					(name "LCSC") "C5203983")
+					(name "LCSC") "C54930008")
 				(field
-					(name "MPN") "YZ158115070F-01")
+					(name "MPN") "YZ137915075F-01")
 				(field
-					(name "Footprint") "rgbset:SidePin_YZ158115070F")
+					(name "Footprint") "rgbset:SidePin_YZ137915075F")
 				(field
 					(name "Datasheet")
 				)
@@ -1177,11 +1177,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C5203983")
+				(value "C54930008")
 			)
 			(property
 				(name "MPN")
-				(value "YZ158115070F-01")
+				(value "YZ137915075F-01")
 			)
 			(property
 				(name "Sheetname")
@@ -1218,14 +1218,14 @@
 		(comp
 			(ref "P12")
 			(value "pin GND")
-			(footprint "rgbset:SidePin_YZ158115070F")
+			(footprint "rgbset:SidePin_YZ137915075F")
 			(fields
 				(field
-					(name "LCSC") "C5203983")
+					(name "LCSC") "C54930008")
 				(field
-					(name "MPN") "YZ158115070F-01")
+					(name "MPN") "YZ137915075F-01")
 				(field
-					(name "Footprint") "rgbset:SidePin_YZ158115070F")
+					(name "Footprint") "rgbset:SidePin_YZ137915075F")
 				(field
 					(name "Datasheet")
 				)
@@ -1240,11 +1240,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C5203983")
+				(value "C54930008")
 			)
 			(property
 				(name "MPN")
-				(value "YZ158115070F-01")
+				(value "YZ137915075F-01")
 			)
 			(property
 				(name "Sheetname")
@@ -1281,14 +1281,14 @@
 		(comp
 			(ref "P13")
 			(value "pin HERE")
-			(footprint "rgbset:SidePin_YZ158115070F")
+			(footprint "rgbset:SidePin_YZ137915075F")
 			(fields
 				(field
-					(name "LCSC") "C5203983")
+					(name "LCSC") "C54930008")
 				(field
-					(name "MPN") "YZ158115070F-01")
+					(name "MPN") "YZ137915075F-01")
 				(field
-					(name "Footprint") "rgbset:SidePin_YZ158115070F")
+					(name "Footprint") "rgbset:SidePin_YZ137915075F")
 				(field
 					(name "Datasheet")
 				)
@@ -1303,11 +1303,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C5203983")
+				(value "C54930008")
 			)
 			(property
 				(name "MPN")
-				(value "YZ158115070F-01")
+				(value "YZ137915075F-01")
 			)
 			(property
 				(name "Sheetname")
@@ -1343,15 +1343,15 @@
 		)
 		(comp
 			(ref "Q1")
-			(value "AO3401A")
-			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(value "AONR21357")
+			(footprint "Package_SO:Vishay_PowerPAK_1212-8_Single")
 			(fields
 				(field
-					(name "LCSC") "C15127")
+					(name "LCSC") "C22379638")
 				(field
-					(name "MPN") "AO3401A")
+					(name "MPN") "AONR21357-ES")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+					(name "Footprint") "Package_SO:Vishay_PowerPAK_1212-8_Single")
 				(field
 					(name "Datasheet")
 				)
@@ -1361,16 +1361,16 @@
 			)
 			(libsource
 				(lib "Transistor_FET")
-				(part "AO3401A")
-				(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
+				(part "SiS443DN")
+				(description "-35A Id, -40V Vds, P-Channel MOSFET, PowerPAK 1212-8 Single")
 			)
 			(property
 				(name "LCSC")
-				(value "C15127")
+				(value "C22379638")
 			)
 			(property
 				(name "MPN")
-				(value "AO3401A")
+				(value "AONR21357-ES")
 			)
 			(property
 				(name "Sheetname")
@@ -1386,7 +1386,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOT?23*")
+				(value "Vishay*PowerPAK*1212*Single*")
 			)
 			(sheetpath
 				(names "/")
@@ -1398,13 +1398,19 @@
 					(name "A")
 					(pins
 						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
 							(num "1")
 						)
 						(pin
-							(num "3")
+							(num "2")
 						)
 						(pin
-							(num "2")
+							(num "3")
 						)
 					)
 				)
@@ -1550,13 +1556,13 @@
 		)
 		(comp
 			(ref "R1")
-			(value "4.7k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C23162")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF4701T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1573,11 +1579,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C23162")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF4701T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -1616,15 +1622,15 @@
 		)
 		(comp
 			(ref "R2")
-			(value "56k 1%")
+			(value "120k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C23206")
+					(name "LCSC") "C25808")
 				(field
-					(name "MPN") "0603WAF5602T5E")
+					(name "MPN") "0603WAF1203T5E")
 				(field
-					(name "Notes") "56k asks for 15 V")
+					(name "Notes") "120k asks for 20 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1641,15 +1647,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C23206")
+				(value "C25808")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF5602T5E")
+				(value "0603WAF1203T5E")
 			)
 			(property
 				(name "Notes")
-				(value "56k asks for 15 V")
+				(value "120k asks for 20 V")
 			)
 			(property
 				(name "Sheetname")
@@ -1754,13 +1760,13 @@
 		)
 		(comp
 			(ref "R4")
-			(value "10k 1%")
+			(value "7.5k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C23234")
 				(field
-					(name "MPN") "0603WAF1002T5E")
+					(name "MPN") "0603WAF7501T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1777,11 +1783,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C23234")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF1002T5E")
+				(value "0603WAF7501T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -1886,13 +1892,13 @@
 		)
 		(comp
 			(ref "R6")
-			(value "7.5k 1%")
+			(value "5.6k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C23234")
+					(name "LCSC") "C23189")
 				(field
-					(name "MPN") "0603WAF7501T5E")
+					(name "MPN") "0603WAF5601T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1909,11 +1915,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C23234")
+				(value "C23189")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF7501T5E")
+				(value "0603WAF5601T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -1952,13 +1958,13 @@
 		)
 		(comp
 			(ref "R7")
-			(value "20k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C4184")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF2002T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1975,11 +1981,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C4184")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF2002T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2018,13 +2024,13 @@
 		)
 		(comp
 			(ref "R8")
-			(value "4.7k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C23162")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF4701T5E")
+					(name "MPN") "0603WAF1002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2041,11 +2047,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C23162")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF4701T5E")
+				(value "0603WAF1002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2414,13 +2420,13 @@
 		)
 		(comp
 			(ref "R416")
-			(value "4.7k 1%")
+			(value "3.9k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C23162")
+					(name "LCSC") "C23018")
 				(field
-					(name "MPN") "0603WAF4701T5E")
+					(name "MPN") "0603WAF3901T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2437,11 +2443,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C23162")
+				(value "C23018")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF4701T5E")
+				(value "0603WAF3901T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2610,7 +2616,7 @@
 		)
 		(comp
 			(ref "TP2")
-			(value "15V")
+			(value "20V")
 			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
 			(fields
 				(field
@@ -3386,29 +3392,29 @@
 		)
 		(libpart
 			(lib "Transistor_FET")
-			(part "AO3401A")
-			(description "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
-			(docs "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf")
+			(part "SiS443DN")
+			(description "-35A Id, -40V Vds, P-Channel MOSFET, PowerPAK 1212-8 Single")
+			(docs "https://www.vishay.com/docs/63253/sis443dn.pdf")
 			(footprints
-				(fp "SOT?23*")
+				(fp "Vishay*PowerPAK*1212*Single*")
 			)
 			(fields
 				(field
 					(name "Reference") "Q")
 				(field
-					(name "Value") "AO3401A")
+					(name "Value") "SiS443DN")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+					(name "Footprint") "Package_SO:Vishay_PowerPAK_1212-8_Single")
 				(field
-					(name "Datasheet") "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf")
+					(name "Datasheet") "https://www.vishay.com/docs/63253/sis443dn.pdf")
 				(field
-					(name "Description") "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23")
+					(name "Description") "-35A Id, -40V Vds, P-Channel MOSFET, PowerPAK 1212-8 Single")
 			)
 			(pins
 				(pin
 					(num "1")
-					(name "G")
-					(type "input")
+					(name "S")
+					(type "passive")
 				)
 				(pin
 					(num "2")
@@ -3417,6 +3423,16 @@
 				)
 				(pin
 					(num "3")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "G")
+					(type "passive")
+				)
+				(pin
+					(num "5")
 					(name "D")
 					(type "passive")
 				)
@@ -3743,8 +3759,8 @@
 			)
 			(node
 				(ref "Q1")
-				(pin "3")
-				(pinfunction "D_3")
+				(pin "5")
+				(pinfunction "D_5")
 				(pintype "passive")
 			)
 			(node
@@ -3775,9 +3791,9 @@
 			)
 			(node
 				(ref "Q1")
-				(pin "1")
-				(pinfunction "G_1")
-				(pintype "input")
+				(pin "4")
+				(pinfunction "G_4")
+				(pintype "passive")
 			)
 			(node
 				(ref "Q41")
@@ -4019,7 +4035,7 @@
 		)
 		(net
 			(code "18")
-			(name "15V")
+			(name "20V")
 			(class "Default")
 			(node
 				(ref "C411")
@@ -4038,8 +4054,20 @@
 			)
 			(node
 				(ref "Q1")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q1")
 				(pin "2")
 				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q1")
+				(pin "3")
+				(pinfunction "S_3")
 				(pintype "passive")
 			)
 			(node
