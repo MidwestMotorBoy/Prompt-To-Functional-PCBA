@@ -1,11 +1,11 @@
 """rgbtile: the one board in every 4 inch square park tile. 97.6 mm across its four side tabs, 16 addressable red-green-blue LEDs, an ESP-12F (ESP8266) module
-that runs WLED (Wi-Fi, updates over the air, its own device in Home Assistant). Each of the four sides has two flat spring pins and two metal blocks at the board's edge,
-straight on the shared 20 V: live whenever the set has power. The fuse, and a switch that cuts the LEDs off at 50 C, keep a wrong setting in the app from overheating the PLA around it.
+that runs WLED (Wi-Fi, updates over the air, its own device in Home Assistant). Each of the four sides has three flat spring pins and three metal blocks at the board's edge,
+and a switch that keeps it dead until a neighbour is there (Logan, 2026-12-31: detect on the light boards, not on the power board). The fuse, and a switch that cuts the LEDs off at 50 C, keep a wrong setting in the app from overheating the PLA around it.
 Asked for by Logan 2026-12-31. README.md has the choices and their reasons."""
 import os, sys
 from kernel import *
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../rgbedge"))
-from side_circuit import side_live
+from side_circuit import side
 
 gnd, bus, vin, v5, vled, v3 = Net("GND"), Net("20V"), Net("20V_TILE"), Net("5V"), Net("5V_LED"), Net("3V3")
 volts(0, gnd)
@@ -24,12 +24,12 @@ C100N, C1U, C10U, C22U = dict(LCSC="C14663", MPN="CC0603KRX7R9BB104"), dict(LCSC
 def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "TestPoint:TestPoint_Pad_D1.5mm")[1] += net
 
 with block("Sides"):
-    for k in range(1, 5): section(f"Side {k}"); side_live(k, bus, gnd)
+    for k in range(1, 5): section(f"Side {k}"); side(k, bus, gnd)
 
 with block("Power"):
     section("Fuse and 20 V to 5 V")
     f = part("Device", "Polyfuse", "F1", "0.16A 33V PTC", "Fuse:Fuse_1206_3216Metric", LCSC="C5373978", MPN="BSMD1206-016-33V", Notes="holds 0.16 A, trips at 0.37 A: a fault inside one park stays under about 7 W. C22435905 is a second source"); f[1] += bus; f[2] += vin
-    k = part("Device", "D_Schottky", "D1", "B5819W", "Diode_SMD:D_SOD-123", LCSC="C8598", MPN="B5819W SL", Notes="tiles pushed together 10 mm out of line put 20 V on backwards: D1 takes it and F1 opens"); k["K"] += vin; k["A"] += gnd
+    k = part("Device", "D_Schottky", "D1", "B5819W", "Diode_SMD:D_SOD-123", LCSC="C8598", MPN="B5819W SL", Notes="a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it and F1 opens"); k["K"] += vin; k["A"] += gnd
     C("C1", "10u 50V", "1206", vin, gnd, serves="U1.IN", LCSC="C13585", MPN="CL31A106KBHNNNE"); C("C2", "100n 50V", "0603", vin, gnd, serves="U1.IN", **C100N)
     u = part("Regulator_Switching", "AP63205WU", "U1", "AP63205", "Package_TO_SOT_SMD:TSOT-23-6", LCSC="C2071056", MPN="AP63205WU-7")
     sw = declare(Net("SW"), kind="switching", current_a=1.2, swing_v=21, edge_ns=5, max_v=21, normal_v=20); bst, uv = Net("BOOT"), Net("START"); volts(26.2, bst, normal=25); volts(2.5, uv)

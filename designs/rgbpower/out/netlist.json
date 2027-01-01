@@ -8,7 +8,7 @@
    },
    "footprint": "rgbset:SideBlock_10x3x2mm",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 12,
+   "order": 13,
    "section": "Contacts, always live",
    "value": "block 20V"
   },
@@ -20,7 +20,7 @@
    },
    "footprint": "rgbset:SideBlock_10x3x2mm",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 14,
+   "order": 15,
    "section": "Contacts, always live",
    "value": "block GND"
   },
@@ -106,7 +106,7 @@
    },
    "footprint": "rgbset:SidePin_BWCD-L6.5",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 11,
+   "order": 12,
    "section": "Contacts, always live",
    "value": "pin 20V"
   },
@@ -119,9 +119,22 @@
    },
    "footprint": "rgbset:SidePin_BWCD-L6.5",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 13,
+   "order": 14,
    "section": "Contacts, always live",
    "value": "pin GND"
+  },
+  "P13": {
+   "block": "Side",
+   "fields": {
+    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
+    "LCSC": "C2826552",
+    "MPN": "BWCD-L6.5W2.0H2.0"
+   },
+   "footprint": "rgbset:SidePin_BWCD-L6.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 16,
+   "section": "Contacts, always live",
+   "value": "pin HERE"
   },
   "R1": {
    "block": "Power",
@@ -147,6 +160,18 @@
    "order": 7,
    "section": "Asks the charger for 20 V",
    "value": "120k 1%"
+  },
+  "R415": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 11,
+   "section": "Contacts, always live",
+   "value": "27k 1%"
   },
   "TP2": {
    "block": "Power",
@@ -310,12 +335,26 @@
     "2"
    ],
    [
+    "R415",
+    "2"
+   ],
+   [
     "TP3",
     "1"
    ],
    [
     "U1",
     "11"
+   ]
+  ],
+  "HERE1": [
+   [
+    "P13",
+    "1"
+   ],
+   [
+    "R415",
+    "1"
    ]
   ],
   "LED_USB": [

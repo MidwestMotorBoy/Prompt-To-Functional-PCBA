@@ -1,10 +1,10 @@
 """geometry.py <out.json>: every coordinate of the rgbtile board for the 4 inch square tile: an 85 mm square with a 40 mm tab on each side, 97.6 mm across.
-Plain python + shapely. Origin: board centre, y down, mm. Top copper: LEDs in four rows, a 20 V ring at 31.6 to 33.6 mm (open at the antenna corner), then straight
-out to the side contacts on the tabs. The Wi-Fi module lies on the underside, diagonally in the top left corner with its antenna outwards; that corner has no copper on either side.
+Plain python + shapely. Origin: board centre, y down, mm. Top copper: LEDs in four rows, a 20 V ring at 31.6 to 33.6 mm (open at the antenna corner), then the four side
+switches, then the side contacts on the tabs. The Wi-Fi module lies on the underside, diagonally in the top left corner with its antenna outwards; that corner has no copper on either side.
 5 V and 3.3 V live in the free strip between LED rows 2 and 3, module helpers between rows 1 and 2. Bottom copper: ground with a few crossings."""
 import sys, json, math, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbedge"))
-from side import side_live
+from side import side
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 def rot(p, th, o=(0, 0)):                 # a footprint's local point on the board, KiCad angle th
@@ -39,7 +39,7 @@ for a, b in ((104, 201), (204, 301), (304, 401)): p, q = D_(a), I_(b); x = math.
 # ---- four sides, clockwise from the top. Frame S: t along the edge, to the right seen from outside; r outwards. Pins on the +t half, blocks on the -t half
 for k, a in enumerate((180, 90, 0, -90), 1):
     S = lambda t, r: (r * round(math.sin(math.radians(a)), 9) + t * round(math.cos(math.radians(a)), 9), r * round(math.cos(math.radians(a)), 9) - t * round(math.sin(math.radians(a)), 9))
-    side_live(k, a, S, globals())
+    side(k, a, S, globals())
 out = unary_union([box(-H, -H, H, H), box(-TAB, -FACE, TAB, FACE), box(-FACE, -TAB, FACE, TAB)])
 U4, TH = (-24.75, -24.75), 45; M = lambda x, y: rot((-x, y), TH, U4)          # the module lies on the underside, so its own x is mirrored
 ant = Polygon([M(-15, -5.4), M(15, -5.4), M(15, -40), M(-15, -40)]).union(Polygon([(-60, -60), (-22, -60), (-22, -36), (-36, -22), (-60, -22)]))        # nothing around or in front of the antenna
@@ -122,7 +122,7 @@ pt("R10", 22.2, 16.4); tr("LED_DATA_5V", .25, (17.95, 15.36), (20.3, 15.36), (21
 X6, Y6 = 22.0, -16.0; pt("U6", X6, Y6); pt("C14", X6, -18.6); q0 = (20.0, -19.9); via("3V3", q0, d=.5); tr("3V3", .4, v8, (-10.2, -19.9), q0); tr("3V3", .3, q0, (X6 - .78, -18.6)); tr("3V3", .2, (X6 - .78, -18.6), (X6 - .78, Y6 - 1.6), (X6, Y6 - .8), (X6, Y6), (X6 + .7, Y6)); tr("GND", .2, (X6 - .7, Y6 - .5), (X6 - 1.6, Y6))
 gnd((X6 + .78, -18.6), (X6 + 1.9, -18.6)); via("GND", (X6 - 1.6, Y6), (X6 + 1.1, Y6 + 1.3), d=.5); pt("R14", 25.8, -16.6); pt("R13", 25.8, -18.4, 180); tr("TRIP_60C", .2, (X6 + .7, Y6 - .5), (24.6, Y6 - .5), (24.97, -16.6), (24.97, -18.4)); gnd((26.63, -16.6), (27.6, -16.6)); tr("3V3", .3, (26.63, -18.4), (27.6, -18.4)); via("3V3", (27.6, -18.4), d=.5); tr("3V3", .4, q0, (26.1, -19.9), (27.6, -18.4), layer=B); tr("GND", .2, (X6 - .7, Y6), (X6 - 1.6, Y6)); tr("GND", .2, (X6 + .7, Y6 + .5), (X6 + 1.1, Y6 + 1.3))
 e2 = (X6 - .7, Y6 + 1.6); via("LED_EN", e2, d=.5); tr("LED_EN", .2, (X6 - .7, Y6 + .5), e2); tr("LED_EN", .25, e2, (20.4, -15.3), (17.6, -15.3), layer=B)
-texts += [("RGBTILE REV I", 3.6, 16.5, 1.3), ("R13: 60C", 25.8, -14.9, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("BUTTON", -18.5, -14.9, .8), ("LED5V", 25.6, 2.9, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
+texts += [("RGBTILE REV J", 3.6, 16.5, 1.3), ("R13: 60C", 25.8, -14.9, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("BUTTON", -18.5, -14.9, .8), ("LED5V", 25.6, 2.9, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
   ("PARK BOARD", 0, 13, 1.8, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 17, 1.2, 0, 1), ("PLASTIC SCREW HERE", -33.5, -40.9, .9, 0, 1), ("NAME ____________", 0, 21, 1.5, 0, 1)]
 show = ["U1", "Q6", "F1", "L1"]; refs = {"U1": (-2.2, -2.6), "Q6": (15.0, 6.2), "L1": (5.4, 2.95), "F1": (-22.0, 1.0)}
 def ring(p): return [[round(x, 4), round(y, 4)] for x, y in p.simplify(0.003).exterior.coords[:-1]]

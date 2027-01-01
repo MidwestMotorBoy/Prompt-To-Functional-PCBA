@@ -216,6 +216,29 @@
     "ki_fp_filters": "Connector*:*_1x??_*"
    }
   },
+  "P13": {
+   "value": "pin HERE",
+   "footprint": "rgbset:SidePin_BWCD-L6.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "sheet": "/",
+   "fields": {
+    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
+    "LCSC": "C2826552",
+    "MPN": "BWCD-L6.5W2.0H2.0",
+    "Footprint": "rgbset:SidePin_BWCD-L6.5",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
+    "LCSC": "C2826552",
+    "MPN": "BWCD-L6.5W2.0H2.0",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
   "R1": {
    "value": "10k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -254,6 +277,27 @@
     "LCSC": "C25808",
     "MPN": "0603WAF1203T5E",
     "Notes": "120k asks for 20 V",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R415": {
+   "value": "27k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -337,6 +381,18 @@
     "U1",
     "6",
     "CC2_6"
+   ]
+  ],
+  "/HERE1": [
+   [
+    "P13",
+    "1",
+    "Pin_1_1"
+   ],
+   [
+    "R415",
+    "1",
+    ""
    ]
   ],
   "/LED_USB": [
@@ -490,6 +546,11 @@
    ],
    [
     "R2",
+    "2",
+    ""
+   ],
+   [
+    "R415",
     "2",
     ""
    ],

@@ -62,8 +62,19 @@
    "expect": {
     "ok": "the charger never cuts off"
    },
-   "basis": "simulated for rev G, which still had a fuse: 10 parks peak at 0.69 A and 19 at 1.35 A, under the 2.25 A of a 45 W charger",
+   "basis": "simulated (rgbpower/sim/start.py): 10 parks peak at 0.69 A and 19 at 1.29 A, under the 2.25 A of a 45 W charger",
    "feeds": "charger size"
+  },
+  {
+   "id": "HERE",
+   "kind": "text",
+   "what": "the power board's HERE pin to ground; then one park joined",
+   "measure": "DMM ohms, no power; then millivolts across Q of the joined side",
+   "expect": {
+    "ok": "27 k; with the park lit, under 50 mV from the contact to the park's 20 V ring. About 0.7 V means the park's switch did not turn on"
+   },
+   "basis": "R415 lets the park's switch turn on; without it the current runs through that transistor's body diode",
+   "feeds": "heat at the first joint"
   }
  ],
  "hazards": [

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbpower.kicad_sch")
-		(date "2027-01-01T04:23:26")
+		(date "2027-01-01T04:36:27")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -736,6 +736,75 @@
 			)
 		)
 		(comp
+			(ref "P13")
+			(value "pin HERE")
+			(footprint "rgbset:SidePin_BWCD-L6.5")
+			(fields
+				(field
+					(name "ByHand") "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
+				(field
+					(name "LCSC") "C2826552")
+				(field
+					(name "MPN") "BWCD-L6.5W2.0H2.0")
+				(field
+					(name "Footprint") "rgbset:SidePin_BWCD-L6.5")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "Conn_01x01_Pin")
+				(description "Generic connector, single row, 01x01, script generated")
+			)
+			(property
+				(name "ByHand")
+				(value "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
+			)
+			(property
+				(name "LCSC")
+				(value "C2826552")
+			)
+			(property
+				(name "MPN")
+				(value "BWCD-L6.5W2.0H2.0")
+			)
+			(property
+				(name "Sheetname")
+				(value "rgbpower")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rgbpower.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6079c12c-d0bb-5678-b69a-168bb678bf26")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R1")
 			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
@@ -859,6 +928,72 @@
 				(tstamps "/")
 			)
 			(tstamps "8c25be3b-f86f-55bb-b6c8-0b1fe99cbc3c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R415")
+			(value "27k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22967")
+				(field
+					(name "MPN") "0603WAF2702T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22967")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2702T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "rgbpower")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rgbpower.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "fb1bb1fb-73a7-5cad-a0e7-c28c39adfc01")
 			(units
 				(unit
 					(name "A")
@@ -1439,6 +1574,22 @@
 		)
 		(net
 			(code "3")
+			(name "/HERE1")
+			(class "Default")
+			(node
+				(ref "P13")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R415")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "4")
 			(name "/LED_USB")
 			(class "Default")
 			(node
@@ -1454,7 +1605,7 @@
 			)
 		)
 		(net
-			(code "4")
+			(code "5")
 			(name "/PD_CFG")
 			(class "Default")
 			(node
@@ -1470,7 +1621,7 @@
 			)
 		)
 		(net
-			(code "5")
+			(code "6")
 			(name "/PD_DPDM")
 			(class "Default")
 			(node
@@ -1487,7 +1638,7 @@
 			)
 		)
 		(net
-			(code "6")
+			(code "7")
 			(name "20V")
 			(class "Default")
 			(node
@@ -1560,7 +1711,7 @@
 			)
 		)
 		(net
-			(code "7")
+			(code "8")
 			(name "GND")
 			(class "Default")
 			(node
@@ -1626,6 +1777,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R415")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "TP3")
 				(pin "1")
 				(pinfunction "1_1")
@@ -1639,7 +1795,7 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "9")
 			(name "unconnected-(U1-CFG2-Pad2)")
 			(class "Default")
 			(node
@@ -1650,7 +1806,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "10")
 			(name "unconnected-(U1-CFG3-Pad3)")
 			(class "Default")
 			(node
@@ -1661,7 +1817,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "11")
 			(name "unconnected-(U1-PG-Pad10)")
 			(class "Default")
 			(node

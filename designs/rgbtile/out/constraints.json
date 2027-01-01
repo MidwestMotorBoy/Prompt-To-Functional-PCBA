@@ -1,6 +1,30 @@
 {
  "across": {
-  "C3": 5.5
+  "C3": 5.5,
+  "C411": 8.7,
+  "C421": 8.7,
+  "C431": 8.7,
+  "C441": 8.7,
+  "Q1.G": 8.7,
+  "Q2.G": 8.7,
+  "Q3.G": 8.7,
+  "Q4.G": 8.7,
+  "Q41.B": 1.5,
+  "Q41.E": 1.5,
+  "Q42.B": 1.5,
+  "Q42.E": 1.5,
+  "Q43.B": 1.5,
+  "Q43.E": 1.5,
+  "Q44.B": 1.5,
+  "Q44.E": 1.5,
+  "Q51.B": 1.3,
+  "Q51.E": 1.3,
+  "Q52.B": 1.3,
+  "Q52.E": 1.3,
+  "Q53.B": 1.3,
+  "Q53.E": 1.3,
+  "Q54.B": 1.3,
+  "Q54.E": 1.3
  },
  "draw": {},
  "expect": {
@@ -153,6 +177,22 @@
    "w": 0.04,
    "why": "0.34 A squared x 0.105 ohm, and twice that for the core"
   },
+  "Q1": {
+   "w": 0.04,
+   "why": "1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
+  },
+  "Q2": {
+   "w": 0.04,
+   "why": "1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
+  },
+  "Q3": {
+   "w": 0.04,
+   "why": "1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
+  },
+  "Q4": {
+   "w": 0.04,
+   "why": "1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot"
+  },
   "Q6": {
    "w": 0.01,
    "why": "0.24 A squared x 0.09 ohm hot"
@@ -229,6 +269,18 @@
   },
   "BUTTON": {
    "max_v": 3.4
+  },
+  "DETECT1": {
+   "max_v": 23.7
+  },
+  "DETECT2": {
+   "max_v": 23.7
+  },
+  "DETECT3": {
+   "max_v": 23.7
+  },
+  "DETECT4": {
+   "max_v": 23.7
   },
   "DO101": {
    "edge_ns": 20,
@@ -335,11 +387,59 @@
    "normal_v": 5.05,
    "swing_v": 5
   },
+  "EDGE1": {
+   "current_a": 1.65,
+   "kind": "power",
+   "max_v": 23.7,
+   "normal_v": 20
+  },
+  "EDGE2": {
+   "current_a": 1.65,
+   "kind": "power",
+   "max_v": 23.7,
+   "normal_v": 20
+  },
+  "EDGE3": {
+   "current_a": 1.65,
+   "kind": "power",
+   "max_v": 23.7,
+   "normal_v": 20
+  },
+  "EDGE4": {
+   "current_a": 1.65,
+   "kind": "power",
+   "max_v": 23.7,
+   "normal_v": 20
+  },
   "EN": {
    "max_v": 3.4
   },
+  "GATE1": {
+   "max_v": 23.7
+  },
+  "GATE2": {
+   "max_v": 23.7
+  },
+  "GATE3": {
+   "max_v": 23.7
+  },
+  "GATE4": {
+   "max_v": 23.7
+  },
   "GND": {
    "max_v": 0
+  },
+  "HERE1": {
+   "max_v": 23.7
+  },
+  "HERE2": {
+   "max_v": 23.7
+  },
+  "HERE3": {
+   "max_v": 23.7
+  },
+  "HERE4": {
+   "max_v": 23.7
   },
   "LED_DATA": {
    "edge_ns": 5,
@@ -373,11 +473,35 @@
   "LED_PULL": {
    "max_v": 5.2
   },
+  "LOCK1": {
+   "max_v": 23.7
+  },
+  "LOCK2": {
+   "max_v": 23.7
+  },
+  "LOCK3": {
+   "max_v": 23.7
+  },
+  "LOCK4": {
+   "max_v": 23.7
+  },
   "MCU_LED_EN": {
    "max_v": 3.4
   },
   "MCU_TX": {
    "max_v": 3.6
+  },
+  "OFF1": {
+   "max_v": 23.7
+  },
+  "OFF2": {
+   "max_v": 23.7
+  },
+  "OFF3": {
+   "max_v": 23.7
+  },
+  "OFF4": {
+   "max_v": 23.7
   },
   "SET_RX": {
    "max_v": 3.6

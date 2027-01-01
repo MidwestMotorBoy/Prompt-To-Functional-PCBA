@@ -49,7 +49,7 @@ def gnd(a, *pts, w=.4, d=.5):
     for p in pts: via("GND", p, d=d); tr("GND", w, a, p)
 side_live(1, 0, lambda t, r: (t, r + DY), globals())
 texts[:] = [("PARK", *q[1:]) if q[0] == "SIDE 1" else q for q in texts]
-texts += [("RGBPOWER REV H", -14, 5.0, 1.2), ("NO FUSE: 45 W CHARGER AT MOST", -11.0, 1.6, .8), ("USB", -18.1, -8.4, .9), ("USB-C 20V", -12.9, -15.9, .9, 90), ("20V", -5.6, 7.0, .9), ("GND", 20.5, 9.9, .9),
+texts += [("RGBPOWER REV I", -14, 5.0, 1.2), ("NO FUSE: 45 W CHARGER AT MOST", -11.0, 1.6, .8), ("USB", -18.1, -8.4, .9), ("USB-C 20V", -12.9, -15.9, .9, 90), ("20V", -5.6, 7.0, .9), ("GND", 20.5, 9.9, .9),
   ("USB-C CHARGER WITH 20 V, 45 W AT MOST", 0, -3, 1.2, 0, 1), ("FOR PARK BOARDS ONLY", 0, 0, 1.2, 0, 1)]
 P = [(-25, -20), (25, -20), (25, 21.5), (20, 21.5), (20, 27.8), (-20, 27.8), (-20, 21.5), (-25, 21.5)]
 json.dump(dict(place=place, zones=zones, vias=vias, tracks=T_, texts=texts, refs={"U1": (3.5, -18.4)}, show=["U1"], holes={f"H{i + 1}": (x, y) for i, (x, y) in enumerate(((-21, -16), (21, -16), (-21, 16), (21, 16)))},

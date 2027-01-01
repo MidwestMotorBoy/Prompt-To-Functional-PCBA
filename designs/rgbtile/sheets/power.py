@@ -6,7 +6,7 @@ def draw(s):
     gnd = lambda x, y: s.gnd("GND", (x, y))
     s.title("This park's fuse", 8, 17); s.pwr("20V", (10, 24)); s.h("F1", 24, 10, 20, bold=True, text="t"); s.w((20, 24), (44, 24), bold=True); s.lab("20V_TILE", (21, 24), "r")
     s.v("C1", 21, 24, 31, text="l"); gnd(21, 31); s.v("C2", 26, 24, 31, text="r"); gnd(26, 31); s.v("D1", 33, 24, 31, text=(33, 35.5, "c")); gnd(33, 31)
-    s.para("If tiles ever touch the wrong way round, D1 takes the current and F1 opens.", 8, 39.5, 26)
+    s.para("If a tile is ever yanked sideways and gets 20 V backwards, D1 takes the current and F1 opens.", 8, 39.5, 26)
     s.title("20 V to 5 V, 2 A converter", 36, 17); s.chain(["R1", "R2"], 40, 24, 38); gnd(40, 38);
     s.add("U1", 48, 25, text="t"); s.w((40, 31), (42.5, 31), (42.5, 26), "U1.EN"); s.lab("START", (42.5, 31), "r"); s.gnd("GND", "U1.GND"); s.w("U1.SW", (62, 24), bold=True); s.h("L1", 24, 62, 70, bold=True, text="t"); s.lab("SW", (55, 24), "r")
     s.w("U1.BST", (55, 25), (55, 32), (60, 32)); s.v("C3", 60, 24, 32, flip=True, text="r"); s.lab("BOOT", (56, 32), "d"); s.w("U1.FB", (53, 26), (53, 36), (72, 36), (72, 24))
@@ -17,7 +17,7 @@ def draw(s):
     s.add("Q7", 107, 42, text=(109.5, 42, "l")); s.w((108, 38), "Q7.C"); s.w("Q7.E", (108, 46)); gnd(108, 46); s.lab("LED_PULL", (108, 38.5), "r"); s.h("R3", 42, 93, 101, text="t"); s.w((101, 42), "Q7.B"); s.lab("LED_ON", (102, 42), "u"); s.lab("LED_EN", (93, 42), "l")
     s.para("LED_EN high opens Q7, which pulls the gate of Q6 down and lights the LEDs. C15 makes that take about 1 ms.", 124, 38, 34)
     y = 56; s.title("3.3 V supply", 8, y - 7); s.pwr("5V", (20, y)); s.w((20, y), (34, y)); s.v("C11", 26, y, y + 7, text="l"); gnd(26, y + 7); s.add("U3", 40, y, text="t"); s.w((34, y), "U3.VI"); s.gnd("GND", "U3.GND"); s.w("U3.VO", (54, y)); s.pwr("3V3", (52, y)); s.v("C12", 54, y, y + 7, text="r"); gnd(54, y + 7)
-    s.para("While the first firmware is loaded, the USB adapter feeds the 5 V line itself. About 4 V then also shows on the side contacts.", 64, 56, 24)
+    s.para("While the first firmware is loaded, the USB adapter feeds the 5 V line itself. The side contacts stay dead.", 64, 56, 24)
     s.title("Test points", 112, y - 7)
     for i, n in enumerate(("5V", "5V_LED", "3V3", "GND")):
         x = 115 + 8 * i; s.add(f"TP{i + 1}", x, y, text="t"); s.w((x, y), (x, y + 1)); s.gnd(n, (x, y + 1)) if n == "GND" else s.lab(n, (x, y + 1), "d")

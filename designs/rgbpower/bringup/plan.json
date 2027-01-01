@@ -1,11 +1,11 @@
 {
  "board": "rgbpower",
- "generated": "2027-01-01T04:26:22Z",
+ "generated": "2027-01-01T04:38:02Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "f67333092204",
-  "constraints": "3e2ebd564734",
-  "hints": "446ba4fb8f0a",
+  "netlist": "62d592f09cf7",
+  "constraints": "9d0b80527739",
+  "hints": "5fde01f3e7d7",
   "limits": "cf06fd107eab"
  },
  "grade": null,
@@ -233,7 +233,8 @@
    "checks": [
     "S6.PD",
     "S6.SHORT",
-    "S6.START"
+    "S6.START",
+    "S6.HERE"
    ]
   }
  ],
@@ -456,8 +457,22 @@
    "expect": {
     "ok": "the charger never cuts off"
    },
-   "basis": "simulated for rev G, which still had a fuse: 10 parks peak at 0.69 A and 19 at 1.35 A, under the 2.25 A of a 45 W charger",
+   "basis": "simulated (rgbpower/sim/start.py): 10 parks peak at 0.69 A and 19 at 1.29 A, under the 2.25 A of a 45 W charger",
    "feeds": "charger size",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.HERE",
+   "stage": "S6",
+   "kind": "text",
+   "what": "the power board's HERE pin to ground; then one park joined",
+   "measure": "DMM ohms, no power; then millivolts across Q of the joined side",
+   "expect": {
+    "ok": "27 k; with the park lit, under 50 mV from the contact to the park's 20 V ring. About 0.7 V means the park's switch did not turn on"
+   },
+   "basis": "R415 lets the park's switch turn on; without it the current runs through that transistor's body diode",
+   "feeds": "heat at the first joint",
    "net": null,
    "hazardous": false
   }
@@ -483,6 +498,7 @@
   "assembly rework before any power",
   "charger size",
   "firmware power states; quiescent budget",
+  "heat at the first joint",
   "status LED resistor value",
   "stop and find the short if it does",
   "thermal derating and copper area; calibrates the thermal model",

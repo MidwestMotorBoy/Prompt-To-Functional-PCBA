@@ -16,7 +16,8 @@ def cell(s, x, y, k, title):
 
 
 def live(s, x, y, k, title):
-    """a side without a switch: two pins and two blocks straight on the 20 V bus and ground. 26 wide, 20 high"""
+    """a side without a switch: 20 V and ground straight on two pins and two blocks, and the HERE resistor on a third pin. 26 wide, 26 high"""
     s.title(title, x, y - 6); s.pwr("20V", (x + 2, y)); s.w((x + 2, y), (x + 14, y), bold=True); s.w((x + 14, y), (x + 14, y + 4), bold=True)
     s.w((x + 14, y + 10), (x + 14, y + 14), bold=True); s.w((x + 14, y + 14), (x + 14, y + 16)); s.gnd("GND", (x + 14, y + 16))
     for ref, dy in ((f"P{k}1", 0), (f"B{k}1", 4), (f"P{k}2", 10), (f"B{k}2", 14)): s.add(ref, x + 16, y + dy, mirror=True, text=(x + 18, y + dy, "l"))
+    s.h(f"R4{k}5", y + 22, x + 2, x + 10, flip=True, text="t"); s.w((x + 10, y + 22), (x + 14, y + 22)); s.gnd("GND", (x + 2, y + 22)); s.lab(f"HERE{k}", (x + 10.5, y + 22), "d"); s.add(f"P{k}3", x + 16, y + 22, mirror=True, text=(x + 18, y + 22, "l"))

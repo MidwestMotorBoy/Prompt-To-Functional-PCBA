@@ -24,7 +24,9 @@ def side(k, bus, gnd, so8=False):
     return base
 
 def side_live(k, bus, gnd):
-    """Rev I / rgbpower rev H (Logan, 2026-12-31: "we don't need a dead till off circuit either"): the contacts sit straight on the 20 V bus and are live whenever the set has power. Two circuits are left, each on one pin and one block."""
-    for j, n, v in ((1, bus, "20V"), (2, gnd, "GND")):
+    """The power board's side (Logan, 2026-12-31: "i want detect on the light boards just not on the power board"): 20 V is always there. It senses nothing, but it still shows its HERE resistor,
+    because the park's own side switch opens only when it finds one; without it the whole set would run through that transistor's body diode."""
+    here = Net(f"HERE{k}"); volts(23.7, here); R(f"R4{k}5", "27k 1%", "0603", here, gnd, **R27K)
+    for j, n, v in ((1, bus, "20V"), (2, gnd, "GND"), (3, here, "HERE")):
         part("Connector", "Conn_01x01_Pin", f"P{k}{j}", f"pin {v}", "rgbset:SidePin_BWCD-L6.5", LCSC="C2826552", MPN="BWCD-L6.5W2.0H2.0", ByHand="The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")[1] += n
-        part("Connector", "Conn_01x01_Pin", f"B{k}{j}", f"block {v}", "rgbset:SideBlock_10x3x2mm", LCSC="C53311270", MPN="BTC-1032-BN02")[1] += n
+        if j < 3: part("Connector", "Conn_01x01_Pin", f"B{k}{j}", f"block {v}", "rgbset:SideBlock_10x3x2mm", LCSC="C53311270", MPN="BTC-1032-BN02")[1] += n

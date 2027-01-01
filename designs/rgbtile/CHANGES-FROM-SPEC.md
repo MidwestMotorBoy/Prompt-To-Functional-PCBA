@@ -6,7 +6,7 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | Spec | Now | Who |
 |---|---|---|
 | Board B, the dog-bone link | None. Tiles touch directly through spring pins and brass blocks | Logan |
-| 1x5 sockets and headers, shared 12V / GND / DIM / GND / 12V | Two circuits per side: ground and 20 V, always live | Logan: "we don't need a dead till off circuit either" |
+| 1x5 sockets and headers, shared 12V / GND / DIM / GND / 12V | Three circuits per side: ground, a "neighbor is here" signal, 20 V. Park sides are dead until joined; the power board's contacts are always live | Logan |
 | TLC555 dimmer, 100k knob, DIM wire | Brightness and color over Wi-Fi, from Home Assistant | Logan |
 | 5.5 x 2.1 mm barrel jack | USB-C | Logan |
 | Reverse-polarity P-MOSFET | None: USB-C can't be plugged in backwards | design |
@@ -23,10 +23,10 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | Ten tiles on one master | About 19 at one third brightness. One 5 cent spring pin is rated 1.5 A | Logan chose 24 before asking for a lower price |
 | Three 3.2 mm holes at 71 mm | Four 3.2 mm holes near the corners | design |
 | Master: 50 x 40 mm with a 27 mm tongue, two M3 holes | 50 x 47.8 mm with a 40 mm wide edge and four holes | design |
-| 3 A slide switch | None: it only worked through the side circuit, so it went with it. Pull the plug | design, following Logan's choice |
+| 3 A slide switch | None: it only worked through the detect circuit, which the power board no longer has. Pull the plug | design, following Logan's choice |
 | SMBJ13A | SMBJ20A, for 20 V | design |
 | 100 uF on the master | 10 uF, all a USB-C charger should see at its input | design |
-| Temperature rise under 15 C | About 8 C average for the bare board in open air, 21 C at the hottest part. A closed tile runs warmer, so LEDs start at a third of full and cut off at 50 C on the board | not met at the hottest part |
+| Temperature rise under 15 C | About 11 C average for the bare board in open air, 23 C at the hottest part. A closed tile runs warmer, so LEDs start at a third of full and cut off at 50 C on the board | not met at the hottest part |
 | Parts at most 3 mm tall | The Wi-Fi module and contacts are taller. The print was drawn around the 3D file | not met |
 
 ## Kept
@@ -37,4 +37,4 @@ Two layers, 1.6 mm, 1 oz copper; a resettable fuse in every tile (0.16 A, where 
 - **Not measured:** heat, Wi-Fi range, colors through the print, contact force. All are calculated or simulated.
 - **JLCPCB has not seen the files:** no upload, quote or order was made. They must agree to place the brass blocks, which hang over the edge.
 - **Wi-Fi approval:** the chosen module's maker shows no certificate that we found. The Ai-Thinker module fits the same pads for about $0.74 more.
-- **Tiles out of line:** about 8 to 12 mm out of line, 20 V of one tile would touch ground of the next. Only the printed bumps keep the faces apart there, and 3D Print Slop still has to confirm that they do.
+- **Tiles out of line:** a side can switch on when two tiles are pushed together 3 to 7 mm out of line. In simulation nothing is harmed. The printed bumps keep the faces apart there, as long as the printed cover is on.

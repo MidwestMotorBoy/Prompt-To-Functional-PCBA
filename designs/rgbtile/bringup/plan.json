@@ -1,12 +1,12 @@
 {
  "board": "rgbtile",
- "generated": "2027-01-01T04:26:22Z",
+ "generated": "2027-01-01T04:36:34Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "14cbbe86d00b",
-  "constraints": "fef4e78417bb",
-  "hints": "d349661eef8b",
-  "limits": "b3ec4db76103"
+  "netlist": "6bfc109f0067",
+  "constraints": "1961f284dc86",
+  "hints": "a0f433fdf3d2",
+  "limits": "68dc3f90a506"
  },
  "grade": null,
  "sources": [
@@ -23,7 +23,7 @@
     0.3
    ],
    "ovp_v": 5.2,
-   "why": "The adapter feeds the 5 V line itself: the 3.3 V supply, the module and the dark LEDs. About 4 V also leaks backwards through U1 and F1 to the side contacts; harmless. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V.",
+   "why": "The adapter feeds the 5 V line itself: the 3.3 V supply, the module and the dark LEDs. About 4 V also leaks backwards through U1 and F1 to the 20 V ring; the side contacts stay dead. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V.",
    "ceiling_v": 5.2,
    "never_v": 5.5,
    "limited_by": "constraints max_v of 5V_LED on 5V_LED (declared 5.2 V)",
@@ -44,7 +44,7 @@
    "net": "20V",
    "kind": "bench",
    "v": 20.0,
-   "connector": "clip leads on F1's end marked 20V IN and TP4 (GND), or the 20V and GND contacts of any side",
+   "connector": "clip leads on F1's end marked 20V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen",
    "i_first_a": 0.1,
    "ovp_v": 21.0,
    "i_idle_a": [
@@ -59,6 +59,26 @@
    "nets_touched": [
     "20V",
     "20V_TILE",
+    "DETECT1",
+    "DETECT2",
+    "DETECT3",
+    "DETECT4",
+    "EDGE1",
+    "EDGE2",
+    "EDGE3",
+    "EDGE4",
+    "GATE1",
+    "GATE2",
+    "GATE3",
+    "GATE4",
+    "LOCK1",
+    "LOCK2",
+    "LOCK3",
+    "LOCK4",
+    "OFF1",
+    "OFF2",
+    "OFF3",
+    "OFF4",
     "START"
    ],
    "waived": [],
@@ -123,6 +143,22 @@
     "5V_LED": {
      "v": null,
      "how": "not powered"
+    },
+    "EDGE1": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE2": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE4": {
+     "v": null,
+     "how": "not powered"
     }
    },
    "regulators": {
@@ -130,6 +166,10 @@
     "U3": "off: no input"
    },
    "fets": {
+    "Q1": "off (source 20V not live)",
+    "Q2": "off (source 20V not live)",
+    "Q3": "off (source 20V not live)",
+    "Q4": "off (source 20V not live)",
     "Q6": "off (gate LED_GATE not driven with blank firmware)"
    },
    "leds": [],
@@ -164,6 +204,22 @@
     "5V_LED": {
      "v": null,
      "how": "not powered"
+    },
+    "EDGE1": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE2": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE4": {
+     "v": null,
+     "how": "not powered"
     }
    },
    "regulators": {
@@ -171,6 +227,10 @@
     "U3": "on, regulating"
    },
    "fets": {
+    "Q1": "off (source 20V not live)",
+    "Q2": "off (source 20V not live)",
+    "Q3": "off (source 20V not live)",
+    "Q4": "off (source 20V not live)",
     "Q6": "off (VGS +0.00 V against -2 V)"
    },
    "leds": [],
@@ -208,6 +268,22 @@
      "v": null,
      "how": "not powered"
     },
+    "EDGE1": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE2": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE4": {
+     "v": null,
+     "how": "not powered"
+    },
     "SW": {
      "v": null,
      "how": "switching (U1)"
@@ -218,6 +294,10 @@
     "U3": "on, regulating"
    },
    "fets": {
+    "Q1": "off (VGS +0.00 V against -2 V)",
+    "Q2": "off (VGS +0.00 V against -2 V)",
+    "Q3": "off (VGS +0.00 V against -2 V)",
+    "Q4": "off (VGS +0.00 V against -2 V)",
     "Q6": "off (VGS +0.00 V against -2 V)"
    },
    "leds": [],
@@ -256,6 +336,22 @@
     "5V_LED": {
      "v": null,
      "how": "not powered"
+    },
+    "EDGE1": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE2": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE3": {
+     "v": null,
+     "how": "not powered"
+    },
+    "EDGE4": {
+     "v": null,
+     "how": "not powered"
     }
    },
    "regulators": {
@@ -263,6 +359,10 @@
     "U3": "on, regulating"
    },
    "fets": {
+    "Q1": "off (VGS +0.00 V against -2 V)",
+    "Q2": "off (VGS +0.00 V against -2 V)",
+    "Q3": "off (VGS +0.00 V against -2 V)",
+    "Q4": "off (VGS +0.00 V against -2 V)",
     "Q6": "off (VGS +0.00 V against -2 V)"
    },
    "leds": [],
@@ -296,10 +396,18 @@
     "S1.R.3V3",
     "S1.R.5V",
     "S1.R.5V_LED",
+    "S1.R.EDGE1",
+    "S1.R.EDGE2",
+    "S1.R.EDGE3",
+    "S1.R.EDGE4",
     "S1.R.SW",
     "S1.R.5V-3V3",
     "S1.R.SW-20V_TILE",
-    "S1.D.D1"
+    "S1.D.D1",
+    "S1.D.D41",
+    "S1.D.D42",
+    "S1.D.D43",
+    "S1.D.D44"
    ]
   },
   {
@@ -314,6 +422,10 @@
     "S2USB5.V.20V",
     "S2USB5.V.20V_TILE",
     "S2USB5.V.5V_LED",
+    "S2USB5.V.EDGE1",
+    "S2USB5.V.EDGE2",
+    "S2USB5.V.EDGE3",
+    "S2USB5.V.EDGE4",
     "S2USB5.V.3V3",
     "S2USB5.V.U1.EN",
     "S2USB5.V.BOOT_HIGH",
@@ -333,19 +445,27 @@
   {
    "id": "S2BENCH20",
    "title": "First power: bench supply on a side's bus",
-   "setup": "Bench supply on 20V (clip leads on F1's end marked 20V IN and TP4 (GND), or the 20V and GND contacts of any side): set 20 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 21 V by hand (ceiling 21 V: constraints max_v of 20V_TILE on 20V_TILE (declared 21 V)).",
+   "setup": "Bench supply on 20V (clip leads on F1's end marked 20V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 20 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 21 V by hand (ceiling 21 V: constraints max_v of 20V_TILE on 20V_TILE (declared 21 V)).",
    "source": "bench20",
    "state": "bench20_blank",
    "checks": [
     "S2BENCH20.I.low",
     "S2BENCH20.I.idle",
     "S2BENCH20.V.5V_LED",
+    "S2BENCH20.V.EDGE1",
+    "S2BENCH20.V.EDGE2",
+    "S2BENCH20.V.EDGE3",
+    "S2BENCH20.V.EDGE4",
     "S2BENCH20.V.20V_TILE",
     "S2BENCH20.V.5V",
     "S2BENCH20.V.3V3",
     "S2BENCH20.V.U1.EN",
     "S2BENCH20.V.BOOT_HIGH",
     "S2BENCH20.V.BUTTON",
+    "S2BENCH20.V.DETECT1",
+    "S2BENCH20.V.DETECT2",
+    "S2BENCH20.V.DETECT3",
+    "S2BENCH20.V.DETECT4",
     "S2BENCH20.V.EN",
     "S2BENCH20.V.LED_EN",
     "S2BENCH20.V.LED_GATE",
@@ -385,6 +505,10 @@
     "S5.TEMP.D404",
     "S5.TEMP.F1",
     "S5.TEMP.L1",
+    "S5.TEMP.Q1",
+    "S5.TEMP.Q2",
+    "S5.TEMP.Q3",
+    "S5.TEMP.Q4",
     "S5.TEMP.Q6",
     "S5.TEMP.U1",
     "S5.TEMP.U3",
@@ -396,14 +520,17 @@
    "title": "Functional checks",
    "setup": "Programmed board.",
    "checks": [
-    "S6.PIN",
     "S6.MAKEBREAK",
+    "S6.PIN",
     "S6.KNOCK",
     "S6.WIFI",
     "S6.FIRST",
     "S6.JOINT",
     "S6.LEDS",
     "S6.BLUE",
+    "S6.SIDE.dead",
+    "S6.SIDE.touch",
+    "S6.SIDE.join",
     "S6.CUTOFF",
     "S6.HEAT",
     "S6.SHIFT",
@@ -417,7 +544,7 @@
    "id": "S0.diode",
    "stage": "S0",
    "kind": "visual",
-   "what": "diode cathode band: D1",
+   "what": "diode cathode band: D1, D41, D42, D43, D44",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -441,7 +568,7 @@
    "id": "S0.fet",
    "stage": "S0",
    "kind": "visual",
-   "what": "transistor orientation: Q6, Q7",
+   "what": "transistor orientation: Q1, Q2, Q3, Q4, Q41, Q42, Q43, Q44, Q51, Q52, Q53, Q54, Q6, Q7",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -551,6 +678,82 @@
    "hazardous": false
   },
   {
+   "id": "S1.R.EDGE1",
+   "stage": "S1",
+   "kind": "r",
+   "what": "EDGE1 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 517000.0,
+    "model": 470000.0
+   },
+   "basis": "resistors alone give 470 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "EDGE1",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.EDGE2",
+   "stage": "S1",
+   "kind": "r",
+   "what": "EDGE2 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 517000.0,
+    "model": 470000.0
+   },
+   "basis": "resistors alone give 470 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "EDGE2",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.EDGE3",
+   "stage": "S1",
+   "kind": "r",
+   "what": "EDGE3 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 517000.0,
+    "model": 470000.0
+   },
+   "basis": "resistors alone give 470 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "EDGE3",
+   "hazardous": false
+  },
+  {
+   "id": "S1.R.EDGE4",
+   "stage": "S1",
+   "kind": "r",
+   "what": "EDGE4 to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm",
+    "max": 517000.0,
+    "model": 470000.0
+   },
+   "basis": "resistors alone give 470 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "EDGE4",
+   "hazardous": false
+  },
+  {
    "id": "S1.R.SW",
    "stage": "S1",
    "kind": "r",
@@ -609,6 +812,62 @@
    "feeds": "orientation and part check"
   },
   {
+   "id": "S1.D.D41",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D41 forward drop, GATE1 to OFF1",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.4,
+    "max": 0.8,
+    "unit": "V"
+   },
+   "basis": "silicon junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S1.D.D42",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D42 forward drop, GATE2 to OFF2",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.4,
+    "max": 0.8,
+    "unit": "V"
+   },
+   "basis": "silicon junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S1.D.D43",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D43 forward drop, GATE3 to OFF3",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.4,
+    "max": 0.8,
+    "unit": "V"
+   },
+   "basis": "silicon junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
+   "id": "S1.D.D44",
+   "stage": "S1",
+   "kind": "diode",
+   "what": "D44 forward drop, GATE4 to OFF4",
+   "measure": "DMM diode mode, red on the anode",
+   "expect": {
+    "min": 0.4,
+    "max": 0.8,
+    "unit": "V"
+   },
+   "basis": "silicon junction; parallel parts can pull it lower",
+   "feeds": "orientation and part check"
+  },
+  {
    "id": "S2USB5.I.low",
    "stage": "S2USB5",
    "kind": "i",
@@ -657,7 +916,7 @@
     "abs": true,
     "unit": "V"
    },
-   "basis": "not powered in this state: no path from the applied source",
+   "basis": "not powered in this state: Q1 off (source 20V not live)",
    "feeds": "power sequencing / default-off design intent",
    "hazardous": false,
    "net": "20V"
@@ -693,6 +952,70 @@
    "feeds": "power sequencing / default-off design intent",
    "hazardous": false,
    "net": "5V_LED"
+  },
+  {
+   "id": "S2USB5.V.EDGE1",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "EDGE1 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q1 off (source 20V not live)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE1"
+  },
+  {
+   "id": "S2USB5.V.EDGE2",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "EDGE2 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q2 off (source 20V not live)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE2"
+  },
+  {
+   "id": "S2USB5.V.EDGE3",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "EDGE3 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q3 off (source 20V not live)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE3"
+  },
+  {
+   "id": "S2USB5.V.EDGE4",
+   "stage": "S2USB5",
+   "kind": "v",
+   "what": "EDGE4 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q4 off (source 20V not live)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE4"
   },
   {
    "id": "S2USB5.V.3V3",
@@ -892,6 +1215,70 @@
    "net": "5V_LED"
   },
   {
+   "id": "S2BENCH20.V.EDGE1",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "EDGE1 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q1 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE1"
+  },
+  {
+   "id": "S2BENCH20.V.EDGE2",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "EDGE2 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q2 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE2"
+  },
+  {
+   "id": "S2BENCH20.V.EDGE3",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "EDGE3 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q3 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE3"
+  },
+  {
+   "id": "S2BENCH20.V.EDGE4",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "EDGE4 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q4 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE4"
+  },
+  {
    "id": "S2BENCH20.V.20V_TILE",
    "stage": "S2BENCH20",
    "kind": "v",
@@ -996,6 +1383,78 @@
    "feeds": "pull-up / divider values",
    "model": "netlist",
    "net": "BUTTON",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH20.V.DETECT1",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "DETECT1",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 20.0,
+    "min": 18.99,
+    "max": 21.01,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "DETECT1",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH20.V.DETECT2",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "DETECT2",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 20.0,
+    "min": 18.99,
+    "max": 21.01,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "DETECT2",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH20.V.DETECT3",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "DETECT3",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 20.0,
+    "min": 18.99,
+    "max": 21.01,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "DETECT3",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH20.V.DETECT4",
+   "stage": "S2BENCH20",
+   "kind": "v",
+   "what": "DETECT4",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 20.0,
+    "min": 18.99,
+    "max": 21.01,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "DETECT4",
    "hazardous": false
   },
   {
@@ -1388,6 +1847,62 @@
    "hazardous": false
   },
   {
+   "id": "S5.TEMP.Q1",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "Q1 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.04 W (1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.04,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.Q2",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "Q2 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.04 W (1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.04,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.Q3",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "Q3 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.04 W (1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.04,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.Q4",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "Q4 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.04 W (1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.04,
+   "hazardous": false
+  },
+  {
    "id": "S5.TEMP.Q6",
    "stage": "S5",
    "kind": "temp",
@@ -1444,6 +1959,20 @@
    "hazardous": false
   },
   {
+   "id": "S6.MAKEBREAK",
+   "stage": "S6",
+   "kind": "text",
+   "what": "BEFORE boards are ordered, same loose pin and block, a P-FET side switch or the real circuit, 6 uF per park behind it: 200 pulls and 200 joins at 20 V with 1.3 A, then the same at 23 V, half of them slow and half fast; then 20 joins onto a contact that is already live with empty capacitors behind it",
+   "measure": "scope on contact voltage and current; millivolts at 1.5 A before and after",
+   "expect": {
+    "ok": "no arc longer than 0.1 ms, no welding, still under 75 mV at 1.5 A afterwards"
+   },
+   "basis": "the 30 V, 1.5 A rating says nothing about switching. Simulated: 1.2 to 1.4 A is broken, the gap reaches about 9 V; closing onto empty parks peaks at 23 to 46 A, bounce at about 20 A",
+   "feeds": "whether 20 V may be used on these pins at all",
+   "net": null,
+   "hazardous": false
+  },
+  {
    "id": "S6.PIN",
    "stage": "S6",
    "kind": "text",
@@ -1454,20 +1983,6 @@
    },
    "basis": "BWCD-L6.5W2.0H2.0 data sheet: 1.5 A, under 30 milliohm, 30 V on the drawing and 36 V in the table; it does not give the full travel, 1.15 mm is needed",
    "feeds": "the 1.5 A limit of the power board",
-   "net": null,
-   "hazardous": false
-  },
-  {
-   "id": "S6.MAKEBREAK",
-   "stage": "S6",
-   "kind": "text",
-   "what": "BEFORE boards are ordered, same loose pin and block, 10 uF behind a 0.16 A fuse as on a park: 200 joins onto a live 20 V contact and 200 pulls at 0.7 A, half of them slow and half fast",
-   "measure": "scope on contact voltage and current; millivolts at 1.5 A before and after",
-   "expect": {
-    "ok": "no arc longer than 0.1 ms, no welding, still under 75 mV at 1.5 A afterwards"
-   },
-   "basis": "the 30 V, 1.5 A rating says nothing about switching. The contacts are live now, so every join is a small spark",
-   "feeds": "whether 20 V may be used on these pins at all",
    "net": null,
    "hazardous": false
   },
@@ -1556,6 +2071,52 @@
    "hazardous": false
   },
   {
+   "id": "S6.SIDE.dead",
+   "stage": "S6",
+   "kind": "v",
+   "what": "each of the 8 spring pins and blocks marked 20 V with no neighbor, board powered, one second after power comes on (they jump to about 17 V for some 0.2 s, harmless)",
+   "measure": "DMM, 20 V contact to GND on every side",
+   "expect": {
+    "min": 0,
+    "max": 0.5,
+    "unit": "V"
+   },
+   "basis": "side switch off without HERE; R4k3 (470k) pulls it down, 0.47 V at the transistor's highest leakage. About 19 V here means the side transistor is fitted half a turn round",
+   "feeds": "dead until joined, a rule of the owner",
+   "net": "EDGE1",
+   "hazardous": false
+  },
+  {
+   "id": "S6.SIDE.touch",
+   "stage": "S6",
+   "kind": "v",
+   "what": "HERE and DETECT contacts touched to GND and to 20 V with a 1 k resistor: 20 V contact stays dead. Then DETECT to GND with 47k and 100k: the side MAY come on, write down which",
+   "measure": "DMM on the 20 V contact",
+   "expect": {
+    "min": 0,
+    "max": 0.5,
+    "unit": "V"
+   },
+   "basis": "sim/detect_window.py; about 12k to 150k wakes a side",
+   "feeds": "lock-out resistor values",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.SIDE.join",
+   "stage": "S6",
+   "kind": "text",
+   "what": "27 k from DETECT to GND turns the side on, 20 V contact live within 70 ms; removing it turns the side off",
+   "measure": "scope on the 20 V contact",
+   "expect": {
+    "ok": "on in 20 to 65 ms, off when removed"
+   },
+   "basis": "sim/seam_lean.py, sim/detect_window.py",
+   "feeds": "R4k values, C4k1",
+   "net": null,
+   "hazardous": false
+  },
+  {
    "id": "S6.CUTOFF",
    "stage": "S6",
    "kind": "text",
@@ -1587,10 +2148,10 @@
    "id": "S6.SHIFT",
    "stage": "S6",
    "kind": "text",
-   "what": "two tiles in their PRINTED bases and covers, supply limited to 0.2 A, slid along each other by 5 to 15 mm in both directions, pressed together",
+   "what": "two tiles in their PRINTED bases and covers, supply limited to 0.2 A, slid along each other by 5 to 15 mm in both directions, pressed together. Then two bare boards one contact over (5 mm)",
    "measure": "supply current",
    "expect": {
-    "ok": "no contact at any place but the right one"
+    "ok": "no contact at any place but the right one. Bare boards: the second stays dark and nothing warms; the live board's 20 V contact MAY come on, known"
    },
    "basis": "10 mm out of line (about 8 to 12) a 20 V pin sits on a ground block. Only the printed bumps prevent it",
    "feeds": "bump size in the print",
@@ -1649,11 +2210,11 @@
   },
   {
    "rule": "Pull the charger's plug before joining or moving parks",
-   "why": "all side contacts are live; an empty park pulls a spark of up to about 13 A for some microseconds, and several at once can make the charger cut off"
+   "why": "many dark parks joined at once can make the charger cut off, and the power board's own contacts are always live"
   },
   {
-   "rule": "Nothing conductive may bridge the side contacts",
-   "why": "no fuse and no switch in front of them: only the charger's own limit stops the current"
+   "rule": "Nothing conductive may bridge the power board's contacts, or those between joined parks",
+   "why": "only the charger's own limit stops the current there; open sides of parks are dead"
   }
  ],
  "findings": [
@@ -1671,12 +2232,14 @@
   "D1",
   "LED type and color order; placement turned the right way",
   "PLA safety; whether R13 may be fitted",
+  "R4k values, C4k1",
   "a low reading means a failed or misplaced regulator: fix before power",
   "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
   "assembly rework",
   "assembly rework before any power",
   "brightness cap, R13, how high the park starts",
   "bump size in the print",
+  "dead until joined, a rule of the owner",
   "diode or switch drop as designed",
   "enable divider / default state",
   "finds a contact that heats up; nothing in the electronics can",
@@ -1684,6 +2247,7 @@
   "gate resistors and snubbers; calibrates the hot-loop solver",
   "inductor and loss estimates",
   "light leaks in the print",
+  "lock-out resistor values",
   "orientation and part check",
   "output capacitance and copper width",
   "parks per power board",

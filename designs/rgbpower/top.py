@@ -1,5 +1,5 @@
 """rgbpower: board C of the linked light set, one per set. USB-C in, asks the charger for 20 V and passes it straight to the tiles. There is no fuse (Logan, 2026-12-31):
-the charger's own limit is the only protection on this board, so the charger must be 45 W or smaller. Every part can be soldered with an iron, so the board needs no factory assembly. Its front edge has the same spring pins and blocks as a side of a park, live as long as the charger is plugged in (Logan, 2026-12-31).
+the charger's own limit is the only protection on this board, so the charger must be 45 W or smaller. Every part can be soldered with an iron, so the board needs no factory assembly. Its front edge has the same spring pins as a side of a park and two of its blocks, live as long as the charger is plugged in: the parks have the detect circuit, this board does not (Logan, 2026-12-31).
 No on/off switch either: it only worked through the side circuit, and one that carries the whole current is one more part. Pull the plug, or switch the lights in the app.
 README.md in designs/rgbtile covers the whole set."""
 import os, sys

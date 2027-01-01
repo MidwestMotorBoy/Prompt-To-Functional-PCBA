@@ -1,6 +1,6 @@
 # Order notes: rgbpower
 
-Made 2027-01-01 by tools/fab/make_fab.sh from board file rgbpower.kicad_pcb, sha256 15ea4644a2f9e3b2.
+Made 2027-01-01 by tools/fab/make_fab.sh from board file rgbpower.kicad_pcb, sha256 ec93b9a79c452474.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -10,7 +10,7 @@ These files belong to that one board file. If the board changes, make the whole 
 | Gate | Result | Note |
 |---|---|---|
 | Board: DRC on refilled copper, pads against the netlist | pass | next section |
-| Gerber DFM on the zip | pass, 10 warnings | rule set `jlc_2l_1oz`, chosen from the board file (2 copper layers, 1 oz outer copper) |
+| Gerber DFM on the zip | pass, 12 warnings | rule set `jlc_2l_1oz`, chosen from the board file (2 copper layers, 1 oz outer copper) |
 | Sourcing: order codes, stock, values | pass, 4 warnings | `sourcing.md`, catalogue of 2026-12-31 |
 
 ## Board options to set on the order form
@@ -30,14 +30,14 @@ Read from the board file. The form's defaults are not this board: set every line
 ## Pre-fab gate: pass
 
 - DRC on the refilled board: 0 errors, 0 unconnected.
-- Warnings, by kind: lib_footprint_issues 19.
+- Warnings, by kind: lib_footprint_issues 21.
 - Board pads against the code netlist: 0 differences.
 - Parts on the bottom side for the assembly house (project rule: top only): none.
 
 ## Files
 
 - `rgbpower-gerbers.zip`: copper, mask, paste, silkscreen, outline and drill files.
-- `rgbpower-bom.csv`: 13 lines, 13 parts fitted.
+- `rgbpower-bom.csv`: 14 lines, 14 parts fitted.
 - `rgbpower-cpl.csv`: placement, top side. Rotations are KiCad's except where `tools/fab/cpl_corrections.csv` holds a confirmed fix for that LCSC part. Check every part in JLC's preview anyway, the flagged ones below first. `rgbpower-cpl-check.png` marks them.
 
 ## Rotations to check in JLC's placement preview
@@ -51,6 +51,7 @@ Flag = this footprint family is often shown turned in JLC's preview; the usual f
 
 - P11: pin 20V, C2826552 BWCD-L6.5W2.0H2.0, top side. The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do
 - P12: pin GND, C2826552 BWCD-L6.5W2.0H2.0, top side. The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do
+- P13: pin HERE, C2826552 BWCD-L6.5W2.0H2.0, top side. The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do
 
 ## Not fitted
 
@@ -82,16 +83,18 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_2l_1oz`. Positions are KiCad boa
 | silk | pass |
 
 Board 50.00 x 47.80 mm, 2 copper layers, 60 holes, smallest drill 0.30 mm.
-Large pads, paste cover: P12.1, net GND 7.8 mm2 0 %, 1 via(s); P11.1, net 20V 7.8 mm2 0 %, 1 via(s); U1.11, net GND 6.9 mm2 0 %, 1 via(s); B11.1, net 20V 21.8 mm2 100 %; B12.1, net GND 21.8 mm2 100 %; D1.1, net 20V 5.7 mm2 100 %; D1.2, net GND 5.7 mm2 100 %; U1.11, net GND 8.0 mm2 0 %, 1 via(s).
+Large pads, paste cover: B11.1, net 20V 21.8 mm2 100 %; P12.1, net GND 7.8 mm2 0 %, 1 via(s); P13.1, net HERE1 7.8 mm2 0 %, 1 via(s); B12.1, net GND 21.8 mm2 100 %; P11.1, net 20V 7.8 mm2 0 %, 1 via(s); U1.11, net GND 6.9 mm2 0 %, 1 via(s); D1.1, net 20V 5.7 mm2 100 %; D1.2, net GND 5.7 mm2 100 %; U1.11, net GND 8.0 mm2 0 %, 1 via(s).
 
+- warn paste (top paste): SMD pad with no paste (TP3.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare at (170.50, 108.00)
 - warn paste (top paste): SMD pad with no paste (P12.1, net GND, 7.79 mm2): check it is a test pad or meant to be bare at (156.00, 125.40)
 - warn paste (top paste): P12.1, net GND: only 0 % paste on a 7.8 mm2 pad with vias: the part may float at (156.00, 125.40)
+- warn paste (top paste): SMD pad with no paste (P13.1, net HERE1, 7.79 mm2): check it is a test pad or meant to be bare at (161.00, 125.40)
+- warn paste (top paste): P13.1, net HERE1: only 0 % paste on a 7.8 mm2 pad with vias: the part may float at (161.00, 125.40)
 - warn paste (top paste): SMD pad with no paste (P11.1, net 20V, 7.79 mm2): check it is a test pad or meant to be bare at (166.00, 125.40)
 - warn paste (top paste): P11.1, net 20V: only 0 % paste on a 7.8 mm2 pad with vias: the part may float at (166.00, 125.40)
+- warn paste (top paste): SMD pad with no paste (TP2.1, net 20V, 1.76 mm2): check it is a test pad or meant to be bare at (142.00, 107.00)
 - warn paste (top paste): SMD pad with no paste (U1.11, net GND, 6.93 mm2): check it is a test pad or meant to be bare at (153.50, 86.20)
 - warn paste (top paste): U1.11, net GND: only 0 % paste on a 6.9 mm2 pad with vias: the part may float at (153.50, 86.20)
-- warn paste (top paste): SMD pad with no paste (TP3.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare at (170.50, 108.00)
-- warn paste (top paste): SMD pad with no paste (TP2.1, net 20V, 1.76 mm2): check it is a test pad or meant to be bare at (142.00, 107.00)
 - warn paste (bottom paste): SMD pad with no paste (U1.11, net GND, 8.03 mm2): check it is a test pad or meant to be bare at (153.50, 86.20)
 - warn paste (bottom paste): U1.11, net GND: only 0 % paste on a 8.0 mm2 pad with vias: the part may float at (153.50, 86.20)
 

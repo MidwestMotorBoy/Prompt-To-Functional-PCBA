@@ -16,8 +16,8 @@ def draw(s):
     s.w("U1.VHV", (38, 51), (38, 49)); s.pwr("20V", (38, 49)); s.w("U1.VBUS", (38, 52), (38, 51)); s.w("U1.DP", (43.5, 57), "U1.DM"); s.lab("PD_DPDM", (43.5, 57), "l")
     s.w("U1.CFG1", (58, 53)); s.v("R2", 58, 53, 60, text="r"); gnd(58, 60); s.lab("PD_CFG", (53, 53), "r"); s.w("U1.GND", (53, 57), (53, 58)); gnd(53, 58)
     s.pwr("20V", (68, 51)); s.v("C3", 68, 51, 58, text="r"); gnd(68, 58)
-    live(s, 88, 28, 1, "Contacts to the first park")
-    s.para("These contacts are live as long as the charger is plugged in. Pin and block of each pair carry the current side by side.", 82, 48, 27)
-    s.title("Test points", 88, 56)
+    live(s, 84, 28, 1, "Contacts to the first park")
+    s.para("These contacts are live as long as the charger is plugged in. R415 tells the park that a neighbor is here, so its own switch turns fully on.", 82, 54.5, 28)
+    s.title("Test points", 6, 52)
     for i, n in enumerate(("20V", "GND")):
-        x = 91 + 8 * i; s.add(f"TP{i + 2}", x, 62, text="t"); s.w((x, 62), (x, 63)); s.gnd(n, (x, 63)) if n == "GND" else s.lab(n, (x, 63), "d")
+        x = 9 + 8 * i; s.add(f"TP{i + 2}", x, 57.5, text="t"); s.w((x, 57.5), (x, 58.5)); s.gnd(n, (x, 58.5)) if n == "GND" else s.lab(n, (x, 58.5), "d")

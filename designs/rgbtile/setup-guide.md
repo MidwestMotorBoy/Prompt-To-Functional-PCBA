@@ -7,7 +7,7 @@ You need a USB-C charger with a 20 V output (45 W at most), and once per board a
 ## 0. Solder the spring pins and the Wi-Fi module
 Not tried yet. First check one loose pin: free it is 6.5 mm long, and it must still spring when pushed down to 5.35 mm.
 
-1. Pins first, 8 on a park board and 2 on the power board. Lay a pin flat on its pad at the board's edge, tip pointing out, and drop its wider foot into the slot.
+1. Pins first, 12 on a park board and 3 on the power board. Lay a pin flat on its pad at the board's edge, tip pointing out, and drop its wider foot into the slot.
 2. Hold it level and straight. Put a little flux on the pad, solder the foot in the slot, check that it still lies straight, then solder along both sides of the barrel.
 3. Keep solder and flux away from the moving tip. Push the tip afterwards: it must move freely.
 4. Turn the board over and solder the Wi-Fi module to the underside, antenna towards the empty corner.
@@ -25,7 +25,7 @@ It is soldered by hand from a bare board. Print `rgbpower-assembly.pdf` and have
 If you only have a charger without 20 V, the yellow light comes on but the parks stay dark.
 
 ## 1. First firmware, once per board
-1. Do one park at a time, not joined to any other: the adapter also puts about 4 V on the side contacts. Leave the 20 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
+1. Do one park at a time, not joined to any other. Leave the 20 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
 2. Hold BUTTON, plug the adapter into the computer, let go.
 3. Open https://wled-install.github.io in Chrome or Edge. Pick WLED 16.0.1 and the ESP8266 build for 4 MB (the file named "ESP8266", not "ESP02", which is for 2 MB). Choose a full erase, then install.
 4. Unplug the adapter.
@@ -35,15 +35,15 @@ If you only have a charger without 20 V, the yellow light comes on but the parks
 Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 
 ## 2. Join your Wi-Fi
-**The contacts are live whenever the charger is plugged in. There is no switch and no fuse on the power board: pulling the plug turns the set off.**
+**Open sides of a park are dead until another tile is joined. The contacts of the small power board are different: they are live whenever its charger is plugged in. It has no switch and no fuse, so pulling the plug turns the set off.**
 
-- Unplug the charger before you join, move or separate tiles.
-- Keep metal away from the contacts, including the ones on open sides: coins, screws, jewelry, foil. The charger is the only thing that stops a short there, and a partial one can get hot.
+- Unplug the charger before you join or separate anything, above all the power board.
+- Keep metal away from the power board's contacts. Only the charger stops a short there, and a partial one can get hot.
 - Use a charger of a known brand with a 20 V output and **45 W at most**.
-- Fit the printed cover under every tile and check that its locating bumps are whole. They keep tiles from touching 20 V to ground when they are about 10 mm out of line.
+- Fit the printed cover under every tile and check that its locating bumps are whole. They keep tiles from touching the wrong contacts when they are out of line.
 - Use the parks indoors, dry, away from metal dust. Unplug if anything smells or gets hot.
 
-**How many parks:** up to about 19 at WLED maximum current 160 mA, about 15 at 240 mA. A 30 W charger that offers 20 V is enough for about 10. Add parks step by step the first time: some chargers may refuse to start a large set.
+**How many parks:** up to about 19 at WLED maximum current 160 mA, about 15 at 240 mA. A 30 W charger that offers 20 V is enough for about 10.
 
 1. Join the tiles with the charger unplugged, then plug it in. Join the Wi-Fi network WLED-AP, password wled1234, within a few minutes. Do one park at a time.
 2. Open http://4.3.2.1 and enter your home Wi-Fi.
