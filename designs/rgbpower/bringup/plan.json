@@ -1,12 +1,12 @@
 {
  "board": "rgbpower",
- "generated": "2027-01-01T03:53:43Z",
+ "generated": "2027-01-01T04:11:24Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "534b801edfae",
-  "constraints": "2f7491e5eb16",
-  "hints": "ffcf9b71877b",
-  "limits": "1c9c5288a247"
+  "netlist": "93056122b80e",
+  "constraints": "fad3897259f0",
+  "hints": "57ac1ea766a1",
+  "limits": "2b2f018ee93e"
  },
  "grade": null,
  "sources": [
@@ -19,7 +19,7 @@
    "connector": "USB-C breakout plug in J1, CC open",
    "i_first_a": 0.05,
    "ovp_v": 5.5,
-   "why": "Below U2's 17.2 V turn-on, so the output must stay dead.",
+   "why": "First power at a voltage that hurts nothing. The spring pins must stay dead; TP2 follows the input.",
    "ceiling_v": 20.0,
    "never_v": 32.0,
    "limited_by": "D1 (SMBJ20A working voltage) on VBUS (standoff 20 V)",
@@ -29,12 +29,9 @@
     "DETECT1",
     "EDGE1",
     "GATE1",
-    "LED_ON",
     "LED_USB",
     "LOCK1",
     "OFF1",
-    "OVP",
-    "UVLO",
     "VBUS"
    ],
    "waived": [],
@@ -59,43 +56,16 @@
     "DETECT1",
     "EDGE1",
     "GATE1",
-    "LED_ON",
     "LED_USB",
     "LOCK1",
     "OFF1",
-    "OVP",
-    "UVLO",
     "VBUS"
    ],
    "waived": [],
    "i_full_a": 1.98
   }
  ],
- "regulators": {
-  "U2": {
-   "in": [
-    "VBUS"
-   ],
-   "out": "20V",
-   "sw": null,
-   "en": [
-    [
-     "UVLO",
-     "UVLO",
-     false
-    ],
-    [
-     "SHDN",
-     "ON_OFF",
-     true
-    ]
-   ],
-   "target": 20,
-   "basis": "constraints normal_v",
-   "tol": 0.05,
-   "kind": "switch"
-  }
- },
+ "regulators": {},
  "states": [
   {
    "id": "off",
@@ -116,9 +86,7 @@
      "how": "not powered"
     }
    },
-   "regulators": {
-    "U2": "off: no input"
-   },
+   "regulators": {},
    "fets": {
     "Q1": "off (gate GATE1 not driven with blank firmware)"
    },
@@ -128,12 +96,6 @@
      "rail": null,
      "a": 0.0,
      "why": "off: VBUS not driven (GPIO with blank firmware?)"
-    },
-    {
-     "ref": "D3",
-     "rail": null,
-     "a": 0.0,
-     "why": "off: 20V not driven (GPIO with blank firmware?)"
     }
    ],
    "resistor_draw_a": {},
@@ -150,7 +112,7 @@
    "rails": {
     "20V": {
      "v": 5.0,
-     "how": "regulated by U2 (constraints normal_v)"
+     "how": "from VBUS through F1"
     },
     "EDGE1": {
      "v": null,
@@ -161,9 +123,7 @@
      "how": "applied source"
     }
    },
-   "regulators": {
-    "U2": "on, passes 5.00 V (set by hints.json)"
-   },
+   "regulators": {},
    "fets": {
     "Q1": "off (VGS +0.00 V against -2 V)"
    },
@@ -173,21 +133,11 @@
      "rail": "VBUS",
      "a": 0.0003,
      "why": "(5.00 V - 2.0 V Vf) / R1 10k 1%"
-    },
-    {
-     "ref": "D3",
-     "rail": "20V",
-     "a": 0.00021,
-     "why": "(5.00 V - 2.9 V Vf) / R8 10k 1%"
     }
    ],
-   "resistor_draw_a": {
-    "VBUS": 9.386e-05
-   },
+   "resistor_draw_a": {},
    "note": "",
-   "assume": {
-    "U2": true
-   }
+   "assume": {}
   },
   {
    "id": "bench19_blank",
@@ -199,7 +149,7 @@
    "rails": {
     "20V": {
      "v": 19.0,
-     "how": "regulated by U2 (constraints normal_v)"
+     "how": "from VBUS through F1"
     },
     "EDGE1": {
      "v": null,
@@ -210,9 +160,7 @@
      "how": "applied source"
     }
    },
-   "regulators": {
-    "U2": "on, passes 19.00 V (set by hints.json)"
-   },
+   "regulators": {},
    "fets": {
     "Q1": "off (VGS +0.00 V against -2 V)"
    },
@@ -222,21 +170,11 @@
      "rail": "VBUS",
      "a": 0.0017,
      "why": "(19.00 V - 2.0 V Vf) / R1 10k 1%"
-    },
-    {
-     "ref": "D3",
-     "rail": "20V",
-     "a": 0.00161,
-     "why": "(19.00 V - 2.9 V Vf) / R8 10k 1%"
     }
    ],
-   "resistor_draw_a": {
-    "VBUS": 0.0003567
-   },
+   "resistor_draw_a": {},
    "note": "",
-   "assume": {
-    "U2": true
-   }
+   "assume": {}
   },
   {
    "id": "all_blank",
@@ -248,7 +186,7 @@
    "rails": {
     "20V": {
      "v": 19.0,
-     "how": "regulated by U2 (constraints normal_v)"
+     "how": "from VBUS through F1"
     },
     "EDGE1": {
      "v": null,
@@ -259,9 +197,7 @@
      "how": "applied source"
     }
    },
-   "regulators": {
-    "U2": "on, passes 19.00 V (set by hints.json)"
-   },
+   "regulators": {},
    "fets": {
     "Q1": "off (VGS +0.00 V against -2 V)"
    },
@@ -271,73 +207,11 @@
      "rail": "VBUS",
      "a": 0.0017,
      "why": "(19.00 V - 2.0 V Vf) / R1 10k 1%"
-    },
-    {
-     "ref": "D3",
-     "rail": "20V",
-     "a": 0.00161,
-     "why": "(19.00 V - 2.9 V Vf) / R8 10k 1%"
     }
    ],
-   "resistor_draw_a": {
-    "VBUS": 0.0003567
-   },
+   "resistor_draw_a": {},
    "note": "",
-   "assume": {
-    "U2": true
-   }
-  },
-  {
-   "id": "uv",
-   "name": "5 V in, switch ON: below the turn-on point",
-   "firmware": "programmed",
-   "sources": {
-    "VBUS": 5.0
-   },
-   "rails": {
-    "20V": {
-     "v": null,
-     "how": "not powered"
-    },
-    "EDGE1": {
-     "v": null,
-     "how": "not powered"
-    },
-    "VBUS": {
-     "v": 5.0,
-     "how": "applied source"
-    }
-   },
-   "regulators": {
-    "U2": "off: set by hints.json"
-   },
-   "fets": {
-    "Q1": "off (gate GATE1 not driven with blank firmware)"
-   },
-   "leds": [
-    {
-     "ref": "D2",
-     "rail": "VBUS",
-     "a": 0.0003,
-     "why": "(5.00 V - 2.0 V Vf) / R1 10k 1%"
-    },
-    {
-     "ref": "D3",
-     "rail": null,
-     "a": 0.0,
-     "why": "off: 20V not driven (GPIO with blank firmware?)"
-    }
-   ],
-   "resistor_draw_a": {
-    "VBUS": 9.386e-05
-   },
-   "note": "",
-   "assume": {
-    "U2": false
-   },
-   "supplies": {
-    "VBUS": 5.0
-   }
+   "assume": {}
   }
  ],
  "stages": [
@@ -348,7 +222,6 @@
    "checks": [
     "S0.diode",
     "S0.led",
-    "S0.cap_pol",
     "S0.ic",
     "S0.tvs",
     "S0.fet",
@@ -363,7 +236,6 @@
     "S1.R.20V",
     "S1.R.EDGE1",
     "S1.R.VBUS",
-    "S1.R.VBUS-20V",
     "S1.D.D41"
    ]
   },
@@ -377,10 +249,8 @@
     "S2BENCH5.I.low",
     "S2BENCH5.I.idle",
     "S2BENCH5.V.EDGE1",
-    "S2BENCH5.V.U2.UVLO",
+    "S2BENCH5.V.20V",
     "S2BENCH5.V.DETECT1",
-    "S2BENCH5.V.OVP",
-    "S2BENCH5.V.UVLO",
     "S2BENCH5.LED.D2"
    ],
    "stop_if": [
@@ -401,12 +271,8 @@
     "S2BENCH19.I.idle",
     "S2BENCH19.V.EDGE1",
     "S2BENCH19.V.20V",
-    "S2BENCH19.V.U2.UVLO",
     "S2BENCH19.V.DETECT1",
-    "S2BENCH19.V.OVP",
-    "S2BENCH19.V.UVLO",
-    "S2BENCH19.LED.D2",
-    "S2BENCH19.LED.D3"
+    "S2BENCH19.LED.D2"
    ],
    "stop_if": [
     "the supply reaches its current limit",
@@ -416,27 +282,12 @@
    ]
   },
   {
-   "id": "S4A",
-   "title": "5 V in, switch ON: below the turn-on point",
-   "setup": "",
-   "state": "uv",
-   "checks": [
-    "S4A.V.20V",
-    "S4A.V.EDGE1",
-    "S4A.DEAD"
-   ],
-   "stop_if": [],
-   "after": "S2",
-   "note": ""
-  },
-  {
    "id": "S5",
    "title": "Load, switching and heat (feeds the models)",
    "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
    "checks": [
     "S5.TEMP.Q1",
-    "S5.TEMP.U1",
-    "S5.TEMP.U2"
+    "S5.TEMP.U1"
    ]
   },
   {
@@ -446,8 +297,8 @@
    "checks": [
     "S6.PD",
     "S6.SWITCH",
-    "S6.LIMIT",
-    "S6.LIMITHIGH",
+    "S6.FUSE",
+    "S6.SHORT",
     "S6.START",
     "S6.SIDE.dead"
    ]
@@ -470,19 +321,7 @@
    "id": "S0.led",
    "stage": "S0",
    "kind": "visual",
-   "what": "LED cathode mark: D2, D3",
-   "measure": "magnifier or microscope against the assembly drawing",
-   "expect": {
-    "ok": "matches the drawing"
-   },
-   "basis": "netlist part list",
-   "feeds": "assembly rework before any power"
-  },
-  {
-   "id": "S0.cap_pol",
-   "stage": "S0",
-   "kind": "visual",
-   "what": "polarised capacitor stripe: C5",
+   "what": "LED cathode mark: D2",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -494,7 +333,7 @@
    "id": "S0.ic",
    "stage": "S0",
    "kind": "visual",
-   "what": "pin 1 mark of each IC: SW1, U1, U2",
+   "what": "pin 1 mark of each IC: SW1, U1",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -549,7 +388,7 @@
     "warn_below": 100.0,
     "unit": "ohm"
    },
-   "basis": "no resistor path to GND: expect a high reading that climbs as 100 uF charges; 100 uF on the net, wait for the reading to settle",
+   "basis": "no resistor path to GND: expect a high reading that climbs as 100 nF charges",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "20V",
@@ -583,29 +422,13 @@
    "expect": {
     "min": 10.0,
     "warn_below": 100.0,
-    "unit": "ohm",
-    "max": 58600.0,
-    "model": 53270.0
+    "unit": "ohm"
    },
-   "basis": "resistors alone give 53.3 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
+   "basis": "no resistor path to GND: expect a high reading that climbs as 11.1 uF charges; 11.1 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "VBUS",
    "hazardous": false
-  },
-  {
-   "id": "S1.R.VBUS-20V",
-   "stage": "S1",
-   "kind": "r",
-   "what": "VBUS to 20V (input to output of the part between them)",
-   "measure": "DMM ohms",
-   "expect": {
-    "min": 1000.0,
-    "unit": "ohm"
-   },
-   "basis": "a regulator or switch that is shorted input to output reads low here",
-   "feeds": "a low reading means a failed or misplaced regulator: fix before power",
-   "model": "netlist"
   },
   {
    "id": "S1.D.D41",
@@ -646,11 +469,11 @@
    "what": "input current at 5 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 0.0006039,
+    "min": 0.0003,
     "max": 0.04,
     "unit": "A"
    },
-   "basis": "604 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "basis": "300 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -676,21 +499,22 @@
    "net": "EDGE1"
   },
   {
-   "id": "S2BENCH5.V.U2.UVLO",
+   "id": "S2BENCH5.V.20V",
    "stage": "S2BENCH5",
    "kind": "v",
-   "what": "U2 UVLO (UVLO)",
-   "measure": "DMM DC volts",
+   "what": "20V",
+   "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 0.3488,
-    "min": 0.3114,
-    "max": 0.3863,
+    "value": 5.0,
+    "min": 4.75,
+    "max": 5.25,
     "unit": "V"
    },
-   "basis": "resistor network with blank firmware; on, passes 5.00 V (set by hints.json)",
-   "feeds": "enable divider / default state",
-   "net": "UVLO",
-   "hazardous": false
+   "basis": "from VBUS through F1 (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
+   "model": "netlist",
+   "hazardous": false,
+   "net": "20V"
   },
   {
    "id": "S2BENCH5.V.DETECT1",
@@ -708,42 +532,6 @@
    "feeds": "pull-up / divider values",
    "model": "netlist",
    "net": "DETECT1",
-   "hazardous": false
-  },
-  {
-   "id": "S2BENCH5.V.OVP",
-   "stage": "S2BENCH5",
-   "kind": "v",
-   "what": "OVP",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.2652,
-    "min": 0.2419,
-    "max": 0.2884,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "OVP",
-   "hazardous": false
-  },
-  {
-   "id": "S2BENCH5.V.UVLO",
-   "stage": "S2BENCH5",
-   "kind": "v",
-   "what": "UVLO",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 0.3488,
-    "min": 0.3214,
-    "max": 0.3763,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "UVLO",
    "hazardous": false
   },
   {
@@ -784,11 +572,11 @@
    "what": "input current at 19 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 0.003667,
+    "min": 0.0017,
     "max": 0.08,
     "unit": "A"
    },
-   "basis": "3.67 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
+   "basis": "1.7 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -825,28 +613,11 @@
     "max": 19.95,
     "unit": "V"
    },
-   "basis": "regulated by U2 (constraints normal_v)",
-   "feeds": "regulator feedback resistors / part choice",
+   "basis": "from VBUS through F1 (diode drops are typical values)",
+   "feeds": "diode or switch drop as designed",
    "model": "netlist",
    "hazardous": false,
    "net": "20V"
-  },
-  {
-   "id": "S2BENCH19.V.U2.UVLO",
-   "stage": "S2BENCH19",
-   "kind": "v",
-   "what": "U2 UVLO (UVLO)",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.326,
-    "min": 1.239,
-    "max": 1.412,
-    "unit": "V"
-   },
-   "basis": "resistor network with blank firmware; on, passes 19.00 V (set by hints.json)",
-   "feeds": "enable divider / default state",
-   "net": "UVLO",
-   "hazardous": false
   },
   {
    "id": "S2BENCH19.V.DETECT1",
@@ -867,42 +638,6 @@
    "hazardous": false
   },
   {
-   "id": "S2BENCH19.V.OVP",
-   "stage": "S2BENCH19",
-   "kind": "v",
-   "what": "OVP",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.008,
-    "min": 0.9472,
-    "max": 1.068,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "OVP",
-   "hazardous": false
-  },
-  {
-   "id": "S2BENCH19.V.UVLO",
-   "stage": "S2BENCH19",
-   "kind": "v",
-   "what": "UVLO",
-   "measure": "DMM DC volts",
-   "expect": {
-    "value": 1.326,
-    "min": 1.249,
-    "max": 1.402,
-    "unit": "V"
-   },
-   "basis": "resistor network with the live rails fixed",
-   "feeds": "pull-up / divider values",
-   "model": "netlist",
-   "net": "UVLO",
-   "hazardous": false
-  },
-  {
    "id": "S2BENCH19.LED.D2",
    "stage": "S2BENCH19",
    "kind": "visual",
@@ -914,67 +649,6 @@
    },
    "basis": "(19.00 V - 2.0 V Vf) / R1 10k 1%",
    "feeds": "status LED resistor value"
-  },
-  {
-   "id": "S2BENCH19.LED.D3",
-   "stage": "S2BENCH19",
-   "kind": "visual",
-   "what": "D3 lit",
-   "measure": "look",
-   "expect": {
-    "ok": "lit",
-    "i_a": 0.00161
-   },
-   "basis": "(19.00 V - 2.9 V Vf) / R8 10k 1%",
-   "feeds": "status LED resistor value"
-  },
-  {
-   "id": "S4A.V.20V",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "20V stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "U2 off: set by hints.json",
-   "feeds": "sequencing",
-   "net": "20V",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.V.EDGE1",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "EDGE1 stays off",
-   "measure": "DMM DC volts",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "Q1 off (gate GATE1 not driven with blank firmware)",
-   "feeds": "sequencing",
-   "net": "EDGE1",
-   "hazardous": false
-  },
-  {
-   "id": "S4A.DEAD",
-   "stage": "S4A",
-   "kind": "v",
-   "what": "20V output stays off at 5 V in",
-   "measure": "DMM on TP2",
-   "expect": {
-    "min": 0,
-    "max": 0.3,
-    "unit": "V"
-   },
-   "basis": "R3/R4: on above 17.2 V",
-   "feeds": "a charger without 20 V must not power the parks",
-   "net": "20V",
-   "hazardous": false
   },
   {
    "id": "S5.TEMP.Q1",
@@ -1005,29 +679,15 @@
    "hazardous": false
   },
   {
-   "id": "S5.TEMP.U2",
-   "stage": "S5",
-   "kind": "temp",
-   "what": "U2 temperature rise at full load after 30 min",
-   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
-   "expect": {
-    "unit": "K"
-   },
-   "basis": "0.1 W (1.5 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there)",
-   "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.1,
-   "hazardous": false
-  },
-  {
    "id": "S6.PD",
    "stage": "S6",
    "kind": "text",
-   "what": "a charger with a 20 V output gives 20 V; one without leaves the output dead",
+   "what": "a charger with a 20 V output gives 20 V; one without stays at 5 to 15 V and the parks stay dark",
    "measure": "DMM on TP2, two or three different chargers",
    "expect": {
-    "ok": "19 to 21 V, or dead"
+    "ok": "19 to 21 V; a lower voltage means the charger has no 20 V output"
    },
-   "basis": "CH224A set to 20 V",
+   "basis": "CH224A set to 20 V by R2",
    "feeds": "which chargers to name in the setup guide",
    "net": null,
    "hazardous": false
@@ -1036,41 +696,41 @@
    "id": "S6.SWITCH",
    "stage": "S6",
    "kind": "text",
-   "what": "slide switch ON and OFF as printed",
-   "measure": "DMM on TP2",
+   "what": "slide switch ON and OFF as printed, one park joined",
+   "measure": "DMM on the park's 20 V",
    "expect": {
-    "ok": "OFF gives 0 V within a few seconds"
+    "ok": "OFF turns the park off at once; TP2 itself stays at 20 V"
    },
-   "basis": "pin 1 to ground turns U2 off",
+   "basis": "SW1 ties OFF1 to 20 V, Q41 shuts Q1",
    "feeds": "silkscreen",
    "net": null,
    "hazardous": false
   },
   {
-   "id": "S6.LIMIT",
+   "id": "S6.FUSE",
    "stage": "S6",
    "kind": "text",
-   "what": "JP1 open: load raised slowly on TP2, output cut and stays off",
-   "measure": "electronic load",
+   "what": "load at the joint for 30 minutes: 0.7 A with the 1.1 A fuse, warm room",
+   "measure": "electronic load on B11/B12 with 27 k from B13 to ground; DMM across F1",
    "expect": {
-    "ok": "cuts between 0.8 and 1.0 A, returns after the switch is cycled"
+    "ok": "under 0.3 V across F1 and no trip"
    },
-   "basis": "18 / 20k = 0.9 A, MODE open",
-   "feeds": "up to 10 parks",
+   "basis": "1.1 A hold at 25 C, about 0.8 A at 50 C",
+   "feeds": "up to 10 parks; 1.5 A fuse for 11 to 14, 2 A for 15 to 19",
    "net": null,
    "hazardous": false
   },
   {
-   "id": "S6.LIMITHIGH",
+   "id": "S6.SHORT",
    "stage": "S6",
    "kind": "text",
-   "what": "only if JP1 is soldered closed: the same test",
-   "measure": "electronic load",
+   "what": "hard short at the joint with the charger that will be used",
+   "measure": "short B11 to B12 through a short thick wire, 27 k on B13, watch TP2",
    "expect": {
-    "ok": "cuts between 1.38 and 1.62 A"
+    "ok": "the charger cuts off or the fuse trips within seconds; nothing but F1 gets hot"
    },
-   "basis": "18 / 12k = 1.5 A",
-   "feeds": "11 to 19 parks; one spring pin is rated 1.5 A",
+   "basis": "there is no cut-off chip on this board; the charger and F1 do the work",
+   "feeds": "which chargers to name",
    "net": null,
    "hazardous": false
   },
@@ -1078,13 +738,13 @@
    "id": "S6.START",
    "stage": "S6",
    "kind": "text",
-   "what": "the whole group joined, switch on; then half the group lit and the rest joined at once",
+   "what": "the whole group joined, charger plugged in; then half the group lit and the rest joined at once",
    "measure": "all parks light; scope on TP2",
    "expect": {
-    "ok": "no cut-off; TP2 never sags for more than 20 ms"
+    "ok": "the charger never cuts off"
    },
-   "basis": "simulated: 10 parks at 0.9 A and 24 at 1.8 A (now 19 at 1.5 A) never reach the limit for long; it latches after 129 ms",
-   "feeds": "parks per setting of JP1",
+   "basis": "simulated: 10 parks peak at 0.69 A and 19 at 1.35 A, under the 2.25 A of a 45 W charger",
+   "feeds": "charger size",
    "net": null,
    "hazardous": false
   },
@@ -1117,38 +777,28 @@
    "why": "two chargers would feed each other through the parks"
   }
  ],
- "findings": [
-  {
-   "level": "info",
-   "text": "3 generated checks left out by hints.json skip_checks (reasons in the hints file): S2BENCH5.V.20V, S2BENCH5.LED.D3, S5.VLOAD.20V"
-  }
- ],
+ "findings": [],
  "decisions": [
-  "11 to 19 parks; one spring pin is rated 1.5 A",
-  "a charger without 20 V must not power the parks",
-  "a low reading means a failed or misplaced regulator: fix before power",
   "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
   "assembly rework",
   "assembly rework before any power",
+  "charger size",
   "dead until joined",
-  "enable divider / default state",
+  "diode or switch drop as designed",
   "firmware power states; quiescent budget",
   "orientation and part check",
-  "parks per setting of JP1",
   "power sequencing / default-off design intent",
   "pull-up / divider values",
-  "regulator feedback resistors / part choice",
-  "sequencing",
   "silkscreen",
   "status LED resistor value",
   "stop and find the short if it does",
   "thermal derating and copper area; calibrates the thermal model",
-  "up to 10 parks",
+  "up to 10 parks; 1.5 A fuse for 11 to 14, 2 A for 15 to 19",
+  "which chargers to name",
   "which chargers to name in the setup guide"
  ],
  "hints_why": {
   "regulators": {
-   "U2": "SHDN sits at 2.7 V when open (TPS1663 data sheet), so U2 is on above the UVLO point with the switch at ON",
    "U1": "PD sink controller, regulates nothing"
   }
  }

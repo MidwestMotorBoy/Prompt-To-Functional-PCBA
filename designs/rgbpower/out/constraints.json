@@ -8,51 +8,7 @@
   "Q51.E": 1.3
  },
  "draw": {},
- "expect": {
-  "Power/current limit, JP1 closed": {
-   "at": "U2.ILIM",
-   "bind": {
-    "Rh": "R9",
-    "Rl": "R7"
-   },
-   "expr": "18000 * (1 / Rl + 1 / Rh)",
-   "target": 1.5,
-   "tol": 0.02,
-   "unit": "A"
-  },
-  "Power/current limit, up to 10 parks": {
-   "at": "U2.ILIM",
-   "bind": {
-    "Rl": "R7"
-   },
-   "expr": "18000 / Rl",
-   "target": 0.9,
-   "tol": 0.02,
-   "unit": "A"
-  },
-  "Power/cuts off above": {
-   "at": "U2.OVP",
-   "bind": {
-    "Rb": "R6",
-    "Rt": "R5"
-   },
-   "expr": "1.2 * (1 + Rt / Rb)",
-   "target": 22.6,
-   "tol": 0.05,
-   "unit": "V"
-  },
-  "Power/turns on above": {
-   "at": "U2.UVLO",
-   "bind": {
-    "Rb": "R4",
-    "Rt": "R3"
-   },
-   "expr": "1.2 * (1 + Rt / Rb)",
-   "target": 17.2,
-   "tol": 0.045,
-   "unit": "V"
-  }
- },
+ "expect": {},
  "heat": {
   "Q1": {
    "w": 0.04,
@@ -61,10 +17,6 @@
   "U1": {
    "w": 0.24,
    "why": "12 mA (the larger figure in the data sheet) x 20 V"
-  },
-  "U2": {
-   "w": 0.1,
-   "why": "1.5 A squared x 0.045 ohm at 85 C, the highest the data sheet gives there"
   }
  },
  "hot_loops": {},
@@ -74,7 +26,7 @@
   "20V": {
    "current_a": 1.65,
    "kind": "power",
-   "max_v": 23.7,
+   "max_v": 21,
    "normal_v": 20
   },
   "CC1": {
@@ -101,16 +53,6 @@
   "HERE1": {
    "max_v": 23.7
   },
-  "ILIM": {
-   "kind": "sensitive",
-   "max_v": 3.3
-  },
-  "ILIM_HIGH": {
-   "max_v": 3.3
-  },
-  "LED_ON": {
-   "max_v": 3.3
-  },
   "LED_USB": {
    "max_v": 2.6
   },
@@ -120,23 +62,11 @@
   "OFF1": {
    "max_v": 23.7
   },
-  "ON_OFF": {
-   "max_v": 3.3
-  },
-  "OVP": {
-   "max_v": 2.1
-  },
   "PD_CFG": {
    "max_v": 3.6
   },
   "PD_DPDM": {
    "max_v": 3.6
-  },
-  "RAMP": {
-   "max_v": 4.75
-  },
-  "UVLO": {
-   "max_v": 2.1
   },
   "VBUS": {
    "current_a": 1.65,
@@ -151,37 +81,14 @@
   ],
   "U1.VHV": [
    "1"
-  ],
-  "U2.ILIM": [
-   "11"
-  ],
-  "U2.IN": [
-   "1",
-   "2",
-   "3"
-  ],
-  "U2.OUT": [
-   "18",
-   "19",
-   "20"
-  ],
-  "U2.dVdT": [
-   "10"
   ]
  },
  "serves": {
-  "C1": "U2.IN",
-  "C2": "U2.IN",
   "C3": "U1.VHV",
-  "C4": "U2.dVdT",
-  "C6": "U2.OUT",
-  "R2": "U1.CFG1",
-  "R7": "U2.ILIM"
+  "R2": "U1.CFG1"
  },
  "waive": {
   "clamp: D1": "32.4 V is the clamp at 18.5 A; a cable plugged in live drives a few amperes at most, where D1 holds about 25 V. U1 takes 32 V",
-  "exclusive: Power/current limit, JP1 closed": "JP1 is the choice between the two limits: open it leaves R7 alone, closed it puts R9 beside it. Both are checked",
-  "exclusive: Power/current limit, up to 10 parks": "JP1 is the choice between the two limits: open it leaves R7 alone, closed it puts R9 beside it. Both are checked",
   "standoff: D1": "stands off 20 V and breaks down above 22.2 V; the 20 V contract is 21 V at most, where it only leaks. The next size up would clamp above what U1 takes"
  }
 }

@@ -10,7 +10,7 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | TLC555 dimmer, 100k knob, DIM wire | Brightness and color over Wi-Fi, from Home Assistant | Logan |
 | 5.5 x 2.1 mm barrel jack | USB-C | Logan |
 | Reverse-polarity P-MOSFET | None: USB-C can't be plugged in backwards | design |
-| 3 A resettable fuse on the master | Electronic cut-off at 0.9 A for up to 10 parks, or 1.5 A for up to about 19 with a solder bridge closed, that stays off until power is cycled | design |
+| 3 A resettable fuse on the master | 1.1 A resettable fuse for up to 10 parks (2 A for up to 19), plus the charger's own limit | Logan asked for the charger to do the limiting |
 
 ## Changed
 | Spec | Now | Who |
@@ -23,13 +23,14 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | Ten tiles on one master | About 19 at one third brightness. One 5 cent spring pin is rated 1.5 A | Logan chose 24 before asking for a lower price |
 | Three 3.2 mm holes at 71 mm | Four 3.2 mm holes near the corners | design |
 | Master: 50 x 40 mm with a 27 mm tongue, two M3 holes | 50 x 47.8 mm with a 40 mm wide edge and four holes | design |
-| 3 A slide switch | A small slide switch that only signals the cut-off chip | design |
+| 3 A slide switch | A small slide switch that only signals the side transistor | design |
 | SMBJ13A | SMBJ20A, for 20 V | design |
+| 100 uF on the master | 10 uF, all a USB-C charger should see at its input | design |
 | Temperature rise under 15 C | About 12 C average for the bare board in open air, 23 C at the hottest part. A closed tile runs warmer, so LEDs start at a third of full and cut off at 50 C on the board | not met at the hottest part |
 | Parts at most 3 mm tall | The Wi-Fi module and contacts are taller. The print was drawn around the 3D file | not met |
 
 ## Kept
-Two layers, 1.6 mm, 1 oz copper; a resettable fuse in every tile (0.16 A, where the spec said 0.5 A, so that a fault inside one park stays small); 100 uF on the power board; power light; ERC, DRC, schematic, PCB, gerbers, drill, parts list with order codes in stock, placement file.
+Two layers, 1.6 mm, 1 oz copper; a resettable fuse in every tile (0.16 A, where the spec said 0.5 A, so that a fault inside one park stays small); power light; ERC, DRC, schematic, PCB, gerbers, drill, parts list with order codes in stock, placement file.
 
 ## Not done, or not possible here
 - **White solder mask:** not set yet. The files work with any color. JLCPCB's cheaper assembly may allow white only with leaded solder, so it is Logan's choice when ordering.

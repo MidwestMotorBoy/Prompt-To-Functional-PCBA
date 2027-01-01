@@ -2,7 +2,7 @@
 Frame: millimeters, seen from above, X right, Y up, Z = 0 is the table. Tile frame: origin at the tile's middle. Power board: origin so that its front edge is at Y = -48.8, as if it were a tile's lower side."""
 import cadquery as cq, json, os, sys, zipfile
 H = os.path.dirname(os.path.abspath(__file__)); out = sys.argv[1]; os.makedirs(out, exist_ok=True); Z0, T = 13.0, 1.6; TOP = Z0 + T
-SIZE = {"LED_WS2812B": (5, 5, 1.6), "ESP-12E": None, "TSOT-23-6": (2.9, 1.6, 1.0), "SOT-23": (2.9, 1.3, 1.1), "SOT-23-5": (2.9, 1.6, 1.3), "SOT-23-6": (2.9, 1.6, 1.3), "L_Changjiang_FXL0420": (4.2, 4.2, 2.0), "C_1206": (3.2, 1.6, 1.6), "C_0805": (2, 1.25, 1.35), "Fuse_1206": (3.2, 1.6, 1.0),
+SIZE = {"LED_WS2812B": (5, 5, 1.6), "ESP-12E": None, "TSOT-23-6": (2.9, 1.6, 1.0), "SOT-23": (2.9, 1.3, 1.1), "SOT-23-5": (2.9, 1.6, 1.3), "SOT-23-6": (2.9, 1.6, 1.3), "L_Changjiang_FXL0420": (4.2, 4.2, 2.0), "C_1206": (3.2, 1.6, 1.6), "CH224A_HandSolder": (4.9, 3.9, 1.6), "SOIC-8": (4.9, 3.9, 1.7), "Fuse_1812": (4.5, 3.2, 1.5), "C_0805": (2, 1.25, 1.35), "Fuse_1206": (3.2, 1.6, 1.0),
   "D_SOD-123": (2.7, 1.6, 1.2), "SW_SPST_TS-1088": (3.9, 3.0, 2.0), "CP_Elec_6.3x7.7": (6.6, 6.6, 7.7), "D_SMB": (4.6, 3.6, 2.4), "Vishay_PowerPAK_1212-8": (3.3, 3.3, 0.8), "SSOP-10": (4.9, 3.9, 1.7), "HTSSOP-20": (6.5, 4.4, 1.2)}
 gold, white, black = cq.Color(.85, .65, .2), cq.Color(.95, .95, .95), cq.Color(.2, .2, .2)
 def make(b, name, dy):

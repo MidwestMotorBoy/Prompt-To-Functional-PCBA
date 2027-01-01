@@ -13,6 +13,17 @@ Not tried yet. First check one loose pin: free it is 6.5 mm long, and it must st
 4. Turn the board over and solder the Wi-Fi module to the underside, antenna towards the empty corner.
 5. With no power connected, check with a meter that 20V and GND are not shorted, on every side.
 
+### The USB-C power board
+It is soldered by hand from a bare board. Print `rgbpower-assembly.pdf` and have `rgbpower-bom.csv` beside you.
+
+1. U1 first, the smallest pitch (1 mm). Its dot goes next to the dot printed on the board. Tack one corner, check, solder the legs. Then turn the board over and fill the large hole under it with solder: that is its only ground connection.
+2. The USB-C connector J1: shell tabs first, then the six pads.
+3. Small parts, then Q1, D1, F1 and the switch. Check the stripe on D1 and D41, the mark on D2, and that pin 1 of Q1 sits at the printed arrow.
+4. Brass blocks B11 to B13, flat and hanging 1.8 mm over the edge. They need a hot iron or hot air. Spring pins last, as above.
+5. Before plugging in: no short between 20V and GND. Then plug in the charger with no park attached. The yellow light comes on, 20V reads 19 to 21 V, and the pins and blocks at the edge read under 0.5 V. About 19 V there means Q1 is the wrong way round.
+
+If you only have a charger without 20 V, the yellow light comes on but the parks stay dark.
+
 ## 1. First firmware, once per board
 1. Leave the 20 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
 2. Hold BUTTON, plug the adapter into the computer, let go.
@@ -26,14 +37,16 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 ## 2. Join your Wi-Fi
 **Fit the printed cover under every tile, and check that its locating bumps are whole, before it gets power.** Without the cover, tiles pushed together out of line can touch the wrong contacts.
 
-**How many parks:** the power board comes set for a small group. For a larger one, close the solder bridge JP1 on it with a blob of solder, with the charger unplugged.
+**How many parks:** the fuse F1 on the power board sets it. Fit the smallest one that is enough. All four sizes fit the same pads.
 
-| WLED maximum current | JP1 open (as delivered) | JP1 closed |
-|---|---|---|
-| 160 mA | up to 10 parks | 11 to about 24 |
-| 240 mA | up to 8 | 9 to about 18 |
+| Fuse F1 | LCSC number | Parks at WLED maximum current 160 mA | at 240 mA |
+|---|---|---|---|
+| 0.75 A | C70117 | up to 6 | up to 4 |
+| 1.1 A (in the parts list) | C2830271 | up to 10 | up to 8 |
+| 1.5 A | C883154 | up to 14 | up to 11 |
+| 2 A | C960026 | up to 19 | up to 15 |
 
-Leave JP1 open if you can: if something goes wrong, half the power is there to heat it. Keep the contacts dry and clean, and use the parks indoors, away from metal dust. Lift tiles apart, don't drag them along each other while they are on.
+Use a 45 W charger from a known brand, not a 100 W one: the charger and this fuse are what stop a short. Keep the contacts dry and clean, and use the parks indoors, away from metal dust. Lift tiles apart, don't drag them along each other while they are on. Unplug the charger if anything smells or gets hot.
 
 1. Join the tiles with the power board's switch off, then switch on. Join the Wi-Fi network WLED-AP, password wled1234, within a few minutes. Do one park at a time.
 2. Open http://4.3.2.1 and enter your home Wi-Fi.
@@ -57,7 +70,7 @@ Rows, in WLED's numbering: 0 to 3, 4 to 7 (back again), 8 to 11, 12 to 15 (back 
 If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than its heat cut-off (50 C, or 60 C with R13 fitted) and will come back by itself. Check the maximum current, then turn the light off and on.
 If only the park beside the power board goes dark and comes back, it got too warm passing on everyone's power. Leave one of its sides open, or set it dimmer.
 If one park alone stays dark, its own fuse may have acted. Take it away from the group; if it is dark again after a few minutes of cooling, it has a fault.
-If the whole group goes dark, there may be too many parks for the setting of JP1, or one park may have a fault. Switch off, take parks away one at a time, and switch on again.
+If the whole group goes dark, the fuse F1 or the charger has cut off: too many parks for the fuse, or one has a fault. Unplug the charger, wait a few minutes, take parks away one at a time, and plug it in again.
 
 ## 4. Home Assistant
 Home Assistant finds each park by itself: Settings, Devices and services, WLED, Add. Each park is its own light with its own name. Group them there to switch all at once.

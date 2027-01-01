@@ -1,6 +1,0 @@
-{"part": "TPS16630", "pdf": "tps1663.pdf", "pdf_about": "(TI SLVSET9G, April 2026, read 2026-12-31)",
- "abs_max": [{"pins": ["IN", "P_IN", "OUT", "UVLO", "FLT", "PGOOD"], "max_v": 67, "page": 7, "quote": "IN, P_IN, OUT, UVLO, FLT, PGOOD –0.3 67"}, {"pins": ["OVP", "dVdT", "IMON", "MODE", "SHDN", "ILIM"], "max_v": 5.5, "page": 7, "quote": "OVP, dVdT, IMON, MODE, SHDN, ILIM –0.3 5.5"}],
- "rec_max": [{"pins": ["IN", "P_IN"], "max_v": 60, "page": 7, "quote": "IN, P_IN 4.5 60"}, {"pins": ["OVP"], "max_v": 4, "page": 7, "quote": "OVP, dVdT, IMON, MODE 0 4"}],
- "cap_on": [{"pins": ["IN"], "min_uf": 0.1, "page": 7, "quote": "IN, P_IN, OUT external capacitance 0.1"}],
- "facts": {"LOAD_SWITCH": {"value": 1, "unit": "", "page": 1, "quote": "eFuse: passes IN to OUT, regulates nothing"}},
- "notes": ["Limit 18 / R(k): 4.5 A at 4.02k, 2 A at 9k (6.5), +-7 to 8 %.", "UVLO and OVP: 1.2 V rising (1.176 to 1.224), 1.122 V falling.", "Ramp: 20.8e3 x VIN x C = 14.7 ms at 15 V with 47 nF. MODE open = latch off.", "SHDN sits at 2.7 V open, 10 uA out of the pin at 0 V."]}
