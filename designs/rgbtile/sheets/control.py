@@ -2,7 +2,7 @@
 from board import *
 TITLE_TEXT = "Wi-Fi control"
 def draw(s):
-    s.head(purpose="The Wi-Fi module runs WLED and sends one data line to all 16 LEDs. Its built-in address makes this park different from every other, and its name is set in the app.")
+    s.head(purpose="The Wi-Fi module runs WLED with our own add-on, and sends one data line to all 16 LEDs. Its built-in address makes this park different from every other, and its name is set in the app.")
     gnd = lambda x, y: s.gnd("GND", (x, y))
     s.title("Wi-Fi module", 50, 27); s.add("U4", 62, 52, text=(64, 61, "l")); s.gnd("GND", "U4.GND")
     s.w("U4.VCC", (62, 34)); s.w((62, 34), (54, 34)); s.w((62, 34), (70, 34)); s.pwr("3V3", (62, 34)); s.v("C6", 54, 34, 40, text="l"); s.v("C7", 70, 34, 40, text="r"); gnd(54, 40); gnd(70, 40)
@@ -19,7 +19,7 @@ def draw(s):
     s.para("Tag-Connect cable with 3.3 V on pin 1 only. Keep the 20 V off while it is plugged in.", 128, 84, 32)
     s.w("U4.GPIO15", (76, 55)); s.v("R11", 76, 55, 61, text="r"); gnd(76, 61); s.lab("BOOT_LOW", (69, 55), "r")
     s.title("LED data, 3.3 V to 5 V", 133, 65.5); s.w((90, 53), (90, 70), (118, 70)); s.lab("LED_DATA_3V3", (91, 70), "r"); s.v("R9", 104, 70, 76); gnd(104, 76)
-    s.add("U5", 124, 70, text=(125, 74.5, "l")); s.w("U5.VCC", (122, 64), (112, 64)); s.pwr("5V_LED", (112, 64)); s.v("C9", 112, 64, 69, text="l"); gnd(112, 69)
+    s.add("U5", 124, 70, text=(125, 74.5, "l")); s.w("U5.VCC", (122, 64), (112, 64)); s.pwr("5V", (112, 64)); s.v("C9", 112, 64, 69, text="l"); gnd(112, 69)
     s.gnd("GND", "U5.GND"); s.w("U5.1", (128, 66)); gnd(128, 66); s.w("U5.4", (131, 70)); s.w((131, 70), (138, 70)); s.h("R10", 70, 138, 146, text="t"); s.w((146, 70), (153, 70)); s.add("TP5", 150, 70, text="t"); s.lab("LED_DATA", (153, 70), "r"); s.lab("LED_DATA_5V", (129.5, 70), "r")
     s.para("The module gives 3.3 V signals and the LEDs run on 5 V. U5 lifts the level so the first LED always reads it.", 116, 80, 40)
-    s.w("U4.GPIO13", (84, 53), (84, 78)); s.lab("MCU_LED_EN", (84, 78), "d")
+    s.lab("TEMP", "U4.ADC", "l")

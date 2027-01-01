@@ -5,19 +5,28 @@ all four sides. One USB-C board feeds the group with 20 V (Logan, 2026-12-31, fo
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev J | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbtile` rev K | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
 | `rgbpower` rev I | one per group, 50 x 47.8 mm | the same |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
 
-## Latest cost cuts: park rev J, power board rev I
+## Park rev K: heat guarded by firmware, no LED switch
+Logan, 2027-01-01: why does anything need to do the switching, can the limit be tuned later, custom software is fine, use a watchdog, then "look holistically at your design approach" (the LED switch was a home-made driver of six parts).
+- Out: the thermostat chip U6 and its parts, and the whole LED switch (Q6, Q7, R3, R4, R12, R15, R17, C8, C15). The LEDs hang on the 5 V. In: thermistor RT1 with R13 and C14 on the module's analog input.
+- Estimated for 10 parks, parts, assembly and duty: rev J $172, a ready-made load switch with a heartbeat $173, our own driver with a heartbeat $171, no switch $167. For 19 parks: $263, $263, $262, $255.
+- `firmware/park_heat` is an add-on to WLED 16.0.1. It dims from 45 C and turns the LEDs off at 50 C; both are settings, 60 C is the most any setting allows. A missing or shorted sensor turns the LEDs off.
+- Frozen code: the ESP8266's own two watchdogs, and a third in the add-on for a loop that hangs while Wi-Fi still runs (restart after about 10 s). WLED sends black to the LEDs when it starts.
+- **What is given up.** A module that dies for good leaves the LEDs at their last color, and nothing measures heat then. That last color is still inside the current limit, 80 mA as set up, the normal load the tile is sized for. The add-on never lets the limit go above 240 (160 mA of LEDs). Only garbage on the data line at the moment of death could light them brighter, up to what F1 lets through (about 3 W). With normal WLED instead of ours there is no heat guard at all.
+- LEDs that are off but powered draw a little, 16 controllers instead of none. Not measured.
+
+## Cost cuts before that: park rev J, power board rev I
 Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fuse too", "we don't need a dead till off circuit either", then "No i want detect on the light boards just not on the power board" and "you can have the pins on it just not the protection circuit because it is unneeded". (Rev I of the park board and rev H of the power board had no detect anywhere; not used.)
 - Park boards keep the side switch with HERE and DETECT on all four sides: open sides are dead.
 - **The power board has no switch, no fuse and no detect circuit. Its contacts are live whenever the charger is plugged in.** It keeps the HERE pin with its 27k resistor (R415), because a park's switch only turns on when it finds that resistor. Without it the whole set would run through the first park's body diode, about 1 W. It has no DETECT block.
-- TPS2553 is now Q6 + Q7 (AO3401A, MMBT3904): the LED supply has no current cut-off of its own. A short there is limited by U1 and ended by F1. AP2112K is now AMS1117-3.3, straight from 5 V. JLCPCB adds no fee for these.
-- Kept: each park's 0.16 A fuse F1 and the heat cut-off U6, because the board sits under PLA.
+- TPS2553 is gone: the LED supply has no current cut-off of its own. A short there is limited by U1 and ended by F1. AP2112K is now AMS1117-3.3, straight from 5 V. JLCPCB adds no fee for these.
+- Kept: each park's 0.16 A fuse F1.
 
 ## Contacts
 - Seen from outside: spring pins right of the middle, GND 6, HERE 11, 20 V 16 mm; blocks left of it, GND 6, DETECT 11, 20 V 16 mm. Pin axis 15.40 mm above the table.
@@ -48,7 +57,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - A poor contact in series is not seen either: 1.6 W for 1 ohm at 19 to 24 parks. Measure every joint once with all parks lit (check JOINT in `bringup/plan.md`): under about 150 mV is healthy, over 300 mV is a bad joint.
 - Side switch (AONR21357-ES), generic transistor models: on 20 to 65 ms after contact, at most 2.5 W for a few ms with one dark park, 13 W with ten dark parks wired straight to one side. That last case also pulls about 2 A for a moment, so join parks a few at a time, or with the switch off.
 - A tile yanked sideways onto a live ground pin: up to about 160 A and 11 mJ in 0.1 ms from the capacitors, then what the charger gives until it cuts off (`sim/slide_short.py`; the same with 5 A and the 10 uF of power board rev G: 163 A, 11 mJ in 3 ms). The park's part is rated for 200 A pulses and 80 mJ.
-- First park (the one on the power board), park rev J, LEDs at 80 mA, hollow park on a PETG base, cover on, worst pair of sides, from the finished copper (`sim/first_park.py`, 2027-01-01; replaces the table made for rev F). Calculated, the rise could be a third off either way. U6 is the spot where the LEDs are cut off at 50 C:
+- First park (the one on the power board), park rev J, LEDs at 80 mA, hollow park on a PETG base, cover on, worst pair of sides, from the finished copper (`sim/first_park.py`, 2027-01-01; replaces the table made for rev F). Calculated, the rise could be a third off either way. "U6" is the spot of the old cut-off chip, where RT1 sits now (1.5 mm away):
   | Parks in the set (passing on) | Sides | Room | U6 | Hottest spot | Collar | Rim |
   |---|---|---|---|---|---|---|
   | 10 (0.5 A) | four closed | 25 / 30 C | 45 / 49 C | 54 / 59 C | 41 / 46 C | 45 / 49 C |
@@ -56,7 +65,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
   | 19, every radio at its peak (1.25 A) | four closed | 25 / 30 C | 48 / 52 C | 57 / 62 C | 43 / 48 C | 48 / 53 C |
   | 19 (1.0 A) | one open | 25 / 30 C | 44 / 48 C | 53 / 58 C | 40 / 45 C | 44 / 49 C |
 
-  So with 19 parks in a 30 C room its LEDs switch off. Leave one of its sides open, or set that park to 60 mA (49 C). Heat in that park: 1.0 to 1.2 W.
+  So with 19 parks in a 30 C room that park dims itself a little. Rev K's copper differs only around the old switch; not recalculated. Heat in that park: 1.0 to 1.2 W.
 - Heat, bare board in still air at full brightness, passing 1 A on: average 11 C above room, LEDs 11 to 17 C, 23 C at the converter and 19 C at the 3.3 V supply.
 - The 20 V ring around the board is open at the antenna corner since rev G, so side 1 to side 4 goes the long way round: 26 milliohm, 0.09 W at 1.8 A. The other pairs are 9 to 18 milliohm.
 - Heat in the print (`sim/closed_tile.py`, hand model with guessed plastics, roughly a third of the rise either way, 25 C room, all heat counted). The hottest PLA is the underside of rock 5 mm above the board.
@@ -67,8 +76,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
   | the same | 120 mA | 50 C | 53 C | 46 C |
   | the same | 80 mA | 45 C | 47 C | 42 C |
 
-  So start every park at 80 mA until a real tile has been measured. U6 turns the LEDs off when its spot passes 50 C and lets them back on at 45 C (it was 55 C, which leaves PLA at about 47 to 49 C).
-  A park printed in PETG could run at about 190 mA with U6 set to 65 C (TRIPSET1 and TRIPSET0 to 3V3).
+  So start every park at 80 mA until a real tile has been measured. The firmware dims from 45 C and turns the LEDs off at 50 C.
 - Hollow park (5 mm PLA shell, at least 20 mm of air, PETG base; asked for by 3D Print Slop, not chosen by Logan yet), four neighbors, same model:
   | LED cap | PLA, 25 / 30 C room | U6, 25 / 30 C room |
   |---|---|---|
@@ -83,7 +91,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
   | 100 mA | 41 to 44 C | 46 to 49 C |
   | 120 mA | 43 to 46 C | 47 to 51 C |
 
-- With the printed cover underneath (sides closed, 0.4 mm between parks; `sim/cover.py`, no air counted through the sides or bottom). Hollow park on a PETG base. "Collar" is the PLA that carries the park, U6 the cut-off chip:
+- With the printed cover underneath (sides closed, 0.4 mm between parks; `sim/cover.py`, no air counted through the sides or bottom). Hollow park on a PETG base. "Collar" is the PLA that carries the park, U6 the spot of RT1:
   | Tile | LED cap | Collar, 25 / 30 C room | U6, 25 / 30 C room |
   |---|---|---|---|
   | alone | 80 mA | 31 / 36 C | 37 / 42 C |
@@ -93,8 +101,8 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
   | four neighbors | 80 mA | 40 / 45 C | 45 / 50 C |
   | four neighbors | 100 mA | 42 / 46 C | 48 / 52 C |
 
-  One number for all of them: 80 mA (the 240 mA rows above are for comparison only, F1 no longer allows them). As drawn (cut-off 50 C) a park with four neighbors in a 30 C room sits right at the cut-off and may switch its LEDs off and on. Fitting R13 (60 C) stops that; the collar would then reach about 52 C before the cut-off acts, which only a fault should cause.
-- Cut-off choice, one part: R13. As drawn it is not fitted, and U6 cuts at 50 C (back at 45 C), for any park; cap 80 mA. Fit R13 (10k) for 60 C (back at 55 C) ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base; the cap stays 80 mA. With solid rock 60 C would let PLA reach about 51 to 53 C. Logan has confirmed neither yet.
+  One number for all of them: 80 mA (the 240 mA rows above are for comparison only, F1 no longer allows them). With the limit at 50 C a park with four neighbors in a 30 C room dims itself.
+- Raise the limit toward 60 C ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base. With solid rock 60 C would let PLA reach about 51 to 53 C. Logan has confirmed neither yet.
 
 ## Before an order
 - Spring pin C2826552 (BWCD-L6.5W2.0H2.0, BAT WIRELESS), since rev H, for cost: $0.05 each at 150, against $0.34 for C54930008. 1.5 A, under 30 milliohm, 30 V on the drawing (36 V in the table), 5,804 in stock on 2026-12-31. Soldered by hand, 12 per park and 3 on the power board: the pin lies flat on its pad and its 2.00 x 0.50 mm foot drops into a plated slot, which sets its position and takes the spring force. Hold all three of a side in a small jig.
@@ -116,5 +124,5 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 ## LEDs
 - XL-5050RGBC-2812B-S, C22461793, about 3 cents. At a set current it gives less white light than an LED with its own white.
 - SKC6812RGBW-BW (C5181320, about 16 cents, real white) fits the same pads turned by half a turn: a parts list, placement and WLED setting change, no new layout.
-- Kept on purpose: U5 (a transistor level shifter leaves too little timing margin), U6 (heat under PLA), F1 in every park.
+- Kept on purpose: U5 (a transistor level shifter leaves too little timing margin), F1 in every park.
 - First firmware needs a USB serial adapter with 3.3 V signals, once per board.

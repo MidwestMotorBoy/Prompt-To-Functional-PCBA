@@ -1,21 +1,21 @@
 """rgbtile: the one board in every 4 inch square park tile. 97.6 mm across its four side tabs, 16 addressable red-green-blue LEDs, an ESP-12F (ESP8266) module
 that runs WLED (Wi-Fi, updates over the air, its own device in Home Assistant). Each of the four sides has three flat spring pins and three metal blocks at the board's edge,
-and a switch that keeps it dead until a neighbour is there (Logan, 2026-12-31: detect on the light boards, not on the power board). The fuse, and a switch that cuts the LEDs off at 50 C, keep a wrong setting in the app from overheating the PLA around it.
+and a switch that keeps it dead until a neighbour is there (Logan, 2026-12-31: detect on the light boards, not on the power board). RT1 measures the board, and our own add-on to WLED (firmware/) dims the LEDs and then turns them off when it
+gets too warm, at a limit set over Wi-Fi. There is no switch in the LED supply: watchdogs restart a frozen module, and a restart turns the LEDs off first (Logan, 2027-01-01: tunable limit, custom software, watchdog, then "look holistically" at the parts).
 Asked for by Logan 2026-12-31. README.md has the choices and their reasons."""
 import os, sys
 from kernel import *
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../rgbedge"))
 from side_circuit import side
 
-gnd, bus, vin, v5, vled, v3 = Net("GND"), Net("20V"), Net("20V_TILE"), Net("5V"), Net("5V_LED"), Net("3V3")
+gnd, bus, vin, v5, v3 = Net("GND"), Net("20V"), Net("20V_TILE"), Net("5V"), Net("3V3")
 volts(0, gnd)
 declare(bus, kind="power", current_a=1.65, max_v=21, normal_v=20)        # 21 V: 20 V + 5 %, the highest a USB-C charger may put there
 declare(vin, kind="power", current_a=0.35, max_v=21, normal_v=20)
 declare(v5, kind="power", current_a=1.0, max_v=5.2, normal_v=5.05)
-declare(vled, kind="power", current_a=0.4, max_v=5.2, normal_v=5.05)
 declare(v3, kind="power", current_a=0.5, max_v=3.4, normal_v=3.35)       # AP2112K 3.3 V + 1.5 %; 0.5 A peak in the module's data sheet, about 0.08 A on average
 tx_h, rx_h, txd = Net("SET_TX"), Net("SET_RX"), Net("MCU_TX"); volts(3.6, tx_h, rx_h, txd)
-led_en, mcu_en, din3, data = Net("LED_EN"), Net("MCU_LED_EN"), Net("LED_DATA_3V3"), Net("LED_DATA"); volts(3.4, led_en, mcu_en, din3); volts(5.2, data, normal=5.05)
+temp, din3, data = Net("TEMP"), Net("LED_DATA_3V3"), Net("LED_DATA"); volts(3.4, din3); volts(1.0, temp, normal=0.2); volts(5.2, data, normal=5.05)
 declare(din3, kind="switching", swing_v=3.3, edge_ns=5); declare(data, kind="switching", swing_v=5, edge_ns=5)
 
 R10K, R100, R470 = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C22775", MPN="0603WAF1000T5E"), dict(LCSC="C23179", MPN="0603WAF4700T5E")
@@ -42,25 +42,17 @@ with block("Power"):
     hot_loop("HL_BUCK", vin, gnd, ["U1.IN", "U1.GND"], ["C2", "C1"])
     heat("U1", 0.18, "1.7 W out at about 88 % (AP63205 figure 4, 12 V in): 0.23 W, less the inductor"); heat("L1", 0.04, "0.34 A squared x 0.105 ohm, and twice that for the core"); heat("F1", 0.03, "0.07 A squared x 6 ohm, its highest resistance")
 
-    section("LED supply switch")
-    gate, drv, base = Net("LED_GATE"), Net("LED_PULL"), Net("LED_ON"); volts(5.2, gate, drv); volts(1, base)
-    s = part("Transistor_FET", "AO3401A", "Q6", "AO3401A", "Package_TO_SOT_SMD:SOT-23", LCSC="C15127", MPN="AO3401A"); s["S"] += v5; s["D"] += vled; s["G"] += gate
-    n = part("Transistor_BJT", "MMBT3904", "Q7", "MMBT3904", "Package_TO_SOT_SMD:SOT-23", LCSC="C20526", MPN="MMBT3904(RANGE:100-300)"); n["C"] += drv; n["E"] += gnd; n["B"] += base
-    R("R3", "10k 1%", "0603", led_en, base, **R10K); R("R17", "10k 1%", "0603", gate, drv, **R10K); R("R15", "100k 1%", "0603", v5, gate, **R100K); C("C15", "100n 50V", "0603", v5, gate, **C100N)      # C15 opens Q6 over about 1 ms, so the LED capacitors do not pull 5 V down
-    R("R4", "100k 1%", "0603", v3, led_en, **R100K)
-    C("C8", "22u 25V", "0805", vled, gnd, serves="Q6.D", **C22U)
-
     section("3.3 V supply")
     r = part("Regulator_Linear", "AMS1117-3.3", "U3", "AMS1117-3.3", "Package_TO_SOT_SMD:SOT-223-3_TabPin2", LCSC="C6186", MPN="AMS1117-3.3", Notes="a part JLCPCB places without a fee. Needs 1.3 V over its output: 5 V is there without a diode")
     r["VI"] += v5; r["GND"] += gnd; r["VO"] += v3
     C("C11", "1u 50V", "0603", v5, gnd, serves="U3.VI", **C1U); C("C12", "22u 25V", "0805", v3, gnd, serves="U3.VO", **C22U)
-    heat("U3", 0.17, "(5.0 - 3.3 V) x 0.1 A on average"); heat("Q6", 0.01, "0.24 A squared x 0.09 ohm hot")
+    heat("U3", 0.17, "(5.0 - 3.3 V) x 0.1 A on average")
 
 with block("Controller"):
     section("Wi-Fi module")
     m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads", ByHand="It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart")
     en, boot, io15, io2 = Net("EN"), Net("BUTTON"), Net("BOOT_LOW"), Net("BOOT_HIGH"); volts(3.4, en, boot, io15, io2)
-    m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["GPIO13"] += mcu_en; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15; m["~{RST}"] += en; m["GPIO2"] += io2      # DOIT sheet p.9: RST and GPIO2 need pull-ups. RST shares R5; R16 also keeps the module's blue light off
+    m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["ADC"] += temp; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15; m["~{RST}"] += en; m["GPIO2"] += io2      # DOIT sheet p.9: RST and GPIO2 need pull-ups. RST shares R5; R16 also keeps the module's blue light off
     for p in m.pins:
         if ("U4", p["num"]) not in CIRCUIT["pinnet"]: m[int(p["num"])] += NC
     C("C6", "22u 25V", "0805", v3, gnd, serves="U4.VCC", **C22U); C("C7", "100n 50V", "0603", v3, gnd, serves="U4.VCC", **C100N)
@@ -73,12 +65,9 @@ with block("Controller"):
     t[1] += v3; t[2] += boot; t[3] += tx_h; t[4] += rx_h; t[5] += gnd; t[6] += en          # named from the adapter: 3 is its RXD, 4 its TXD, 6 its RTS, which resets the module. 2 is CTS, an input, on Tag-Connect's own USB cable (hold BUTTON then); a plain TC2030 cable on an adapter with DTR there needs no button
     heat("U4", 0.26, "3.3 V x 0.08 A on average")
 
-    section("Heat cut-off")                      # open drain on LED_EN: wins over the module, whose pin comes through R12
-    t = part("rgbtile", "TMP302A", "U6", "TMP302A", "Package_TO_SOT_SMD:SOT-563", LCSC="C2877557", MPN="TMP302ADRLR")
-    t["VS"] += v3; t["GND"] += gnd; t["OUT"] += led_en; t["TRIPSET0"] += gnd; t["HYSTSET"] += gnd; trip = declare(Net("TRIP_60C"), kind="logic", max_v=3.6); t["TRIPSET1"] += trip
-    # As drawn: off at 50 C, back on at 45 C, safe for any park. Fit R13 for 60 C / 55 C ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base (sim/closed_tile.py)
-    R("R14", "100k 1%", "0603", trip, gnd, serves="U6.TRIPSET1", **R100K); R("R13", "DNP 10k 1%", "0603", v3, trip, serves="U6.TRIPSET1", **R10K)
-    C("C14", "100n 50V", "0603", v3, gnd, serves="U6.VS", **C100N); R("R12", "10k 1%", "0603", mcu_en, led_en, **R10K)
+    section("Temperature")                       # RT1 to 3.3 V, R13 to ground: 0.14 V at 25 C, 0.41 V at 50 C, 0.60 V at 60 C. The module's input reads 0 to 1 V, so above 78 C it only says "very hot". An open RT1 or a broken track reads 0 V, which the firmware takes as a fault
+    t = part("Device", "Thermistor_NTC", "RT1", "100k NTC B4250", "Resistor_SMD:R_0402_1005Metric", LCSC="C95942", MPN="SDNT1005X104F4250FTF"); t[1] += v3; t[2] += temp
+    R("R13", "4.7k 1%", "0603", temp, gnd, serves="U4.ADC", LCSC="C23162", MPN="0603WAF4701T5E"); C("C14", "100n 50V", "0603", temp, gnd, serves="U4.ADC", **C100N)
 
     section("Button")
     b = part("Switch", "SW_Push", "SW1", "BUTTON", "Button_Switch_SMD:SW_SPST_TS-1088-xR020", LCSC="C720477", MPN="TS-1088-AR02016"); b[1] += boot; b[2] += gnd
@@ -87,11 +76,11 @@ with block("Controller"):
     section("LED data, 3.3 V to 5 V")
     q = part("74xGxx", "74AHCT1G125", "U5", "SN74AHCT1G125", "Package_TO_SOT_SMD:SOT-23-5", LCSC="C7484", MPN="SN74AHCT1G125DBVR")
     y = Net("LED_DATA_5V"); declare(y, kind="switching", swing_v=5, edge_ns=5, max_v=5.2, normal_v=5.05)
-    q["VCC"] += vled; q["GND"] += gnd; q[1] += gnd; q[2] += din3; q[4] += y
-    R("R9", "100k 1%", "0603", din3, gnd, serves="U5.2", **R100K); C("C9", "100n 50V", "0603", vled, gnd, serves="U5.VCC", **C100N)
-    R("R10", "100R 1%", "0603", y, data, serves="U5.4", **R100); C("C10", "22u 25V", "0805", vled, gnd, **C22U)
+    q["VCC"] += v5; q["GND"] += gnd; q[1] += gnd; q[2] += din3; q[4] += y
+    R("R9", "100k 1%", "0603", din3, gnd, serves="U5.2", **R100K); C("C9", "100n 50V", "0603", v5, gnd, serves="U5.VCC", **C100N)
+    R("R10", "100R 1%", "0603", y, data, serves="U5.4", **R100); C("C10", "22u 25V", "0805", v5, gnd, **C22U)
     section("Test points")
-    for k, (n, v) in enumerate(((v5, "5V"), (vled, "5V_LED"), (v3, "3V3"), (gnd, "GND"), (data, "LED DATA")), 1): tp(k, n, v)
+    for k, n, v in ((1, v5, "5V"), (3, v3, "3V3"), (4, gnd, "GND"), (5, data, "LED DATA")): tp(k, n, v)
 
 # the chain: four rows, there and back again, from the bottom right corner up
 chain = data
@@ -100,10 +89,10 @@ for row, count in enumerate((4, 4, 4, 4), 1):
         for i in range(1, count + 1):
             if i == 1: section(f"LEDs, row {row}")
             n = 100 * row + i; led = part("LED", "WS2812B", f"D{n}", "XL-5050RGBC", "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm", LCSC="C22461793", MPN="XL-5050RGBC-2812B-S", Notes="C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
-            led["VDD"] += vled; led["VSS"] += gnd; led["DIN"] += chain
+            led["VDD"] += v5; led["VSS"] += gnd; led["DIN"] += chain
             if n == 404: led["DOUT"] += NC
             else: chain = Net(f"DO{n}"); declare(chain, kind="switching", swing_v=5, edge_ns=20, max_v=5.2, normal_v=5.05); led["DOUT"] += chain
-            C(f"C{n}", "100n 50V", "0603", vled, gnd, serves=f"D{n}.VDD", **C100N)
+            C(f"C{n}", "100n 50V", "0603", v5, gnd, serves=f"D{n}.VDD", **C100N)
             heat(f"D{n}", 0.08, "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted", pads=["1", "3"])
 
 if __name__ == "__main__":

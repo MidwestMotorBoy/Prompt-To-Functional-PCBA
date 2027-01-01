@@ -27,8 +27,10 @@ If you only have a charger without 20 V, the yellow light comes on but the parks
 ## 1. First firmware, once per board
 1. Do one park at a time, not joined to any other. Leave the 20 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
 2. Hold BUTTON, plug the adapter into the computer, let go.
-3. Open https://wled-install.github.io in Chrome or Edge. Pick WLED 16.0.1 and the ESP8266 build for 4 MB (the file named "ESP8266", not "ESP02", which is for 2 MB). Choose a full erase, then install.
+3. Load our own firmware, the file `park-wled-16.0.1.bin`, at address 0 with a full erase. In Chrome or Edge, https://web.esphome.io does it: Connect, Install, choose the file. Or: `esptool.py --port <port> write_flash --erase-all 0x0 park-wled-16.0.1.bin`.
 4. Unplug the adapter.
+
+It is WLED 16.0.1 plus the heat guard. Normal WLED also runs on the board, but then nothing watches the temperature. Our build calls itself PARK, so WLED refuses an over-the-air update with a normal WLED file unless you tell it to ignore that.
 
 **With a Tag-Connect cable instead:** use the six pads on the underside marked TAG-CONNECT 3.3V ONLY. The cable must be a TC2030-NL type with 3.3 V on pin 1, such as TC2030-NL-CIC-FT232H-3V3. One with 5 V on pin 1 destroys the Wi-Fi module. Leave the 20 V off. Press the cable on, hold BUTTON on the top while the installer connects, then let go. Keep the cable pressed until the install ends.
 
@@ -49,26 +51,40 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 2. Open http://4.3.2.1 and enter your home Wi-Fi.
 3. Give the park its name under Config, User Interface, for example "Yosemite". Write it on the NAME line of the board as well.
 
-## 3. LED settings (Config, LED Preferences)
-| Setting | Value |
-|---|---|
-| Type | WS281x (RGB) |
-| Length | 16 |
-| Data GPIO | 3 |
-| Color order | GRB |
-| Maximum current | **160 mA** for every park. WLED 16.0.1 keeps 80 mA of this number for the Wi-Fi module, so 160 gives the LEDs 80 mA, the limit for heat. A setting of 80 would leave the LEDs almost dark. Raise it only after a closed tile has been measured, and never above 240 mA (160 mA of LEDs): each park's own fuse is chosen for that |
-| Milliamps per LED | custom, 36 mA |
-| Relay GPIO | 13, active high |
-| Button GPIO | 0 |
+## 3. LED settings
+Already set in our firmware: 16 LEDs on GPIO 3, color order GRB, button on GPIO 0, 36 mA per LED, maximum current 160 mA.
+
+WLED keeps 80 mA of the maximum current for the Wi-Fi module, so 160 gives the LEDs 80 mA. Raise it only after a closed tile has been measured. Our firmware never goes above 240: each park's own fuse is chosen for that.
+
+**Heat guard (Config, Usermods, Park heat guard):**
+| Setting | Start value | Meaning |
+|---|---|---|
+| limit | 50 | LEDs go off when the board reaches this, in °C, and come back 5 °C lower. 35 to 60. Above 50 only with a hollow park on a PETG base |
+| dim below | 5 | dimming starts this many °C before the limit |
+| offset | 0 | added to the reading, to correct it against a thermometer, -5 to 5 |
+
+The Info page shows the temperature and what the guard is doing.
 
 White: the LEDs mix it from red, green and blue, and all three at full look a little warm or pink through the print. Start from red 150, green 210, blue 255, adjust by eye, and save it as a preset. This is a guess to start from, not a measured value.
 
 Rows, in WLED's numbering: 0 to 3, 4 to 7 (back again), 8 to 11, 12 to 15 (back again).
-If the LEDs go dark and come back by themselves, the board got hotter than its heat cut-off (50 C, or 60 C with R13 fitted). Check the maximum current.
-If only the park beside the power board goes dark and comes back, it got too warm passing on everyone's power. Leave one of its sides open, or set it dimmer.
+If a park dims or goes dark by itself, look at its Info page: "dimmed, warm" or "LEDs off, too hot" is the heat guard, "sensor fault" means the thermistor is not connected.
+If only the park beside the power board goes dark and comes back, it is the warmest because it passes on everyone's power. Leave one of its sides open, or set it dimmer.
 If one park alone stays dark, its own fuse may have acted. Take it away from the group; if it is dark again after a few minutes of cooling, it has a fault.
 If the whole group goes dark, the charger has cut off: too many parks, a fault, or something touching the contacts. Unplug it, look for metal at the contacts, take parks away one at a time, and plug it in again.
 
 ## 4. Home Assistant
 Home Assistant finds each park by itself: Settings, Devices and services, WLED, Add. Each park is its own light with its own name. Group them there to switch all at once.
 To make parks change together without Home Assistant, turn on sync in WLED under Config, Sync Interfaces.
+
+The board temperature appears in Home Assistant by itself if you use MQTT there and fill in the MQTT page in WLED. Without MQTT, add this to Home Assistant's `configuration.yaml`, once per park with its address:
+```yaml
+rest:
+  - resource: http://PARK-ADDRESS/json/info
+    scan_interval: 30
+    sensor:
+      - name: "Yosemite board temperature"
+        value_template: "{{ value_json.sensor.temperature[0] }}"
+        unit_of_measurement: "°C"
+        device_class: temperature
+```

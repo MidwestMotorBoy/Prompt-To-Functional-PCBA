@@ -26,7 +26,7 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | 3 A slide switch | None: it only worked through the detect circuit, which the power board no longer has. Pull the plug | design, following Logan's choice |
 | SMBJ13A | SMBJ20A, for 20 V | design |
 | 100 uF on the master | 10 uF, all a USB-C charger should see at its input | design |
-| Temperature rise under 15 C | About 11 C average for the bare board in open air, 23 C at the hottest part. A closed tile runs warmer, so LEDs start at a third of full and cut off at 50 C on the board | not met at the hottest part |
+| Temperature rise under 15 C | About 11 C average for the bare board in open air, 23 C at the hottest part. A closed tile runs warmer, so LEDs start at a third of full, and the firmware dims them from 45 C and turns them off at 50 C on the board | not met at the hottest part |
 | Parts at most 3 mm tall | The Wi-Fi module and contacts are taller. The print was drawn around the 3D file | not met |
 
 ## Kept

@@ -108,9 +108,9 @@
    "id": "FIRST",
    "kind": "text",
    "what": "the park beside the power board, closed, all four sides covered, 1.3 A drawn through it to another side, LEDs at 80 mA, two hours",
-   "measure": "thermocouples on U6, PLA rim at the contact tabs, room",
+   "measure": "thermocouples on RT1, PLA rim at the contact tabs, room",
    "expect": {
-    "ok": "in a 25 C room U6 about 48 C, rim about 46 C, LEDs stay on"
+    "ok": "in a 25 C room RT1 about 48 C, rim about 46 C, LEDs stay on"
    },
    "basis": "heat model on the finished copper, study/more-parks.md",
    "feeds": "parks per power board"
@@ -129,7 +129,7 @@
   {
    "id": "LEDS",
    "kind": "text",
-   "what": "16 LEDs light in order 1 to 16, right colors, WLED maximum current set to 160 mA (80 mA of it is for the LEDs)",
+   "what": "16 LEDs light in order 1 to 16, right colors, our firmware, WLED maximum current 160 mA (80 mA of it is for the LEDs)",
    "measure": "WLED, one LED at a time",
    "expect": {
     "ok": "numbers match the print on the board, red is red"
@@ -189,24 +189,35 @@
   {
    "id": "CUTOFF",
    "kind": "text",
-   "what": "warm U6 with a hair dryer, LEDs on, thermocouple on U6",
-   "measure": "temperature when the LEDs go off and when they return",
+   "what": "warm RT1 with a hair dryer, LEDs on, thermocouple on RT1. Then lift one end of RT1, and short it",
+   "measure": "temperature on the Info page against the thermocouple at 25 and 45 C; when the LEDs dim, go off and return",
    "expect": {
-    "ok": "off at 50 C, on at 45 C (R13 not fitted), within 2 C"
+    "ok": "reading within 3 C (then set the offset); dims from 45 C, off at 50 C, back at 45 C; RT1 open or shorted: LEDs off within 2 s"
    },
-   "basis": "TMP302A, R13/R14",
-   "feeds": "PLA safety; whether R13 may be fitted"
+   "basis": "firmware/park_heat, limit 50, tested on a computer only",
+   "feeds": "PLA safety; the offset setting"
+  },
+  {
+   "id": "WATCHDOG",
+   "kind": "text",
+   "what": "a test build whose main loop stops on a button press: once in a plain endless loop, once in a loop that keeps calling delay(1). LEDs lit before",
+   "measure": "stopwatch, LEDs",
+   "expect": {
+    "ok": "plain: restart within 10 s. With delay: restart within 15 s. LEDs go black at the restart"
+   },
+   "basis": "ESP8266 watchdogs, stallCheck in firmware/park_heat",
+   "feeds": "whether the LED switch can really stay out"
   },
   {
    "id": "HEAT",
    "kind": "text",
-   "what": "closed tile with four closed neighbors, WLED maximum current 160 then 180 mA (80 then 100 mA of LEDs), two hours each: PLA under the rock, PLA rim at a contact tab, U6 spot, room",
+   "what": "closed tile with four closed neighbors, WLED maximum current 160 then 180 mA (80 then 100 mA of LEDs), two hours each: PLA under the rock, PLA rim at a contact tab, RT1, room",
    "measure": "thermocouples",
    "expect": {
-    "ok": "PLA at or below 45 C; estimate for a hollow park at 100 mA in a 25 C room: rock 35, rim 41 to 44, U6 48"
+    "ok": "PLA at or below 45 C; estimate for a hollow park at 100 mA in a 25 C room: rock 35, rim 41 to 44, RT1 48"
    },
    "basis": "sim/closed_tile.py, sim/rim.py",
-   "feeds": "brightness cap, R13, how high the park starts"
+   "feeds": "brightness cap, heat limit, how high the park starts"
   },
   {
    "id": "SHIFT",
@@ -229,17 +240,6 @@
    },
    "basis": "what a slide by 10 mm can do to the dark tile",
    "feeds": "D1"
-  },
-  {
-   "id": "LEDSW",
-   "kind": "text",
-   "what": "LED supply follows the light switch in the app",
-   "measure": "DMM on LED5V, scope on 5V while it turns on",
-   "expect": {
-    "ok": "about 5 V on, under 0.5 V off; 5 V sags less than 0.5 V"
-   },
-   "basis": "Q6, Q7; C15 slows it to about 1 ms",
-   "feeds": "C15"
   }
  ],
  "hazards": [
