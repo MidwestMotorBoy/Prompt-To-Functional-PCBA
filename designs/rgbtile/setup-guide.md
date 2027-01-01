@@ -4,6 +4,15 @@ Draft. Written from the WLED documentation and forum, not yet tried on a built b
 
 You need a USB-C charger with a 20 V output (45 W or more; nearly every laptop charger), and once per board a USB serial adapter with 3.3 V signals and a 5 V pin.
 
+## 0. Solder the spring pins and the Wi-Fi module
+Not tried yet. First check one loose pin: free it is 6.5 mm long, and it must still spring when pushed down to 5.35 mm.
+
+1. Pins first, 12 on a park board and 3 on the power board. Lay a pin flat on its pad at the board's edge, tip pointing out, and drop its wider foot into the slot.
+2. Hold it level and straight. Put a little flux on the pad, solder the foot in the slot, check that it still lies straight, then solder along both sides of the barrel.
+3. Keep solder and flux away from the moving tip. Push the tip afterwards: it must move freely.
+4. Turn the board over and solder the Wi-Fi module to the underside, antenna towards the empty corner.
+5. With no power connected, check with a meter that 20V and GND are not shorted, on every side.
+
 ## 1. First firmware, once per board
 1. Leave the 20 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
 2. Hold BUTTON, plug the adapter into the computer, let go.
