@@ -48,14 +48,15 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - A poor contact in series is not seen either: 1.6 W for 1 ohm at 19 to 24 parks. Measure every joint once with all parks lit (check JOINT in `bringup/plan.md`): under about 150 mV is healthy, over 300 mV is a bad joint.
 - Side switch (AONR21357-ES), generic transistor models: on 20 to 65 ms after contact, at most 2.5 W for a few ms with one dark park, 13 W with ten dark parks wired straight to one side. That last case also pulls about 2 A for a moment, so join parks a few at a time, or with the switch off.
 - A tile yanked sideways onto a live ground pin: up to about 160 A and 11 mJ in 0.1 ms from the capacitors, then what the charger gives until it cuts off (`sim/slide_short.py`; the same with 5 A and the 10 uF of power board rev G: 163 A, 11 mJ in 3 ms). The park's part is rated for 200 A pulses and 80 mJ.
-- First park, which passes everybody's current (1.25 A), LEDs at 80 mA, hollow park on a PETG base, cover on, from the finished copper:
-  | Sides | Room | U6 | Collar | Rim |
-  |---|---|---|---|---|
-  | four closed | 25 C | 48 C | 44 C | 48 C |
-  | four closed | 30 C | 52 C, so its LEDs switch off | 48 C | 53 C |
-  | one open | 30 C | 50 C | 46 C | 50 C |
+- First park (the one on the power board), park rev J, LEDs at 80 mA, hollow park on a PETG base, cover on, worst pair of sides, from the finished copper (`sim/first_park.py`, 2027-01-01; replaces the table made for rev F). Calculated, the rise could be a third off either way. U6 is the spot where the LEDs are cut off at 50 C:
+  | Parks in the set (passing on) | Sides | Room | U6 | Hottest spot | Collar | Rim |
+  |---|---|---|---|---|---|---|
+  | 10 (0.5 A) | four closed | 25 / 30 C | 45 / 49 C | 54 / 59 C | 41 / 46 C | 45 / 49 C |
+  | 19 (1.0 A) | four closed | 25 / 30 C | 46 / 51 C | 56 / 60 C | 42 / 47 C | 47 / 51 C |
+  | 19, every radio at its peak (1.25 A) | four closed | 25 / 30 C | 48 / 52 C | 57 / 62 C | 43 / 48 C | 48 / 53 C |
+  | 19 (1.0 A) | one open | 25 / 30 C | 44 / 48 C | 53 / 58 C | 40 / 45 C | 44 / 49 C |
 
-  So leave one of its sides open in a warm room, or set that park dimmer.
+  So with 19 parks in a 30 C room its LEDs switch off. Leave one of its sides open, or set that park to 60 mA (49 C). Heat in that park: 1.0 to 1.2 W.
 - Heat, bare board in still air at full brightness, passing 1 A on: average 11 C above room, LEDs 11 to 17 C, 23 C at the converter and 19 C at the 3.3 V supply.
 - The 20 V ring around the board is open at the antenna corner since rev G, so side 1 to side 4 goes the long way round: 26 milliohm, 0.09 W at 1.8 A. The other pairs are 9 to 18 milliohm.
 - Heat in the print (`sim/closed_tile.py`, hand model with guessed plastics, roughly a third of the rise either way, 25 C room, all heat counted). The hottest PLA is the underside of rock 5 mm above the board.
