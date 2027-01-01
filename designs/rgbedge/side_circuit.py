@@ -22,3 +22,9 @@ def side(k, bus, gnd, so8=False):
     for j, n, v in ((1, edge, "20V"), (2, gnd, "GND"), (3, det, "DETECT")): part("Connector", "Conn_01x01_Pin", f"B{k}{j}", f"block {v}", "rgbset:SideBlock_10x3x2mm", LCSC="C53311270", MPN="BTC-1032-BN02")[1] += n
     heat(f"Q{k}", 0.04, "1.5 A squared x 0.014 ohm at 4.5 V drive x 1.35 hot")
     return base
+
+def side_live(k, bus, gnd):
+    """Rev I / rgbpower rev H (Logan, 2026-12-31: "we don't need a dead till off circuit either"): the contacts sit straight on the 20 V bus and are live whenever the set has power. Two circuits are left, each on one pin and one block."""
+    for j, n, v in ((1, bus, "20V"), (2, gnd, "GND")):
+        part("Connector", "Conn_01x01_Pin", f"P{k}{j}", f"pin {v}", "rgbset:SidePin_BWCD-L6.5", LCSC="C2826552", MPN="BWCD-L6.5W2.0H2.0", ByHand="The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")[1] += n
+        part("Connector", "Conn_01x01_Pin", f"B{k}{j}", f"block {v}", "rgbset:SideBlock_10x3x2mm", LCSC="C53311270", MPN="BTC-1032-BN02")[1] += n

@@ -1,4 +1,4 @@
-"""start.py: power board rev G without a cut-off chip. Cold start and joining, against the limit of a 45 W charger (2.25 A). Reuses rgbtile/sim/chain_start.py. Run anywhere with ngspice."""
+"""start.py: HISTORICAL. Rev H has no fuse and no side switch; this models rev G. Power board rev G without a cut-off chip. Cold start and joining, against the limit of a 45 W charger (2.25 A). Reuses rgbtile/sim/chain_start.py. Run anywhere with ngspice."""
 import os
 import sys; sys.argv=["x"]
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../rgbtile/sim/chain_start.py')).read().split("J=[]")[0]

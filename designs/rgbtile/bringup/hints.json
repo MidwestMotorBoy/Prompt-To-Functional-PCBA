@@ -4,7 +4,7 @@
   {
    "id": "usb5",
    "name": "USB serial adapter, 5 V",
-   "net": "USB_5V",
+   "net": "5V",
    "kind": "bench",
    "v": 5.0,
    "connector": "J7, square hole = 5V, then TX, RX, GND",
@@ -13,8 +13,8 @@
     0.02,
     0.3
    ],
-   "ovp_v": 5.5,
-   "why": "Feeds only the 3.3 V supply and the Wi-Fi module; the LEDs stay dark. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V."
+   "ovp_v": 5.2,
+   "why": "The adapter feeds the 5 V line itself: the 3.3 V supply, the module and the dark LEDs. About 4 V also leaks backwards through U1 and F1 to the side contacts; harmless. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V."
   },
   {
    "id": "bench20",
@@ -22,9 +22,9 @@
    "net": "20V",
    "kind": "bench",
    "v": 20.0,
-   "connector": "clip leads on F1's end marked 20V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen",
+   "connector": "clip leads on F1's end marked 20V IN and TP4 (GND), or the 20V and GND contacts of any side",
    "i_first_a": 0.1,
-   "ovp_v": 22.0,
+   "ovp_v": 21.0,
    "i_idle_a": [
     0.005,
     0.09
@@ -41,7 +41,7 @@
   "3V3": {
    "expect_v": 3.3,
    "tol": 0.02,
-   "why": "AP2112K-3.3"
+   "why": "AMS1117-3.3"
   }
  },
  "regulators": {
@@ -49,7 +49,7 @@
    "why": "EN divider R1/R2: on from about 12.8 V"
   },
   "U3": {
-   "why": "EN tied to its input"
+   "why": "no enable pin: on with 5 V"
   }
  },
  "program": {
@@ -74,12 +74,12 @@
   {
    "id": "MAKEBREAK",
    "kind": "text",
-   "what": "BEFORE boards are ordered, same loose pin and block, a P-FET side switch or the real circuit, 6 uF per park behind it: 200 pulls and 200 joins at 20 V with 1.3 A, then the same at 23 V, half of them slow and half fast; then 20 joins onto a contact that is already live with empty capacitors behind it",
+   "what": "BEFORE boards are ordered, same loose pin and block, 10 uF behind a 0.16 A fuse as on a park: 200 joins onto a live 20 V contact and 200 pulls at 0.7 A, half of them slow and half fast",
    "measure": "scope on contact voltage and current; millivolts at 1.5 A before and after",
    "expect": {
     "ok": "no arc longer than 0.1 ms, no welding, still under 75 mV at 1.5 A afterwards"
    },
-   "basis": "the 30 V, 1.5 A rating says nothing about switching. Simulated: 1.2 to 1.4 A is broken, the gap reaches about 9 V; closing onto empty parks peaks at 23 to 46 A, bounce at about 20 A",
+   "basis": "the 30 V, 1.5 A rating says nothing about switching. The contacts are live now, so every join is a small spark",
    "feeds": "whether 20 V may be used on these pins at all"
   },
   {
@@ -149,55 +149,6 @@
    "feeds": "light leaks in the print"
   },
   {
-   "id": "SIDE.dead",
-   "kind": "v",
-   "what": "each of the 8 spring pins and blocks marked 20 V with no neighbor, board powered, one second after power comes on (they jump to about 17 V for some 0.2 s, harmless)",
-   "measure": "DMM, 20 V contact to GND on every side",
-   "expect": {
-    "min": 0,
-    "max": 0.5,
-    "unit": "V"
-   },
-   "basis": "side switch off without HERE; R4k3 (470k) pulls it down, 0.47 V at the transistor's highest leakage. About 19 V here means the side transistor is fitted half a turn round",
-   "feeds": "dead until joined, a rule of the owner",
-   "net": "EDGE1"
-  },
-  {
-   "id": "SIDE.touch",
-   "kind": "v",
-   "what": "HERE and DETECT contacts touched to GND and to 20 V with a 1 k resistor: 20 V contact stays dead. Then DETECT to GND with 47k and 100k: the side MAY come on, write down which",
-   "measure": "DMM on the 20 V contact",
-   "expect": {
-    "min": 0,
-    "max": 0.5,
-    "unit": "V"
-   },
-   "basis": "sim/detect_window.py; about 12k to 150k wakes a side",
-   "feeds": "lock-out resistor values"
-  },
-  {
-   "id": "SIDE.join",
-   "kind": "text",
-   "what": "27 k from DETECT to GND turns the side on, 20 V contact live within 70 ms; removing it turns the side off",
-   "measure": "scope on the 20 V contact",
-   "expect": {
-    "ok": "on in 20 to 65 ms, off when removed"
-   },
-   "basis": "sim/seam_lean.py, sim/detect_window.py",
-   "feeds": "R4k values, C4k1"
-  },
-  {
-   "id": "SHIFT",
-   "kind": "text",
-   "what": "two bare boards pushed together one contact over (5 mm), supply limited to 0.2 A",
-   "measure": "DMM on the unpowered tile",
-   "expect": {
-    "ok": "the second board stays dark and nothing warms. The live board's own 20 V contacts MAY come on in this position: known, the print has to prevent it"
-   },
-   "basis": "sim/slide_cases.py, slide_short.py",
-   "feeds": "contact spacing"
-  },
-  {
    "id": "CUTOFF",
    "kind": "text",
    "what": "warm U6 with a hair dryer, LEDs on, thermocouple on U6",
@@ -220,29 +171,37 @@
    "feeds": "brightness cap, R13, how high the park starts"
   },
   {
-   "id": "LEDTRIP",
+   "id": "SHIFT",
    "kind": "text",
-   "what": "LED supply holds 0.28 A and cuts off above that",
-   "measure": "electronic load on TP2, raised slowly",
+   "what": "two tiles in their PRINTED bases and covers, supply limited to 0.2 A, slid along each other by 5 to 15 mm in both directions, pressed together",
+   "measure": "supply current",
    "expect": {
-    "ok": "about 5 V at 0.28 A; latches off between 0.31 and 0.40 A; back after the light is switched off and on"
+    "ok": "no contact at any place but the right one"
    },
-   "basis": "TPS2553-1 with 75k",
-   "feeds": "LED current limit"
+   "basis": "10 mm out of line (about 8 to 12) a 20 V pin sits on a ground block. Only the printed bumps prevent it",
+   "feeds": "bump size in the print"
   },
   {
-   "id": "BACKFEED",
-   "kind": "v",
-   "net": "USB_5V",
-   "what": "no 5 V comes out of the setup header while the board runs from 20 V",
-   "measure": "10k from the 5V hole to GND, DMM across it",
+   "id": "REVERSE",
+   "kind": "text",
+   "what": "20 V put on a dark park backwards through F1, supply limited to 2.25 A, ten seconds",
+   "measure": "DMM across D1, thermocouple on F1 and D1",
    "expect": {
-    "min": 0,
-    "max": 0.3,
-    "unit": "V"
+    "ok": "D1 holds about 0.5 V, F1 opens within a second, the park works afterwards"
    },
-   "basis": "D3 blocks",
-   "feeds": "safe to plug in an adapter"
+   "basis": "what a slide by 10 mm can do to the dark tile",
+   "feeds": "D1"
+  },
+  {
+   "id": "LEDSW",
+   "kind": "text",
+   "what": "LED supply follows the light switch in the app",
+   "measure": "DMM on LED5V, scope on 5V while it turns on",
+   "expect": {
+    "ok": "about 5 V on, under 0.5 V off; 5 V sags less than 0.5 V"
+   },
+   "basis": "Q6, Q7; C15 slows it to about 1 ms",
+   "feeds": "C15"
   }
  ],
  "hazards": [
@@ -251,12 +210,13 @@
    "why": "the module's pins are not 5 V tolerant by its data sheet"
   },
   {
-   "rule": "Join dark parks to a live group a few at a time",
-   "why": "about 13 W for some milliseconds in one side transistor and up to 2 A for a moment with ten dark parks joined at once, which can trip the power board (sim/seam_lean.py)"
+   "rule": "Pull the charger's plug before joining or moving parks",
+   "why": "all side contacts are live; an empty park pulls a spark of up to about 13 A for some microseconds, and several at once can make the charger cut off"
+  },
+  {
+   "rule": "Nothing conductive may bridge the side contacts",
+   "why": "no fuse and no switch in front of them: only the charger's own limit stops the current"
   }
  ],
- "skip_checks": {
-  "S5.VLOAD.5V_LED": "U2 latches between 314 and 397 mA (TPS2553 with 75k): tested at 0.28 A in LEDTRIP instead",
-  "S2BENCH20.V.USB_5V": "the empty hole floats through D3's leakage: tested with 10k to ground in BACKFEED instead"
- }
+ "skip_checks": {}
 }

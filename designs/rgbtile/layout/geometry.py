@@ -1,10 +1,10 @@
 """geometry.py <out.json>: every coordinate of the rgbtile board for the 4 inch square tile: an 85 mm square with a 40 mm tab on each side, 97.6 mm across.
-Plain python + shapely. Origin: board centre, y down, mm. Top copper: LEDs in four rows, a 20 V ring at 31.6 to 33.6 mm (open at the antenna corner), then the four side
-switches, then the side contacts on the tabs. The Wi-Fi module lies on the underside, diagonally in the top left corner with its antenna outwards; that corner has no copper on either side.
+Plain python + shapely. Origin: board centre, y down, mm. Top copper: LEDs in four rows, a 20 V ring at 31.6 to 33.6 mm (open at the antenna corner), then straight
+out to the side contacts on the tabs. The Wi-Fi module lies on the underside, diagonally in the top left corner with its antenna outwards; that corner has no copper on either side.
 5 V and 3.3 V live in the free strip between LED rows 2 and 3, module helpers between rows 1 and 2. Bottom copper: ground with a few crossings."""
 import sys, json, math, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbedge"))
-from side import side
+from side import side_live
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 def rot(p, th, o=(0, 0)):                 # a footprint's local point on the board, KiCad angle th
@@ -39,7 +39,7 @@ for a, b in ((104, 201), (204, 301), (304, 401)): p, q = D_(a), I_(b); x = math.
 # ---- four sides, clockwise from the top. Frame S: t along the edge, to the right seen from outside; r outwards. Pins on the +t half, blocks on the -t half
 for k, a in enumerate((180, 90, 0, -90), 1):
     S = lambda t, r: (r * round(math.sin(math.radians(a)), 9) + t * round(math.cos(math.radians(a)), 9), r * round(math.cos(math.radians(a)), 9) - t * round(math.sin(math.radians(a)), 9))
-    side(k, a, S, globals())
+    side_live(k, a, S, globals())
 out = unary_union([box(-H, -H, H, H), box(-TAB, -FACE, TAB, FACE), box(-FACE, -TAB, FACE, TAB)])
 U4, TH = (-24.75, -24.75), 45; M = lambda x, y: rot((-x, y), TH, U4)          # the module lies on the underside, so its own x is mirrored
 ant = Polygon([M(-15, -5.4), M(15, -5.4), M(15, -40), M(-15, -40)]).union(Polygon([(-60, -60), (-22, -60), (-22, -36), (-36, -22), (-60, -22)]))        # nothing around or in front of the antenna
@@ -74,18 +74,19 @@ pt("U1", 0, 0); pt("C2", 0, 2.45); pt("C1", 0, 4.45); pt("R2", -3.6, -.8, 90); p
 tr("START", .25, (-1.14, 0), (-3.6, 0)); tr("START", .25, (-3.6, -.02), (-3.6, 1.47)); gnd((-3.6, -1.57), (-4.9, -1.57))
 Z("GND", 22, TB(.4, .68, 2.0, 5.5), TB(.4, 2.6, 4.2, 5.5)); via("GND", *[(x, y) for x in (2.8, 3.7) for y in (3.1, 4.0, 4.9)])
 pt("L1", 5.4, 0); Z("SW", 23, TB(.7, -.32, 2.4, .32), TB(2.2, -3.5, 4.2, 1.2)); pt("C3", 1.93, -3.1); tr("BOOT", .3, (1.14, -.95), (1.14, -3.1))
-tr("5V", .25, (-1.14, -.95), (-1.14, -4.3)); tr("5V", .6, (7.2, -2.6), (5.5, -4.45), (-1.9, -4.45), (-4.4, -3.2), (-6.4, -3.2), (-8.2, -1.35), (-9.75, -1.35))
-Z("5V", 21, TB(6.5, -2.8, 13.0, 1.95), TB(12.5, -2.8, 18.0, .7), TB(16.75, .3, 17.6, 2.4)); pt("C4", 9.4, -3.1, 90); pt("C5", 11.4, -3.1, 90); pt("TP1", 10.4, 0)
+tr("5V", .25, (-1.14, -.95), (-1.14, -4.3)); tr("5V", .6, (7.2, -2.6), (5.5, -4.45), (-1.9, -4.45), (-4.4, -3.2), (-6.4, -3.2), (-7.7, -4.5), (-13.3, -4.5), (-13.85, -4.05))
+Z("5V", 21, TB(6.5, -2.8, 13.0, 1.95), TB(12.5, -2.8, 18.7, .7), TB(12.5, .5, 15.3, 5.2), TB(12.5, 3.95, 17.1, 5.2)); pt("C4", 9.4, -3.1, 90); pt("C5", 11.4, -3.1, 90); pt("TP1", 10.4, 0)
 tr("GND", .6, (9.4, -4.05), (9.7, -5.3)); gnd((11.4, -4.05), (12.6, -5.0), w=.6)
-pt("U2", 16.2, 3.0, -90); gnd((16.2, 1.86), (16.2, 3.0)); pt("R3", 16.2, 5.9, 0); tr("ILIM", .25, (16.2, 4.14), (16.2, 5.2), (15.4, 5.9)); gnd((17.0, 5.9), (17.0, 7.15))
-pt("C8", 20.0, 3.5, 0); gnd((20.95, 3.5), (21.9, 2.9), w=.5); Z("5V_LED", 24, TB(16.8, 3.6, 20.1, 5.3)); e0 = (13.9, 2.7); via("LED_EN", e0, d=.5); tr("LED_EN", .25, (15.25, 1.86), (14.6, 1.95), e0)
-pt("TP2", 21.5, -1.5); pt("TP4", -14.0, 16.5); gnd((-14.0, 16.5), (-12.4, 16.5), w=.6)
+pt("Q6", 17.4, 4.0); Z("5V_LED", 24, TB(17.7, 3.4, 21.0, 5.3)); pt("C8", 21.4, 4.0, 0); gnd((22.35, 4.0), (23.5, 3.7), w=.5)
+pt("R15", 16.46, .7, -90); pt("C15", 18.0, .7, -90); tr("LED_GATE", .25, (16.46, 3.05), (16.46, 1.525), (18.0, 1.525), (19.475, 1.525)); pt("R17", 20.3, 1.525)
+pt("Q7", 21.125, -1.2, -90); tr("LED_PULL", .25, (21.125, -.26), (21.125, 1.525)); gnd((20.175, -2.14), (19.2, -2.2)); pt("R3", 24.4, -2.14, 180); tr("LED_ON", .25, (22.075, -2.14), (23.575, -2.14))
+e0 = (26.3, -2.14); via("LED_EN", e0, d=.5); tr("LED_EN", .25, (25.225, -2.14), e0)
+pt("TP2", 25.3, 1.2); pt("TP4", -14.0, 16.5); gnd((-14.0, 16.5), (-12.4, 16.5), w=.6)
 
 # ---- 3.3 V supply, left of the converter
-pt("D2", -11.4, -1.35); pt("D3", -13.05, -4.34); pt("C11", -14.7, -1.65, 90); pt("U3", -17.5, -1.95, 180); pt("C12", -21.1, -1.95, 90)
-tr("5V_OR", .4, (-14.7, -4.34), (-14.2, -4.3), (-13.3, -3.4), (-13.05, -1.35)); tr("5V_OR", .5, (-13.05, -1.35), (-14.7, -1.18), (-16.36, -1.0)); tr("5V_OR", .3, (-14.7, -4.34), (-16.36, -3.5), (-16.36, -2.9))
-tr("GND", .3, (-16.36, -1.95), (-15.55, -2.2), (-14.7, -2.72)); via("GND", (-15.55, -2.25), d=.5); gnd((-21.1, -2.9), (-20.0, -3.25))
-tr("3V3", .6, (-18.64, -1.0), (-21.1, -1.0), (-22.4, -1.0), (-22.4, -4.5), (-21.75, -5.15), (-17.2, -5.45), (-16.1, -6.2)); pt("TP3", -24.3, -2.3); tr("3V3", .5, (-22.4, -2.3), (-24.3, -2.3))
+pt("U3", -17, -1.75, 180); pt("C11", -10.6, -3.72, -90); gnd((-10.6, -2.95), (-9.4, -2.9)); gnd((-13.85, .55), (-12.2, .55), w=.6)
+Z("3V3", 21, TB(-23.0, -4.7, -19.2, -1.2), TB(-22.0, -2.6, -13.0, -.9)); pt("C12", -23.2, -1.9, 180); gnd((-24.15, -1.9), (-25.4, -1.9), w=.5); pt("TP3", -22.9, -4.2)
+pt("D1", -10.6, .6, 90); gnd((-10.6, -1.05), (-9.3, -1.3), w=.5); tr("3V3", .6, (-16.1, -1.75), (-16.1, -6.2))
 h0, h1 = (-16.1, -6.2), (-14.3, -11.4); via("3V3", h0, h1); tr("3V3", .6, h0, (-14.3, -8.0), h1, layer=B); tr("3V3", .6, h1, (-14.3, -17.8), (-13.4, -18.7), (-13.4, -19.6), (-12.65, -20.5))
 
 # ---- Wi-Fi module on the underside, diagonal, antenna towards the corner; its helpers sit on top, around the inner end
@@ -97,7 +98,7 @@ e3 = (-19.2, -21.4); via("EN", e3, d=.5); tr("EN", .25, pad(1), M(-6, -3.5), M(-
 pt("R5", -17.5, -20.7, 180); pt("C13", -17.5, -22.2); tr("EN", .25, e3, (-18.33, -20.7)); tr("EN", .25, e3, (-18.28, -22.2)); gnd((-16.72, -22.2), (-15.8, -22.6))
 m7 = (-12.2, -17.2); via("MCU_LED_EN", m7, d=.5); tr("MCU_LED_EN", .25, pad(7), M(-6, 8.5), M(-4, 10.5), M(-4, 13.4), m7, layer=B); pt("R12", -10.4, -17.2); pt("R4", -10.4, -15.7); tr("MCU_LED_EN", .25, m7, (-11.23, -17.2)); tr("3V3", .4, (-14.3, -15.7), (-11.23, -15.7))
 e1 = (-8.7, -15.7); via("LED_EN", e1, d=.5); tr("LED_EN", .25, (-9.57, -17.2), (-9.57, -15.7), e1)
-w0, w1 = (6.9, -15.7), (9.3, -15.7); via("LED_EN", w0, w1, d=.5); tr("LED_EN", .25, e1, w0, layer=B); tr("LED_EN", .25, w0, w1); tr("LED_EN", .25, w1, (17.6, -15.7), (17.6, -.7), (14.2, 2.7), e0, layer=B)
+w0, w1 = (6.9, -15.7), (9.3, -15.7); via("LED_EN", w0, w1, d=.5); tr("LED_EN", .25, e1, w0, layer=B); tr("LED_EN", .25, w0, w1); tr("LED_EN", .25, w1, (17.6, -15.7), (17.6, -3.6), (24.84, -3.6), e0, layer=B)
 # boot pins: vias just inside the pad row
 a0, a1, a2 = M(5.6, 8.5), M(5.6, 6.5), M(5.6, 4.5); via("BOOT_LOW", a0, d=.5); via("BOOT_HIGH", a1, d=.5); via("BUTTON", a2, d=.5); tr("BOOT_LOW", .25, pad(16), a0, layer=B); tr("BOOT_HIGH", .25, pad(17), a1, layer=B); tr("BUTTON", .25, pad(18), a2, layer=B)
 pt("R11", -22.7, -13.4, -90); tr("BOOT_LOW", .25, a0, (-22.7, -14.23)); gnd((-22.7, -12.58), (-21.2, -12.3))
@@ -112,7 +113,7 @@ tr("SET_TX", .25, t1, (7.2, -14.9), (8.08, -15.8), (8.08, -18.0), layer=B); tr("
 place["J7"] = (10.62, -18.0, -90); place["J8"] = (-4.5, -17.8, 180, 1); via("GND", (-8.3, -18.0), d=.5); tr("GND", .3, (-5.77, -17.165), (-6.4, -17.8), (-7.8, -17.8), (-8.3, -18.0), layer=B); tr("GND", .3, (-8.3, -18.0), (-9.2, -18.8), (-10.8, -18.8))
 b0, b1, b2 = (-19.35, -18.6), (-8.35, -16.7), (-2.6, -18.8); via("BUTTON", b0, b1, b2, d=.5); tr("BUTTON", .25, (-20.73, -17.9), b0); tr("BUTTON", .25, b0, M(0, 8.5), M(0, 12.9), (-9.8, -15.6), (-9.1, -16.5), b1, layer=B); tr("BUTTON", .25, b1, (-8.1, -17.2), (-7.5, -17.8), (-3.4, -17.8), b2); tr("BUTTON", .25, b2, (-3.23, -18.435), layer=B)
 k0 = (-.9, -18.2); via("3V3", k0, d=.5); tr("3V3", .3, (-3.23, -17.165), (-2.9, -16.95), (-1.1, -16.95), k0, layer=B); tr("3V3", .3, k0, (-.9, -19.9))
-u0, u1 = (10.62, -12.9), (-12.85, -5.65); via("USB_5V", u0, u1, d=.5); tr("USB_5V", .5, (10.62, -18.0), u0); tr("USB_5V", .5, u0, (-9.6, -12.9), (-12.85, -9.65), u1, layer=B); tr("USB_5V", .4, u1, (-11.4, -4.34))
+u0, u1 = (10.62, -12.9), (-12.85, -5.65); via("5V", u0, u1, d=.5); tr("5V", .5, (10.62, -18.0), u0); tr("5V", .5, u0, (-9.6, -12.9), (-12.85, -9.65), u1, layer=B); tr("5V", .4, u1, (-12.85, -4.6))
 # 3.3 V to 5 V for the LED data, beside the first LED
 d1 = (11.0, 19.15); via("LED_DATA_3V3", d1, d=.5); tr("LED_DATA_3V3", .25, d1, (16.6, 19.15), (17.0, 18.75), (17.0, 17.64)); place["R9"] = (12.75, 18.45, 90)
 pt("U5", 17.0, 16.5, 90); pt("C9", 14.5, 16.3, -90); tr("5V_LED", .4, (16.05, 15.36), (14.5, 15.52)); tr("GND", .3, (16.05, 17.64), (14.5, 17.07)); gnd((14.5, 17.07), (13.5, 17.05), w=.3); tr("GND", .3, (13.5, 17.05), (12.75, 17.6)); gnd((17.95, 17.64), (18.9, 17.3), w=.3)
@@ -121,9 +122,9 @@ pt("R10", 22.2, 16.4); tr("LED_DATA_5V", .25, (17.95, 15.36), (20.3, 15.36), (21
 X6, Y6 = 22.0, -16.0; pt("U6", X6, Y6); pt("C14", X6, -18.6); q0 = (20.0, -19.9); via("3V3", q0, d=.5); tr("3V3", .4, v8, (-10.2, -19.9), q0); tr("3V3", .3, q0, (X6 - .78, -18.6)); tr("3V3", .2, (X6 - .78, -18.6), (X6 - .78, Y6 - 1.6), (X6, Y6 - .8), (X6, Y6), (X6 + .7, Y6)); tr("GND", .2, (X6 - .7, Y6 - .5), (X6 - 1.6, Y6))
 gnd((X6 + .78, -18.6), (X6 + 1.9, -18.6)); via("GND", (X6 - 1.6, Y6), (X6 + 1.1, Y6 + 1.3), d=.5); pt("R14", 25.8, -16.6); pt("R13", 25.8, -18.4, 180); tr("TRIP_60C", .2, (X6 + .7, Y6 - .5), (24.6, Y6 - .5), (24.97, -16.6), (24.97, -18.4)); gnd((26.63, -16.6), (27.6, -16.6)); tr("3V3", .3, (26.63, -18.4), (27.6, -18.4)); via("3V3", (27.6, -18.4), d=.5); tr("3V3", .4, q0, (26.1, -19.9), (27.6, -18.4), layer=B); tr("GND", .2, (X6 - .7, Y6), (X6 - 1.6, Y6)); tr("GND", .2, (X6 + .7, Y6 + .5), (X6 + 1.1, Y6 + 1.3))
 e2 = (X6 - .7, Y6 + 1.6); via("LED_EN", e2, d=.5); tr("LED_EN", .2, (X6 - .7, Y6 + .5), e2); tr("LED_EN", .25, e2, (20.4, -15.3), (17.6, -15.3), layer=B)
-texts += [("RGBTILE REV H", 3.6, 16.5, 1.3), ("R13: 60C", 25.8, -14.9, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("BUTTON", -18.5, -14.9, .8), ("LED5V", 21.5, -3.2, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -27.0, -2.3, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
+texts += [("RGBTILE REV I", 3.6, 16.5, 1.3), ("R13: 60C", 25.8, -14.9, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("BUTTON", -18.5, -14.9, .8), ("LED5V", 25.6, 2.9, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
   ("PARK BOARD", 0, 13, 1.8, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 17, 1.2, 0, 1), ("PLASTIC SCREW HERE", -33.5, -40.9, .9, 0, 1), ("NAME ____________", 0, 21, 1.5, 0, 1)]
-show = ["U1", "U2", "F1", "L1"]; refs = {"U1": (-2.2, -2.6), "U2": (18.9, 2.1), "L1": (5.4, 2.95), "F1": (-22.0, 1.0)}
+show = ["U1", "Q6", "F1", "L1"]; refs = {"U1": (-2.2, -2.6), "Q6": (15.0, 6.2), "L1": (5.4, 2.95), "F1": (-22.0, 1.0)}
 def ring(p): return [[round(x, 4), round(y, 4)] for x, y in p.simplify(0.003).exterior.coords[:-1]]
 Zo = []
 for z in zones:

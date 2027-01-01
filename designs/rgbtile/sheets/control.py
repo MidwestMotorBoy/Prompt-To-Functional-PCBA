@@ -12,7 +12,7 @@ def draw(s):
     s.para("Short press: light on or off. Hold 6 s: open the setup Wi-Fi. Hold longer than 10 s: erase all settings. Hold while power comes on: load firmware through the setup holes.", 112, 27, 44)
     s.title("First firmware only", 112, 38); s.add("J7", 130, 47, text=(133, 44, "l")); s.w("U4.GPIO1/TXD", (102, 47)); s.lab("MCU_TX", (86, 47), "r"); s.h("R7", 47, 102, 110, flip=True, text="t"); s.w((110, 47), "J7.2"); s.lab("SET_TX", (112, 47), "r")
     s.w("U4.GPIO3/RXD", (90, 49)); s.w((90, 49), (90, 53)); s.w((90, 53), (102, 53)); s.h("R6", 53, 102, 110, flip=True, text="b"); s.w((110, 53), (123, 53), (123, 48), "J7.3"); s.lab("SET_RX", (112, 53), "r")
-    s.w("J7.1", (125, 46), (125, 42)); s.lab("USB_5V", (125, 42), "r"); s.w("J7.4", (126, 49), (126, 53)); gnd(126, 53)
+    s.w("J7.1", (125, 46), (125, 42)); s.pwr("5V", (125, 42)); s.w("J7.4", (126, 49), (126, 53)); gnd(126, 53)
     s.para("Four bare holes, or the Tag-Connect pads on the underside, for a USB serial adapter with 3.3 V signals. Used once per board. Later updates come over Wi-Fi.", 135, 48, 25)
     s.title("Tag-Connect", 129.5, 56.5); s.add("J8", 150, 58, text=(125, 60.3, "l"))
     s.w("J8.1", (146, 57)); s.pwr("3V3", (146, 57)); s.w((119, 47), (119, 58), "J8.3"); s.w("J8.5", (146, 59)); gnd(146, 59); s.w((123, 53), (123, 62), (157, 62), (157, 58), "J8.4"); s.w("J8.6", (154, 59)); s.lab("EN", (154, 59), "r"); s.w("J8.2", (154, 57)); s.lab("BUTTON", (154, 57), "r")

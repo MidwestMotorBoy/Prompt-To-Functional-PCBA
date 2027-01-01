@@ -18,11 +18,17 @@
    47.8
   ],
   "copper_layers": 2,
-  "holes": 70,
+  "holes": 60,
   "min_drill": 0.3,
   "large_pads": [
    {
-    "pad": "P13.1, net HERE1",
+    "pad": "P12.1, net GND",
+    "mm2": 7.79,
+    "paste": 0.0,
+    "vias": 1
+   },
+   {
+    "pad": "P11.1, net 20V",
     "mm2": 7.79,
     "paste": 0.0,
     "vias": 1
@@ -34,14 +40,8 @@
     "vias": 1
    },
    {
-    "pad": "F1.1, net VBUS",
-    "mm2": 4.37,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "F1.2, net 20V",
-    "mm2": 4.37,
+    "pad": "B11.1, net 20V",
+    "mm2": 21.84,
     "paste": 1.0,
     "vias": 0
    },
@@ -52,25 +52,7 @@
     "vias": 0
    },
    {
-    "pad": "B11.1, net EDGE1",
-    "mm2": 21.84,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "P12.1, net GND",
-    "mm2": 7.79,
-    "paste": 0.0,
-    "vias": 1
-   },
-   {
-    "pad": "P11.1, net EDGE1",
-    "mm2": 7.79,
-    "paste": 0.0,
-    "vias": 1
-   },
-   {
-    "pad": "D1.1, net VBUS",
+    "pad": "D1.1, net 20V",
     "mm2": 5.7,
     "paste": 1.0,
     "vias": 0
@@ -78,12 +60,6 @@
    {
     "pad": "D1.2, net GND",
     "mm2": 5.7,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B13.1, net DETECT1",
-    "mm2": 21.84,
     "paste": 1.0,
     "vias": 0
    },
@@ -96,46 +72,6 @@
   ]
  },
  "findings": [
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "top paste",
-   "what": "SMD pad with no paste (P13.1, net HERE1, 7.79 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    161.0,
-    125.4
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "top paste",
-   "what": "P13.1, net HERE1: only 0 % paste on a 7.8 mm2 pad with vias: the part may float",
-   "at": [
-    161.0,
-    125.4
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "top paste",
-   "what": "SMD pad with no paste (U1.11, net GND, 6.93 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    153.5,
-    86.2
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "top paste",
-   "what": "U1.11, net GND: only 0 % paste on a 6.9 mm2 pad with vias: the part may float",
-   "at": [
-    153.5,
-    86.2
-   ]
-  },
   {
    "check": "paste",
    "severity": "warn",
@@ -160,7 +96,7 @@
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
-   "what": "SMD pad with no paste (P11.1, net EDGE1, 7.79 mm2): check it is a test pad or meant to be bare",
+   "what": "SMD pad with no paste (P11.1, net 20V, 7.79 mm2): check it is a test pad or meant to be bare",
    "at": [
     166.0,
     125.4
@@ -170,10 +106,30 @@
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
-   "what": "P11.1, net EDGE1: only 0 % paste on a 7.8 mm2 pad with vias: the part may float",
+   "what": "P11.1, net 20V: only 0 % paste on a 7.8 mm2 pad with vias: the part may float",
    "at": [
     166.0,
     125.4
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (U1.11, net GND, 6.93 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    153.5,
+    86.2
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "U1.11, net GND: only 0 % paste on a 6.9 mm2 pad with vias: the part may float",
+   "at": [
+    153.5,
+    86.2
    ]
   },
   {
