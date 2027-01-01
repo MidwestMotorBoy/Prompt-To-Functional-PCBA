@@ -10,6 +10,8 @@ You need a USB-C charger with a 20 V output (45 W or more; nearly every laptop c
 3. Open https://wled-install.github.io in Chrome or Edge. Pick WLED 16.0.1 and the ESP8266 build for 4 MB (the file named "ESP8266", not "ESP02", which is for 2 MB). Choose a full erase, then install.
 4. Unplug the adapter.
 
+**With a Tag-Connect cable instead:** use the six pads on the underside marked TAG-CONNECT 3.3V ONLY. The cable must be a TC2030-NL type with 3.3 V on pin 1, such as TC2030-NL-CIC-FT232H-3V3. One with 5 V on pin 1 destroys the Wi-Fi module. Leave the 20 V off. Press the cable on, hold BUTTON on the top while the installer connects, then let go. Keep the cable pressed until the install ends.
+
 Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 
 ## 2. Join your Wi-Fi
@@ -32,7 +34,7 @@ Leave JP1 open if you can: if something goes wrong, half the power is there to h
 | Setting | Value |
 |---|---|
 | Type | WS281x (RGB) |
-| Length | 15 |
+| Length | 16 |
 | Data GPIO | 3 |
 | Color order | GRB |
 | Maximum current | **160 mA** for every park. WLED 16.0.1 keeps 80 mA of this number for the Wi-Fi module, so 160 gives the LEDs 80 mA, the limit for heat. A setting of 80 would leave the LEDs almost dark. Raise it only after a closed tile has been measured, and never above 240 mA (160 mA of LEDs): each park's own fuse is chosen for that |
@@ -42,7 +44,7 @@ Leave JP1 open if you can: if something goes wrong, half the power is there to h
 
 White: the LEDs mix it from red, green and blue, and all three at full look a little warm or pink through the print. Start from red 150, green 210, blue 255, adjust by eye, and save it as a preset. This is a guess to start from, not a measured value.
 
-Rows, in WLED's numbering: 0 to 2, 3 to 6 (back again), 7 to 10, 11 to 14 (back again).
+Rows, in WLED's numbering: 0 to 3, 4 to 7 (back again), 8 to 11, 12 to 15 (back again).
 If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than its heat cut-off (50 C, or 60 C with R13 fitted) and will come back by itself. Check the maximum current, then turn the light off and on.
 If only the park beside the power board goes dark and comes back, it got too warm passing on everyone's power. Leave one of its sides open, or set it dimmer.
 If one park alone stays dark, its own fuse may have acted. Take it away from the group; if it is dark again after a few minutes of cooling, it has a fault.

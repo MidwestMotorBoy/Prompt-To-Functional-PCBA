@@ -1,4 +1,4 @@
-"""rgbtile: the one board in every 4 inch square park tile. 97.6 mm across its four side tabs, 15 addressable red-green-blue LEDs, an ESP-12F (ESP8266) module
+"""rgbtile: the one board in every 4 inch square park tile. 97.6 mm across its four side tabs, 16 addressable red-green-blue LEDs, an ESP-12F (ESP8266) module
 that runs WLED (Wi-Fi, updates over the air, its own device in Home Assistant). Each of the four sides has three flat spring pins and three metal blocks at the board's edge,
 and a switch that keeps it dead until a neighbour is there. The LED supply latches off above about 0.35 A, so a wrong setting in the app cannot overheat the PLA around it.
 Asked for by Logan 2026-12-31. README.md has the choices and their reasons."""
@@ -61,7 +61,7 @@ with block("Power"):
 
 with block("Controller"):
     section("Wi-Fi module")
-    m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads")
+    m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads", ByHand="It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart")
     en, boot, io15, io2 = Net("EN"), Net("BUTTON"), Net("BOOT_LOW"), Net("BOOT_HIGH"); volts(3.4, en, boot, io15, io2)
     m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["GPIO13"] += mcu_en; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15; m["~{RST}"] += en; m["GPIO2"] += io2      # DOIT sheet p.9: RST and GPIO2 need pull-ups. RST shares R5; R16 also keeps the module's blue light off
     for p in m.pins:
@@ -72,6 +72,8 @@ with block("Controller"):
     R("R6", "470R 1%", "0603", rx_h, din3, **R470); R("R7", "470R 1%", "0603", tx_h, txd, **R470)
     j = part("Connector_Generic", "Conn_01x04", "J7", "DNP SETUP", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", LCSC="", MPN="", Notes="four holes, nothing fitted: a USB serial adapter with 3.3 V signals goes in for the first firmware")
     j[1] += vusb; j[2] += tx_h; j[3] += rx_h; j[4] += gnd
+    t = part("Connector", "TC2030", "J8", "DNP TAG-CONNECT", "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", LCSC="", MPN="", Notes="bare pads on the underside, same pinout as Tag-Connect's USB serial cables with 3.3 V on pin 1")
+    t[1] += v3; t[2] += boot; t[3] += tx_h; t[4] += rx_h; t[5] += gnd; t[6] += en          # named from the adapter: 3 is its RXD, 4 its TXD, 6 its RTS, which resets the module. 2 is CTS, an input, on Tag-Connect's own USB cable (hold BUTTON then); a plain TC2030 cable on an adapter with DTR there needs no button
     heat("U4", 0.26, "3.3 V x 0.08 A on average")
 
     section("Heat cut-off")                      # open drain on LED_EN: wins over the module, whose pin comes through R12
@@ -94,9 +96,9 @@ with block("Controller"):
     section("Test points")
     for k, (n, v) in enumerate(((v5, "5V"), (vled, "5V_LED"), (v3, "3V3"), (gnd, "GND"), (data, "LED DATA")), 1): tp(k, n, v)
 
-# the chain: four rows, there and back again. Row 1 has three LEDs: the Wi-Fi module's antenna takes the fourth place
+# the chain: four rows, there and back again, from the bottom right corner up
 chain = data
-for row, count in enumerate((3, 4, 4, 4), 1):
+for row, count in enumerate((4, 4, 4, 4), 1):
     with block(f"Row {row}"):
         for i in range(1, count + 1):
             if i == 1: section(f"LEDs, row {row}")
@@ -105,7 +107,7 @@ for row, count in enumerate((3, 4, 4, 4), 1):
             if n == 404: led["DOUT"] += NC
             else: chain = Net(f"DO{n}"); declare(chain, kind="switching", swing_v=5, edge_ns=20, max_v=5.2, normal_v=5.05); led["DOUT"] += chain
             C(f"C{n}", "100n 50V", "0603", vled, gnd, serves=f"D{n}.VDD", **C100N)
-            heat(f"D{n}", 0.08, "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted", pads=["1", "3"])
+            heat(f"D{n}", 0.08, "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted", pads=["1", "3"])
 
 if __name__ == "__main__":
     comps, nets = build(sys.argv[1] if len(sys.argv) > 1 else "out"); print(len(comps), "parts,", len(nets), "nets")

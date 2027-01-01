@@ -2294,6 +2294,29 @@
     "ki_fp_filters": "Connector*:*_1x??_*"
    }
   },
+  "J8": {
+   "value": "DNP TAG-CONNECT",
+   "footprint": "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical",
+   "lib": "Connector:TC2030",
+   "sheet": "/Wi-Fi control/",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pads on the underside, same pinout as Tag-Connect's USB serial cables with 3.3 V on pin 1",
+    "Footprint": "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pads on the underside, same pinout as Tag-Connect's USB serial cables with 3.3 V on pin 1",
+    "Sheetname": "Wi-Fi control",
+    "Sheetfile": "control.kicad_sch",
+    "ki_keywords": "Debug plug-of-nails",
+    "ki_fp_filters": "*TC2030*"
+   }
+  },
   "R5": {
    "value": "10k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -2505,6 +2528,7 @@
    "lib": "RF_Module:ESP-12E",
    "sheet": "/Wi-Fi control/",
    "fields": {
+    "ByHand": "It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart",
     "LCSC": "C19949064",
     "MPN": "ESP-12F",
     "Notes": "DOIT. C82891 (Ai-Thinker) has the same pads",
@@ -2513,6 +2537,7 @@
     "Description": ""
    },
    "props": {
+    "ByHand": "It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart",
     "LCSC": "C19949064",
     "MPN": "ESP-12F",
     "Notes": "DOIT. C82891 (Ai-Thinker) has the same pads",
@@ -2547,7 +2572,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2558,7 +2583,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2568,7 +2593,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2579,7 +2604,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2589,7 +2614,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2600,7 +2625,28 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
+    "Sheetfile": "leds.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C104": {
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/16 LEDs in one data chain/",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2610,7 +2656,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2621,7 +2667,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2631,7 +2677,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2642,7 +2688,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2652,7 +2698,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2663,7 +2709,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2673,7 +2719,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2684,7 +2730,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2694,7 +2740,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2705,7 +2751,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2715,7 +2761,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2726,7 +2772,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2736,7 +2782,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2747,7 +2793,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2757,7 +2803,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2768,7 +2814,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2778,7 +2824,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2789,7 +2835,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2799,7 +2845,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2810,7 +2856,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2820,7 +2866,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2831,7 +2877,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2841,7 +2887,7 @@
    "value": "100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
@@ -2852,7 +2898,7 @@
    "props": {
     "LCSC": "C14663",
     "MPN": "CC0603KRX7R9BB104",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "cap capacitor",
     "ki_fp_filters": "C_*"
@@ -2862,7 +2908,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -2875,7 +2921,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -2885,7 +2931,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -2898,7 +2944,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -2908,7 +2954,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -2921,7 +2967,30 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
+    "Sheetfile": "leds.kicad_sch",
+    "ki_keywords": "RGB LED NeoPixel addressable",
+    "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
+   }
+  },
+  "D104": {
+   "value": "XL-5050RGBC",
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "sheet": "/16 LEDs in one data chain/",
+   "fields": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C22461793",
+    "MPN": "XL-5050RGBC-2812B-S",
+    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -2931,7 +3000,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -2944,7 +3013,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -2954,7 +3023,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -2967,7 +3036,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -2977,7 +3046,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -2990,7 +3059,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3000,7 +3069,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -3013,7 +3082,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3023,7 +3092,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -3036,7 +3105,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3046,7 +3115,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -3059,7 +3128,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3069,7 +3138,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -3082,7 +3151,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3092,7 +3161,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -3105,7 +3174,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3115,7 +3184,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -3128,7 +3197,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3138,7 +3207,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -3151,7 +3220,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3161,7 +3230,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -3174,7 +3243,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3184,7 +3253,7 @@
    "value": "XL-5050RGBC",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "sheet": "/15 LEDs in one data chain/",
+   "sheet": "/16 LEDs in one data chain/",
    "fields": {
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
@@ -3197,7 +3266,7 @@
     "LCSC": "C22461793",
     "MPN": "XL-5050RGBC-2812B-S",
     "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Sheetname": "15 LEDs in one data chain",
+    "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
@@ -3205,9 +3274,9 @@
   }
  },
  "nets": {
-  "/15 LEDs in one data chain/DO103": [
+  "/16 LEDs in one data chain/DO104": [
    [
-    "D103",
+    "D104",
     "2",
     "DOUT_2"
    ],
@@ -3217,7 +3286,7 @@
     "DIN_4"
    ]
   ],
-  "/15 LEDs in one data chain/DO204": [
+  "/16 LEDs in one data chain/DO204": [
    [
     "D204",
     "2",
@@ -3229,7 +3298,7 @@
     "DIN_4"
    ]
   ],
-  "/15 LEDs in one data chain/DO304": [
+  "/16 LEDs in one data chain/DO304": [
    [
     "D304",
     "2",
@@ -3917,6 +3986,11 @@
   ],
   "/Wi-Fi control/BUTTON": [
    [
+    "J8",
+    "2",
+    ""
+   ],
+   [
     "R8",
     "2",
     ""
@@ -3936,6 +4010,11 @@
    [
     "C13",
     "1",
+    ""
+   ],
+   [
+    "J8",
+    "6",
     ""
    ],
    [
@@ -4007,6 +4086,11 @@
     "Pin_3_3"
    ],
    [
+    "J8",
+    "4",
+    ""
+   ],
+   [
     "R6",
     "1",
     ""
@@ -4017,6 +4101,11 @@
     "J7",
     "2",
     "Pin_2_2"
+   ],
+   [
+    "J8",
+    "3",
+    ""
    ],
    [
     "R7",
@@ -4042,6 +4131,11 @@
    ],
    [
     "C7",
+    "1",
+    ""
+   ],
+   [
+    "J8",
     "1",
     ""
    ],
@@ -4150,6 +4244,11 @@
     ""
    ],
    [
+    "C104",
+    "1",
+    ""
+   ],
+   [
     "C201",
     "1",
     ""
@@ -4231,6 +4330,11 @@
    ],
    [
     "D103",
+    "1",
+    "VDD_1"
+   ],
+   [
+    "D104",
     "1",
     "VDD_1"
    ],
@@ -4544,6 +4648,11 @@
     ""
    ],
    [
+    "C104",
+    "2",
+    ""
+   ],
+   [
     "C11",
     "2",
     ""
@@ -4674,6 +4783,11 @@
     "VSS_3"
    ],
    [
+    "D104",
+    "3",
+    "VSS_3"
+   ],
+   [
     "D201",
     "3",
     "VSS_3"
@@ -4737,6 +4851,11 @@
     "J7",
     "4",
     "Pin_4_4"
+   ],
+   [
+    "J8",
+    "5",
+    ""
    ],
    [
     "P12",
@@ -4928,6 +5047,18 @@
    ],
    [
     "D103",
+    "4",
+    "DIN_4"
+   ]
+  ],
+  "Net-(D103-DOUT)": [
+   [
+    "D103",
+    "2",
+    "DOUT_2"
+   ],
+   [
+    "D104",
     "4",
     "DIN_4"
    ]

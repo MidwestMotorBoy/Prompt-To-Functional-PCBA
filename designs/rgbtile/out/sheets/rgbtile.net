@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2027-01-01T01:46:31")
+		(date "2027-01-01T03:03:12")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -10,7 +10,7 @@
 			(tstamps "/")
 			(title_block
 				(title "Overview")
-				(company "rgbtile: Wi-Fi park board, 15 RGB LEDs, four 20 V sides")
+				(company "rgbtile: Wi-Fi park board, 16 RGB LEDs, four 20 V sides")
 				(rev)
 				(date)
 				(source "rgbtile.kicad_sch")
@@ -58,7 +58,7 @@
 			(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
 			(title_block
 				(title "Four sides")
-				(company "rgbtile: Wi-Fi park board, 15 RGB LEDs, four 20 V sides")
+				(company "rgbtile: Wi-Fi park board, 16 RGB LEDs, four 20 V sides")
 				(rev)
 				(date)
 				(source "sides.kicad_sch")
@@ -106,7 +106,7 @@
 			(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
 			(title_block
 				(title "Power")
-				(company "rgbtile: Wi-Fi park board, 15 RGB LEDs, four 20 V sides")
+				(company "rgbtile: Wi-Fi park board, 16 RGB LEDs, four 20 V sides")
 				(rev)
 				(date)
 				(source "power.kicad_sch")
@@ -154,7 +154,7 @@
 			(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
 			(title_block
 				(title "Wi-Fi control")
-				(company "rgbtile: Wi-Fi park board, 15 RGB LEDs, four 20 V sides")
+				(company "rgbtile: Wi-Fi park board, 16 RGB LEDs, four 20 V sides")
 				(rev)
 				(date)
 				(source "control.kicad_sch")
@@ -198,11 +198,11 @@
 		)
 		(sheet
 			(number "5")
-			(name "/15 LEDs in one data chain/")
+			(name "/16 LEDs in one data chain/")
 			(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			(title_block
-				(title "15 LEDs in one data chain")
-				(company "rgbtile: Wi-Fi park board, 15 RGB LEDs, four 20 V sides")
+				(title "16 LEDs in one data chain")
+				(company "rgbtile: Wi-Fi park board, 16 RGB LEDs, four 20 V sides")
 				(rev)
 				(date)
 				(source "leds.kicad_sch")
@@ -7484,6 +7484,92 @@
 			)
 		)
 		(comp
+			(ref "J8")
+			(value "DNP TAG-CONNECT")
+			(footprint "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical")
+			(fields
+				(field
+					(name "LCSC")
+				)
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Notes") "bare pads on the underside, same pinout as Tag-Connect's USB serial cables with 3.3 V on pin 1")
+				(field
+					(name "Footprint") "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TC2030")
+				(description "Tag-Connect’s 6-pins connector")
+			)
+			(property
+				(name "LCSC")
+				(value "")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Notes")
+				(value "bare pads on the underside, same pinout as Tag-Connect's USB serial cables with 3.3 V on pin 1")
+			)
+			(property
+				(name "Sheetname")
+				(value "Wi-Fi control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "Debug plug-of-nails")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "*TC2030*")
+			)
+			(sheetpath
+				(names "/Wi-Fi control/")
+				(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
+			)
+			(tstamps "0b7db14e-b95c-5579-b59a-470d432ebcbb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R5")
 			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
@@ -8130,6 +8216,8 @@
 			(footprint "RF_Module:ESP-12E")
 			(fields
 				(field
+					(name "ByHand") "It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart")
+				(field
 					(name "LCSC") "C19949064")
 				(field
 					(name "MPN") "ESP-12F")
@@ -8148,6 +8236,10 @@
 				(lib "RF_Module")
 				(part "ESP-12E")
 				(description "802.11 b/g/n Wi-Fi Module")
+			)
+			(property
+				(name "ByHand")
+				(value "It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart")
 			)
 			(property
 				(name "LCSC")
@@ -8364,7 +8456,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8379,7 +8471,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "ca83bbaa-d471-5856-988b-67bebb21a85e")
@@ -8430,7 +8522,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8445,7 +8537,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "a4639cf9-611e-58e8-ae8b-2e5a8a47a42f")
@@ -8496,7 +8588,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8511,10 +8603,76 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "ed80e50f-5276-5b51-9886-1a5f5744b2f3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C104")
+			(value "100n 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C14663")
+				(field
+					(name "MPN") "CC0603KRX7R9BB104")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
+			)
+			(property
+				(name "MPN")
+				(value "CC0603KRX7R9BB104")
+			)
+			(property
+				(name "Sheetname")
+				(value "16 LEDs in one data chain")
+			)
+			(property
+				(name "Sheetfile")
+				(value "leds.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/16 LEDs in one data chain/")
+				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
+			)
+			(tstamps "7d52c370-e386-5e25-8f2b-f41f414e0929")
 			(units
 				(unit
 					(name "A")
@@ -8562,7 +8720,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8577,7 +8735,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "4f704dd2-888c-5d7d-9d61-9f5d2002814a")
@@ -8628,7 +8786,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8643,7 +8801,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "83f6feb6-bf5f-54b9-8511-45d5fdef4ac8")
@@ -8694,7 +8852,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8709,7 +8867,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "3ae03e8c-e48e-57db-b591-952027875d94")
@@ -8760,7 +8918,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8775,7 +8933,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "141f3551-0657-59d4-8f24-ccb4ce517365")
@@ -8826,7 +8984,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8841,7 +8999,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "d9a9744f-6c3c-58bd-bc99-d6bf399fd1aa")
@@ -8892,7 +9050,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8907,7 +9065,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "2a7cb6bc-e2e3-567f-bca1-c6d55c85dd99")
@@ -8958,7 +9116,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -8973,7 +9131,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "623a1b76-aeee-570c-811d-7f9a9358609d")
@@ -9024,7 +9182,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9039,7 +9197,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "b027b4e8-dac1-5484-8328-9d24523f40c8")
@@ -9090,7 +9248,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9105,7 +9263,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "a8208a4e-8526-5e83-8fb3-adeead64a658")
@@ -9156,7 +9314,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9171,7 +9329,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "62088d98-2712-51d2-9f8c-4b28414b3d0d")
@@ -9222,7 +9380,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9237,7 +9395,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "693ab49b-5d08-5808-a7e0-f1a838922620")
@@ -9288,7 +9446,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9303,7 +9461,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "162769ae-77c9-5e5e-864a-0f4ae157c8f0")
@@ -9360,7 +9518,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9375,7 +9533,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "bc836c6b-ec01-58a3-8fbd-c810ae162e59")
@@ -9438,7 +9596,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9453,7 +9611,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "7df1e015-ba51-53b8-b2ca-2118e9ad9063")
@@ -9516,7 +9674,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9531,10 +9689,88 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "52ddc4ac-fbff-599e-a44e-0da5a2a2dddf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D104")
+			(value "XL-5050RGBC")
+			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
+			(fields
+				(field
+					(name "LCSC") "C22461793")
+				(field
+					(name "MPN") "XL-5050RGBC-2812B-S")
+				(field
+					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(field
+					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "LED")
+				(part "WS2812B")
+				(description "RGB LED with integrated controller")
+			)
+			(property
+				(name "LCSC")
+				(value "C22461793")
+			)
+			(property
+				(name "MPN")
+				(value "XL-5050RGBC-2812B-S")
+			)
+			(property
+				(name "Notes")
+				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+			)
+			(property
+				(name "Sheetname")
+				(value "16 LEDs in one data chain")
+			)
+			(property
+				(name "Sheetfile")
+				(value "leds.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "RGB LED NeoPixel addressable")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
+			)
+			(sheetpath
+				(names "/16 LEDs in one data chain/")
+				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
+			)
+			(tstamps "57a27045-3821-528d-88d0-9b24ba69ec81")
 			(units
 				(unit
 					(name "A")
@@ -9594,7 +9830,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9609,7 +9845,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "8af8e95b-0a03-5b56-9131-731eeff277de")
@@ -9672,7 +9908,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9687,7 +9923,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "8911dd46-3d06-5fca-b47d-91d3c0afdda0")
@@ -9750,7 +9986,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9765,7 +10001,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "d8e17f1e-d80a-56d8-892c-a5ed609cc3dd")
@@ -9828,7 +10064,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9843,7 +10079,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "5c08d034-f34a-5aa6-a559-f367f6c8c75a")
@@ -9906,7 +10142,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9921,7 +10157,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "9f1ec032-0ed1-5c50-94a8-40d43afbea1b")
@@ -9984,7 +10220,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -9999,7 +10235,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "8a4a0d95-9aee-5fd5-ac72-563d08bfdb9a")
@@ -10062,7 +10298,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -10077,7 +10313,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "3992895f-67dd-5ec9-bcca-e53542cc1c0a")
@@ -10140,7 +10376,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -10155,7 +10391,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "6288dc13-bd2e-5d21-bb81-6571b89b1d25")
@@ -10218,7 +10454,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -10233,7 +10469,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "642f4214-5cff-5932-a136-ac9c5e5fc955")
@@ -10296,7 +10532,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -10311,7 +10547,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "4c68b009-7f56-5924-b4ba-e3aa67eea68a")
@@ -10374,7 +10610,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -10389,7 +10625,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "1bd17159-6ba0-501c-908e-01c89d028310")
@@ -10452,7 +10688,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "15 LEDs in one data chain")
+				(value "16 LEDs in one data chain")
 			)
 			(property
 				(name "Sheetfile")
@@ -10467,7 +10703,7 @@
 				(value "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*")
 			)
 			(sheetpath
-				(names "/15 LEDs in one data chain/")
+				(names "/16 LEDs in one data chain/")
 				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			)
 			(tstamps "bdb6b54a-7e01-5ecb-aeaf-034259c66415")
@@ -10570,6 +10806,59 @@
 				(pin
 					(num "1")
 					(name "Pin_1")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Connector")
+			(part "TC2030")
+			(description "Tag-Connect’s 6-pins connector")
+			(docs "https://www.tag-connect.com/wp-content/uploads/bsk-pdf-manager/2019/12/TC2030-IDC-NL-Datasheet-Rev-B.pdf")
+			(footprints
+				(fp "*TC2030*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "TC2030")
+				(field
+					(name "Footprint") "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical")
+				(field
+					(name "Datasheet") "https://www.tag-connect.com/wp-content/uploads/bsk-pdf-manager/2019/12/TC2030-IDC-NL-Datasheet-Rev-B.pdf")
+				(field
+					(name "Description") "Tag-Connect’s 6-pins connector")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "")
 					(type "passive")
 				)
 			)
@@ -11411,10 +11700,10 @@
 	(nets
 		(net
 			(code "1")
-			(name "/15 LEDs in one data chain/DO103")
+			(name "/16 LEDs in one data chain/DO104")
 			(class "Default")
 			(node
-				(ref "D103")
+				(ref "D104")
 				(pin "2")
 				(pinfunction "DOUT_2")
 				(pintype "output")
@@ -11428,7 +11717,7 @@
 		)
 		(net
 			(code "2")
-			(name "/15 LEDs in one data chain/DO204")
+			(name "/16 LEDs in one data chain/DO204")
 			(class "Default")
 			(node
 				(ref "D204")
@@ -11445,7 +11734,7 @@
 		)
 		(net
 			(code "3")
-			(name "/15 LEDs in one data chain/DO304")
+			(name "/16 LEDs in one data chain/DO304")
 			(class "Default")
 			(node
 				(ref "D304")
@@ -12296,6 +12585,11 @@
 			(name "/Wi-Fi control/BUTTON")
 			(class "Default")
 			(node
+				(ref "J8")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R8")
 				(pin "2")
 				(pintype "passive")
@@ -12320,6 +12614,11 @@
 			(node
 				(ref "C13")
 				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "6")
 				(pintype "passive")
 			)
 			(node
@@ -12408,6 +12707,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J8")
+				(pin "4")
+				(pintype "passive")
+			)
+			(node
 				(ref "R6")
 				(pin "1")
 				(pintype "passive")
@@ -12421,6 +12725,11 @@
 				(ref "J7")
 				(pin "2")
 				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "3")
 				(pintype "passive")
 			)
 			(node
@@ -12450,6 +12759,11 @@
 			)
 			(node
 				(ref "C7")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -12573,6 +12887,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C104")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C201")
 				(pin "1")
 				(pintype "passive")
@@ -12656,6 +12975,12 @@
 			)
 			(node
 				(ref "D103")
+				(pin "1")
+				(pinfunction "VDD_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "D104")
 				(pin "1")
 				(pinfunction "VDD_1")
 				(pintype "power_in")
@@ -13015,6 +13340,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C104")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C11")
 				(pin "2")
 				(pintype "passive")
@@ -13148,6 +13478,12 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "D104")
+				(pin "3")
+				(pinfunction "VSS_3")
+				(pintype "power_in")
+			)
+			(node
 				(ref "D201")
 				(pin "3")
 				(pinfunction "VSS_3")
@@ -13223,6 +13559,11 @@
 				(ref "J7")
 				(pin "4")
 				(pinfunction "Pin_4_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "5")
 				(pintype "passive")
 			)
 			(node
@@ -13454,6 +13795,23 @@
 		)
 		(net
 			(code "52")
+			(name "Net-(D103-DOUT)")
+			(class "Default")
+			(node
+				(ref "D103")
+				(pin "2")
+				(pinfunction "DOUT_2")
+				(pintype "output")
+			)
+			(node
+				(ref "D104")
+				(pin "4")
+				(pinfunction "DIN_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "53")
 			(name "Net-(D201-DOUT)")
 			(class "Default")
 			(node
@@ -13470,7 +13828,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "54")
 			(name "Net-(D202-DOUT)")
 			(class "Default")
 			(node
@@ -13487,7 +13845,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "55")
 			(name "Net-(D203-DOUT)")
 			(class "Default")
 			(node
@@ -13504,7 +13862,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "56")
 			(name "Net-(D301-DOUT)")
 			(class "Default")
 			(node
@@ -13521,7 +13879,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "57")
 			(name "Net-(D302-DOUT)")
 			(class "Default")
 			(node
@@ -13538,7 +13896,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "58")
 			(name "Net-(D303-DOUT)")
 			(class "Default")
 			(node
@@ -13555,7 +13913,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "59")
 			(name "Net-(D401-DOUT)")
 			(class "Default")
 			(node
@@ -13572,7 +13930,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "60")
 			(name "Net-(D402-DOUT)")
 			(class "Default")
 			(node
@@ -13589,7 +13947,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "61")
 			(name "Net-(D403-DOUT)")
 			(class "Default")
 			(node
@@ -13606,7 +13964,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "62")
 			(name "Net-(U2-ILIM)")
 			(class "Default")
 			(node
@@ -13622,7 +13980,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "63")
 			(name "Net-(U6-TRIPSET1)")
 			(class "Default")
 			(node
@@ -13643,7 +14001,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "64")
 			(name "USB_5V")
 			(class "Default")
 			(node
@@ -13660,7 +14018,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "65")
 			(name "unconnected-(D404-DOUT-Pad2)")
 			(class "Default")
 			(node
@@ -13671,7 +14029,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "66")
 			(name "unconnected-(U2-~{FAULT}-Pad4)")
 			(class "Default")
 			(node
@@ -13682,7 +14040,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "67")
 			(name "unconnected-(U3-NC-Pad4)")
 			(class "Default")
 			(node
@@ -13693,7 +14051,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "68")
 			(name "unconnected-(U4-ADC-Pad2)")
 			(class "Default")
 			(node
@@ -13704,7 +14062,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "69")
 			(name "unconnected-(U4-CS0-Pad9)")
 			(class "Default")
 			(node
@@ -13715,7 +14073,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "70")
 			(name "unconnected-(U4-GPIO4-Pad19)")
 			(class "Default")
 			(node
@@ -13726,7 +14084,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "71")
 			(name "unconnected-(U4-GPIO5-Pad20)")
 			(class "Default")
 			(node
@@ -13737,7 +14095,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "72")
 			(name "unconnected-(U4-GPIO9-Pad11)")
 			(class "Default")
 			(node
@@ -13748,7 +14106,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "73")
 			(name "unconnected-(U4-GPIO10-Pad12)")
 			(class "Default")
 			(node
@@ -13759,7 +14117,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "74")
 			(name "unconnected-(U4-GPIO12-Pad6)")
 			(class "Default")
 			(node
@@ -13770,7 +14128,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "75")
 			(name "unconnected-(U4-GPIO14-Pad5)")
 			(class "Default")
 			(node
@@ -13781,7 +14139,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "76")
 			(name "unconnected-(U4-GPIO16-Pad4)")
 			(class "Default")
 			(node
@@ -13792,7 +14150,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "77")
 			(name "unconnected-(U4-MISO-Pad10)")
 			(class "Default")
 			(node
@@ -13803,7 +14161,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "78")
 			(name "unconnected-(U4-MOSI-Pad13)")
 			(class "Default")
 			(node
@@ -13814,7 +14172,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "79")
 			(name "unconnected-(U4-SCLK-Pad14)")
 			(class "Default")
 			(node

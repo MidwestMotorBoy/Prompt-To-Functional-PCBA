@@ -35,6 +35,8 @@ for ref, c in nl["comps"].items():
         elif m: sys.exit(f"pad {ref}.{m} has no net")
     miss = [k for k in pin if k[0] == ref and k[1] not in seen]
     if miss: sys.exit(f"pins without pad {miss}")
+    if name.startswith("ESP-12"):
+        for p in f.Pads(): p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_THERMAL)                                 # the module may be soldered by hand: its ground pad must get hot
     if name.startswith("Vishay_PowerPAK"):
         for p in f.Pads():
             if p.GetNumber() == "5" and p.GetSize().x > mm(1): p.SetLocalSolderPasteMarginRatio(-.1)          # about 64 % paste on the large pad, so that the part does not float

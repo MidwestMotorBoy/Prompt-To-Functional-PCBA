@@ -1,11 +1,11 @@
 # Linked Wi-Fi light boards: rgbtile, rgbpower, rgbedge
 
-One board per printed 4 inch (101.6 mm) square park tile: 15 RGB LEDs, its own WLED module with its own name and Home Assistant light, and the contacts for
+One board per printed 4 inch (101.6 mm) square park tile: 16 RGB LEDs in an even 4 x 4 grid (16.5 mm apart), its own WLED module with its own name and Home Assistant light, and the contacts for
 all four sides. One USB-C board feeds the group with 20 V (Logan, 2026-12-31, for about 24 parks; it was 15 V and 9 to 11). Asked for 2026-12-31. **Work in progress: not reviewed by a person, not ordered, not built.**
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev F | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbtile` rev G | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
 | `rgbpower` rev E | one per group, 50 x 47.8 mm | the same |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
@@ -25,7 +25,8 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 - 20 V instead of 12 V: USB-C chargers of 45 W or more normally offer 20 V, 12 V is optional.
 - A Wi-Fi module (ESP-12F, ESP8266) in every tile instead of one dimmer (TLC555 and knob).
 - No DIM or DATA wire between tiles: the parks talk over Wi-Fi. A side has three circuits: ground, DETECT/HERE, 20 V.
-- Square 4 inch tile and one board per tile (Logan, 2026-12-31) instead of a round 150 mm board; 15 LEDs. The fourth place in row 1 is taken by the Wi-Fi antenna.
+- Square 4 inch tile and one board per tile (Logan, 2026-12-31) instead of a round 150 mm board; 16 LEDs in an even 4 x 4 grid.
+- The Wi-Fi module lies on the underside (Logan, 2027-01-01), the only part there, so that the grid has no gap. It is 3.5 mm tall, 9.5 mm above the table. 3D Print Slop checked it against their model: no printed part changes.
 - No sockets, link boards or wires: spring pins and brass blocks at the board's edge, dead until a neighbor is there.
 - TPS16630 switch (0.9 or 1.8 A cut-off, slow start, 17.2 to 22.6 V window) instead of P-FET, 3 A fuse and 3 A slide switch.
 - RGB LEDs without a separate white (Logan, 2026-12-31, for cost). White is mixed from the three colors and has no fixed color temperature.
@@ -40,7 +41,7 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 
   Leave it open for a small group: a fault below the limit then has half the power. Inside these numbers neither a cold start nor joining dark parks to four lit ones reaches the limit for more than 1 ms (`sim/chain_start.py`, limit at its lowest, 19 V charger, 80 mA). 13 parks on 0.9 A cut off. With the limit at its lowest, a 19 V charger, fuses at their highest resistance and every radio at its peak all the time, 1.8 A carries 22, not 24.
 - 24 parks at 80 mA draw 1.3 A on average and 1.6 A if every radio peaks at once, against a limit of 1.66 A at its lowest. A line of 24 still has 17.3 V at its far end. 24 parks joined before power-on start within 0.6 s; 20 dark ones joined to 4 live ones start one after the other within 0.5 s (simulated, 0.05 ohm a joint).
-- Tile: about 1.0 W from 20 V on average at 80 mA of LEDs, 1.2 W with the radio at its peak. Its own fuse F1 holds 0.16 A (0.12 A at 60 C) and trips at 0.37 A, so a fault inside one park ends at about 3 to 7 W, where the earlier 0.5 A fuse let through 7 to 14 W. WLED's maximum current must stay at 240 mA (160 mA of LEDs) or less, or F1 can trip in a warm tile. The LED supply latches off at about 0.35 A. It is left there: a lower value could trip on the short peaks when all 15 LEDs are on at once.
+- Tile: about 1.0 W from 20 V on average at 80 mA of LEDs, 1.2 W with the radio at its peak. Its own fuse F1 holds 0.16 A (0.12 A at 60 C) and trips at 0.37 A, so a fault inside one park ends at about 3 to 7 W, where the earlier 0.5 A fuse let through 7 to 14 W. WLED's maximum current must stay at 240 mA (160 mA of LEDs) or less, or F1 can trip in a warm tile. The LED supply latches off at about 0.35 A. It is left there: a lower value could trip on the short peaks when all 16 LEDs are on at once.
 - Group limit with JP1 closed 1.8 A nominal (1.66 to 1.94), because one 2 A spring pin can end up carrying it all; open 0.9 A (0.81 to 0.99). A short in one park cuts off the whole group. Never two power boards on one group.
 - Side switch (AONR21357-ES), generic transistor models: on 20 to 65 ms after contact, at most 2.5 W for a few ms with one dark park, 13 W with ten dark parks wired straight to one side. That last case also pulls about 2 A for a moment and can trip the power board, so join parks a few at a time, or with the switch off.
 - A tile yanked sideways onto a live ground pin: up to about 160 A and 11 mJ in 0.1 ms from the capacitors, then 1.95 A until the limit trips (`sim/slide_short.py`). The part is rated for 200 A pulses and 80 mJ.
@@ -51,12 +52,13 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 - First park, which passes everybody's current (1.25 A), LEDs at 80 mA, hollow park on a PETG base, cover on, from the finished copper:
   | Sides | Room | U6 | Collar | Rim |
   |---|---|---|---|---|
-  | four closed | 25 C | 47 C | 42 C | 46 C |
-  | four closed | 30 C | 52 C, so its LEDs switch off | 47 C | 51 C |
-  | one open | 30 C | 49 C | 45 C | 48 C |
+  | four closed | 25 C | 48 C | 44 C | 48 C |
+  | four closed | 30 C | 52 C, so its LEDs switch off | 48 C | 53 C |
+  | one open | 30 C | 50 C | 46 C | 50 C |
 
   So leave one of its sides open in a warm room, or set that park dimmer.
-- Heat, bare board in still air at full brightness, passing 1 A on: average 10 C above room, LEDs 12 to 16 C, 21 C at the converter. 
+- Heat, bare board in still air at full brightness, passing 1 A on: average 12 C above room, LEDs 13 to 17 C, 23 C at the converter and the 3.3 V supply.
+- The 20 V ring around the board is open at the antenna corner since rev G, so side 1 to side 4 goes the long way round: 26 milliohm, 0.09 W at 1.8 A. The other pairs are 9 to 18 milliohm.
 - Heat in the print (`sim/closed_tile.py`, hand model with guessed plastics, roughly a third of the rise either way, 25 C room, all heat counted). The hottest PLA is the underside of rock 5 mm above the board.
   | Tile | LED cap | Board | U6 | PLA |
   |---|---|---|---|---|
@@ -102,9 +104,11 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 - `bringup/plan.md`: the first power-up, step by step. Same for the power board.
 - Pins and blocks hang over the edge. If JLCPCB asks for Standard assembly, the board also needs rails.
 - One screw, at the antenna corner, has to be plastic. The others may be metal (M3 x 16): ground copper starts 3.5 mm from the hole's center and 20 V copper 5.2 mm, both under the solder mask, so use heads or washers up to 6.5 mm across.
-- The cover's posts press on the underside, 8.4 mm across, at all four holes. No part, via, track or bare copper is there (nearest via 7.5 mm from the center). Three holes have masked ground copper from 3.5 mm out; the antenna corner has none within 12 mm.
+- The cover's posts press on the underside, 8.4 mm across, at all four holes. No part, via, track or bare copper is there (nearest via 7.5 mm from the center). Three holes have masked ground copper from 3.5 mm out; the antenna corner has none within 12 mm. There the module ends 47 mm from the board's middle, 1.1 mm from the post: keep the post at 8.4 mm.
 
 ## Wi-Fi module
+- On the underside and left out of the factory's parts list: JLCPCB charges about $70 more per order of five to place parts on both sides, so the plan is to solder it by hand (22 pads, 2 mm apart). Logan has not confirmed that. For factory placement, delete the field `ByHand` at U4 in `top.py` and make `fab/` again; the top-only rule then needs Logan's word, because the gate fails on a bottom part.
+- First firmware through four holes (J7) or the Tag-Connect pads on the underside (J8, TC2030-NL, no part to buy per board). J8: 1 3.3 V, 2 GPIO0 (BUTTON), 3 module TX, 4 module RX, 5 GND, 6 reset. This matches Tag-Connect's USB serial cables, but only one with **3.3 V on pin 1**, such as [TC2030-NL-CIC-FT232H-3V3](https://www.tag-connect.com/?p=302605). Their common TTL-232R-3V3 cable has 5 V there and would destroy the module. A plain TC2030 cable on any 3.3 V adapter with DTR on pin 2 and RTS on pin 6 should load firmware without the button (the usual esptool wiring; not tried).
 - LED data is on GPIO3. WLED's usual GPIO2 also drives the module's own blue light, which would shine inside the tile.
 - C19949064 (DOIT) is in the parts list. C82891 (Ai-Thinker) has the same pads and costs about 0.74 dollars more. DOIT's data sheet lists no radio certification.
 

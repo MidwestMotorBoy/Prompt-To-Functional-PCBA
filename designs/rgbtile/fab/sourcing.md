@@ -8,7 +8,7 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 ## Warnings
 
 - **B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43** block 20V, SideBlock_10x3x2mm, C53311270 (extended, 14480 in stock): sold out at JLC 1 time(s) since 2026-09-02, last on 2026-11-11; extended part ($3.07 loading fee on Economic)
-- **D101,D102,D103,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404** XL-5050RGBC, LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793 (extended, 659155 in stock): extended part ($3.07 loading fee on Economic)
+- **D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404** XL-5050RGBC, LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793 (extended, 659155 in stock): extended part ($3.07 loading fee on Economic)
 - **F1** 0.16A 33V PTC, Fuse_1206_3216Metric, C5373978 (extended, 2463 in stock): extended part ($3.07 loading fee on Economic)
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
 - **P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43** pin 20V, SidePin_YZ137915075F, C54930008 (extended, 300 in stock): thin stock: 300, under 10x the need of 63; extended part ($3.07 loading fee on Economic)
@@ -27,13 +27,13 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
 | loading | $36.84 | $50.49 |
-| joints | $2.83 | $2.83 |
+| joints | $2.88 | $2.88 |
 | hand solder | $0.00 | $0.00 |
-| parts | $78.10 | $78.10 |
-| total | $127.48 | $165.19 |
-| per board | $25.50 | $33.04 |
+| parts | $78.28 | $78.28 |
+| total | $127.71 | $165.42 |
+| per board | $25.54 | $33.08 |
 
-33 SMT lines (12 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1770 SMT joints, 0 through-hole lines.
+33 SMT lines (12 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1800 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
@@ -43,10 +43,10 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43 | block 20V | C53311270 | extended | 14480 | 63 | warn |
 | C1 | 10u 50V | C13585 | basic | 3758120 | 9 | ok |
 | C10,C4,C5,C6,C8 | 22u 25V | C45783 | basic | 3932771 | 29 | ok |
-| C101,C102,C103,C14,C2,C201,C202,C203,C204,C3,C301,C302,C303,C304,C401,C402,C403,C404,C412,C422,C432,C442,C7,C9 | 100n 50V | C14663 | basic | 49866409 | 135 | ok |
+| C101,C102,C103,C104,C14,C2,C201,C202,C203,C204,C3,C301,C302,C303,C304,C401,C402,C403,C404,C412,C422,C432,C442,C7,C9 | 100n 50V | C14663 | basic | 49866409 | 140 | ok |
 | C11,C13 | 1u 50V | C15849 | basic | 10763508 | 20 | ok |
 | C12,C411,C421,C431,C441 | 10u 25V | C15850 | basic | 8913389 | 35 | ok |
-| D101,D102,D103,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404 | XL-5050RGBC | C22461793 | extended | 659155 | 79 | warn |
+| D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404 | XL-5050RGBC | C22461793 | extended | 659155 | 84 | warn |
 | D2,D3 | B5819W | C8598 | basic | 1310061 | 18 | ok |
 | D41,D42,D43,D44 | 1N4148WS | C2128 | basic | 3217371 | 32 | ok |
 | F1 | 0.16A 33V PTC | C5373978 | extended | 2463 | 7 | warn |

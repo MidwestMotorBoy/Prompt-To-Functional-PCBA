@@ -16,8 +16,11 @@ def make(b, name, dy):
     A.add(s, name="board", color=white)
     def put(shape, x, y, a, nm, col): A.add(shape.rotate((0, 0, 0), (0, 0, 1), a).translate((*P((x, y)), TOP)), name=nm, color=col)
     box = lambda x, y, z: cq.Workplane("XY").box(x, y, z, centered=(True, True, False))
-    for r, (x, y, a, *_) in G["place"].items():
+    for r, (x, y, a, *back) in G["place"].items():
         f = C[r]["footprint"].split(":")[1]
+        if back:                                          # on the underside: turned over about its own long axis, the antenna end keeps its direction; bare pads are left out
+            if f.startswith("ESP-12"): A.add(box(16, 24, .8).union(box(12.2, 15, 3.5).translate((0, -3.5, 0))).rotate((0, 0, 0), (0, 1, 0), 180).rotate((0, 0, 0), (0, 0, 1), a - 180).translate((*P((x, y)), Z0)), name="wifi_module", color=black)
+            continue
         if f.startswith("SidePin"):                       # YZ137915075F-01, drawn free: foot 2.1 high, axis 0.80 up, tip 3.35 past the board edge; outward is the footprint's +y (down); its origin is 0.40 inside the edge
             cy = lambda rr, a0, a1: cq.Workplane("XZ").circle(rr).extrude(a1 - a0).translate((0, -a0, .80))
             put(box(1.52, 2.3, 2.1).translate((0, 3.0, 0)).union(cy(.765, -1.85, .85)).union(cy(.45, .85, 3.35)).translate((0, -.4, 0)), x, y, a, "spring_pin_" + r, gold)

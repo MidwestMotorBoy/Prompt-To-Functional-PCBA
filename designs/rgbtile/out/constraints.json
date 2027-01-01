@@ -57,7 +57,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D102": {
    "pads": [
@@ -65,7 +65,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D103": {
    "pads": [
@@ -73,7 +73,15 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+  },
+  "D104": {
+   "pads": [
+    "1",
+    "3"
+   ],
+   "w": 0.08,
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D2": {
    "w": 0.035,
@@ -85,7 +93,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D202": {
    "pads": [
@@ -93,7 +101,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D203": {
    "pads": [
@@ -101,7 +109,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D204": {
    "pads": [
@@ -109,7 +117,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D301": {
    "pads": [
@@ -117,7 +125,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D302": {
    "pads": [
@@ -125,7 +133,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D303": {
    "pads": [
@@ -133,7 +141,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D304": {
    "pads": [
@@ -141,7 +149,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D401": {
    "pads": [
@@ -149,7 +157,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D402": {
    "pads": [
@@ -157,7 +165,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D403": {
    "pads": [
@@ -165,7 +173,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "D404": {
    "pads": [
@@ -173,7 +181,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 15, x 5 V; light output not subtracted"
+   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
   "F1": {
    "w": 0.03,
@@ -309,6 +317,13 @@
    "swing_v": 5
   },
   "DO103": {
+   "edge_ns": 20,
+   "kind": "switching",
+   "max_v": 5.2,
+   "normal_v": 5.05,
+   "swing_v": 5
+  },
+  "DO104": {
    "edge_ns": 20,
    "kind": "switching",
    "max_v": 5.2,
@@ -541,6 +556,9 @@
   "D103.VDD": [
    "1"
   ],
+  "D104.VDD": [
+   "1"
+  ],
   "D201.VDD": [
    "1"
   ],
@@ -634,6 +652,7 @@
   "C101": "D101.VDD",
   "C102": "D102.VDD",
   "C103": "D103.VDD",
+  "C104": "D104.VDD",
   "C11": "U3.VIN",
   "C12": "U3.VOUT",
   "C13": "U4.EN",

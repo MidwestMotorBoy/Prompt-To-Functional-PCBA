@@ -1,11 +1,11 @@
 {
  "board": "rgbtile",
- "generated": "2027-01-01T01:47:35Z",
+ "generated": "2027-01-01T03:05:11Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "e1d7713bbfb2",
-  "constraints": "0c360aefd913",
-  "hints": "3dca24706ca5",
+  "netlist": "38d7f996b3d2",
+  "constraints": "8ba7d8e923d1",
+  "hints": "796408151342",
   "limits": "a3389fbde4b2"
  },
  "grade": null,
@@ -51,7 +51,7 @@
    "why": "First full voltage from a limited supply. About 0.25 W idle for the module is 15 to 25 mA at 20 V, with short peaks near 70 mA.",
    "ceiling_v": 23.7,
    "never_v": 35.0,
-   "limited_by": "constraints max_v of EDGE1 on EDGE1 (declared 23.7 V)",
+   "limited_by": "constraints max_v of EDGE3 on EDGE3 (declared 23.7 V)",
    "unverified_limits": [],
    "nets_touched": [
     "20V",
@@ -503,7 +503,7 @@
   {
    "id": "S2BENCH20",
    "title": "First power: bench supply on a side's bus",
-   "setup": "Bench supply on 20V (clip leads on F1's end marked 20V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 20 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 22 V by hand (ceiling 23.7 V: constraints max_v of EDGE1 on EDGE1 (declared 23.7 V)).",
+   "setup": "Bench supply on 20V (clip leads on F1's end marked 20V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 20 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 22 V by hand (ceiling 23.7 V: constraints max_v of EDGE3 on EDGE3 (declared 23.7 V)).",
    "source": "bench20",
    "state": "bench20_blank",
    "checks": [
@@ -550,6 +550,7 @@
     "S5.TEMP.D101",
     "S5.TEMP.D102",
     "S5.TEMP.D103",
+    "S5.TEMP.D104",
     "S5.TEMP.D2",
     "S5.TEMP.D201",
     "S5.TEMP.D202",
@@ -616,7 +617,7 @@
    "id": "S0.ic",
    "stage": "S0",
    "kind": "visual",
-   "what": "pin 1 mark of each IC: D101, D102, D103, D201, D202, D203, D204, D301, D302, D303, D304, D401, D402, D403, D404, U1, U2, U3, U4, U5, U6",
+   "what": "pin 1 mark of each IC: D101, D102, D103, D104, D201, D202, D203, D204, D301, D302, D303, D304, D401, D402, D403, D404, U1, U2, U3, U4, U5, U6",
    "measure": "magnifier or microscope against the assembly drawing",
    "expect": {
     "ok": "matches the drawing"
@@ -731,7 +732,7 @@
     "warn_below": 100.0,
     "unit": "ohm"
    },
-   "basis": "no resistor path to GND: expect a high reading that climbs as 45.6 uF charges; 45.6 uF on the net, wait for the reading to settle",
+   "basis": "no resistor path to GND: expect a high reading that climbs as 45.7 uF charges; 45.7 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
    "net": "5V_LED",
@@ -1780,7 +1781,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1794,7 +1795,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1808,7 +1809,21 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.08,
+   "hazardous": false
+  },
+  {
+   "id": "S5.TEMP.D104",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "D104 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1836,7 +1851,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1850,7 +1865,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1864,7 +1879,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1878,7 +1893,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1892,7 +1907,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1906,7 +1921,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1920,7 +1935,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1934,7 +1949,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1948,7 +1963,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1962,7 +1977,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1976,7 +1991,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -1990,7 +2005,7 @@
    "expect": {
     "unit": "K"
    },
-   "basis": "0.08 W (240 mA set in WLED, shared by 15, x 5 V; light output not subtracted)",
+   "basis": "0.08 W (240 mA set in WLED, shared by 16, x 5 V; light output not subtracted)",
    "feeds": "thermal derating and copper area; calibrates the thermal model",
    "w": 0.08,
    "hazardous": false
@@ -2223,7 +2238,7 @@
    "id": "S6.LEDS",
    "stage": "S6",
    "kind": "text",
-   "what": "15 LEDs light in order 1 to 15, right colors, WLED maximum current set to 160 mA (80 mA of it is for the LEDs)",
+   "what": "16 LEDs light in order 1 to 16, right colors, WLED maximum current set to 160 mA (80 mA of it is for the LEDs)",
    "measure": "WLED, one LED at a time",
    "expect": {
     "ok": "numbers match the print on the board, red is red"
@@ -2377,7 +2392,7 @@
   },
   {
    "rule": "20V: never above 35.0 V; keep the supply at or under 23.7 V (OVP 22.0 V, set by hand)",
-   "why": "constraints max_v of EDGE1 on EDGE1 (declared 23.7 V)"
+   "why": "constraints max_v of EDGE3 on EDGE3 (declared 23.7 V)"
   },
   {
    "rule": "SW: scope with a spring-tip ground only; a ground lead adds ringing and can short the node",
