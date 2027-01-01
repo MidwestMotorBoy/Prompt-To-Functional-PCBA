@@ -26,7 +26,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 | Length | 15 |
 | Data GPIO | 3 |
 | Color order | GRB |
-| Maximum current | 80 mA for every park, for heat. Raise it only after a closed tile has been measured; never above 240 mA, or 160 mA with seven parks |
+| Maximum current | **160 mA** for every park. WLED 16.0.1 keeps 80 mA of this number for the Wi-Fi module, so 160 gives the LEDs 80 mA, the limit for heat. A setting of 80 would leave the LEDs almost dark. Raise it only after a closed tile has been measured; never above 320 mA (240 mA of LEDs), or 240 mA with seven parks |
 | Milliamps per LED | custom, 36 mA |
 | Relay GPIO | 13, active high |
 | Button GPIO | 0 |

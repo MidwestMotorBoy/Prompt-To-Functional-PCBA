@@ -29,8 +29,10 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 - RGB LEDs without a separate white (Logan, 2026-12-31, for cost). White is mixed from the three colors and has no fixed color temperature.
 
 ## Numbers, all calculated or simulated, none measured
+- LED milliamps in this file are what the LEDs draw. WLED 16.0.1 (ESP8266) subtracts 80 mA for the module from its "maximum current" setting (`MA_FOR_ESP` in bus_manager.cpp), so set 80 mA more than the LED figure: 160 for 80 mA. A setting of 80 or less leaves the LEDs almost dark. Other versions differ: 0.14.4 subtracts 100 and turns the limit off below 150.
+- Parks per power board at 80 mA of LEDs: about 11 on the average draw (0.07 A each), 9 if every radio peaks at once (0.085 A).
 - Tile: about 1.8 W from 15 V with WLED set to 240 mA. The LED supply latches off at about 0.35 A.
-- Group limit 0.9 A nominal, because one 1 A spring pin can end up carrying it all: allowing for its lowest limit, a 14.25 V charger and radio peaks: five parks at 240 mA, seven at 160 mA. The start caps below are lower. A short in one park cuts off the whole group. Never two power boards on one group.
+- Group limit 0.9 A nominal, because one 1 A spring pin can end up carrying it all: allowing for its lowest limit and a 14.25 V charger: five parks at 240 mA, seven at 160 mA. The start caps below are lower. A short in one park cuts off the whole group. Never two power boards on one group.
 - Side switch, generic transistor models: on 17 to 48 ms after contact, at most 3.1 W for a few ms in one AO3401A with one dark park, 14 W with ten dark parks joined at once.
   The AO3401A data sheet allows about 12 W for 10 ms, so join parks to a live group a few at a time, or with the switch off.
 - Heat, bare board in still air at full brightness, passing 1 A on: average 10 C above room, LEDs 12 to 16 C, 21 C at the converter. 

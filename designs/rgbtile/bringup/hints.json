@@ -63,7 +63,7 @@
   {
    "id": "LEDS",
    "kind": "text",
-   "what": "15 LEDs light in order 1 to 15, right colors, cap set to 80 mA",
+   "what": "15 LEDs light in order 1 to 15, right colors, WLED maximum current set to 160 mA (80 mA of it is for the LEDs)",
    "measure": "WLED, one LED at a time",
    "expect": {
     "ok": "numbers match the print on the board, red is red"
@@ -145,7 +145,7 @@
   {
    "id": "HEAT",
    "kind": "text",
-   "what": "closed tile with four closed neighbors, 80 mA then 100 mA, two hours each: PLA under the rock, PLA rim at a contact tab, U6 spot, room",
+   "what": "closed tile with four closed neighbors, WLED maximum current 160 then 180 mA (80 then 100 mA of LEDs), two hours each: PLA under the rock, PLA rim at a contact tab, U6 spot, room",
    "measure": "thermocouples",
    "expect": {
     "ok": "PLA at or below 45 C; estimate for a hollow park at 100 mA in a 25 C room: rock 35, rim 41 to 44, U6 48"

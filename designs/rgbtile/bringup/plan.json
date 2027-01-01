@@ -1,11 +1,11 @@
 {
  "board": "rgbtile",
- "generated": "2026-12-31T22:57:15Z",
+ "generated": "2027-01-01T01:05:51Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
   "netlist": "ec840184a897",
   "constraints": "2c39eb3648a7",
-  "hints": "8e90e30ed229",
+  "hints": "53755b4a14d2",
   "limits": "4341539a8959"
  },
  "grade": null,
@@ -51,7 +51,7 @@
    "why": "First full voltage from a limited supply. About 0.25 W idle for the module is 20 to 30 mA at 15 V, with short peaks near 90 mA.",
    "ceiling_v": 17.4,
    "never_v": 35.0,
-   "limited_by": "constraints max_v of 15V_TILE on 15V_TILE (declared 17.4 V)",
+   "limited_by": "constraints max_v of EDGE1 on EDGE1 (declared 17.4 V)",
    "unverified_limits": [],
    "nets_touched": [
     "15V",
@@ -503,7 +503,7 @@
   {
    "id": "S2BENCH15",
    "title": "First power: bench supply on a side's bus",
-   "setup": "Bench supply on 15V (clip leads on F1's end marked 15V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 15 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 16 V by hand (ceiling 17.4 V: constraints max_v of 15V_TILE on 15V_TILE (declared 17.4 V)).",
+   "setup": "Bench supply on 15V (clip leads on F1's end marked 15V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 15 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 16 V by hand (ceiling 17.4 V: constraints max_v of EDGE1 on EDGE1 (declared 17.4 V)).",
    "source": "bench15",
    "state": "bench15_blank",
    "checks": [
@@ -2133,7 +2133,7 @@
    "id": "S6.LEDS",
    "stage": "S6",
    "kind": "text",
-   "what": "15 LEDs light in order 1 to 15, right colors, cap set to 80 mA",
+   "what": "15 LEDs light in order 1 to 15, right colors, WLED maximum current set to 160 mA (80 mA of it is for the LEDs)",
    "measure": "WLED, one LED at a time",
    "expect": {
     "ok": "numbers match the print on the board, red is red"
@@ -2235,7 +2235,7 @@
    "id": "S6.HEAT",
    "stage": "S6",
    "kind": "text",
-   "what": "closed tile with four closed neighbors, 80 mA then 100 mA, two hours each: PLA under the rock, PLA rim at a contact tab, U6 spot, room",
+   "what": "closed tile with four closed neighbors, WLED maximum current 160 then 180 mA (80 then 100 mA of LEDs), two hours each: PLA under the rock, PLA rim at a contact tab, U6 spot, room",
    "measure": "thermocouples",
    "expect": {
     "ok": "PLA at or below 45 C; estimate for a hollow park at 100 mA in a 25 C room: rock 35, rim 41 to 44, U6 48"
@@ -2287,7 +2287,7 @@
   },
   {
    "rule": "15V: never above 35.0 V; keep the supply at or under 17.4 V (OVP 16.0 V, set by hand)",
-   "why": "constraints max_v of 15V_TILE on 15V_TILE (declared 17.4 V)"
+   "why": "constraints max_v of EDGE1 on EDGE1 (declared 17.4 V)"
   },
   {
    "rule": "Never connect the serial adapter's 5 V while clipping leads to other rails; its signals must be 3.3 V",
