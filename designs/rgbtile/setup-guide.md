@@ -15,6 +15,15 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 ## 2. Join your Wi-Fi
 **Fit the printed cover under every tile, and check that its locating bumps are whole, before it gets power.** Without the cover, tiles pushed together out of line can touch the wrong contacts.
 
+**How many parks:** the power board comes set for a small group. For a larger one, close the solder bridge JP1 on it with a blob of solder, with the charger unplugged.
+
+| WLED maximum current | JP1 open (as delivered) | JP1 closed |
+|---|---|---|
+| 160 mA | up to 10 parks | 11 to about 24 |
+| 240 mA | up to 8 | 9 to about 18 |
+
+Leave JP1 open if you can: if something goes wrong, half the power is there to heat it. Keep the contacts dry and clean, and use the parks indoors, away from metal dust. Lift tiles apart, don't drag them along each other while they are on.
+
 1. Join the tiles with the power board's switch off, then switch on. Join the Wi-Fi network WLED-AP, password wled1234, within a few minutes. Do one park at a time.
 2. Open http://4.3.2.1 and enter your home Wi-Fi.
 3. Give the park its name under Config, User Interface, for example "Yosemite". Write it on the NAME line of the board as well.
@@ -26,7 +35,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 | Length | 15 |
 | Data GPIO | 3 |
 | Color order | GRB |
-| Maximum current | **160 mA** for every park. WLED 16.0.1 keeps 80 mA of this number for the Wi-Fi module, so 160 gives the LEDs 80 mA, the limit for heat. A setting of 80 would leave the LEDs almost dark. Raise it only after a closed tile has been measured; never above 320 mA (240 mA of LEDs) with up to 13 parks, 240 mA with up to 18 |
+| Maximum current | **160 mA** for every park. WLED 16.0.1 keeps 80 mA of this number for the Wi-Fi module, so 160 gives the LEDs 80 mA, the limit for heat. A setting of 80 would leave the LEDs almost dark. Raise it only after a closed tile has been measured, and never above 240 mA (160 mA of LEDs): each park's own fuse is chosen for that |
 | Milliamps per LED | custom, 36 mA |
 | Relay GPIO | 13, active high |
 | Button GPIO | 0 |
@@ -36,7 +45,8 @@ White: the LEDs mix it from red, green and blue, and all three at full look a li
 Rows, in WLED's numbering: 0 to 2, 3 to 6 (back again), 7 to 10, 11 to 14 (back again).
 If the LEDs go dark at full brightness, the current cut-off has tripped: or the board got hotter than its heat cut-off (50 C, or 60 C with R13 fitted) and will come back by itself. Check the maximum current, then turn the light off and on.
 If only the park beside the power board goes dark and comes back, it got too warm passing on everyone's power. Leave one of its sides open, or set it dimmer.
-If the whole group goes dark, one park may have a fault. Switch off, take parks away one at a time, and switch on again.
+If one park alone stays dark, its own fuse may have acted. Take it away from the group; if it is dark again after a few minutes of cooling, it has a fault.
+If the whole group goes dark, there may be too many parks for the setting of JP1, or one park may have a fault. Switch off, take parks away one at a time, and switch on again.
 
 ## 4. Home Assistant
 Home Assistant finds each park by itself: Settings, Devices and services, WLED, Add. Each park is its own light with its own name. Group them there to switch all at once.

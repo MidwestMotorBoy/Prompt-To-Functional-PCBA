@@ -9,7 +9,7 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 
 - **B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43** block 20V, SideBlock_10x3x2mm, C53311270 (extended, 14480 in stock): sold out at JLC 1 time(s) since 2026-09-02, last on 2026-11-11; extended part ($3.07 loading fee on Economic)
 - **D101,D102,D103,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404** XL-5050RGBC, LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793 (extended, 659155 in stock): extended part ($3.07 loading fee on Economic)
-- **F1** 0.5A 30V PTC, Fuse_1206_3216Metric, C883126 (extended, 124732 in stock): extended part ($3.07 loading fee on Economic)
+- **F1** 0.16A 33V PTC, Fuse_1206_3216Metric, C5373978 (extended, 2463 in stock): extended part ($3.07 loading fee on Economic)
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
 - **P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43** pin 20V, SidePin_YZ137915075F, C54930008 (extended, 300 in stock): thin stock: 300, under 10x the need of 63; extended part ($3.07 loading fee on Economic)
 - **Q1,Q2,Q3,Q4** AONR21357, Vishay_PowerPAK_1212-8_Single, C22379638 (extended, 18765 in stock): sold out at JLC 1 time(s) since 2026-09-02, last on 2026-09-16; extended part ($3.07 loading fee on Economic)
@@ -29,9 +29,9 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 | loading | $36.84 | $50.49 |
 | joints | $2.83 | $2.83 |
 | hand solder | $0.00 | $0.00 |
-| parts | $78.18 | $78.18 |
-| total | $127.56 | $165.27 |
-| per board | $25.51 | $33.05 |
+| parts | $78.10 | $78.10 |
+| total | $127.48 | $165.19 |
+| per board | $25.50 | $33.04 |
 
 33 SMT lines (12 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1770 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
@@ -49,7 +49,7 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | D101,D102,D103,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404 | XL-5050RGBC | C22461793 | extended | 659155 | 79 | warn |
 | D2,D3 | B5819W | C8598 | basic | 1310061 | 18 | ok |
 | D41,D42,D43,D44 | 1N4148WS | C2128 | basic | 3217371 | 32 | ok |
-| F1 | 0.5A 30V PTC | C883126 | extended | 124732 | 7 | warn |
+| F1 | 0.16A 33V PTC | C5373978 | extended | 2463 | 7 | warn |
 | L1 | 4.7u 2.8A | C167208 | extended | 195795 | 7 | warn |
 | P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43 | pin 20V | C54930008 | extended | 300 | 63 | warn |
 | Q1,Q2,Q3,Q4 | AONR21357 | C22379638 | extended | 18765 | 22 | warn |

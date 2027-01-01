@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbpower.kicad_sch")
-		(date "2027-01-01T01:25:13")
+		(date "2027-01-01T01:46:27")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -1153,6 +1153,60 @@
 			)
 		)
 		(comp
+			(ref "JP1")
+			(value "11 to 24 parks")
+			(footprint "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm")
+			(fields
+				(field
+					(name "Footprint") "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Jumper")
+				(part "SolderJumper_2_Open")
+				(description "Solder Jumper, 2-pole, open")
+			)
+			(property
+				(name "Sheetname")
+				(value "rgbpower")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rgbpower.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "solder jumper SPST")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SolderJumper*Open*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "1d9d4857-3ce5-5c00-a181-9babb3d77d1a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "P11")
 			(value "pin 20V")
 			(footprint "rgbset:SidePin_YZ137915075F")
@@ -1958,13 +2012,13 @@
 		)
 		(comp
 			(ref "R7")
-			(value "10k 1%")
+			(value "20k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C4184")
 				(field
-					(name "MPN") "0603WAF1002T5E")
+					(name "MPN") "0603WAF2002T5E")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -1981,11 +2035,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C4184")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF1002T5E")
+				(value "0603WAF2002T5E")
 			)
 			(property
 				(name "Sheetname")
@@ -2074,6 +2128,72 @@
 				(tstamps "/")
 			)
 			(tstamps "3e6b16c2-81b4-569d-b922-6e48f4260ecf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R9")
+			(value "20k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C4184")
+				(field
+					(name "MPN") "0603WAF2002T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C4184")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2002T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "rgbpower")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rgbpower.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "0b243b25-e087-52a9-b651-7ab75df848f3")
 			(units
 				(unit
 					(name "A")
@@ -3307,6 +3427,40 @@
 			)
 		)
 		(libpart
+			(lib "Jumper")
+			(part "SolderJumper_2_Open")
+			(description "Solder Jumper, 2-pole, open")
+			(footprints
+				(fp "SolderJumper*Open*")
+			)
+			(fields
+				(field
+					(name "Reference") "JP")
+				(field
+					(name "Value") "SolderJumper_2_Open")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Solder Jumper, 2-pole, open")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "B")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
 			(lib "Transistor_BJT")
 			(part "MMBT3904")
 			(description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
@@ -3834,6 +3988,12 @@
 			(name "/ILIM")
 			(class "Default")
 			(node
+				(ref "JP1")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R7")
 				(pin "1")
 				(pintype "passive")
@@ -3847,6 +4007,22 @@
 		)
 		(net
 			(code "8")
+			(name "/ILIM_HIGH")
+			(class "Default")
+			(node
+				(ref "JP1")
+				(pin "2")
+				(pinfunction "B_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R9")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
 			(name "/LED_ON")
 			(class "Default")
 			(node
@@ -3862,7 +4038,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "10")
 			(name "/LED_USB")
 			(class "Default")
 			(node
@@ -3878,7 +4054,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "11")
 			(name "/LOCK1")
 			(class "Default")
 			(node
@@ -3899,7 +4075,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "12")
 			(name "/OFF1")
 			(class "Default")
 			(node
@@ -3926,7 +4102,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "13")
 			(name "/ON_OFF")
 			(class "Default")
 			(node
@@ -3943,7 +4119,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "14")
 			(name "/OVP")
 			(class "Default")
 			(node
@@ -3964,7 +4140,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "15")
 			(name "/PD_CFG")
 			(class "Default")
 			(node
@@ -3980,7 +4156,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "16")
 			(name "/PD_DPDM")
 			(class "Default")
 			(node
@@ -3997,7 +4173,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "17")
 			(name "/RAMP")
 			(class "Default")
 			(node
@@ -4013,7 +4189,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "18")
 			(name "/UVLO")
 			(class "Default")
 			(node
@@ -4034,7 +4210,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "19")
 			(name "20V")
 			(class "Default")
 			(node
@@ -4128,7 +4304,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "20")
 			(name "GND")
 			(class "Default")
 			(node
@@ -4252,6 +4428,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R9")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "SW1")
 				(pin "1")
 				(pinfunction "A_1")
@@ -4289,7 +4470,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "21")
 			(name "VBUS")
 			(class "Default")
 			(node
@@ -4390,7 +4571,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "22")
 			(name "unconnected-(J1-D+-PadA6)")
 			(class "Default")
 			(node
@@ -4401,7 +4582,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "23")
 			(name "unconnected-(J1-D+-PadB6)")
 			(class "Default")
 			(node
@@ -4412,7 +4593,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "24")
 			(name "unconnected-(J1-D--PadA7)")
 			(class "Default")
 			(node
@@ -4423,7 +4604,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "25")
 			(name "unconnected-(J1-D--PadB7)")
 			(class "Default")
 			(node
@@ -4434,7 +4615,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "26")
 			(name "unconnected-(J1-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -4445,7 +4626,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "27")
 			(name "unconnected-(J1-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -4456,7 +4637,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "28")
 			(name "unconnected-(SW1-C-Pad3)")
 			(class "Default")
 			(node
@@ -4467,7 +4648,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "29")
 			(name "unconnected-(U1-CFG2-Pad2)")
 			(class "Default")
 			(node
@@ -4478,7 +4659,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "30")
 			(name "unconnected-(U1-CFG3-Pad3)")
 			(class "Default")
 			(node
@@ -4489,7 +4670,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "31")
 			(name "unconnected-(U1-PG-Pad10)")
 			(class "Default")
 			(node
@@ -4500,7 +4681,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "32")
 			(name "unconnected-(U2-IMON-Pad14)")
 			(class "Default")
 			(node
@@ -4511,7 +4692,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "33")
 			(name "unconnected-(U2-MODE-Pad12)")
 			(class "Default")
 			(node
@@ -4522,7 +4703,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "34")
 			(name "unconnected-(U2-NC-Pad4)")
 			(class "Default")
 			(node
@@ -4533,7 +4714,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "35")
 			(name "unconnected-(U2-NC-Pad5)")
 			(class "Default")
 			(node
@@ -4544,7 +4725,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "unconnected-(U2-NC-Pad17)")
 			(class "Default")
 			(node
@@ -4555,7 +4736,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
 			(name "unconnected-(U2-PGOOD-Pad16)")
 			(class "Default")
 			(node
@@ -4566,7 +4747,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "38")
 			(name "unconnected-(U2-~{FLT}-Pad15)")
 			(class "Default")
 			(node

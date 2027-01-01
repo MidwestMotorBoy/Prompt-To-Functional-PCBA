@@ -28,7 +28,7 @@ with block("Sides"):
 
 with block("Power"):
     section("Fuse and 20 V to 5 V")
-    f = part("Device", "Polyfuse", "F1", "0.5A 30V PTC", "Fuse:Fuse_1206_3216Metric", LCSC="C883126", MPN="BSMD1206-050-30V"); f[1] += bus; f[2] += vin
+    f = part("Device", "Polyfuse", "F1", "0.16A 33V PTC", "Fuse:Fuse_1206_3216Metric", LCSC="C5373978", MPN="BSMD1206-016-33V", Notes="holds 0.16 A, trips at 0.37 A: a fault inside one park stays under about 7 W. C22435905 is a second source"); f[1] += bus; f[2] += vin
     C("C1", "10u 50V", "1206", vin, gnd, serves="U1.IN", LCSC="C13585", MPN="CL31A106KBHNNNE"); C("C2", "100n 50V", "0603", vin, gnd, serves="U1.IN", **C100N)
     u = part("Regulator_Switching", "AP63205WU", "U1", "AP63205", "Package_TO_SOT_SMD:TSOT-23-6", LCSC="C2071056", MPN="AP63205WU-7")
     sw = declare(Net("SW"), kind="switching", current_a=1.2, swing_v=23.7, edge_ns=5, max_v=23.7, normal_v=20); bst, uv = Net("BOOT"), Net("START"); volts(28.9, bst, normal=25); volts(2.5, uv)
@@ -39,7 +39,7 @@ with block("Power"):
     l = part("Device", "L", "L1", "4.7u 2.8A", "Inductor_SMD:L_Changjiang_FXL0420", LCSC="C167208", MPN="FXL0420-4R7-M"); l[1] += sw; l[2] += v5
     C("C4", "22u 25V", "0805", v5, gnd, serves="L1.2", **C22U); C("C5", "22u 25V", "0805", v5, gnd, serves="L1.2", **C22U)
     hot_loop("HL_BUCK", vin, gnd, ["U1.IN", "U1.GND"], ["C2", "C1"])
-    heat("U1", 0.18, "1.7 W out at about 88 % (AP63205 figure 4, 12 V in): 0.23 W, less the inductor"); heat("L1", 0.04, "0.34 A squared x 0.105 ohm, and twice that for the core"); heat("F1", 0.01, "0.16 A squared x about 0.3 ohm")
+    heat("U1", 0.18, "1.7 W out at about 88 % (AP63205 figure 4, 12 V in): 0.23 W, less the inductor"); heat("L1", 0.04, "0.34 A squared x 0.105 ohm, and twice that for the core"); heat("F1", 0.03, "0.07 A squared x 6 ohm, its highest resistance")
 
     section("LED supply switch with current limit")
     s = part("rgbtile", "TPS2553DBV", "U2", "TPS2553-1", "Package_TO_SOT_SMD:SOT-23-6", LCSC="C111738", MPN="TPS2553DBVR-1")

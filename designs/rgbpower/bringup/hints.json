@@ -66,7 +66,7 @@
  ],
  "skip_checks": {
   "S2BENCH5.V.20V": "U2 is off at 5 V by its UVLO divider; checked as state uv instead",
-  "S5.VLOAD.20V": "the limit is 1.8 A and latches: load at 1.5 A, trip in LIMIT",
+  "S5.VLOAD.20V": "the limit is 0.9 A with JP1 open and latches: load at 0.7 A, trip in LIMIT",
   "S2BENCH5.LED.D3": "U2 is off at 5 V in, so the white ON light must stay dark"
  },
  "functional": [
@@ -95,13 +95,35 @@
   {
    "id": "LIMIT",
    "kind": "text",
-   "what": "load raised slowly on TP2: output cut and stays off",
+   "what": "JP1 open: load raised slowly on TP2, output cut and stays off",
    "measure": "electronic load",
    "expect": {
-    "ok": "cuts between 1.65 and 1.95 A, returns after the switch is cycled"
+    "ok": "cuts between 0.8 and 1.0 A, returns after the switch is cycled"
    },
-   "basis": "18 / 10k = 1.8 A, 7 to 8 %, MODE open",
-   "feeds": "one spring pin is rated 2 A"
+   "basis": "18 / 20k = 0.9 A, MODE open",
+   "feeds": "up to 10 parks"
+  },
+  {
+   "id": "LIMITHIGH",
+   "kind": "text",
+   "what": "only if JP1 is soldered closed: the same test",
+   "measure": "electronic load",
+   "expect": {
+    "ok": "cuts between 1.65 and 1.95 A"
+   },
+   "basis": "18 / 10k = 1.8 A",
+   "feeds": "11 to 24 parks; one spring pin is rated 2 A"
+  },
+  {
+   "id": "START",
+   "kind": "text",
+   "what": "the whole group joined, switch on; then half the group lit and the rest joined at once",
+   "measure": "all parks light; scope on TP2",
+   "expect": {
+    "ok": "no cut-off; TP2 never sags for more than 20 ms"
+   },
+   "basis": "simulated: 10 parks at 0.9 A and 24 at 1.8 A never reach the limit for long; it latches after 129 ms",
+   "feeds": "parks per setting of JP1"
   },
   {
    "id": "SIDE.dead",
@@ -109,7 +131,7 @@
    "what": "20 V contact dead with no park joined",
    "measure": "DMM",
    "expect": {
-    "ok": "under 0.3 V"
+    "ok": "under 0.5 V. About 19 V means Q1 is fitted half a turn round"
    },
    "basis": "same side circuit as the park board",
    "feeds": "dead until joined"

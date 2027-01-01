@@ -22,8 +22,8 @@
   "min_drill": 0.3,
   "large_pads": [
    {
-    "pad": "P13.1, net HERE1",
-    "mm2": 5.95,
+    "pad": "B13.1, net DETECT1",
+    "mm2": 21.84,
     "paste": 1.0,
     "vias": 0
    },
@@ -34,20 +34,14 @@
     "vias": 0
    },
    {
-    "pad": "Q1.5, net EDGE1",
-    "mm2": 4.72,
+    "pad": "P12.1, net GND",
+    "mm2": 5.61,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "C5.1, net 20V",
-    "mm2": 5.55,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "C5.2, net GND",
-    "mm2": 5.55,
+    "pad": "P11.1, net EDGE1",
+    "mm2": 5.61,
     "paste": 1.0,
     "vias": 0
    },
@@ -64,8 +58,20 @@
     "vias": 0
    },
    {
-    "pad": "P12.1, net GND",
-    "mm2": 5.95,
+    "pad": "P13.1, net HERE1",
+    "mm2": 5.61,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C5.1, net 20V",
+    "mm2": 5.55,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "C5.2, net GND",
+    "mm2": 5.55,
     "paste": 1.0,
     "vias": 0
    },
@@ -76,15 +82,9 @@
     "vias": 0
    },
    {
-    "pad": "B13.1, net DETECT1",
-    "mm2": 21.84,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "P11.1, net EDGE1",
-    "mm2": 5.95,
-    "paste": 1.0,
+    "pad": "Q1.5, net EDGE1",
+    "mm2": 4.72,
+    "paste": 0.59,
     "vias": 0
    }
   ]
@@ -168,6 +168,26 @@
    "at": [
     148.32,
     82.14
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (JP1.1, net ILIM, 1.39 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    143.119,
+    99.75
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (JP1.2, net ILIM_HIGH, 1.39 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    141.881,
+    99.75
    ]
   },
   {

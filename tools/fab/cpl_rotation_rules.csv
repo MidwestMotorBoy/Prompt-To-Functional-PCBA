@@ -15,6 +15,7 @@ pattern,rotation_delta,dx_mm,dy_mm,note
 ^SOT-89,180,,,
 ^SOT-(353|363)|^SC-70,180,,,
 ^(SOIC|SOP|SSOP|TSSOP|HTSSOP|MSOP|VSSOP)-,-90,,,gull-wing IC: JLC tape frame often 90 deg from KiCad
+^.*PowerPAK_(1212|SO)-8,-90,,,PowerPAK 8-pin: check pin 1; turned half a turn the body diode conducts the wrong way
 ^(VSON|SON|DFN|WSON|USON|UDFN|TDSON)-,-90,,,no-lead small-outline IC: often 90 deg from KiCad
 ^(.*_)?QFN-,-90,,,QFN: often 90 deg from KiCad; check pin 1 dot
 ^(LQFP|TQFP)-,-90,,,QFP: often 90 deg from KiCad; check pin 1 dot

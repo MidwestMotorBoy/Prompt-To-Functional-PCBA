@@ -5,8 +5,8 @@ all four sides. One USB-C board feeds the group with 20 V (Logan, 2026-12-31, fo
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev E | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
-| `rgbpower` rev D | one per group, 50 x 47.8 mm | the same |
+| `rgbtile` rev F | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbpower` rev E | one per group, 50 x 47.8 mm | the same |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
@@ -14,10 +14,12 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 
 ## Contacts
 - Seen from outside: spring pins right of the middle, GND 6, HERE 11, 20 V 16 mm; blocks left of it, GND 6, DETECT 11, 20 V 16 mm. Pin axis 15.40 mm above the table.
-- A side switches on only for the neighbor's 27k resistor. A ground pin or a live 20 V pin on DETECT leaves it off (`sim/detect_window.py`).
+- A side is made for the neighbor's 27k resistor. A ground pin or a live 20 V pin on DETECT leaves it off (`sim/detect_window.py`), but anything from about 12k to 150k to ground can wake it: damp or a fingertip may do. Keep the contacts dry and clean, indoors, away from metal dust.
 - Known gap, found in review: tiles pushed together one contact over (3 to 7 mm) CAN switch a live side on, because DETECT then sits on the dark tile's 20 V pin, whose empty capacitors look much like the 27k. The dark tile stays dark. If the live contact also touches the neighbor's ground block it drops to about 0 V and at most 3 mA flows, since that ground returns only through 27k (`sim/shift_block.py`). A real short needs a second fault too, and then the power board's limit cuts off the group.
   What closes it is the print: 2.5 mm bumps and pockets on every side (3D Print Slop, in their model) keep the faces apart when out of place. That needs the printed cover under the tile: without it a bump can drop into the open slot about 20 mm out of line. So the cover is required on every powered tile. Circuit options, not used: a second transistor per side (about $0.20 to $0.40 a park and a new layout; better, but not proven off in the worst corner), HERE and GND swapped (worse, can feed a dark tile backwards), other spacing (moves the gap to another offset).
-- When the neighbor leaves, the side stops carrying current within 20 ms, before the pins can reach a wrong block (`sim/seam_lean.py`, `sim/slide_cases.py`, `sim/slide_short.py`).
+- When the neighbor leaves, the side stops carrying current within 20 ms, before the pins can reach a wrong block if the tile moves slower than about 0.3 m/s (`sim/seam_lean.py`, `sim/slide_cases.py`). From a position 5 mm out of line, where a side can wake, only 1.4 mm is left and an ordinary push (0.12 to 0.2 m/s) is faster than the switch-off. The short that follows stays inside the transistor's ratings (`sim/slide_short.py`).
+- The one case found that can break a part: a tile yanked about 10 mm sideways, faster than 0.3 to 0.5 m/s, with the faces still pressed together and no other ground between the two. The neighbor's supply is then reversed for a moment (44 to 52 A, about 0.1 J) and its U1 may fail (`sim/ungrounded_neighbor.py`). The bumps and the cover prevent it.
+- Pours of another net stay 0.5 mm away from the brass, which is wider than its pad and has only solder mask under it.
 
 ## Changed from the written request
 - 20 V instead of 12 V: USB-C chargers of 45 W or more normally offer 20 V, 12 V is optional.
@@ -25,17 +27,27 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
 - No DIM or DATA wire between tiles: the parks talk over Wi-Fi. A side has three circuits: ground, DETECT/HERE, 20 V.
 - Square 4 inch tile and one board per tile (Logan, 2026-12-31) instead of a round 150 mm board; 15 LEDs. The fourth place in row 1 is taken by the Wi-Fi antenna.
 - No sockets, link boards or wires: spring pins and brass blocks at the board's edge, dead until a neighbor is there.
-- TPS16630 switch (1.8 A cut-off, slow start, 17.2 to 22.6 V window) instead of P-FET, 3 A fuse and 3 A slide switch.
+- TPS16630 switch (0.9 or 1.8 A cut-off, slow start, 17.2 to 22.6 V window) instead of P-FET, 3 A fuse and 3 A slide switch.
 - RGB LEDs without a separate white (Logan, 2026-12-31, for cost). White is mixed from the three colors and has no fixed color temperature.
 
 ## Numbers, all calculated or simulated, none measured
 - LED milliamps in this file are what the LEDs draw. WLED 16.0.1 (ESP8266) subtracts 80 mA for the module from its "maximum current" setting (`MA_FOR_ESP` in bus_manager.cpp), so set 80 mA more than the LED figure: 160 for 80 mA. A setting of 80 or less leaves the LEDs almost dark. Other versions differ: 0.14.4 subtracts 100 and turns the limit off below 150.
-- Parks per power board at 80 mA of LEDs: about 24. They draw 1.3 A on average and 1.6 A if every radio peaks at once, against a limit of 1.66 A at its lowest. Counting current only: about 13 at 240 mA, 18 at 160 mA. A line of 24 still has 17.3 V at its far end. 24 parks joined before power-on start within 0.6 s; 20 dark ones joined to 4 live ones start one after the other within 0.5 s (simulated, 0.05 ohm a joint).
-- Tile: about 1.8 W from 20 V with WLED set to 240 mA. The LED supply latches off at about 0.35 A.
-- Group limit 1.8 A nominal (1.66 to 1.94), because one 2 A spring pin can end up carrying it all. A short in one park cuts off the whole group. Never two power boards on one group.
+- Parks per power board. The power board comes set to 0.9 A; soldering the bridge JP1 closed sets 1.8 A:
+  | WLED maximum current | LEDs | JP1 open, 0.9 A | JP1 closed, 1.8 A |
+  |---|---|---|---|
+  | 160 mA | 80 mA | up to 10 parks | 11 to about 24 |
+  | 240 mA | 160 mA | up to 8 | 9 to about 18 |
+
+  Leave it open for a small group: a fault below the limit then has half the power. Inside these numbers neither a cold start nor joining dark parks to four lit ones reaches the limit for more than 1 ms (`sim/chain_start.py`, limit at its lowest, 19 V charger, 80 mA). 13 parks on 0.9 A cut off. With the limit at its lowest, a 19 V charger, fuses at their highest resistance and every radio at its peak all the time, 1.8 A carries 22, not 24.
+- 24 parks at 80 mA draw 1.3 A on average and 1.6 A if every radio peaks at once, against a limit of 1.66 A at its lowest. A line of 24 still has 17.3 V at its far end. 24 parks joined before power-on start within 0.6 s; 20 dark ones joined to 4 live ones start one after the other within 0.5 s (simulated, 0.05 ohm a joint).
+- Tile: about 1.0 W from 20 V on average at 80 mA of LEDs, 1.2 W with the radio at its peak. Its own fuse F1 holds 0.16 A (0.12 A at 60 C) and trips at 0.37 A, so a fault inside one park ends at about 3 to 7 W, where the earlier 0.5 A fuse let through 7 to 14 W. WLED's maximum current must stay at 240 mA (160 mA of LEDs) or less, or F1 can trip in a warm tile. The LED supply latches off at about 0.35 A. It is left there: a lower value could trip on the short peaks when all 15 LEDs are on at once.
+- Group limit with JP1 closed 1.8 A nominal (1.66 to 1.94), because one 2 A spring pin can end up carrying it all; open 0.9 A (0.81 to 0.99). A short in one park cuts off the whole group. Never two power boards on one group.
 - Side switch (AONR21357-ES), generic transistor models: on 20 to 65 ms after contact, at most 2.5 W for a few ms with one dark park, 13 W with ten dark parks wired straight to one side. That last case also pulls about 2 A for a moment and can trip the power board, so join parks a few at a time, or with the switch off.
 - A tile yanked sideways onto a live ground pin: up to about 160 A and 11 mJ in 0.1 ms from the capacitors, then 1.95 A until the limit trips (`sim/slide_short.py`). The part is rated for 200 A pulses and 80 mJ.
-- A slow fault below the limit can draw about 36 W without tripping anything. At 15 V and 0.9 A it was 14 W. Near PLA this is the main risk of the larger group.
+- Slow faults, the main risk of a large group near PLA. What is left below the limit is 20 V times the limit minus what the parks draw: with 3 parks about 15 W at 0.9 A (33 W at 1.8 A), with 10 parks 8 W, with 24 parks at 1.8 A 12 W. Inside a park F1 acts at 3 to 7 W. What nothing in the electronics can see:
+  - a poor contact in series: up to 7 to 8 W at 0.9 A and 14 W at 1.8 A in theory, 1.6 W for 1 ohm with 24 parks. So measure every joint once with all parks lit (check JOINT in `bringup/plan.md`): under about 150 mV is healthy, over 300 mV is a bad joint;
+  - a conducting film spread evenly over 20 V, HERE and ground, such as salt water or packed metal dust: the side stays on with 13 to 25 W.
+  For a next layout: a one-shot 86 C thermal fuse (C3032543, $0.13) in the HERE line of every side catches both, $0.51 a park and $0.13 on the power board, soldered by hand. Both boards of a joint need one, because HERE only switches off the neighbor's transistor and its body diode still conducts. U6 cannot do this job: it is 22 mm from the nearest contact, and a park that cuts its own power is fed again by its neighbors.
 - First park, which passes everybody's current (1.25 A), LEDs at 80 mA, hollow park on a PETG base, cover on, from the finished copper:
   | Sides | Room | U6 | Collar | Rim |
   |---|---|---|---|---|
@@ -79,13 +91,13 @@ Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, 
   | four neighbors | 80 mA | 40 / 45 C | 45 / 50 C |
   | four neighbors | 100 mA | 42 / 46 C | 48 / 52 C |
 
-  One number for all of them: 80 mA. As drawn (cut-off 50 C) a park with four neighbors in a 30 C room sits right at the cut-off and may switch its LEDs off and on. Fitting R13 (60 C) stops that; the collar would then reach about 52 C before the cut-off acts, which only a fault should cause.
+  One number for all of them: 80 mA (the 240 mA rows above are for comparison only, F1 no longer allows them). As drawn (cut-off 50 C) a park with four neighbors in a 30 C room sits right at the cut-off and may switch its LEDs off and on. Fitting R13 (60 C) stops that; the collar would then reach about 52 C before the cut-off acts, which only a fault should cause.
 - Cut-off choice, one part: R13. As drawn it is not fitted, and U6 cuts at 50 C (back at 45 C), for any park; cap 80 mA. Fit R13 (10k) for 60 C (back at 55 C) ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base; the cap stays 80 mA. With solid rock 60 C would let PLA reach about 51 to 53 C. Logan has confirmed neither yet.
 
 ## Before an order
-- Spring pin C54930008 (YZ137915075F-01): 2 A, 50 milliohm, rated 12 V and used at 20 V on a pin that is dead until joined. It comes loose in bags, so JLCPCB has to agree to place it. Bench-test one pin on one block before ordering boards (first check in `bringup/plan.md`).
+- Spring pin C54930008 (YZ137915075F-01): 2 A, 50 milliohm, rated 12 V and used at 20 V on a pin that is dead until joined. It comes loose in bags, so JLCPCB has to agree to place it. Bench-test loose pins and blocks before ordering boards: current, 400 joins and pulls under load at 20 and 23 V, and a sideways push (PIN, MAKEBREAK and KNOCK in `bringup/plan.md`). The drawing gives no rating for switching under load. Simulated, 1.2 to 1.4 A is broken and the gap sees about 9 V, too little to hold an arc as far as we know; joining is harder on the pin than pulling.
 - The pin had 300 in stock on 2026-12-31; one park uses 12, the power board 3, so 24 parks need 291 plus spares. C54799719 is a second 2 A pin but 0.5 mm shorter: it needs its pad moved.
-- Tip 1.35 mm past the tile's face when free, 1.7 mm of travel. Made for 0 to 0.4 mm between faces.
+- Tip 1.35 mm past the tile's face when free, 1.7 mm of travel. Made for 0 to 0.4 mm between faces; 0.3 mm or less is better, since at 0.4 mm the worst tolerances leave 0.05 mm of travel. One small solder foot holds each pin, so the print should support the barrel from the sides: a slot 1.7 to 1.8 mm wide around the 1.53 mm barrel, just outside the board's edge.
 - `fab/` holds the factory files and `fab/ORDER-NOTES.md` the options to set. Nothing has been uploaded; JLCPCB's own check and the turn of every part in its preview are still to do.
 - `bringup/plan.md`: the first power-up, step by step. Same for the power board.
 - Pins and blocks hang over the edge. If JLCPCB asks for Standard assembly, the board also needs rails.

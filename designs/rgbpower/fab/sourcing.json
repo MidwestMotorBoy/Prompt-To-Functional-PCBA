@@ -351,6 +351,22 @@
   },
   {
    "refs": [
+    "JP1"
+   ],
+   "qty": 1,
+   "value": "11 to 24 parks",
+   "footprint": "SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+   "lcsc": "",
+   "mpn": "",
+   "joints": 2,
+   "tht": false,
+   "status": "no part",
+   "fail": [],
+   "warn": [],
+   "suggest": []
+  },
+  {
+   "refs": [
     "P11",
     "P12",
     "P13"
@@ -480,15 +496,14 @@
    "refs": [
     "R1",
     "R412",
-    "R7",
     "R8"
    ],
-   "qty": 4,
+   "qty": 3,
    "value": "10k 1%",
    "footprint": "R_0603_1608Metric",
    "lcsc": "C25804",
    "mpn": "0603WAF1002T5E",
-   "joints": 8,
+   "joints": 6,
    "tht": false,
    "status": "ok",
    "fail": [],
@@ -500,7 +515,7 @@
    "source": "snapshot 2026-12-31",
    "cat_mpn": "0603WAF1002T5E",
    "maker": "UNI-ROYAL(Uniroyal Elec)",
-   "need": 30,
+   "need": 25,
    "history": {
     "gone_dates": [
      "2026-06-17",
@@ -781,6 +796,36 @@
   },
   {
    "refs": [
+    "R7",
+    "R9"
+   ],
+   "qty": 2,
+   "value": "20k 1%",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C4184",
+   "mpn": "0603WAF2002T5E",
+   "joints": 4,
+   "tht": false,
+   "status": "ok",
+   "fail": [],
+   "warn": [],
+   "suggest": [],
+   "stock": 7611429,
+   "type": "b",
+   "price": 0.0017,
+   "source": "snapshot 2026-12-31",
+   "cat_mpn": "0603WAF2002T5E",
+   "maker": "UNI-ROYAL(Uniroyal Elec)",
+   "need": 20,
+   "history": {
+    "gone_dates": [],
+    "gone_recent": [],
+    "min_stock_seen": null,
+    "events": 0
+   }
+  },
+  {
+   "refs": [
     "SW1"
    ],
    "qty": 1,
@@ -916,32 +961,32 @@
  ],
  "cost": {
   "boards": 5,
-  "parts": 39.36,
+  "parts": 39.39,
   "unpriced_lines": [],
-  "smt_joints": 620,
+  "smt_joints": 630,
   "tht_joints": 0,
   "extended_lines": 8,
-  "smt_lines": 28,
+  "smt_lines": 29,
   "tht_lines": 0,
   "economic": {
    "setup": 8.18,
    "stencil": 1.53,
    "loading": 24.56,
-   "joints": 0.99,
+   "joints": 1.01,
    "hand_solder": 0.0,
-   "parts": 39.36,
-   "total": 74.62,
-   "per_board": 14.92
+   "parts": 39.39,
+   "total": 74.67,
+   "per_board": 14.93
   },
   "standard": {
    "setup": 25.56,
    "stencil": 8.21,
-   "loading": 42.84,
-   "joints": 0.99,
+   "loading": 44.37,
+   "joints": 1.01,
    "hand_solder": 0.0,
-   "parts": 39.36,
-   "total": 116.96,
-   "per_board": 23.39
+   "parts": 39.39,
+   "total": 118.54,
+   "per_board": 23.71
   }
  },
  "fail": 0,

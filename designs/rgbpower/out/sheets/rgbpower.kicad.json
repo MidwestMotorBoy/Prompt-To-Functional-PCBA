@@ -338,6 +338,23 @@
     "ki_fp_filters": "USB*C*Receptacle*"
    }
   },
+  "JP1": {
+   "value": "11 to 24 parks",
+   "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+   "lib": "Jumper:SolderJumper_2_Open",
+   "sheet": "/",
+   "fields": {
+    "Footprint": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "solder jumper SPST",
+    "ki_fp_filters": "SolderJumper*Open*"
+   }
+  },
   "P11": {
    "value": "pin 20V",
    "footprint": "rgbset:SidePin_YZ137915075F",
@@ -593,20 +610,20 @@
    }
   },
   "R7": {
-   "value": "10k 1%",
+   "value": "20k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E",
+    "LCSC": "C4184",
+    "MPN": "0603WAF2002T5E",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E",
+    "LCSC": "C4184",
+    "MPN": "0603WAF2002T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -628,6 +645,27 @@
    "props": {
     "LCSC": "C25804",
     "MPN": "0603WAF1002T5E",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R9": {
+   "value": "20k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C4184",
+    "MPN": "0603WAF2002T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C4184",
+    "MPN": "0603WAF2002T5E",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -993,6 +1031,11 @@
   ],
   "/ILIM": [
    [
+    "JP1",
+    "1",
+    "A_1"
+   ],
+   [
     "R7",
     "1",
     ""
@@ -1001,6 +1044,18 @@
     "U2",
     "11",
     "ILIM_11"
+   ]
+  ],
+  "/ILIM_HIGH": [
+   [
+    "JP1",
+    "2",
+    "B_2"
+   ],
+   [
+    "R9",
+    "1",
+    ""
    ]
   ],
   "/LED_ON": [
@@ -1338,6 +1393,11 @@
    ],
    [
     "R7",
+    "2",
+    ""
+   ],
+   [
+    "R9",
     "2",
     ""
    ],

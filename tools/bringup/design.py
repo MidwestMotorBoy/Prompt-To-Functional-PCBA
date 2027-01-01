@@ -100,7 +100,7 @@ def classify(ref, comp, pins):
     pn = {clean(p["name"]) for p in pins.values()}
     if lib.startswith("Transistor_FET") or {"G", "D", "S"} <= pn:
         txt = (name + " " + val + " " + comp.get("fields", {}).get("MPN", "")).upper()
-        if re.search(r"SQJ409|SQJ401|CSD25|P-?CH|PMOS|AO3401|AO3407|AO4407|AO3415|SI2301|SI2305|SI2333|DMP\d|BSS84|IRLML6401|NTR1P", txt):
+        if re.search(r"SQJ409|SQJ401|CSD25|P-?CH|PMOS|AO3401|AO3407|AO4407|AO3415|SI2301|SI2305|SI2333|AONR21|SIS443|DMP\d|BSS84|IRLML6401|NTR1P", txt):
             return "fet_p"
         return "fet_n"
     if {"B", "C", "E"} <= pn:

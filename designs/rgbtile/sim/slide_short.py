@@ -1,6 +1,6 @@
 """slide_short.py: a tile is dragged about 22 mm sideways so fast that its side has not switched off yet (it takes 0.1 to 0.26 s), and its live 20 V pin meets the neighbour's ground pin.
 Worst place: the tile right beside the power board. Power board: 100 uF electrolytic behind a limiter (1.95 A, its highest). Each tile: about 6 uF left of C1's 10 uF behind its fuse; 'n' tiles hang on the same bus.
-'both' = the neighbour is powered too and its own live pin meets this tile's ground pin at the same moment (its own supply, the harder case). Generic P-channel model with the saturation current given. Needs ngspice."""
+'both' = the neighbour is powered too and its own live pin meets this tile's ground pin at the same moment (its own supply). In this model the two shorts share only an ideal ground, so 'both' changes nothing; the harder case, a neighbor with no other ground, is ungrounded_neighbor.py. Generic P-channel model with the saturation current given. Needs ngspice."""
 import subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor
 def group(g, n, isat, esr, rc, lc):

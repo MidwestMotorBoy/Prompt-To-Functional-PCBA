@@ -18,9 +18,9 @@ def make(b, name, dy):
     box = lambda x, y, z: cq.Workplane("XY").box(x, y, z, centered=(True, True, False))
     for r, (x, y, a, *_) in G["place"].items():
         f = C[r]["footprint"].split(":")[1]
-        if f.startswith("SidePin"):                       # YZ137915075F-01, drawn free: foot 2.1 high, axis 0.80 up, tip 3.35 past the board edge; outward is the footprint's +y (down)
+        if f.startswith("SidePin"):                       # YZ137915075F-01, drawn free: foot 2.1 high, axis 0.80 up, tip 3.35 past the board edge; outward is the footprint's +y (down); its origin is 0.40 inside the edge
             cy = lambda rr, a0, a1: cq.Workplane("XZ").circle(rr).extrude(a1 - a0).translate((0, -a0, .80))
-            put(box(1.52, 2.3, 2.1).translate((0, 3.0, 0)).union(cy(.765, -1.85, .85)).union(cy(.45, .85, 3.35)), x, y, a, "spring_pin_" + r, gold)
+            put(box(1.52, 2.3, 2.1).translate((0, 3.0, 0)).union(cy(.765, -1.85, .85)).union(cy(.45, .85, 3.35)).translate((0, -.4, 0)), x, y, a, "spring_pin_" + r, gold)
         elif f.startswith("SideBlock"): put(box(3, 10, 2), x, y, a, "block_" + r, gold)
         elif f.startswith("ESP-12"): put(box(16, 24, .8).union(box(12.2, 15, 3.5).translate((0, -3.5, 0))), x, y, a, "wifi_module", black)
         elif f.startswith("USB_C"): put(box(8.94, 7.3, 3.2).cut(box(8.3, 6.2, 2.5).translate((0, -.55, .35))).union(box(6.7, 4.5, .7).translate((0, -.4, 1.25))), x, y, a, "usb_c_mouth_open", cq.Color(.7, .7, .7))     # mouth on the footprint's +y side, pads behind

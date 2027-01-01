@@ -42,13 +42,14 @@ a, b = (-31.1, .7), (-31.1, 5.5); via("DO204", a, b, d=.5); p, q = D_(204), I_(3
 for k, a in enumerate((180, 90, 0, -90), 1):
     S = lambda t, r: (r * round(math.sin(math.radians(a)), 9) + t * round(math.cos(math.radians(a)), 9), r * round(math.cos(math.radians(a)), 9) - t * round(math.sin(math.radians(a)), 9))
     side(k, a, S, globals())
+vias[:] = [v for v in vias if math.dist(v[1:3], (-36, -15.2)) > .1]          # side 4: no bottom ground there, the 20 V strip runs past
 out = unary_union([box(-H, -H, H, H), box(-TAB, -FACE, TAB, FACE), box(-FACE, -TAB, FACE, TAB)])
 U4, TH = (-21.85, -21.85), 45; M = lambda x, y: rot((x, y), TH, U4)
 ant = Polygon([M(-15, -5.4), M(15, -5.4), M(15, -40), M(-15, -40)]).union(Polygon([(-60, -60), (-22, -60), (-22, -36), (-36, -22), (-60, -22)]))        # nothing around or in front of the antenna
 field = out.buffer(-.6) - ant
 for l in (F, B): Z("GND", 0, field, layer=l)
 Z("20V", 5, box(-6, -RO, RO, -RI), box(RI, -RO, RO, RO), box(-RO, RI, RO, RO), box(-RO, -6, -RI, RO))
-via("GND", *[(x, y) for x, y in ((24.5, -37), (37, -24.5), (24.5, 37), (37, 24.5), (-24.5, 37), (-37, 24.5), (40.5, -30), (30, -40.5), (40.5, 30), (30, 40.5), (-40.5, 30), (-30, 40.5))])
+via("GND", *[(x, y) for x, y in ((24.5, -37), (37, -24.5), (24.5, 37), (37, 24.5), (-24.5, 37), (-37, 24.5), (40.5, -30), (30, -40.5), (40.5, 30), (30, 40.5), (-40.5, 30), (-30, 40.5))], (-38.4, -9.9), (-38.4, -8.7))
 
 
 # ---- wider 20 V corners on both layers, ring closed on the bottom behind the antenna, under the module. 5.2 mm away from the screws, whose heads may be metal
@@ -60,7 +61,7 @@ for sx, sy in ((1, -1), (1, 1), (-1, 1)):
     Z("20V", 6, Polygon([(sx * x, sy * y) for x, y in ((16.5, 31.6), (31.6, 31.6), (31.6, 16.5), (35.9, 16.5), (35.9, 35.9), (16.5, 35.9))]) - screw)
     for t in (9.3, 11.5, 13.7, 15.9, 18.1, 20.3, 22.5, 24.7, 26.9): via("20V", (sx * t, sy * 32.5), *([] if sx < 0 and t < 15 else [(sx * 32.5, sy * t)]))
 Z("20V", 6, box(-16.5, -RO, -5, -RI)); Z("20V", 6, box(-34.0, -5.2, -31.6, 1.4))
-Z("20V", 6, unary_union([Polygon([M(-16, -4.9), M(16, -4.9), M(16, -1.5), M(-16, -1.5)]), box(-18.5, -36, -8.0, -31.4), box(-36.5, -18.5, -32.9, 1.6)]), layer=B)
+Z("20V", 6, unary_union([Polygon([M(-16, -4.9), M(16, -4.9), M(16, -1.5), M(-16, -1.5)]), box(-18.5, -35.5, -8.0, -31.4), box(-35.5, -18.5, -32.9, 1.6)]) - ant, layer=B)
 via("20V", *[(x, y) for x in (-9, -10.6, -12.2, -13.8) for y in (-32.1, -33.1)], *[(-33.25, y) for y in (-4.9, -4.1, -3.3, -2.5, -1.7, -.9, -.1, .7)])
 
 # ---- 5 V for the LEDs: one area between rows 1 and 2, one between rows 3 and 4, both fed from the switch at the right through the bottom
@@ -120,7 +121,7 @@ pt("R10", -2.4, -21.0, 180); tr("LED_DATA_5V", .25, (-1.55, -19.14), (-1.58, -21
 X6, Y6 = 23.6, -18.0; pt("U6", X6, Y6); pt("C14", X6, -20.6); via("3V3", (21.3, -19.9), d=.5); tr("3V3", .3, (21.3, -19.9), (X6 - .78, -20.6)); tr("3V3", .2, (X6 - .78, -20.6), (X6 - .78, Y6 - 1.6), (X6, Y6 - .8), (X6, Y6), (X6 + .7, Y6)); tr("GND", .2, (X6 - .7, Y6 - .5), (X6 - 1.6, Y6))
 gnd((X6 + .78, -20.6), (X6 + 1.9, -20.6)); via("GND", (X6 - 1.6, Y6), (X6 + 1.1, Y6 + 1.3), d=.5); pt("R14", 27.4, -18.6); pt("R13", 27.4, -20.4, 180); tr("TRIP_60C", .2, (X6 + .7, Y6 - .5), (26.2, Y6 - .5), (26.57, -18.6), (26.57, -20.4)); gnd((28.23, -18.6), (29.2, -18.6)); tr("3V3", .3, (28.23, -20.4), (29.2, -20.4)); via("3V3", (29.2, -20.4), d=.5); tr("3V3", .4, (21.3, -19.9), (22.8, -21.4), (28.2, -21.4), (29.2, -20.4), layer=B); tr("GND", .2, (X6 - .7, Y6), (X6 - 1.6, Y6)); tr("GND", .2, (X6 + .7, Y6 + .5), (X6 + 1.1, Y6 + 1.3))
 e2 = (X6 - .7, Y6 + 1.6); via("LED_EN", e2, d=.5); tr("LED_EN", .2, (X6 - .7, Y6 + .5), e2); tr("LED_EN", .25, e2, (20.4, -16.0), layer=B)
-texts += [("RGBTILE REV E", 3, 17.5, 1.3), ("R13: 60C", 27.6, -21.9, .8), ("GND", 3.0, -20.5, .8), ("RX", 5.54, -20.5, .8), ("TX", 8.08, -20.5, .8), ("5V", 10.62, -20.5, .8), ("BUTTON", 17.5, -20.4, .8), ("LED5V", 21.5, -3.2, .8), ("GND", -14.0, 20.3, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -27.0, -2.3, .8), ("5V", 10.4, 2.0, .8), ("DATA", -1.0, -24.8, .8),
+texts += [("RGBTILE REV F", 3, 17.5, 1.3), ("R13: 60C", 27.6, -21.9, .8), ("GND", 3.0, -20.5, .8), ("RX", 5.54, -20.5, .8), ("TX", 8.08, -20.5, .8), ("5V", 10.62, -20.5, .8), ("BUTTON", 17.5, -20.4, .8), ("LED5V", 21.5, -3.2, .8), ("GND", -14.0, 20.3, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -27.0, -2.3, .8), ("5V", 10.4, 2.0, .8), ("DATA", -1.0, -24.8, .8),
   ("PARK BOARD", 0, 13, 1.8, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 17, 1.2, 0, 1), ("PLASTIC SCREW HERE", -26, -30, .9, 45, 1), ("NAME ____________", 0, 21, 1.5, 0, 1)]
 show = ["U1", "U2", "F1", "L1"]; refs = {"U1": (-2.2, -2.6), "U2": (18.9, 2.1), "L1": (5.4, 2.95), "F1": (-22.0, 5.3)}
 def ring(p): return [[round(x, 4), round(y, 4)] for x, y in p.simplify(0.003).exterior.coords[:-1]]

@@ -1,6 +1,6 @@
 # Order notes: rgbpower
 
-Made 2027-01-01 by tools/fab/make_fab.sh from board file rgbpower.kicad_pcb, sha256 c48bc444143cf43c.
+Made 2027-01-01 by tools/fab/make_fab.sh from board file rgbpower.kicad_pcb, sha256 9d93d31247cbfef0.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -10,7 +10,7 @@ These files belong to that one board file. If the board changes, make the whole 
 | Gate | Result | Note |
 |---|---|---|
 | Board: DRC on refilled copper, pads against the netlist | pass | next section |
-| Gerber DFM on the zip | pass, 10 warnings | rule set `jlc_2l_1oz`, chosen from the board file (2 copper layers, 1 oz outer copper) |
+| Gerber DFM on the zip | pass, 12 warnings | rule set `jlc_2l_1oz`, chosen from the board file (2 copper layers, 1 oz outer copper) |
 | Sourcing: order codes, stock, values | pass, 8 warnings | `sourcing.md`, catalogue of 2026-12-31 |
 
 ## Board options to set on the order form
@@ -30,14 +30,14 @@ Read from the board file. The form's defaults are not this board: set every line
 ## Pre-fab gate: pass
 
 - DRC on the refilled board: 0 errors, 0 unconnected.
-- Warnings, by kind: lib_footprint_issues 46.
+- Warnings, by kind: lib_footprint_issues 48.
 - Board pads against the code netlist: 0 differences.
 - Parts on the bottom side (project rule: top only): none.
 
 ## Files
 
 - `rgbpower-gerbers.zip`: copper, mask, paste, silkscreen, outline and drill files.
-- `rgbpower-bom.csv`: 34 lines, 42 parts fitted.
+- `rgbpower-bom.csv`: 36 lines, 44 parts fitted.
 - `rgbpower-cpl.csv`: placement, top side. Rotations are KiCad's except where `tools/fab/cpl_corrections.csv` holds a confirmed fix for that LCSC part. Check every part in JLC's preview anyway, the flagged ones below first. `rgbpower-cpl-check.png` marks them.
 
 ## Rotations to check in JLC's placement preview
@@ -50,6 +50,7 @@ Flag = this footprint family is often shown turned in JLC's preview; the usual f
 - D3 (LED_0603_1608Metric, C2290): flag, KiCad 0, CPL 0. rule ^LED_: usually +0 deg; LED: check cathode mark against silk
 - D41 (D_SOD-323, C2128): flag, KiCad 0, CPL 0. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
 - J1 (USB_C_Receptacle_HRO_TYPE-C-31-M-12, C165948): flag, KiCad 180, CPL 180. rule ^USB_C_Receptacle_HRO_TYPE-C-31-M-12: usually +180 deg; HRO TYPE-C-31-M-12 model usually shows turned 180
+- Q1 (Vishay_PowerPAK_1212-8_Single, C22379638): flag, KiCad -90, CPL -90. rule ^.*PowerPAK_(1212|SO)-8: usually -90 deg; PowerPAK 8-pin: check pin 1; turned half a turn the body diode conducts the wrong way
 - Q41 (SOT-23, C20526): flag, KiCad 90, CPL 90. rule ^SOT-23(_|$|-3): usually -90 deg; SOT-23 3-pin: often shown turned
 - Q51 (SOT-23, C7420354): flag, KiCad -90, CPL -90. rule ^SOT-23(_|$|-3): usually -90 deg; SOT-23 3-pin: often shown turned
 - U1 (SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm, C42459160): flag, KiCad 180, CPL 180. rule ^(SOIC|SOP|SSOP|TSSOP|HTSSOP|MSOP|VSSOP)-: usually -90 deg; gull-wing IC: JLC tape frame often 90 deg from KiCad
@@ -61,12 +62,13 @@ none
 
 ## Parts with no LCSC number yet (source or consign before ordering)
 
+- JP1: 11 to 24 parks, 
 - TP2: 20V, 
 - TP3: GND, 
 
 ## Parts with no position row (through-hole or excluded: fit by hand or check)
 
-TP2, TP3
+JP1, TP2, TP3
 
 ## Gerber DFM gate (offline, on the uploaded zip): pass
 
@@ -85,7 +87,7 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_2l_1oz`. Positions are KiCad boa
 | silk | pass |
 
 Board 50.00 x 47.80 mm, 2 copper layers, 96 holes, smallest drill 0.30 mm.
-Large pads, paste cover: P13.1, net HERE1 6.0 mm2 100 %; B11.1, net EDGE1 21.8 mm2 100 %; Q1.5, net EDGE1 4.7 mm2 100 %; C5.1, net 20V 5.5 mm2 100 %; C5.2, net GND 5.5 mm2 100 %; D1.1, net VBUS 5.7 mm2 100 %; D1.2, net GND 5.7 mm2 100 %; P12.1, net GND 6.0 mm2 100 %; B12.1, net GND 21.8 mm2 100 %; B13.1, net DETECT1 21.8 mm2 100 %; P11.1, net EDGE1 6.0 mm2 100 %.
+Large pads, paste cover: B13.1, net DETECT1 21.8 mm2 100 %; B11.1, net EDGE1 21.8 mm2 100 %; P12.1, net GND 5.6 mm2 100 %; P11.1, net EDGE1 5.6 mm2 100 %; D1.1, net VBUS 5.7 mm2 100 %; D1.2, net GND 5.7 mm2 100 %; P13.1, net HERE1 5.6 mm2 100 %; C5.1, net 20V 5.5 mm2 100 %; C5.2, net GND 5.5 mm2 100 %; B12.1, net GND 21.8 mm2 100 %; Q1.5, net EDGE1 4.7 mm2 59 %.
 
 - warn ring (top copper): top ring 0.200 mm on a 0.60 mm hole (J1.SH, net GND) at (139.68, 86.32)
 - warn ring (top copper): top ring 0.200 mm on a 0.60 mm hole (J1.SH, net GND) at (148.32, 86.32)
@@ -95,6 +97,8 @@ Large pads, paste cover: P13.1, net HERE1 6.0 mm2 100 %; B11.1, net EDGE1 21.8 m
 - warn ring (bottom copper): bottom ring 0.200 mm on a 0.60 mm hole (J1.SH, net GND) at (148.32, 86.32)
 - warn ring (bottom copper): bottom ring 0.200 mm on a 0.60 mm hole (J1.SH, net GND) at (139.68, 82.14)
 - warn ring (bottom copper): bottom ring 0.200 mm on a 0.60 mm hole (J1.SH, net GND) at (148.32, 82.14)
+- warn paste (top paste): SMD pad with no paste (JP1.1, net ILIM, 1.39 mm2): check it is a test pad or meant to be bare at (143.12, 99.75)
+- warn paste (top paste): SMD pad with no paste (JP1.2, net ILIM_HIGH, 1.39 mm2): check it is a test pad or meant to be bare at (141.88, 99.75)
 - warn paste (top paste): SMD pad with no paste (TP2.1, net 20V, 1.76 mm2): check it is a test pad or meant to be bare at (142.00, 107.00)
 - warn paste (top paste): SMD pad with no paste (TP3.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare at (170.50, 108.00)
 

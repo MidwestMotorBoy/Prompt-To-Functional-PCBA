@@ -1,6 +1,6 @@
 # Order notes: rgbtile
 
-Made 2027-01-01 by tools/fab/make_fab.sh from board file rgbtile.kicad_pcb, sha256 8e05ae25b49d6549.
+Made 2027-01-01 by tools/fab/make_fab.sh from board file rgbtile.kicad_pcb, sha256 6eb9e01c1dd79a87.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -65,6 +65,10 @@ Flag = this footprint family is often shown turned in JLC's preview; the usual f
 - D402 (LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793): flag, KiCad 0, CPL 0. rule ^LED_: usually +0 deg; LED: check cathode mark against silk
 - D403 (LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793): flag, KiCad 0, CPL 0. rule ^LED_: usually +0 deg; LED: check cathode mark against silk
 - D404 (LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793): flag, KiCad 0, CPL 0. rule ^LED_: usually +0 deg; LED: check cathode mark against silk
+- Q1 (Vishay_PowerPAK_1212-8_Single, C22379638): flag, KiCad 90, CPL 90. rule ^.*PowerPAK_(1212|SO)-8: usually -90 deg; PowerPAK 8-pin: check pin 1; turned half a turn the body diode conducts the wrong way
+- Q2 (Vishay_PowerPAK_1212-8_Single, C22379638): flag, KiCad 0, CPL 0. rule ^.*PowerPAK_(1212|SO)-8: usually -90 deg; PowerPAK 8-pin: check pin 1; turned half a turn the body diode conducts the wrong way
+- Q3 (Vishay_PowerPAK_1212-8_Single, C22379638): flag, KiCad -90, CPL -90. rule ^.*PowerPAK_(1212|SO)-8: usually -90 deg; PowerPAK 8-pin: check pin 1; turned half a turn the body diode conducts the wrong way
+- Q4 (Vishay_PowerPAK_1212-8_Single, C22379638): flag, KiCad 180, CPL 180. rule ^.*PowerPAK_(1212|SO)-8: usually -90 deg; PowerPAK 8-pin: check pin 1; turned half a turn the body diode conducts the wrong way
 - Q41 (SOT-23, C20526): flag, KiCad -90, CPL -90. rule ^SOT-23(_|$|-3): usually -90 deg; SOT-23 3-pin: often shown turned
 - Q42 (SOT-23, C20526): flag, KiCad 180, CPL 180. rule ^SOT-23(_|$|-3): usually -90 deg; SOT-23 3-pin: often shown turned
 - Q43 (SOT-23, C20526): flag, KiCad 90, CPL 90. rule ^SOT-23(_|$|-3): usually -90 deg; SOT-23 3-pin: often shown turned
@@ -110,14 +114,14 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_2l_1oz`. Positions are KiCad boa
 | paste | warn |
 | silk | pass |
 
-Board 97.60 x 97.60 mm, 2 copper layers, 370 holes, smallest drill 0.30 mm.
-Large pads, paste cover: Q1.5, net EDGE1 4.7 mm2 100 %; P41.1, net EDGE4 6.0 mm2 100 %; Q2.5, net EDGE2 4.7 mm2 100 %; B43.1, net DETECT4 21.8 mm2 100 %; B33.1, net DETECT3 21.8 mm2 100 %; B32.1, net GND 21.8 mm2 100 %; Q4.5, net EDGE4 4.7 mm2 100 %; P43.1, net HERE4 6.0 mm2 100 %; P21.1, net EDGE2 6.0 mm2 100 %; P23.1, net HERE2 6.0 mm2 100 %; B23.1, net DETECT2 21.8 mm2 100 %; P12.1, net GND 6.0 mm2 100 %; B41.1, net EDGE4 21.8 mm2 100 %; P22.1, net GND 6.0 mm2 100 %; P11.1, net EDGE1 6.0 mm2 100 %; P33.1, net HERE3 6.0 mm2 100 %; B22.1, net GND 21.8 mm2 100 %; B21.1, net EDGE2 21.8 mm2 100 %; B42.1, net GND 21.8 mm2 100 %; B12.1, net GND 21.8 mm2 100 %; B11.1, net EDGE1 21.8 mm2 100 %; B13.1, net DETECT1 21.8 mm2 100 %; Q3.5, net EDGE3 4.7 mm2 100 %; B31.1, net EDGE3 21.8 mm2 100 %; P31.1, net EDGE3 6.0 mm2 100 %; P13.1, net HERE1 6.0 mm2 100 %; P32.1, net GND 6.0 mm2 100 %; P42.1, net GND 6.0 mm2 100 %.
+Board 97.60 x 97.60 mm, 2 copper layers, 371 holes, smallest drill 0.30 mm.
+Large pads, paste cover: B41.1, net EDGE4 21.8 mm2 100 %; P41.1, net EDGE4 5.6 mm2 100 %; P31.1, net EDGE3 5.6 mm2 100 %; B42.1, net GND 21.8 mm2 100 %; P32.1, net GND 5.6 mm2 100 %; B12.1, net GND 21.8 mm2 100 %; B21.1, net EDGE2 21.8 mm2 100 %; B11.1, net EDGE1 21.8 mm2 100 %; Q2.5, net EDGE2 4.7 mm2 59 %; P42.1, net GND 5.6 mm2 100 %; P23.1, net HERE2 5.6 mm2 100 %; Q1.5, net EDGE1 4.7 mm2 59 %; P43.1, net HERE4 5.6 mm2 100 %; B23.1, net DETECT2 21.8 mm2 100 %; P22.1, net GND 5.6 mm2 100 %; B33.1, net DETECT3 21.8 mm2 100 %; P11.1, net EDGE1 5.6 mm2 100 %; B32.1, net GND 21.8 mm2 100 %; B43.1, net DETECT4 21.8 mm2 100 %; B31.1, net EDGE3 21.8 mm2 100 %; P33.1, net HERE3 5.6 mm2 100 %; P13.1, net HERE1 5.6 mm2 100 %; P12.1, net GND 5.6 mm2 100 %; Q4.5, net EDGE4 4.7 mm2 59 %; B13.1, net DETECT1 21.8 mm2 100 %; B22.1, net GND 21.8 mm2 100 %; Q3.5, net EDGE3 4.7 mm2 59 %; P21.1, net EDGE2 5.6 mm2 100 %.
 
-- warn paste (top paste): SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare at (160.40, 100.00)
 - warn paste (top paste): SMD pad with no paste (TP2.1, net 5V_LED, 1.76 mm2): check it is a test pad or meant to be bare at (171.50, 98.50)
 - warn paste (top paste): SMD pad with no paste (TP4.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare at (136.00, 122.00)
-- warn paste (top paste): SMD pad with no paste (TP3.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare at (125.70, 97.70)
 - warn paste (top paste): SMD pad with no paste (TP5.1, net LED_DATA, 1.76 mm2): check it is a test pad or meant to be bare at (149.00, 77.00)
+- warn paste (top paste): SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare at (160.40, 100.00)
+- warn paste (top paste): SMD pad with no paste (TP3.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare at (125.70, 97.70)
 
 ## Added by hand (make_fab.sh removes this section when it runs again)
 

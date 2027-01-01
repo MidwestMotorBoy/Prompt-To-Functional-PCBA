@@ -8,7 +8,7 @@
    },
    "footprint": "rgbset:SideBlock_10x3x2mm",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 39,
+   "order": 41,
    "section": "Dead until a park is there",
    "value": "block 20V"
   },
@@ -20,7 +20,7 @@
    },
    "footprint": "rgbset:SideBlock_10x3x2mm",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 40,
+   "order": 42,
    "section": "Dead until a park is there",
    "value": "block GND"
   },
@@ -32,7 +32,7 @@
    },
    "footprint": "rgbset:SideBlock_10x3x2mm",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 41,
+   "order": 43,
    "section": "Dead until a park is there",
    "value": "block DETECT"
   },
@@ -80,8 +80,8 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 15,
-   "section": "Main switch: 1.8 A limit, slow start, voltage window",
+   "order": 17,
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
    "value": "47n 50V"
   },
   "C411": {
@@ -92,7 +92,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 25,
+   "order": 27,
    "section": "Dead until a park is there",
    "value": "10u 25V"
   },
@@ -104,7 +104,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 30,
+   "order": 32,
    "section": "Dead until a park is there",
    "value": "100n 50V"
   },
@@ -116,7 +116,7 @@
    },
    "footprint": "Capacitor_SMD:CP_Elec_6.3x7.7",
    "lib": "Device:C_Polarized",
-   "order": 17,
+   "order": 19,
    "section": "Output to the tiles",
    "value": "100u 35V"
   },
@@ -128,7 +128,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 18,
+   "order": 20,
    "section": "Output to the tiles",
    "value": "100n 50V"
   },
@@ -165,7 +165,7 @@
    },
    "footprint": "LED_SMD:LED_0603_1608Metric",
    "lib": "Device:LED",
-   "order": 20,
+   "order": 22,
    "section": "Output to the tiles",
    "value": "white ON"
   },
@@ -177,7 +177,7 @@
    },
    "footprint": "Diode_SMD:D_SOD-323",
    "lib": "Device:D",
-   "order": 27,
+   "order": 29,
    "section": "Dead until a park is there",
    "value": "1N4148WS"
   },
@@ -193,6 +193,15 @@
    "section": "USB-C input",
    "value": "USB-C 16P"
   },
+  "JP1": {
+   "block": "Power",
+   "fields": {},
+   "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+   "lib": "Jumper:SolderJumper_2_Open",
+   "order": 16,
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "value": "11 to 24 parks"
+  },
   "P11": {
    "block": "Side",
    "fields": {
@@ -201,7 +210,7 @@
    },
    "footprint": "rgbset:SidePin_YZ137915075F",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 36,
+   "order": 38,
    "section": "Dead until a park is there",
    "value": "pin 20V"
   },
@@ -213,7 +222,7 @@
    },
    "footprint": "rgbset:SidePin_YZ137915075F",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 37,
+   "order": 39,
    "section": "Dead until a park is there",
    "value": "pin GND"
   },
@@ -225,7 +234,7 @@
    },
    "footprint": "rgbset:SidePin_YZ137915075F",
    "lib": "Connector:Conn_01x01_Pin",
-   "order": 38,
+   "order": 40,
    "section": "Dead until a park is there",
    "value": "pin HERE"
   },
@@ -237,7 +246,7 @@
    },
    "footprint": "Package_SO:Vishay_PowerPAK_1212-8_Single",
    "lib": "Transistor_FET:SiS443DN",
-   "order": 23,
+   "order": 25,
    "section": "Dead until a park is there",
    "value": "AONR21357"
   },
@@ -249,7 +258,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23",
    "lib": "Transistor_BJT:MMBT3904",
-   "order": 26,
+   "order": 28,
    "section": "Dead until a park is there",
    "value": "MMBT3904"
   },
@@ -261,7 +270,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23",
    "lib": "Transistor_BJT:MMBT3906",
-   "order": 33,
+   "order": 35,
    "section": "Dead until a park is there",
    "value": "MMBT3906"
   },
@@ -299,7 +308,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 10,
-   "section": "Main switch: 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
    "value": "100k 1%"
   },
   "R4": {
@@ -311,7 +320,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 11,
-   "section": "Main switch: 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
    "value": "7.5k 1%"
   },
   "R411": {
@@ -322,7 +331,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 24,
+   "order": 26,
    "section": "Dead until a park is there",
    "value": "33k 1%"
   },
@@ -334,7 +343,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 29,
+   "order": 31,
    "section": "Dead until a park is there",
    "value": "10k 1%"
   },
@@ -346,7 +355,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 31,
+   "order": 33,
    "section": "Dead until a park is there",
    "value": "470k 1%"
   },
@@ -358,7 +367,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 28,
+   "order": 30,
    "section": "Dead until a park is there",
    "value": "100k 1%"
   },
@@ -370,7 +379,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 32,
+   "order": 34,
    "section": "Dead until a park is there",
    "value": "27k 1%"
   },
@@ -382,7 +391,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 34,
+   "order": 36,
    "section": "Dead until a park is there",
    "value": "3.9k 1%"
   },
@@ -394,7 +403,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 35,
+   "order": 37,
    "section": "Dead until a park is there",
    "value": "62k 1%"
   },
@@ -407,7 +416,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 12,
-   "section": "Main switch: 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
    "value": "100k 1%"
   },
   "R6": {
@@ -419,20 +428,20 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 13,
-   "section": "Main switch: 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
    "value": "5.6k 1%"
   },
   "R7": {
    "block": "Power",
    "fields": {
-    "LCSC": "C25804",
-    "MPN": "0603WAF1002T5E"
+    "LCSC": "C4184",
+    "MPN": "0603WAF2002T5E"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 14,
-   "section": "Main switch: 1.8 A limit, slow start, voltage window",
-   "value": "10k 1%"
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "value": "20k 1%"
   },
   "R8": {
    "block": "Power",
@@ -442,9 +451,21 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 19,
+   "order": 21,
    "section": "Output to the tiles",
    "value": "10k 1%"
+  },
+  "R9": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C4184",
+    "MPN": "0603WAF2002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 15,
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
+   "value": "20k 1%"
   },
   "SW1": {
    "block": "Power",
@@ -454,8 +475,8 @@
    },
    "footprint": "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02",
    "lib": "rgbpower:SW_SPDT_FRAME",
-   "order": 16,
-   "section": "Main switch: 1.8 A limit, slow start, voltage window",
+   "order": 18,
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
    "value": "ON OFF"
   },
   "TP2": {
@@ -463,7 +484,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 21,
+   "order": 23,
    "section": "Output to the tiles",
    "value": "20V"
   },
@@ -472,7 +493,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 22,
+   "order": 24,
    "section": "Output to the tiles",
    "value": "GND"
   },
@@ -497,7 +518,7 @@
    "footprint": "Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm",
    "lib": "rgbpower:TPS16630PWP",
    "order": 9,
-   "section": "Main switch: 1.8 A limit, slow start, voltage window",
+   "section": "Main switch: 0.9 or 1.8 A limit, slow start, voltage window",
    "value": "TPS16630"
   }
  },
@@ -814,6 +835,10 @@
     "2"
    ],
    [
+    "R9",
+    "2"
+   ],
+   [
     "SW1",
     "1"
    ],
@@ -850,12 +875,26 @@
   ],
   "ILIM": [
    [
+    "JP1",
+    "1"
+   ],
+   [
     "R7",
     "1"
    ],
    [
     "U2",
     "11"
+   ]
+  ],
+  "ILIM_HIGH": [
+   [
+    "JP1",
+    "2"
+   ],
+   [
+    "R9",
+    "1"
    ]
   ],
   "LED_ON": [

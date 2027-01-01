@@ -9,13 +9,24 @@
  },
  "draw": {},
  "expect": {
-  "Power/current limit": {
+  "Power/current limit, JP1 closed": {
+   "at": "U2.ILIM",
+   "bind": {
+    "Rh": "R9",
+    "Rl": "R7"
+   },
+   "expr": "18000 * (1 / Rl + 1 / Rh)",
+   "target": 1.8,
+   "tol": 0.02,
+   "unit": "A"
+  },
+  "Power/current limit, up to 10 parks": {
    "at": "U2.ILIM",
    "bind": {
     "Rl": "R7"
    },
    "expr": "18000 / Rl",
-   "target": 1.8,
+   "target": 0.9,
    "tol": 0.02,
    "unit": "A"
   },
@@ -94,6 +105,9 @@
    "kind": "sensitive",
    "max_v": 3.3
   },
+  "ILIM_HIGH": {
+   "max_v": 3.3
+  },
   "LED_ON": {
    "max_v": 3.3
   },
@@ -166,6 +180,8 @@
  },
  "waive": {
   "clamp: D1": "32.4 V is the clamp at 18.5 A; a cable plugged in live drives a few amperes at most, where D1 holds about 25 V. U1 takes 32 V",
+  "exclusive: Power/current limit, JP1 closed": "JP1 is the choice between the two limits: open it leaves R7 alone, closed it puts R9 beside it. Both are checked",
+  "exclusive: Power/current limit, up to 10 parks": "JP1 is the choice between the two limits: open it leaves R7 alone, closed it puts R9 beside it. Both are checked",
   "standoff: D1": "stands off 20 V and breaks down above 22.2 V; the 20 V contract is 21 V at most, where it only leaks. The next size up would clamp above what U1 takes"
  }
 }

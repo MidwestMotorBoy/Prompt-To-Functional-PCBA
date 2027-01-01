@@ -1,11 +1,11 @@
 {
  "board": "rgbpower",
- "generated": "2027-01-01T01:25:36Z",
+ "generated": "2027-01-01T01:47:35Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "1fe430e9ad77",
-  "constraints": "10437cd1f4be",
-  "hints": "f6759ef5311f",
+  "netlist": "0f17c1fc6e4b",
+  "constraints": "4334bffb149c",
+  "hints": "a2518ad0a215",
   "limits": "1c9c5288a247"
  },
  "grade": null,
@@ -153,8 +153,8 @@
      "how": "regulated by U2 (constraints normal_v)"
     },
     "EDGE1": {
-     "v": 4.3,
-     "how": "from 20V through the body diode of Q1 (-0.7 V, channel off)"
+     "v": null,
+     "how": "not powered"
     },
     "VBUS": {
      "v": 5.0,
@@ -165,7 +165,7 @@
     "U2": "on, passes 5.00 V (set by hints.json)"
    },
    "fets": {
-    "Q1": "off (VGS +0.00 V against +2 V)"
+    "Q1": "off (VGS +0.00 V against -2 V)"
    },
    "leds": [
     {
@@ -182,8 +182,7 @@
     }
    ],
    "resistor_draw_a": {
-    "VBUS": 9.386e-05,
-    "EDGE1": 9.149e-06
+    "VBUS": 9.386e-05
    },
    "note": "",
    "assume": {
@@ -203,8 +202,8 @@
      "how": "regulated by U2 (constraints normal_v)"
     },
     "EDGE1": {
-     "v": 18.3,
-     "how": "from 20V through the body diode of Q1 (-0.7 V, channel off)"
+     "v": null,
+     "how": "not powered"
     },
     "VBUS": {
      "v": 19.0,
@@ -215,7 +214,7 @@
     "U2": "on, passes 19.00 V (set by hints.json)"
    },
    "fets": {
-    "Q1": "off (VGS +0.00 V against +2 V)"
+    "Q1": "off (VGS +0.00 V against -2 V)"
    },
    "leds": [
     {
@@ -232,8 +231,7 @@
     }
    ],
    "resistor_draw_a": {
-    "VBUS": 0.0003567,
-    "EDGE1": 3.894e-05
+    "VBUS": 0.0003567
    },
    "note": "",
    "assume": {
@@ -253,8 +251,8 @@
      "how": "regulated by U2 (constraints normal_v)"
     },
     "EDGE1": {
-     "v": 18.3,
-     "how": "from 20V through the body diode of Q1 (-0.7 V, channel off)"
+     "v": null,
+     "how": "not powered"
     },
     "VBUS": {
      "v": 19.0,
@@ -265,7 +263,7 @@
     "U2": "on, passes 19.00 V (set by hints.json)"
    },
    "fets": {
-    "Q1": "off (VGS +0.00 V against +2 V)"
+    "Q1": "off (VGS +0.00 V against -2 V)"
    },
    "leds": [
     {
@@ -282,8 +280,7 @@
     }
    ],
    "resistor_draw_a": {
-    "VBUS": 0.0003567,
-    "EDGE1": 3.894e-05
+    "VBUS": 0.0003567
    },
    "note": "",
    "assume": {
@@ -402,8 +399,8 @@
    "checks": [
     "S2BENCH19.I.low",
     "S2BENCH19.I.idle",
-    "S2BENCH19.V.20V",
     "S2BENCH19.V.EDGE1",
+    "S2BENCH19.V.20V",
     "S2BENCH19.V.U2.UVLO",
     "S2BENCH19.V.DETECT1",
     "S2BENCH19.V.OVP",
@@ -450,6 +447,8 @@
     "S6.PD",
     "S6.SWITCH",
     "S6.LIMIT",
+    "S6.LIMITHIGH",
+    "S6.START",
     "S6.SIDE.dead"
    ]
   }
@@ -647,11 +646,11 @@
    "what": "input current at 5 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 0.000613,
+    "min": 0.0006039,
     "max": 0.04,
     "unit": "A"
    },
-   "basis": "613 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "basis": "604 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -664,17 +663,15 @@
    "id": "S2BENCH5.V.EDGE1",
    "stage": "S2BENCH5",
    "kind": "v",
-   "what": "EDGE1",
+   "what": "EDGE1 stays off",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 4.3,
-    "min": 3.956,
-    "max": 4.644,
+    "max": 0.3,
+    "abs": true,
     "unit": "V"
    },
-   "basis": "from 20V through the body diode of Q1 (-0.7 V, channel off) (diode drops are typical values)",
-   "feeds": "diode or switch drop as designed",
-   "model": "netlist",
+   "basis": "not powered in this state: Q1 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
    "hazardous": false,
    "net": "EDGE1"
   },
@@ -787,11 +784,11 @@
    "what": "input current at 19 V, blank firmware",
    "measure": "bench supply readout or USB meter",
    "expect": {
-    "min": 0.003706,
+    "min": 0.003667,
     "max": 0.08,
     "unit": "A"
    },
-   "basis": "3.71 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
+   "basis": "3.67 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
    "feeds": "firmware power states; quiescent budget",
    "model": "netlist",
    "supply": {
@@ -799,6 +796,22 @@
     "v": 19.0,
     "i_limit_a": 0.1
    }
+  },
+  {
+   "id": "S2BENCH19.V.EDGE1",
+   "stage": "S2BENCH19",
+   "kind": "v",
+   "what": "EDGE1 stays off",
+   "measure": "DMM DC volts to GND",
+   "expect": {
+    "max": 0.3,
+    "abs": true,
+    "unit": "V"
+   },
+   "basis": "not powered in this state: Q1 off (VGS +0.00 V against -2 V)",
+   "feeds": "power sequencing / default-off design intent",
+   "hazardous": false,
+   "net": "EDGE1"
   },
   {
    "id": "S2BENCH19.V.20V",
@@ -817,24 +830,6 @@
    "model": "netlist",
    "hazardous": false,
    "net": "20V"
-  },
-  {
-   "id": "S2BENCH19.V.EDGE1",
-   "stage": "S2BENCH19",
-   "kind": "v",
-   "what": "EDGE1",
-   "measure": "DMM DC volts to GND",
-   "expect": {
-    "value": 18.3,
-    "min": 16.84,
-    "max": 19.76,
-    "unit": "V"
-   },
-   "basis": "from 20V through the body diode of Q1 (-0.7 V, channel off) (diode drops are typical values)",
-   "feeds": "diode or switch drop as designed",
-   "model": "netlist",
-   "hazardous": false,
-   "net": "EDGE1"
   },
   {
    "id": "S2BENCH19.V.U2.UVLO",
@@ -1055,13 +1050,41 @@
    "id": "S6.LIMIT",
    "stage": "S6",
    "kind": "text",
-   "what": "load raised slowly on TP2: output cut and stays off",
+   "what": "JP1 open: load raised slowly on TP2, output cut and stays off",
    "measure": "electronic load",
    "expect": {
-    "ok": "cuts between 1.65 and 1.95 A, returns after the switch is cycled"
+    "ok": "cuts between 0.8 and 1.0 A, returns after the switch is cycled"
    },
-   "basis": "18 / 10k = 1.8 A, 7 to 8 %, MODE open",
-   "feeds": "one spring pin is rated 2 A",
+   "basis": "18 / 20k = 0.9 A, MODE open",
+   "feeds": "up to 10 parks",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.LIMITHIGH",
+   "stage": "S6",
+   "kind": "text",
+   "what": "only if JP1 is soldered closed: the same test",
+   "measure": "electronic load",
+   "expect": {
+    "ok": "cuts between 1.65 and 1.95 A"
+   },
+   "basis": "18 / 10k = 1.8 A",
+   "feeds": "11 to 24 parks; one spring pin is rated 2 A",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.START",
+   "stage": "S6",
+   "kind": "text",
+   "what": "the whole group joined, switch on; then half the group lit and the rest joined at once",
+   "measure": "all parks light; scope on TP2",
+   "expect": {
+    "ok": "no cut-off; TP2 never sags for more than 20 ms"
+   },
+   "basis": "simulated: 10 parks at 0.9 A and 24 at 1.8 A never reach the limit for long; it latches after 129 ms",
+   "feeds": "parks per setting of JP1",
    "net": null,
    "hazardous": false
   },
@@ -1072,7 +1095,7 @@
    "what": "20 V contact dead with no park joined",
    "measure": "DMM",
    "expect": {
-    "ok": "under 0.3 V"
+    "ok": "under 0.5 V. About 19 V means Q1 is fitted half a turn round"
    },
    "basis": "same side circuit as the park board",
    "feeds": "dead until joined",
@@ -1101,17 +1124,18 @@
   }
  ],
  "decisions": [
+  "11 to 24 parks; one spring pin is rated 2 A",
   "a charger without 20 V must not power the parks",
   "a low reading means a failed or misplaced regulator: fix before power",
   "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
   "assembly rework",
   "assembly rework before any power",
   "dead until joined",
-  "diode or switch drop as designed",
   "enable divider / default state",
   "firmware power states; quiescent budget",
-  "one spring pin is rated 2 A",
   "orientation and part check",
+  "parks per setting of JP1",
+  "power sequencing / default-off design intent",
   "pull-up / divider values",
   "regulator feedback resistors / part choice",
   "sequencing",
@@ -1119,6 +1143,7 @@
   "status LED resistor value",
   "stop and find the short if it does",
   "thermal derating and copper area; calibrates the thermal model",
+  "up to 10 parks",
   "which chargers to name in the setup guide"
  ],
  "hints_why": {

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2027-01-01T01:24:47")
+		(date "2027-01-01T01:46:31")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -6044,13 +6044,15 @@
 		)
 		(comp
 			(ref "F1")
-			(value "0.5A 30V PTC")
+			(value "0.16A 33V PTC")
 			(footprint "Fuse:Fuse_1206_3216Metric")
 			(fields
 				(field
-					(name "LCSC") "C883126")
+					(name "LCSC") "C5373978")
 				(field
-					(name "MPN") "BSMD1206-050-30V")
+					(name "MPN") "BSMD1206-016-33V")
+				(field
+					(name "Notes") "holds 0.16 A, trips at 0.37 A: a fault inside one park stays under about 7 W. C22435905 is a second source")
 				(field
 					(name "Footprint") "Fuse:Fuse_1206_3216Metric")
 				(field
@@ -6067,11 +6069,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C883126")
+				(value "C5373978")
 			)
 			(property
 				(name "MPN")
-				(value "BSMD1206-050-30V")
+				(value "BSMD1206-016-33V")
+			)
+			(property
+				(name "Notes")
+				(value "holds 0.16 A, trips at 0.37 A: a fault inside one park stays under about 7 W. C22435905 is a second source")
 			)
 			(property
 				(name "Sheetname")

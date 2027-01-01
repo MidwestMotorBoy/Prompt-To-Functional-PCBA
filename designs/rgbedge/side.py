@@ -16,7 +16,7 @@ def side(k, a, S, g):
     tr(n("EDGE"), .4, S(10, 37.7), S(10, 40)); tr(n("HERE"), .3, S(11, 43.4), S(11, 45.6)); gnd(S(11, 41.8), S(12.2, 41.8))
     via("GND", S(4.2, 46), S(7.8, 46), S(4.2, 44.6), S(7.8, 44.6), S(0, 44.8), S(0, 46.6), S(-1.8, 44.8), S(-1.8, 46.6), S(-3.6, 44.8), S(-3.6, 46.6), S(-8.5, 44), S(-8.5, 47), S(2.2, 46), S(12.5, 36), S(-9.3, 37.9), S(-15.2, 36), S(14, 36))
     fl = 0 if a in (0, 180) else 90
-    for j, t, h in ((1, 16, "20V"), (2, 6, "GND"), (3, 11, "HERE")): P_(f"P{k}{j}", t, FACE, a); texts.append((h, *S(t, 43.6 if j < 3 else 47.6), .8, fl) if j < 3 else (h, *S(8.5, 47.7), .8, fl))
-    for j, t in ((1, -16), (2, -6), (3, -11)): P_(f"B{k}{j}", t, FACE - 3.2, a)          # the block's origin is its middle, as a placement machine wants it
+    for j, t, h in ((1, 16, "20V"), (2, 6, "GND"), (3, 11, "HERE")): P_(f"P{k}{j}", t, FACE - .4, a); texts.append((h, *S(t, 43.6 if j < 3 else 47.6), .8, fl) if j < 3 else (h, *S(8.5, 47.7), .8, fl))
+    for j, t in ((1, -16), (2, -6), (3, -11)): P_(f"B{k}{j}", t, FACE - 3.2, a)          # origins of pin and block are their middles, as a placement machine wants it
     for h, t in (("20V", -16), ("DET", -11), ("GND", -6)): texts.append((h, *S(t, 39.75), .8, fl))
     texts.append((f"SIDE {k}", *S(0, 44), 1.2, fl))

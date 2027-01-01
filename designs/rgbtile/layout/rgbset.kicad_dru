@@ -3,6 +3,13 @@
 (rule "Copper to board edge, Logan's 0.5 mm"
 	(constraint edge_clearance (min 0.5mm))
 	(condition "A.Type != 'Pad' && B.Type != 'Pad'"))
+# the brass is wider and longer than its pad (1.5 against 1.4 mm each way) and only solder mask lies under it
+(rule "Pours stay 0.5 mm away from the brass contacts"
+	(constraint clearance (min 0.6mm))
+	(condition "A.Type == 'Zone' && B.Type == 'Pad' && (B.memberOfFootprint('rgbset:SideBlock*') || B.memberOfFootprint('rgbset:SidePin*'))"))
+(rule "20 V pours to ground pours"
+	(constraint clearance (min 0.4mm))
+	(condition "A.Type == 'Zone' && B.Type == 'Zone' && (A.NetName == '20V' || A.NetName == 'EDGE*') && B.NetName == 'GND'"))
 (rule "PTH annular ring"
 	(constraint annular_width (min 0.18mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'"))

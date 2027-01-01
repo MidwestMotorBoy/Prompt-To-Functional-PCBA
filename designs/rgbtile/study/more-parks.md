@@ -1,6 +1,6 @@
 # More parks on one power board (study, 2026-12-31)
 
-**Outcome: Logan chose 20 V and 1.8 A on 2026-12-31.** Built into rgbtile rev E and rgbpower rev D. The rest of this page is the comparison as it stood before that; current numbers are in the README. A 45 W charger with a 20 V output is enough. Added parts as built: $2.09 a park, not $1.55, because the HERE pin is the new kind too (12 x $0.139 for pins, 4 x $0.105 for side switches). Keeping the old pin for HERE would save $0.56 a park and stretch the 300 pins in stock, but needs its own pad and a second loose part.
+**Outcome: Logan chose 20 V and 1.8 A on 2026-12-31.** Built into rgbtile rev E and rgbpower rev D; a second review then led to rev F and rev E: 0.16 A fuse in each park, 0.9 A limit unless JP1 is closed. The rest of this page is the comparison as it stood before that; current numbers are in the README. A 45 W charger with a 20 V output is enough. Added parts as built: $2.09 a park, not $1.55, because the HERE pin is the new kind too (12 x $0.139 for pins, 4 x $0.105 for side switches). Keeping the old pin for HERE would save $0.56 a park and stretch the 300 pins in stock, but needs its own pad and a second loose part.
 
 Three separate studies (contacts, copper and heat, supply), then checked against each other. LEDs at 80 mA, sides closed, 25 C room. "Parks" allows for every radio peaking at once.
 

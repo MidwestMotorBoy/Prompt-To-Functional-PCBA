@@ -80,3 +80,6 @@ Each line is a question for any board. In brackets: the board that paid for it. 
 
 **Probing**
 - A pad and a ground beside it for every rail and signal the bring-up plan measures. **U**
+- (rgbtile, 2026-12-31) Is a metal part wider than its own pad? Other copper then has to stay clear of the metal, not of the pad: only mask separates them.
+- (rgbtile, 2026-12-31) Does a resettable fuse hold 5 times what the branch draws or more? It then lets a slow fault burn for ever. And what in the design sees heat at a contact below every current limit?
+- (rgbtile, 2026-12-31) Read one "expected" value of the bring-up plan per power transistor against its type: a P-channel part missing from the tool's list (`tools/bringup/design.py`) made the plan call a part fitted backwards right.

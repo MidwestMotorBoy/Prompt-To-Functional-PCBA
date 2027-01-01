@@ -72,6 +72,28 @@
    "feeds": "the 1.8 A limit of the power board"
   },
   {
+   "id": "MAKEBREAK",
+   "kind": "text",
+   "what": "BEFORE boards are ordered, same loose pin and block, a P-FET side switch or the real circuit, 6 uF per park behind it: 200 pulls and 200 joins at 20 V with 1.3 A, then the same at 23 V, half of them slow and half fast; then 20 joins onto a contact that is already live with empty capacitors behind it",
+   "measure": "scope on contact voltage and current; millivolts at 1.8 A before and after",
+   "expect": {
+    "ok": "no arc longer than 0.1 ms, no welding, still under 90 mV at 1.8 A afterwards"
+   },
+   "basis": "the 12 V, 2 A rating says nothing about switching. Simulated: 1.2 to 1.4 A is broken, the gap reaches about 9 V; closing onto empty parks peaks at 23 to 46 A, bounce at about 20 A",
+   "feeds": "whether 20 V may be used on these pins at all"
+  },
+  {
+   "id": "KNOCK",
+   "kind": "text",
+   "what": "BEFORE boards are ordered: one pin soldered on a scrap board, pushed sideways at the tip with 5 N, then 10 N",
+   "measure": "spring scale, magnifier",
+   "expect": {
+    "ok": "does not turn or lift"
+   },
+   "basis": "one 1.5 x 2.3 mm foot holds it, 6 mm behind the tip; estimate 6 to 11 N",
+   "feeds": "whether the print has to support the barrel"
+  },
+  {
    "id": "WIFI",
    "kind": "text",
    "what": "signal strength WLED shows, closed tile, 5 m from the router, against a bare ESP-12F in the same place",
@@ -92,6 +114,17 @@
    },
    "basis": "heat model on the finished copper, study/more-parks.md",
    "feeds": "parks per power board"
+  },
+  {
+   "id": "JOINT",
+   "kind": "text",
+   "what": "every joint of the finished group, all parks lit for 10 minutes: voltage from one board to the next, once between the 20V IN ends of F1, once between the GND test pads",
+   "measure": "DMM, millivolts",
+   "expect": {
+    "ok": "up to about 150 mV beside the power board with 24 parks, less farther out; above 300 mV the joint is bad: clean or replace it"
+   },
+   "basis": "two contacts of 50 milliohm at most and the copper, at 1.3 A",
+   "feeds": "finds a contact that heats up; nothing in the electronics can"
   },
   {
    "id": "LEDS",
@@ -122,24 +155,24 @@
    "measure": "DMM, 20 V contact to GND on every side",
    "expect": {
     "min": 0,
-    "max": 0.3,
+    "max": 0.5,
     "unit": "V"
    },
-   "basis": "side switch off without HERE; R4k3 pulls it down",
+   "basis": "side switch off without HERE; R4k3 (470k) pulls it down, 0.47 V at the transistor's highest leakage. About 19 V here means the side transistor is fitted half a turn round",
    "feeds": "dead until joined, a rule of the owner",
    "net": "EDGE1"
   },
   {
    "id": "SIDE.touch",
    "kind": "v",
-   "what": "HERE and DETECT contacts touched to GND and to 20 V with a 1 k resistor: 20 V contact stays dead",
+   "what": "HERE and DETECT contacts touched to GND and to 20 V with a 1 k resistor: 20 V contact stays dead. Then DETECT to GND with 47k and 100k: the side MAY come on, write down which",
    "measure": "DMM on the 20 V contact",
    "expect": {
     "min": 0,
-    "max": 0.3,
+    "max": 0.5,
     "unit": "V"
    },
-   "basis": "sim/detect_window.py",
+   "basis": "sim/detect_window.py; about 12k to 150k wakes a side",
    "feeds": "lock-out resistor values"
   },
   {
