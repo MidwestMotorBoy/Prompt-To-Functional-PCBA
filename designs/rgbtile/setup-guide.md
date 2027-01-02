@@ -33,7 +33,7 @@ Use only a charger with a 20 V output. With a weaker one the yellow light still 
 
 It is WLED 16.0.1 plus the heat guard. Normal WLED also runs on the board, but then nothing watches the temperature. Our build calls itself PARK, so WLED refuses an over-the-air update with a normal WLED file unless you tell it to ignore that.
 
-**With a Tag-Connect cable instead:** use the six pads on the underside marked TAG-CONNECT 3.3V ONLY. The cable must be a TC2030-NL type with 3.3 V on pin 1, such as TC2030-NL-CIC-FT232H-3V3. One with 5 V on pin 1 destroys the Wi-Fi module. Leave the 20 V off. Press the cable on, hold BUTTON on the top while the installer connects, then let go. Keep the cable pressed until the install ends.
+**With a Tag-Connect cable instead:** use the six pads on the underside marked TAG-CONNECT 3.3V ONLY. The cable must be a TC2030-NL type with 3.3 V on pin 1, such as TC2030-NL-CIC-FT232H-3V3. One with 5 V on pin 1 destroys the Wi-Fi module. Leave the 20 V off. Press the cable on, hold BUTTON, also on the underside, while the installer connects, then let go. Keep the cable pressed until the install ends.
 
 Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 
