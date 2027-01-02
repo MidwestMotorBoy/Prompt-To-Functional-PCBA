@@ -28,6 +28,7 @@ Try this first on one board, with two or three spare plugs. If a plug does not d
 2. Solder the button SW1 beside it, either way round.
 3. Look at the USB-C socket: its four metal legs sit in slots. If a slot is not filled with solder, fill it from the underside. They hold the socket when someone pulls the cable.
 4. With no power connected, measure from GND (hole TP4) to 5V (TP1), 20V IN (TP2) and 3V3 (TP3): none may read near 0 ohms. Then 20V to GND on every side plug.
+5. If you soldered test wires into 20V IN (TP2) or GND (TP4) for the first power-up, take them out again and leave nothing sticking out underneath. 20V IN is about 3 mm from the button's metal end, where your finger goes. 20 V does not hurt dry skin, but a tool or a ring that joins it to the button can destroy the Wi-Fi module.
 
 **Joining two parks:** unplug the charger. Set one base on the table, hold the next one right above its place and lower it straight down until it sits flat. Do not slide parks together along the table. To take one out, lift it straight up. Press it down firmly beside each plug, one side after the other: a plug can take 30 N (3 kg). The plugs are made for 10 joins, 20 at most, so plan the layout first. Put the printed end caps on sides that stay open.
 

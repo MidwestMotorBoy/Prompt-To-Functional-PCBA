@@ -1,11 +1,11 @@
 {
  "board": "rgbtile",
- "generated": "2027-01-02T03:57:31Z",
+ "generated": "2027-01-02T04:05:24Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "a203b60d44af",
+  "netlist": "02e43535c79d",
   "constraints": "586001558dc1",
-  "hints": "2b6d5a7b201d",
+  "hints": "f9c9f8480d9f",
   "limits": "61c5fbcf5523"
  },
  "grade": null,
@@ -69,7 +69,7 @@
    "net": "20V",
    "kind": "bench",
    "v": 19.0,
-   "connector": "wires soldered into the TP2 (20V IN) and TP4 (GND) holes. Not on the side plugs: they stay dead until a neighbor is seen",
+   "connector": "wires soldered into the TP2 (20V IN) and TP4 (GND) holes from the top, ends flush with the underside: TP2 is beside the button and carries 20 V. Take the wires out before the board goes into a tile. Not on the side plugs: they stay dead until a neighbor is seen",
    "i_first_a": 0.1,
    "ovp_v": 20.0,
    "i_idle_a": [
@@ -589,7 +589,7 @@
   {
    "id": "S2BENCH19",
    "title": "First power: bench supply on the 20 V ring, 19 V",
-   "setup": "Bench supply on 20V (wires soldered into the TP2 (20V IN) and TP4 (GND) holes. Not on the side plugs: they stay dead until a neighbor is seen): set 19 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 20 V by hand (ceiling 20 V: D2 (SMAJ20A working voltage) on VBUS (standoff 20 V)).",
+   "setup": "Bench supply on 20V (wires soldered into the TP2 (20V IN) and TP4 (GND) holes from the top, ends flush with the underside: TP2 is beside the button and carries 20 V. Take the wires out before the board goes into a tile. Not on the side plugs: they stay dead until a neighbor is seen): set 19 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 20 V by hand (ceiling 20 V: D2 (SMAJ20A working voltage) on VBUS (standoff 20 V)).",
    "source": "bench19",
    "state": "bench19_blank",
    "checks": [

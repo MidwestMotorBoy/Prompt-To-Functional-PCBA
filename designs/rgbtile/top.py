@@ -21,7 +21,7 @@ R10K, R100, R470 = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C22775"
 R100K, R75K = dict(LCSC="C25803", MPN="0603WAF1003T5E"), dict(LCSC="C23242", MPN="0603WAF7502T5E")
 C100N, C1U, C10U, C22U = dict(LCSC="C14663", MPN="CC0603KRX7R9BB104"), dict(LCSC="C15849", MPN="CL10A105KB8NNNC"), dict(LCSC="C15850", MPN="CL21A106KAYNNNE"), dict(LCSC="C45783", MPN="CL21A226MAQNNNE")
 ping, heard = Net("PING"), [Net(f"HEARD{k}") for k in range(1, 5)]; volts(23.7, ping); volts(3.4, *heard)
-def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" if k in (2, 4) else "TestPoint:TestPoint_Pad_D1.5mm")[1] += net       # 20 V and ground are plated holes: a wire for the first power-up can be soldered in
+def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm" if k in (2, 4) else "TestPoint:TestPoint_Pad_D1.5mm")[1] += net       # 20 V and ground are plated holes: a wire for the first power-up can be soldered in
 
 with block("Sides"):
     for k in range(1, 5): section(f"Side {k}"); side(k, bus, gnd, ping, heard[k - 1])

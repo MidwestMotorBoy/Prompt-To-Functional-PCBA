@@ -18,7 +18,7 @@ Logan, 2027-01-01: chose "Fix all, with a board update" (21:42 Chicago), and for
 - **D4, SMAJ5.0A on 5 V:** if U1 fails short, D4 shorts the line and the charger cuts off. Limits the damage only. 2.3 mm tall, on top, 24 mm right of the middle.
 - **Tag-Connect takes 5 V on pin 1** (was 3.3 V, and a 5 V cable killed the module); 1k in CTS and RTS (R25, R26).
 - **R24, 10k between thermistor and module:** a shorted thermistor no longer puts 3.3 V on a 1 V input.
-- **TP2 and TP4 are holes now**, for soldered test wires. Ground vias beside the USB-C socket and at each plug's tabs. Labels at least 1 mm high.
+- **TP2 and TP4 are holes now**, for soldered test wires. Their underside is under solder mask (since 2027-01-02 UTC, asked by 3D Print Slop): TP2 carries 20 V, 3 mm from the BUTTON end of SW1 (GPIO0, 3.3 V, no series resistor). Solder from the top, take the wires out before the board goes into a tile. Ground vias beside the USB-C socket and at each plug's tabs. Labels at least 1 mm high.
 - **Firmware:** own LED current limit, real dimming near the heat limit, warnings for a bad contact, for two chargers and for heat with the LEDs off, one setup network per park. Tested on a computer only.
 - **Power-up plan:** the tool now knows the P-channel switches; the tables were read by eye: open sides and the unused USB-C socket 0 V, 20V about 4.3 V while only the adapter feeds the board.
 - **Not done on purpose:** surge parts on the DETECT contacts (1-3, unproven), moving the thermistor (11-2), a resistor for the 3.3 V chip's capacitor before it has been measured (3-3).
