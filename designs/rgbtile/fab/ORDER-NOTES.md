@@ -1,6 +1,6 @@
 # Order notes: rgbtile
 
-Made 2027-01-02 by tools/fab/make_fab.sh from board file rgbtile.kicad_pcb, sha256 de78450a52cfae00.
+Made 2027-01-02 by tools/fab/make_fab.sh from board file rgbtile.kicad_pcb, sha256 8afc74c3cf40b756.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -10,15 +10,15 @@ These files belong to that one board file. If the board changes, make the whole 
 | Gate | Result | Note |
 |---|---|---|
 | Board: DRC on refilled copper, pads against the netlist | pass | next section |
-| Gerber DFM on the zip | pass, 17 warnings | rule set `jlc_2l_1oz`, chosen from the board file (2 copper layers, 1 oz outer copper) |
-| Sourcing: order codes, stock, values | pass, 10 warnings | `sourcing.md`, catalogue of 2026-12-31 |
+| Gerber DFM on the zip | pass, 5 warnings | rule set `jlc_2l_1oz`, chosen from the board file (2 copper layers, 1 oz outer copper) |
+| Sourcing: order codes, stock, values | pass, 9 warnings | `sourcing.md`, catalogue of 2026-12-31 |
 
 ## Board options to set on the order form
 
 Read from the board file. The form's defaults are not this board: set every line.
 
 - Layers: **2** (F.Cu, B.Cu).
-- Size: **100.00 x 100.00 mm**.
+- Size: **96.80 x 97.50 mm**.
 - Thickness: **1.6 mm**.
 - Outer copper: **1 oz**.
 - Stack-up: **not named in the design files.** Choose one that matches the build below, or ask the designer.
@@ -30,14 +30,14 @@ Read from the board file. The form's defaults are not this board: set every line
 ## Pre-fab gate: pass
 
 - DRC on the refilled board: 0 errors, 0 unconnected.
-- Warnings, by kind: lib_footprint_issues 178.
+- Warnings, by kind: lib_footprint_issues 162.
 - Board pads against the code netlist: 0 differences.
 - Parts on the bottom side for the assembly house (project rule: top only): none.
 
 ## Files
 
 - `rgbtile-gerbers.zip`: copper, mask, paste, silkscreen, outline and drill files.
-- `rgbtile-bom.csv`: 45 lines, 170 parts fitted.
+- `rgbtile-bom.csv`: 42 lines, 154 parts fitted.
 - `rgbtile-cpl.csv`: placement, top side. Rotations are KiCad's except where `tools/fab/cpl_corrections.csv` holds a confirmed fix for that LCSC part. Check every part in JLC's preview anyway, the flagged ones below first. `rgbtile-cpl-check.png` marks them.
 
 ## Rotations to check in JLC's placement preview
@@ -51,10 +51,10 @@ Flag = this footprint family is often shown turned in JLC's preview; the usual f
 - D42 (D_SOD-323, C2128): flag, KiCad 90, CPL 90. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
 - D43 (D_SOD-323, C2128): flag, KiCad 0, CPL 0. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
 - D44 (D_SOD-323, C2128): flag, KiCad -90, CPL -90. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
-- D51 (D_SOD-323, C2128): flag, KiCad 90, CPL 90. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
-- D52 (D_SOD-323, C2128): flag, KiCad 0, CPL 0. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
-- D53 (D_SOD-323, C2128): flag, KiCad -90, CPL -90. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
-- D54 (D_SOD-323, C2128): flag, KiCad 180, CPL 180. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
+- D51 (D_SOD-323, C2128): flag, KiCad -90, CPL -90. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
+- D52 (D_SOD-323, C2128): flag, KiCad 180, CPL 180. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
+- D53 (D_SOD-323, C2128): flag, KiCad 90, CPL 90. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
+- D54 (D_SOD-323, C2128): flag, KiCad 0, CPL 0. rule ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_: usually +0 deg; diode: check cathode band against silk
 - D101 (LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793): flag, KiCad 0, CPL 0. rule ^LED_: usually +0 deg; LED: check cathode mark against silk
 - D102 (LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793): flag, KiCad 0, CPL 0. rule ^LED_: usually +0 deg; LED: check cathode mark against silk
 - D103 (LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793): flag, KiCad 0, CPL 0. rule ^LED_: usually +0 deg; LED: check cathode mark against silk
@@ -106,6 +106,7 @@ J7 (DNP SETUP), J8 (DNP TAG-CONNECT)
 
 ## Parts with no LCSC number yet (source or consign before ordering)
 
+- J11,J21,J31,J41: side plug 6P, 10120045-600LF
 - TP1: 5V, 
 - TP2: 20V IN, 
 - TP3: 3V3, 
@@ -125,37 +126,26 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_2l_1oz`. Positions are KiCad boa
 | layers | pass |
 | outline | pass |
 | extents | pass |
-| edge | warn |
+| edge | pass |
 | clearance | pass |
 | drill | pass |
 | ring | pass |
 | paste | warn |
 | silk | pass |
 
-Board 100.00 x 100.00 mm, 2 copper layers, 381 holes, smallest drill 0.30 mm.
-Large pads, paste cover: B23.1, net GND 8.6 mm2 100 %; B32.1, net DETECT3 8.6 mm2 100 %; D2.1, net VBUS 4.5 mm2 100 %; D2.2, net GND 4.5 mm2 100 %; B12.1, net DETECT1 8.6 mm2 100 %; J42.MP, net unconnected-(J42-PadMP) 6.5 mm2 100 %; B13.1, net GND 8.6 mm2 100 %; B22.1, net DETECT2 8.6 mm2 100 %; B43.1, net GND 8.6 mm2 100 %; J22.MP, net unconnected-(J22-PadMP) 6.5 mm2 100 %; J32.MP, net unconnected-(J32-PadMP) 6.5 mm2 100 %; U3.2, net 3V3 7.4 mm2 100 %; B21.1, net EDGE2 8.6 mm2 100 %; J31.MP, net unconnected-(J31-PadMP) 6.5 mm2 100 %; J12.MP, net unconnected-(J12-PadMP) 6.5 mm2 100 %; B42.1, net DETECT4 8.6 mm2 100 %; J11.MP, net unconnected-(J11-PadMP) 6.5 mm2 100 %; B31.1, net EDGE3 8.6 mm2 100 %; J21.MP, net unconnected-(J21-PadMP) 6.5 mm2 100 %; B11.1, net EDGE1 8.6 mm2 100 %; B41.1, net EDGE4 8.6 mm2 100 %; J41.MP, net unconnected-(J41-PadMP) 6.5 mm2 100 %; B33.1, net GND 8.6 mm2 100 %.
+Board 96.80 x 97.50 mm, 2 copper layers, 377 holes, smallest drill 0.30 mm.
+Large pads, paste cover: J41.1, net EDGE4 6.4 mm2 100 %; J41.2, net GND 6.4 mm2 100 %; J41.3, net DETECT4 6.4 mm2 100 %; J41.4, net HERE4 6.4 mm2 100 %; J41.5, net GND 6.4 mm2 100 %; J41.6, net EDGE4 6.4 mm2 100 %; J41.MP, net GND 5.2 mm2 100 %; J41.MP, net GND 5.2 mm2 100 %; J21.1, net EDGE2 6.4 mm2 100 %; J21.2, net GND 6.4 mm2 100 %; J21.3, net DETECT2 6.4 mm2 100 %; J21.4, net HERE2 6.4 mm2 100 %; J21.5, net GND 6.4 mm2 100 %; J21.6, net EDGE2 6.4 mm2 100 %; J21.MP, net GND 5.2 mm2 100 %; J21.MP, net GND 5.2 mm2 100 %; J11.1, net EDGE1 6.4 mm2 100 %; J11.2, net GND 6.4 mm2 100 %; J11.3, net DETECT1 6.4 mm2 100 %; J11.4, net HERE1 6.4 mm2 100 %; J11.5, net GND 6.4 mm2 100 %; J11.6, net EDGE1 6.4 mm2 100 %; J11.MP, net GND 5.2 mm2 100 %; J11.MP, net GND 5.2 mm2 100 %; D2.1, net VBUS 4.5 mm2 100 %; D2.2, net GND 4.5 mm2 100 %; J31.1, net EDGE3 6.4 mm2 100 %; J31.2, net GND 6.4 mm2 100 %; J31.3, net DETECT3 6.4 mm2 100 %; J31.4, net HERE3 6.4 mm2 100 %; J31.5, net GND 6.4 mm2 100 %; J31.6, net EDGE3 6.4 mm2 100 %; J31.MP, net GND 5.2 mm2 100 %; J31.MP, net GND 5.2 mm2 100 %; U3.2, net 3V3 7.4 mm2 100 %.
 
-- warn edge (top copper): copper 0.229 mm from the edge (B31.1, net EDGE3) at (131.64, 147.75)
-- warn edge (top copper): copper 0.229 mm from the edge (B12.1, net DETECT1) at (157.94, 52.25)
-- warn edge (top copper): copper 0.229 mm from the edge (B13.1, net GND) at (151.94, 52.25)
-- warn edge (top copper): copper 0.229 mm from the edge (B11.1, net EDGE1) at (164.24, 52.25)
-- warn edge (top copper): copper 0.229 mm from the edge (B32.1, net DETECT3) at (137.94, 147.75)
-- warn edge (top copper): copper 0.229 mm from the edge (B33.1, net GND) at (143.94, 147.75)
-- warn edge (top copper): copper 0.229 mm from the edge (B23.1, net GND) at (196.35, 103.94)
-- warn edge (top copper): copper 0.229 mm from the edge (B22.1, net DETECT2) at (196.35, 109.94)
-- warn edge (top copper): copper 0.229 mm from the edge (B21.1, net EDGE2) at (196.35, 116.24)
-- warn edge (top copper): copper 0.229 mm from the edge (B43.1, net GND) at (103.65, 95.94)
-- warn edge (top copper): copper 0.229 mm from the edge (B42.1, net DETECT4) at (103.65, 89.94)
-- warn edge (top copper): copper 0.229 mm from the edge (B41.1, net EDGE4) at (103.65, 83.64)
+- warn paste (top paste): SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare at (160.40, 100.00)
 - warn paste (top paste): SMD pad with no paste (TP2.1, net 20V, 1.76 mm2): check it is a test pad or meant to be bare at (128.00, 103.10)
 - warn paste (top paste): SMD pad with no paste (TP4.1, net GND, 1.76 mm2): check it is a test pad or meant to be bare at (136.00, 116.50)
-- warn paste (top paste): SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare at (160.40, 100.00)
-- warn paste (top paste): SMD pad with no paste (TP3.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare at (127.10, 95.80)
 - warn paste (top paste): SMD pad with no paste (TP5.1, net LED_DATA, 1.76 mm2): check it is a test pad or meant to be bare at (175.40, 116.40)
+- warn paste (top paste): SMD pad with no paste (TP3.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare at (127.10, 95.80)
 
 ## Added by hand (make_fab.sh removes this section when it runs again)
 
 - `rgbtile-assembly.pdf`: part names and outlines from the top, made by `tools/fab/assembly_drawing.sh`.
 - Solder mask: **white, with black print**, asked for in the spec because it reflects light. Ask the owner first: JLCPCB's Economic assembly may allow white only with leaded solder, which would change the finish line above.
 - The button SW1 and the Wi-Fi module U4 sit on the underside and are soldered by hand: one-sided assembly.
-- Springs J11 to J42 and posts B11 to B43 hang 0.2 to 0.8 mm over the board edge, and each post's stub sits in an edge notch: ask for edge rails, and check both in the placement preview.
+- Side plugs J11, J21, J31, J41 (Amphenol 10120045-600LF) are not in JLCPCB's catalogue: order 4 a board through its global sourcing and have them in its parts store BEFORE the assembly order. **Do not order anything until Amphenol's drawing of the 6 way part is read:** the footprint is stretched from the 4 way drawing.
+- The plugs' fingers reach 4.6 mm over the board edge on all four sides: ask for edge rails that leave them room, and check turning and position in the placement preview.

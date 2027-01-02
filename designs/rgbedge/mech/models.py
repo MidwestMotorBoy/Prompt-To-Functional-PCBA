@@ -21,6 +21,15 @@ for i, x in enumerate((-3, 0, 3), 1):
     h = h.cut(box(x - .6, x + .6, -2.31, -1.2, .9, 5.1))
     P[f"spring{i}"] = (W("YZ").polyline(list(band.exterior.coords)[:-1]).close().extrude(.7).translate((x - .35, 0, 0)), gold); P[f"tail{i}"] = (box(x - .35, x + .35, 1.2, 2.3, 0, .15), gold)
 P = {"housing": (h.union(pegs), black), "clip": (box(-1.7, 1.7, -1.9, -.4, 0, .05), tin), **P}; save("SideSpring_BAT-03P30H54Y", P)
+# genderless plug: body 21.0 x 4.35 x 3.7, fingers 4.4 long with a full round nose, blades and forks that meet 2.2 behind the tips. Front of the body at model y = -4.325
+yf = -4.325; nose = lambda x1, x2: (W("YZ").moveTo(yf + .1, .2).lineTo(yf - 2.65, .2).threePointArc((yf - 4.4, 1.95), (yf - 2.65, 3.7)).lineTo(yf + .1, 3.7).close().extrude(x2 - x1).translate((x1, 0, 0)))
+h = box(-10.5, 10.5, yf, .025, .2, 3.7).edges("|Y and >Z").fillet(.5).union(nose(-10.5, -9.05)); b = f = None
+for x in (-4.5, 1.5, 7.5): h = h.union(nose(x - 1.45, x - .25)).union(nose(x + .25, x + 1.45)); q = box(x - .2, x - .08, yf - 3.0, yf + .1, 1, 2.8).union(box(x + .08, x + .2, yf - 3.0, yf + .1, 1, 2.8)); f = q if f is None else f.union(q)
+for x in (-7.5, -1.5, 4.5): q = box(x - .15, x + .15, yf - 3.0, yf + .1, 1, 2.8); b = q if b is None else b.union(q)
+t = None
+for i in range(6): q = box(-7.9 + 3 * i, -7.1 + 3 * i, 0, 2.525, 0, .2); t = q if t is None else t.union(q)
+for x in (-11.1, 11.1): t = t.union(box(x - .6, x + .6, -3.15, -1.2, 0, .2))
+save("SidePlug_10120045-600LF", {"housing": (h, cq.Color(.86, .82, .7)), "forks": (f, gold), "blades": (b, gold), "tails": (t, tin)})
 # USB-C socket: shell 8.94 x 3.26 x 6.8, opening 8.34 x 2.56, mouth at model y = -3.4, four legs 0.95 down
 zc = 1.63; tube = lambda w, t, y1, y2: W("XZ", origin=(0, y1, 0)).center(0, zc).rect(w, t).extrude(-(y2 - y1)).edges("|Y").fillet(t / 2 - .01)
 s = tube(8.94, 3.26, -3.4, 3.4).cut(tube(8.34, 2.56, -3.41, 2.4))

@@ -88,7 +88,8 @@ def main():
             if L["tht"]:
                 L["warn"].append("no LCSC code: through-hole part to source, hand-fit or consign")
             else:
-                L["warn" if f.get("ByHand") else "fail"].append("no LCSC code" + (", fitted by hand: " + f["ByHand"] if f.get("ByHand") else ""))
+                # ByHand: who solders it. Source: where the factory gets it from when it is not in the shop's catalogue (global sourcing, consigned)
+                L["warn" if f.get("ByHand") or f.get("Source") else "fail"].append("no LCSC code" + (", fitted by hand: " + f["ByHand"] if f.get("ByHand") else ", to source: " + f["Source"] if f.get("Source") else ""))
             if want and not a.no_suggest:
                 L["suggest"] = [dict(r) for r in pl.candidates(db, want, qty * a.boards)]
             continue

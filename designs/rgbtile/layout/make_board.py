@@ -56,7 +56,7 @@ for ref, c in nl["comps"].items():
                 g.SetStart(pcbnew.VECTOR2I(g.GetStart().x, min(max(ys[0], lo), hi))); g.SetEnd(pcbnew.VECTOR2I(g.GetEnd().x, min(max(ys[1], lo), hi)))
     if ref in G.get("refs", {}): t.SetPosition(V(*G["refs"][ref][:2])); t.SetTextAngle(pcbnew.EDA_ANGLE((G["refs"][ref] + [0])[2], pcbnew.DEGREES_T))
 for ref, (x, y) in G["holes"].items():
-    f = pcbnew.FootprintLoad(FP + "MountingHole.pretty", "MountingHole_3.2mm_M3"); f.SetReference(ref); f.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_3.2mm_M3")); f.Reference().SetVisible(False); b.Add(f); f.SetPosition(V(x, y))
+    f = pcbnew.FootprintLoad(FP + "MountingHole.pretty", "MountingHole_3.2mm_M3"); [(p.SetSize(pcbnew.VECTOR2I(mm(4.3), mm(4.3))), p.SetDrillSize(pcbnew.VECTOR2I(mm(4.3), mm(4.3)))) for p in f.Pads()]; f.SetReference(ref); f.SetFPID(pcbnew.LIB_ID("rgbset", "Hole_4.3mm_for_2.5mm_pin")); f.Reference().SetVisible(False); b.Add(f); f.SetPosition(V(x, y))
     z = pcbnew.ZONE(b); s = pcbnew.LSET(); s.AddLayer(pcbnew.F_Cu); s.AddLayer(pcbnew.B_Cu); z.SetLayerSet(s); z.SetIsRuleArea(True); z.SetZoneName("screw head " + ref)
     z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
     o = z.Outline(); o.NewOutline()

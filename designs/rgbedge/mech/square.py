@@ -12,7 +12,7 @@ def make(b, name, dy):
         n = len(O) // 2; rest = [e for i in range(n) for e in (O[i], O[n + i])]
     for e in rest[:-1]: w = w.threePointArc(P(e[1]), P(e[2])) if len(e) == 3 else w.lineTo(*P(e[1]))
     s = w.close().extrude(T).translate((0, 0, Z0))
-    for x, y in G["holes"].values(): s = s.cut(cq.Workplane("XY").circle(1.6).extrude(9).translate((*P((x, y)), Z0 - 2)))
+    for x, y in G["holes"].values(): s = s.cut(cq.Workplane("XY").circle(2.15).extrude(9).translate((*P((x, y)), Z0 - 2)))
     A.add(s, name="board", color=white)
     def put(shape, x, y, a, nm, col): A.add(shape.rotate((0, 0, 0), (0, 0, 1), a).translate((*P((x, y)), TOP)), name=nm, color=col)
     box = lambda x, y, z: cq.Workplane("XY").box(x, y, z, centered=(True, True, False))
@@ -23,6 +23,10 @@ def make(b, name, dy):
             elif f.startswith("SW_SPST"): A.add(box(3.9, 3.0, 2.0).translate((0, 0, -2)).rotate((0, 0, 0), (0, 0, 1), a).translate((*P((x, y)), Z0)), name="button_underneath", color=black)
             continue
         if f.startswith("SidePost"): put(cq.Workplane("XY").circle(2.175).extrude(6).union(cq.Workplane("XY").circle(1.4).extrude(-1.4)), x, y, a, "contact_post_" + r, cq.Color(.7, .72, .75))
+        elif f.startswith("SidePlug"):                    # body 21 x 4.35 x 3.7, fingers 4.4 long as one block each. Outward is -y here; see mech/models.py
+            q = box(21, 4.35, 3.5).translate((0, -2.15, .2))
+            for x0, x1 in ((-10.5, -9.05), (-5.95, -3.05), (.05, 2.95), (6.05, 8.95)): q = q.union(box(x1 - x0, 4.4, 3.5).edges("|X and <Y").fillet(1.7).translate(((x0 + x1) / 2, -4.325 - 2.2, .2)))
+            put(q, x, y, a, "side_plug_" + r, cq.Color(.86, .82, .7))
         elif f.startswith("SideSpring"):                  # housing 9.0 x 3.5 x 5.4, springs drawn free: 1.92 out of the front, nose 3.8 up. Outward is -y here
             put(box(9, 3.5, 5.4).translate((0, 1.75 - 2.3, 0)), x, y, a, "spring_housing_" + r, black)
             for i in (-3, 0, 3): put(box(.7, 1.92, .9).translate((i, -.96 - 2.3, 3.35)), x, y, a, f"spring_{r}_{i}", gold)
@@ -34,6 +38,6 @@ def make(b, name, dy):
             if k: put(box(*SIZE[max(k, key=len)]), x, y, a, r, white if r[0] == "D" and "WS2812" in f else black)
     p = f"{out}/{name}.step"; A.export(p); zipfile.ZipFile(p[:-5] + "-step.zip", "w", zipfile.ZIP_DEFLATED).write(p, name + ".step"); bb = A.toCompound().BoundingBox(); print(name, [round(v, 2) for v in (bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zmax)], os.path.getsize(p) // 1024, "kB")
     os.remove(p); return A
-a = make("rgbtile", "park-board", 0)                       # rev Q: every park has its own USB-C socket. For the old power board: make("rgbpower", "power-board", 21)
+a = make("rgbtile", "park-board", 0)                       # rev Q and R: every park has its own USB-C socket. For the old power board: make("rgbpower", "power-board", 21)
 if len(sys.argv) > 2:                                      # a quick look from above and from the side
     for d, n in (((.4, -1, .7), "park"), ((.6, 1, .6), "park-usb")): cq.exporters.export(cq.Workplane(obj=a.toCompound()), f"{sys.argv[2]}/{n}.svg", opt=dict(width=900, height=700, projectionDir=d, showHidden=False))

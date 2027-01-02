@@ -56,7 +56,7 @@ class Sol:
         P['via']=pv
         return P,dict(J=jm,via=(round(iv,3),wh),V={k:float(v[n].mean()) for k,n in nodes.items()})
     def point(s,a,out,own=.065,split=(.5,.5),acc=None,q=('2','3')):
-        """a: in side 1-4, or 'USB' (rev Q: J1, VBUS, Q6); out {side: A}. split: share on (spring, post). Returns copper loss per group"""
+        """a: in side 1-4, or 'USB' (rev Q: J1, VBUS, Q6); out {side: A}. split: share on the plug's two 20 V contacts, and on its two ground contacts. Returns copper loss per group"""
         It=sum(out.values()); I=It+own; r={}; info={}
         S_,D_=q
         usb=a=='USB'; src='Q6' if usb else f'Q{a}'
@@ -66,10 +66,10 @@ class Sol:
         if usb: r['VBUS'],info['VBUS']=s.solve('VBUS',{'J1':I,'Q6':-I},acc)
         for k,i in (out if usb else {a:I,**out}).items():
             sg=1 if k==a else -1
-            r[f'EDGE{k}'],info[f'EDGE{k}']=s.solve(f'EDGE{k}',{f'Q{k}':-sg*i,f'J{k}2':sg*i*split[0],f'B{k}1':sg*i*split[1]},acc)
+            r[f'EDGE{k}'],info[f'EDGE{k}']=s.solve(f'EDGE{k}',{f'Q{k}':-sg*i,f'J{k}1.1':sg*i*split[0],f'J{k}1.6':sg*i*split[1]},acc)
         leds=[x for x in s.D.fp if x[0]=='D' and len(x)==4]
-        g={'J1':-I} if usb else {f'J{a}1':-I*split[0],f'B{a}3':-I*split[1]}
-        for k,i in out.items(): g[f'J{k}1']=i*split[0]; g[f'B{k}3']=i*split[1]
+        g={'J1':-I} if usb else {f'J{a}1.2':-I*split[0],f'J{a}1.5':-I*split[1]}
+        for k,i in out.items(): g[f'J{k}1.2']=i*split[0]; g[f'J{k}1.5']=i*split[1]
         for l in leds: g[l]=own*.45/len(leds)
         g['U4']=own*.35; g['U1']=own*.2
         r['GND'],info['GND']=s.solve('GND',g,acc); return r,info
@@ -94,9 +94,7 @@ class T:
         else: I_={a:I,**out}
         for k,c in I_.items():
             H[f'Q{k}']=dict(w=c*c*s.rq); qf+=c*c*s.rq
-            for j in (1,2):
-                w=.5*s.rc*(c*split[0])**2; H[f'J{k}{j}']=dict(w=max(w,1e-9)); con+=w
-            w=s.rc*(c*split[1])**2; H[f'B{k}1']=dict(w=max(w/2,1e-9)); H[f'B{k}3']=dict(w=max(w/2,1e-9)); con+=w
+            w=s.rc*c*c*(split[0]**2+split[1]**2); H[f'J{k}1']=dict(w=max(w,1e-9)); con+=w          # four contacts a joint, half of their heat in each park; 50 milliohm each is a guess on the high side
         C=dict(heat=H)
         if s.BB is None: s.BB=thermal.Board(s.pcb,s.D,C,acc,s.sol.x0,s.sol.y0,.5)
         B=s.BB; B.loss=acc; B.heat=thermal.heat_masks(s.D,C,B.x0,B.y0,B.st,*B.shape)

@@ -19,3 +19,5 @@ Logan: keep the spring on round post as a backup, "the round surface for the spr
 
 **Flat block:** XFCN TS7050050-0500, C46971084, 5 x 5 x 5 mm nickel-plated brass, two faces flat, two drilled; 29,366 in stock, $0.136 at 50. Replaces the post; same springs. Comes with a screw that must be dealt with. 6 mm spacing leaves 1 mm between blocks. Top is 1.2 mm above the spring nose, height need is +/-0.95. About $5 more for 10 parks.
 Not usable: push-on tabs (hole where the spring lands, C55629731), M3 bridges (feet stick out 2.3 mm in front, C481441).
+
+**Chosen by Logan 2027-01-01 20:49 (rev R).** Found while drawing it: wipe 1.25 mm, 990 g to join at most and 679 g to part at least for 4 contacts ([RS sheet](https://assets.rs-online.com/v1699047958/Datasheets/17d5183a4569cb39873240931bfd9110.pdf)); blade only about 0.8 mm past the contact point, so loose boards must be joined from above, not pushed level. That needs a channel through the full height of the base's wall. Fit and numbers: README, rev R.

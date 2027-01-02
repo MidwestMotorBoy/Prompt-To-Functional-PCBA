@@ -5,13 +5,13 @@ Draft. Written from the WLED documentation and forum, not yet tried on a built b
 You need a USB-C charger with a 20 V output (45 W at most), and once per board a USB serial adapter with 3.3 V signals and a 5 V pin.
 
 ## 0. Solder the Wi-Fi module and the button
-The factory places everything else, springs and posts included. Not tried yet.
+The factory places everything else, side plugs included. Not tried yet.
 
 1. Park board, underside: lay the Wi-Fi module on its 16 side pads, antenna towards the empty corner. Tack one corner, check that it sits straight, solder the rest. Half a millimeter out of place does no harm.
 2. Solder the button SW1 beside it, either way round.
 3. With no power connected, check with a meter that 20V and GND are not shorted, on every side.
 
-Do not push or drag the gold springs sideways: they can bend. Push two tiles straight together.
+**Joining two parks:** unplug the charger. Set one base on the table, hold the next one right above its place and lower it straight down until it sits flat. Do not slide parks together along the table. To take one out, lift it straight up. The plugs are made for 10 to 20 joins, so plan the layout first.
 
 ### The charger
 Any park can take the charger: each has a USB-C socket beside side 1. Use one charger for the whole set, and give it to a park whose side 1 has no neighbor. Sockets you don't use are dead.
@@ -36,7 +36,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 - Unplug the charger before you join or separate anything. If a lit tile was ever pulled away sideways, measure its open sides before using it again: 20V to GND must read under 0.5 V. If not, that side's transistor has failed and the side is live.
 - Keep metal away from the contacts between tiles. Only the charger stops a short there, and a partial one can get hot.
 - Use a charger of a known brand with a 20 V output and **45 W at most**.
-- Fit the printed cover under every tile and check that its locating bumps are whole. They keep tiles from touching the wrong contacts when they are out of line.
+- Fit the printed cover under every tile and check that its locating bumps are whole. They hold the parks in line.
 - One charger per set. A second one does no harm in simulation, but it does nothing useful either.
 - Use the parks indoors, dry, away from metal dust. Unplug if anything smells or gets hot.
 

@@ -1,4 +1,4 @@
-"""side_circuit.py: the switch, the contacts and the map link of one side of a park, and the plain side of the power board. Contacts: battery spring connectors pressing on the next park's solder posts."""
+"""side_circuit.py: the switch, the contacts and the map link of one side of a park, and the plain side of the power board. Parks join with one genderless plug a side: plug(). contacts() is the older joint, springs on solder posts, kept as a backup (Logan, 2027-01-01) and for the dropped power board."""
 from kernel import *
 R10K, R100K, R27K = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C25803", MPN="0603WAF1003T5E"), dict(LCSC="C22967", MPN="0603WAF2702T5E")
 R33K, R470K = dict(LCSC="C4216", MPN="0603WAF3302T5E"), dict(LCSC="C23178", MPN="0603WAF4703T5E")
@@ -10,6 +10,12 @@ def contacts(k, edge, det, here, gnd):
         for q in (1, 2, 3): c[q] += use.get(q, NC)
         c["MP"] += NC
     for j, n, v in ((1, edge, "20V"), (2, det, "DETECT" if det.name.startswith("DET") else "SILENT"), (3, gnd, "GND")): part("Connector", "Conn_01x01_Pin", f"B{k}{j}", f"post {v}", "rgbset:SidePost_SMTWE2060MTJ", LCSC="C2928185", MPN="SMTWE2060MTJ")[1] += n
+
+def plug(k, edge, det, here, gnd):
+    """one genderless plug, the same part on every side: turned half round, pin 1 meets pin 6, 2 meets 5, 3 meets 4. So 20 V meets 20 V, ground meets ground, and DETECT meets the neighbour's HERE"""
+    c = part("Connector_Generic_MountingPin", "Conn_01x06_MountingPin", f"J{k}1", "side plug 6P", "rgbset:SidePlug_10120045-600LF", MPN="10120045-600LF", DigiKey="10120045-600LF", Source="JLCPCB global sourcing (Digi-Key 10120045-600LF, 885 in stock on 2027-01-01)", Notes="Amphenol RotaConnect, gold, 5 A a contact, 125 V, 10 to 20 joins. Not stocked at JLCPCB: buy through its global sourcing. Get Amphenol's drawing of the 6 way part before any order, the footprint is stretched from the 4 way one")
+    for q, n in zip(range(1, 7), (edge, gnd, det, here, gnd, edge)): c[q] += n
+    c["MP"] += gnd
 
 def side(k, bus, gnd, ping, heard, so8=False):
     """20 V goes out only while the neighbour's HERE pin, and no other, is on the DETECT pad (sim/seam_lean.py, sim/detect_window.py in designs/rgbtile)"""
@@ -30,7 +36,7 @@ def side(k, bus, gnd, ping, heard, so8=False):
     # lock-out: only the neighbour's 27k may switch the side on. A ground pin on the DETECT pad pulls harder, Q5k conducts and holds the gate off (sim/detect_window.py)
     x = part("Transistor_BJT", "MMBT3906", f"Q5{k}", "MMBT3906", "Package_TO_SOT_SMD:SOT-23", LCSC="C7420354", MPN="MMBT3906"); x["E"] += bus; x["B"] += lock; x["C"] += gate; across(1.3, f"Q5{k}.E", f"Q5{k}.B")
     R(f"R4{k}6", "3.9k 1%", "0603", bus, lock, LCSC="C23018", MPN="0603WAF3901T5E"); R(f"R4{k}7", "62k 1%", "0603", lock, det, LCSC="C23221", MPN="0603WAF6202T5E")
-    contacts(k, edge, det, here, gnd)
+    plug(k, edge, det, here, gnd)
     heat(f"Q{k}", 0.04 if so8 else 0.17, "1.5 A squared x 0.06 ohm at 6 V drive x 1.25 hot")
     return base
 

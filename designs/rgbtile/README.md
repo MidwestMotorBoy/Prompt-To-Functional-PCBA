@@ -5,12 +5,32 @@ all four sides and its own USB-C socket. One charger in any park feeds the group
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev Q | one per park, 100 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbtile` rev R | one per park, 96.8 mm across the sides | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
 | `rgbpower` rev K | the separate USB-C board | not used any more, since park rev Q |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files), `card/` (the gold contact card of rev N, no longer used) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev R: a real plug on every side
+Logan, 2027-01-01, 20:49 Chicago, chose "Real plug, same part on every side" over springs on round posts. Those (rev Q, commit d0671c9) stay as the backup: `contacts()` in `rgbedge/side_circuit.py` and both footprints are kept.
+- **Part:** Amphenol RotaConnect 10120045-600LF, 6 contacts, one a side, gold, 5 A and 125 V a contact. Digi-Key had 885 at $0.96 for 50. Not in JLCPCB's catalogue: global sourcing.
+- **Contacts**, left to right seen from outside: 20 V, GND, DETECT, HERE, GND, 20 V. Turned half round, 1 meets 6, 2 meets 5, 3 meets 4, so any side fits any side. Two contacts off (6 mm) a ground lands on DETECT: the lock-out keeps the side dead.
+- **Place** (`BODY`, `EDGE` in `rgbedge/side.py`): body front 48.6 mm from the middle, board edge 48.4, fingers reach 53.0, 2.2 mm past the tile's face at 50.8. Joined back to back 13.10 mm. Plug 14.8 to 18.3 mm above the table.
+- **Joining: straight down only.** `rgbedge/mech/joint_plan.py` checks on the plan that no part of one side lies over the other. Pushed together level, the plugs can shove the loose boards back farther than the contact reaches (below), and a park could not enter a corner.
+- **Depth:** blade and fork touch 2.2 mm behind the tips and the blade goes on for about 0.8 mm. So two boards may stand 0 to 0.8 mm too far apart; the other way the round noses push them off. Needed: +/-0.56 mm on a good print, +/-0.75 on a poor one (`study/joints-and-map-2027-01/tolerance.md`). Just enough.
+- **Sideways:** tapers take about +/-1.0 mm, needed 0.66 good, 0.83 poor; once in, +/-0.1. So the board must be able to move 0.9 mm every way and rest in the middle. Holes are 4.3 mm now, for 2.5 mm printed pins: **no screws.**
+- **For the print, not agreed with 3D Print Slop:**
+  - Opening per side 30 mm wide, 12.7 to 19 mm above the table (was 43.5 wide). Side 1 also has the USB-C plug, board x 20 to 33 mm.
+  - From that opening a channel 24 mm wide and 2.5 mm deep runs to the top AND the bottom of the base's wall, so that the neighbor's fingers can come down past it. The cover needs the same notch.
+  - So bases are joined first and the parks set on top. If a park's top cannot come off, the channel shows at its edge.
+  - Locating bumps must be upright ribs, not knobs that stop a base from coming down.
+  - Four thin printed springs hold the board centered; up and down play 0.3 mm at most, because the base has to push the plug in.
+- **Force:** about 10 N at most to join and 6.7 N at least to part a 4 contact pair ([RS data](https://assets.rs-online.com/v1699047958/Datasheets/17d5183a4569cb39873240931bfd9110.pdf)); 6 contacts more.
+- **Life: 10 joins promised (GS-12-1079), 20 at most (brochure).** Fine for a set that stays put, not for rearranging it weekly.
+- **Heat** (`sim/first_park.py`, as below, one side open; typical / worst): 10 parks 46 / 50 C at the thermistor, 53 / 67 C at the hottest spot; 19 parks 48 / 54 C, 55 / 72 C. One to four degrees more than rev Q, because the board is smaller. In the worst case the charger park now switches its LEDs off at the 50 C setting with 10 parks too.
+- **Cost:** about $111 / $138 / $200 / $330 for 3 / 5 / 10 / 19 parks, plus shipping the plugs to JLCPCB.
+- **Before any order:** read Amphenol's 6 way drawing (the footprint is stretched from the 4 way one, 10120045-400C); join two loose plugs from above, out of line, 50 times (`S6.PIN`, `S6.KNOCK`, `S6.MAKEBREAK` in the power-up plan).
 
 ## Park rev Q: USB-C on every park, no power board
 Logan, 2027-01-01, picked "USB-C on every park" over a separate power board. `rgbpower` is no longer part of the set.

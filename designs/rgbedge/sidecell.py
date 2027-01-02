@@ -10,13 +10,14 @@ def cell(s, x, y, k, title):
     s.v(r("R", 4), x + 38, y, y + 7, text="r"); s.v(n("D4"), x + 38, y + 7, y + 14, text="r"); s.w(*X((38, 7), (45, 7))); s.v(r("R", 2), x + 45, y + 7, y + 22, c=y + 18, text="r")
     s.w(*X((12, 14), (55.5, 14))); s.w(n("Q") + ".G", pt(49, 14)); s.lab(n("GATE"), pt(22, 14), "d")
     s.w(n("Q") + ".D", pt(66, 0), bold=True); s.v(r("C", 2), x + 55.5, y, y + 14, c=y + 10, flip=True, text="r"); s.v(r("R", 3), x + 59, y, y + 7, text="r"); s.gnd("GND", pt(59, 7)); s.lab(n("EDGE"), pt(51.5, 0), "r")
-    # contacts. Springs: 20 V on J2's middle one, ground and HERE on J1's outer ones. Posts: 20 V, DETECT, ground
-    def one(j, yy): s.add(f"B{k}{j}", *pt(68, yy), mirror=True, text=(x + 70, y + yy, "l"))
-    s.w(*X((65, 0), (65, 5), (66, 5)), bold=True); one(1, 0); s.add(f"J{k}2", *pt(68, 5), text=(x + 70, y + 5, "l")); one(2, 12.5); s.w(f"B{k}2.1", pt(64.5, 12.5)); one(3, 17); s.w(*X((66, 17), (65, 17), (65, 25), (66, 25))); s.w(*X((65, 20), (67.5, 20))); s.gnd("GND", pt(67.5, 20))
-    s.w(*X((4, 22), (62, 22), (62, 12.5), (64.5, 12.5))); s.lab(n("DETECT"), pt(50, 22), "r")
+    # the plug: the same six contacts on every side, read the other way round by the neighbour
+    J = f"J{k}1"; s.add(J, *pt(70, 13), text=(x + 69, y + 23, "l")); P = lambda q: s.at(f"{J}.{q}"); R_ = lambda q: P(q)[1]
+    s.w(pt(66, 0), pt(67, 0), (x + 67, R_(1)), P(1), bold=True); s.w(pt(67, 0), pt(76, 0), pt(76, 21), pt(67, 21), (x + 67, R_(6)), P(6), bold=True)
+    s.w(pt(59, 7), pt(62, 7), (x + 62, R_(2)), P(2)); s.w(P(5), (x + 65.5, R_(5)), (x + 65.5, R_(5) + 1.5)); s.gnd("GND", (x + 65.5, R_(5) + 1.5)); s.gnd("GND", f"{J}.MP")
+    s.w(P(3), (x + 61, R_(3)), pt(61, 22), pt(4, 22)); s.lab(n("DETECT"), pt(50, 22), "r")
     # map link: the talking diode, and the listener on the HERE pin
     s.v(n("D5"), x + 27, y + 22, y + 28, flip=True, text="r"); s.lab("PING", pt(27, 28), "d")
-    s.add(f"J{k}1", *pt(68, 26), text=(x + 70, y + 26, "l")); s.h(r("R", 5), y + 27, x + 57, x + 63, flip=True, text="t"); s.w(*X((63, 27), (66, 27))); s.lab(n("HERE"), pt(63.5, 27), "d")
+    s.h(r("R", 5), y + 27, x + 57, x + 63, flip=True, text="t"); s.w(pt(63, 27), pt(64, 27), (x + 64, R_(4)), P(4)); s.lab(n("HERE"), pt(64, 25), "r")
     s.w(*X((57, 27), (54, 27))); s.v(r("R", 8), x + 54, y + 27, y + 33, text="r"); s.gnd("GND", pt(54, 33)); s.add(n("Q6"), *pt(49, 27), mirror=True, text=(x + 46.8, y + 27, "r")); s.w(n("Q6") + ".B", pt(54, 27)); s.gnd("GND", n("Q6") + ".E"); s.lab(n("LISTEN"), pt(51.5, 27), "d")
     c = s.at(n("Q6") + ".C"); s.w(c, (c[0], y + 24.5), (x + 43, y + 24.5)); s.lab(n("HEARD"), (x + 43, y + 24.5), "l")
 

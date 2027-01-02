@@ -26,3 +26,11 @@ a, b = -2.1, -.15 - .25; s += f'\t(pad "MP" smd rect (at 0 {(a + b) / 2:.3f}) (s
 for x in (-1.5, 1.5): s += f'\t(pad "" np_thru_hole circle (at {x} -2.9) (size 0.8 0.8) (drill 0.8) (layers "*.Cu" "*.Mask"))\n'
 s = re.sub(r"\((at|start|end) ([-\d.]+) ([-\d.]+)", lambda m: f"({m[1]} {m[2]} {round(float(m[3]) + 2.3, 3)}", s)      # origin to the middle of the maker's land pattern, which is what a placement file wants
 open(P + "SideSpring_BAT-03P30H54Y.kicad_mod", "w").write(s + ")\n")
+# SidePlug: Amphenol RotaConnect 10120045, six way. Land pattern of the 4 way drawing 10120045-400C sheet 2, stretched by two positions of 3 mm: NOT from a 6 way drawing, which must be read before any order.
+# Seen from above with the fingers pointing at you: blades at -7.5, -1.5, 4.5, forks at -4.5, 1.5, 7.5. Blade and fork touch 2.2 mm behind the fingertips.
+# Origin: middle of the pad group, 4.325 mm behind the body's front (the drawing's board edge). The fingers reach 4.4 mm further out. Pin 1 at -x: the left end seen from outside the board.
+Y = 4.325; s = head("SidePlug_10120045-600LF", "Amphenol RotaConnect 10120045-600LF, genderless 6 way right-angle board-to-board connector, 3 mm pitch, 3.7 mm high. Land pattern stretched from the 4 way drawing", -5)
+s += rect("F.Fab", .1, -10.5, -.025, 10.5, Y) + "".join(rect("F.Fab", .1, round(x - 1.45, 3), Y, round(x + 1.45, 3), 8.725) for x in (-4.5, 1.5, 7.5)) + rect("F.Fab", .1, -10.5, Y, -9.05, 8.725) + "\t(fp_poly (pts " + " ".join(f"(xy {x} {y})" for x, y in ((-8.55, -4.4), (8.55, -4.4), (8.55, -.1), (10.6, -.1), (10.6, .75), (12.65, .75), (12.65, 4.35), (-12.65, 4.35), (-12.65, .75), (-10.6, .75), (-10.6, -.1), (-8.55, -.1))) + ') (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))\n'
+for i in range(6): s += f'\t(pad "{i + 1}" smd rect (at {3 * i - 7.5} {Y - 6.5:.3f}) (size 1.6 4.0) (layers "F.Cu" "F.Mask" "F.Paste"))\n'
+for x in (-11.5, 11.5): s += f'\t(pad "MP" smd rect (at {x} {Y - 2.15:.3f}) (size 2.0 2.6) (layers "F.Cu" "F.Mask" "F.Paste"))\n'
+open(P + "SidePlug_10120045-600LF.kicad_mod", "w").write(s + ")\n")

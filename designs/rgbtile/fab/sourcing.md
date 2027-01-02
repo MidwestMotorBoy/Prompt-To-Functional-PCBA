@@ -3,14 +3,13 @@
 Order size 5 boards. Catalogue snapshot 2026-12-31T11:58 (pcbparts-mcp 5d705b1, basic list 2026-12-31). Live checks override the snapshot when newer.
 Nothing here was ordered or quoted; the fee lines are an estimate from JLC's published fee sheet.
 
-45 lines: 0 FAIL, 10 warn.
+44 lines: 0 FAIL, 9 warn.
 
 ## Warnings
 
-- **B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43** post 20V, SidePost_SMTWE2060MTJ, C2928185 (extended, 5493 in stock): extended part ($3.07 loading fee on Economic)
 - **D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404** XL-5050RGBC, LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793 (extended, 659155 in stock): extended part ($3.07 loading fee on Economic)
 - **J1** USB-C 6P, USB_C_6P_HH-Y026X, C52711237 (extended, 15107 in stock): extended part ($3.07 loading fee on Economic)
-- **J11,J12,J21,J22,J31,J32,J41,J42** battery springs, SideSpring_BAT-03P30H54Y, C56124464 (extended, 800 in stock): extended part ($3.07 loading fee on Economic)
+- **J11,J21,J31,J41** side plug 6P, SidePlug_10120045-600LF, no code: no LCSC code, to source: JLCPCB global sourcing (Digi-Key 10120045-600LF, 885 in stock on 2027-01-01)
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
 - **RT1** 100k NTC B4250, R_0402_1005Metric, C95942 (extended, 20186 in stock): extended part ($3.07 loading fee on Economic)
 - **U1** AP63205, TSOT-23-6, C2071056 (extended, 31606 in stock): extended part ($3.07 loading fee on Economic)
@@ -24,21 +23,20 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 |---|---|---|
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
-| loading | $30.70 | $61.20 |
-| joints | $3.45 | $3.45 |
+| loading | $24.56 | $58.14 |
+| joints | $3.10 | $3.10 |
 | hand solder | $0.00 | $0.00 |
-| parts | $44.53 | $44.53 |
-| total | $88.39 | $142.95 |
-| per board | $17.68 | $28.59 |
+| parts | $34.83 | $34.83 |
+| total | $72.20 | $129.84 |
+| per board | $14.44 | $25.97 |
 
-40 SMT lines (10 extended, each $3.07 on Economic; Standard loads every line at $1.53), 2155 SMT joints, 0 through-hole lines.
+38 SMT lines (8 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1935 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
 
 | Refs | Value | Code | Type | Stock | Need | Status |
 |---|---|---|---|---|---|---|
-| B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43 | post 20V | C2928185 | extended | 5493 | 63 | warn |
 | C1 | 10u 50V | C13585 | basic | 3758120 | 9 | ok |
 | C10,C12,C4,C5,C6 | 22u 25V | C45783 | basic | 3932771 | 29 | ok |
 | C101,C102,C103,C104,C14,C2,C201,C202,C203,C204,C3,C301,C302,C303,C304,C401,C402,C403,C404,C412,C422,C432,C442,C7,C9 | 100n 50V | C14663 | basic | 49866409 | 140 | ok |
@@ -50,7 +48,7 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | D2 | SMAJ20A | C41376408 | preferred | 2283 | 7 | ok |
 | D3,D41,D42,D43,D44,D51,D52,D53,D54 | 1N4148WS | C2128 | basic | 3217371 | 57 | ok |
 | J1 | USB-C 6P | C52711237 | extended | 15107 | 7 | warn |
-| J11,J12,J21,J22,J31,J32,J41,J42 | battery springs | C56124464 | extended | 800 | 42 | warn |
+| J11,J21,J31,J41 | side plug 6P | - | - | - | - | warn |
 | L1 | 4.7u 2.8A | C167208 | extended | 195795 | 7 | warn |
 | Q1,Q2,Q3,Q4,Q6 | HL3407A | C28646269 | preferred | 35431 | 29 | ok |
 | Q41,Q42,Q43,Q44,Q5,Q61,Q62,Q63,Q64 | MMBT3904 | C20526 | basic | 2907616 | 50 | ok |

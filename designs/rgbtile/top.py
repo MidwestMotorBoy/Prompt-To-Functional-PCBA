@@ -1,5 +1,5 @@
-"""rgbtile: the one board in every 4 inch square park tile. 100 mm across its four side tabs, 16 addressable red-green-blue LEDs, an ESP-12F (ESP8266) module
-that runs WLED (Wi-Fi, updates over the air, its own device in Home Assistant). Each of the four sides has two battery spring connectors and three solder posts at the board's edge,
+"""rgbtile: the one board in every 4 inch square park tile. 96.8 mm across its four side tabs, 16 addressable red-green-blue LEDs, an ESP-12F (ESP8266) module
+that runs WLED (Wi-Fi, updates over the air, its own device in Home Assistant). Each of the four sides has the same genderless plug at the board's edge,
 and a switch that keeps it dead until a neighbour is there (Logan, 2026-12-31: detect on the light boards, not on the power board). RT1 measures the board, and our own add-on to WLED (firmware/) dims the LEDs and then turns them off when it
 gets too warm, at a limit set over Wi-Fi. There is no switch in the LED supply: watchdogs restart a frozen module, and a restart turns the LEDs off first (Logan, 2027-01-01: tunable limit, custom software, watchdog, then "look holistically" at the parts).
 Asked for by Logan 2026-12-31. README.md has the choices and their reasons."""
