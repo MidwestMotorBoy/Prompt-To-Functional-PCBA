@@ -74,6 +74,18 @@ int main() {
         if (now % 50 == 0) for (int k = 0; k < 4; k++) a.in[k].level(s.nb(i, k).first >= 0, now); }
       printf("Wi-Fi to %d parks, %d parts, timers up to %d ms late: %u s, %d steps\n", n - 1, np, late, s.now / 1000, dist); CHECK(!left && !wrong);
     }
+    for (int k = 0; k < 6; k++) { // everyone has an old PIN; the park with the charger is set up anew: all take it, then all fall silent
+      int n = k < 2 ? 2 : 20; Set s(n, 8); std::vector<Gift> in(n), out(n); std::vector<Spread> sp(n); std::vector<std::string> pin(n, "1111"); std::vector<uint32_t> say(n), rest(n); std::vector<int> at(n); pin[s.power] = "4821"; sp[s.power].begin(); uint32_t all = 0, quiet = 0;
+      for (int i = 0; i < n; i++) { say[i] = rnd(8000); if (k & 1) sp[i].done = true; }
+      for (; !quiet && s.now < 3 * Spread::LAST_MS; s.now++) { bool any = false; for (int i = 0; i < n; i++) { P& a = s.p[i]; uint32_t now = s.now; sp[i].over(now); bool t = sp[i].talk(true, now); any |= t;
+          if (a.sp.talking()) rest[i] = now; else if (now >= say[i]) { a.sp.start(a.id, now); a.dueMs = now; say[i] = now + 20000; }
+          else if (t && now - rest[i] > QUIET_MS) { int np = out[i].pack("Home", "correct horse battery", pin[i].c_str()); at[i] %= np; a.sp.part(at[i] | TAKE, out[i].d + 4 * at[i], now); at[i]++; a.dueMs = now; }
+          if (a.sp.talking() && now >= a.dueMs) { uint32_t w; if (a.sp.next(now, w)) for (int q = 0; q < 4; q++) { auto [j, m] = s.nb(i, q); if (j < 0) continue; auto& l = s.p[j].in[m]; l.dip(now * 1000 + rnd(900), now); if (!l.gotPart) continue; l.gotPart = false; if (j == s.power || !in[j].take(l.part)) continue;
+                bool fresh = pin[j] != in[j].pin(); pin[j] = in[j].pin(); sp[j].heard(fresh); }
+            a.dueMs = now + w + rnd(3); } }
+        if (!all && std::all_of(pin.begin(), pin.end(), [](auto& x) { return x == "4821"; })) all = s.now;
+        if (!any) quiet = s.now; }
+      printf("New PIN in %d parks: all have it after %u s, silent after %u s\n", n, all / 1000, quiet / 1000); CHECK(all && quiet); }
     Gift o; CHECK(!o.pack("", "x", "1234") && !o.pack("a", "x", "") && !o.pack(std::string(33, 'a').c_str(), "", "1234")); int ok = 0;      // random and damaged parts
     for (int k = 0; k < 200000; k++) { Gift g; int np = o.pack("Home", "password1", "4821"), b = rnd(np); for (int i = 0; i < np; i++) { uint8_t q[5] = {(uint8_t)i}; memcpy(q + 1, o.d + 4 * i, 4); if (i == b) q[1 + rnd(4)] ^= 1 << rnd(8); if (g.take(q) && (strcmp(g.ssid(), "Home") || strcmp(g.pass(), "password1") || strcmp(g.pin(), "4821"))) ok++; } uint8_t q[5]; for (int i = 0; i < 20; i++) { for (auto& x : q) x = rng(); g.take(q); } }
     CHECK(ok == 0);

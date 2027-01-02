@@ -18,7 +18,8 @@ extern volatile uint8_t parkCapMa;      // both in park_heat.cpp
 extern volatile bool parkUnplug, parkSetHot;
 extern volatile uint8_t parkDim, parkBadSides;
 extern volatile uint32_t parkFindUntil;
-extern volatile uint8_t parkHeard;
+extern volatile uint8_t parkHeard; extern volatile bool parkCharger;
+extern const char PARK_NEWEST[];           // in park_reset.cpp: this file says that the setup of this park is the one that counts
 extern const uint8_t parkRev;
 static constexpr uint8_t CAP_MA = 160, CAP_BAD_JOINT_MA = 40, CAP_HOT_MA = 20;
 
@@ -50,37 +51,48 @@ public:
 
 class ParkMapUsermod : public Usermod {
   static constexpr uint32_t LOST_MS = 600000;
-  Gift out, in; uint8_t outParts = 0, outAt = 0, inSide = 255; uint32_t inMs = 0, onlineMs = 0, askMs = 0; bool share = true; char newPin[5] = "", newSsid[33] = "", newPass[65] = ""; volatile bool pinAsked = false, wifiAsked = false; uint32_t wrongMs = 0, wifiMs = 0;
+  Gift out, in; uint8_t outParts = 0, outAt = 0, inSide = 255; uint32_t inMs = 0, onlineMs = 0, askMs = 0; Spread spread; bool newest = false; bool share = true; char newPin[5] = "", newSsid[33] = "", newPass[65] = ""; volatile bool pinAsked = false, wifiAsked = false; uint32_t wrongMs = 0, wifiMs = 0;
   static const char _name[], _share[];
 
   // This park needs the Wi-Fi: it has none, or has been off it for 10 minutes. Not while a phone is setting it up
-  bool needy(uint32_t now) const { return !WiFi.softAPgetStationNum() && (!WLED_WIFI_CONFIGURED || (!WLED_CONNECTED && now - onlineMs > LOST_MS)); }
+  // Nor in a park with the charger that was just reset or set up: its neighbors would hand back what it is to replace
+  bool needy(uint32_t now) const { return !(newest && charger) && !WiFi.softAPgetStationNum() && (!WLED_WIFI_CONFIGURED || (!WLED_CONNECTED && now - onlineMs > LOST_MS)); }
   bool asked() const { for (const Listener& l : ear) if (l.here && l.id && l.need) return true; return false; }
-  bool giving() const { return share && WLED_CONNECTED && strlen(settingsPIN) == 4; }
+  bool giving() const { return (share || spread.on) && WLED_CONNECTED && strlen(settingsPIN) == 4; }
+  void mark(bool on) { newest = on; if (!on) WLED_FS.remove(FPSTR(PARK_NEWEST)); else { File f = WLED_FS.open(FPSTR(PARK_NEWEST), "w"); if (f) f.close(); } }
+  // Only the park with the charger opens a setup network, and by itself only as long as it was never on a Wi-Fi
+  void setupNetwork() {
+    if (charger) { if (!WLED_WIFI_CONFIGURED) apBehavior = AP_BEHAVIOR_BOOT_NO_CONN; return; }
+    apBehavior = AP_BEHAVIOR_BUTTON_ONLY;
+    if (apActive) { dnsServer.stop(); WiFi.softAPdisconnect(true); apActive = false; }
+  }
   void useWifi(const char* ssid, const char* pass, const char* pin) {
+    forceReconnect = strcmp(multiWiFi[0].clientSSID, ssid) || strcmp(multiWiFi[0].clientPass, pass) || !WLED_CONNECTED;      // a new PIN alone does not interrupt anything
     if (multiWiFi.size() > 1) multiWiFi.resize(1);
     strlcpy(multiWiFi[0].clientSSID, ssid, 33); strlcpy(multiWiFi[0].clientPass, pass, 65); multiWiFi[0].staticIP = multiWiFi[0].staticGW = (uint32_t)0; memset(multiWiFi[0].bssid, 0, sizeof(multiWiFi[0].bssid));
-    strlcpy(settingsPIN, pin, 5); correctPIN = false; selectedWiFi = 0; configNeedsWrite = true; forceReconnect = true;
+    strlcpy(settingsPIN, pin, 5); correctPIN = false; selectedWiFi = 0; configNeedsWrite = true;
   }
   static bool goodPin(const String& v) { bool ok = v.length() == 4 && v != F("0000"); for (unsigned i = 0; ok && i < 4; i++) ok = isdigit(v[i]); return ok; }
   void takeGift(uint32_t now) {
     for (int k = 0; k < 4; k++) {
       if (!ear[k].gotPart) continue;
-      ear[k].gotPart = false; if (!needy(now)) continue;
+      ear[k].gotPart = false; const bool must = ear[k].part[0] & TAKE; if (!(must ? !(newest && charger) : needy(now))) continue;
       if (k != inSide && inSide < 4 && now - inMs < 30000) continue;      // one giver at a time
       if (k != inSide || now - inMs >= 30000) { inSide = k; in.have = 0; }
       inMs = now; if (!in.take(ear[k].part)) continue;
       inSide = 255; onlineMs = now;                // ten minutes to get in before it asks again
-      if (!strcmp(multiWiFi[0].clientSSID, in.ssid()) && !strcmp(multiWiFi[0].clientPass, in.pass()) && !strcmp(settingsPIN, in.pin())) continue;
+      if (!strcmp(multiWiFi[0].clientSSID, in.ssid()) && !strcmp(multiWiFi[0].clientPass, in.pass()) && !strcmp(settingsPIN, in.pin())) { if (must) spread.heard(false); continue; }
+      if (must) spread.heard(true);
+      if (newest) mark(false);
       useWifi(in.ssid(), in.pass(), in.pin()); memset(in.d, 0, sizeof(in.d));
     }
   }
   void speak(uint32_t now) {                       // own number every 8 or 20 s, parts of the Wi-Fi message in between while a neighbor asks
     if (now - lastSay > (now - changed < 60000 ? 8000U : 20000U)) { lastSay = now; speaker.start(me, now, needy(now)); os_timer_arm(&sayTimer, 1, false); return; }
-    if (!giving() || !asked()) { outParts = 0; return; }
+    const bool must = spread.talk(WLED_CONNECTED, now); if (!giving() || !(must || asked())) { outParts = 0; return; }
     if (!outParts) { outAt = 0; outParts = out.pack(multiWiFi[selectedWiFi].clientSSID, multiWiFi[selectedWiFi].clientPass, settingsPIN); if (!outParts) return; askMs = now; }
     if (now - askMs < QUIET_MS) return;            // a pause between two parts
-    speaker.part(outAt, out.d + 4 * outAt, now); outAt = (outAt + 1) % outParts; if (!outAt) outParts = 0;      // packed anew each round, in case it was changed
+    speaker.part(outAt | (must ? TAKE : 0), out.d + 4 * outAt, now); outAt = (outAt + 1) % outParts; if (!outAt) outParts = 0;      // packed anew each round, in case it was changed
     os_timer_arm(&sayTimer, 1, false);
   }
 
@@ -152,6 +164,8 @@ class ParkMapUsermod : public Usermod {
 
 public:
   void setup() override {
+    newest = WLED_FS.exists(FPSTR(PARK_NEWEST)); if (newest && WLED_WIFI_CONFIGURED) spread.begin();
+    if (!WLED_WIFI_CONFIGURED) apBehavior = AP_BEHAVIOR_BUTTON_ONLY;        // until the charger is felt, a second after the start
     me = ESP.getChipId() & 0xFFFFFF;               // the last three bytes of the Wi-Fi address
     pinsOk = PinManager::allocatePin(SAY_PIN, true, PinOwner::UM_Unspecified);
     for (uint8_t p : HEAR_PIN) pinsOk = PinManager::allocatePin(p, false, PinOwner::UM_Unspecified) && pinsOk;
@@ -202,7 +216,8 @@ public:
   void loop() override {
     uint32_t now = millis();
     if (WLED_CONNECTED) onlineMs = now;
-    if (wifiAsked && now - wifiMs > 1500) { useWifi(newSsid, newPass, newPin); memset(newPass, 0, sizeof(newPass)); onlineMs = now; wifiAsked = false; }        // first let the answer reach the phone
+    if (wifiAsked && now - wifiMs > 1500) { useWifi(newSsid, newPass, newPin); mark(true); spread.begin(); memset(newPass, 0, sizeof(newPass)); onlineMs = now; wifiAsked = false; }        // first let the answer reach the phone
+    if (spread.over(now) && newest) mark(false);
     if (pinAsked) { strlcpy(settingsPIN, newPin, 5); correctPIN = false; configNeedsWrite = true; pinAsked = false; }
     if (pinsOk) {
       for (int k = 0; k < 4; k++) {
@@ -220,6 +235,7 @@ public:
         if (any) sendSoon = true;
       }
       takeGift(now); uint8_t h = 0; for (int k = 0; k < 4; k++) if (ear[k].here && ear[k].id) h |= 1 << k; parkHeard = h;
+      parkCharger = charger; setupNetwork();
       holdOthers(now);
       if (speaker.talking()) askMs = now; else if (!held) speak(now);
     }

@@ -48,12 +48,12 @@ Signs of a wrong charger: the set stays dark (it gives only 5, 9 or 12 V), or th
 ## 1. Load the firmware, once per board
 **Not joined to any other park, and with the 20 V charger unplugged.** The adapter's 5 V is enough. About a minute per board, and no phone or Wi-Fi yet.
 
-1. Once: install [Python](https://www.python.org/downloads/), then `pip install esptool`. Put `load_parks.py` and `park-wled-16.0.1-rev4.bin` in one folder.
+1. Once: install [Python](https://www.python.org/downloads/), then `pip install esptool`. Put `load_parks.py` and `park-wled-16.0.1-rev5.bin` in one folder.
 2. Connect the clip's wires to the adapter: 5V to 5V (the square hole), RX to TX, TX to RX, GND to GND. The signals must be 3.3 V, not 5 V. Plug the adapter into the computer and leave it there.
 3. Run `python load_parks.py <port>`, such as `python load_parks.py COM3`.
 4. For each board: press Enter, hold BUTTON (on the underside), press the clip into the four marked holes, let go of BUTTON when the numbers start to run. The LEDs may flash bright white. If loading breaks off, the computer's port is too weak: use a powered hub or a 1 A port.
 5. It tells you six digits. Write them on the NAME line on the underside. They are also kept in `parks.csv`. Lift the clip, take the next board.
-6. Press the clip on once more without the button: all LEDs breathe blue, a new park without Wi-Fi. Then clip off.
+6. Press the clip on once more without the button: all LEDs glow steady blue, a new park without Wi-Fi. Then clip off. It opens no setup network here: only the park with the 20 V charger does.
 
 Without Python: https://web.esphome.io in Chrome or Edge loads one board at a time: Connect, Install, choose the file. Never load a file with your Wi-Fi built in onto a board you give away.
 
@@ -80,8 +80,8 @@ Draft, until the print has been tried. No wires left in TP2 or TP4. Lower the bo
 
 1. Charger out of the wall. Join the parks.
 2. Plug the USB-C cable into one park whose side 1 is free, then the charger into the wall. Switch on and off at the wall, not at the park: pulling on the cable pulls on the joints. Hold the cable in the printed cable holder.
-3. **First time only, in one park.** The LEDs of all parks breathe blue, with green at every joint. Pick any park, and on your phone join its Wi-Fi network **WLED-** and its six digits, password wled1234. A setup page opens by itself. If it does not, open http://4.3.2.1. Choose your home Wi-Fi (2.4 GHz, WPA2), enter its password, choose a 4 digit **PIN**, Save. Write the PIN down.
-4. Phone back on your home Wi-Fi. Open the address the page showed, such as `http://wled-a1b2c3.local/map` (if `.local` does not open, look up the address in the router). The park passes the Wi-Fi and the PIN to the parks that touch it, and they pass it on. Each step takes about a minute, a set of 20 about ten minutes. Each park stops breathing blue when it has it. Leave the charger in until all are done. If the first park's network comes back, the password was wrong: join it again, enter the same PIN.
+3. **First time only.** The park with the charger breathes blue, the others glow steady blue, with green at every joint. Only the park with the charger opens a network: on your phone join **WLED-** and six digits, password wled1234. A setup page opens by itself. If it does not, open http://4.3.2.1. Choose your home Wi-Fi (2.4 GHz, WPA2), enter its password, choose a 4 digit **PIN**, Save. Write the PIN down.
+4. Phone back on your home Wi-Fi. Open the address the page showed, such as `http://wled-a1b2c3.local/map` (if `.local` does not open, look up the address in the router). The park passes the Wi-Fi and the PIN to the parks that touch it, and they pass it on. Each step takes about a minute, a set of 20 about ten minutes. No park is blue any more when all have it. Leave the charger in until all are done. If the first park's network comes back, the password was wrong: join it again, enter the same PIN.
 5. All parks on the map, no red mark and no warning? Tap each one and name it, up to 23 letters. "Find it" shows which one it is.
 
 **Later,** a new park needs nothing but joining. The same goes for one that was reset.
@@ -131,7 +131,8 @@ Rows, in WLED's numbering: 0 to 3, 4 to 7 (back again), 8 to 11, 12 to 15 (back 
 **What the lights say by themselves** (they stay under the same current limit):
 | Lights | Meaning |
 |---|---|
-| all breathe blue | new park, no Wi-Fi yet, nobody on its setup network. Green LEDs at a side: it hears a neighbor there |
+| all breathe blue | the park with the charger has no Wi-Fi yet: join its network with your phone. Green LEDs at a side: it hears a neighbor there |
+| all steady blue | no Wi-Fi yet, waits for a neighbor to pass it on |
 | two LEDs at one side blink red | bad contact at that side: unplug, lift, seat again |
 | all red, slow | a park of this set is heating with its LEDs off: **unplug the charger** |
 | all white, blinking 5 s | you pressed "Find it" on the map page |
@@ -170,13 +171,21 @@ Nothing to set up. Once the parks are joined and on your Wi-Fi, open `http://<an
 - Only parks joined to the one you opened are drawn. Another set on the same Wi-Fi is listed below the map.
 
 ## New router or password
-Easiest: give the new router the old network name and password, then nothing has to be done. Otherwise enter it in **one** park: hold its button for 6 seconds and let go, before the LEDs blink red at 7. Join its WLED-###### network: the same setup page opens. Choose the new Wi-Fi and enter your PIN. The others take it over through the plugs, once they have been without Wi-Fi for 10 minutes. Names and looks stay. Do not use the factory reset for this.
+Easiest: give the new router the old network name and password, then nothing has to be done. Otherwise hold the button of **the park with the charger** for 6 seconds and let go, before the LEDs blink red at 7. Join its WLED-###### network: the setup page opens. Choose the new Wi-Fi and enter your PIN. The others take it over through the plugs, 20 parks in about ten minutes. Names and looks stay. Do not use the factory reset for this.
+
+## Forgot the PIN?
+1. Leave the parks joined and the charger in. Hold the button under **the park with the charger** for 10 seconds, until its LEDs stay red. Let go.
+2. It starts again, breathing blue, and opens its WLED-###### network, password wled1234. Join it with your phone: the setup page opens.
+3. Enter your Wi-Fi and a **new PIN**, Save.
+4. Leave the charger in for about ten minutes. All joined parks take over the new PIN by themselves.
+
+Only the park you reset loses its name, looks and settings, including its heat settings: set those again. A park that was not joined at that time keeps the old PIN. Reset that one too: once it is joined again, away from the charger, it gets the Wi-Fi and the new PIN from its neighbors.
 
 ## Keeping strangers out
 **What the parks do by themselves:**
 - The Wi-Fi password goes from park to park through the contacts, never through the air.
 - The PIN locks settings, firmware updates and files. Turning lights on and off, colors and "Others off" need no PIN.
-- The setup network, whose password anyone can look up, no longer opens by itself once a park has been on your Wi-Fi. Only the button opens it.
+- The setup network, whose password anyone can look up, no longer opens by itself once a park has been on your Wi-Fi. Only the button opens it, and only in the park with the charger. Who can reach that button can also set a new PIN for the whole set.
 - A website open in your browser cannot send commands to the parks. Open them by number or `.local` name.
 - Alexa, Hue, infrared, Loxone and ESP-NOW remotes are not in the firmware at all.
 - No command can switch off the heat guard: whatever is sent, the LEDs go off at 60 °C and stay under 160 mA.
@@ -190,4 +199,4 @@ Easiest: give the new router the old network name and password, then nothing has
 **What stays open:** these modules speak WPA2, not WPA3. Anyone on the same Wi-Fi can change the lights, and could read the PIN while you type it, because the pages are not encrypted. Four digits stop a visitor, not someone with time. Anyone with a park in their hands can read the Wi-Fi password out of it with a cable. That is why the separate network matters most.
 
 ## Hard reset to factory settings
-Hold the button on the underside for 10 seconds while the park has power. After 7 seconds the LEDs blink red: let go now and nothing is erased. At 10 seconds they stay red, and the park restarts as new: no Wi-Fi, name, presets, schedules, passwords or heat limit, and its own setup network is open again. It works whatever is set in the app. The firmware version stays; to replace that too, load it again through the Tag-Connect pads (part 1).
+Hold the button on the underside for 10 seconds while the park has power. After 7 seconds the LEDs blink red: let go now and nothing is erased. At 10 seconds they stay red, and the park restarts as new: no Wi-Fi, name, presets, schedules, passwords or heat limit, and its setup network is open again if it has the charger. A park without the charger gets the Wi-Fi and the PIN back from its neighbors. It works whatever is set in the app. The firmware version stays; to replace that too, load it again through the Tag-Connect pads (part 1).

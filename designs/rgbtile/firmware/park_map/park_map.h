@@ -20,8 +20,9 @@ inline uint8_t check8(uint32_t id) {
 }
 
 // A park without Wi-Fi sends its number with the check turned over (NEED). A neighbor that is on the Wi-Fi and has a settings PIN then passes on name, password and PIN of the Wi-Fi in parts:
+// After a setup on the phone the same parts go out with the top bit of their number set (TAKE): parks that have a Wi-Fi take them too, and pass them on. That is how a new PIN or Wi-Fi reaches a whole set.
 // a first dip, a pause of 200 ms that nothing else uses, then 48 bits: which part, 4 bytes, check. It goes through the contacts only, never through the air.
-static constexpr uint32_t MARK_MS = 200; static constexpr uint8_t NEED = 0x5A;
+static constexpr uint32_t MARK_MS = 200; static constexpr uint8_t NEED = 0x5A, TAKE = 0x80;
 inline uint8_t crc8(const uint8_t* d, int n) { uint8_t c = 0x3C; while (n--) { c ^= *d++; for (int k = 0; k < 8; k++) c = (c & 0x80) ? (uint8_t)((c << 1) ^ 0x2F) : (uint8_t)(c << 1); } return c; }
 inline uint16_t crc16(const uint8_t* d, int n) { uint16_t c = 0xFFFF; while (n--) { c ^= (uint16_t)(*d++ << 8); for (int k = 0; k < 8; k++) c = (c & 0x8000) ? (uint16_t)((c << 1) ^ 0x1021) : (uint16_t)(c << 1); } return c; }
 
@@ -83,8 +84,8 @@ struct Gift {
     uint16_t k = crc16(d, n + 1); d[n + 1] = k >> 8; d[n + 2] = k; return parts(n);
   }
   bool take(const uint8_t* part) {                 // true: complete and right
-    if (part[0] >= PARTS) return false;
-    memcpy(d + part[0] * 4, part + 1, 4); have |= 1u << part[0];
+    const int at = part[0] & ~TAKE; if (at >= PARTS) return false;
+    memcpy(d + at * 4, part + 1, 4); have |= 1u << at;
     int n = d[0], p = parts(n); if (!(have & 1)) return false;
     if (n < 8 || p > PARTS) { have = 0; return false; }
     if ((have & ((1u << p) - 1)) != (1u << p) - 1) return false;
@@ -95,6 +96,16 @@ struct Gift {
   const char* ssid() const { return (const char*)d + 1; }
   const char* pass() const { return ssid() + strlen(ssid()) + 1; }
   const char* pin() const { return pass() + strlen(pass()) + 1; }
+};
+
+// How long and how often a setup is passed on: half an hour after this park is on the Wi-Fi. A park that gets one it knows already does so once after each start, a new one always: so the message reaches all and then ends.
+struct Spread {
+  static constexpr uint32_t LAST_MS = 1800000;
+  bool on = false, done = false; uint32_t since = 0;
+  void begin() { on = done = true; since = 0; }
+  void heard(bool isNew) { if (isNew || !done) begin(); }
+  bool talk(bool online, uint32_t now) { if (on && online && !since) since = now | 1; return on && online; }
+  bool over(uint32_t now) { if (!on || !since || now - since < LAST_MS) return false; on = false; return true; }      // true once
 };
 
 // Whether a web request may come in. Web pages from the internet that are open in a browser at home can send requests to any device there. They name their own site as Origin,
