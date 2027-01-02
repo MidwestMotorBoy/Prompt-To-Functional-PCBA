@@ -1,0 +1,758 @@
+{
+ "role": "sceptic 20: the system as the owner lives with it",
+ "verdicts": [
+  {
+   "id": "8-1",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "GS-12-1079 page 4 re-read as a picture: 4 contacts need at least 5 N to part, 20 N at most to join; 6 contacts by the same rule 7.5 N and 30 N. Four sides: at least 30 N. Guide says only 'lift it straight up'. Tile weight and the 0.75 mm of contact are the reviewer's guesses. 120 N is the joining maximum used as a proof load, not a known parting force.",
+   "fix": "Print: two hook slots in the inner wall, clear of plugs, USB and antenna corner. Measure the parting force on loose plugs first, size the hooks for twice that. Guide: charger out, tops off, hold the neighbor down, raise one side at a time. Never pull on a plug housing or the board.",
+   "needs": "print"
+  },
+  {
+   "id": "8-2",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "geo.json side 3: tab is 28.0 wide, plug to about 12.5 from the middle, Q53, Q43, Q3, Q63, D43, D53 and the small parts at 35 to 42.4 behind it. So 'beside the plug' is bare corner or parts. Catch in the fix: the bar needs 13.1 mm of open depth above the plugs, the agreed finger channels give only 2 x 3.5 = 7 mm.",
+   "fix": "Printed bar 20 x 12.5 mm flat foot, pressed on both plug housings until it does not rock. The base wall above each plug must be open 6.6 mm deep each side, not 3.5, over 21 mm of width. Firm board support under the tab. Change the guide's sentence.",
+   "needs": "print"
+  },
+  {
+   "id": "8-3",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Redone from the outline: tab +/-14.0, 28 + 2 x 0.9 = 29.8 in a 30 mm opening; underside 13.0 - 0.3 = 12.7, exactly the opening's edge; between plug tab (14 + 0.9) and USB shelf (19 - 0.9) 3.2 mm. No room for print error.",
+   "fix": "31 mm wide, 12.4 mm up. Give the print side one 'board-space.step' made by square.py instead of numbers, and strike the old numbers in README.",
+   "needs": "print"
+  },
+  {
+   "id": "8-4",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Right: nothing decides about magnets any more, magnets at the faces cannot seat a plug (up to 30 N down) and pull tiles together level, which the guide forbids. The magnet forces are a model of an assumed magnet. Not shown: that dovetails on four sides of a closed square fit with 0.2 to 0.3 mm play at 101.53 mm pitch.",
+   "fix": "Write down: no magnets in the side faces. Print two bases, then four in a square, with the rib and groove at +/-40 mm before settling on it; if the fourth binds, keep plain upright ribs.",
+   "needs": "print"
+  },
+  {
+   "id": "8-5",
+   "same_as": [
+    "11-7"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Boards and bases are all equal and the plug promises 10 joins, so moving the scenery instead of the electronics is the right answer to rearranging. What the finding misses: everything that belongs to the park and not to the place must move too: name, light map (9-6), real-sky place (11-2), presets, Home Assistant name.",
+   "fix": "Common square top joint that rests on the base, never on the board; press fit first, magnets only if it is loose. Guide: after swapping tops, swap the two names in WLED and in Home Assistant. A swap button on the map page is later work.",
+   "needs": "print"
+  },
+  {
+   "id": "8-6",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Wiring rule checked: X contact k to Y contact 7-k gives A.p to B.(7-p), so it works for 20 V, GND, DETECT and HERE, and an unplugged end stays dead. But it is another board order, adds an unfused cable, and nobody asked to split a set. A second charger and a second set does the same today.",
+   "fix": "Keep the drawing idea; build only when the owner wants two shelves.",
+   "needs": "board"
+  },
+  {
+   "id": "8-7",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "drop",
+   "value": "low",
+   "when": "skip",
+   "why": "It counts only when a DIFFERENT park arrives and misses take-out and put-back, the commonest case; tops that swap (8-5) remove most joins; a hard reset must not erase it, which goes against park_reset.",
+   "fix": "Guide: pencil a mark under the base at each rebuild.",
+   "needs": "guide"
+  },
+  {
+   "id": "10-1",
+   "same_as": [
+    "4-5"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Fetched Home Assistant 2026.12.4 myself: sensor.py makes 'usermod_temperature' from info.sensor.temperature (not in 2026.9.0 or 2026.10.0); coordinator.py sets update_interval = None while the socket is open. WLED led.cpp:142 sends only when interfaceUpdateCallMode is set. So a quiet park shows an old value. The client uses heartbeat=30, so this native sensor does go unavailable when a park dies; only the MQTT one stays forever. YAML 'rest:' repeated per park: yes, last one wins.",
+   "fix": "park_heat loop: when the state changes, or 1 C has passed and 30 s since the last push, set interfaceUpdateCallMode = CALL_MODE_WS_SEND if it is 0. Drop the MQTT temperature sensor and its discovery (one source, saves flash); guide: Home Assistant 2026.11 or newer. Delete the YAML block.",
+   "needs": "firmware"
+  },
+  {
+   "id": "10-2",
+   "same_as": [
+    "5-2",
+    "14-1",
+    "3-1"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "warning() is used only in sendJson() and addToJsonInfo(); HA's WLED docs: usermods other than temperature, humidity and AudioReactive are not exposed. Rest integration now uses the same aiohttp session with an mDNS resolver, so wled-xxxxxx.local works there. Two gaps in the draft: a warning must be kept after the source park or the power is gone, and 'unavailable' is normal when the set is switched off (20-3).",
+   "fix": "Rest sensor on two parks' /map.json every 30 s, binary problem sensor, phone message. Logic of 20-3. A required step of the guide.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "10-3",
+   "same_as": [
+    "2-4",
+    "3-4"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "wled.h: turnOnAtBoot true, bootPreset 0, briS 128; beginStrip() then shows the default orange. savePreset() in presets.cpp does take bootps and marks the config for saving. It fixes the color, not the light at 3 a.m.: a look saved while on comes back on. Preset 1 collides with the remote's presets 1 to 4 (12-2).",
+   "fix": "Same message with \"psave\":10 and \"bootps\":10. For the night: let the smart plug stay off after a power cut (setting of the plug, 20-1). Remembering on/off in the park (3-4) only if no smart plug is used.",
+   "needs": "guide"
+  },
+  {
+   "id": "10-4",
+   "same_as": [
+    "14-3"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "udp.cpp notify() and the defaults re-read: receive group 1 and direct-change sending, only sendNotificationsRT is off. Sending on everywhere means one park's change is copied by all.",
+   "fix": "Guide: with Home Assistant leave sending off and use a light group. Without it, turn sending on in ONE park; that park then always speaks for the set.",
+   "needs": "guide"
+  },
+  {
+   "id": "10-5",
+   "same_as": [
+    "10-8"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "high",
+   "when": "later",
+   "why": "Draft is sound: mqttGroupTopic is wled/all and /api takes JSON. But it needs MQTT only for 'one message instead of 19', the switch shows what was sent and not the true state, and its helper that posts settings to /json/cfg has side effects (20-4).",
+   "fix": "Ship a package: HA light group (no MQTT), warning logic, map card. MQTT light as an option. Fill in MQTT with the full settings read back and posted whole, not a part.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "10-6",
+   "same_as": [
+    "17-7",
+    "5-7",
+    "13-5"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "high",
+   "when": "later",
+   "why": "Confirmed in core 2026.12.4 update.py and python-wled 1.1.1: info.repo is followed, file name WLED_<version>_<release>.bin, tag v<version>. 'unknown' falls back to wled/WLED. Catches: the repository must be public, which the owner must decide; a settings PIN (17-6) makes /update answer 401, so PIN and this exclude each other; HA offers it for all 19 at once, and a power cut during the last copy leaves a park dead (17-5).",
+   "fix": "Put WLED_REPO into the first build even if no release exists yet, if the owner agrees to a public repo. Rule: one park, one day, then the rest. If not public: the script of 17-7.",
+   "needs": "firmware"
+  },
+  {
+   "id": "10-7",
+   "same_as": [
+    "11-1",
+    "5-8",
+    "14-6"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Breathe period at speed 0 is 6.55 s, tb works as said. Recomputed 400 ms steps, as in its script: 62, 99, 136, 171, 204, 235, 246; the numbers quoted are for 800 ms. tb counts from arrival, and a sleeping module gets the message up to 0.1 to 0.3 s late, so 400 ms steps come out uneven. It breathes whole tiles; 11-1 draws real pictures.",
+   "fix": "Use 800 ms steps, as a free trial with two or more parks to see whether the owner likes waves, before 11-1 is written. Needs MQTT, or POST to each address.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "10-8",
+   "same_as": [
+    "5-7",
+    "13-5"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "later",
+   "why": "Addresses are in map.json, wled_server.cpp:342 allows other parks' pages; /json/state needs no PIN. Only chosen with parks that have an x. Not tried in a browser on hardware.",
+   "fix": "First slice of the map page work: on, off, brightness on release, 'find', 'keep this look'. About 1 kB.",
+   "needs": "firmware"
+  },
+  {
+   "id": "13-1",
+   "same_as": [
+    "7-6",
+    "17-2"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Guide read: part 1 has the 20 V charger unplugged, part 2 joins all parks, the 20 V check is asked 'the first time, on one park', the live-side check only after a failure. So U6, Q6, U1 and the sides of parks 2 to 19 are first used inside the set.",
+   "fix": "New part 1b per park: ohms, charger into this park alone, 19 to 21 V, 5 V, 3.3 V, open sides under 0.5 V, LEDs, then each side with the tester (13-7). Tick list.",
+   "needs": "guide"
+  },
+  {
+   "id": "13-2",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "wled.cpp 536 sets wled-<six digits>, and handleConnection() closes the setup network once connected, so 4.3.2.1 is gone before step 7. getWLEDhostname() is called for the router name; the .local name comes from cmDNS and does not change with the park's name.",
+   "fix": "As written: name first, then Wi-Fi, then http://wled-xxxxxx.local. Say 2.4 GHz.",
+   "needs": "guide"
+  },
+  {
+   "id": "13-3",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "wled.cpp 953: the setup network opens only if the park was never connected since start. button.cpp 327: release after 5 to 10 s opens it. Both undocumented. Happens once in some years, so not a should-fix.",
+   "fix": "One paragraph: keep the old network name and password in the new router; else power off and on, wait 30 s, join WLED-xxxxxx.",
+   "needs": "guide"
+  },
+  {
+   "id": "13-4",
+   "same_as": [
+    "5-6"
+   ],
+   "verdict": "partly",
+   "severity": "drop",
+   "value": "low",
+   "when": "skip",
+   "why": "Possible on paper, but it takes a working park off the network, fights WLED's reconnect code and relies on the public default password, to save 2 to 3 minutes a park, once. Its POST to /json/cfg also clears paired remotes and resets gamma switches in the other park (20-4).",
+   "fix": "Build the file for the first cable load with -D CLIENT_SSID and -D CLIENT_PASS (wled.h 202) in a private build file, never in the repo or a release. No code.",
+   "needs": "firmware"
+  },
+  {
+   "id": "13-5",
+   "same_as": [
+    "5-7",
+    "10-8"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "later",
+   "why": "The trap it names is real: cfg.cpp 523: a missing light.gc sets the gamma switches back. Needs its own /map/name. 'Update all' from a phone is the wrong tool: a phone that sleeps stops half way.",
+   "fix": "Find, name, open, whole-set on/off/brightness on the page. Leave updates to 10-6 or the 17-7 script.",
+   "needs": "firmware"
+  },
+  {
+   "id": "13-6",
+   "same_as": [
+    "14-1"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "LED numbers checked against geo.json: side 1 = 13, 14; side 2 = 7, 8; side 3 = 1, 2; side 4 = 4, 11. All right. park_heat runs before park_map, so an overlay drawn in park_map is not counted against the limit.",
+   "fix": "One short light language: blue = needs Wi-Fi, amber = not connected, two red LEDs = press this side, all red slow = unplug. Draw it from park_heat before the sum. Use red for nothing else; 11-6's amber must go.",
+   "needs": "firmware"
+  },
+  {
+   "id": "13-7",
+   "same_as": [
+    "17-2"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Ran the self-hearing program: number accepted after 5.26 s, side state PARK, bad = 0, odd = 1. One of the 10 joins a side. 17-2 does the same with spring pins and no join, but a slipping hand clip near 20 V contacts is worse than a real plug.",
+   "fix": "One tester plug, not four: legs 3 and 4 joined, LED with 10k from 1 to 2. Move it round the four sides, charger out each time. About $1 plus spares. Firmware line 'side k: test ok'.",
+   "needs": "guide"
+  },
+  {
+   "id": "13-8",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "No step for putting the board into its base exists in the guide.",
+   "fix": "Write it once the base is agreed (8-1 to 8-5). Until then a list of the rules.",
+   "needs": "guide"
+  },
+  {
+   "id": "9-3",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Ran the color calculation again: the guide's recipe gives x 0.171, y 0.178, plain blue; equal drive x 0.238, y 0.231, already blue. 255, 244, 165 gives 6505 K with middle data sheet values. The spread of the data sheet alone is 3800 to 10400 K, so these are starting points.",
+   "fix": "Replace the sentence: start at 255, 244, 165 (daylight), 255, 221, 117 (neutral), 255, 196, 72 (warm), adjust by eye.",
+   "needs": "guide"
+  },
+  {
+   "id": "9-8",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "low",
+   "when": "later",
+   "why": "75 % and 64 % of the direct light reach the lid at 20 and 28 mm: reproduced. What comes back from a white wall is a guess (80 % from memory, 10 to 20 % in all).",
+   "fix": "Try one white liner ring on the first tile and compare by eye in the dark.",
+   "needs": "print"
+  },
+  {
+   "id": "11-2",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Flag exists, 99 kB is free, sun arithmetic is plausible. But the real effect is one look for hobby fun, days of work, and Home Assistant can do most of it: sun position per park in a template, then a color and brightness. It can only be judged once the light through the print is known.",
+   "fix": "Do 11-1 first, then real sky as a second effect on the same base. Cheap trial: one Home Assistant automation for two parks.",
+   "needs": "firmware"
+  },
+  {
+   "id": "11-5",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "The idea and the segment (5 to 11, group 2, space 2: LEDs 5, 6, 9, 10) are right, the numbers are wrong. WLED applies gamma 2.2 by default: 80, 34, 5 is sent as 20, 3, 0. No blue, hardly any green: exactly the red it promises to avoid, and its '21 mA' confirms it (4.3 + 16).",
+   "fix": "\"col\":[[151,102,43]] gives 81, 34, 5 on the LEDs, 39 mA in all with the 16 mA at rest. Store it in a preset of its own, saved with segment bounds.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "11-6",
+   "same_as": [],
+   "verdict": "unproven",
+   "severity": "drop",
+   "value": "low",
+   "when": "skip",
+   "why": "NPS limits and field names could not be opened from here (only search titles seen). Alerts are frequent, a pulsing tile for a road closure is noise, and amber collides with the status lights.",
+   "fix": "If wanted, a phone message from Home Assistant without the lights.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "11-7",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "mode_percent in FX.cpp: 0 to 100 fills, above 100 empties again, so 100 - days works. Only helpers and two presets, no firmware. Counts belong to the top, so after swapping tops the toggles follow the name.",
+   "fix": "As written, limited to 0 to 100.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "12-2",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "remote.cpp is as described and WLED's page confirms: 10 remotes, 'Disable WiFi Sleep' must be set. That switches off exactly the saving of 2-1, 6-1 and 14-2, by their estimate about 4 C or a quarter of the heat. WLED's page lists other button codes than the source. ESP-NOW listens on the router's channel in station mode; not proven with this remote.",
+   "fix": "Do not recommend it for every park. A battery Zigbee or Wi-Fi button in Home Assistant does the same with sleep left on. Remote only for a small set without Home Assistant. Pair it after any settings script, because posting part of /json/cfg clears the list.",
+   "needs": "guide"
+  },
+  {
+   "id": "14-3",
+   "same_as": [
+    "10-4"
+   ],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Same fact as 10-4; adds the right rule without Home Assistant: one sender.",
+   "fix": "See 10-4.",
+   "needs": "guide"
+  },
+  {
+   "id": "2-5",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Own sum: 5 V x 160 mA / 0.88 = 0.91 W a park, 17.3 W for 19, plus CH224A and up to 1 W of joints: 19 W. At 160 mA of LEDs 25.9 W plus the same, too near 30. Module current is an estimate.",
+   "fix": "Guide: 30 W (20 V, 1.5 A) for every set at 80 mA. Check the draw on the metering plug of 20-1 and keep 20 % spare.",
+   "needs": "guide"
+  },
+  {
+   "id": "4-5",
+   "same_as": [
+    "10-1",
+    "5-2"
+   ],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "No avty_t in either discovery text; WLED sets a retained 'offline' will on <topic>/status. Lengths with the longest topic: heat 279 bytes, place 225, so both fit today's buffers (384, 352).",
+   "fix": "avty_t on place and on the new fault sensor; the MQTT temperature goes away (10-1).",
+   "needs": "firmware"
+  },
+  {
+   "id": "4-6",
+   "same_as": [
+    "10-2"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Works, but too late for the worst fault and with a wrong order of steps. My run of park_heat.h with the reviewers' 17 K/W and 15 min: flag after 405 s at 2 W, 298 s at 3 W, 222 s at 5 W, 169 s at 10 W; at 10 W the thermistor passes 60 C after 109 s, before the flag. Plus up to 60 s of polling. And cutting the power first loses the text to send.",
+   "fix": "Keep it, notify first and cut second (20-3), shorten the flag (20-2), and give the plug its own limit (20-1).",
+   "needs": "home assistant"
+  },
+  {
+   "id": "5-2",
+   "same_as": [
+    "10-2",
+    "4-5"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Same gap as 10-2, source re-read. The MQTT fault sensor is useful only with a broker; the rest way needs none.",
+   "fix": "Rest way now; MQTT fault sensor optional.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "5-6",
+   "same_as": [
+    "13-4"
+   ],
+   "verdict": "partly",
+   "severity": "drop",
+   "value": "low",
+   "when": "skip",
+   "why": "Cleaner than 13-4, but it depends on the contact link that has never run on hardware and costs days to save minutes once.",
+   "fix": "See 13-4: Wi-Fi in the private first build.",
+   "needs": "firmware"
+  },
+  {
+   "id": "5-7",
+   "same_as": [
+    "13-5",
+    "10-8"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "high",
+   "when": "later",
+   "why": "Its rename by POST /json/cfg {\"id\":{\"name\"}} is wrong: deserializeConfig() clears linked_remotes at once (cfg.cpp:65), puts frames per second back to the default and the gamma switches too. Flash and update sums agree with the file size.",
+   "fix": "Own small /map/name as in 13-5; updates not from the page.",
+   "needs": "firmware"
+  }
+ ],
+ "new_findings": [
+  {
+   "id": "20-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "A smart plug that measures power, with its own limit set just above the set's normal draw, cuts the partial short that neither charger nor firmware can stop in time",
+   "where": "mains side of the charger; setup-guide.md 'The charger' and part 4",
+   "evidence": "README calls a partial fault at the charger's full power the worst one left. Normal draw is small: 0.91 W a park, 10 parks about 9 W, 19 about 17 to 19 W, perhaps a fifth more at the wall (guess). So 10 W too much is easy to see at the socket. Firmware needs 169 s for a 10 W fault and passes 60 C first (4-6, lumped model with guessed constants); for 1 W it never sees it. Some plugs, Shelly for one, switch off by themselves on over-power; Home Assistant's Shelly source has an 'overpower' error for them. NOT confirmed: the smallest limit that can be set, its accuracy near 10 W, how fast it acts.",
+   "evidence_source": "computed",
+   "links": [
+    "https://us.shelly.com/blogs/documentation/shelly-plug-s-gen3-web-interface-guide",
+    "https://shelly.wiki/en/protection-settings/",
+    "https://raw.githubusercontent.com/home-assistant/core/2026.12.4/homeassistant/components/shelly/binary_sensor.py"
+   ],
+   "gives_owner": "If a fault takes more power than the lights ever do, the socket switches the set off by itself, also when Wi-Fi and the park's module are dead.",
+   "fix": "Measure the set at the wall with all parks full white; set the plug's own limit 5 W above it, again after adding a park. Starts must not trip it: try ten. Stay off after a power cut. Home Assistant adds a softer check: LEDs off and still more than 1 W a park = message. The plug is also the daily on/off switch the guide asks for. Help, not a certified protection: faults under about 5 W remain for the firmware.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 2.0,
+   "effort": "hours",
+   "conflicts_with": "Replaces most of the need for 3-2. Plug about $15 to 25 once (memory).",
+   "confidence": 0.7
+  },
+  {
+   "id": "20-2",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "The 'still heating' flag waits two minutes even when the board is already past 60 C",
+   "where": "firmware/park_heat/park_heat.h reading(): now - offMs >= STILL_MS && (t >= LIMIT_MAX || ...)",
+   "evidence": "Both conditions wait for STILL_MS = 120000. Run of the real class (scratch-20/hot.cpp, 17 K/W and 15 min assumed): 10 W extra: LEDs off at 49 s, 60 C at 109 s, flag at 169 s. 5 W: 60 C at 243 s, flag at 222 s.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_owner": "A strong fault is reported a minute sooner.",
+   "fix": "if (now - offMs >= STILL_MS && t > offC + 2 || t >= LIMIT_MAX && t > offC + 2 && now - offMs >= 15000) unplug = true. Heat already stored can add a degree or two after the cut, so keep the +2. Add the case to the test. Combine with the action of 3-1/14-1.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0,
+   "effort": "hours",
+   "conflicts_with": "Sun on a tile can raise it: message first, cut by the plug only from 60 C.",
+   "confidence": 0.75
+  },
+  {
+   "id": "20-3",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "The alarm recipes lose their own message and cannot tell a dead park from a set that was switched off",
+   "where": "4-6, 10-2 and 5-2 (scratch-10/parks.yaml); setup-guide.md parts 2 and 4",
+   "evidence": "4-6 turns the plug off 'then notify': the text lives in the parks, which are then dark, so the sensor may be empty or unavailable. rest/binary_sensor.py sets the sensor to off when there is no data, so a dead source park reads as 'no problem'. The guide tells the owner to switch off at the wall, so every evening all parks go unavailable: an alarm on that is soon ignored, without one a single dead park, which has lost its heat guard, goes unseen.",
+   "evidence_source": "source",
+   "links": [
+    "https://raw.githubusercontent.com/home-assistant/core/2026.12.4/homeassistant/components/rest/binary_sensor.py"
+   ],
+   "gives_owner": "One message that means something, and it still says which park it was.",
+   "fix": "Automation: (1) store text and park names in variables, (2) send the message, (3) then cut the plug, leave it off until a person turns it on. Alarm 'a park is missing' only if the plug is on for 3 minutes and some parks answer while another does not. Read from two parks. Try it once a year with the 15k resistor test of S6.CUTOFF or a made-up warning.",
+   "needs": "home assistant",
+   "before_first_order": false,
+   "cost_per_park_usd": 0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.85
+  },
+  {
+   "id": "20-4",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "Posting only a part of the settings to a park silently changes others",
+   "where": "10-5 (MQTT script), 13-4, 5-7; WLED wled00/cfg.cpp deserializeConfig()",
+   "evidence": "cfg.cpp: line 65 linked_remotes.clear() runs for every post; target frames per second go back to the default; line 523 to 527 reset the gamma switches; a posted nw.ins without ip sets a fixed address back to automatic. Only 13-5 names one of these.",
+   "evidence_source": "source",
+   "links": [],
+   "gives_owner": "Scripts for 19 parks do not undo what was set by hand.",
+   "fix": "Scripts read /json/cfg, change the one field, post the whole, then compare. The name gets its own /map/name. Try on one park.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0,
+   "effort": "hours",
+   "conflicts_with": "10-5, 13-4, 5-7, 12-2",
+   "confidence": 0.85
+  },
+  {
+   "id": "20-5",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "A page 'swap in the spare': the new board gets the old one's name, settings and Home Assistant names",
+   "where": "setup-guide.md; goes with 17-7 and 17-8",
+   "evidence": "A spare has another MAC, and Home Assistant's WLED entry is bound to the MAC (coordinator.py checks it), so scenes, voice names, the rest sensor's address and travel toggles all still point to the dead park. No reviewer describes the change.",
+   "evidence_source": "source",
+   "links": [
+    "https://raw.githubusercontent.com/home-assistant/core/2026.12.4/homeassistant/components/wled/coordinator.py"
+   ],
+   "gives_owner": "A broken park is replaced in ten minutes and everything keeps its name.",
+   "fix": "Keep each park's saved settings and presets (17-7 'save'). Steps: lift the top off, swap the board or base, restore both files, delete the old device in Home Assistant, add the new one, give it the old entity names. Automations use an area or label, never the six digits. The alarm reads two parks, change that address too.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.8
+  }
+ ],
+ "conflicts": [
+  "Packet bits: 2-3 (dim level) and 6-3 (signal) both take bits 2 to 7 of Packet.charger, 11-3 takes bit 2, 4-7 the last byte of the name, 11-1 and 5-8 change the length. Settle one packet before the first load: 11-4's rule (accept longer), version, flags, dim level, signal, set time.",
+  "One limiter, seven authors: 2-2, 9-1, 4-1 (same fault), 2-3, 14-5, 4-7, 4-3, 9-4, 9-5, 9-6 all rewrite brightness() or handleOverlayDraw(). Write once: overlay, white balance, light map, sum, limit as a scale, slow dimming. Only the scale and the slow dimming are needed at first.",
+  "12-2 (remote, Wi-Fi sleep off) cancels 2-1, 6-1, 14-2 (let the radio nap). Choose the nap.",
+  "17-6 (settings PIN) blocks 10-6 (Home Assistant updates), the settings helper of 10-5 and updates from 5-7: wled_server.cpp 440 and 537. Choose: PIN and a script, or no PIN and Home Assistant updates. For one owner at home I would take updates without a PIN and change the setup network's password.",
+  "Who switches the set: 10-5 (MQTT light), 14-3 (one sending park), 10-8 (map page). With Home Assistant: group, sending off. Never both.",
+  "Colors of the status lights: 13-6, 14-1, 3-1 (red), park_reset (red blink), 11-6 (amber). One table, see 13-6.",
+  "Hot park: 14-1 wants 20 mA and others blinking red, 3-1 LEDs off with a red pulse until power is removed, 16-1 cuts the others' power, 3-2 cuts all. One ladder: message and red pulse, others dark, plug off at 60 C. 16-1 and 3-2 cannot both own the job, and 16-1 would silence the parks that report.",
+  "Preset numbers: 10-3 uses 1, the remote uses 1 to 4, 11-5 and 11-7 need their own. Fix a list: 1 day, 2 night, 3 visited, 4 moonlight, 10 at power-on.",
+  "13-7 and 17-2 are the same test with two tools. Take the plug.",
+  "10-2 and 4-6 poll at 15 and 60 s: take 30 s on two parks."
+ ],
+ "top5": [
+  "20-1: a metering plug with its own limit is the only thing proposed that stops a strong partial short without the parks' own help, and needs no board change.",
+  "10-2: the unplug warning never leaves a web page; with 20-3's order of steps it reaches the phone and says which park.",
+  "8-3: the 30 mm opening leaves 0.1 mm a side, so the first printed bases would bind.",
+  "13-1: every park must run alone on 20 V before joining, or a bad board is found inside the set and costs plug joins.",
+  "10-1: Home Assistant can show an hours-old temperature as live; a few lines of firmware fix it."
+ ],
+ "system_view": {
+  "a_broken_chains": [
+   {
+    "chain": "Heat warning to person to power off",
+    "today": "The park notices (2 W: about 7 minutes, 10 W: 3 minutes, 1 W: never, all estimates), the other parks know, then it ends on a web page nobody has open. Nothing dims, nobody is told, nothing switches. If the hot module dies, the warning disappears after 45 s.",
+    "closes": "3-1/14-1 (others go dark, red pulse, warning is kept), 10-2 with 20-3 (message first, then cut), 20-1 (the plug cuts strong faults by itself), 20-2."
+   },
+   {
+    "chain": "Dead module to person",
+    "today": "LEDs stay on at the last color and the heat guard is gone. The neighbor sees SILENT, the map shows '?', Home Assistant shows 'unavailable' as it does every night after switching off.",
+    "closes": "3-3, 20-3, then 20-5 for the swap."
+   },
+   {
+    "chain": "Bad joint to the right side of the right park",
+    "today": "The set falls to 40 mA; the owner must open the map and turn a red square in the drawing into a side of a real park, then lift it with nothing to hold.",
+    "closes": "13-6 (two LEDs at that side), 8-2 (press bar), 8-1 (way to lift)."
+   },
+   {
+    "chain": "Slider to light to temperature",
+    "today": "White stops at 11 % of the slider; the radio never naps while lit; the charger park dims alone; old temperatures in Home Assistant. Each part is fine alone, together dimming feels broken.",
+    "closes": "4-1, 2-1, 10-1; 2-3 only if parks are seen to differ."
+   },
+   {
+    "chain": "Charger off at the wall to next evening",
+    "today": "All parks come back orange at half brightness, also after a power cut at night.",
+    "closes": "10-3 and the plug's own 'stay off'."
+   },
+   {
+    "chain": "Firmware fix to 19 running parks",
+    "today": "19 pages by hand, every build calls itself the same, old and new parks stop hearing each other if the packet grows, a power cut in the last copy kills a park.",
+    "closes": "11-4, 17-7 (version, archive), 10-6 or the script, 17-5 text."
+   },
+   {
+    "chain": "Factory board to joined set",
+    "today": "Boards 2 to 19 see 20 V and a neighbor for the first time inside the set, at a cost of plug joins.",
+    "closes": "7-6, 13-1, 13-7."
+   },
+   {
+    "chain": "Scenery to place to name",
+    "today": "Name, color and presets belong to the board, but what the owner calls Yosemite is the top.",
+    "closes": "8-5 and a swap rule for names, later a button."
+   }
+  ],
+  "b_bundles": [
+   {
+    "name": "1. A set that looks after itself",
+    "items": [
+     "20-1",
+     "20-2",
+     "20-3",
+     "10-1",
+     "10-2",
+     "3-1",
+     "3-3",
+     "14-1",
+     "14-4",
+     "4-2",
+     "2-5"
+    ],
+    "owner_gets": "A phone message that means something, lights that show trouble, and a socket that switches off when power is too high.",
+    "effort": "1 to 2 days of firmware, an evening for Home Assistant and the plug",
+    "depends_on": "Home Wi-Fi, Home Assistant, one plug with a power limit. No board change. Before the set is left on without anybody near."
+   },
+   {
+    "name": "2. The first firmware, done once",
+    "items": [
+     "4-1",
+     "2-1",
+     "9-2",
+     "4-3",
+     "11-4",
+     "5-3",
+     "17-7",
+     "13-6",
+     "1-4"
+    ],
+    "owner_gets": "A dimmer that works over its whole length, cooler parks, safe LED timing, and room for later features without re-loading by cable.",
+    "effort": "2 to 3 days with tests",
+    "depends_on": "Any ESP8266 board and one strip for the nap and the signal timing; one packet and one limiter agreed first. Before the first board is loaded; can be written while boards are on order."
+   },
+   {
+    "name": "3. A base that fits, opens and lets go",
+    "items": [
+     "8-3",
+     "8-2",
+     "8-1",
+     "8-4",
+     "8-5",
+     "7-7",
+     "13-8"
+    ],
+    "owner_gets": "Parks that seat with one press, come out without tools on the plugs, and scenery that can change places.",
+    "effort": "2 to 3 days of printing and trying",
+    "depends_on": "Four loose plugs now, and agreement with the print designer. The plug trial comes before any board order; the rest before the first join."
+   },
+   {
+    "name": "4. Every park proven before it joins",
+    "items": [
+     "13-1",
+     "13-7",
+     "7-6",
+     "1-1",
+     "1-2",
+     "17-3",
+     "17-5",
+     "13-2",
+     "9-3",
+     "10-3",
+     "10-4",
+     "20-5"
+    ],
+    "owner_gets": "A guide that can be followed in one go, ten minutes a park, and bad boards found on the bench.",
+    "effort": "a day of writing",
+    "depends_on": "One tester plug. Bundle 2 for the 'test ok' line. One spare park (17-8)."
+   },
+   {
+    "name": "5. The set as one picture",
+    "items": [
+     "10-5",
+     "10-8",
+     "13-5",
+     "10-7",
+     "11-1",
+     "11-3",
+     "11-5",
+     "11-7"
+    ],
+    "owner_gets": "One switch for all, parks that are found and named from one page, and light that runs over the landscape.",
+    "effort": "package and page 1 to 2 days, the wave effect days",
+    "depends_on": "Bundle 2 (packet with set time), a built set of three or more, and a look at the light through the real print. Start with 10-7, free."
+   }
+  ],
+  "c_leave_out": [
+   {
+    "what": "Wi-Fi handed from park to park (13-4, 5-6)",
+    "why": "Days of risky code for minutes once; a private first build with the network in it does it."
+   },
+   {
+    "what": "Battery remote on all parks (12-2)",
+    "why": "Keeps every radio awake and gives back about a quarter of the heat."
+   },
+   {
+    "what": "Charger told over I2C to drop to 5 V (3-2)",
+    "why": "New tracks, undocumented behavior, and it needs the living module; a metering plug is stronger and can be added any day. I did not check 3-2's circuit."
+   },
+   {
+    "what": "Park news (11-6), join counter (8-7), update button on the phone page (part of 5-7, 13-5)",
+    "why": "Noise, wrong counts, and a phone that sleeps in the middle of an update."
+   },
+   {
+    "what": "Link cable (8-6), sensor pads (12-3), automatic brighter light (4-7), 20 V measuring (3-5)",
+    "why": "Nobody needs them yet. Brighter light only after a closed tile was measured."
+   },
+   {
+    "what": "Fine steps, white balance and light map (9-4, 9-5, 9-6) for now",
+    "why": "Worth it only after seeing light through the real print. 9-6 first, it gives the most."
+   }
+  ],
+  "d_missing": [
+   "A measurement of the whole set that does not depend on its own modules: 20-1.",
+   "What an alarm means when switching off at the wall is normal: 20-3.",
+   "A way to replace a park and keep its identity: 20-5.",
+   "One owner for the shared pieces (packet, limiter, overlays, preset numbers, light colors). Reviewers each claimed the same bits: see conflicts.",
+   "A yearly check of the alarm chain. Nothing tells the owner that the message stopped working after a Home Assistant or router change.",
+   "No short answer for somebody else in the house: one line under the charger park, 'red or hot: pull this plug'.",
+   "A gate for leaving it on alone: until a closed tile was measured, the alarm tried and the plug limit set, only run it with somebody at home. The guide does not say so."
+  ]
+ },
+ "not_checked": [
+  "Shelly's smallest power limit, accuracy and speed; only page titles and Home Assistant's source were seen",
+  "The NPS, Open-Meteo and Chrome local network pages were blocked here; HA and WLED documentation was read from their GitHub sources",
+  "Nothing run on hardware or in a real Home Assistant; no firmware built",
+  "Verdicts of other sceptics were not read; items named in bundles from their lists stand only if they pass"
+ ]
+}

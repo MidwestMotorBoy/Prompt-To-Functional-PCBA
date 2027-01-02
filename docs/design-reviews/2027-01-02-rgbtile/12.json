@@ -1,0 +1,83 @@
+{
+ "role": "12: features that need something on the board",
+ "findings": [
+  {
+   "id": "12-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Bring the data output of the last LED to three empty holes, so small lights inside the model can be added later without using a module pin",
+   "where": "top.py last lines (D404 DOUT is NC); board around (176.5 to 181.5, 71.0)",
+   "evidence": "D404 pad 2 (DOUT) at (177.20, 73.60) is unconnected in board.e.json. Three 2.0 mm pads with 1.0 mm holes at x 176.5 / 179.0 / 181.5, y 71.0 fit: every hole center is at least 1.45 mm from courtyards, tracks and foreign vias on both layers, and both layers there are ground pour only (script scratch-12/fit.py). DOUT is 2.7 mm away, 5 V is at D404.1 (177.2, 76.9). GPIO2 and GPIO15 stay free, unlike with a second LED output. park_heat.h brightness() adds up all pixels and takes 1 mA off the budget per LED, so 4 added LEDs share the same 80 mA (room 58 instead of 62 mA): the heat budget does not rise.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_owner": "You can put a glowing campfire, cave or cabin window higher up in the model, each LED its own color and effect in WLED, by soldering three thin wires.",
+   "fix": "Add J9 'DNP MODEL LIGHT' with nets D404.DOUT, GND, 5V at that spot, using the existing footprint rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm three times (underside stays masked); label OUT GND 5V. Use: same LED type (or a cut piece of WS2812B strip) with 100 nF at each LED, wires a few cm, soldered from the top and trimmed underneath; in WLED raise the length from 16 to 16+n and make the extra LEDs a second segment. Tell the owner at most 8 extra LEDs, and that the grid gets dimmer because the 80 mA is shared. No parts fitted, no firmware change.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Lengthens the DOUT net by about 3 mm with an open end when unused. A short on the wires shorts that park's 5 V (U1's own limit only). An LED-count change is lost by the factory reset.",
+   "confidence": 0.85
+  },
+  {
+   "id": "12-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "A battery remote already works with the firmware as built: put it in the guide instead of adding touch, button, infrared or motion parts",
+   "where": "wled00/remote.cpp, wled00/udp.cpp espNowReceiveCB, build_output/map/park.map; setup-guide.md part 4",
+   "evidence": "ESP-NOW remote support is linked into our build: handleWiZdata and esp_now_register_recv_cb are both in park.map, so it costs no more flash. remote.cpp maps on, off, night, brighter, darker and four presets of a WiZmote; up to 10 remotes can be paired, and every park that has the remote paired acts by itself. It is off by default (enableESPNow false in wled.h) and WLED says Disable WiFi Sleep must be set (default on ESP8266 is sleep allowed). The only button is on the underside, and a joined park lifted out to reach it uses up one of the 10 rated joins.",
+   "evidence_source": "source",
+   "links": [
+    "https://kno.wled.ge/interfaces/espnow/"
+   ],
+   "gives_owner": "A cheap remote on the shelf turns the whole set on, off, brighter, or to one of four scenes, with no phone and no Home Assistant.",
+   "fix": "Guide section: on each park, WiFi setup: enable ESP-NOW, tick Disable WiFi sleep, press a remote button, add the shown address to the linked remotes; save presets 1 to 4 on every park. Buy ONE WiZmote and try it on one park first: whether it is heard on every router channel, and by an ESP8266 in station mode, was not confirmed. Optional firmware default: enable both settings in our build.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Keeping the radio awake removes the module's idle saving; the heat figures already assume 80 mA average, so nothing gets worse than calculated, but check the board temperature. Pair every park rather than using WLED sync, which would copy one park's scene to the others. Remote price not verified (about $10 to $15 for the set, memory).",
+   "confidence": 0.7
+  },
+  {
+   "id": "12-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Add four bare pads for a later sensor: ground, 3.3 V, GPIO2 and GPIO1, the pair of pins that suits I2C",
+   "where": "top.py Controller; U4 pad 17 (BOOT_HIGH) and pad 22 (MCU_TX); free column on top at x 120, y 83.5 to 91",
+   "evidence": "Of 11 usable pins only GPIO2 and GPIO15 are unused; GPIO1 is also free once booted, because in this build LED data on GPIO3 keeps serial off (wled.cpp 524 to 530). Boot needs GPIO1 and GPIO2 high and GPIO15 low. An I2C bus rests high, so GPIO2 = SDA (R16 already pulls it up) and GPIO1 = SCL start correctly; GPIO15 with its 10k to ground cannot be an I2C line. Boot text on GPIO1 only clocks an idle bus. Today GPIO2 is reachable only at an 0402 resistor and GPIO1 only behind 470 ohm at J7. Four 1.5 mm top pads, 2.5 mm apart, fit at x 120, y 83.5 to 91 with 1.38 mm from pad center to the nearest part, track or foreign via on the top (scratch-12/fit.py).",
+   "evidence_source": "computed",
+   "links": [
+    "https://randomnerdtutorials.com/esp8266-pinout-reference-gpios/"
+   ],
+   "gives_owner": "If you later want an infrared eye, a light or motion sensor in one park, you solder four wires instead of ordering new boards.",
+   "fix": "J10 'DNP SENSOR': four TestPoint_Pad_D1.5mm on top, nets GND, 3V3, BOOT_HIGH (label IO2) and MCU_TX (label IO1). Note in top.py and guide: only 3.3 V signals that rest HIGH at power-up. Works: I2C sensor board with its own pull-ups, TSOP38238 (C141632, $0.63) fed from 3V3, a button to ground. Does not work: PIR, touch or radar outputs that rest low (the park would not start). Fit no parts.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "GPIO2 low lights the module's blue light; I2C traffic makes it flicker inside the tile. MCU_TX is also the flashing line: a sensor must be off it or quiet while loading over the cable. Two short new tracks near the module; DRC must be rerun. Lower value than 12-1: skip it if the layout is not opened anyway.",
+   "confidence": 0.65
+  }
+ ],
+ "checked_ok": [
+  "PIN TABLE (U4, board.e.json + top.py). GPIO0 BUTTON, 10k up, must be high at reset, shared with Tag-Connect CTS. GPIO1 TXD, flashing and boot text, must be high at reset, free in normal running. GPIO2 only 10k up, must be high at reset, module's blue light on when low: FREE. GPIO3 LED data (DMA) and flashing RXD: used. GPIO4, 5, 12, 14 HEARD3, 4, 2, 1: interrupt inputs, used, not shareable. GPIO13 CHARGER: used. GPIO15 only 10k down, must be low at reset: FREE, reachable at R11 pad 1. GPIO16 SAY: used, no interrupts or PWM. ADC thermistor: used, the only analog input; do not share, the heat guard hangs on it. GPIO6 to 11: the module's flash, unusable.",
+  "Touch on the park: rejected. ESP8266 has no touch input. TTP223 (C42422127, $0.17 plus about $3 loading fee an order) needs a wire and electrode up through 20 mm of air in the model, and its output rests low, which stops GPIO1/GPIO2 from booting.",
+  "Button reachable from outside: rejected. Side button C49101620 is $0.02, but beside the USB-C the board edge is about 8.7 mm behind the tile face and the magnets start at x 33, so it needs a plunger and a print change; only open sides are reachable. On GPIO0 it would also carry the 10 s erase. The remote does it better.",
+  "Ambient light: rejected. ADC is taken, the tile's own LEDs swamp a sensor (ALS-PT19 C146233, $0.11), and WLED has sunrise and sunset timers.",
+  "Presence: rejected on the board. HLK-LD2410C C19723500 is $5.06 and 79 mA at 5 V, and its output rests low or is high with a person there, wrong for the free pins. One room sensor in Home Assistant serves the whole set.",
+  "Motion or tap: rejected. SC7A20H (C19274408, $0.32 plus loading fee) is electrically possible on the 12-3 pins, but the board floats on soft springs, so taps reach it weakly, and a wall set hardly moves.",
+  "Sound: a microphone on the ESP8266 is not possible here. WLED's audioreactive reads a microphone only on ESP32 (#ifdef ARDUINO_ARCH_ESP32), and the I2S input pins are the map's GPIO12 to 14.",
+  "Buzzer: rejected. A 30 to 100 mA part ($0.18, C55014110) plus driver on a strapping pin for an alarm that rarely sounds; red LEDs and a Home Assistant alert can use what is there.",
+  "Infrared: the decoder is already in our build (IRrecv in park.map). A receiver rests high, so it can go on the 12-3 pads in a single park. Not fitted on all: needs sight of the remote and a fee.",
+  "Park identity in the top: rejected. DS2401 is $1.76 a top (C518978) plus two more contacts in a top that has none, and firmware. Renaming a park in WLED is one field.",
+  "Status light: do not use WLED's STATUSLED build flag on GPIO2. wled.cpp handleStatusLED keeps blinking about twice a second for as long as Wi-Fi is connected.",
+  "Swapping U5 to a 126 type with its enable on GPIO15, to keep flashing data off the LEDs: considered, rejected. It puts the heat guard's LED-off behind one more firmware pin."
+ ],
+ "not_checked": [
+  "WiZmote with an ESP8266, its channels and its price",
+  "No layout edit or DRC was made for the new holes and pads; space checked by script only",
+  "Whether wires from the holes clear the real printed model",
+  "I2C on GPIO2 and GPIO1 on hardware"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "role": "side circuits (16)",
+ "findings": [
+  {
+   "id": "16-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Change one resistor (R15 from 1M to 10k) and firmware can switch off a park's four sides, so the charger park can restart or switch off every other park without anyone pulling the plug",
+   "where": "designs/rgbtile/top.py 'Says its number to the neighbors': R15 (SAY_BASE to GND), C15, Q5; firmware/park_map/park_map.cpp, pin GPIO16",
+   "evidence": "How it works: pulling DETECT hard to ground makes the lock-out transistor Q5k empty C4k1, and GPIO16 can already pull all four DETECT lines down through Q5 and D5k. Today it cannot do so often enough: after each dip C15 (10 nF) has to recharge through R15 (1M), 10 ms, so a fast train of dips fades out. With 10k that is 0.1 ms. Own ngspice model (scratch-16/hold4.py, hold5.py; one sending park, four listeners, a 1 W neighbor; generic transistors, FET threshold 1.0 to 1.5 V), GPIO16 high 40 us in every 200 us for 100 ms: R15 = 10k, 20 V nominal: gate drive under 0.9 V after 12 ms, then held at 0.08 V; 19 V, 15 C, transistor gain 100: 26 ms, 0.09 V; 21 V, 70 C, gain 300: 3 ms, 0.07 V. As built with 1M, 20 V nominal: gate drive stays at 5.2 V, the side stays on. After the train stops the neighbor is fed again in 18 to 28 ms. NOT held: 0 C with transistor gain 60 (2.3 V left at 20 V), and a 15 V charger with cool, low-gain parts (1.7 V left after 100 ms); neither belongs to normal indoor use on a 20 V charger. Normal number dips unchanged (ping.py, 32 corners, 0 to 70 C, 15 to 21 V): 15.4 to 19.6 us wide with 10k, 15.5 to 19.7 with 1M, at least 3.3 V high; worst gate sag 0.27 V with both. A GPIO16 stuck high still cannot hold the sides off: one sag of 0.26 V, then back. Fail-safe: when the module resets the train stops and the sides come back by themselves. The waveform code (startWaveformClockCycles, handles pin 16 in core_esp8266_waveform_pwm.cpp) is already linked in our build (nm on .pio/build/park/firmware.elf).",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_owner": "From the phone or Home Assistant you can restart all other parks when one has frozen with its lights stuck, or cut their power when one overheats, without crawling to the plug.",
+   "fix": "Board: R15 = 10k 1% 0603, C25804, already used on this board; same pads, the 1M line leaves the parts list. No copper change. Firmware, on the charger park only (it knows itself by GPIO13): startWaveform(16, 40, 160) while 'others off'; pause the number frames meanwhile, stopWaveform(16) and write the pin low afterwards. Three uses: (1) 'Restart the others': hold 2 s, for a dead module whose LEDs froze; (2) hold while another park reports heat with its LEDs off, latched until the owner clears it, in place of only asking him to unplug; (3) a 'rest of the set' switch, one more entity, saves about 0.55 W a dark park (0.4 W of 3.3 V load drawn from 5 V plus 16 idle LED chips, at 88 %), about 5 W for 10 parks. Listeners: a side that hears dips 2 ms apart or closer is being held off, not a bad contact. Limits to write down: it acts on all four sides of a park together; the charger park itself cannot be cut; it cannot isolate a hard short, because the sides switch on about 25 ms after power, long before the firmware runs; a second charger elsewhere would keep the rest alive. Test first with S6.MAP's breadboard: train on, gate drive must fall under 0.5 V within 0.1 s, and return when the module is reset.",
+   "needs": "board, firmware, home assistant",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Partly overlaps 3-2 (charger chip told over I2C to fall to 5 V, which darkens the whole set, the charger park included, and needs new tracks). This one needs no copper and keeps the charger park online to report and to undo it. Flash: my guess 0.5 to 1 kB with the switch entity, 90 % is used already. 12-3 wants other pins, no clash.",
+   "confidence": 0.75
+  }
+ ],
+ "checked_ok": [
+  "Own ngspice models (scratch-16/g.py, tr.py), FET from the HL3407A sheet (threshold 1.0/1.5/2.4 V, 53 mOhm at 4.5 V). Cold start of 3 parks, 5 V then 20 V: peak 0.14 to 0.20 A, at most 1.4 W for a moment in the first side switch. Soft start is already there.",
+  "Joining 2 dark parks to a live one with three contact bounces: peak 0.14 to 0.15 A, 0.55 W, 4 mJ; second park fed 22 to 79 ms after first touch.",
+  "Hot pull at 0.9 A: side off 5 ms (typical) to 19 ms (slowest) later, as the README says. Arc at the contact not modelled.",
+  "Steady gate drive of a joined side: 5.9 V at 20 V and 25 C, but the lock-out limits it when hot: 5.2 to 5.8 V at 60 C, 4.4 to 5.5 V at 85 C. The '6 V drive' in side_circuit.py is the cool value; the FET is still on, and the difference is tens of mW at 1 A.",
+  "15 V charger: gate drive 4.3 to 4.5 V from 0 to 85 C, three parks run, 14.95 V at the third.",
+  "A DETECT contact that opens for up to 2 ms is not noticed downstream, even with 9 W beyond it; 3 ms nearly (12.9 V left) and 5 ms does restart the parks beyond it.",
+  "Ring of four, all parks sending at once (nominal; 85 C strong; 0 C weak at 15 V): all sides stay on, gate sag 0.13 V nominal. Opening one joint of the ring: no other park falls below 19.9 V.",
+  "A park without firmware passes power: nothing in the side circuit needs the module.",
+  "Fewer parts is not worth it: 16 small parts a side cost $0.14, $0.55 a park (offline parts table, 2027). Leaving out the lock-out saves about 2 cents a side, and it is needed: one contact out of place puts ground on DETECT while 20 V faces ground.",
+  "Side control per side by the module needs four more pins than the ESP8266 has; current sensing per side needs an amplifier and an analog input it does not have. Measuring 20 V in each park is finding 3-5, not repeated here."
+ ],
+ "not_checked": [
+  "Real parts: every transistor model is generic",
+  "Arc and contact wear at hot pull",
+  "Shifted or floating parks were reasoned from the pin order, not simulated",
+  "Whether a neighbor fed from another side copes with 5,000 interrupts a second while it is held off",
+  "Exact flash size of the added firmware (no build allowed)"
+ ]
+}

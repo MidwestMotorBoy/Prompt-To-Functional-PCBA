@@ -1,0 +1,79 @@
+{
+ "role": "6 routed board, radio, noise, heat",
+ "findings": [
+  {
+   "id": "6-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Let the Wi-Fi radio nap between packets while the lights are on: one line of firmware could take about a quarter of each park's heat away",
+   "where": "firmware/park_heat/park_heat.cpp loop(); WLED wled00/wled.cpp lines 139-145, wled.h line 374",
+   "evidence": "WLED 16.0.1 asks the ESP8266 for modem sleep by default (noWifiSleep false, wled.cpp 802), but gives the chip the idle time it needs only while the LEDs are OFF: 'else if (!noWifiSleep) delay(1); //required to make sure ESP enters modem sleep (see #1184)' sits in the else branch of 'if (!offMode ...) strip.service()'. So a lit park keeps its receiver on all the time. DOIT manual table 5.1: receiving 50-56 mA, modem sleep 15 mA. A published measurement with the same delay(1) on an ESP8266 web server: about 230 mW down to 70 mW at 3.3 V (web), i.e. 48 mA less. The module hangs on a linear regulator from 5 V, so that is 0.048 A x 5 V / 0.88 = 0.27 W at 20 V, against about 0.98 W for a whole park at 80 mA of LEDs (my sum of out/constraints.json heat figures, scaled as sim/first_park.py does): 28 %. If the rise scales with the watts, the README's 20 C rise at the thermistor with four neighbors becomes about 15 C.",
+   "evidence_source": "source",
+   "links": [
+    "https://hackaday.com/2022/10/28/esp8266-web-server-saves-60-power-with-a-1-ms-delay"
+   ],
+   "gives_owner": "Cooler parks and less current through the joints, or, once a closed tile has been measured, room for roughly half as much LED current again at the same heat.",
+   "fix": "In park_heat's loop(): if (!offMode && !noWifiSleep && !realtimeMode && !apActive && WLED_CONNECTED) delay(1); Measure the 20 V current of one lit park with and without it, over a minute. Expect about 10 to 14 mA less at 20 V. Then check that solid colors, effects, sync between parks, the map (edges are caught by interrupt, 40 ms or more apart, buffer of 16) and Home Assistant still respond well. Keep it only if the current really drops. WLED's own 'disable Wi-Fi sleep' box stays the off switch. Do not raise the 80 mA default before S6.FIRST has been run with the radio awake, because a busy network or that box brings the old heat back.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "A command to a napping park can arrive a beacon or a few later (about 0.1 to 0.3 s, memory). About 50 bytes of flash, no RAM.",
+   "confidence": 0.7
+  },
+  {
+   "id": "6-2",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "Nobody tells the owner that a metal table or tray under the set weakens the Wi-Fi of every park",
+   "where": "setup-guide.md part 2 'Rules'; bringup/plan.md S6.WIFI; U4 on the underside",
+   "evidence": "README: the module's lowest face is 9.5 mm above the table; the antenna is on the face that looks at the table, about 12 mm up with the 0.8 mm module board (my reading of plug height 14.8 mm and module height 3.5 mm). 12.2 mm is 0.10 wavelength at 2.44 GHz. First-order image model (half-wave wire flat over a metal plane): radiation resistance falls from 73 to 21 ohm, and the sideways-going, flat-polarized wave at 10 / 20 / 30 degrees above the table falls by 13 / 7 / 4 dB. The real printed antenna also radiates upright polarization, so its loss should be smaller, but it also shifts in frequency: take it as 'several dB', not as a figure. DOIT manual section 9 asks for no metal around the antenna in its two better mountings. A search of setup-guide.md finds no word on metal tables, and S6.WIFI does not name the surface. The review of rev R covered only magnets.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_owner": "One sentence that avoids a set that works on the bench and drops off the Wi-Fi on a steel shelf.",
+   "fix": "Guide, Rules: 'Put the set on wood, glass or stone, not on a metal table, tray or shelf, and no foil under the cover: the Wi-Fi antenna looks down and sits about 12 mm above the surface. If it must be metal, put 30 mm of wood or foam under the set.' S6.WIFI: do it on a non-metal table and once more on a baking tray, and write both numbers down.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.65
+  },
+  {
+   "id": "6-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Show each park's Wi-Fi strength and its antenna corner on the park map, so a weak park can be fixed by turning it",
+   "where": "firmware/park_map/park_map.h (Packet.charger, take), park_map.cpp (send, sendJson), map_page.h",
+   "evidence": "The antenna corner is the one between side 1 and side 4. Any side fits any side, so four parks in a square can have all four antenna corners in the middle: antenna centers 30.7 mm off each park's middle on both axes (keep-out polygon in board.e.json), so 40 mm from each other at a 101.6 mm pitch, each with other boards' copper on most sides. Turned the other way the same four corners all look outward. The map already knows each park's turn but shows no signal. The packet has room: 'charger' is a byte with only bits 0 and 1 used, and every reader masks it (CHARGER, HOT); only take() compares the whole byte. Home Assistant's WLED integration has a signal sensor per park, disabled by default (web), which does not show place or turn.",
+   "evidence_source": "source",
+   "links": [
+    "https://home-assistant.io/integrations/wled/"
+   ],
+   "gives_owner": "One look at the map shows which park has poor Wi-Fi and which way to turn it, instead of guessing why one of 19 drops out.",
+   "fix": "send(): put -RSSI minus 30, clamped to 0..63, in bits 2 to 7 of charger. take(): compare and trigger solve() on (charger & 3) only. sendJson(): add \"rssi\". Map page: dBm in small type under the name, orange below -75, and a small wedge at the corner between side 1 and side 4, turned with p.turn. Guide: 'If a park is orange, turn it so the wedge points out of the set or toward the router, unless the scenery forbids it.' Plan rotations before joining: the plugs are rated for 10 joins, and the charger park needs side 1 free.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Packet stays 48 bytes, no RAM, an estimated 0.3 to 0.5 kB of flash. Parks with older firmware only redraw the map more often.",
+   "confidence": 0.65
+  }
+ ],
+ "checked_ok": [
+  "Converter loop: U1 VIN/GND pins 2.3 mm apart, C2 1.5 mm from them, C1 2 mm behind; U1.GND to C2.GND 0.2 mOhm in my own two-layer grid solve",
+  "Ground is one connected piece on both layers; plug to plug 3.9 to 8.2 mOhm, USB-C to plugs 2.8 to 8.0 mOhm, U6 to USB-C 5.7 mOhm: the rev S vias at the USB corner do their job",
+  "5 V to the farthest LED checked 8.2 mOhm, to U3 14 mOhm; 3.3 V from U3 to the module 27 mOhm",
+  "LED data: 87 mm from module to U5 (about 0.5 ns one way, below the edge time assumed in top.py), then 11 mm with 100 ohm; LED to LED 12 to 18 mm",
+  "No copper, via or pad inside the antenna keep-out on either layer; nearest signal PING on top, 0.53 mm outside it, beside poured ground. Its talk test with WLED busy is already planned",
+  "Other boards' corners are about 17 mm or more from the antenna's nearest edge; magnets and a neighbor's USB shell are already in the last review",
+  "USB-C input clamp D2 and C16 sit between the socket and Q6; CC pins and DETECT without ESD parts are known and accepted"
+ ],
+ "not_checked": [
+  "Real antenna loss in print, over metal and in a joined set: no field simulation, no measurement",
+  "Whether delay(1) gives the published saving inside WLED: no hardware",
+  "ESD entry through the plugs by simulation",
+  "Magnet position in the newest base",
+  "Radiated emissions"
+ ]
+}

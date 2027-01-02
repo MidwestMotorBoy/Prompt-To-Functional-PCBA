@@ -1,0 +1,638 @@
+{
+ "role": "sceptic 18 the firmware",
+ "verdicts": [
+  {
+   "id": "2-1",
+   "same_as": [
+    "6-1",
+    "14-2"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Mechanism confirmed, the watts are not. Source: WLED 16.0.1 asks for MODEM_SLEEP_T on every connect (wled.cpp:802, noWifiSleep false on the ESP8266, wled.h:374), but the only delay(1) is in the else branch for LEDs off (wled.cpp:130-135). I took the Wi-Fi library of this build apart (NONOSDK22x_190703, libpp.a pm.o): it puts the radio to sleep from the system's idle hook (ets_set_idle_cb / pm_idle_sleep). yield() in core 3.1.2 posts the loop task again before it gives way, so the queue is never empty and that hook should never run; delay(1) posts it only from a timer 1 ms later, so it does. The published 230 to 70 mW is an ESP-01 with a tiny web server, NOT WLED: '4 C cooler' and '1.5 times the light' are guesses until a current meter says so. Compiled: +64 bytes of flash, 0 RAM. LED output: sent by DMA from the I2S clock, which modem sleep leaves running; the library itself names it the mode for I2S. Frames start up to 1 ms later (24 ms period). Contact dips: GPIO interrupts with micros(), which keep running; the smallest gap is 40 ms, the margin is -12 / +36 ms and 16 edges are stored, so 1 ms or a few ms of wake-up work does not matter. Price: sync, app and map packets wait for the router's beacon (about 0.1 to 0.3 s), and map broadcasts may be lost more often.",
+   "fix": "In ParkHeatUsermod::loop(), first line: if (!offMode && !noWifiSleep && !realtimeMode && !apActive && WLED_CONNECTED && !strip.isServicing()) delay(1); No setSleepMode call is needed. offMode is left out because WLED pauses there itself. Test on any ESP8266 board with WLED 16: 5 V current, LEDs on, with and without, one minute each; also ping, map losses, and the thermistor reading (18-1). Keep it only if the current drops by 20 mA or more. Keep 80 mA of LEDs until a closed tile is measured with 'Disable WiFi sleep' ticked. Together with 5-3.",
+   "needs": "firmware"
+  },
+  {
+   "id": "6-1",
+   "same_as": [
+    "2-1"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Duplicate of 2-1 and the best written of the three (has !apActive). 28 % of the heat is a calculation from a different program's measurement.",
+   "fix": "See 2-1.",
+   "needs": "firmware"
+  },
+  {
+   "id": "14-2",
+   "same_as": [
+    "2-1"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Duplicate of 2-1; lacks the !apActive and WLED_CONNECTED conditions. '0.3 W of 0.9 W' is not measured.",
+   "fix": "See 2-1.",
+   "needs": "firmware"
+  },
+  {
+   "id": "4-1",
+   "same_as": [
+    "2-2",
+    "9-1"
+   ],
+   "verdict": "partly",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Redone with the real header and WLED's color_fade (scratch-18/sim.cpp): at 80 mA white is 77 mA at slider 64, 128 and 255; red is flat from 82 up. BUT the proposed one-line fix (wanted*most/255) makes moving effects worse: the real sum changes each frame. Red wave of 2 to 16 LEDs: today the factor is steady 64 at slider 64, and 82 to 128 at slider 128; with the plain fix 20 to 64 and 41 to 128, so the light of every LED pumps 3 to 1, at every slider position, and two parks showing different parts of one effect look different.",
+   "fix": "top = min(255, most). Keep a held top: falls to the new top at once, comes back with a time constant of 10 s (top += (most-top)*dt/10000, dt at most 1 s, start 255). out = max(1, wanted*top/255); wanted 0 or LEDs off stays 0. Because held top never exceeds most, the mA limit holds: 400,000 random frames with changing limits, never over (1.2 mA under at worst, 3 s version). The wave then varies 20..24, 41..49 and 82..97. Parks with the same picture get the same factor; a white and a red park still differ, as they do today, because each gets its own 62 mA. Cost compiled: 112 bytes flash, 8 bytes RAM. A change from a full white to red, or to fewer LEDs, takes some seconds to reach full light. Host tests: drop the two lines that lock in clipping (==20, ==77), add three slider levels and the wave; the other checks pass. On a first start (no saved settings) set briS = bri = 255, or a new park starts at about 47 mA. Guide: half slider is darker than before.",
+   "needs": "firmware"
+  },
+  {
+   "id": "2-2",
+   "same_as": [
+    "4-1"
+   ],
+   "verdict": "partly",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Same fault, confirmed; same flaw in the fix (effects pump). See 4-1.",
+   "fix": "See 4-1.",
+   "needs": "firmware"
+  },
+  {
+   "id": "9-1",
+   "same_as": [
+    "4-1"
+   ],
+   "verdict": "partly",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Same fault, confirmed; same flaw in the fix. White really has few levels: color_fade sets the lowest bit of strong channels.",
+   "fix": "See 4-1.",
+   "needs": "firmware"
+  },
+  {
+   "id": "4-2",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Read again: after 45 s under 8 KB wled.cpp does strip.~WS2812FX(); new(&strip) WS2812FX(); setShowCallback is called in one place only (wled.cpp:607, beginStrip), and the constructor clears _callback, _pixels and leaves no segments. From then show() returns at once: LEDs frozen, guard dead, loop alive, so our watchdog stays quiet. That heap ever falls so low is unproven (static RAM 49.7 of 80 KB; no run), but the guard is the only heat protection and the cure is cheap.",
+   "fix": "In park_heat loop(): strip.setShowCallback(<static function that calls ::handleOverlayDraw()>); and if (loopsSeen && !strip.getSegmentsNum() && !Update.isRunning()) ESP.restart(); Compiled together with the MQTT status below: 568 bytes for both. Inside the class the plain name handleOverlayDraw means the member, hence the static function. Read free heap with 19 parks, MQTT, /map and the app open.",
+   "needs": "firmware"
+  },
+  {
+   "id": "4-3",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Redone at a constant 48.5 C: 2 steps of noise give brightness 12..17 and 63 changes a minute today. The held top of 4-1 alone cuts that to 11, with the slow copy to 1. Real noise of A0 is unknown.",
+   "fix": "As proposed: slowC moves by 1/32 a reading, dim() uses it, never more than 1 C below the real reading; cut-off stays on the median. Existing host checks still pass.",
+   "needs": "firmware"
+  },
+  {
+   "id": "4-4",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "low",
+   "when": "before first power-up",
+   "why": "finalizeInit deletes the bus and nothing sends black to the old length or pin. Needs an owner who changes the LED page against the guide.",
+   "fix": "Simpler than policing the page: in park_heat loop(), if (doInitBusses) send black to the old bus (BusManager setPixelColor 0 for all, show()) before WLED replaces it further down the same loop. Then left-over LEDs are dark, and the limiter already counts at least 16 LEDs. Compiled: under 150 bytes with the packet change of 18-2. Guide: do not change count, type or GPIO.",
+   "needs": "firmware"
+  },
+  {
+   "id": "4-5",
+   "same_as": [
+    "5-2"
+   ],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "WLED's last will on <topic>/status exists (mqtt.cpp 183, 235) and our discovery texts do not use it. Concerns only owners who use MQTT; the normal WLED integration shows the park as unavailable by itself.",
+   "fix": "Add avty_t to all discovery texts, buffers 448 bytes. Compiled with the fault sensor.",
+   "needs": "firmware"
+  },
+  {
+   "id": "5-2",
+   "same_as": [
+    "3-1",
+    "14-1",
+    "4-5"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "warning() has two users only, /map.json and the Info page; MQTT sends temperature and place. So 'Unplug the charger now' waits on a page nobody has open. No fuse and no cut-off on this board, so telling a person is all there is.",
+   "fix": "(a) Guide, no firmware: the REST sensor and automation of 4-6. (b) Firmware: one retained binary_sensor <mac>_fault per park, ON for its own 'heats with LEDs off', bad contact or sensor fault, sent on change and on connect, with avty_t. Compiled together with 4-2 and 4-5: 568 bytes flash, no RAM.",
+   "needs": "firmware"
+  },
+  {
+   "id": "3-1",
+   "same_as": [
+    "5-2",
+    "14-1"
+   ],
+   "verdict": "partly",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Facts confirmed: anyHot() is not in the parkCapMa line, and drop() forgets the hot flag 45 s after the hot module dies. 'Whole set dark until power is removed' goes too far: the finding itself says sun can raise the flag, and one bad thermistor would black out all parks.",
+   "fix": "While any park of THIS set is hot: cap 20 mA for all (not dark). Do not drop() an entry whose HOT bit is set; it goes at the next power-off, which the warning asks for anyway. Message as in 5-2. Smart plug off: 4-6.",
+   "needs": "firmware"
+  },
+  {
+   "id": "14-1",
+   "same_as": [
+    "3-1",
+    "5-2",
+    "3-3"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Same as 3-1 with the better size of fix (20 mA). The red blink on healthy parks is extra and may hide which park is hot.",
+   "fix": "parkCapMa = anyHot() ? 20 : anyBad() ? 40 : 160, both for this set only (5-5). Blink only the hot park's neighbors or skip the blink. Rest as 5-2 and 3-3.",
+   "needs": "firmware"
+  },
+  {
+   "id": "3-3",
+   "same_as": [
+    "14-1"
+   ],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Side state SILENT exists and is not in warning(). A dead module really does leave its LEDs without a guard.",
+   "fix": "Add to warning(): a side SILENT for 2 minutes, not in the first 5 minutes after start. Count it in the fault sensor of the neighbor that sees it. Cap 40 mA is not needed for this.",
+   "needs": "firmware"
+  },
+  {
+   "id": "4-6",
+   "same_as": [
+    "5-2"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Fields parks[].hot and warning are in sendJson as stated; HA's rest sensor does not care about the double header (5-4). Price of the plug is from memory. Once per set, not per park.",
+   "fix": "Put it in the guide as written, polled every 60 s from ONE park that is not the charger park, plus a second as spare; when the state is 'unavailable' for 5 minutes only notify. Say 'help, not protection'.",
+   "needs": "guide"
+  },
+  {
+   "id": "4-7",
+   "same_as": [
+    "2-3",
+    "14-5"
+   ],
+   "verdict": "unproven",
+   "severity": "idea",
+   "value": "low",
+   "when": "later",
+   "why": "Arithmetic holds on the README's calculated heat, which the README gives as a third off either way. It turns a fixed limit that can be tested once into a control loop that must be tested in every layout. Its place for the value (last byte of name) is a trick not needed when the packet is extended now.",
+   "fix": "Not before a closed tile, a middle tile and a charger tile are measured. Then first try a higher fixed number. If built, use the packet field of 18-2.",
+   "needs": "firmware"
+  },
+  {
+   "id": "5-1",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "The circle is drawn for s==2 without a look whether next[k] is in d.parks; toward() returns -1 for a park not heard by radio. First set-up with one park not on Wi-Fi is the most likely trouble the owner meets.",
+   "fix": "Page only, as proposed: dashed square plus the text with the number; wait 30 s. No RAM.",
+   "needs": "firmware"
+  },
+  {
+   "id": "5-3",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "By hand: at 10 % loss four lost in a row is 1e-4, 18 parks x 240 h / 10.5 s gives about 130 false removals, as their run says (I ran loss2 again). Real loss is unknown, but 2-1 will hold broadcasts for the beacon and may raise it, so this goes up from improve. The other half, three lost packets cancel the bad contact cap, matters more.",
+   "fix": "EXPIRE_MS 90000; in joints() leave badMs and bad alone when a packet is only stale. The quick removal at 45 s is optional: 90 s on the map is fine, then change the guide's '45 seconds'.",
+   "needs": "firmware"
+  },
+  {
+   "id": "5-4",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "low",
+   "when": "before first power-up",
+   "why": "Default header in initServer plus addHeader in sendJson: sent twice. Only browser cards care.",
+   "fix": "Delete the addHeader. Compiled.",
+   "needs": "firmware"
+  },
+  {
+   "id": "5-5",
+   "same_as": [
+    "14-4"
+   ],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "low",
+   "when": "before first power-up",
+   "why": "anyBad() and anyHot() have no .mine check. Needs two sets on one Wi-Fi, which is one hobbyist's later case.",
+   "fix": "Count entry i if e[i].mine or a side of i names a park that is mine. Use this for both caps. For anyHot keep the message for all sets, with the park's name, but not the cap.",
+   "needs": "firmware"
+  },
+  {
+   "id": "14-4",
+   "same_as": [
+    "5-5"
+   ],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "low",
+   "when": "before first power-up",
+   "why": "Duplicate of 5-5; its rule (i is mine, or i hears a park that is mine) is the better one, since it leaves joints() and its tests alone.",
+   "fix": "See 5-5.",
+   "needs": "firmware"
+  },
+  {
+   "id": "5-6",
+   "same_as": [
+    "13-4"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "low",
+   "when": "skip",
+   "why": "Would work on paper, 1.5 to 2 KB and a new data protocol over contacts that nobody has yet seen carry a number. Every park must go on the cable for its first load anyway, so the Wi-Fi can be put in there for nothing.",
+   "fix": "Instead: the owner builds or is given a private file with -D CLIENT_SSID and -D CLIENT_PASS (wled.h 202-207) for the first load. Keep that .bin off the repository and delete the password line afterwards. Settings are kept by later updates. New router password: send it to all parks from the map page while the old Wi-Fi still runs (5-7).",
+   "needs": "firmware"
+  },
+  {
+   "id": "13-4",
+   "same_as": [
+    "5-6"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "low",
+   "when": "skip",
+   "why": "Pieces exist, but it takes a working park off the Wi-Fi, fights WLED's reconnect code and our 10 s watchdog, and its map and cap stop meanwhile (loop() returns when not connected). Days of work for 2 minutes a park once. Not written or tried by its author.",
+   "fix": "Private first file as in 5-6.",
+   "needs": "firmware"
+  },
+  {
+   "id": "5-7",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "later",
+   "why": "CORS answers, OPTIONS reply and the same-subnet rule for /update are in the source as stated. Updating 19 parks one page at a time is a real chore, and firmware will change often in the first weeks.",
+   "fix": "Build in this order: all on/off and brightness; find a park; update all, one by one, serving park last, stop at first failure, wait until /json/info has the new build and a temperature. Send Wi-Fi to all only if wanted. With the owner's own PC a 20 line script over /map.json does the update part today.",
+   "needs": "firmware"
+  },
+  {
+   "id": "5-8",
+   "same_as": [
+    "11-1",
+    "14-6"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Same idea as 11-1 in less detail; uses 4 steps a tile, but the joint is 52.1 mm against a 16.5 mm grid, so 6.157 is right.",
+   "fix": "See 11-1.",
+   "needs": "firmware"
+  },
+  {
+   "id": "14-6",
+   "same_as": [
+    "11-1"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Duplicate of 11-1, right pitch (6.15).",
+   "fix": "See 11-1.",
+   "needs": "firmware"
+  },
+  {
+   "id": "11-1",
+   "same_as": [
+    "5-8",
+    "14-6"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "high",
+   "when": "later",
+   "why": "The most wanted new feature and it costs no part, but it rests on two things never run: the map and the clock. Under 100 KB of flash are free, so size is no obstacle (1.5 to 2 KB is an estimate). Its seam rule (16 x brightest color) is needed with this effect; with the held top of 4-1 it is only a refinement. The 33/62 ms figures are a model.",
+   "fix": "Now: only reserve the fields (18-2). Build after three parks have shown a right map. Then as in 11-1, with the 6.157 pitch.",
+   "needs": "firmware"
+  },
+  {
+   "id": "11-2",
+   "same_as": [],
+   "verdict": "unproven",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Possible in size; needs internet time, a table and a new effect. Without it, sunrise and sunset presets with the real park's coordinates are in WLED today.",
+   "fix": "Later, after 11-1. Until then Home Assistant can set the color from the sun's height at each place; no firmware.",
+   "needs": "firmware"
+  },
+  {
+   "id": "11-3",
+   "same_as": [],
+   "verdict": "unproven",
+   "severity": "idea",
+   "value": "low",
+   "when": "skip",
+   "why": "Rests on 11-1, a file, a 'new park' rule and add-on order, for a six second show a few times in the set's life.",
+   "fix": "Skip; at most a WLED preset started by hand.",
+   "needs": "firmware"
+  },
+  {
+   "id": "11-4",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "loop() takes len == sizeof(p) only. Once parks are loaded, any longer packet splits the map and turns off the bad contact check between old and new during an update.",
+   "fix": "Compiled: Packet p{}; accept len >= 48, read at most sizeof. Keep the first 48 bytes for good. Note WiFiUDP.read returns less for a short one, so test >= 48, not == sizeof. Do it together with 18-2.",
+   "needs": "firmware"
+  },
+  {
+   "id": "11-5",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Numbers of the middle LEDs (5, 6, 9, 10) agree with the placement file. The preset as given is not what the text says: 80,34,5 goes through gamma 2.2 and comes out about 20,3,0, so red and a quarter as bright.",
+   "fix": "Preset with col 151,102,43 to get 80,34,5 at the LED; LED current then about 38 mA, not 21. Lower brightness by eye. Look first at how four LEDs show through the print.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "11-6",
+   "same_as": [],
+   "verdict": "unproven",
+   "severity": "idea",
+   "value": "low",
+   "when": "skip",
+   "why": "Data field names come from a third party page; much upkeep for a rare blink.",
+   "fix": "Skip, or the owner adds it in Home Assistant at any time; nothing on the board depends on it.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "11-7",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Needs only Home Assistant helpers and WLED's Percent effect. Fits a shelf of national parks well. Firmware and board unaffected.",
+   "fix": "Offer as an example in the guide after the first set runs.",
+   "needs": "home assistant"
+  },
+  {
+   "id": "9-2",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Searched the divisor as the library does: 3 steps give 425 ns for T0H and T1L, 4 steps give 312.5 / 937.5 ns at 1250 ns a bit. Data sheet table: T0H 0.20 to 0.40, T1H 0.55 to 1.2, T0L 0.55 to 1.2, T1L 0.2 to 0.4 us. So today is 25 ns out (15 by the note), 4 steps is inside. Works on most LEDs either way. Compiled with the flag: the program contains the 4-step encoder, flash 48 bytes less, static RAM 64 bytes more.",
+   "fix": "build_flags: -D NPB_CONF_4STEP_CADENCE. Scope T0H at TP5.",
+   "needs": "firmware"
+  },
+  {
+   "id": "9-3",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Ran the color sum: equal drive is x 0.238 y 0.231, blue; the guide's recipe after gamma 2.2 is x 0.171 y 0.178, bluer still. The data sheet's range allows 3800 to 10400 K for one recipe, so new numbers are a start only.",
+   "fix": "Guide: 255,244,165 daylight; 255,221,117 neutral; 255,196,72 warm; 'calculated, adjust by eye through the print'. Also correct 'a little warm or pink'.",
+   "needs": "guide"
+  },
+  {
+   "id": "9-4",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "With 4-1 white has about 27 levels over the slider and half slider is level 13, so the need grows. But WLED's own file must be changed and re-made at every WLED version, and the spread of light over neighbor LEDs at level 2 or 3 may show.",
+   "fix": "Only after looking at a slow fade through the real print.",
+   "needs": "firmware"
+  },
+  {
+   "id": "9-5",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Wide data sheet range is real; one reel is normally one bin, so the first order should match. Writing pixels back in the overlay works in normal mode (park_reset does it). A gain before gamma dims pure blue unless weighted, which the finding sees.",
+   "fix": "After the first set, if parks differ side by side. Until then the presets of 9-3, changed per park.",
+   "needs": "firmware"
+  },
+  {
+   "id": "9-6",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Same total mA, light only where it is seen: 1.6 to 1.73 for a glacier over 40 % is their geometry run, direct light only. Conflicts with the 'same factor for all' wish across a wave. Static looks need no firmware.",
+   "fix": "First in WLED: one segment or preset with the LEDs under rock black; the limiter then gives the rest more by itself (real sum). Firmware map of 16 digits only if the first prints show it pays.",
+   "needs": "firmware"
+  },
+  {
+   "id": "6-3",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Strength per park on the map is useful with 19 antennas among copper. Bits 2 to 7 of 'charger' are also claimed by 2-3: cannot both be built, and the map must not be re-solved at every dB.",
+   "fix": "Use the own rssi byte of 18-2; show dBm under the name, orange below -75, and a mark at the antenna corner (between sides 1 and 4). Do not compare rssi in take().",
+   "needs": "firmware"
+  },
+  {
+   "id": "2-3",
+   "same_as": [
+    "14-5"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Real: the charger park dims alone. But 2-1 may take the reason away, and the floor of 40 % means it can still go dark alone. Clashes with 6-3 over the same bits.",
+   "fix": "Reserve a dim byte now (18-2, 0 = not known). Decide after the heat of a closed charger park is measured. If built: lowest level of this set, never under half, back to full over a minute.",
+   "needs": "firmware"
+  },
+  {
+   "id": "14-5",
+   "same_as": [
+    "2-3"
+   ],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Duplicate of 2-3; rightly says to try the modem pause first.",
+   "fix": "See 2-3.",
+   "needs": "firmware"
+  },
+  {
+   "id": "2-4",
+   "same_as": [
+    "3-4"
+   ],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "beginStrip: turnOnAtBoot true, briS 128, orange unless bootPreset > 0. The guide has no word on it, and our own watchdog and many chargers cause restarts.",
+   "fix": "Guide part 3: save the normal look as preset 1, Config > LED Preferences > apply preset 1 at boot. Settle with 3-4.",
+   "needs": "guide"
+  },
+  {
+   "id": "3-4",
+   "same_as": [
+    "2-4"
+   ],
+   "verdict": "partly",
+   "severity": "improve",
+   "value": "medium",
+   "when": "later",
+   "why": "Same fact. The remembered-state file is more code, more flash writes and brings 'dark after the wall switch' calls.",
+   "fix": "Guide text of 2-4 now. Firmware memory only if the owner misses it.",
+   "needs": "firmware"
+  },
+  {
+   "id": "1-4",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Arithmetic right: -20 C is 12.5 counts, 0 C is 42.5. The 7 to 8 counts at ground is one person's one module, so the danger is unproven, but the cure is one number.",
+   "fix": "COLDEST_C = 0, test line with the raw value 30 = fault. Guide: below 0 C a park stays dark and reports a sensor fault. An unheated cabin is the one place where this shows.",
+   "needs": "firmware"
+  },
+  {
+   "id": "17-5",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "eboot.c copies the new file over the old one (copy_raw) and has its order only in RTC memory; nothing to go back to. The guide's update paragraph has no warning. Copying takes seconds, so the chance is small, the cost is a cable.",
+   "fix": "Guide as proposed, with load WITHOUT --erase-all. Update one park, check it, then the rest.",
+   "needs": "guide"
+  },
+  {
+   "id": "8-7",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "low",
+   "when": "skip",
+   "why": "It cannot see the common case (same park lifted and put back with the power off, which is the rule), so the count is always too low and gives false comfort.",
+   "fix": "Skip. One line in the guide: write a tick on the underside per join, or leave the set joined.",
+   "needs": "guide"
+  },
+  {
+   "id": "13-6",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "LED numbers beside each side agree with the placement file. Order matters: the overlay of park_map runs after park_heat (order heat, map, reset), so red LEDs would not be counted by the limiter.",
+   "fix": "Start with two signals only: no Wi-Fi saved = slow blue, bad side = its two LEDs blink red. Draw them from park_heat before the sum is taken (shared variable from park_map). Estimate 0.5 to 1 KB. Good value at first set-up, so build it when the first three parks run.",
+   "needs": "firmware"
+  }
+ ],
+ "new_findings": [
+  {
+   "id": "18-1",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "The heat guard reads its sensor in two different radio states (awake with LEDs on, asleep with LEDs off), and nobody has checked that both give the same temperature",
+   "where": "park_heat.cpp loop() analogRead(A0); WLED wled.cpp:130-135; bringup S6.FIRST",
+   "evidence": "WLED already lets the radio sleep when the LEDs are off, and with 2-1 it will sleep with them on too. The ESP8266 converter shares its analog part with the radio; in this SDK system_adc_read goes to test_tout, which calls pm_set_sleep_mode before converting (taken apart from libphy.a), so the makers handle the sleeping case, but offset and noise can differ. The unplug alarm compares a reading taken at cut-off with later ones with the LEDs off: a step of 2 C (29 counts at 48 C) would raise or hide it.",
+   "evidence_source": "source",
+   "links": [],
+   "gives_owner": "The alarm for a park that heats by itself is not fooled by the radio.",
+   "fix": "Bring-up, 10 minutes: at steady temperature note 100 raw values with WiFi sleep allowed and not allowed, LEDs on and off. Must agree within 5 counts (0.35 C). No code unless it fails; then read with the radio kept awake, or set an offset.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.5
+  },
+  {
+   "id": "18-2",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "Four proposals want the same spare bits or a longer map packet; fix one layout before the first park is loaded",
+   "where": "park_map.h Packet, Table::take; park_map.cpp send, loop",
+   "evidence": "6-3 (signal) and 2-3/14-5 (dim level) both take bits 2 to 7 of charger, 4-7 the last byte of name, 11-1/5-8 append a clock, and 11-4 shows that any change of length splits a mixed set. Compiled: 56 byte packet with version, dim, rssi, spare, ms plus the len >= 48 rule: with the black frame of 4-4 in all 144 bytes of flash, no static RAM. With take() copying only the old fields nothing else changes.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_owner": "New features can be loaded park by park later without breaking the map.",
+   "fix": "After name[24] add: uint8_t version; uint8_t dim (0 = not known); int8_t rssi; uint8_t spare; uint32_t ms. Accept len >= 48, zero what is missing. Keep magic PKM1 and the first 48 bytes. Keep charger bits 2 to 7 free and compare only bits 0 and 1 in take(). Test with a 48, a 56 and a 64 byte packet.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Replaces the packet parts of 2-3, 4-7, 5-8, 6-3, 11-1, 11-4, 14-5",
+   "confidence": 0.9
+  }
+ ],
+ "conflicts": [
+  "4-1, 2-2, 9-1: plain scaling makes effects pump up to 3 to 1 at every slider position; use the held top.",
+  "2-3/14-5, 6-3, 4-7, 11-1/5-8 all claim packet space: settled by 18-2.",
+  "2-1 delays broadcasts to the beacon, so do 5-3 in the same firmware.",
+  "3-1 (all dark, latched) against 14-1 (20 mA): take 20 mA, since sun or one bad sensor can raise the flag.",
+  "5-5 (anyHot for all sets) against 14-4 (own set only): message for all, cap for own set.",
+  "5-6 against 13-4: neither; put the Wi-Fi in the private first file.",
+  "9-6 and 11-5 need the real sum of the frame, 11-1 wants a fixed one: real sum with held top everywhere, fixed sum only inside the 11-1 effect.",
+  "13-6 status lights must be drawn before park_heat counts the current; today's order of add-ons is the wrong way round.",
+  "2-4 (start preset) against 3-4 (remember state): start preset in the guide.",
+  "Measured build: base 940,751 bytes flash and 49,704 RAM; with 2-1, 9-2, 4-1, 4-2, 4-4, 4-5, 5-2, 5-4, the anyHot cap and 18-2 together 941,591 and 49,776 (+840 and +72), 102,873 bytes of flash left. So flash is no reason to refuse any of these. Nothing ran on a chip.",
+  "My mistake, undone: /tmp/fw/src/WLED-16.0.1/usermods/park_heat is a LINK into the repo. My scratch copy kept the link, so between about 14:46 and 14:52 on 2 January park_heat.h and park_heat.cpp in the repo held my test changes. Both are back to the committed text, byte for byte, and git status is clean. Anyone who read or compiled park_heat in those minutes should do it again. Copy with cp -aL."
+ ],
+ "top5": [
+  "4-1: the slider does nothing over most of its length, and the obvious fix makes effects pump, so it must be done with a held limit.",
+  "5-2: the one alarm that matters is shown only on a web page; a phone message costs about half a kilobyte or just a guide paragraph (4-6).",
+  "2-1: one line may save about a quarter of the heat; 20 minutes with a current meter on any ESP8266 board decides it.",
+  "18-2: fix the map packet with room to grow (with 11-4) before the first park is loaded, or every later feature breaks a mixed set.",
+  "9-2: one build flag brings the LED signal inside its data sheet; done with 4-2, which keeps the heat guard alive after WLED's low memory rescue."
+ ]
+}

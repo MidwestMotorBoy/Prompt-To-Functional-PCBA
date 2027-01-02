@@ -1,0 +1,443 @@
+{
+ "role": "sceptic 19: everything that changes the board, the order or the build",
+ "verdicts": [
+  {
+   "id": "16-1",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first order",
+   "why": "Reran the model (hold5): R15 10k, 40 us in every 200 us holds gate drive at 0.07 to 0.09 V within 3 to 26 ms; as built (1M) it stays at 5.2 V; side back 18 to 28 ms after the train ends. ping.py, 32 corners: normal number dips unchanged (15.4 to 19.6 us wide, sag 0.27 V). The core's startWaveform() takes pin 16 and also a run time. R15 is a value change only: no copper. Generic transistor models, so it needs the breadboard test. It cannot cut the charger park itself and needs Wi-Fi to hear of trouble elsewhere. Best board change in my list, because a frozen module's stuck LEDs get a remedy.",
+   "fix": "R15 = 10k 1% 0603 (C25804). Firmware can follow later: on the charger park only, startWaveform(16,40,160,run time). Always give a run time (2 s for 'restart the others'; renewed every second for 'off'), so that a hung main loop releases the sides. Pause the number frames. While off, the other parks vanish from the table after 45 s, so anyHot() clears by itself: the 'cut because hot' state must be a latch of its own that only the owner or a power cut clears. Start with the restart and a manual off; add the automatic cut for the HOT flag after the bench test. Add train on/off to S6.MAP before the order.",
+   "needs": "board, firmware, home assistant"
+  },
+  {
+   "id": "3-2",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "low",
+   "when": "skip",
+   "why": "Data sheet facts right: 0x22/0x23, 0x0A = 0 asks 5 V, 0x50 = 50 mA a count, pull-ups 7 to 15k, high 1.5 to 3.3 V, pins stand 6.5 V. My router run agrees: SCL 62 mm/1 via, SDA 30 mm/2, SAY 18 mm/3, also with 12-1 in place. But: (1) staying at 5 V, and re-asking at all after the first contract, are not in the sheet. (2) At plug-in U6 wakes at 5 V while the ESP has no supply (U1 starts at 12.8 V), so two pins that are also voltage-select pins then hang on an unpowered chip; the sheet does not say what U6 does. That puts a new unknown on the one job without which nothing lights, in every park. (3) It removes the simple charger divider, moves SAY to a boot pin and needs its own I2C code. 16-1 gives most of the benefit for no copper.",
+   "fix": "Leave pins 2 and 3 open, keep R18/R19. Use 16-1, and a smart plug at the charger for a fault in the charger park itself. If a 5 V switch is ever wanted, first try on a loose CH224A the sheet's other way, one wire: CFG1 high asks for 5 V (table 5-2), from GPIO15 through a 1N4148 with R17 kept. My router finds 77 mm and 3 vias. It would not latch, and whether R17's setting and a driven level can be mixed is not stated.",
+   "needs": "board"
+  },
+  {
+   "id": "1-3",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first order",
+   "why": "Recomputed: RT1 short gives 1.055 V instead of 3.3 V; RT1, R24 or track open gives 0 V = fault; R13 open gives top of range = off; C14 short gives 0 V. Only an open joint at the module's own ADC pad still floats. 0.135/0.324/0.418 V at 25/50/60 C, 9.3 counts per C at 50 C (now 14.9), 5 % converter error = 1.8 C (now 1.4). Self-heating falls from 0.25 to 0.16 mW. Start unchanged: LEDs stay dark until five readings. The finding's layout is harder than needed: R24 and RT1 are in series, so their order does not matter.",
+   "fix": "Do NOT move R24. Move R13 from TEMP to TEMP_ADC: 3V3-RT1-TEMP-R24-TEMP_ADC(C14)-R13-GND. Turn R13 by 180 degrees: pad 1 (TEMP_ADC) at (134.97,73.1), GND at (136.62,73.1). Add F.Cu (134.97,71.6)-(134.97,73.1); replace the TEMP track (136.63,71.6)-(136.63,73.1)-(137.5,73.3) by (136.63,71.6)-(137.5,72.4)-(137.5,73.3). No foreign copper within 0.6 mm, no new via, no part moved. Firmware adcToC(): r = 4700*(3.3/v-1) - 10000; r <= 0 counts as too hot (a shorted RT1 gives r = 0, log of 0); keep raw >= 1000; same in rawAt() of the test. Old firmware on the new board reads 50 C as 43.7 C and would switch off only near 59 C: make the release name PARK2 and remove the old .bin. Bring-up numbers change too: TEMP_ADC 100/109/119/135/153 mV at 18/20/22/25/28 C.",
+   "needs": "board, firmware, guide"
+  },
+  {
+   "id": "12-1",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "before first order",
+   "why": "Redid the fit. D404 pad 2 is open and the area is free, but the proposed 5V hole at x 181.5 cuts into the 20V pour on the underside (edge x 181.4), a 4.8 mm wide strip that carries supply current. park_heat.cpp counts strip.getLengthTotal(), so extra LEDs share the 80 mA once the length is set in WLED. Exceptions: LEDs wired but not entered in WLED, and LED types above 12 mA a color, are under-counted. An open DOUT when unused is harmless.",
+   "fix": "Three rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm at y 70.7, x 175.2 OUT, 177.7 GND, 180.2 5V: nearest part outline 1.75 mm, 20V pour 0.2 mm from the 5V ring on the underside before refill (move all three 0.3 mm left for more). DOUT 4 mm and 5V 7 mm route on top, no via. Mark as no part (not in BOM). Refill and DRC. Guide: same LED type only, at most 8, 100 nF each, raise the length in WLED, factory reset forgets it.",
+   "needs": "board"
+  },
+  {
+   "id": "9-7",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "before first order",
+   "why": "The board copper stays the same; part, turn and firmware change. The brightness claim is a little high: it uses the maximum. A sibling sheet of the same maker (SK6812MINIRGBW, web) gives white 1800 to 2525 mcd at 16.5 mA and 8 mA a color, so 62 mA gives about 21 to 30 lm, typically 25, against about 12 now: about twice, not 2.4. Color light per mA is the same. Protocol: G,R,B,W 32 bit, high needs 0.65 x VDD; WLED 16.0.1 has it on GPIO3 by DMA. Price in parts.db $0.134 against $0.033: +$1.62, $2.2 with duty. The 5050 -NW sheet itself could not be opened: pin order and turn NOT confirmed (two other SK6812RGBW sheets have pin 1 = VDD, which the README's half turn contradicts). Heat guard: it sees the color before WLED works out white and counts 12 mA for every channel. A pure white channel is under-counted by 27 %, and 'brighter' auto white by about 11 %, so it can pass the limit; 'accurate' is over-counted and too dim.",
+   "fix": "One question to the owner with the number: about twice the white light for $2.2 a park, no gain for strong colors. If yes: SKC6812RGBW-NW (C5348912), read its sheet for pin 1 first, change symbol pins, turn, LED type and park_heat (8 mA a color, 16.5 mA white, count after auto white). If no: nothing to do; the same pads allow it in a later order.",
+   "needs": "order notes, firmware"
+  },
+  {
+   "id": "12-3",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "low",
+   "when": "skip",
+   "why": "It fits (pads clear by more than 0.5 mm; IO2 6 mm with 3 vias, IO1 14 mm with 1 via, 3V3 9 mm with 2 vias in my router), and the boot levels are right. But module pads 17 and 22 are edge pads on the underside that the owner solders by hand, so a thin wire can go straight on them. Any sensor also needs a new firmware build with 90 % of flash used.",
+   "fix": "No pads. One line in the README: GPIO2 = module pad 17, GPIO1 = pad 22, signals must rest high at start.",
+   "needs": "guide"
+  },
+  {
+   "id": "3-5",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "low",
+   "when": "skip",
+   "why": "Own reading of its router: no path found. It hangs the only heat guard on a switched pin that also prints boot text, and it does not fit the divider of 1-3. 4 counts per 0.24 V is near the noise of this converter (guess).",
+   "fix": "Leave out. A meter on the last park's 20V hole does this once at set-up.",
+   "needs": "board"
+  },
+  {
+   "id": "15-3",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "low",
+   "when": "skip",
+   "why": "Reran the two-transistor model over threshold 0.5 to 1.7 V and 20/60 pF: 0 pulse 234 to 342 ns, 1 pulse 860 to 967 ns, inside the LED's 200 to 400 and 550 to 1200 ns. So it works on paper, but saves only about $4.5 to 6.4 an order, adds 25 mW all the time and new layout, and puts all LEDs of every park on a generic model.",
+   "fix": "Keep U5.",
+   "needs": "board"
+  },
+  {
+   "id": "15-1",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first order",
+   "why": "Recounted seams: 2, 5, 13, 29 for 3, 5, 10, 19 parks = 4, 10, 26, 58 plugs. Saves about $8 to 16 and 8 to 18 plugs of soldering. An empty side is the same as an open one (DETECT floats, gate held at 20 V). Not free: the layout is then fixed, and how a park rests without a plug on a side was not checked.",
+   "fix": "Guide: draw the layout, solder plugs only at the seams, keep side 1 of the charger park free. Buy the seam count plus 4, plus 4 for the tester (13-7).",
+   "needs": "guide"
+  },
+  {
+   "id": "15-2",
+   "same_as": [
+    "7-4"
+   ],
+   "verdict": "unproven",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first order",
+   "why": "Same as 7-4. The only source is an old undated forum answer; the order form was not seen. Five as the smallest board count is common knowledge, not checked here.",
+   "fix": "Cost table columns 5, 10, 20, note '3 finished = 5 assembled, about $100 before plugs are added; confirm on the form'. The two extra boards are the spare of 17-8 and the practice boards.",
+   "needs": "order notes"
+  },
+  {
+   "id": "7-4",
+   "same_as": [
+    "15-2"
+   ],
+   "verdict": "unproven",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first order",
+   "why": "See 15-2.",
+   "fix": "See 15-2.",
+   "needs": "order notes"
+  },
+  {
+   "id": "15-4",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "before first order",
+   "why": "Arithmetic holds: fixed cost (9.71+21.49+8) x 1.35 = $53 plus $20 to 45 shipping. For 3 to 5 parks there is nothing to decide. For 10, a pilot costs $81 to 106 more if good and saves $28 if not. For 19 it is about even at 55 %. It leaves out that a wrong value can be reworked on few boards but not on 20, and heat in a closed tile was never measured.",
+   "fix": "3 to 10 parks: one order, after the loose plug and breadboard tests. 19: order 5 first. In both cases buy plugs and modules for one park first, then finish one park fully.",
+   "needs": "order notes"
+  },
+  {
+   "id": "15-5",
+   "same_as": [],
+   "verdict": "refuted",
+   "severity": "drop",
+   "value": "low",
+   "when": "before first order",
+   "why": "fab/ORDER-NOTES.md already says: LEDs C22461793, ask for baking, 60 C for 24 h. What is true: that line sits in the hand section that make_fab.sh deletes.",
+   "fix": "Covered by 7-3.",
+   "needs": "order notes"
+  },
+  {
+   "id": "7-3",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first order",
+   "why": "Redid all: options say 'HAL lead-free' and name no color, the hand section prefers white; make_fab.sh line 13 deletes ORDER-NOTES.md, the hold line and the baking line with it; BOM has five TP rows without an order code; README 'Before an order' still talks of 12 spring pins a park and metal screws.",
+   "fix": "As proposed: a separate hold file printed on top by make_fab.sh, holding the hold, LED baking, hand parts and J1 slots; one color + finish pair; TP1 to TP5 and the new J9 kept out of the BOM; delete the old README lines. Needed now, because a last board revision will remake the package.",
+   "needs": "order notes"
+  },
+  {
+   "id": "7-1",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Reran geo.py: no contact when the plug is pulled back 0.1 to 0.5 mm, lifted 0.15 mm or tipped 1 degree. setup-guide part 0 does tin one pad first and then slides the plug over it. Solder heights are estimates.",
+   "fix": "As proposed: no tinning first, a strip of polyimide tape over plug and guide, press forward and down, one leg at each end, check, tape and guide off, solder the rest. Try on a practice board.",
+   "needs": "guide"
+  },
+  {
+   "id": "7-2",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "low",
+   "when": "before first power-up",
+   "why": "Source read: SLIP changes only cheeks and pocket ends; pocket height is fixed 0.1 to 3.85.",
+   "fix": "Separate TAB_SLIP, POCKET_SLIP, POCKET_HEIGHT; 0.3 mm chamfer at the pocket mouth.",
+   "needs": "print"
+  },
+  {
+   "id": "7-5",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Guide side 1 ends at x 167.5, USB-C outline starts at 171.5; the shelf is 5.0 mm below the board's top on all four, so the board stands level. With 15-1 some sides have no plug: put empty guides there as feet.",
+   "fix": "Print four, tape all plugs, solder in one set-up.",
+   "needs": "print, guide"
+  },
+  {
+   "id": "7-6",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Right: 20 V request, 5 V and 3.3 V need no firmware and R9 holds LED data low. One catch: without the module U3 has almost no load, so 3.3 V may read somewhat high (the AMS1117 sheet asks 5 to 10 mA of load).",
+   "fix": "Step 0 as proposed; accept 3.2 to 3.45 V on TP3 without the module, 3.20 to 3.40 V with it. Do not skip 13-1 afterwards: this does not test plugs.",
+   "needs": "guide"
+  },
+  {
+   "id": "7-7",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first order",
+   "why": "Fits the hold in the order notes and costs one evening against $132 to 188 of boards. A 1:1 paper print of the footprint under a real plug already settles the pad pitch.",
+   "fix": "Buy 4 loose plugs, paper print first, then two printed tabs for the lowering test. The current and hot pull tests (S6.PIN, S6.MAKEBREAK) still need plugs with wires.",
+   "needs": "print"
+  },
+  {
+   "id": "13-1",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "setup-guide goes from adapter-only part 1 straight to 'Join the parks'; 'Check the first time, on one park alone' covers 20V IN once, not each park and not the sides.",
+   "fix": "New guide step per park, 2 minutes: adapter off, ohms, charger into this park alone, 20V IN 19 to 21 V, 5 V, 3.3 V, open sides under 0.5 V, then the side tester of 13-7.",
+   "needs": "guide"
+  },
+  {
+   "id": "13-7",
+   "same_as": [
+    "17-2"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Ran the self-hearing program: number accepted after 5.3 s, state PARK, no bad contact, 'odd' set. Merge with 17-2. The plug version needs no print and also loads the real contact; it uses one of 10 joins of each side, and the tester wears out after 10 to 20 parks.",
+   "fix": "Up to 10 parks: four spare plugs with legs 3 and 4 joined, LED + 10k from 1 to 2. Above that the clip of 17-2. Cover the 20 V legs.",
+   "needs": "guide"
+  },
+  {
+   "id": "17-2",
+   "same_as": [
+    "13-7"
+   ],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "later",
+   "why": "Same loop as 13-7. HERE and DETECT are contacts 4 and 3 with GND beside them, so a slipped clip meets ground, not 20 V. The script is comfort for 10 or more parks.",
+   "fix": "One tool: tester of 13-7 now; script with log.csv only if 10 or more parks are built.",
+   "needs": "guide"
+  },
+  {
+   "id": "17-1",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "medium",
+   "when": "before first order",
+   "why": "plan.json: 139 checks, 30 with thermocouple or camera; exactly four start 'BEFORE boards are ordered' and sit in S6, the last stage.",
+   "fix": "A 'who' field (order / first board / every park), order rows first, one page for each park.",
+   "needs": "guide"
+  },
+  {
+   "id": "17-3",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "Recomputed 117/129/148/170 mV at 20/22/25/28 C against a window of 131 to 166 mV. 3V3 window 3.23 to 3.37 V is tighter than the part. LED budget is 80 - 16 - 2 = 62 mA over black.",
+   "fix": "If 1-3 is done the table changes: TEMP_ADC 91/100/109/119/135/153/165 mV at 16/18/20/22/25/28/30 C, and TEMP is 3.13 times that. 3V3 3.20 to 3.40 V. LEDs about 60 mA more than black.",
+   "needs": "guide"
+  },
+  {
+   "id": "1-1",
+   "same_as": [
+    "17-4"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "plan.md S3 says 'Powered as at the end of stage 2' (19 V) and then plugs in the adapter; J7 pin 1 goes straight to 5V; the setup guide has it right.",
+   "fix": "S3: 19 V supply off and disconnected, adapter only, hold BUTTON, then plug the adapter in. For a serial log on the charger: GND and RX only.",
+   "needs": "guide"
+  },
+  {
+   "id": "17-4",
+   "same_as": [
+    "1-1"
+   ],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Same as 1-1.",
+   "fix": "See 1-1.",
+   "needs": "guide"
+  },
+  {
+   "id": "1-2",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "The park's need is right by my sum (module 80 mA average, LEDs 16 mA and more, peaks far higher). The 50 to 75 mA figures are the finder's web reading, not repeated here. The wire is usually USB's own 5 V, so it may well work.",
+   "fix": "Guide: clip with an adapter good for 500 mA or more is the normal way; Tag-Connect only for a repair.",
+   "needs": "guide"
+  },
+  {
+   "id": "6-2",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "improve",
+   "value": "medium",
+   "when": "later",
+   "why": "Guide has no word on a metal table (searched). The physics is sound; the dB figures are a model of another antenna.",
+   "fix": "One sentence under Rules and one line in S6.WIFI.",
+   "needs": "guide"
+  },
+  {
+   "id": "17-6",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "improve",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "wled.h: PIN empty by default, and /update and settings check correctPIN; same-subnet rule only otherwise. Needs someone on the home network, so it is not urgent.",
+   "fix": "Set a 4 digit PIN through WLED_PIN in a private build file. First check that Wi-Fi setup on a new park and the updater still work with it.",
+   "needs": "firmware"
+  },
+  {
+   "id": "17-7",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "medium",
+   "when": "before first power-up",
+   "why": "VERSION 2605010 and release PARK are the same for every build; platformio.ini has library links into /tmp/fw; gzip gives 698,666 bytes.",
+   "fix": "Now: PARK_REV on the Info page and the full source archive, because 1-3 makes two firmwares that must not be mixed. The update script is for later.",
+   "needs": "firmware"
+  },
+  {
+   "id": "17-8",
+   "same_as": [],
+   "verdict": "partly",
+   "severity": "idea",
+   "value": "medium",
+   "when": "before first order",
+   "why": "A spare comes free if 5 or 20 must be assembled anyway (15-2), else about $11. Module: +$0.74 each (C82891 $2.89 against $2.15). Certificate and legal points are the finder's own reading, not confirmed.",
+   "fix": "Count the spare in the board number. Keep the DOIT module for home use.",
+   "needs": "order notes"
+  },
+  {
+   "id": "14-1",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "should_fix",
+   "value": "high",
+   "when": "before first power-up",
+   "why": "Source read: parkCapMa uses anyBad() only; MQTT sends temperature and place, no warning. (Firmware detail left to that sceptic.)",
+   "fix": "As proposed; with 16-1 the charger park can also act on it.",
+   "needs": "firmware"
+  },
+  {
+   "id": "14-architecture",
+   "same_as": [],
+   "verdict": "confirmed",
+   "severity": "idea",
+   "value": "high",
+   "when": "before first order",
+   "why": "Agree with the verdict: one ESP8266 in every park. One Wi-Fi park with followers saves only $7 at 5 and $17 at 10 parks (finder's sum), still needs a processor in each park for its heat guard, and the third contact pair would need a new data circuit. Good for a first order of 3 to 5, not for 19 at once.",
+   "fix": "Keep. No change.",
+   "needs": "board"
+  }
+ ],
+ "new_findings": [
+  {
+   "id": "19-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "One last board revision is worth it, with exactly three small changes that fit together",
+   "where": "top.py R15, R13, new J9; layout",
+   "evidence": "16-1 is a value, 1-3 is one part turned and two short tracks, 12-1 is three holes and 11 mm of track on top. They touch SAY, TEMP_ADC and D404.DOUT: no shared net, pin or area. All found free in board.e.json (scratch-19/a.py, b.py). Pours were not refilled and DRC was not run.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_owner": "A way to restart or darken the other parks, a heat guard that fails dark, and holes for a campfire light, at no extra cost.",
+   "fix": "Rev T = R15 10k + R13 turned to TEMP_ADC + J9 three holes + TP1-5 and J9 out of the BOM. Then ERC, DRC on refilled copper, limits and circuit gate, fab package again; firmware with the new divider and release name PARK2 in the same commit. Not in it: 3-2, 3-5, 12-3, 15-3. LED type is a separate question to the owner (9-7) and needs no copper.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "effort": "a day",
+   "conflicts_with": "",
+   "confidence": 0.85
+  },
+  {
+   "id": "19-2",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "If the thermistor divider changes, the firmware file now in the repository becomes unsafe on the new board",
+   "where": "firmware/build/park-wled-16.0.1.bin, WLED_RELEASE_NAME",
+   "evidence": "Old formula on the new divider: true 25/50/60 C reads 23.0/43.7/50.6 C, so the 50 C cut-off comes at 59 to 60 C. WLED's check accepts any file named PARK.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_owner": "A later update cannot quietly weaken the heat guard.",
+   "fix": "Release name PARK2, delete the old .bin in the same commit, show board and firmware revision on the Info page, and compare the reading with the room (setup guide step 8). Applies only if 1-3 is done.",
+   "needs": "firmware",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.9
+  }
+ ],
+ "conflicts": [
+  "3-2 against 16-1: both act on a hot set; do 16-1 only. Doing both would move SAY to GPIO15 and change the same firmware twice.",
+  "1-3 against 3-5: 3-5 switches the divider that 1-3 rebuilds; do 1-3.",
+  "1-3 against 17-3: the TEMP table must use the new divider.",
+  "1-3 against the present firmware file: must change together (19-2).",
+  "3-5 against 12-3: both want GPIO1.",
+  "12-1 against 9-7: lights added later must be the same LED type as the grid.",
+  "15-1 against 13-7, 7-5: sides without a plug need no tester, but an empty guide as a foot.",
+  "15-4 against 14 and 17-8 (small first order): 3 to 10 parks one order, 19 parks 5 first.",
+  "7-3 against 15-5: the baking line exists but is deleted at the next package run."
+ ],
+ "not_settled": [
+  "Pin 1 and white brightness of SKC6812RGBW-NW (sheet not reachable)",
+  "CH224A after a 20 to 5 V command",
+  "JLCPCB quantity rule",
+  "DRC with refilled pours for the three changes",
+  "Real transistors in 16-1"
+ ],
+ "top5": [
+  "16-1: one resistor value lets the charger park restart or darken all other parks, with no copper change.",
+  "7-3: the order papers contradict each other and the hold and the baking note vanish at the next package run.",
+  "1-3: turning R13 to the other side of R24 makes the heat guard fail dark; new firmware must go with it (19-2).",
+  "7-7: four loose plugs and a paper print test the one unproven footprint before the boards are paid.",
+  "13-1 with 13-7: each park is proven alone on 20 V, all four sides, before it can take down the set."
+ ]
+}
