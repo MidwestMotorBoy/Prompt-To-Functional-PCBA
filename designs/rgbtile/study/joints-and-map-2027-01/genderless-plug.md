@@ -1,0 +1,20 @@
+# Genderless plug and flat block (2027-01-01 night)
+Logan: keep the spring on round post as a backup, "the round surface for the spring contacts just doesn't seem like the best idea". Nothing measured.
+
+**Corrects `mated.md`:** it said no part has an upright blade in a fork open at front, top and bottom. These do, and one part mates with itself.
+
+| | TE 1971567-3 (6 way, 3 mm, tin) | TE 2213611-3 (gold, pegs) | Amphenol RotaConnect 10120045 |
+|---|---|---|---|
+| Digi-Key stock, price at 50 | 11,446, $1.07 | 7,749, $1.57 at 250 | 4 way: 464, $0.75 at 250; 6 way not listed |
+| Rating | 3 A, 300 V UL, 50 V TUV | same | 5 A, 125 V |
+| Mating cycles | **not found** | not found | 10 or more (GS-12-1079), 20 (brochure); TE's 4 mm sister: 10 |
+
+- Mates sideways and straight down if the boards stand 2.4 mm apart (TE brochure 7-1773456-9); 0.2 mm allows sideways only. So a tile can be lowered into a corner and lifted out of the middle.
+- Turned half round, position 1 meets 6, 2 meets 5, 3 meets 4: 20V, GND, HERE, DETECT, GND, 20V works with the present side circuit.
+- Amphenol drawing 10120045-400C: fingers 2.9 in slots 3.1 wide, 45 degree tips of about 0.5 mm on both parts: lead-in about +/-1.0 sideways (read off the drawing), +/-0.1 once in. Height 3.7, overlap 4.4. No maker gives a misalignment figure.
+- So the board must float about 1 mm in the print and let the plugs line it up. Print change, not checked with 3D Print Slop.
+- JLCPCB has almost none (C591270, 4 way, 30): needs JLCPCB global sourcing. Extra for 10 parks about $35 by parts price and duty, shipping not known.
+- Missing: TE drawing 1971567, specs 108-106050 and 114-106050 (cycles, force, misalignment).
+
+**Flat block:** XFCN TS7050050-0500, C46971084, 5 x 5 x 5 mm nickel-plated brass, two faces flat, two drilled; 29,366 in stock, $0.136 at 50. Replaces the post; same springs. Comes with a screw that must be dealt with. 6 mm spacing leaves 1 mm between blocks. Top is 1.2 mm above the spring nose, height need is +/-0.95. About $5 more for 10 parks.
+Not usable: push-on tabs (hole where the spring lands, C55629731), M3 bridges (feet stick out 2.3 mm in front, C481441).
