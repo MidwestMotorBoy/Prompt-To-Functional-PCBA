@@ -187,7 +187,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - A Wi-Fi module (ESP-12F, ESP8266) in every tile instead of one dimmer (TLC555 and knob).
 - No DIM or DATA wire between tiles: the parks talk over Wi-Fi. A side has three circuits: ground, DETECT/HERE, 20 V.
 - Square 4 inch tile and one board per tile (Logan, 2026-12-31) instead of a round 150 mm board; 16 LEDs in an even 4 x 4 grid.
-- The Wi-Fi module lies on the underside (Logan, 2027-01-01), the only part there, so that the grid has no gap. It is 3.5 mm tall, 9.5 mm above the table. 3D Print Slop checked it against their model: no printed part changes.
+- **Until rev T (on top since rev U):** the Wi-Fi module lies on the underside (Logan, 2027-01-01), the only part there, so that the grid has no gap. It is 3.5 mm tall, 9.5 mm above the table. 3D Print Slop checked it against their model: no printed part changes.
 - No sockets, link boards or wires: spring pins and gold cards at the board's edge, dead on a park until a neighbor is there.
 - On the power board: no fuse and no switch. The charger is the limit, and pulling its plug is the off switch. 17 parts, all large enough to solder by hand.
 - RGB LEDs without a separate white (Logan, 2026-12-31, for cost). White is mixed from the three colors and has no fixed color temperature.
@@ -252,7 +252,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 Read `order-hold.md` (printed on top of `fab/ORDER-NOTES.md`) and the checks marked FIRST in `bringup/plan.md`. Nothing has been uploaded; JLCPCB's own check and the turn of every part in its preview are still to do. If JLCPCB asks for Standard assembly, the board also needs rails.
 
 ## Wi-Fi module
-- On the underside and left out of the factory's parts list: JLCPCB charges about $70 more per order of five to place parts on both sides, so Logan solders it by hand (2026-12-31): 22 pads, 2 mm apart. Solder it after the factory has placed the top side. For factory placement, delete the field `ByHand` at U4 in `top.py` and make `fab/` again; the top-only rule then needs Logan's word, because the gate fails on a bottom part.
+- **Until rev T (rev U: on top, fitted by the factory):** on the underside and left out of the factory's parts list: JLCPCB charges about $70 more per order of five to place parts on both sides, so Logan solders it by hand (2026-12-31): 22 pads, 2 mm apart. Solder it after the factory has placed the top side. For factory placement, delete the field `ByHand` at U4 in `top.py` and make `fab/` again; the top-only rule then needs Logan's word, because the gate fails on a bottom part.
 - First firmware through four holes (J7) or the Tag-Connect pads on the underside (J8, TC2030-NL, no part to buy per board). J8, since rev S: 1 5 V, 2 GPIO0 (BUTTON) through 1k, 3 module TX, 4 module RX, 5 GND, 6 reset through 1k. This matches Tag-Connect's USB serial cable with 5 V power and 3.3 V signals, [TC2030-NL-FTDI-TTL-232R-3V3](https://www.tag-connect.com/?p=112535). A plain TC2030 cable on any such adapter with DTR on pin 2 and RTS on pin 6 should load firmware without the button (the usual esptool wiring; not tried).
 - LED data is on GPIO3. WLED's usual GPIO2 also drives the module's own blue light, which would shine inside the tile.
 - C19949064 (DOIT) is in the parts list. C82891 (Ai-Thinker) has the same pads and costs about 0.74 dollars more. DOIT's data sheet lists no radio certification.
