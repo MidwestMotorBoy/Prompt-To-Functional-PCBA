@@ -1788,6 +1788,327 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "C16": {
+   "value": "1u 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "C17": {
+   "value": "1u 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
+  "D2": {
+   "value": "SMAJ20A",
+   "footprint": "Diode_SMD:D_SMA",
+   "lib": "Device:D_Zener",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C41376408",
+    "MPN": "SMAJ20A",
+    "Notes": "one-way surge clamp, drawn as a zener",
+    "Footprint": "Diode_SMD:D_SMA",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C41376408",
+    "MPN": "SMAJ20A",
+    "Notes": "one-way surge clamp, drawn as a zener",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "diode",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "D3": {
+   "value": "1N4148WS",
+   "footprint": "Diode_SMD:D_SOD-323",
+   "lib": "Device:D",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C2128",
+    "MPN": "1N4148WS",
+    "Footprint": "Diode_SMD:D_SOD-323",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C2128",
+    "MPN": "1N4148WS",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "diode",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "J1": {
+   "value": "USB-C 6P",
+   "footprint": "rgbset:USB_C_6P_HH-Y026X",
+   "lib": "Connector:USB_C_Receptacle_PowerOnly_6P",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C52711237",
+    "MPN": "HH 6P TYPE-C(Y026X)",
+    "Footprint": "rgbset:USB_C_6P_HH-Y026X",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C52711237",
+    "MPN": "HH 6P TYPE-C(Y026X)",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "usb universal serial bus type-C power-only charging-only 6P 6C",
+    "ki_fp_filters": "USB*C*Receptacle*"
+   }
+  },
+  "Q6": {
+   "value": "HL3407A",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_FET:Si2319CDS",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C28646269",
+    "MPN": "HL3407A",
+    "Notes": "lets power in and never out: an unused USB-C socket stays dead, and two chargers cannot feed each other",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C28646269",
+    "MPN": "HL3407A",
+    "Notes": "lets power in and never out: an unused USB-C socket stays dead, and two chargers cannot feed each other",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "P-Channel MOSFET",
+    "ki_fp_filters": "SOT?23*"
+   }
+  },
+  "Q7": {
+   "value": "MMBT3906",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "lib": "Transistor_BJT:MMBT3906",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C7420354",
+    "MPN": "MMBT3906",
+    "Footprint": "Package_TO_SOT_SMD:SOT-23",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C7420354",
+    "MPN": "MMBT3906",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "PNP Transistor",
+    "ki_fp_filters": "SOT?23*"
+   }
+  },
+  "R17": {
+   "value": "120k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C25808",
+    "MPN": "0603WAF1203T5E",
+    "Notes": "120k asks for 20 V",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25808",
+    "MPN": "0603WAF1203T5E",
+    "Notes": "120k asks for 20 V",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R18": {
+   "value": "100k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R19": {
+   "value": "18k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C25810",
+    "MPN": "0603WAF1802T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25810",
+    "MPN": "0603WAF1802T5E",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R20": {
+   "value": "27k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R21": {
+   "value": "220k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C22961",
+    "MPN": "0603WAF2203T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C22961",
+    "MPN": "0603WAF2203T5E",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R22": {
+   "value": "100k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C25803",
+    "MPN": "0603WAF1003T5E",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R23": {
+   "value": "100R 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C22775",
+    "MPN": "0603WAF1000T5E",
+    "Notes": "tilts the comparison by 75 mV, so that no mix of parts can hold Q6 on by itself",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C22775",
+    "MPN": "0603WAF1000T5E",
+    "Notes": "tilts the comparison by 75 mV, so that no mix of parts can hold Q6 on by itself",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "U6": {
+   "value": "CH224A",
+   "footprint": "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm",
+   "lib": "rgbpower:CH224A",
+   "sheet": "/USB-C input/",
+   "fields": {
+    "LCSC": "C42459160",
+    "MPN": "CH224A",
+    "Footprint": "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C42459160",
+    "MPN": "CH224A",
+    "Sheetname": "USB-C input",
+    "Sheetfile": "usb.kicad_sch"
+   }
+  },
   "C1": {
    "value": "10u 50V",
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
@@ -4088,6 +4409,157 @@
     "SW_5"
    ]
   ],
+  "/USB-C input/CC1": [
+   [
+    "J1",
+    "A5",
+    "CC1_A5"
+   ],
+   [
+    "U6",
+    "7",
+    "CC1_7"
+   ]
+  ],
+  "/USB-C input/CC2": [
+   [
+    "J1",
+    "B5",
+    "CC2_B5"
+   ],
+   [
+    "U6",
+    "6",
+    "CC2_6"
+   ]
+  ],
+  "/USB-C input/PD_CFG": [
+   [
+    "R17",
+    "1",
+    ""
+   ],
+   [
+    "U6",
+    "9",
+    "CFG1_9"
+   ]
+  ],
+  "/USB-C input/PD_DPDM": [
+   [
+    "U6",
+    "4",
+    "DP_4"
+   ],
+   [
+    "U6",
+    "5",
+    "DM_5"
+   ]
+  ],
+  "/USB-C input/USB_GATE": [
+   [
+    "Q6",
+    "1",
+    "G_1"
+   ],
+   [
+    "Q7",
+    "3",
+    "C_3"
+   ],
+   [
+    "R21",
+    "1",
+    ""
+   ],
+   [
+    "R22",
+    "2",
+    ""
+   ]
+  ],
+  "/USB-C input/USB_NODE": [
+   [
+    "D3",
+    "1",
+    "K_1"
+   ],
+   [
+    "Q7",
+    "1",
+    "B_1"
+   ],
+   [
+    "R20",
+    "1",
+    ""
+   ]
+  ],
+  "/USB-C input/USB_SENSE": [
+   [
+    "D3",
+    "2",
+    "A_2"
+   ],
+   [
+    "R23",
+    "2",
+    ""
+   ]
+  ],
+  "/USB-C input/VBUS": [
+   [
+    "C16",
+    "1",
+    ""
+   ],
+   [
+    "C17",
+    "1",
+    ""
+   ],
+   [
+    "D2",
+    "1",
+    "K_1"
+   ],
+   [
+    "J1",
+    "A9",
+    "VBUS_A9"
+   ],
+   [
+    "J1",
+    "B9",
+    "VBUS_B9"
+   ],
+   [
+    "Q6",
+    "3",
+    "D_3"
+   ],
+   [
+    "R18",
+    "1",
+    ""
+   ],
+   [
+    "R23",
+    "1",
+    ""
+   ],
+   [
+    "U6",
+    "1",
+    "VHV_1"
+   ],
+   [
+    "U6",
+    "8",
+    "VBUS_8"
+   ]
+  ],
   "/Wi-Fi control/BOOT_HIGH": [
    [
     "R16",
@@ -4653,7 +5125,22 @@
     "E_2"
    ],
    [
+    "Q6",
+    "2",
+    "S_2"
+   ],
+   [
+    "Q7",
+    "2",
+    "E_2"
+   ],
+   [
     "R1",
+    "1",
+    ""
+   ],
+   [
+    "R22",
     "1",
     ""
    ],
@@ -4728,6 +5215,23 @@
     "IN_3"
    ]
   ],
+  "CHARGER": [
+   [
+    "R18",
+    "2",
+    ""
+   ],
+   [
+    "R19",
+    "1",
+    ""
+   ],
+   [
+    "U4",
+    "7",
+    "GPIO13_7"
+   ]
+  ],
   "GND": [
    [
     "B13",
@@ -4796,6 +5300,16 @@
    ],
    [
     "C14",
+    "2",
+    ""
+   ],
+   [
+    "C16",
+    "2",
+    ""
+   ],
+   [
+    "C17",
     "2",
     ""
    ],
@@ -4915,6 +5429,11 @@
     "VSS_3"
    ],
    [
+    "D2",
+    "2",
+    "A_2"
+   ],
+   [
     "D201",
     "3",
     "VSS_3"
@@ -4973,6 +5492,21 @@
     "D404",
     "3",
     "VSS_3"
+   ],
+   [
+    "J1",
+    "A12",
+    "GND_A12"
+   ],
+   [
+    "J1",
+    "B12",
+    "GND_B12"
+   ],
+   [
+    "J1",
+    "SH",
+    "SHIELD_SH"
    ],
    [
     "J11",
@@ -5045,7 +5579,27 @@
     ""
    ],
    [
+    "R17",
+    "2",
+    ""
+   ],
+   [
+    "R19",
+    "2",
+    ""
+   ],
+   [
     "R2",
+    "2",
+    ""
+   ],
+   [
+    "R20",
+    "2",
+    ""
+   ],
+   [
+    "R21",
     "2",
     ""
    ],
@@ -5128,6 +5682,11 @@
     "U5",
     "3",
     "GND_3"
+   ],
+   [
+    "U6",
+    "11",
+    "GND_11"
    ]
   ],
   "HEARD1": [
@@ -5556,13 +6115,6 @@
     "GPIO10_12"
    ]
   ],
-  "unconnected-(U4-GPIO13-Pad7)": [
-   [
-    "U4",
-    "7",
-    "GPIO13_7"
-   ]
-  ],
   "unconnected-(U4-MISO-Pad10)": [
    [
     "U4",
@@ -5582,6 +6134,27 @@
     "U4",
     "14",
     "SCLK_14"
+   ]
+  ],
+  "unconnected-(U6-CFG2-Pad2)": [
+   [
+    "U6",
+    "2",
+    "CFG2_2"
+   ]
+  ],
+  "unconnected-(U6-CFG3-Pad3)": [
+   [
+    "U6",
+    "3",
+    "CFG3_3"
+   ]
+  ],
+  "unconnected-(U6-PG-Pad10)": [
+   [
+    "U6",
+    "10",
+    "PG_10"
    ]
   ]
  }

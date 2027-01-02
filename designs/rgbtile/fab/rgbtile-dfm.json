@@ -18,23 +18,35 @@
    100.0
   ],
   "copper_layers": 2,
-  "holes": 359,
+  "holes": 381,
   "min_drill": 0.3,
   "large_pads": [
    {
-    "pad": "B12.1, net DETECT1",
+    "pad": "B23.1, net GND",
     "mm2": 8.59,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "J12.MP, net unconnected-(J12-PadMP)",
-    "mm2": 6.46,
+    "pad": "B32.1, net DETECT3",
+    "mm2": 8.59,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "B43.1, net GND",
+    "pad": "D2.1, net VBUS",
+    "mm2": 4.45,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "D2.2, net GND",
+    "mm2": 4.45,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "B12.1, net DETECT1",
     "mm2": 8.59,
     "paste": 1.0,
     "vias": 0
@@ -46,44 +58,38 @@
     "vias": 0
    },
    {
-    "pad": "B41.1, net EDGE4",
+    "pad": "B13.1, net GND",
     "mm2": 8.59,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "B31.1, net EDGE3",
+    "pad": "B22.1, net DETECT2",
     "mm2": 8.59,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "J41.MP, net unconnected-(J41-PadMP)",
+    "pad": "B43.1, net GND",
+    "mm2": 8.59,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "J22.MP, net unconnected-(J22-PadMP)",
     "mm2": 6.46,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "B23.1, net GND",
-    "mm2": 8.59,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B42.1, net DETECT4",
-    "mm2": 8.59,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "J21.MP, net unconnected-(J21-PadMP)",
+    "pad": "J32.MP, net unconnected-(J32-PadMP)",
     "mm2": 6.46,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "J11.MP, net unconnected-(J11-PadMP)",
-    "mm2": 6.46,
+    "pad": "U3.2, net 3V3",
+    "mm2": 7.38,
     "paste": 1.0,
     "vias": 0
    },
@@ -100,20 +106,32 @@
     "vias": 0
    },
    {
-    "pad": "U3.2, net 3V3",
-    "mm2": 7.38,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "J32.MP, net unconnected-(J32-PadMP)",
+    "pad": "J12.MP, net unconnected-(J12-PadMP)",
     "mm2": 6.46,
     "paste": 1.0,
     "vias": 0
    },
    {
-    "pad": "B32.1, net DETECT3",
+    "pad": "B42.1, net DETECT4",
     "mm2": 8.59,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "J11.MP, net unconnected-(J11-PadMP)",
+    "mm2": 6.46,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "B31.1, net EDGE3",
+    "mm2": 8.59,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "J21.MP, net unconnected-(J21-PadMP)",
+    "mm2": 6.46,
     "paste": 1.0,
     "vias": 0
    },
@@ -124,26 +142,20 @@
     "vias": 0
    },
    {
-    "pad": "B13.1, net GND",
+    "pad": "B41.1, net EDGE4",
     "mm2": 8.59,
+    "paste": 1.0,
+    "vias": 0
+   },
+   {
+    "pad": "J41.MP, net unconnected-(J41-PadMP)",
+    "mm2": 6.46,
     "paste": 1.0,
     "vias": 0
    },
    {
     "pad": "B33.1, net GND",
     "mm2": 8.59,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "B22.1, net DETECT2",
-    "mm2": 8.59,
-    "paste": 1.0,
-    "vias": 0
-   },
-   {
-    "pad": "J22.MP, net unconnected-(J22-PadMP)",
-    "mm2": 6.46,
     "paste": 1.0,
     "vias": 0
    }
@@ -224,20 +236,20 @@
    "check": "edge",
    "severity": "warn",
    "layer": "top copper",
-   "what": "copper 0.229 mm from the edge (B21.1, net EDGE2)",
+   "what": "copper 0.229 mm from the edge (B22.1, net DETECT2)",
    "at": [
     196.352,
-    116.243
+    109.943
    ]
   },
   {
    "check": "edge",
    "severity": "warn",
    "layer": "top copper",
-   "what": "copper 0.229 mm from the edge (B22.1, net DETECT2)",
+   "what": "copper 0.229 mm from the edge (B21.1, net EDGE2)",
    "at": [
     196.352,
-    109.943
+    116.243
    ]
   },
   {
@@ -254,16 +266,6 @@
    "check": "edge",
    "severity": "warn",
    "layer": "top copper",
-   "what": "copper 0.229 mm from the edge (B41.1, net EDGE4)",
-   "at": [
-    103.648,
-    83.643
-   ]
-  },
-  {
-   "check": "edge",
-   "severity": "warn",
-   "layer": "top copper",
    "what": "copper 0.229 mm from the edge (B42.1, net DETECT4)",
    "at": [
     103.648,
@@ -271,23 +273,13 @@
    ]
   },
   {
-   "check": "paste",
+   "check": "edge",
    "severity": "warn",
-   "layer": "top paste",
-   "what": "SMD pad with no paste (TP5.1, net LED_DATA, 1.76 mm2): check it is a test pad or meant to be bare",
+   "layer": "top copper",
+   "what": "copper 0.229 mm from the edge (B41.1, net EDGE4)",
    "at": [
-    175.4,
-    116.4
-   ]
-  },
-  {
-   "check": "paste",
-   "severity": "warn",
-   "layer": "top paste",
-   "what": "SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare",
-   "at": [
-    160.4,
-    100.0
+    103.648,
+    83.643
    ]
   },
   {
@@ -314,10 +306,30 @@
    "check": "paste",
    "severity": "warn",
    "layer": "top paste",
+   "what": "SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    160.4,
+    100.0
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
    "what": "SMD pad with no paste (TP3.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare",
    "at": [
     127.1,
     95.8
+   ]
+  },
+  {
+   "check": "paste",
+   "severity": "warn",
+   "layer": "top paste",
+   "what": "SMD pad with no paste (TP5.1, net LED_DATA, 1.76 mm2): check it is a test pad or meant to be bare",
+   "at": [
+    175.4,
+    116.4
    ]
   }
  ]

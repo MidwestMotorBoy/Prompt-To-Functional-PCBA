@@ -2,9 +2,9 @@
 from board import *
 TITLE_TEXT = "Power"
 def draw(s):
-    s.head(purpose="Top: this park takes 20 V straight from its sides, makes 5 V, and feeds the LEDs. Middle: 3.3 V for the Wi-Fi module. Bottom: the temperature sensor. There is no fuse: the USB charger's own limit is the only protection.")
+    s.head(purpose="Top: this park takes 20 V from its sides or its USB-C socket, makes 5 V, and feeds the LEDs. Middle: 3.3 V for the Wi-Fi module. Bottom: the temperature sensor. There is no fuse: the USB charger's own limit is the only protection.")
     gnd = lambda x, y: s.gnd("GND", (x, y))
-    s.title("20 V from the sides", 8, 17); s.pwr("20V", (10, 24)); s.w((10, 24), (44, 24), bold=True)
+    s.title("20 V from a side or USB", 8, 17); s.pwr("20V", (10, 24)); s.w((10, 24), (44, 24), bold=True)
     s.v("C1", 21, 24, 31, text="l"); gnd(21, 31); s.v("C2", 26, 24, 31, text="r"); gnd(26, 31); s.v("D1", 33, 24, 31, text=(33, 35.5, "c")); gnd(33, 31)
     s.para("If a tile is ever yanked sideways and gets 20 V backwards, D1 takes the current until the charger cuts off.", 8, 39.5, 26)
     s.title("20 V to 5 V, 2 A converter", 36, 17); s.chain(["R1", "R2"], 40, 24, 38); gnd(40, 38);

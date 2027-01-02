@@ -41,6 +41,7 @@ for k, a in enumerate((180, 90, 0, -90), 1):
     S = lambda t, r: (r * round(math.sin(math.radians(a)), 9) + t * round(math.cos(math.radians(a)), 9), r * round(math.cos(math.radians(a)), 9) - t * round(math.sin(math.radians(a)), 9))
     side(k, a, S, globals())
 out = unary_union([box(-H, -H, H, H), box(-TAB, -FACE, TAB, FACE), box(-FACE, -TAB, FACE, TAB)])
+out = unary_union([out - box(20, -60, 30, -42.5), box(19, -49.1, 33, -40)])       # the USB-C shelf beside side 1: a charger's plug is 12.4 mm wide, the tile's magnet starts at 33
 for a in (180, 90, 0, -90):                                         # a 3 mm notch for the stub of each post
     for t in NOTCHES: out -= Polygon([(round(x, 6), round(y, 6)) for x, y in (rot(q, a) for q in ((t - 1.5, POST - 1.5), (t + 1.5, POST - 1.5), (t + 1.5, FACE + 1), (t - 1.5, FACE + 1)))])
 U4, TH = (-24.75, -24.75), 45; M = lambda x, y: rot((-x, y), TH, U4)          # the module lies on the underside, so its own x is mirrored
@@ -48,7 +49,7 @@ ant = Polygon([M(-15, -5.4), M(15, -5.4), M(15, -40), M(-15, -40)]).union(Polygo
 field = out.buffer(-.6) - ant
 for l in (F, B): Z("GND", 0, field, layer=l)
 Z("20V", 5, box(-6, -RO, RO, -RI), box(RI, -RO, RO, RO), box(-RO, RI, RO, RO), box(-RO, -6, -RI, RO))
-via("GND", *[(x, y) for x, y in ((24.5, -38.8), (38.8, -24.5), (24.5, 38.8), (38.8, 24.5), (-24.5, 37), (-37, 24.5), (40.5, -30), (30, -40.5), (40.5, 30), (30, 40.5), (-40.5, 30), (-30, 40.5))], (-38.4, -9.9), (-38.4, -8.7))
+via("GND", *[(x, y) for x, y in ((24.5, 38.8), (38.8, 24.5), (-24.5, 37), (-37, 24.5), (40.5, 30), (30, 40.5), (-40.5, 30), (-30, 40.5))], (-38.4, -9.9), (-38.4, -8.7))
 
 
 # ---- wider 20 V corners on both layers, open at the antenna corner. 5.2 mm away from the screws, whose heads may be metal
@@ -58,7 +59,7 @@ for sx, sy in ((1, -1), (1, 1), (-1, 1)):
     c = [(6.2, 31.4), (31.4, 31.4), (31.4, 6.2), (W_, 6.2), (W_, W_), (6.2, W_)]
     Z("20V", 6, Polygon([(sx * x, sy * y) for x, y in c]) - screw, layer=B)
     Z("20V", 6, Polygon([(sx * x, sy * y) for x, y in ((16.5, 31.6), (31.6, 31.6), (31.6, 16.5), (35.9, 16.5), (35.9, 35.9), (16.5, 35.9))]) - screw)
-    for t in (9.3, 11.5, 13.7, 15.9, 18.1, 20.3, 22.5, 24.7, 26.9): via("20V", (sx * t, sy * 32.5), *([] if sx < 0 and t < 15 else [(sx * 32.5, sy * t)]))
+    for t in (9.3, 11.5, 13.7, 15.9, 18.1, 20.3, 22.5, 24.7, 26.9): via("20V", *([] if sx > 0 > sy and 19 < t < 25 else [(sx * t, sy * 32.5)]), *([] if sx < 0 and t < 15 else [(sx * 32.5, sy * t)]))
 # the ring stays open at the antenna corner: the module lies there on the underside
 
 # ---- 5 V for the LEDs: one area between rows 1 and 2, one between rows 3 and 4, both joined at the right through the bottom
@@ -115,18 +116,36 @@ pt("R10", 22.2, 16.4); tr("LED_DATA_5V", .25, (17.95, 15.36), (20.3, 15.36), (21
 # thermistor between two LEDs at the right, as far from the module as it gets; its divider sits beside the module's input, the line between them on the bottom under ground
 q0, s0, s1 = (20.0, -19.9), (-16.2, -30.4), (20.6, -16.6); pt("RT1", 22.0, -16.6, 180); tr("3V3", .4, v8, (-10.2, -19.9), q0); tr("3V3", .3, q0, (22.51, -17.39), (22.51, -16.6)); tr("TEMP", .25, (21.49, -16.6), s1); via("TEMP", s0, s1, d=.5)
 tr("TEMP", .25, pad(2), (-18.71, -32.91), s0, (-7.7, -21.9), (15.3, -21.9), s1, layer=B); pt("R13", -14.2, -30.0); pt("C14", -14.2, -28.4); tr("TEMP", .25, s0, (-15.8, -30.0), (-15.03, -30.0), (-15.03, -28.4)); gnd((-13.37, -30.0), (-12.3, -29.2)); tr("GND", .4, (-13.37, -28.4), (-12.3, -29.2))
+# ---- USB-C input, beside side 1 in the top right corner: socket, switch Q6 to the 20 V ring, clamp. The chip that asks for 20 V sits beyond the screw
+US = (26.6, -45.9); place["J1"] = (*US, 180)                         # mouth at y = -49.3, 1.5 mm behind the tile's face, out of reach of a neighbor's springs
+Z("VBUS", 27, box(20.2, -41.1, 31.0, -39.95), box(23.4, -41.1, 29.2, -38.5), box(26.4, -41.1, 29.2, -36.7), box(27.7, -43.3, 28.5, -41), box(24.7, -43.3, 25.5, -41))
+pt("Q6", 24.7, -37.8, 90); tr("20V", .8, (25.65, -36.86), (25.65, -35.6)); via("20V", (24.6, -35.6), (25.3, -35.6), (26.0, -35.6), d=.6)
+Z("VBUS", 28, box(26.9, -37, 27.75, -33.7)); pt("R23", 26.76, -34.1, 180); pt("D3", 23.6, -34.1); pt("Q7", 19.8, -33.1, -90); pt("R20", 22.2, -36.75, 90); pt("R21", 22.35, -31.5, -90); pt("R22", 24.6, -32.33, 180)
+tr("USB_SENSE", .25, (25.93, -34.1), (24.65, -34.1)); tr("USB_NODE", .25, (20.75, -34.04), (22.5, -34.1)); tr("USB_NODE", .25, (22.2, -35.93), (22.2, -34.1)); gnd((22.2, -37.57), (22.2, -38.55))
+tr("USB_GATE", .25, (23.75, -36.86), (23.6, -36.6), (23.6, -32.33), (19.8, -32.33)); gnd((22.35, -30.68), (22.35, -29.9))
+pt("D2", 30.03, -37.2, 0); pt("C16", 30.6, -39.9)
+gnd((31.38, -39.9), (32.5, -39.9)); gnd((32.1, -37.6), (31.3, -38.75), (32.3, -38.75), w=.6)
+pt("R18", 20.7, -39.75, -90); pt("R19", 20.7, -36.77, -90); tr("CHARGER", .25, (20.7, -38.92), (20.7, -37.6)); gnd((20.7, -35.94), (19.6, -36.5))
+pt("U6", 39.4, -25, 90); via("GND", (38.4, -25), (39.4, -25), (40.4, -25), (38.9, -24.3), (39.9, -24.3), d=.5)
+c1, c2, e1, e2 = (27.1, -40.5), (26.1, -40.5), (40.4, -30), (41.4, -30); via("CC1", c1, e1, d=.5); via("CC2", c2, e2, d=.5)
+tr("CC1", .25, (27.1, -42), c1); tr("CC2", .25, (26.1, -42), c2); tr("CC1", .25, c1, (27.4, -40.8), (40.5, -40.8), (40.9, -40.4), (40.9, -30.9), e1, layer=B); tr("CC2", .25, c2, (26.95, -41.35), (41.0, -41.35), (41.6, -40.75), (41.6, -30.6), e2, layer=B)
+tr("CC1", .25, e1, (40.4, -27.6)); tr("CC2", .25, e2, (41.4, -27.6))
+tr("VBUS", .3, (30.9, -40.9), (31.2, -41.2), (40.6, -41.2), (41.3, -40.5), (41.3, -34.7), (39.4, -32.8), (39.4, -27.6)); tr("VBUS", .3, (39.4, -32.8), (37.0, -32.8), (36.45, -32.25), (36.45, -23), (37.1, -22.36), (37.4, -22.36))
+pt("R17", 38.2, -30.4, 90); tr("PD_CFG", .25, (38.2, -29.58), (38.4, -29.2), (38.4, -27.6)); gnd((38.2, -31.22), (37.3, -31.6)); tr("PD_DPDM", .25, (40.4, -22.36), (41.4, -22.36))
+pt("C17", 38.2, -20.2); tr("VBUS", .3, (37.4, -22.36), (37.42, -20.2)); gnd((38.98, -20.2), (39.3, -19.0))
+via("GND", (23.5, -47.8), (29.7, -47.8))
 # PING: one line past all four sides. Underneath in the corners, between the 20 V copper and the screws
 pp = lambda *q: tr("PING", .25, *q, layer=B)
 via("PING", (13.6, -42.65), (42.65, -9.7), (42.65, 13.6), (9.7, 42.65), d=.5)
-pp((13.6, -42.65), (17.4, -42.65), (23.15, -36.9), (30.9, -36.9), (36.9, -30.9), (36.9, -23.15), (42.65, -17.4), (42.65, -9.7)); tr("PING", .25, (11.9, -42.65), (13.6, -42.65)); tr("PING", .25, (42.65, 11.9), (42.65, 13.6))
+pp((13.6, -42.65), (16.4, -42.65), (22.15, -36.9), (30.9, -36.9), (36.9, -30.9), (36.9, -23.15), (42.65, -17.4), (42.65, -9.7)); tr("PING", .25, (11.9, -42.65), (13.6, -42.65)); tr("PING", .25, (42.65, 11.9), (42.65, 13.6))
 pp((42.65, 13.6), (42.65, 17.4), (36.9, 23.15), (36.9, 30.9), (30.9, 36.9), (23.15, 36.9), (17.4, 42.65), (9.7, 42.65))
 # the sender, right of the LED nearest the antenna
 pt("C15", -18.7, -28.0); pt("R14", -18.7, -29.5, 180); pt("R15", -18.7, -31.0); pt("Q5", -18.7, -33.7, 90)
 tr("SAY_EDGE", .25, (-17.93, -28.0), (-17.93, -29.5)); tr("SAY_BASE", .25, (-19.47, -29.5), (-19.47, -31.0), (-19.65, -32.76)); gnd((-17.93, -31.0), (-16.7, -32.1)); tr("GND", .4, (-17.75, -32.76), (-16.7, -32.1))
 p0 = (-18.7, -35.9); via("PING", p0, (-9.7, -42.65), d=.5); tr("PING", .25, (-18.7, -34.64), p0); pp(p0, (-18.7, -40.4), (-16.45, -42.65), (-9.7, -42.65))
 for n_, l_, q_ in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbtile/layout/maplines.json"))): tr(n_, .2, *map(tuple, q_), layer=l_) if l_ else via(n_, tuple(q_), d=.5)          # found by layout/maproute.py
-texts += [("RGBTILE REV P", 3.6, 16.5, 1.3), ("TEMP", 22.0, -18.0, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
-  ("BUTTON", -26.0, -4.8, .9, 0, 1), ("HOLD 10 S: FACTORY RESET", -9.9, -2.0, 1.1, 0, 1), ("PARK BOARD", 0, 13, 1.8, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 17, 1.2, 0, 1), ("PLASTIC SCREW HERE", -33.5, -40.9, .9, 0, 1), ("NAME ____________", 0, 21, 1.5, 0, 1)]
+texts += [("RGBTILE REV Q", 3.6, 16.5, 1.3), ("USB-C 20V", 36.3, -41.9, .8), ("TEMP", 22.0, -18.0, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
+  ("BUTTON", -26.0, -4.8, .9, 0, 1), ("HOLD 10 S: FACTORY RESET", -9.9, -2.0, 1.1, 0, 1), ("PARK BOARD", 0, 13, 1.8, 0, 1), ("USB-C CHARGER WITH 20 V, 45 W AT MOST", 0, 17, 1.2, 0, 1), ("PLASTIC SCREW HERE", -33.5, -40.9, .9, 0, 1), ("NAME ____________", 0, 21, 1.5, 0, 1)]
 show = ["U1", "L1"]; refs = {"U1": (-2.2, -2.6), "L1": (5.4, 2.95)}
 def ring(p): return [[round(x, 4), round(y, 4)] for x, y in p.simplify(0.003).exterior.coords[:-1]]
 Zo = []
@@ -137,6 +156,6 @@ for z in zones:
 C, seg = list(out.simplify(.001).exterior.coords)[:-1], []
 for i, c in enumerate(C):
     p, q = C[i - 1], C[(i + 1) % len(C)]; u = lambda a, b: ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)); d, e = u(c, p), u(c, q)
-    w_ = max(abs(c[0]), abs(c[1])); l_ = min(abs(c[0]), abs(c[1])); R = 1 if l_ > 18.5 else .3 if w_ > 49.9 else 1.45; s0, s1 = (c[0] + R * d[0], c[1] + R * d[1]), (c[0] + R * e[0], c[1] + R * e[1]); m = tuple(c[j] + R * (d[j] + e[j]) * (1 - math.sqrt(.5)) for j in (0, 1)); seg.append((s0, m, s1))
+    w_ = max(abs(c[0]), abs(c[1])); l_ = min(abs(c[0]), abs(c[1])); R = .4 if c[1] < -49 and 19.9 < c[0] < 20.1 else 1 if l_ > 18.5 else .3 if w_ > 49.9 else 1.45; s0, s1 = (c[0] + R * d[0], c[1] + R * d[1]), (c[0] + R * e[0], c[1] + R * e[1]); m = tuple(c[j] + R * (d[j] + e[j]) * (1 - math.sqrt(.5)) for j in (0, 1)); seg.append((s0, m, s1))
 outline = [[*map(list, s)] for s in seg] + [[list(seg[i][2]), list(seg[(i + 1) % len(seg)][0])] for i in range(len(seg))]
 json.dump(dict(place=place, zones=Zo, vias=vias, tracks=T_, texts=texts, refs=refs, show=show, holes=HOLES, outline=outline), open(sys.argv[1], "w"))

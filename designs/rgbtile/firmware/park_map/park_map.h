@@ -54,15 +54,15 @@ struct Listener {
     else { if (!high) { high = true; highMs = now; } if (here && now - highMs > GONE_MS) { here = false; id = last = 0; } }
     if (id && now - idMs > FORGET_MS) { id = 0; hereMs = now; }
   }
-  bool silent(uint32_t now) const { return here && !id && now - hereMs > SILENT_MS; }       // power but no number: the USB-C power board, or a park whose module is dead
+  bool silent(uint32_t now) const { return here && !id && now - hereMs > SILENT_MS; }       // power but no number: a park whose module is dead
 };
 
 enum : uint8_t { NOBODY = 0, WAITING = 1, PARK = 2, SILENT = 3 };
 struct Side { uint8_t state; uint8_t id[3]; uint32_t num() const { return ((uint32_t)id[0] << 16) | ((uint32_t)id[1] << 8) | id[2]; } void set(uint32_t n) { id[0] = n >> 16; id[1] = n >> 8; id[2] = n; } };
-struct Packet { char magic[4]; uint8_t id[3]; uint8_t spare; Side side[4]; char name[24]; };                  // what every park broadcasts
+struct Packet { char magic[4]; uint8_t id[3]; uint8_t charger; Side side[4]; char name[24]; };                  // what every park broadcasts. charger: 1 while a charger gives this park 20 V
 static_assert(sizeof(Packet) == 48, "packet size");
 
-struct Entry { uint32_t id, ip, seen; Side side[4]; char name[24]; int8_t x, y; uint8_t turn; bool placed; };
+struct Entry { uint32_t id, ip, seen; Side side[4]; char name[24]; int8_t x, y; uint8_t turn, charger; bool placed; };
 struct Table {
   static constexpr int MAX = 24; static constexpr uint32_t EXPIRE_MS = 45000;
   Entry e[MAX]; int n = 0; bool odd = false;       // odd: the sides contradict each other
@@ -72,23 +72,21 @@ struct Table {
     uint32_t id = ((uint32_t)p.id[0] << 16) | ((uint32_t)p.id[1] << 8) | p.id[2]; int i = find(id); bool fresh = i < 0;
     if (!id) return false;
     if (fresh) { if (n == MAX) return false; i = n++; memset(&e[i], 0, sizeof(Entry)); e[i].id = id; }
-    bool ch = fresh || memcmp(e[i].side, p.side, sizeof(p.side)) || strncmp(e[i].name, p.name, 23) || e[i].ip != ip;
-    e[i].ip = ip; e[i].seen = now; memcpy(e[i].side, p.side, sizeof(p.side)); memcpy(e[i].name, p.name, 24); e[i].name[23] = 0;
+    bool ch = fresh || memcmp(e[i].side, p.side, sizeof(p.side)) || strncmp(e[i].name, p.name, 23) || e[i].ip != ip || e[i].charger != p.charger;
+    e[i].charger = p.charger; e[i].ip = ip; e[i].seen = now; memcpy(e[i].side, p.side, sizeof(p.side)); memcpy(e[i].name, p.name, 24); e[i].name[23] = 0;
     return ch;
   }
   bool drop(uint32_t now) { bool ch = false; for (int i = 0; i < n;) if (now - e[i].seen > EXPIRE_MS) { e[i] = e[--n]; ch = true; } else i++; return ch; }
   // Sides 0 to 3 run clockwise from the top, seen from above. turn: quarter turns clockwise. x to the right, y to the front.
-  // The park at the power board comes first, turned so that the power board is at the back. Without one, the lowest number comes first.
+  // The park with the charger comes first, turned so that its USB-C side, side 0, is at the back. Without one, or with two, the lowest number comes first.
   void solve() {
     odd = false; for (int i = 0; i < n; i++) e[i].placed = false;
-    int root = -1, back = 0;
+    int root = -1;
     for (int i = 0; i < n; i++) {
-      int s = -1; for (int k = 0; k < 4; k++) if (e[i].side[k].state == SILENT) s = k;
-      bool better = root < 0 || (s >= 0) > (e[root].side[back].state == SILENT) || ((s >= 0) == (e[root].side[back].state == SILENT) && e[i].id < e[root].id);
-      if (better) { root = i; back = s >= 0 ? s : 0; }
+      if (root < 0 || e[i].charger > e[root].charger || (e[i].charger == e[root].charger && e[i].id < e[root].id)) root = i;
     }
     if (root < 0) return;
-    int q[MAX], h = 0, t = 0; e[root].placed = true; e[root].x = e[root].y = 0; e[root].turn = (4 - back) & 3; q[t++] = root;
+    int q[MAX], h = 0, t = 0; e[root].placed = true; e[root].x = e[root].y = 0; e[root].turn = 0; q[t++] = root;
     static const int8_t DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
     while (h < t) {
       const int a = q[h++];

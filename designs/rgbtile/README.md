@@ -1,16 +1,33 @@
-# Linked Wi-Fi light boards: rgbtile, rgbpower, rgbedge
+# Linked Wi-Fi light boards: rgbtile, rgbedge
 
 One board per printed 4 inch (101.6 mm) square park tile: 16 RGB LEDs in an even 4 x 4 grid (16.5 mm apart), its own WLED module with its own name and Home Assistant light, and the contacts for
-all four sides. One USB-C board feeds the group with 20 V (Logan, 2026-12-31, for about 24 parks; the 5 cent pin used since rev H carries about 19). Asked for 2026-12-31. **Work in progress: not reviewed by a person, not ordered, not built.**
+all four sides and its own USB-C socket. One charger in any park feeds the group with 20 V, about 19 parks at most. Asked for 2026-12-31. **Work in progress: not reviewed by a person, not ordered, not built.**
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev P | one per park, 100 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
-| `rgbpower` rev K | one per group, 50 x 49 mm | the same |
+| `rgbtile` rev Q | one per park, 100 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbpower` rev K | the separate USB-C board | not used any more, since park rev Q |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files), `card/` (the gold contact card of rev N, no longer used) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev Q: USB-C on every park, no power board
+Logan, 2027-01-01, picked "USB-C on every park" over a separate power board. `rgbpower` is no longer part of the set.
+- **Where:** beside side 1, board x 20 to 33 mm, mouth 1.5 mm behind the tile's face, where a neighbor's springs cannot reach the shell. The charger park needs side 1 free, so that park always has an open side.
+- **Print:** on side 1 the opening runs from 21.75 mm left to about 33 mm right of the middle seen from above (a plug body can be 12.4 x 6.5 mm). Magnets start at 33. Other sides stay at 43.5 mm wide, 12.7 to 21 mm above the table. Not agreed with 3D Print Slop.
+- **Circuit:** CH224A asks for 20 V (R17 120k). D2 clamps surges. C16 and C17 are 1 uF, because USB allows 10 uF at plug-in.
+- **In, never out** (`sim/usb_in.py`, 16 corners, generic models): P-FET Q6 joins the socket to the 20 V ring only while the socket is the higher of the two. Unused socket: 0.02 V at most. A second charger, 0.05 to 5 V lower, takes under 2 mA. Drop 20 to 170 mV. R23 is needed: without it one mix of parts stays on by itself.
+- A Schottky diode was drawn first and dropped: 0.2 W with 10 parks and 0.45 W with 19 put the thermistor's spot 2 to 6 C higher and itself at 70 to 85 C.
+- **Map:** GPIO13 is high while the charger feeds this park (R18, R19). The map puts that park at the back; "?" marks a live neighbor that says no number. Test: 271 of 271 random sets right.
+- **Heat** (`sim/first_park.py`, 25 C room, LEDs 80 mA, hollow park on PETG, one side open; typical / worst chip current of 1.8 to 12 mA):
+  | Parks | Thermistor's spot | Hottest spot on the board |
+  |---|---|---|
+  | 10 (0.5 A) | 44 / 49 C | 52 / 64 C |
+  | 19 (1.0 A) | 47 / 52 C | 54 / 68 C |
+
+  Worst case with 10 parks the charger park dims itself; with 19 it can switch its LEDs off. In a 30 C room add 5 C. Measure U6's current first (`USB.in` in the power-up plan).
+- **Cost:** about $102 / $123 / $168 / $281 for 3 / 5 / 10 / 19 parks, everything included, against $128 / $147 / $188 / $292 with the power board.
 
 ## Park rev P, power board rev K: factory-built springs and posts
 Logan, 2027-01-01: "it needs to be factory built. I want the things to all snap together cleanly", cheaper than $280 for 10, and nothing that depends on hand alignment; soldering the Wi-Fi module is fine.
@@ -22,7 +39,6 @@ Logan, 2027-01-01: "it needs to be factory built. I want the things to all snap 
 - **Out of line** (`sim/slide_cases.py`): a side can switch on only within 2.5 mm of its place, and a 20 V spring meets a ground post first at 9.9 mm.
 - **Joint study, prices, rejected parts:** `study/joints-and-map-2027-01/factory-built.md`.
 - **Open:** the spring's drawing has no current, voltage or life rating; gold springs on tinned posts wear worse than gold on gold; free springs stand 1.3 mm past the tile's face and can bend; only 800 in stock (8 a park, 2 for the power board).
-- **Waits for Logan:** a USB-C input on every park instead of the power board.
 
 ## Park rev N, power board rev J: gold cards, self-mapping, a reset button you can reach
 Logan, 2027-01-01: chose "Snap together: pins on a gold card", then "I want the parks to be self mapping", then "add some way to hard reset that restores the park back to factory default".

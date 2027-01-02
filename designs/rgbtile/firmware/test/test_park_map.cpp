@@ -24,7 +24,8 @@ struct Set {
       if (i) c.push_back(q);
       at[q] = i; p[i].id = 0x100000 + rng() % 0xEFFFFF; p[i].x = q.first; p[i].y = q.second; p[i].turn = rnd(4); p[i].nextFrame = rnd(3000);
     }
-    for (int i = 0; i < n && power < 0; i++) for (int s = 0; s < 4; s++) if (nb(i, s).first < 0) { power = i; pside = s; break; }
+    for (int i = 0; i < n && power < 0; i++) if (nb(i, 0).first < 0) power = i;                 // the charger goes where a socket is free
+    if (power < 0) { power = 0; for (int s = 0; s < 4; s++) if (nb(0, s).first < 0) { p[0].turn = (p[0].turn + s) & 3; break; } }
   }
   std::pair<int, int> nb(int i, int s) { int d = (s + p[i].turn) & 3; auto f = at.find({p[i].x + DX[d], p[i].y + DY[d]}); if (f == at.end()) return {-1, 0}; int j = f->second; return {j, (d + 2 - p[j].turn + 8) & 3}; }
   void run(uint32_t ms, double loss = .2) {
@@ -36,14 +37,14 @@ struct Set {
           uint32_t us = now * 1000 + rnd(900); if (p[j].in[m].dip(us, now)) { heard++; if (p[j].in[m].id != a.id) wrong++; } p[j].in[m].dip(us + 20, now); }
         a.dueMs = now + w + (rnd(10) ? rnd(3) : rnd(late + 1));          // most timers are on time, one in ten is late
       }
-      if (now % 50 == 0) for (int s = 0; s < 4; s++) a.in[s].level(nb((int)i, s).first >= 0 || ((int)i == power && s == pside), now);
+      if (now % 50 == 0) for (int s = 0; s < 4; s++) a.in[s].level(nb((int)i, s).first >= 0, now);
       if (now % 5000 == 37 * i) { Packet k = say((int)i); for (auto& b : p) if (&b == &a || rng() % 1000 >= loss * 1000) b.t.take(k, 1000 + (uint32_t)i, now); }
       if (now % 1000 == 0) a.t.drop(now);
     }
   }
-  Packet say(int i) { Packet k{}; memcpy(k.magic, "PKM1", 4); k.id[0] = p[i].id >> 16; k.id[1] = p[i].id >> 8; k.id[2] = p[i].id; snprintf(k.name, 24, "Park %d", i);
+  Packet say(int i) { Packet k{}; memcpy(k.magic, "PKM1", 4); k.id[0] = p[i].id >> 16; k.id[1] = p[i].id >> 8; k.id[2] = p[i].id; k.charger = i == power; snprintf(k.name, 24, "Park %d", i);
     for (int s = 0; s < 4; s++) { auto& l = p[i].in[s]; k.side[s].state = !l.here ? NOBODY : l.id ? PARK : l.silent(now) ? SILENT : WAITING; k.side[s].set(l.id); } return k; }
-  bool right(int who) {                            // the map of one park against the truth, turned so that the power board is at the back
+  bool right(int who) {                            // the map of one park against the truth, turned so that the charger is at the back
     Table& t = p[who].t; t.solve(); if (t.odd) return false; int r = (4 - ((pside + p[power].turn) & 3)) & 3; std::map<uint32_t, std::array<int, 3>> w; int mx = 999, my = 999;
     for (auto& a : p) if (at.count({a.x, a.y}) && at[{a.x, a.y}] == &a - &p[0]) { int x = a.x, y = a.y; for (int k = 0; k < r; k++) { int z = x; x = -y; y = z; } w[a.id] = {x, y, (a.turn + r) & 3}; mx = std::min(mx, x); my = std::min(my, y); }
     if ((int)w.size() != t.n) return false;

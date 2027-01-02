@@ -1,4 +1,4 @@
-"""maproute.py: draws the six map lines (SAY, PING to side 4, HEARD1 to 4) and the line to the button on the finished rest of the park board and writes them to maplines.json, which geometry.py reads. Run after any change of the board: make_board.sh, maproute.py, make_board.sh. Two-layer A* on a 0.2 mm grid; only ground pours may be cut."""
+"""maproute.py: draws the six map lines (SAY, PING to side 4, HEARD1 to 4), the charger sense line and the line to the button on the finished rest of the park board and writes them to maplines.json, which geometry.py reads. Run after any change of the board: make_board.sh, maproute.py, make_board.sh. Two-layer A* on a 0.2 mm grid; only ground pours may be cut."""
 import json, re, math, heapq, os, numpy as np
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
@@ -30,9 +30,9 @@ for z in g["zones"]:
     if z["net"] != "GND": ob[z["layer"]].append(Polygon(z["pts"]).buffer(.15))
 for v in g["vias"]: [ob[L].append(Point(v[1], v[2]).buffer(v[3] / 2)) for L in ob]
 for x, y in g["holes"].values(): [ob[L].append(Point(x, y).buffer(3.5)) for L in ob]
-EDGE = 49.0; out = unary_union([box(-42.5, -42.5, 42.5, 42.5), box(-20, -EDGE, 20, EDGE), box(-EDGE, -20, EDGE, 20)])
+O_ = g["outline"]; n_ = len(O_) // 2; out = Polygon([p for i in range(n_) for p in O_[i]])        # corner arcs in turn
 ant = Polygon([(-60, -60), (-22, -60), (-22, -36), (-19.9, -36), (-36, -19.9), (-36, -22), (-60, -22)])
-G, N = .2, 490; X = (np.arange(N) - N // 2) * G; XX, YY = np.meshgrid(X, X, indexing="ij"); mask = lambda q, r: contains_xy(unary_union([a.buffer(r) for a in q]), XX, YY)
+G, N = .2, 500; X = (np.arange(N) - N // 2) * G; XX, YY = np.meshgrid(X, X, indexing="ij"); mask = lambda q, r: contains_xy(unary_union([a.buffer(r) for a in q]), XX, YY)
 inside = contains_xy(out.buffer(-.75).difference(ant.buffer(.2)), XX, YY); ix = lambda p: (int(round(p[0] / G)) + N // 2, int(round(p[1] / G)) + N // 2); W = .2
 def route(src, dst, free, flip=14):
     """src, dst: (point, layer index or None for both); free: (centre, radius) of our own copper"""
@@ -86,4 +86,5 @@ if __name__ == "__main__":
     for net, n, mid in (("HEARD3", 19, [(-18.8, -9.0), (-18.8, 17.8)]), ("HEARD2", 6, [(-6.6, -22.6), (15.4, -22.6)])):
         q = [(P("U4", n), 1)] + [(m, 1) for m in mid] + [(via[net][0], None)]
         for a, b in zip(q, q[1:]): go(net, a, b, [(P("U4", n), 1.0, (1,)), (via[net][0], .6, (0, 1))] + [(m, .5, (1,)) for m in mid])
+    c = (20.7, -38.4); go("CHARGER", (P("U4", 7), 1), (c, 0), [(P("U4", 7), 1.0, (1,)), (c, .9, (0,))])
     json.dump(res, open(D + "maplines.json", "w"))

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2027-01-02T01:46:33")
+		(date "2027-01-02T02:24:08")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -102,6 +102,54 @@
 		)
 		(sheet
 			(number "3")
+			(name "/USB-C input/")
+			(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			(title_block
+				(title "USB-C input")
+				(company "rgbtile: Wi-Fi park board, 16 RGB LEDs, four 20 V sides")
+				(rev)
+				(date)
+				(source "usb.kicad_sch")
+				(comment
+					(number "1")
+					(value "Drawn by sheets/usb.py; the circuit itself is in top.py")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "4")
 			(name "/Power/")
 			(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
 			(title_block
@@ -149,7 +197,7 @@
 			)
 		)
 		(sheet
-			(number "4")
+			(number "5")
 			(name "/Wi-Fi control/")
 			(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
 			(title_block
@@ -197,7 +245,7 @@
 			)
 		)
 		(sheet
-			(number "5")
+			(number "6")
 			(name "/16 LEDs in one data chain/")
 			(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
 			(title_block
@@ -5923,6 +5971,1060 @@
 			)
 		)
 		(comp
+			(ref "C16")
+			(value "1u 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C15849")
+				(field
+					(name "MPN") "CL10A105KB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
+			)
+			(property
+				(name "MPN")
+				(value "CL10A105KB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "f4e0a0f2-9143-550d-bce8-673d3c11c62f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C17")
+			(value "1u 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C15849")
+				(field
+					(name "MPN") "CL10A105KB8NNNC")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
+			)
+			(property
+				(name "MPN")
+				(value "CL10A105KB8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "5cba67e5-62de-5749-8e23-b02b55090741")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D2")
+			(value "SMAJ20A")
+			(footprint "Diode_SMD:D_SMA")
+			(fields
+				(field
+					(name "LCSC") "C41376408")
+				(field
+					(name "MPN") "SMAJ20A")
+				(field
+					(name "Notes") "one-way surge clamp, drawn as a zener")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMA")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D_Zener")
+				(description "Zener diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C41376408")
+			)
+			(property
+				(name "MPN")
+				(value "SMAJ20A")
+			)
+			(property
+				(name "Notes")
+				(value "one-way surge clamp, drawn as a zener")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "64dec4bf-e6a1-5dc3-b1ea-a1b12cca3ef6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D3")
+			(value "1N4148WS")
+			(footprint "Diode_SMD:D_SOD-323")
+			(fields
+				(field
+					(name "LCSC") "C2128")
+				(field
+					(name "MPN") "1N4148WS")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-323")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D")
+				(description "Diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C2128")
+			)
+			(property
+				(name "MPN")
+				(value "1N4148WS")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "84c1ff33-96d2-5bbe-b612-2bc09a3d69c7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J1")
+			(value "USB-C 6P")
+			(footprint "rgbset:USB_C_6P_HH-Y026X")
+			(fields
+				(field
+					(name "LCSC") "C52711237")
+				(field
+					(name "MPN") "HH 6P TYPE-C(Y026X)")
+				(field
+					(name "Footprint") "rgbset:USB_C_6P_HH-Y026X")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "USB_C_Receptacle_PowerOnly_6P")
+				(description "USB Power-Only 6P Type-C Receptacle connector")
+			)
+			(property
+				(name "LCSC")
+				(value "C52711237")
+			)
+			(property
+				(name "MPN")
+				(value "HH 6P TYPE-C(Y026X)")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "usb universal serial bus type-C power-only charging-only 6P 6C")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "USB*C*Receptacle*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "43470f6d-2a67-5ba2-b350-ecf5ff917b50")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "SH")
+						)
+						(pin
+							(num "A12")
+						)
+						(pin
+							(num "B12")
+						)
+						(pin
+							(num "A9")
+						)
+						(pin
+							(num "B9")
+						)
+						(pin
+							(num "A5")
+						)
+						(pin
+							(num "B5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q6")
+			(value "HL3407A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C28646269")
+				(field
+					(name "MPN") "HL3407A")
+				(field
+					(name "Notes") "lets power in and never out: an unused USB-C socket stays dead, and two chargers cannot feed each other")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "Si2319CDS")
+				(description "-4.4A Id, -40V Vds, P-Channel MOSFET, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C28646269")
+			)
+			(property
+				(name "MPN")
+				(value "HL3407A")
+			)
+			(property
+				(name "Notes")
+				(value "lets power in and never out: an unused USB-C socket stays dead, and two chargers cannot feed each other")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "P-Channel MOSFET")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "f3698f3b-92a9-5709-8abd-2b0c084f0f62")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q7")
+			(value "MMBT3906")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C7420354")
+				(field
+					(name "MPN") "MMBT3906")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_BJT")
+				(part "MMBT3906")
+				(description "-0.2A Ic, -40V Vce, Small Signal PNP Transistor, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C7420354")
+			)
+			(property
+				(name "MPN")
+				(value "MMBT3906")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "PNP Transistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "96fc77c8-380f-5155-8c89-706533c517ef")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R17")
+			(value "120k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25808")
+				(field
+					(name "MPN") "0603WAF1203T5E")
+				(field
+					(name "Notes") "120k asks for 20 V")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25808")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1203T5E")
+			)
+			(property
+				(name "Notes")
+				(value "120k asks for 20 V")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "f49420b1-10aa-56f8-aca4-a4ca96e3c79d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R18")
+			(value "100k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25803")
+				(field
+					(name "MPN") "0603WAF1003T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1003T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "89cc111c-d1ec-585a-bcbe-cbd7ce7efea7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R19")
+			(value "18k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25810")
+				(field
+					(name "MPN") "0603WAF1802T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25810")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1802T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "a5a762a2-c9fc-5112-9d9e-0664575b25ac")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R20")
+			(value "27k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22967")
+				(field
+					(name "MPN") "0603WAF2702T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22967")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2702T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "fbaf3393-7ad0-5584-baa2-d12090d95f03")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R21")
+			(value "220k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22961")
+				(field
+					(name "MPN") "0603WAF2203T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22961")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2203T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "d7d1b970-4129-5d95-910b-f95a951a9eac")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R22")
+			(value "100k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25803")
+				(field
+					(name "MPN") "0603WAF1003T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1003T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "91012c8b-713c-5bbc-897f-bc4819cfcbd1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R23")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Notes") "tilts the comparison by 75 mV, so that no mix of parts can hold Q6 on by itself")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Notes")
+				(value "tilts the comparison by 75 mV, so that no mix of parts can hold Q6 on by itself")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "152dd255-b9d9-5eb3-a90c-bcf96ed12f84")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U6")
+			(value "CH224A")
+			(footprint "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm")
+			(fields
+				(field
+					(name "LCSC") "C42459160")
+				(field
+					(name "MPN") "CH224A")
+				(field
+					(name "Footprint") "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "rgbpower")
+				(part "CH224A")
+				(description "USB PD sink controller, voltage chosen by a resistor on CFG1, ESSOP-10")
+			)
+			(property
+				(name "LCSC")
+				(value "C42459160")
+			)
+			(property
+				(name "MPN")
+				(value "CH224A")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB-C input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(sheetpath
+				(names "/USB-C input/")
+				(tstamps "/8faeb0c3-d953-5894-a48f-91b0ecf35c20/")
+			)
+			(tstamps "ae7043e4-ab0d-5dc1-8a25-9cbbca12c729")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "11")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C1")
 			(value "10u 50V")
 			(footprint "Capacitor_SMD:C_1206_3216Metric")
@@ -11303,6 +12405,65 @@
 			)
 		)
 		(libpart
+			(lib "Connector")
+			(part "USB_C_Receptacle_PowerOnly_6P")
+			(description "USB Power-Only 6P Type-C Receptacle connector")
+			(docs "https://www.usb.org/sites/default/files/documents/usb_type-c.zip")
+			(footprints
+				(fp "USB*C*Receptacle*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "USB_C_Receptacle_PowerOnly_6P")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet") "https://www.usb.org/sites/default/files/documents/usb_type-c.zip")
+				(field
+					(name "Description") "USB Power-Only 6P Type-C Receptacle connector")
+			)
+			(pins
+				(pin
+					(num "A5")
+					(name "CC1")
+					(type "bidirectional")
+				)
+				(pin
+					(num "A9")
+					(name "VBUS")
+					(type "passive")
+				)
+				(pin
+					(num "A12")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "B5")
+					(name "CC2")
+					(type "bidirectional")
+				)
+				(pin
+					(num "B9")
+					(name "VBUS")
+					(type "passive")
+				)
+				(pin
+					(num "B12")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "SH")
+					(name "SHIELD")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
 			(lib "Connector_Generic")
 			(part "Conn_01x04")
 			(description "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
@@ -11488,6 +12649,43 @@
 				)
 				(field
 					(name "Description") "Schottky diode")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "D_Zener")
+			(description "Zener diode")
+			(footprints
+				(fp "TO-???*")
+				(fp "*_Diode_*")
+				(fp "*SingleDiode*")
+				(fp "D_*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D_Zener")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Zener diode")
 			)
 			(pins
 				(pin
@@ -12025,6 +13223,81 @@
 					(num "3")
 					(name "D")
 					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "rgbpower")
+			(part "CH224A")
+			(description "USB PD sink controller, voltage chosen by a resistor on CFG1, ESSOP-10")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "CH224A")
+				(field
+					(name "Footprint") "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "USB PD sink controller, voltage chosen by a resistor on CFG1, ESSOP-10")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VHV")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "CFG2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "CFG3")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "DP")
+					(type "bidirectional")
+				)
+				(pin
+					(num "5")
+					(name "DM")
+					(type "bidirectional")
+				)
+				(pin
+					(num "6")
+					(name "CC2")
+					(type "bidirectional")
+				)
+				(pin
+					(num "7")
+					(name "CC1")
+					(type "bidirectional")
+				)
+				(pin
+					(num "8")
+					(name "VBUS")
+					(type "passive")
+				)
+				(pin
+					(num "9")
+					(name "CFG1")
+					(type "passive")
+				)
+				(pin
+					(num "10")
+					(name "PG")
+					(type "open_collector")
+				)
+				(pin
+					(num "11")
+					(name "GND")
+					(type "power_in")
 				)
 			)
 		)
@@ -12899,6 +14172,199 @@
 		)
 		(net
 			(code "35")
+			(name "/USB-C input/CC1")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "A5")
+				(pinfunction "CC1_A5")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U6")
+				(pin "7")
+				(pinfunction "CC1_7")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "36")
+			(name "/USB-C input/CC2")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "B5")
+				(pinfunction "CC2_B5")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U6")
+				(pin "6")
+				(pinfunction "CC2_6")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "37")
+			(name "/USB-C input/PD_CFG")
+			(class "Default")
+			(node
+				(ref "R17")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U6")
+				(pin "9")
+				(pinfunction "CFG1_9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "38")
+			(name "/USB-C input/PD_DPDM")
+			(class "Default")
+			(node
+				(ref "U6")
+				(pin "4")
+				(pinfunction "DP_4")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U6")
+				(pin "5")
+				(pinfunction "DM_5")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "39")
+			(name "/USB-C input/USB_GATE")
+			(class "Default")
+			(node
+				(ref "Q6")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "Q7")
+				(pin "3")
+				(pinfunction "C_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R21")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R22")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "40")
+			(name "/USB-C input/USB_NODE")
+			(class "Default")
+			(node
+				(ref "D3")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q7")
+				(pin "1")
+				(pinfunction "B_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R20")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "41")
+			(name "/USB-C input/USB_SENSE")
+			(class "Default")
+			(node
+				(ref "D3")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R23")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "42")
+			(name "/USB-C input/VBUS")
+			(class "Default")
+			(node
+				(ref "C16")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C17")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D2")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "A9")
+				(pinfunction "VBUS_A9")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "B9")
+				(pinfunction "VBUS_B9")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q6")
+				(pin "3")
+				(pinfunction "D_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R18")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R23")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U6")
+				(pin "1")
+				(pinfunction "VHV_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U6")
+				(pin "8")
+				(pinfunction "VBUS_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "43")
 			(name "/Wi-Fi control/BOOT_HIGH")
 			(class "Default")
 			(node
@@ -12914,7 +14380,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "44")
 			(name "/Wi-Fi control/BOOT_LOW")
 			(class "Default")
 			(node
@@ -12930,7 +14396,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "45")
 			(name "/Wi-Fi control/BUTTON")
 			(class "Default")
 			(node
@@ -12957,7 +14423,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "46")
 			(name "/Wi-Fi control/EN")
 			(class "Default")
 			(node
@@ -12989,7 +14455,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "47")
 			(name "/Wi-Fi control/LED_DATA_3V3")
 			(class "Default")
 			(node
@@ -13015,7 +14481,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "48")
 			(name "/Wi-Fi control/LED_DATA_5V")
 			(class "Default")
 			(node
@@ -13030,7 +14496,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "49")
 			(name "/Wi-Fi control/MCU_TX")
 			(class "Default")
 			(node
@@ -13046,7 +14512,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "50")
 			(name "/Wi-Fi control/SAY")
 			(class "Default")
 			(node
@@ -13062,7 +14528,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "51")
 			(name "/Wi-Fi control/SAY_BASE")
 			(class "Default")
 			(node
@@ -13083,7 +14549,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "52")
 			(name "/Wi-Fi control/SAY_EDGE")
 			(class "Default")
 			(node
@@ -13098,7 +14564,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "53")
 			(name "/Wi-Fi control/SET_RX")
 			(class "Default")
 			(node
@@ -13119,7 +14585,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "54")
 			(name "/Wi-Fi control/SET_TX")
 			(class "Default")
 			(node
@@ -13140,7 +14606,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "55")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -13203,7 +14669,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "56")
 			(name "5V")
 			(class "Default")
 			(node
@@ -13445,7 +14911,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "57")
 			(name "20V")
 			(class "Default")
 			(node
@@ -13557,7 +15023,24 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "Q6")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q7")
+				(pin "2")
+				(pinfunction "E_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R22")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -13635,7 +15118,28 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "58")
+			(name "CHARGER")
+			(class "Default")
+			(node
+				(ref "R18")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R19")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "7")
+				(pinfunction "GPIO13_7")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "59")
 			(name "GND")
 			(class "Default")
 			(node
@@ -13709,6 +15213,16 @@
 			)
 			(node
 				(ref "C14")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C16")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C17")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -13833,6 +15347,12 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "D2")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "D201")
 				(pin "3")
 				(pinfunction "VSS_3")
@@ -13903,6 +15423,24 @@
 				(pin "3")
 				(pinfunction "VSS_3")
 				(pintype "power_in")
+			)
+			(node
+				(ref "J1")
+				(pin "A12")
+				(pinfunction "GND_A12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "B12")
+				(pinfunction "GND_B12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "SH")
+				(pinfunction "SHIELD_SH")
+				(pintype "passive")
 			)
 			(node
 				(ref "J11")
@@ -13985,7 +15523,27 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R17")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R19")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R20")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R21")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -14075,9 +15633,15 @@
 				(pinfunction "GND_3")
 				(pintype "power_in")
 			)
+			(node
+				(ref "U6")
+				(pin "11")
+				(pinfunction "GND_11")
+				(pintype "power_in")
+			)
 		)
 		(net
-			(code "51")
+			(code "60")
 			(name "HEARD1")
 			(class "Default")
 			(node
@@ -14094,7 +15658,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "61")
 			(name "HEARD2")
 			(class "Default")
 			(node
@@ -14111,7 +15675,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "62")
 			(name "HEARD3")
 			(class "Default")
 			(node
@@ -14128,7 +15692,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "63")
 			(name "HEARD4")
 			(class "Default")
 			(node
@@ -14145,7 +15709,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "64")
 			(name "LED_DATA")
 			(class "Default")
 			(node
@@ -14167,7 +15731,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "65")
 			(name "Net-(D101-DOUT)")
 			(class "Default")
 			(node
@@ -14184,7 +15748,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "66")
 			(name "Net-(D102-DOUT)")
 			(class "Default")
 			(node
@@ -14201,7 +15765,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "67")
 			(name "Net-(D103-DOUT)")
 			(class "Default")
 			(node
@@ -14218,7 +15782,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "68")
 			(name "Net-(D201-DOUT)")
 			(class "Default")
 			(node
@@ -14235,7 +15799,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "69")
 			(name "Net-(D202-DOUT)")
 			(class "Default")
 			(node
@@ -14252,7 +15816,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "70")
 			(name "Net-(D203-DOUT)")
 			(class "Default")
 			(node
@@ -14269,7 +15833,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "71")
 			(name "Net-(D301-DOUT)")
 			(class "Default")
 			(node
@@ -14286,7 +15850,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "72")
 			(name "Net-(D302-DOUT)")
 			(class "Default")
 			(node
@@ -14303,7 +15867,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "73")
 			(name "Net-(D303-DOUT)")
 			(class "Default")
 			(node
@@ -14320,7 +15884,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "74")
 			(name "Net-(D401-DOUT)")
 			(class "Default")
 			(node
@@ -14337,7 +15901,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "75")
 			(name "Net-(D402-DOUT)")
 			(class "Default")
 			(node
@@ -14354,7 +15918,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "76")
 			(name "Net-(D403-DOUT)")
 			(class "Default")
 			(node
@@ -14371,7 +15935,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "77")
 			(name "PING")
 			(class "Default")
 			(node
@@ -14406,7 +15970,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "78")
 			(name "TEMP")
 			(class "Default")
 			(node
@@ -14432,7 +15996,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "79")
 			(name "unconnected-(D404-DOUT-Pad2)")
 			(class "Default")
 			(node
@@ -14443,7 +16007,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "80")
 			(name "unconnected-(J11-MountPin-PadMP)")
 			(class "Default")
 			(node
@@ -14454,7 +16018,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "81")
 			(name "unconnected-(J11-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -14465,7 +16029,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "82")
 			(name "unconnected-(J12-MountPin-PadMP)")
 			(class "Default")
 			(node
@@ -14476,7 +16040,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "83")
 			(name "unconnected-(J12-Pin_1-Pad1)")
 			(class "Default")
 			(node
@@ -14487,7 +16051,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "84")
 			(name "unconnected-(J12-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -14498,7 +16062,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "85")
 			(name "unconnected-(J21-MountPin-PadMP)")
 			(class "Default")
 			(node
@@ -14509,7 +16073,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "86")
 			(name "unconnected-(J21-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -14520,7 +16084,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "87")
 			(name "unconnected-(J22-MountPin-PadMP)")
 			(class "Default")
 			(node
@@ -14531,7 +16095,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "88")
 			(name "unconnected-(J22-Pin_1-Pad1)")
 			(class "Default")
 			(node
@@ -14542,7 +16106,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "89")
 			(name "unconnected-(J22-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -14553,7 +16117,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "90")
 			(name "unconnected-(J31-MountPin-PadMP)")
 			(class "Default")
 			(node
@@ -14564,7 +16128,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "91")
 			(name "unconnected-(J31-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -14575,7 +16139,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "92")
 			(name "unconnected-(J32-MountPin-PadMP)")
 			(class "Default")
 			(node
@@ -14586,7 +16150,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "93")
 			(name "unconnected-(J32-Pin_1-Pad1)")
 			(class "Default")
 			(node
@@ -14597,7 +16161,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "94")
 			(name "unconnected-(J32-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -14608,7 +16172,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "95")
 			(name "unconnected-(J41-MountPin-PadMP)")
 			(class "Default")
 			(node
@@ -14619,7 +16183,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "96")
 			(name "unconnected-(J41-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -14630,7 +16194,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "97")
 			(name "unconnected-(J42-MountPin-PadMP)")
 			(class "Default")
 			(node
@@ -14641,7 +16205,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "98")
 			(name "unconnected-(J42-Pin_1-Pad1)")
 			(class "Default")
 			(node
@@ -14652,7 +16216,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "99")
 			(name "unconnected-(J42-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -14663,7 +16227,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "100")
 			(name "unconnected-(U4-CS0-Pad9)")
 			(class "Default")
 			(node
@@ -14674,7 +16238,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "101")
 			(name "unconnected-(U4-GPIO9-Pad11)")
 			(class "Default")
 			(node
@@ -14685,7 +16249,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "102")
 			(name "unconnected-(U4-GPIO10-Pad12)")
 			(class "Default")
 			(node
@@ -14696,18 +16260,7 @@
 			)
 		)
 		(net
-			(code "94")
-			(name "unconnected-(U4-GPIO13-Pad7)")
-			(class "Default")
-			(node
-				(ref "U4")
-				(pin "7")
-				(pinfunction "GPIO13_7")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "95")
+			(code "103")
 			(name "unconnected-(U4-MISO-Pad10)")
 			(class "Default")
 			(node
@@ -14718,7 +16271,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "104")
 			(name "unconnected-(U4-MOSI-Pad13)")
 			(class "Default")
 			(node
@@ -14729,7 +16282,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "105")
 			(name "unconnected-(U4-SCLK-Pad14)")
 			(class "Default")
 			(node
@@ -14737,6 +16290,39 @@
 				(pin "14")
 				(pinfunction "SCLK_14")
 				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "106")
+			(name "unconnected-(U6-CFG2-Pad2)")
+			(class "Default")
+			(node
+				(ref "U6")
+				(pin "2")
+				(pinfunction "CFG2_2")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "107")
+			(name "unconnected-(U6-CFG3-Pad3)")
+			(class "Default")
+			(node
+				(ref "U6")
+				(pin "3")
+				(pinfunction "CFG3_3")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "108")
+			(name "unconnected-(U6-PG-Pad10)")
+			(class "Default")
+			(node
+				(ref "U6")
+				(pin "10")
+				(pinfunction "PG_10")
+				(pintype "open_collector+no_connect")
 			)
 		)
 	)

@@ -26,6 +26,30 @@ def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "TestPoint:Te
 with block("Sides"):
     for k in range(1, 5): section(f"Side {k}"); side(k, bus, gnd, ping, heard[k - 1])
 
+with block("USB"):                                 # Logan, 2027-01-01: "USB-C on every park", in place of a separate power board
+    section("USB-C input")
+    vbus, cc1, cc2, chg = declare(Net("VBUS"), kind="power", current_a=1.65, max_v=21, normal_v=20), Net("CC1"), Net("CC2"), Net("CHARGER"); volts(5.5, cc1, cc2); volts(3.25, chg)
+    j = part("Connector", "USB_C_Receptacle_PowerOnly_6P", "J1", "USB-C 6P", "rgbset:USB_C_6P_HH-Y026X", LCSC="C52711237", MPN="HH 6P TYPE-C(Y026X)")
+    j["VBUS"] += vbus; j["GND"] += gnd; j["SHIELD"] += gnd; j["CC1"] += cc1; j["CC2"] += cc2
+    d = part("Device", "D_Zener", "D2", "SMAJ20A", "Diode_SMD:D_SMA", LCSC="C41376408", MPN="SMAJ20A", Notes="one-way surge clamp, drawn as a zener"); d["K"] += vbus; d["A"] += gnd
+    waive("standoff: D2", "stands off 20 V and breaks down above 22.2 V; the 20 V contract is 21 V at most, where it only leaks. The next size up would clamp above what U6 takes")
+    waive("clamp: D2", "32.4 V is the clamp at 12 A; a cable plugged in live drives a few amperes at most, where D2 holds about 25 V. U6 takes 32 V")
+    # in, never out: Q6 joins VBUS to the 20 V ring only while VBUS is the higher of the two (sim/usb_in.py). A Schottky in its place makes 0.2 to 0.5 W, in the warmest park
+    node, sense, usbg = Net("USB_NODE"), Net("USB_SENSE"), Net("USB_GATE"); volts(23.7, node, sense, usbg)
+    q = part("Transistor_FET", "Si2319CDS", "Q6", "HL3407A", "Package_TO_SOT_SMD:SOT-23", LCSC="C28646269", MPN="HL3407A", Notes="lets power in and never out: an unused USB-C socket stays dead, and two chargers cannot feed each other"); q["D"] += vbus; q["S"] += bus; q["G"] += usbg; across(7.5, "Q6.G")
+    R("R23", "100R 1%", "0603", vbus, sense, Notes="tilts the comparison by 75 mV, so that no mix of parts can hold Q6 on by itself", **R100); d = part("Device", "D", "D3", "1N4148WS", "Diode_SMD:D_SOD-323", LCSC="C2128", MPN="1N4148WS"); d["A"] += sense; d["K"] += node
+    x = part("Transistor_BJT", "MMBT3906", "Q7", "MMBT3906", "Package_TO_SOT_SMD:SOT-23", LCSC="C7420354", MPN="MMBT3906"); x["E"] += bus; x["B"] += node; x["C"] += usbg
+    R("R20", "27k 1%", "0603", node, gnd, LCSC="C22967", MPN="0603WAF2702T5E"); R("R21", "220k 1%", "0603", usbg, gnd, LCSC="C22961", MPN="0603WAF2203T5E"); R("R22", "100k 1%", "0603", bus, usbg, **R100K)
+    C("C16", "1u 50V", "0603", vbus, gnd, **C1U)          # USB allows a device 10 uF at plug-in: this, C17 and C1 behind Q6
+    R("R18", "100k 1%", "0603", vbus, chg, **R100K); R("R19", "18k 1%", "0603", chg, gnd, LCSC="C25810", MPN="0603WAF1802T5E"); expect("charger seen at 20 V", "20 * Rb / (Rt + Rb)", 3.05, 0.04, "V", at="U4.GPIO13", Rt="R18", Rb="R19")
+    heat("Q6", 0.10, "0.16 V at most x 0.5 A with 10 parks, 0.17 W with 19; typically half (sim/usb_in.py)")
+
+    section("Asks the charger for 20 V")
+    u = part("rgbpower", "CH224A", "U6", "CH224A", "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm", LCSC="C42459160", MPN="CH224A"); cfg, dpm = Net("PD_CFG"), Net("PD_DPDM"); volts(3.6, cfg, dpm)
+    u["VHV"] += vbus; u["VBUS"] += vbus; u["GND"] += gnd; u["CC1"] += cc1; u["CC2"] += cc2; u["CFG1"] += cfg; u["CFG2", "CFG3"] += NC; u["DP"] += dpm; u["DM"] += dpm; u["PG"] += NC
+    R("R17", "120k 1%", "0603", cfg, gnd, serves="U6.CFG1", LCSC="C25808", MPN="0603WAF1203T5E", Notes="120k asks for 20 V")
+    C("C17", "1u 50V", "0603", vbus, gnd, serves="U6.VHV", **C1U); heat("U6", 0.24, "12 mA (the larger figure in the data sheet) x 20 V, only in the park with the charger")
+
 with block("Power"):
     section("20 V to 5 V")
     k = part("Device", "D_Schottky", "D1", "B5819W", "Diode_SMD:D_SOD-123", LCSC="C8598", MPN="B5819W SL", Notes="a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it. If D1 fails it fails short, and the charger cuts off"); k["K"] += vin; k["A"] += gnd
@@ -52,7 +76,7 @@ with block("Controller"):
     m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads", ByHand="It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart")
     en, boot, io15, io2 = Net("EN"), Net("BUTTON"), Net("BOOT_LOW"), Net("BOOT_HIGH"); volts(3.4, en, boot, io15, io2)
     m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["ADC"] += temp; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15; m["~{RST}"] += en; m["GPIO2"] += io2      # DOIT sheet p.9: RST and GPIO2 need pull-ups. RST shares R5; R16 also keeps the module's blue light off
-    say = Net("SAY"); volts(3.4, say); m["GPIO16"] += say
+    say = Net("SAY"); volts(3.4, say); m["GPIO16"] += say; m["GPIO13"] += chg
     for p, n in zip(("GPIO14", "GPIO12", "GPIO4", "GPIO5"), heard): m[p] += n
     for p in m.pins:
         if ("U4", p["num"]) not in CIRCUIT["pinnet"]: m[int(p["num"])] += NC

@@ -1,5 +1,5 @@
-// park_map: WLED add-on for the park board, rgbtile rev N or newer. The set finds its own map (rules in park_map.h):
-// GPIO16 speaks this park's number to all four neighbors; GPIO14, 12, 4, 5 listen on sides 1 to 4; UDP port 21326 shares what each park hears.
+// park_map: WLED add-on for the park board, rgbtile rev Q or newer. The set finds its own map (rules in park_map.h):
+// GPIO16 speaks this park's number to all four neighbors; GPIO14, 12, 4, 5 listen on sides 1 to 4; GPIO13 is high while a charger gives this park 20 V; UDP port 21326 shares what each park hears.
 // http://<any park>/map shows the map, /map.json gives it to other programs, and Home Assistant gets each park's place through MQTT.
 #include "wled.h"
 #include "park_map.h"
@@ -10,7 +10,7 @@ extern "C" {
 }
 using namespace parkmap;
 
-static constexpr uint8_t SAY_PIN = 16, HEAR_PIN[4] = {14, 12, 4, 5};
+static constexpr uint8_t SAY_PIN = 16, HEAR_PIN[4] = {14, 12, 4, 5}, CHARGER_PIN = 13;
 static constexpr uint16_t MAP_PORT = 21326;
 
 // Each edge leaves its time here; the main loop may come by up to 16 edges later. A dip makes one or two edges.
@@ -30,14 +30,14 @@ class ParkMapUsermod : public Usermod {
   Listener ear[4]; uint8_t readTo[4] = {0, 0, 0, 0};
   Table table; WiFiUDP udp;
   uint32_t me = 0, lastLook = 0, lastSay = 0, lastSend = 0, changed = 0, lastDrop = 0;
-  bool pinsOk = false, udpOn = false, sendSoon = false; Side told[4] = {}; int8_t sentX = -2, sentY = -2;
+  uint8_t charger = 0, chargerFor = 0; bool pinsOk = false, udpOn = false, sendSoon = false; Side told[4] = {}; int8_t sentX = -2, sentY = -2;
 
   Side sideNow(int k, uint32_t now) const { Side s{}; const Listener& l = ear[k]; s.state = !l.here ? NOBODY : l.id ? PARK : l.silent(now) ? SILENT : WAITING; s.set(l.id); return s; }
   const Entry* mine() const { int i = table.find(me); return i < 0 ? nullptr : &table.e[i]; }
 
   void send(uint32_t now) {
     Packet p{}; memcpy(p.magic, "PKM1", 4); p.id[0] = me >> 16; p.id[1] = me >> 8; p.id[2] = me;
-    for (int k = 0; k < 4; k++) p.side[k] = told[k];
+    p.charger = charger; for (int k = 0; k < 4; k++) p.side[k] = told[k];
     strlcpy(p.name, serverDescription, sizeof(p.name));
     IPAddress all = WiFi.localIP(); for (int i = 0; i < 4; i++) all[i] |= ~WiFi.subnetMask()[i];
     udp.beginPacket(all, MAP_PORT); udp.write((const uint8_t*)&p, sizeof(p)); udp.endPacket();
@@ -54,7 +54,7 @@ class ParkMapUsermod : public Usermod {
       name[m] = 0;
       r->printf_P(PSTR("%s{\"id\":\"%06x\",\"name\":\"%s\",\"ip\":\"%s\","), i ? "," : "", e.id, name, IPAddress(e.ip).toString().c_str());
       if (e.placed) r->printf_P(PSTR("\"x\":%d,\"y\":%d,\"turn\":%d,"), e.x, e.y, e.turn);
-      r->print(F("\"sides\":[")); for (int k = 0; k < 4; k++) r->printf_P(PSTR("%s%d"), k ? "," : "", e.side[k].state);
+      r->printf_P(PSTR("\"charger\":%s,"), e.charger ? "true" : "false"); r->print(F("\"sides\":[")); for (int k = 0; k < 4; k++) r->printf_P(PSTR("%s%d"), k ? "," : "", e.side[k].state);
       r->print(F("],\"next\":[")); for (int k = 0; k < 4; k++) { if (e.side[k].state == PARK) r->printf_P(PSTR("%s\"%06x\""), k ? "," : "", e.side[k].num()); else r->printf_P(PSTR("%snull"), k ? "," : ""); }
       r->print(F("]}"));
     }
@@ -66,8 +66,9 @@ public:
     me = ESP.getChipId() & 0xFFFFFF;               // the last three bytes of the Wi-Fi address
     pinsOk = PinManager::allocatePin(SAY_PIN, true, PinOwner::UM_Unspecified);
     for (uint8_t p : HEAR_PIN) pinsOk = PinManager::allocatePin(p, false, PinOwner::UM_Unspecified) && pinsOk;
+    pinsOk = PinManager::allocatePin(CHARGER_PIN, false, PinOwner::UM_Unspecified) && pinsOk;
     if (pinsOk) {
-      digitalWrite(SAY_PIN, LOW); pinMode(SAY_PIN, OUTPUT); os_timer_setfn(&sayTimer, sayNext, nullptr);
+      pinMode(CHARGER_PIN, INPUT); digitalWrite(SAY_PIN, LOW); pinMode(SAY_PIN, OUTPUT); os_timer_setfn(&sayTimer, sayNext, nullptr);
       for (int k = 0; k < 4; k++) { pinMode(HEAR_PIN[k], INPUT_PULLUP); attachInterruptArg(digitalPinToInterrupt(HEAR_PIN[k]), edgeSeen, &edges[k], CHANGE); }
     }
     server.on(F("/map.json"), HTTP_GET, [this](AsyncWebServerRequest* request) { sendJson(request); });
@@ -84,7 +85,8 @@ public:
         while (readTo[k] != n) ear[k].dip(edges[k].us[readTo[k]++ & 15], now);
       }
       if (now - lastLook >= 50) {
-        lastLook = now; bool presence = false, any = false;
+        lastLook = now; bool presence = false, any = false; uint8_t c = digitalRead(CHARGER_PIN) == HIGH;
+        if (c == charger) chargerFor = 0; else if (++chargerFor >= 20) { charger = c; chargerFor = 0; any = true; }        // believed after a second
         for (int k = 0; k < 4; k++) {
           ear[k].level(digitalRead(HEAR_PIN[k]) == LOW, now); Side s = sideNow(k, now);
           if (memcmp(&s, &told[k], sizeof(s))) { any = true; if ((s.state == NOBODY) != (told[k].state == NOBODY)) presence = true; told[k] = s; }

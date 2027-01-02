@@ -22,7 +22,7 @@ def draw(s):
     s.add("U5", 124, 70, text=(125, 74.5, "l")); s.w("U5.VCC", (122, 64), (112, 64)); s.pwr("5V", (112, 64)); s.v("C9", 112, 64, 69, text="l"); gnd(112, 69)
     s.gnd("GND", "U5.GND"); s.w("U5.1", (128, 66)); gnd(128, 66); s.w("U5.4", (131, 70)); s.w((131, 70), (138, 70)); s.h("R10", 70, 138, 146, text="t"); s.w((146, 70), (153, 70)); s.add("TP5", 150, 70, text="t"); s.lab("LED_DATA", (153, 70), "r"); s.lab("LED_DATA_5V", (129.5, 70), "r")
     s.para("The module gives 3.3 V signals and the LEDs run on 5 V. U5 lifts the level so the first LED always reads it.", 116, 80, 40)
-    s.lab("TEMP", "U4.ADC", "l")
+    s.lab("TEMP", "U4.ADC", "l"); s.lab("CHARGER", "U4.GPIO13", "r")
     for k, p in ((3, "GPIO4"), (4, "GPIO5"), (2, "GPIO12"), (1, "GPIO14")): s.lab(f"HEARD{k}", "U4." + p, "r")
     y = 86; s.title("Says its number to the neighbors", 72, y - 7.5); s.w("U4.GPIO16", (71, s.at("U4.GPIO16")[1]), (71, y)); s.w((71, y), (75, y)); s.lab("SAY", (71.5, y), "r"); s.h("C15", y, 75, 81, text="t"); s.h("R14", y, 83, 89, text="t"); s.w((81, y), (83, y)); s.lab("SAY_EDGE", (82, y), "d")
     s.w((89, y), (93, y)); s.v("R15", 93, y, y + 6, text="l"); gnd(93, y + 6); s.add("Q5", 102, y, text=(105, y + 1, "l")); s.w((93, y), "Q5.B"); s.lab("SAY_BASE", (93, y), "r"); gnd(*s.at("Q5.E")); c = s.at("Q5.C"); s.w(c, (c[0], y - 4)); s.lab("PING", (c[0], y - 4), "r")

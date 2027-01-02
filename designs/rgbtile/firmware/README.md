@@ -1,7 +1,7 @@
 # Park firmware
 WLED 16.0.1 plus three add-ons. Compiled, never run on a board.
 - `park_heat`: temperature limit with dimming, a watchdog for a hung main loop, and a ceiling on WLED's maximum current.
-- `park_map`: the set finds its own map (`park_map.h` has the rules, no hardware in it; test: `g++ -std=c++17 -o /tmp/m test/test_park_map.cpp && /tmp/m`). Uses GPIO16, 14, 12, 4, 5 and UDP port 21326.
+- `park_map`: the set finds its own map (`park_map.h` has the rules, no hardware in it; test: `g++ -std=c++17 -o /tmp/m test/test_park_map.cpp && /tmp/m`). Uses GPIO16, 14, 12, 4, 5, GPIO13 for "the charger is here" (rev Q) and UDP port 21326.
 - `park_reset`: button held 10 s erases all settings.
 
 - `build/park-wled-16.0.1.bin`: load at address 0 (`../setup-guide.md`).

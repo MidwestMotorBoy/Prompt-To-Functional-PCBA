@@ -1,5 +1,5 @@
-"""first_park.py [folder]: temperatures of the first park (the one on the power board) in its closed tile, from the finished copper of layout/rgbtile.kicad_pcb.
-One real operating point at a time: I amperes in at one side, out at one or more others, plus the park's own draw. Each net is solved once with all its currents together (copper loss map), then the print
+"""first_park.py [folder]: temperatures of the first park (the one with the charger) in its closed tile, from the finished copper of layout/rgbtile.kicad_pcb.
+One real operating point at a time: I amperes in at one side or at the USB-C socket (a = 'USB'), out at one or more others, plus the park's own draw. Each net is solved once with all its currents together (copper loss map), then the print
 model of closed_tile.py and the board solver tools/copper/thermal.py. 'four closed' = no heat crosses the sides (equally warm neighbors). Hollow PLA park on a PETG collar, cover on, no airflow, all heat counted.
 Nothing measured; guessed plastics: a third of the rise either way. Needs KiCad's python for the copper dump (docker kicad/kicad:10.0). folder keeps the dump for the next run."""
 import sys, json, os, math, subprocess, shutil, tempfile
@@ -56,23 +56,24 @@ class Sol:
         P['via']=pv
         return P,dict(J=jm,via=(round(iv,3),wh),V={k:float(v[n].mean()) for k,n in nodes.items()})
     def point(s,a,out,own=.065,split=(.5,.5),acc=None,q=('2','3')):
-        """a: in side 1-4; out {side: A}. split: share on (pin, block). Returns copper loss per group"""
+        """a: in side 1-4, or 'USB' (rev Q: J1, VBUS, Q6); out {side: A}. split: share on (spring, post). Returns copper loss per group"""
         It=sum(out.values()); I=It+own; r={}; info={}
         S_,D_=q
-        inj={f'Q{a}.S':I,'C1':-own}; 
+        usb=a=='USB'; src='Q6' if usb else f'Q{a}'
         key=lambda net,k: k
         def srcpads(k,net): return f'Q{k}'
-        r['20V'],info['20V']=s.solve('20V',{f'Q{a}':I,'C1':-own,**{f'Q{k}':-i for k,i in out.items()}},acc)
-        for k,i in {a:I,**out}.items():
+        r['20V'],info['20V']=s.solve('20V',{src:I,'C1':-own,**{f'Q{k}':-i for k,i in out.items()}},acc)
+        if usb: r['VBUS'],info['VBUS']=s.solve('VBUS',{'J1':I,'Q6':-I},acc)
+        for k,i in (out if usb else {a:I,**out}).items():
             sg=1 if k==a else -1
-            r[f'EDGE{k}'],info[f'EDGE{k}']=s.solve(f'EDGE{k}',{f'Q{k}':-sg*i,f'P{k}1':sg*i*split[0],f'B{k}.1':sg*i*split[1]},acc)
+            r[f'EDGE{k}'],info[f'EDGE{k}']=s.solve(f'EDGE{k}',{f'Q{k}':-sg*i,f'J{k}2':sg*i*split[0],f'B{k}1':sg*i*split[1]},acc)
         leds=[x for x in s.D.fp if x[0]=='D' and len(x)==4]
-        g={f'P{a}2':-I*split[0],f'B{a}.3':-I*split[1]}
-        for k,i in out.items(): g[f'P{k}2']=i*split[0]; g[f'B{k}.3']=i*split[1]
+        g={'J1':-I} if usb else {f'J{a}1':-I*split[0],f'B{a}3':-I*split[1]}
+        for k,i in out.items(): g[f'J{k}1']=i*split[0]; g[f'B{k}3']=i*split[1]
         for l in leds: g[l]=own*.45/len(leds)
         g['U4']=own*.35; g['U1']=own*.2
         r['GND'],info['GND']=s.solve('GND',g,acc); return r,info
-C0=json.load(open(CONS))
+C0=json.load(open(CONS)); WORST='typical' not in sys.argv
 class T:
     def __init__(s,d,oz=1.,rq=.060,rc=.050,u6=(22.,-16.),ma=80):
         s.sol=Sol(d,oz=oz); s.pcb=thermal.load_copper(d+'/b.kicad_pcb'); s.rq,s.rc,s.u6,s.ma,s.oz=rq,rc,u6,ma,oz
@@ -84,16 +85,18 @@ class T:
         acc=np.zeros(s.sol.shape); ma=s.ma; H={}
         H0={k:v['w'] for k,v in C0['heat'].items()}
         for r in H0:
-            if r[0]=='Q': continue
+            if r[0]=='Q' or r=='U6': continue
             H[r]=dict(w=ma/240*H0[r] if r[0]=='D' and len(r)==4 else H0[r]*{'U1':.3+.7*ma/240,'L1':.5+.5*ma/240}.get(r,1))
             if 'pads' in C0['heat'][r]: H[r]['pads']=C0['heat'][r]['pads']
         own=sum(v['w'] for v in H.values())/20; r,i=s.sol.point(a,out,own=own,split=split,acc=acc); cu=sum(sum(v.values()) for v in r.values())
         I=own+sum(out.values()); qf=con=0
-        for k,c in {a:I,**out}.items():
+        if a=='USB': H['Q6']=dict(w=.165*I if WORST else I*max(.09,.065*I)); H['U6']=dict(w=.24 if WORST else .07); I_=out; qf+=H['Q6']['w']+H['U6']['w']      # Q6's drop from usb_in.py, at most and typical; CH224A 12 mA (data sheet's maximum) or about 3 (its minimum is 1.8)
+        else: I_={a:I,**out}
+        for k,c in I_.items():
             H[f'Q{k}']=dict(w=c*c*s.rq); qf+=c*c*s.rq
             for j in (1,2):
-                w=.5*s.rc*(c*split[0])**2; H[f'P{k}{j}']=dict(w=max(w,1e-9)); con+=w
-            w=s.rc*(c*split[1])**2; H[f'B{k}']=dict(w=max(w,1e-9),pads=['1','3']); con+=w
+                w=.5*s.rc*(c*split[0])**2; H[f'J{k}{j}']=dict(w=max(w,1e-9)); con+=w
+            w=s.rc*(c*split[1])**2; H[f'B{k}1']=dict(w=max(w/2,1e-9)); H[f'B{k}3']=dict(w=max(w/2,1e-9)); con+=w
         C=dict(heat=H)
         if s.BB is None: s.BB=thermal.Board(s.pcb,s.D,C,acc,s.sol.x0,s.sol.y0,.5)
         B=s.BB; B.loss=acc; B.heat=thermal.heat_masks(s.D,C,B.x0,B.y0,B.st,*B.shape)
@@ -104,11 +107,11 @@ class T:
         tab={1:(Y<-44),2:(X>44),3:(Y>44),4:(X<-44)}; tabs={k:float(T3[:,m&ins].mean())+ta for k,m in tab.items()}
         lid=max(x[3],x[1]); col=lambda tb: rim.section(tb,(x[0]+lid)/2,ta,True)
         mx=T3.max(0); f=mx.argmax(); p=(round(float(X.ravel()[f]),1),round(float(Y.ravel()[f]),1))
-        return dict(T=at,P=P,own=own,cu=cu,fet=qf,con=con,board=x[0],U6=at(s.u6),hot=float(mx.max())+ta,at=p,Qin=max(float(T3[0][B.heat[f'Q{a}'][1]>0].max())+ta,0),tabhot=max(tabs.values()),collar0=col(x[0])[0],collar=col(max(tabs.values()))[0],rim=col(max(tabs.values()))[1],r=r,info=i)
+        return dict(T=at,P=P,own=own,cu=cu,fet=qf,con=con,board=x[0],U6=at(s.u6),hot=float(mx.max())+ta,at=p,Qin=max(float(T3[0][B.heat['Q6' if a=='USB' else f'Q{a}'][1]>0].max())+ta,0),tabhot=max(tabs.values()),collar0=col(x[0])[0],collar=col(max(tabs.values()))[0],rim=col(max(tabs.values()))[1],r=r,info=i)
 
 if __name__ == "__main__":
-    # sides 1 and 2 give the warmest U6 of all six pairs, checked 2027-01-01. The other spots are up to 2 C warmer with another pair; README.md has the highest of all six
-    t = T(W); PAIRS = [(1, 2)];  K = ("board", "U6", "hot", "tabhot", "collar", "rim", "P", "cu")
+    # rev Q: the charger plugs into the first park itself. Before, in at a side: sides 1 and 2 gave the warmest U6 of all six pairs, checked 2027-01-01. The other spots are up to 2 C warmer with another pair; README.md has the highest of all six
+    t = T(W); PAIRS = [('USB', 2), ('USB', 3), ('USB', 4)];  K = ("board", "U6", "hot", "tabhot", "collar", "rim", "P", "cu")
     print(f"{'passing on A':>13}{'sides open':>11}{'room':>6}{'LED mA':>8}" + "".join(f"{k:>8}" for k in K) + "   worst pair of sides; W = copper, tabhot = warmest contact tab")
     def line(I, free, ta, ma, pairs=PAIRS, nm=""):
         v = [(t.case(a, o if isinstance(o, dict) else {o: I}, ta=ta, free=free, ma=ma), (a, o)) for a, o in pairs]; w = max(v, key=lambda q: q[0]["U6"])[1]
@@ -117,4 +120,6 @@ if __name__ == "__main__":
     for ta in (25, 30):
         for free in (0, 1):
             for I in (.5, 1.0, 1.25): line(I, free, ta, 80)
-    line(1.0, 0, 30, 60); print("hottest spot, mm from the middle, y down:", t.case(1, {2: 1.0})["at"])
+    line(1.0, 0, 30, 60); 
+    for o in ({2: .5, 3: .5}, {2: 1.25}, {3: 1.25}):
+        c = t.case("USB", o, ta=25, free=1); print("USB", o, "hottest spot, mm from the middle, y down:", c["at"], round(c["hot"], 1), "Q6", round(c["Qin"], 1), "thermistor", round(c["T"]((22., -16.5)), 1), {k: (round(v["J"][0]/1000, 1), v["J"][1]) for k, v in c["info"].items()})

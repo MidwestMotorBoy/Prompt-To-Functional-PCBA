@@ -11,7 +11,8 @@ for(const p of P){const g=el(m,'a',{href:'http://'+p.ip+'/'}),x=p.x*100,y=p.y*10
 el(g,'rect',{x:x+3,y:y+3,width:94,height:94,rx:8,fill:p.id==d.me?'#2f6f4f':'#26323b',stroke:'#5d707d','stroke-width':1.5});
 const f=p.name.length>12?Math.max(6,150/p.name.length):12;el(g,'text',{x:x+50,y:y+54,fill:'#fff','font-size':f,'text-anchor':'middle'},p.name);
 el(g,'circle',{cx:x+50+38*[0,1,0,-1][p.turn],cy:y+50+38*[-1,0,1,0][p.turn],r:3,fill:'#a9b3bb'});
-p.sides.forEach((s,k)=>{const q=(k+p.turn)%4,a=[0,1,0,-1][q],b=[-1,0,1,0][q];if(s==3)el(m,'text',{x:x+50+a*60,y:y+50+b*58+4,fill:'#ffd257','font-size':10,'text-anchor':'middle'},'USB');
+if(p.charger)el(m,'text',{x:x+50+60*[0,1,0,-1][p.turn],y:y+54+58*[-1,0,1,0][p.turn],fill:'#ffd257','font-size':10,'text-anchor':'middle'},'USB');
+p.sides.forEach((s,k)=>{const q=(k+p.turn)%4,a=[0,1,0,-1][q],b=[-1,0,1,0][q];if(s==3)el(m,'text',{x:x+50+a*42,y:y+50+b*42+4,fill:'#ff8a6b','font-size':12,'text-anchor':'middle'},'?');
 if(s==2)el(m,'circle',{cx:x+50+a*50,cy:y+50+b*50,r:3.5,fill:'#6fd39b'})})}
 $('t').textContent=P.length+(P.length==1?' park':' parks')+' on the map. Tap one to open it.'+(d.odd?' Two parks disagree about their places: push the joints together.':'');
 $('u').textContent=W.length?'Not placed yet: '+W.map(p=>p.name).join(', '):''}

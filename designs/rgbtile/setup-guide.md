@@ -13,10 +13,10 @@ The factory places everything else, springs and posts included. Not tried yet.
 
 Do not push or drag the gold springs sideways: they can bend. Push two tiles straight together.
 
-### The USB-C power board
-It comes finished. Before the first use, check that 20V and GND are not shorted, then plug in the charger with no park attached. The yellow light comes on and 20V reads 19 to 21 V. The same voltage is on the contacts at the edge, so let nothing metal touch them.
+### The charger
+Any park can take the charger: each has a USB-C socket beside side 1. Use one charger for the whole set, and give it to a park whose side 1 has no neighbor. Sockets you don't use are dead.
 
-Use only a charger with a 20 V output. With a weaker one the yellow light still comes on, and at 15 V the parks may even light, but below about 14 V a side can switch on when it should not. If 20V reads under 19 V, unplug it.
+Use only a charger with a 20 V output. With a weaker one the parks may still light at 15 V, but below about 14 V a side can switch on when it should not. Check the first time, on the test pads of one park: 20V IN to GND reads 19 to 21 V.
 
 ## 1. First firmware, once per board
 1. Do one park at a time, not joined to any other. Leave the 20 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
@@ -31,14 +31,13 @@ It is WLED 16.0.1 plus the heat guard. Normal WLED also runs on the board, but t
 Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 
 ## 2. Join your Wi-Fi
-**Open sides of a park are dead until another tile is joined. The contacts of the small power board are different: they are live whenever its charger is plugged in. It has no switch and no fuse, so pulling the plug turns the set off.**
+**Open sides of a park are dead until another tile is joined. There is no switch and no fuse: pulling the plug turns the set off.**
 
-- Unplug the charger before you join or separate anything, above all the power board. If a lit tile was ever pulled away sideways, measure its open sides before using it again: 20V to GND must read under 0.5 V. If not, that side's transistor has failed and the side is live.
-- Keep metal away from the power board's contacts. Only the charger stops a short there, and a partial one can get hot.
+- Unplug the charger before you join or separate anything. If a lit tile was ever pulled away sideways, measure its open sides before using it again: 20V to GND must read under 0.5 V. If not, that side's transistor has failed and the side is live.
+- Keep metal away from the contacts between tiles. Only the charger stops a short there, and a partial one can get hot.
 - Use a charger of a known brand with a 20 V output and **45 W at most**.
 - Fit the printed cover under every tile and check that its locating bumps are whole. They keep tiles from touching the wrong contacts when they are out of line.
-- Plug the power board into side 1 or 2 of the first park. The heat sensor reads up to 4 °C low when power comes in through side 3 or 4.
-- Never join two power boards into one group.
+- One charger per set. A second one does no harm in simulation, but it does nothing useful either.
 - Use the parks indoors, dry, away from metal dust. Unplug if anything smells or gets hot.
 
 **How many parks:** up to about 19 at WLED maximum current 160 mA, about 15 at 240 mA. A 30 W charger that offers 20 V is enough for about 10.
@@ -65,7 +64,7 @@ White: the LEDs mix it from red, green and blue, and all three at full look a li
 
 Rows, in WLED's numbering: 0 to 3, 4 to 7 (back again), 8 to 11, 12 to 15 (back again).
 If a park dims or goes dark by itself, look at its Info page: "dimmed, warm" or "LEDs off, too hot" is the heat guard, "sensor fault" means the thermistor is not connected.
-If only the park beside the power board goes dark and comes back, it is the warmest because it passes on everyone's power. Leave one of its sides open, or set it dimmer.
+If only the park with the charger goes dark and comes back, it is the warmest because it passes on everyone's power. Set it dimmer, or move the charger to a park with more open sides.
 If one park alone stays dark, take it out and check its contacts. If the whole set goes dark or keeps switching on and off, the charger is cutting off a short: unplug it, then join the parks again one at a time, with the charger unplugged each time, to find the faulty one. The parks have no fuses of their own.
 If the whole group goes dark, the charger has cut off: too many parks, a fault, or something touching the contacts. Unplug it, look for metal at the contacts, take parks away one at a time, and plug it in again.
 
@@ -86,10 +85,10 @@ rest:
 ```
 
 ## The map
-Nothing to set up. Once the parks are joined and on your Wi-Fi, open `http://<any park>/map` in a browser, or "Park map" on a park's Info page. It shows which park sits where and how it is turned, with the power board at the back. A new or moved park shows up within about half a minute; a removed one after 45 seconds. With MQTT on, Home Assistant also gets each park's place ("row 1, column 2"), and any program can read `http://<any park>/map.json`.
+Nothing to set up. Once the parks are joined and on your Wi-Fi, open `http://<any park>/map` in a browser, or "Park map" on a park's Info page. It shows which park sits where and how it is turned, with the charger's park at the back, marked USB. A new or moved park shows up within about half a minute; a removed one after 45 seconds. With MQTT on, Home Assistant also gets each park's place ("row 1, column 2"), and any program can read `http://<any park>/map.json`.
 
 - Green dots are working joints. A park under "Not placed yet" is on the Wi-Fi, but its contacts are not heard from both sides.
-- "USB" marks a live neighbor that never says a number: the power board, or a park whose Wi-Fi module is dead.
+- "USB" marks the park with the charger, on the side with the plug. "?" marks a live neighbor that never says a number: a park whose Wi-Fi module is dead.
 
 ## Hard reset to factory settings
 Hold the button on the underside for 10 seconds while the park has power. After 7 seconds the LEDs blink red: let go now and nothing is erased. At 10 seconds they stay red, and the park restarts as new: no Wi-Fi, name, presets, schedules, passwords or heat limit, and its own setup network is open again. It works whatever is set in the app. The firmware version stays; to replace that too, load it again through the Tag-Connect pads (part 1).
