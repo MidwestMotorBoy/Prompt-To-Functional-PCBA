@@ -29,6 +29,11 @@ Logan, 2027-01-02: asked for a review of faults "but what are things that we can
   - Current: 3.5 A a contact with all six loaded (5 A is for 2 contacts). The set takes 1.3 A over two. Contact resistance at most 18 milliohm new, 23 aged; we had assumed 50.
   - 10 joins, up to 30 N to join and at least 7.5 N to part: confirmed.
 - Tested on a computer only. Nothing has run on a board.
+- **Answers to 3D Print Slop, 2027-01-02 (calculated, nothing printed):**
+  - Not 3.7 mm pins: 0.53 mm at most leaves 0.07, but a hole may be 0.13 larger and 0.075 off on each board, and a base warming 15 K more than the board grows by about 0.07. The tight pins also take away the sideways float that the plugs need. Keep 2.5 mm pins and 0.9 mm play.
+  - Instead a **clip over each joint** (`rgbedge/mech/joint_clip.py`): a roof on both housings and two lips behind them, 13.30 mm apart, 18 wide, reaching down to 1.5 mm above the board. Joined plugs are 13.10 back to back, so the joint opens 0.2 mm at most, whatever the bases do. In the model it touches neither plug nor solder tails. It is also the bar that presses a joint down. It needs the space above the plugs to be 8.8 mm deep from the tile's face.
+  - Parting force: 7.5 N a side is the least, 30 N for four; the maker gives no most. Size for 30 N a side, 120 N in all. Lift under the tab's two flanks, close to the board's edge, one side at a time.
+  - 31 mm is the opening for a side plug's tab alone (+/-15.5). The USB opening stays at x 18 to 34, 12.4 to 20 mm above the table.
 
 ## Park rev S: what the 16 agent review asked for, and plugs you solder in a guide
 Logan, 2027-01-01: chose "Fix all, with a board update" (21:42 Chicago), and for the plugs: "If it's a significant cost reduction, I'm willing to do that. Before my issue was that it seemed like there was no really guide to making sure things were well aligned" (21:47). Outline, holes and plug places are those of rev R, so the print does not change.
