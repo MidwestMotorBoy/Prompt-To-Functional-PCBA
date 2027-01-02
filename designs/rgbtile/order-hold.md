@@ -1,0 +1,22 @@
+## HOLD: read this first
+
+- **Do not order anything until** the checks headed "Before any order" in `bringup/plan.md` have passed: the side plug on printed tabs, two boards talking through a contact, "Others off", an update over Wi-Fi, and loose LEDs of this kind at 3.85 to 4.2 V from a 3.3 V signal. If only the last one fails: same board, other parts list (`LED_SUPPLY=4.8V`, see README).
+- **Assembly: Economic, one side (top).** Every line of the parts list must say "Economic". If the form switches to Standard, stop: one part did it, and it costs about $76 more with duty. (The better known LED C22461793 is "Standard Only"; C26167850 is not.)
+- **Board: green, lead-free HASL, white silkscreen.** The large white areas on top are meant: they throw the light up. Do not pay for a white board, it adds little.
+- **Baking:** ask for component baking of the LEDs C26167850 and of the Wi-Fi module C19949064 (moisture level 3). Economic's oven is fixed at 255 C.
+- **Tooling holes: "Added by customer".** Three holes of 1.152 mm are in the files.
+- **Tick "Confirm parts placement"** and look at these in the preview, side 1 (the side with the USB-C socket) up:
+  - LEDs: the cut corner at the bottom right on LEDs 1 to 4 and 9 to 12, at the top left on 5 to 8 and 13 to 16.
+  - U4, Wi-Fi module: antenna up, in the top left corner, its 16 side contacts on the 16 pads, 1 mm past the step in the board's edge. The six contacts at its lower end have no pads on purpose.
+  - J1, USB-C: mouth up, over the edge of side 1, four legs in the four slots.
+  - SW1, button: its plunger up, over the edge, left of the plug of side 1.
+  - U1: pin 1 at the bottom right. U3: its wide tab on the left. U6: pin 1 at the bottom left. Then the list below.
+- **Left empty on purpose:** U5, C9, J7, J8. R29 (0 ohm) must be fitted.
+- **Soldered by the owner:** only the side plugs, Digi-Key 10120045-600LF: two for every place where two parks meet, 4 spare and 4 for practice. Their pads have no paste on purpose.
+- **J1's four shell legs:** the files put no paste in their slots. Ask for them to be filled, or fill them by hand.
+- If rails are wanted: on sides 1 and 3, held at the straight edges beside the tabs.
+- **How many:** 10 in one go cost less than 5 and 5. For 20 order 10 first: about $52 more in all, and a fault then costs half.
+- **Parcels:** "Global Standard Direct Line" from JLCPCB, USPS Ground Advantage from Digi-Key: about $18 less than the fast ones for 10 parks.
+- **Stock on the day:** instead of U4 C82891 (same pads, about $11 more for 10 boards), instead of U1 C311983 (TPS54302, same pads). The LED has no second source that Economic takes: if it runs low, buy the LEDs first.
+- Bow: nothing to ask for, up to 0.5 mm is normal. Lay each board on glass and put aside what has more.
+- `rgbtile-assembly.pdf`: part names and outlines from the top, made by `tools/fab/assembly_drawing.sh`.

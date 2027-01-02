@@ -1,0 +1,554 @@
+{
+ "board": "rgbpower",
+ "generated": "2027-01-02T01:45:26Z",
+ "status": "paper plan: worked out from the design files, not yet tried on hardware",
+ "inputs": {
+  "netlist": "6f41ba51fe76",
+  "constraints": "05de0dd504df",
+  "hints": "8d5bbc43cccb",
+  "limits": "2eec12fa432c"
+ },
+ "grade": null,
+ "sources": [
+  {
+   "id": "bench5",
+   "name": "bench supply on VBUS, or a plain 5 V port",
+   "net": "20V",
+   "kind": "bench",
+   "v": 5.0,
+   "connector": "USB-C breakout plug in J1, CC open",
+   "i_first_a": 0.05,
+   "ovp_v": 5.5,
+   "why": "First power at a voltage that hurts nothing. Contacts and TP2 follow the input.",
+   "ceiling_v": 20.0,
+   "never_v": 32.0,
+   "limited_by": "D1 (SMBJ20A working voltage) on 20V (standoff 20 V)",
+   "unverified_limits": [],
+   "nets_touched": [
+    "20V",
+    "LED_USB",
+    "SILENT1"
+   ],
+   "waived": [],
+   "i_full_a": 1.98
+  },
+  {
+   "id": "bench19",
+   "name": "bench supply on VBUS, 19 V",
+   "net": "20V",
+   "kind": "bench",
+   "v": 19.0,
+   "connector": "USB-C breakout plug in J1, CC open",
+   "i_first_a": 0.1,
+   "ovp_v": 20.0,
+   "why": "First full voltage before a real charger, which can give 3 A or more. 19 V, so that the surge clamp D1 stays idle.",
+   "ceiling_v": 20.0,
+   "never_v": 32.0,
+   "limited_by": "D1 (SMBJ20A working voltage) on 20V (standoff 20 V)",
+   "unverified_limits": [],
+   "nets_touched": [
+    "20V",
+    "LED_USB",
+    "SILENT1"
+   ],
+   "waived": [],
+   "i_full_a": 1.98
+  }
+ ],
+ "regulators": {},
+ "states": [
+  {
+   "id": "off",
+   "name": "Unpowered",
+   "firmware": "blank",
+   "sources": {},
+   "rails": {
+    "20V": {
+     "v": null,
+     "how": "not powered"
+    }
+   },
+   "regulators": {},
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D2",
+     "rail": null,
+     "a": 0.0,
+     "why": "off: 20V not driven (GPIO with blank firmware?)"
+    }
+   ],
+   "resistor_draw_a": {},
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "bench5_blank",
+   "name": "bench supply on VBUS, or a plain 5 V port at 5 V, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "20V": 5.0
+   },
+   "rails": {
+    "20V": {
+     "v": 5.0,
+     "how": "applied source"
+    }
+   },
+   "regulators": {},
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D2",
+     "rail": "20V",
+     "a": 0.0003,
+     "why": "(5.00 V - 2.0 V Vf) / R1 10k 1%"
+    }
+   ],
+   "resistor_draw_a": {},
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "bench19_blank",
+   "name": "bench supply on VBUS, 19 V at 19 V, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "20V": 19.0
+   },
+   "rails": {
+    "20V": {
+     "v": 19.0,
+     "how": "applied source"
+    }
+   },
+   "regulators": {},
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D2",
+     "rail": "20V",
+     "a": 0.0017,
+     "why": "(19.00 V - 2.0 V Vf) / R1 10k 1%"
+    }
+   ],
+   "resistor_draw_a": {},
+   "note": "",
+   "assume": {}
+  },
+  {
+   "id": "all_blank",
+   "name": "All inputs, blank firmware",
+   "firmware": "blank",
+   "sources": {
+    "20V": 19.0
+   },
+   "rails": {
+    "20V": {
+     "v": 19.0,
+     "how": "applied source"
+    }
+   },
+   "regulators": {},
+   "fets": {},
+   "leds": [
+    {
+     "ref": "D2",
+     "rail": "20V",
+     "a": 0.0017,
+     "why": "(19.00 V - 2.0 V Vf) / R1 10k 1%"
+    }
+   ],
+   "resistor_draw_a": {},
+   "note": "",
+   "assume": {}
+  }
+ ],
+ "stages": [
+  {
+   "id": "S0",
+   "title": "Inspect, no power",
+   "setup": "Nothing connected.",
+   "checks": [
+    "S0.led",
+    "S0.ic",
+    "S0.tvs",
+    "S0.bridges"
+   ]
+  },
+  {
+   "id": "S1",
+   "title": "Unpowered resistance",
+   "setup": "Board unpowered, all caps discharged, nothing connected.",
+   "checks": [
+    "S1.R.20V"
+   ]
+  },
+  {
+   "id": "S2BENCH5",
+   "title": "First power: bench supply on VBUS, or a plain 5 V port",
+   "setup": "Bench supply on 20V (USB-C breakout plug in J1, CC open): set 5 V, current limit 50 mA, output off while connecting. Set the supply's OVP to 5.5 V by hand (ceiling 20 V: D1 (SMBJ20A working voltage) on 20V (standoff 20 V)).",
+   "source": "bench5",
+   "state": "bench5_blank",
+   "checks": [
+    "S2BENCH5.I.low",
+    "S2BENCH5.I.idle",
+    "S2BENCH5.V.SILENT1",
+    "S2BENCH5.LED.D2"
+   ],
+   "stop_if": [
+    "the supply reaches its current limit",
+    "any part gets hot to the touch (or above 20 K rise on a thermal camera)",
+    "any rail is outside its window",
+    "smell or smoke"
+   ]
+  },
+  {
+   "id": "S2BENCH19",
+   "title": "First power: bench supply on VBUS, 19 V",
+   "setup": "Bench supply on 20V (USB-C breakout plug in J1, CC open): set 19 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 20 V by hand (ceiling 20 V: D1 (SMBJ20A working voltage) on 20V (standoff 20 V)).",
+   "source": "bench19",
+   "state": "bench19_blank",
+   "checks": [
+    "S2BENCH19.I.low",
+    "S2BENCH19.I.idle",
+    "S2BENCH19.V.SILENT1",
+    "S2BENCH19.LED.D2"
+   ],
+   "stop_if": [
+    "the supply reaches its current limit",
+    "any part gets hot to the touch (or above 20 K rise on a thermal camera)",
+    "any rail is outside its window",
+    "smell or smoke"
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "Load, switching and heat (feeds the models)",
+   "setup": "Programmed board with outputs enabled as the stage-4 state allows. Raise load in steps of a quarter of the declared current; watch the input current and part temperatures.",
+   "checks": [
+    "S5.TEMP.U1"
+   ]
+  },
+  {
+   "id": "S6",
+   "title": "Functional checks",
+   "setup": "Programmed board.",
+   "checks": [
+    "S6.PD",
+    "S6.SHORT",
+    "S6.START",
+    "S6.HERE"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "S0.led",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "LED cathode mark: D2",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.ic",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "pin 1 mark of each IC: U1",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.tvs",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "TVS / ESD part orientation: D1",
+   "measure": "magnifier or microscope against the assembly drawing",
+   "expect": {
+    "ok": "matches the drawing"
+   },
+   "basis": "netlist part list",
+   "feeds": "assembly rework before any power"
+  },
+  {
+   "id": "S0.bridges",
+   "stage": "S0",
+   "kind": "visual",
+   "what": "solder bridges on fine-pitch pins and no missing parts",
+   "measure": "microscope; compare the BOM count with the board",
+   "expect": {
+    "ok": "none"
+   },
+   "basis": "",
+   "feeds": "assembly rework"
+  },
+  {
+   "id": "S1.R.20V",
+   "stage": "S1",
+   "kind": "r",
+   "what": "20V to GND",
+   "measure": "DMM ohms, black lead on GND",
+   "expect": {
+    "min": 10.0,
+    "warn_below": 100.0,
+    "unit": "ohm"
+   },
+   "basis": "no resistor path to GND: expect a high reading that climbs as 11.1 uF charges; 11.1 uF on the net, wait for the reading to settle",
+   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+   "model": "netlist",
+   "net": "20V",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH5.I.low",
+   "stage": "S2BENCH5",
+   "kind": "i",
+   "what": "input current at 2.5 V, 50 mA limit",
+   "measure": "bench supply readout, ramp from 0 V",
+   "expect": {
+    "max": 0.04,
+    "unit": "A"
+   },
+   "basis": "the supply must not reach its current limit at half voltage (no short)",
+   "feeds": "stop and find the short if it does",
+   "supply": {
+    "net": "20V",
+    "v": 2.5,
+    "i_limit_a": 0.05
+   }
+  },
+  {
+   "id": "S2BENCH5.I.idle",
+   "stage": "S2BENCH5",
+   "kind": "i",
+   "what": "input current at 5 V, blank firmware",
+   "measure": "bench supply readout or USB meter",
+   "expect": {
+    "min": 0.0003,
+    "max": 0.04,
+    "unit": "A"
+   },
+   "basis": "300 uA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 50 mA",
+   "feeds": "firmware power states; quiescent budget",
+   "model": "netlist",
+   "supply": {
+    "net": "20V",
+    "v": 5.0,
+    "i_limit_a": 0.05
+   }
+  },
+  {
+   "id": "S2BENCH5.V.SILENT1",
+   "stage": "S2BENCH5",
+   "kind": "v",
+   "what": "SILENT1",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 5.0,
+    "min": 4.74,
+    "max": 5.26,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SILENT1",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH5.LED.D2",
+   "stage": "S2BENCH5",
+   "kind": "visual",
+   "what": "D2 lit",
+   "measure": "look",
+   "expect": {
+    "ok": "lit",
+    "i_a": 0.0003
+   },
+   "basis": "(5.00 V - 2.0 V Vf) / R1 10k 1%",
+   "feeds": "status LED resistor value"
+  },
+  {
+   "id": "S2BENCH19.I.low",
+   "stage": "S2BENCH19",
+   "kind": "i",
+   "what": "input current at 9.5 V, 100 mA limit",
+   "measure": "bench supply readout, ramp from 0 V",
+   "expect": {
+    "max": 0.08,
+    "unit": "A"
+   },
+   "basis": "the supply must not reach its current limit at half voltage (no short)",
+   "feeds": "stop and find the short if it does",
+   "supply": {
+    "net": "20V",
+    "v": 9.5,
+    "i_limit_a": 0.1
+   }
+  },
+  {
+   "id": "S2BENCH19.I.idle",
+   "stage": "S2BENCH19",
+   "kind": "i",
+   "what": "input current at 19 V, blank firmware",
+   "measure": "bench supply readout or USB meter",
+   "expect": {
+    "min": 0.0017,
+    "max": 0.08,
+    "unit": "A"
+   },
+   "basis": "1.7 mA is what the LEDs and resistor networks alone draw (ICs add their quiescent current, not modelled); the limit is 100 mA",
+   "feeds": "firmware power states; quiescent budget",
+   "model": "netlist",
+   "supply": {
+    "net": "20V",
+    "v": 19.0,
+    "i_limit_a": 0.1
+   }
+  },
+  {
+   "id": "S2BENCH19.V.SILENT1",
+   "stage": "S2BENCH19",
+   "kind": "v",
+   "what": "SILENT1",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 19.0,
+    "min": 18.04,
+    "max": 19.96,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SILENT1",
+   "hazardous": false
+  },
+  {
+   "id": "S2BENCH19.LED.D2",
+   "stage": "S2BENCH19",
+   "kind": "visual",
+   "what": "D2 lit",
+   "measure": "look",
+   "expect": {
+    "ok": "lit",
+    "i_a": 0.0017
+   },
+   "basis": "(19.00 V - 2.0 V Vf) / R1 10k 1%",
+   "feeds": "status LED resistor value"
+  },
+  {
+   "id": "S5.TEMP.U1",
+   "stage": "S5",
+   "kind": "temp",
+   "what": "U1 temperature rise at full load after 30 min",
+   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
+   "expect": {
+    "unit": "K"
+   },
+   "basis": "0.24 W (12 mA (the larger figure in the data sheet) x 20 V)",
+   "feeds": "thermal derating and copper area; calibrates the thermal model",
+   "w": 0.24,
+   "hazardous": false
+  },
+  {
+   "id": "S6.PD",
+   "stage": "S6",
+   "kind": "text",
+   "what": "a charger with a 20 V output gives 20 V; one without stays at 5 to 15 V: do not use it, parks may light at 15 V and the lock-out fails below 14 V",
+   "measure": "DMM on TP2, two or three different chargers",
+   "expect": {
+    "ok": "19 to 21 V; a lower voltage means the charger has no 20 V output"
+   },
+   "basis": "CH224A set to 20 V by R2",
+   "feeds": "which chargers to name in the setup guide",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.SHORT",
+   "stage": "S6",
+   "kind": "text",
+   "what": "hard short at the joint with the charger that will be used",
+   "measure": "short B11 to B12 through a short thick wire, watch TP2",
+   "expect": {
+    "ok": "the charger cuts off within a second or two and nothing on the board gets hot"
+   },
+   "basis": "no fuse and no cut-off chip on this board: the charger is the only protection. Do not use a charger that fails this",
+   "feeds": "which chargers to name",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.START",
+   "stage": "S6",
+   "kind": "text",
+   "what": "the whole group joined, charger plugged in; then half the group lit and the rest joined at once",
+   "measure": "all parks light; scope on TP2",
+   "expect": {
+    "ok": "the charger never cuts off"
+   },
+   "basis": "simulated (rgbpower/sim/start.py): 10 parks peak at 0.69 A and 19 at 1.29 A, under the 2.25 A of a 45 W charger",
+   "feeds": "charger size",
+   "net": null,
+   "hazardous": false
+  },
+  {
+   "id": "S6.HERE",
+   "stage": "S6",
+   "kind": "text",
+   "what": "the power board's HERE pin to ground; then one park joined",
+   "measure": "DMM ohms, no power; then millivolts across Q of the joined side",
+   "expect": {
+    "ok": "27 k; with the park lit, under 50 mV from the contact to the park's 20 V ring. About 0.7 V means the park's switch did not turn on"
+   },
+   "basis": "R415 lets the park's switch turn on; without it the current runs through that transistor's body diode",
+   "feeds": "heat at the first joint",
+   "net": null,
+   "hazardous": false
+  }
+ ],
+ "hazards": [
+  {
+   "rule": "20V: never above 32.0 V; keep the supply at or under 20.0 V (OVP 5.5 V, set by hand)",
+   "why": "D1 (SMBJ20A working voltage) on 20V (standoff 20 V)"
+  },
+  {
+   "rule": "20V: never above 32.0 V; keep the supply at or under 20.0 V (OVP 20.0 V, set by hand)",
+   "why": "D1 (SMBJ20A working voltage) on 20V (standoff 20 V)"
+  },
+  {
+   "rule": "Never two power boards on one group",
+   "why": "two chargers would feed each other through the parks"
+  }
+ ],
+ "findings": [],
+ "decisions": [
+  "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
+  "assembly rework",
+  "assembly rework before any power",
+  "charger size",
+  "firmware power states; quiescent budget",
+  "heat at the first joint",
+  "pull-up / divider values",
+  "status LED resistor value",
+  "stop and find the short if it does",
+  "thermal derating and copper area; calibrates the thermal model",
+  "which chargers to name",
+  "which chargers to name in the setup guide"
+ ],
+ "hints_why": {
+  "regulators": {
+   "U1": "PD sink controller, regulates nothing"
+  }
+ }
+}

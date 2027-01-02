@@ -1,0 +1,60 @@
+{
+ "role": "1: side circuit and how two sides interact",
+ "findings": [
+  {
+   "id": "1-1",
+   "severity": "should_fix",
+   "title": "If the single HERE-to-DETECT contact pair that wakes the receiving park's switch is lost, that park keeps running with all its current through a body diode, and neither firmware nor map says so",
+   "where": "plug pins 3 and 4 (J11/J21/J31/J41), Q1 to Q4; firmware/park_map/park_map.h Table::solve(), map_page.h line 18",
+   "evidence": "20 V and GND each have two contacts per plug; DETECT and HERE have one each. A live, B dark, contact B.DETECT to A.HERE open, everything else joined: A's side is on (A.DETECT finds B.HERE), B's gate drive is 0.006 V, and B is fed from EDGE through Qk's drain-source body diode. My ngspice run of two full sides (20 V, 1 A taken by B): B runs at 19.2 V with 0.63 V across Qk (generic diode), against 0.05 V with all contacts made. HL3407A gives VSD 1.2 V max at 4.1 A and RthJA 105 C/W on 1 square inch of copper (p.1, p.2). Loss at 1 A with 0.63 to 0.8 V: 0.63 to 0.8 W, 66 to 84 C above the board; at 0.5 A (10 parks) about 0.3 to 0.35 W, 30 to 37 C. The design books 0.17 W for Qk at 1.5 A. README's own estimate for the first park with 19 parks is 55 to 72 C at the hottest spot, so the junction lands at about 120 to 155 C against 150 C. Only S6.JOINT (a voltmeter, once) can find it; the plan says 'nothing in the electronics can'. In fact it can: in the same run A's HEARD stays at 3.3 V while B's HEARD is 0.03 V. solve() meets exactly this case at 'if (m < 0) continue;' and drops it; the page then only lists the park under 'Not placed yet'.",
+   "evidence_source": "computed",
+   "consequence": "One dirty or shallow contact (10 joins promised, depth margin 0 to 0.8 mm) makes a hidden 0.3 to 0.8 W hot spot in a SOT-23 inside a PLA tile. Worst in a line of parks; in a ring the current can take another way. The lights work, so nobody looks.",
+   "fix": "Firmware only: when park B reports A on a side but A reports NOBODY on all sides that could be B for more than about 30 s, mark B on the map page as 'bad contact beside A: unplug, push together' and lower B's and A's LED limit. Let setup-guide.md say the same about 'Not placed yet'. Wait for both parks' packets first, so that a joining park gives no false warning. S6.JOINT stays. No circuit change needed.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.65
+  },
+  {
+   "id": "1-2",
+   "severity": "improve",
+   "title": "README's statement that two contacts out of place keeps the side dead is wrong for the new plug, and the shift test still uses the old pins' distances",
+   "where": "README.md 'Park rev R', Contacts line; bringup/plan.md S6.SHIFT; sim/shift_block.py and slide_cases.py (both still model the rev P springs and posts)",
+   "evidence": "Pin i of A meets pin 7-i+s of B. s=+2: A.DETECT meets B's pin 6, which is 20 V (EDGE), not ground. s=-2: A.DETECT does meet B.GND, but B has no other ground, so B.GND floats and the lock-out never sees a real ground. ngspice, two full sides with listeners, D1 and a dark B, three corners (C4k1 4/6/10 uF, Vth -1.0/-1.5/-2.4 V, 50/25/10 C), no shared ground: A's 20 V contact reaches 20 V at s=+2, -2 and -3, and a partly on 1.7 to 16 V at s=+1 and -1. Supply current stayed at A's own 0.07 A and B's bus was never below -0.3 V, so nothing is damaged. Different case: s=-1 (EDGE on GND, DETECT on DETECT) WITH a shared ground between the boards: A's switch turns on into a short, Qk carries the supply's full limit (3.5 A in the model, peak 65 W). Assembled parks cannot share a ground while shifted, but two boards on a bench can (two serial adapters on one PC). S6.SHIFT prescribes 5 and about 10 mm; contacts now repeat every 3 mm.",
+   "evidence_source": "computed",
+   "consequence": "The known gap (one contact over) is also there at two and three contacts, and the planned test would step over every critical position. No damage expected in assembled parks.",
+   "fix": "Correct the README line. In S6.SHIFT test bare boards at 3, 6 and 9 mm in BOTH directions, limit 0.2 A, and add: no serial adapter or other common ground on the second board. Printed bumps remain the real protection.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.75
+  },
+  {
+   "id": "1-3",
+   "severity": "improve",
+   "title": "Open plug contacts can be touched, and a static discharge on DETECT has only Q5's 40 V collector to go to; if Q5 shorts, all four sides of that park go off",
+   "where": "D51 to D54, net PING, Q5 (MMBT3904)",
+   "evidence": "netlist: DETECTk goes straight to D5k's anode, all four cathodes join on PING, whose only other pin is Q5.3. R4k2 (10k) and R4k7 (62k) block the other paths. There is no clamp on DETECT or PING. The README puts the fingers 2.2 mm past the tile's face. 8 kV through the usual 150 pF is 1.2 uC; PING with its 230 mm of track holds some tens of pF, so Q5 (VCEO 40 V, limits/MMBT3904.json) must avalanche. Q5 shorted pulls all DETECT lines to about 0.7 V, where the lock-out holds every side off. EDGE is fine: C4k2, C4k1 and the body diode take it.",
+   "evidence_source": "computed",
+   "consequence": "Fails safe, but a park may stop passing power on, for a reason that is hard to find. Whether Q5 survives was not proven either way.",
+   "fix": "One 24 V standoff ESD diode (SOD-323, under 50 pF) from PING to GND beside Q5: one part covers all four DETECT contacts through D5k. It stands off 24 V against 21 V normal. Or rely on the end caps for open sides and accept it.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.4
+  }
+ ],
+ "checked_ok": [
+  "Every pin of Q1-4, Q41-44, Q51-54, Q61-64, D41-44, D51-54 on all four sides, from the routed board's pads: HL3407A 1 G, 2 S, 3 D (data sheet p.1) = GATE, 20V, EDGE; NPN/PNP 1 B, 2 E, 3 C; diodes pad 1 = cathode. Also Q5, Q6, Q7, D3. No mismatch. All four plugs have the same order seen from outside, so 1-6, 2-5, 3-4 meet.",
+  "Gate drive, neighbor joined, own ngspice with 1 % resistors, 0 to 80 C, gain 60 to 300, Is x0.3 to 3: 4.4 to 6.1 V at 20 V, 4.3 to 4.5 at 15 V. Low end is the lock-out starting to conduct at 80 C; 68 mohm max is specified at 4.5 V, so at most a few percent more loss. Gate limit 20 V is never approached; C4k1 sees 7.2 V at most of 25 V.",
+  "Lock-out with DETECT grounded: gate drive under 0.1 V from 15 V up. Below about 13.5 V it does not hold (3.2 V drive at 5 V), only before the charger has changed to 20 V; no damage path found there.",
+  "DETECT open: 0.00 V gate drive. Fast off: sim/map_link.py re-run, 5.1 ms while talking.",
+  "One live, one dark: receiving side starts through the body diode, then its own switch turns on. Peak 1.5 A, 9 W, 0.28 J total at a 1 A load, 0.19 A at 0.07 A. Both dark: nothing conducts. Two live sets: the C4k2 ramp limits the equalizing current (by reasoning).",
+  "VDS 23.7 V of 30 V. Q4k's reverse base-emitter voltage is held to about 0.6 V by D4k. IDSS 1 uA x 470k = 0.47 V on an open side, harmless.",
+  "Map pulses: repo simulation re-run, all checks pass, 17 to 23 us, gate drive 4.76 V or more. HEARD tracks are 14 to 88 mm: RC about 4 us worst, shorter than the dip.",
+  "Join order: 20 V is on both ends of the plug, so with a tilted park a 20 V contact touches before DETECT, not after it has woken the side."
+ ],
+ "not_checked": [
+  "MMBT3904 (C20526), MMBT3906 (C7420354) and 1N4148WS data sheets are not in ds/ and the makers' sites were blocked: their pin order is the usual SOT-23 one, from memory and the repo's limits files",
+  "Real HL3407A body diode voltage at 1 A, real copper's thermal resistance at Q1 to Q4",
+  "Plug contact order and bounce on real parts; current peaks when a contact closes late (S6.MAKEBREAK)",
+  "Long chains of parks were not simulated again"
+ ]
+}

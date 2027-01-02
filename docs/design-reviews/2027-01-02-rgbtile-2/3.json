@@ -1,0 +1,92 @@
+{
+ "role": "3 power conversion 20 V to 5 V to 3.3 V, and the charger side",
+ "findings": [
+  {
+   "id": "3-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Run LEDs and module from one rail of about 4 V: a cheaper 20 V chip, a low-drop linear regulator in place of U3, and no U5; cooler and cheaper at every set size",
+   "where": "board: U1, L1, U3, U5, C9, J7/J8 pin 1 (designs/rgbtile/top.py sections '5 V supply', '3.3 V supply', LED data); needs reviewer 2's yes to LEDs at 4.0 to 4.3 V",
+   "evidence": "Three losses fall at once: every LED is a constant current sink, so its power follows the rail; U3 burns (rail - 3.3 V) x I; U1 delivers less. Per park at 20 V in, LEDs 85 mA, module 80 mA: now LEDs 0.425, module 0.264, U3 0.161 (1.7 V x 80 mA + 5 mA x 5 V, AMS1117 sheet), U1+L1 0.117 (sheet curve) to 0.166 (see 3-3) = 0.97 to 1.02 W. With 4.02 V: 0.342 + 0.264 + 0.058 + 0.111 = 0.775 W. ALL OPTIONS, change against now per park at module 80 mA / 40 mA; degrees of the board (rev U copper, sim/first_park.py with my watts, 25 C room); dollars for the whole order of 5 / 10 / 19 parks by cost.py, minus = saves: (a) 5 V to 3.3 V switcher for U3, LEDs stay at 5 V: -0.16 / -0.09 W, -2.6 / -1.6 C, +1.4 / +1.4 / +1.2 $ (finding 3-2). (b) second AP632xx from 20 V: AP63200WU-7 $0.95: -0.16 to -0.19 / -0.09 to -0.11 W, +10 / +17 / +29 $; AP63203 has 34 pieces left. Two TPS54202 (5 V and 3.3 V): -0.16 to -0.21 / -0.09 to -0.13 W, -5.5 / -5.9 / -8.1 $. (c) 4.02 V rail + linear AP2112K, this finding: -0.19 to -0.24 / -0.15 to -0.19 W, -4.0 / -3.2 C, -6.8 / -8.6 / -13.5 $. Same with a small switcher (SY8088, 4.7 uH) instead of the AP2112K: -0.23 to -0.28 / -0.17 to -0.21 W, about 0.7 / 0.3 C better, but -3.2 / -5.4 / -11.0 $ and a second switching node. At 4.29 V instead of 4.02 V: -0.15 to -0.19 / -0.12 to -0.16 W. (d) leave it: 0. So (c) beats (b) in watts and in dollars. Of its $8.60 at 10 parks $6.70 is U5 leaving: at 4.02 V the LED needs 0.7 x VDD = 2.8 V (2.93 V at the rail's 4.19 V corner) and the module gives about 3.2 V, at 5 V it needs 3.5 V. Ten parks always on: 1.7 to 2.7 W less from the wall, 15 to 24 kWh or $2.50 to $4 a year.",
+   "evidence_source": "computed",
+   "links": [
+    "https://www.ti.com/lit/gpn/tps54202"
+   ],
+   "gives_user": "Every park runs 3 to 4 C cooler, or shines roughly one and a half times as bright at today's warmth, and ten parks cost about $9 less to build.",
+   "fix": "PARTS LIST (all in parts.db, e = loading fee; 8 fee types, as today). OUT: U1 AP63205, L1 FXL0420-4R7, U3 AMS1117, U5 AHCT1G125, C9. IN: U1 = TPS54202DDCR, C191884, $0.173, e, 161,536 in stock, SOT-23-6, 4.5 to 28 V (30 V absolute against 35 V of the AP63205; the bus is 21 V at most and the side transistors are 30 V parts already), 2 A, 45 uA, at the old place (150,100). NOT the AP63205's pin order: 1 GND, 2 SW, 3 VIN, 4 FB, 5 EN, 6 BOOT, so C1, C2, C3 and L1 are laid anew around it in the same 16 x 9 mm; C2 and C1 straight across pins 3 and 1. L1 = FHD4020S-100MT, C602032, 10 uH, 190 mohm, $0.065, e, 281,288 in stock, 4 x 4 x 2 mm, shielded, at (155.4,100); not a 3 mm tall coil, LEDs D203 and D302 are 8.7 mm away. Divider at pin 4, taken from C4/C5: 27k (C22967) over 4.7k (C23162), both already on the board: 0.596 x (1 + 27/4.7) = 4.02 V, 3.85 to 4.19 V with all tolerances. If reviewer 2 wants more for blue: 62k (C23221) over 10k = 4.29 V (4.11 to 4.47), but then the data line has only 0.05 to 0.1 V to spare. Empty 0603 pads for 56 pF across the upper one. U3 = AP2112K-3.3TRG1, C51118, $0.154, e, 17,636 in stock, SOT-23-5, 600 mA with 0.25 V drop, 55 uA, 6.5 V absolute (limits/AP2112.json is still in the repo from an older revision): 1 VIN, 2 GND, 3 EN to VIN, 4 free, 5 OUT, in U3's old place near (133,97.5), ground copper and vias kept (0.06 W). ME6211C33M5G-N (C82942, $0.054) has the same pins: saves another $1.60 at 10 parks, but may sag by 0.1 V in a 0.5 A burst. New D5 = SM4007PL (C64898, no fee, $0.008, SOD-123) from J7 pin 1 and J8 pin 1 to the rail: without it the serial adapter would put 5 V on the LEDs while the data is only 3.3 V, and the guide's 'all LEDs glow steady blue' check could fail. LED_DATA_3V3 goes straight to R10; R9 stays as its pull-down. Unchanged: C1 to C5, C10, C11, C12, D4, R1/R2 (TPS54202 then starts at 13.2 V and stops at 12.9 V, typical; AP63205 12.8 V). PEAKS: 0.5 A for the module + 0.09 A LEDs = 0.6 A of 2 A; the AP2112K needs 3.3 + 0.25 V, the rail's lowest is 3.85 V. NOISE: nothing new switches near the antenna (U1 stays 46 mm from the module's centre, 500 kHz with spread spectrum in place of 1.1 MHz); the 3.3 V that feeds the thermistor stays linear. WHEN A PART FAILS: U1 shorted puts 20 V on the rail; D4 holds it at 6.4 to 9.2 V until the charger gives up, as today. The AMS1117 stands 15 V and would save the module, the AP2112K 6.5 V: in that rare case the $2 module dies too; the fire case is the same. U3 shorted gives the module 4 V instead of today's 5 V. ALSO TOUCH: top.py (start voltage, limits for TPS54202), bring-up step 'bench supply on 5V' and TP1 (5 V becomes 4.0 V), name '5V' on the silkscreen, README. Spend the watts on light only after the first park is measured.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": -0.86,
+   "watts_per_park": -0.19,
+   "effort": "days",
+   "conflicts_with": "Needs reviewer 2's LED result (blue LED at 3.85 to 4.19 V). Replaces 3-2. Any idea that uses the 5 V rail for something else or keeps U5 (its sheet wants 4.5 to 5.5 V).",
+   "confidence": 0.6
+  },
+  {
+   "id": "3-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "If the LEDs must stay at 5 V: replace only U3 by a 4 cent 5 V to 3.3 V switcher with a second L1, in U3's old place",
+   "where": "board: U3 (AMS1117-3.3) at (133,98.25), C11",
+   "evidence": "U3 loses (5.0 - 3.3 V) x I + 5 V x 5 mA (quiescent current, AMS1117 sheet) = 0.161 / 0.093 / 0.059 W at 80 / 40 / 20 mA of module current. A 1.5 MHz chip of the SY8088 class loses 0.023 / 0.015 / 0.009 W at an ASSUMED 92 / 90 / 88 % (its curve is only a picture, axis 70 to 100 %; at a poor 80 % it would be 0.066 W at 80 mA), and U1 has less to deliver. Net -0.16 / -0.09 / -0.06 W per park. Board -2.6 C, module corner -3.2 C, U3's place -7.4 C at 80 mA; -1.6 / -1.9 C at 40 mA. cost.py: +$1.44 / +1.35 / +1.18 for 5 / 10 / 19 parks: the new loading fee ($4.14 an order) is nearly paid by the $0.20 AMS1117 leaving. Ten parks always on: 9 to 16 kWh, $1.60 to $2.70 a year, so it is paid back in the first year. SY8088 sheet: 2.5 to 5.5 V in, 6.0 V absolute, 40 uA, 1.3 A limit, reference 0.588 to 0.612 V, 1 ms soft start; its own coil formula gives 3.8 uH for 0.5 A, so the 4.7 uH coil already on the board fits.",
+   "evidence_source": "computed",
+   "links": [
+    "https://cdn.ozdisan.com/ETicaret_Dosya/448394_6921389.pdf"
+   ],
+   "gives_user": "The warm corner at the Wi-Fi module runs 2 to 3 C cooler and ten parks take 1 to 2 W less, for 14 cents a park.",
+   "fix": "OUT: U3, C11 (1 uF). IN: U3 = SY8088IAAC, C479072, $0.043, e, 158,826 in stock, SOT-23-5: 1 EN to IN, 2 GND, 3 LX, 4 IN, 5 FB, near (136.6,97.5); L2 = FXL0420-4R7-M, C167208, the type of L1, so no extra fee, near (131.5,97); C11 = 10 uF 25 V 0805, C15850, no fee, at (139.4,96.25) straight across pins 4 and 2; 120k (C25808) from 3V3 to FB and 27k (C22967) from FB to ground, both already on the board, near y 100 to 101.5: 3.27 V, 3.15 to 3.39 V with all tolerances (AMS1117: 3.20 to 3.40). C12 22 uF stays. About 51 mm2 in U3's 8.9 x 7.3 mm place; nothing else moves. Second source with the same pins: MT3406 C22462728. Two ANR4020T4R7M (C6364800, $0.033) instead of both FXL0420 turn the +$1.35 into -$1.31 at 10 parks, but change the 20 V stage too. Checks: 0.5 A at 3.3 V takes only 0.37 A from 5 V. Its light-load ripple (20 to 30 mV, estimate) is at many kilohertz, far above the 339 Hz corner of R13 and C14 at the thermistor's input. LX copper short and on the side away from the module; the antenna is 42 mm away. The adapter's 5 V still powers and programs a bare board. When U1 fails short, D4 holds 6.4 to 9.2 V, above the SY8088's 6 V: the module may die with it; today's 15 V AMS1117 protects it.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.14,
+   "watts_per_park": -0.12,
+   "effort": "a day",
+   "conflicts_with": "Not needed if 3-1 is built.",
+   "confidence": 0.7
+  },
+  {
+   "id": "3-3",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "The README's 0.98 W per park is probably 1.01 to 1.06 W: U1's efficiency is read from another chip's curve and 0.04 W of small loads at 20 V is missing",
+   "where": "designs/rgbtile/README.md line 22, top.py heat(\"U1\") 'AP63205 figure 4, 12 V in', sim/heat_per_part.py, bringup/hints.json step NAP",
+   "evidence": "(1) DS41326 Rev 3-2 page 6 heads figures 4 and 5 'AP63200 @ ... VIN = 12V, VOUT = 5V'. The AP63200 runs at 500 kHz with a 10 uH coil; U1 is the AP63205, 1.1 MHz with 4.7 uH. The sheet has no curve for it (the maker's AP63205 board guide shows one picture, 12 V in only, which I could not read). At light load a loss comes with every switching cycle, and the AP63205 needs about twice as many. My estimate at 20 V in and 170 mA out: 0.117 W if the curve held, 0.165 to 0.185 W when scaled by cycles. The README counts U1 0.10 + L1 0.03. (2) Not counted anywhere: R20 27k at 20 V 14 mW in every park, R1+R2 3.6 mW, R21 1.8 mW, each joined side about 8 mW (0.38 mA through DETECT): about 0.04 W for a park with two neighbours. Together 1.01 to 1.06 W; at 1.06 W the repo's own model gives +1.3 C (board 42.4 to 43.6 C, module edge 58.6 to 60.0 C). Nothing breaks: a 30 W charger still carries 19 parks (1.10 A steady, 1.19 A peak of 1.5 A), but the 45 C goal for the plastic has no such reserve.",
+   "evidence_source": "computed",
+   "links": [
+    "https://www.diodes.com/assets/Evaluation-Boards/AP63205-EVB-User-Guide.pdf"
+   ],
+   "gives_user": "The heat and charger numbers the owner decides by become measured ones on the first board.",
+   "fix": "Correct the three places: U1+L1 0.13 to 0.18 W, 'small loads at 20 V' 0.04 W. Bring-up step NAP reads the supply current but says no expected value; give it one (50 to 53 mA at 19 V for one lone park with the LEDs at 80 mA, if the module really takes 80 mA; each 10 mA less in the module is about 3 mA less) and add one measurement that needs no new tool: same steady look, first 5.0 V from the bench supply at J7 (current I5: what the rail takes), then 19 V at TP2 (current I19). U1+L1 loss = 19 x I19 - 5 x I5 - 0.02 W. It also gives the module's true average current, which is only assumed (80 mA) and decides what 3-1, 3-2 and the sleep ideas are worth.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.6
+  }
+ ],
+ "checked_ok": [
+  "CH224A (ds/ch224.pdf V2.0 page 15, looked at as a picture, its columns are shifted by one): 1.8 mA typical and 12 mA maximum, so 36 mW typical, 240 mW worst at 20 V, only in the park with the charger. The sheet has no enable or shutdown pin and ties VBUS (pin 8) to VHV: no lower feed and no switching off after the contract is allowed. If its CC side goes dead, the charger takes the 20 V away (memory).",
+  "Charger side otherwise: Q6 17 to 80 mW at 0.5 A (ten parks, sim/usb_in.py corners re-run), R18/R19 about 3 mW, D2 leakage negligible. Nothing to win there.",
+  "19 parks starting together (ngspice, straight line, 2.5 W for 10 ms assumed at each boot, 5 V then 20 V in 50 ms): the parks come on one after the other, first 26 ms and last 0.41 s after the 20 V ramp begins; peak 1.19 A of 1.5 A, steady 1.10 A, last park 18.2 V. One park joined to 18 live ones, or 9 dark ones to 10 live: no live park restarts, lowest live voltage 17.9 V.",
+  "Wall power (computed from 1.06 W a park, charger 88 % at 10 to 24 W): 10 parks 10.7 W from the charger, about 12 W at the wall, 107 kWh or $18 a year at $0.17 always on; 19 parks 21 to 22 W, about 24 W at the wall. With 3-1: about 10 W and 19 to 20 W.",
+  "Charger size (memory: legal minimum averages 87.0 % for 30 W and 87.7 % for 45 W, at 10 % load 78 to 79 %): about 80 % at 2 to 4 W, 87 to 89 % at 10 to 20 W. 30 W and 45 W differ by less than 2 points, so the 30 W advice stands for its cut-off, not for its efficiency.",
+  "15 V against 20 V for 10 parks: U1 saves 0.03 to 0.04 W a park, but current rises by a third and the loss in switches and joints by 78 %, the end of a 19 park line falls to about 12.5 V (U1 starts at 12.8 V), and all side-switch work would be redone. 20 V stays.",
+  "Ripple on the 3.3 V for the thermistor: R13 and C14 cut at 339 Hz, so even a small switcher's ripple does not reach the reading."
+ ],
+ "not_checked": [
+  "Nothing measured: module's 80 mA average, AP63205's real loss (model from the AP63200 curve), CH224A's real current.",
+  "Efficiency curves of TPS54202 and SY8088 (pictures only; TPS54202 taken as equal to the AP63200's 500 kHz curve, SY8088 assumed 88 to 92 %); ME6211 sheet not read.",
+  "LED color and blue brightness at 3.85 to 4.19 V (reviewer 2). Real efficiency tests of 30 W and 45 W chargers (the web page budget ran out).",
+  "No layout tried for 3-1 or 3-2, only areas and the places of the neighbouring parts."
+ ],
+ "not_worth_it": [
+  "Second AP632xx from 20 V for the 3.3 V: +$1.70 a park (AP63200), or no stock (AP63203).",
+  "Two TPS54202 from 20 V (5 V or 4 V, and 3.3 V): cheap and cool, but not better than 3-1 in watts or dollars; 20 V is then one failed chip from the module with no clamp, and the adapter's 5 V no longer powers the module for its first loading.",
+  "Low-drop, low-idle regulator in place of U3 with the rail left at 5 V: saves only its 5 mA, 0.025 W.",
+  "HUSB238A instead of the CH224A: about 16 mW less in one park of the set, and dearer.",
+  "Raising R20/R23 to save 12 mW a park: in the simulation an unused USB-C socket then stays live at 20 V with some part spreads. Leave them.",
+  "TPS5430, TPS54331, XL1509 (no or lower fee): milliamps of idle current, an extra diode and a bigger coil.",
+  "A 45 W charger for efficiency, or 15 V for the whole set: see checked_ok."
+ ]
+}

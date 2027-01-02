@@ -1,0 +1,67 @@
+{
+  "role": "9 light as one picture across the set",
+  "findings": [
+    {
+      "id": "9-1",
+      "kind": "idea",
+      "severity": "idea",
+      "title": "All joined parks can show one picture, with six looks and one tap: each park works out its own 16 LEDs from its place, its turn and a shared time, and no pixel goes over the Wi-Fi. It is written and runs on the computer",
+      "where": "new add-on firmware/park_scene (park_scene.h: rules and colors, no hardware; park_scene.cpp: WLED side) and small changes in park_map.cpp, park_map.h, map_page.h, park_heat.cpp, platformio_override.ini",
+      "evidence": "CODE: /tmp/review/revU/scratch-9/firmware (complete copy with the changes), same as patch: scratch-9/park_scene.patch (patch -p1 -d designs/rgbtile/firmware; tried on a copy). PICTURES: scratch-9/pics/sweep.png (Day crosses an L of 7 parks turned in all four directions), looks.png (all looks), map_page.png.\n\nWHICH WAY, for 19 parks. (2) One WLED streams: one packet a park and frame (bus_manager.cpp, udp.cpp) = 19 x 42 = 798 packets a second, each twice through the air, about 27 % of the channel (at 170 us each, my assumption); WLED allows 18 panels (const.h, WLED_MAX_PANELS), fewer than the parks; 30 x 24 cells with the gaps x 8 bytes = 5.8 kB of the sender's memory; a receiving park gives up its 1 ms radio nap (park_heat.cpp: !realtimeMode); the sender is missed when it is gone, and the layout must be rewritten at every map change. (1) Every park works out its part: no extra packet (simulated 1.8 a second for 19 parks, as now), each 72 instead of 56 bytes, nobody leads. So (1).\n\nTIME. The map packet already carries the sender's clock (ms), which nobody reads. Rule: whoever hears a later time than its own takes it over. A packet can be late, never early, so no leader is needed. Simulated with the real class (20 % loss, +-20 ppm, packets held until the router's beacon): the two parks of 19 that differ most are 17 ms apart half the time and 29 ms in 99 % (router wakes sleepers at each beacon), 22 and 51 ms (at each third). Last round's leader clock: 33/62 and 77/184 ms. ALLOWED, if the error may be a quarter of the time the light needs for the 52 mm without LEDs at a joint: Day 8.5 mm/s 1.5 s; ring 300 mm/s 43 ms; shooting star 700 mm/s 19 ms, the only one at its limit, and it has a 170 mm tail. Without the router the parks drift by 0.14 s an hour at most.\n\nTESTS, all pass. (a) 400 random sets, 63,984 LEDs, 2,714 turned parks, maps solved by the real Table: every LED has the color of the spot where it really is. (b) The real park_scene.cpp in 7 and in 19 simulated parks with 20 % loss: after one tap all show it in 0.5 to 0.6 s (half the time), 1 s (9 of 10), 2.1 s (worst of 120); speed, direction and brightness moved in one park are followed by all (palette travels the same way, not tried); a park given its own color keeps it until the next tap; a restarted park is back after 14 s. (c) MAP CHANGES: a missing park, even one that cuts the map in two, a restarting charger park or a contradicting map change nobody's place; a park that was really moved takes its new place after 20 s. Places count from the charger park and are kept in flash, so the picture is right at once after a power cut. (d) The three old tests pass with the longer packet, and 48, 56 and 72 byte packets understand each other.\n\nLIGHT. Colors that fill a park add up to 80 of 255 at most (80 mA allow 82), so the current limit never steps in and the same color is equally bright in every park. mA of a park, average / highest: Day 54/79, Storm 53/79, Aurora 39/74, Fireflies 25/79, Stars 28/79, Colors 77/79. Against a still color at the limit Day takes 26 mA x 5 V / 0.87 = 0.15 W less, Stars 0.3 W less.\n\nSIZE, compiled with the park's flags and linked with the objects of the rev 6 build: flash +11,100 bytes (928,183 of 1,044,464), static RAM +208 bytes, IRAM 0. 5,000 to 22,000 instructions a frame counted on a computer: about 1 ms of the 24 ms on the ESP8266, estimated, not timed.",
+      "evidence_source": "computed",
+      "links": [
+        "https://www.nps.gov/grsm/learn/nature/firefly-flash-patterns.htm",
+        "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html"
+      ],
+      "gives_user": "Tap Day, and the sun rises over your eastern park and crosses the whole country to the west, however the parks are joined or turned.",
+      "fix": "THE LOOKS, each one button under 'One picture over all parks' on the map page, and also an effect 'Parks: ...' in WLED's list, so app, presets, 'Keep this look' and Home Assistant can choose it in any one park and all follow. Day: night, red and gold, daylight, dusk, from right to left, 8.5 mm/s, 2 minutes a round, mountains make its edge ragged. Storm: a dark front from the left with lightning (three flashes in 3 s at most), then a rainbow and sun, 90 s. Aurora: green bands with violet veils that wind slowly over the set, 4 mm/s. Fireflies: as in the Great Smoky Mountains, six flashes together 0.56 s apart that run over the set, then 10 s dark (rhythm from memory). Stars: Milky Way, twinkling, a shooting star straight across all parks every 21 s. Colors: red rock, forest, lake, dusk over the whole map in 10 minutes, or any WLED palette. WLED's sliders: speed (1/85 to 3.5 times, so Day can last 2 hours and 50 minutes), detail, direction (turns the picture for people who sit on another side).\n\nHOW: packet bytes 56 to 71 = look[7] (count, scene, speed, detail, direction, palette, brightness), event, from[3], 1 free, at[4]; the higher count wins. ms becomes the time of the set. strip.timebase = set time - millis(): this line alone also puts WLED's own effects that run on strip.now (Breathe, Colorloop, Rainbow) in step, a useful first step of half a day if the owner wants less.\n\nLEFT TO DO: 1. apply the patch, real build with PlatformIO (mine only relinked the rev 6 objects), rev 7. 2. On the first two boards: join them, one turned by 90 degrees, choose Day: the edge of the light must cross the joint without a step; film the ring at 60 frames a second and read the time error off. 3. Tune the day white and the dim night through the real print: 80 of 255 is all the light there is at 80 mA, and night blue uses codes of 2 and 10. 4. Half a page in the guide. Owner's choice: a set that never saved a look could start with Day instead of orange (one line).",
+      "needs": "firmware",
+      "before_first_order": false,
+      "cost_per_park_usd": 0.0,
+      "watts_per_park": 0.0,
+      "effort": "days",
+      "conflicts_with": "Brightness travels with the picture, so dimming one park dims the set while a picture runs; whole-set dimming (known.md 2-3) and 8-1 must use the same path. 11-1: the switch's 'next look' can step through these six. 1-4 (all map packets in one burst) fits: with a shared time the parks can speak together without the charger park calling them, and the simulated clock error stays at 16 to 21 ms (half the time), 23 to 33 ms (99 %) for 19 parks. Any other claim on packet bytes 56 to 71 must be settled before rev 7. Trouble lights and the heat guard keep the last word. A park whose LEDs the heat guard dims is darker than its neighbors. A park that the owner split into several WLED segments shows the picture in its main segment only. Saved looks store WLED's effect number, which can change with a new WLED version.",
+      "confidence": 0.85
+    },
+    {
+      "id": "9-2",
+      "kind": "idea",
+      "severity": "idea",
+      "title": "Tap a park and a ring of light runs out from it through the whole set; All on and All off become a sunrise and a sunset that cross the parks",
+      "where": "same add-on: over() in park_scene.h, routes /map/wave in park_scene.cpp, buttons in map_page.h, one call in park_heat.cpp handleOverlayDraw()",
+      "evidence": "Works over any look, also over a plain color, because it is drawn just before park_heat adds up the current; trouble lights come first. The tapped park's number, the kind and the start time, 0.4 s ahead, go out in three packets 0.32 s apart and then ride in all map packets for 15 s, so a late park joins in at the right place. Simulated with 7 parks, 20 % loss and a router that holds packets for up to 0.3 s: 40 rings, 39 of them complete in all parks 0.9 s after the tap, one with a late park. All off: 6 of 7 dark after 5 s, the seventh with the next packets; the page therefore still sends the plain 'off' or 'on' to each park 4.5 s later, as today, and parks with older firmware follow that. The ring (300 mm/s) needs 43 ms, the parks are 17 to 22 ms apart half the time (9-1). Map page run in a browser with a made-up set: the buttons send /map/scene?n=3, /map/wave?k=2 and /map/wave?k=1&id=... Rows 'Ring of light' and 'All on' in scratch-9/pics/looks.png. About 1.5 kB of the 11 kB of 9-1, nothing in parts or watts.",
+      "evidence_source": "computed",
+      "links": [],
+      "gives_user": "Touch Zion on the phone and light runs out from the real Zion over all your parks; at night the sun sets over the whole set instead of all lamps going out at once.",
+      "fix": "In the code of 9-1. 'Ring of light' stands beside 'Find it' when a park is tapped. Ring: 95 mm wide tail, warm white, the picture under it steps back to a quarter for the time. Sunrise and sunset: 3 s from right to left, orange or red edge one park wide. 'Find it' stays as it is, because it also works in a park that is off and without the others. Left out on purpose: no ring in parks whose lights are off. Check on two boards that the ring does not stop at the joint.",
+      "needs": "firmware",
+      "before_first_order": false,
+      "cost_per_park_usd": 0.0,
+      "watts_per_park": 0.0,
+      "effort": "hours",
+      "conflicts_with": "Needs 9-1's clock and places. All off takes 4 s instead of 1; whoever wants it dark at once has the switch. 1-1 (power off after 30 dark minutes) has to wait until the sunset is over.",
+      "confidence": 0.8
+    }
+  ],
+  "checked_ok": [
+    "The map in rev 6 gives everything the picture needs: place and turn of 400 random sets against LED positions written down from the board file, 0.000 mm off; SIDE_LED in park_heat.cpp agrees with the board",
+    "test_park_map, test_park_heat and test_park_name pass with the 72 byte packet; rev 5 (48 bytes) and rev 6 (56 bytes) parks stay on the map beside rev 7, and a rev 6 park's own clock does no harm",
+    "WLED's gamma table can give every code up to 71 exactly if the inverse is searched and not read from its inverse table, which is 1 too low for many dim codes (3, 4, 7 to 10 ...)",
+    "No signed overflow in sets up to 20 in a row (compiler's check) and no memory fault (valgrind) in the simulated run",
+    "The new routes only leave a note for loop(), need no PIN like on and off, and stand behind the existing HomeOnly check"
+  ],
+  "not_checked": [
+    "Nothing ran on an ESP8266: frame time, real router delays with the radio nap, and the clock error are simulated or estimated",
+    "No PlatformIO build: compiled with the same flags and linked with the existing rev 6 objects (the same way rebuilds rev 6 to within 50 bytes)",
+    "How the colors look through a real print; the pictures assume soft 13 mm spots and no light from one park into the next",
+    "Firefly rhythm and the limit of three flashes a second are from memory; the two pages were found but not read, because the shared web budget was used up",
+    "What shop products do across panels: not looked up, role 20 has it"
+  ],
+  "not_worth_it": [
+    "One WLED that streams all parks as a matrix: 798 packets a second, 18 panels at most, no radio nap, and the whole set hangs on one park",
+    "A park that leads the clock: larger error than 'latest time wins', and someone has to take over when it is gone",
+    "Changing WLED's 2D effects to run over the whole set in every park: each park would work out up to 720 cells to show 16, for 5.8 kB of memory it does not have to spare",
+    "Light that follows the order of the plugs like a river: a set that branches or forms a block has no order, and the plain map looks better",
+    "Sending the clock more often than every 10 s: the slow looks allow 1.5 s, and the fast ones are already near their limit without it"
+  ]
+}

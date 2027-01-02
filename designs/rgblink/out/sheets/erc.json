@@ -1,0 +1,188 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-31T19:11:48",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/8bf413a6-ef8e-5266-8088-69c15a15ad0a",
+            "violations": [
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_PinHeader_2.54mm'",
+                    "items": [
+                        {
+                            "description": "Symbol J1 [Conn_01x05]",
+                            "pos": {
+                                "x": 35.56,
+                                "y": 114.3
+                            },
+                            "uuid": "114f9aac-55a7-58c6-9f2f-3c3498631997"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Connector_Generic'",
+                    "items": [
+                        {
+                            "description": "Symbol J1 [Conn_01x05]",
+                            "pos": {
+                                "x": 35.56,
+                                "y": 114.3
+                            },
+                            "uuid": "114f9aac-55a7-58c6-9f2f-3c3498631997"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR01001 [VCC]",
+                            "pos": {
+                                "x": 101.6,
+                                "y": 68.58
+                            },
+                            "uuid": "69c72d28-69c2-57c8-ac13-349fbb69ac9a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR01001 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 101.6,
+                                "y": 68.58
+                            },
+                            "uuid": "7f0b3b5b-1764-564b-8c7a-dc59d1fdcfba"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR01002 [VCC]",
+                            "pos": {
+                                "x": 101.6,
+                                "y": 160.02
+                            },
+                            "uuid": "030ecb30-20d8-5bdd-b5e0-cb54a7739653"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR01003 [GND]",
+                            "pos": {
+                                "x": 142.24,
+                                "y": 91.44
+                            },
+                            "uuid": "3843189b-aa2e-5799-b806-febbc4a8216b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR01003 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 142.24,
+                                "y": 91.44
+                            },
+                            "uuid": "1457d869-548c-532d-8ca4-fd17d7fad645"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR01004 [GND]",
+                            "pos": {
+                                "x": 142.24,
+                                "y": 137.16
+                            },
+                            "uuid": "3b242e37-5300-5d1d-9c23-f69bb8f08358"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_PinHeader_2.54mm'",
+                    "items": [
+                        {
+                            "description": "Symbol J2 [Conn_01x05]",
+                            "pos": {
+                                "x": 254.0,
+                                "y": 114.3
+                            },
+                            "uuid": "1b5c8ee6-efed-5589-bd0f-528147b3e1de"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'Connector_Generic'",
+                    "items": [
+                        {
+                            "description": "Symbol J2 [Conn_01x05]",
+                            "pos": {
+                                "x": 254.0,
+                                "y": 114.3
+                            },
+                            "uuid": "1b5c8ee6-efed-5589-bd0f-528147b3e1de"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                }
+            ]
+        }
+    ],
+    "source": "rgblink.kicad_sch"
+}

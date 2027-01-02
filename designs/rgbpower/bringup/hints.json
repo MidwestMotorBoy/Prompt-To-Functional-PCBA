@@ -1,0 +1,86 @@
+{
+ "_doc": "Bring-up facts for the USB-C power board. Written 2026-12-31 from the design files and the read data sheets. Nothing tried on hardware.",
+ "sources": [
+  {
+   "id": "bench5",
+   "name": "bench supply on VBUS, or a plain 5 V port",
+   "net": "20V",
+   "kind": "bench",
+   "v": 5.0,
+   "connector": "USB-C breakout plug in J1, CC open",
+   "i_first_a": 0.05,
+   "ovp_v": 5.5,
+   "why": "First power at a voltage that hurts nothing. Contacts and TP2 follow the input."
+  },
+  {
+   "id": "bench19",
+   "name": "bench supply on VBUS, 19 V",
+   "net": "20V",
+   "kind": "bench",
+   "v": 19.0,
+   "connector": "USB-C breakout plug in J1, CC open",
+   "i_first_a": 0.1,
+   "ovp_v": 20.0,
+   "why": "First full voltage before a real charger, which can give 3 A or more. 19 V, so that the surge clamp D1 stays idle."
+  }
+ ],
+ "regulators": {
+  "U1": {
+   "why": "PD sink controller, regulates nothing"
+  }
+ },
+ "states": [],
+ "skip_checks": {},
+ "functional": [
+  {
+   "id": "PD",
+   "kind": "text",
+   "what": "a charger with a 20 V output gives 20 V; one without stays at 5 to 15 V: do not use it, parks may light at 15 V and the lock-out fails below 14 V",
+   "measure": "DMM on TP2, two or three different chargers",
+   "expect": {
+    "ok": "19 to 21 V; a lower voltage means the charger has no 20 V output"
+   },
+   "basis": "CH224A set to 20 V by R2",
+   "feeds": "which chargers to name in the setup guide"
+  },
+  {
+   "id": "SHORT",
+   "kind": "text",
+   "what": "hard short at the joint with the charger that will be used",
+   "measure": "short B11 to B12 through a short thick wire, watch TP2",
+   "expect": {
+    "ok": "the charger cuts off within a second or two and nothing on the board gets hot"
+   },
+   "basis": "no fuse and no cut-off chip on this board: the charger is the only protection. Do not use a charger that fails this",
+   "feeds": "which chargers to name"
+  },
+  {
+   "id": "START",
+   "kind": "text",
+   "what": "the whole group joined, charger plugged in; then half the group lit and the rest joined at once",
+   "measure": "all parks light; scope on TP2",
+   "expect": {
+    "ok": "the charger never cuts off"
+   },
+   "basis": "simulated (rgbpower/sim/start.py): 10 parks peak at 0.69 A and 19 at 1.29 A, under the 2.25 A of a 45 W charger",
+   "feeds": "charger size"
+  },
+  {
+   "id": "HERE",
+   "kind": "text",
+   "what": "the power board's HERE pin to ground; then one park joined",
+   "measure": "DMM ohms, no power; then millivolts across Q of the joined side",
+   "expect": {
+    "ok": "27 k; with the park lit, under 50 mV from the contact to the park's 20 V ring. About 0.7 V means the park's switch did not turn on"
+   },
+   "basis": "R415 lets the park's switch turn on; without it the current runs through that transistor's body diode",
+   "feeds": "heat at the first joint"
+  }
+ ],
+ "hazards": [
+  {
+   "rule": "Never two power boards on one group",
+   "why": "two chargers would feed each other through the parks"
+  }
+ ]
+}

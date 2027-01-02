@@ -1,0 +1,21 @@
+// setup_page.h: the page that opens by itself on a phone that joins a park's setup network. Wi-Fi and PIN in one go; the park then passes both on through its plugs.
+#pragma once
+static const char SETUP_PAGE[] PROGMEM = R"=====(<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Set up your parks</title><style>
+body{margin:0 auto;padding:16px;max-width:420px;background:#101418;color:#e8ecef;font:17px system-ui,sans-serif}h1{font-size:24px;margin:8px 0}p{color:#a9b3bb;margin:8px 0 16px}label{display:block;margin:14px 0 4px}
+input,select,button{box-sizing:border-box;width:100%;font:inherit;color:#e8ecef;background:#26323b;border:1px solid #5d707d;border-radius:8px;padding:12px;min-height:48px}label.c{display:flex;align-items:center;gap:10px;margin:8px 0}label.c input{width:22px;min-height:22px}
+button{background:#2f6f4f;margin-top:22px;font-weight:600}button:disabled{opacity:.5}#e{color:#ff8a6b;font-weight:600}small{color:#a9b3bb}
+</style></head><body><form id="f"><h1>Set up your parks</h1><p>This park passes it on to all parks joined to it, through their plugs.</p><p id="e" role="alert"></p>
+<label for="n">Your home Wi-Fi</label><select id="n"><option value="">Looking for networks...</option></select><input id="o" maxlength="32" placeholder="Name of the network" aria-label="Name of the network" autocapitalize="none" autocorrect="off" hidden style="margin-top:8px">
+<label for="p">Wi-Fi password</label><input id="p" type="password" maxlength="64" autocapitalize="none" autocorrect="off"><label class="c"><input id="v" type="checkbox">Show password</label>
+<label for="c" id="cl">Choose a 4 digit PIN</label><input id="c" inputmode="numeric" maxlength="4" autocomplete="off"><small id="ch">It locks the settings of all your parks. Write it down.</small>
+<button id="b">Save</button></form><div id="k" hidden><h1>Saved</h1><p>This park is joining your Wi-Fi now, and its own network goes away. Put your phone back on your home Wi-Fi.</p><p>Then open your park map:<br><b id="m" style="color:#e8ecef"></b></p><p>Leave the charger in until no park is blue any more. Twenty parks take about 10 minutes.</p><p>If this park's network comes back, the password was wrong: join it again.</p></div><script>
+const $=i=>document.getElementById(i),O='\n';let busy=0,list=0;
+fetch('/setup.json').then(r=>r.json()).then(d=>{$('m').textContent='http://wled-'+d.id+'.local/map';if(d.pin){$('cl').textContent='Your 4 digit PIN';$('ch').textContent='Forgot it? Hold the button under this park for 10 seconds, until its lights stay red. Then join its network again and enter your Wi-Fi and a new PIN. All joined parks take it over.'}if(d.failed)$('e').textContent='This park is not on your Wi-Fi. Enter it again.'}).catch(()=>{});
+const other=()=>{$('o').hidden=$('n').value!=O};$('n').onchange=other;$('v').onchange=()=>{$('p').type=$('v').checked?'text':'password'};
+function fill(w){const s=$('n'),seen=new Set;s.textContent='';const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)};add('','Choose...');
+w.sort((a,b)=>b.rssi-a.rssi).forEach(x=>{if(x.ssid&&!/^WLED-[0-9a-f]{6}$/i.test(x.ssid)&&!seen.has(x.ssid)){seen.add(x.ssid);add(x.ssid,x.ssid)}});add(O,'Another network...');list=1;other()}
+async function scan(n){if(list||busy)return;try{const d=await(await fetch('/json/net')).json();if(d.networks&&d.networks.length)return fill(d.networks)}catch(e){}n>12?fill([]):setTimeout(()=>scan(n+1),1500)}scan(0);
+$('f').onsubmit=async ev=>{ev.preventDefault();const n=$('n').value==O?$('o').value:$('n').value,p=$('p').value,c=$('c').value,e=t=>{$('e').textContent=t;scrollTo(0,0)};
+if(!n)return e('Choose your Wi-Fi.');if(p&&p.length<8)return e('A Wi-Fi password has at least 8 characters.');if(!/^\d{4}$/.test(c)||c=='0000')return e('The PIN needs 4 digits, not 0000.');
+busy=1;$('b').disabled=true;e('');try{const r=await fetch('/setup',{method:'POST',body:new URLSearchParams({n,p,c})});if(r.ok){$('f').hidden=true;$('k').hidden=false;return}e(r.status==401?'That is not the PIN of this park. Wait 3 seconds and try again.':'Not saved. Check the name, the password and the PIN.')}catch(x){e('No answer. Is your phone still on the WLED- network?')}busy=0;$('b').disabled=false};
+</script></body></html>)=====";

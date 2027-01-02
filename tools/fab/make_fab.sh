@@ -57,4 +57,9 @@ if [ -f "${SOURCING_DATA:-$HOME/.cache/pcb-sourcing}/parts.db" ]; then
   SRC=ran; python3 "$HERE/../sourcing/gate.py" "$NL" --out "$OUT" --name "$NAME" --boards "${BOARDS:-5}" || echo "sourcing gate FAIL: read $OUT/sourcing.md before ordering"
 else echo "sourcing gate NOT RUN: run bash tools/sourcing/fetch_data.sh first"; fi
 python3 "$HERE/order_notes.py" finish "$OUT" "$NAME" "$PCB" $G1 $G2 "${DFM_STACKUP:--}" $SRC || G2=2
+# What people must know before ordering, kept beside the design so that remaking the files cannot lose it: <design>/order-hold.md goes to the top of the notes
+HOLD=$OUT/../order-hold.md; [ -f "$HOLD" ] && python3 - "$OUT/ORDER-NOTES.md" "$HOLD" <<'PY'
+import sys
+s = open(sys.argv[1]).read(); i = s.index("\n## "); open(sys.argv[1], "w").write(s[:i] + "\n" + open(sys.argv[2]).read().rstrip() + "\n" + s[i:])
+PY
 exit $(( G1 || G2 ))

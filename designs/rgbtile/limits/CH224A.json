@@ -1,0 +1,29 @@
+{
+ "part": "CH224A",
+ "pdf": "CH224DS1.PDF, V2.1 (not in the repo: host blocked from the cloud container; read as text through WebFetch 2026-12-28, drawings not seen)",
+ "abs_max": [
+  {
+   "pins": ["VHV", "VBUS", "PG", "CC1", "CC2"],
+   "max_v": 32,
+   "page": 0,
+   "quote": "V2.1 absolute maximum table as read through WebFetch 2026-12-28: CH224A VHV, VBUS, PG, CC1, CC2 -0.5 to 32 V"
+  },
+  {
+   "pins": ["DP", "DM", "CFG1"],
+   "max_v": 3.8,
+   "page": 0,
+   "quote": "V2.1 absolute maximum table as read through WebFetch 2026-12-28: DP, DM, CFG1 -0.5 to 3.8 V"
+  },
+  {
+   "pins": ["CFG2", "CFG3"],
+   "max_v": 6.5,
+   "page": 0,
+   "quote": "V2.1 absolute maximum table as read through WebFetch 2026-12-28: CFG2, CFG3 -0.5 to 6.5 V"
+  }
+ ],
+ "notes": [
+  "VHV works from 3.3 to 30 V, over-voltage reset at 32 to 34 V; total dissipation of the chip 300 mW at most.",
+  "VBUS must be shorted to VHV. CFG1 to GND: 6.8k = 9 V, 24k = 12, 56k = 15, 120k = 20, 210k = 28 V.",
+  "Not found in the text: PG's sink current limit, what the chip does when 9 V is not offered, DP and DM for PD only, the supply current's columns (1.8 and 12 mA appear), the exposed pad's size."
+ ]
+}

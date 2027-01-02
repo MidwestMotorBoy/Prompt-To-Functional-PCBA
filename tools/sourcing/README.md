@@ -44,6 +44,7 @@ estimate. Logan's JLC cart is the real number.
 |---|---|
 | [Averyy/pcbparts-mcp](https://github.com/Averyy/pcbparts-mcp) `data/` (MIT) | Every JLC part with stock ≥ 10, with type b/p/e, attributes, stock and price. Monthly sold-out lists. Daily stock-change history since Feb 2026. Scraped daily. |
 | [CDFER/jlcpcb-parts-database](https://github.com/CDFER/jlcpcb-parts-database) `scraped/` (MIT) | Basic/preferred list membership with first/last-seen dates, plus attrition. |
+| `assembly_class.json` | The "PCBA Type" line of a part's JLCPCB page, read by hand: `both`, or `standard` for parts that force the whole order into Standard assembly (most 5050 addressable LEDs). The catalogue has no such field. The gate warns "STANDARD ONLY" and names parts whose class was not read. Add a part when you choose it: one such LED made every cost table of rgbtile $76 too low. |
 | `live_checks.json` | Read-only live lookups of flagged codes. These came from the KiCad MCP `get_jlcpcb_part` on Logan's PC, one call per code. An entry newer than the snapshot overrides it. Add only codes the snapshot flags. Never script a loop over the API. |
 
 "Not in the list" means stock is under 10, **or** the code was never a JLC part. Confirm with one live lookup before

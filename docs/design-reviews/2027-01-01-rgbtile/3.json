@@ -1,0 +1,78 @@
+{
+ "role": "on-board supplies and LED array",
+ "findings": [
+  {
+   "id": "3-1",
+   "severity": "should_fix",
+   "title": "The first-power part of the bring-up plan has wrong expected voltages: a good board is told to stop, and a board with side transistors fitted backwards passes",
+   "where": "bringup/plan.md stages S2USB5, S2BENCH19, S2USB19 and the rail table; tools/bringup/design.py:103; Q1-Q4, Q6",
+   "evidence": "HL3407A is a P-channel FET (ds/3407.pdf). Board pads: Q1.2 (source)=20V, Q1.3 (drain)=EDGE1; Q6.2=20V, Q6.3=VBUS. A P-FET's body diode conducts drain to source, so 20V cannot reach EDGEk or VBUS with the channel off, and VBUS does reach 20V. The plan has it the other way round: S2BENCH19.V.EDGE1-4 and .VBUS expect 18.3 V [16.8..19.8] 'from 20V through the body diode'; S2USB19 expects 20V, 5V and 3V3 <= 300 mV with 19 V on VBUS (real: about 18.3-19 V, 5 V, 3.3 V). S6.SIDE.dead in the same plan says 0-0.5 V is right and 'about 19 V here means the side transistor is fitted half a turn round'. S2USB5.V.20V expects <= 300 mV, while the same plan's hint says about 4 V leaks back through U1 (5V - L1 - SW - high-side body diode - IN); then START reads about 4.3/11 = 0.39 V, not 0 +/-20 mV. Cause: the P-channel pattern in design.py:103 knows AO3407 and SI2301/2305/2333 but neither HL3407A nor Si2319, so Q1-Q4 and Q6 are treated as N-channel.",
+   "evidence_source": "datasheet",
+   "consequence": "Each of these stages says 'stop if any rail is outside its window'. All good boards stop at the first power-up, and the person looks for a fault that is not there. A part that leaves the open sides live is called right until S6.",
+   "fix": "Add HL3407 and SI2319 to the P-channel pattern and regenerate. Expect: bench19 EDGE1-4 and VBUS <= 0.5 V (VBUS is then pulled down by R18+R19); usb19 20V 18.2-19 V with 5V and 3V3 up; usb5 20V about 3.5-4.8 V and START about 0.3-0.45 V. Files only, no board change.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.95
+  },
+  {
+   "id": "3-2",
+   "severity": "improve",
+   "title": "Loading the first firmware can drive all 16 LEDs to full white from the serial adapter's 5 V, more than a USB port's 500 mA",
+   "where": "net LED_DATA_3V3: U4.21 GPIO3, R6 to J7.3/J8.4, U5.2 (U5.1 output enable tied to GND); setup-guide.md step 1",
+   "evidence": "The adapter's transmit line reaches GPIO3 and, always enabled, U5 and the LED chain. At 115200 baud a bit lasts 8.7 us, so each high is a '1' (xl.pdf p.7: above 0.55 us) and a zero byte is low for 78 us. The sheet asks for 80 us to latch, but also says a pause over 35 us may be taken as a reset. Replaying our own 942 kB .bin in esptool's packet form (scratch-3/u.py): with a real latch time of 77 us the whole string is set to ones about 1600 times in a minute, at 50 us about 190 times, at 80 us never, at 460800 baud never. Full white: 16 x 36 mA = 576 mA plus about 80 mA for the module = 0.66 A, all from J7.1. bringup S2USB5 limits that source to 350 mA.",
+   "evidence_source": "computed",
+   "consequence": "Depending on the LEDs' real latch time: LEDs flash white, the adapter's 5 V sags or its fuse opens, U3 needs 4.6 V, and the load fails for no visible reason. No damage expected.",
+   "fix": "In the guide, leave the adapter's 5 V wire off and power the park by its USB-C charger while loading (hold BUTTON as the charger goes in; U1 gives 2 A). Or load at 460800 baud.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.4
+  },
+  {
+   "id": "3-3",
+   "severity": "improve",
+   "title": "The 3.3 V regulator has only ceramic output capacitors, which its data sheet does not cover, and no check looks for oscillation",
+   "where": "U3 AMS1117-3.3; C12 at 126.8,98.1 and C6 at 136.4,79.5 (both 22u 0805 ceramic); bringup/plan.md",
+   "evidence": "ds/ams.pdf, 'Stability': the output capacitor is part of the frequency compensation; '22uF solid tantalum on the output will ensure stability for all operating conditions'. Nothing is said about ceramics. 3V3 has only ceramics: C12, C6, C7. The plan checks 3V3 with a DMM only, which cannot see ringing under the module's 0.17 A transmit steps.",
+   "evidence_source": "datasheet",
+   "consequence": "Many boards work this way, so failure is unlikely, but a marginal loop would show as poor Wi-Fi or random restarts, and nobody would have measured for it.",
+   "fix": "Add a scope check on TP3 with the radio sending: under about 100 mV peak to peak, no steady ringing, never under 3.0 V. If it rings, fit a 22 uF tantalum (about 0.1-1 ohm ESR) in place of C12. No change before that.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.55
+  },
+  {
+   "id": "3-4",
+   "severity": "improve",
+   "title": "CHANGES-FROM-SPEC lists a 'power light' as kept, but the board has none",
+   "where": "CHANGES-FROM-SPEC.md 'Kept'; out/netlist.json",
+   "evidence": "The only light emitting parts in the netlist are D101-D404, the 16 data-controlled LEDs. They stay dark until firmware runs. With a charger that has no 20 V output, VBUS can stay at 5-12 V (plan, S6.USB.PD), and U1 starts only above 1.18 x 11 - 1.5 uA x 100k = 12.8 V: the park is completely dark. The module's own blue light is held off by R16.",
+   "evidence_source": "computed",
+   "consequence": "A wrong charger, an unseated cable and an unprogrammed or dead module all look the same, and the document promises something that is not there.",
+   "fix": "Correct the document now. If the board gets another revision, one dim LED with 4.7k from 5V or 3V3 beside the USB socket; mind light leaking through the print.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.85
+  }
+ ],
+ "checked_ok": [
+  "AP63205 input: 23.7 V against 32 V recommended, 35 V absolute, 40 V for 400 ms (web)",
+  "On-time 5/23.7/1.1 MHz = 192 ns against 80 ns typical minimum (web)",
+  "Ripple at 20 V: 0.73 A p-p (0.91 A with L -20 %). Full white plus radio peak is about 1.1 A, so peak about 1.6 A, against U1's lowest limit 2.5 A and L1 Isat 2.4/3.0 A (web). Only a 5 V short (limit up to 3.1 A) goes past L1's lower figure",
+  "5 V budget: 80 mA of LEDs + module = about 0.16-0.25 A; WLED 240 setting = about 0.33-0.5 A; full white with no limit 0.58 A + 0.17-0.5 A = at most 1.1 A of 2 A. U1 holds; the tile's heat does not, which is the owner's known choice",
+  "START: on 12.8 V; off 1.10 x 11 - 5.5 uA x 100k = 11.6 V; 2.15 V at 23.7 V bus; 4 ms soft start (web)",
+  "L, input, output and boot capacitors equal the maker's table for 5 V (web); C2 and C1 sit beside U1 pins 3 and 4, FB is taken from the output copper after L1",
+  "AMS1117 dropout: 5 V +/-1 % leaves 1.65 V against 1.3 V at 0.8 A; limit 0.9 A minimum against 0.5 A module peak; 0.29 W at 0.17 A x 90 C/W = 26 C",
+  "LED supply 4.95-5.05 V in 3.5-5.5 V; data high 0.7 VDD = 3.5 V, so U5 is needed; AHCT input accepts 3.3 V",
+  "All 16 LEDs: 100 nF 2.1 mm from VDD, pin nets and chain order right on the board",
+  "Sequencing: 5 V, then 3.3 V, then EN after about 10 ms; at start-up the LED data line is steady, not toggling, and R9 holds it low when the module is off",
+  "WLED 16.0.1 source: 80 mA taken off for the module; a zero limit is put back to 240 by park_heat"
+ ],
+ "not_checked": [
+  "Real capacitance of C1, C4, C5, C10 under DC bias: Samsung's curve is a picture I could not fetch; only the maker's recommended nominal values were compared",
+  "AP63205 and inductor figures come from web page summaries: the PDFs could not be downloaded here. AP63205 light-load ripple and noise not checked",
+  "Ringing on SW not simulated",
+  "Loop stability of U1 or U3 not simulated",
+  "The LEDs' real latch time and dark current",
+  "What firmware the DOIT module ships with and whether it toggles GPIO3"
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "role": "8: twenty Wi-Fi devices or one? Network, firmware, user",
+ "findings": [
+  {
+   "id": "8-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "First step: the park with the charger answers as http://parks.local and passes on/off, brightness, saved looks and timers on to all others, so the set is one device",
+   "where": "firmware/park_map/park_map.h (Table::solve, new Table::lead), park_map.cpp (connected, loop, send, setup, new setLead, tell, onStateChange, readFromJsonState), map_page.h all(), setup_page.h line 13, test/test_park_map.cpp, setup-guide.md lines 85 and 160, homeassistant/parks.yaml",
+   "evidence": "TODAY, 20 parks = 20 separate lamps. What gives out first: (1) the person: every schedule, saved look, time zone and update has to be done 20 times, 20 entries in the phone app and in Home Assistant, addresses with six digits; the map page already switches all, but with up to 2 requests a park from the browser, and a button, a timer or the app reaches one park only; (2) the router's number of clients (8-5); (3) not the airtime: park_map sends 56 bytes every 10 to 11 s, WLED's node list 44 bytes every 30 s: 2.6 packets a second for 20 parks, about 0.45 % of the channel (1.3 % in a three-box mesh).\nTHE FOUR WAYS. (a) lead park: nothing of WLED is lost, no new hardware, it moves by itself; 20 Wi-Fi clients remain. (b) private network in the charger park: an ESP8266 takes 4 clients, 8 at most (SDK and core headers), so 10 parks do not fit; its radio never naps, in the hottest park. (c) orders through the plugs: 8-4. (d) one WLED that streams the picture: 19 packets a frame, each twice through the air = 26 % of the channel at 25 frames a second for 20 parks (13 % for 10), 44 % at WLED's usual 42, and no radio can nap. So (a) now, (c) later if measurements ask for it, (b) and (d) not.\nWHO LEADS: solve() already picks the charger's park first, otherwise the lowest number. I added that as Table::lead() to a copy of park_map.h: the repo's own tests still pass, and in 480 simulated sets (1, 2, 10 and 19 parks, 10 and 30 % of packets lost) the charger park leads 13 to 21 s after it is on the Wi-Fi, also after the charger has moved. With the charger park's module dead the next park takes over after 172 to 196 s, and a joined piece had two leads at once only when its charger park came late to the Wi-Fi: 2 of 120 two-park sets, for 1 and 21 s. If the dead park cuts the set in pieces (67 of 240 cases), each piece gets its own lead, parks.local and parks-2.local.\nCOST: the whole prototype compiles with the flags of the park build: +4.0 kB flash (127 kB free), +192 bytes RAM, no power, no work for the owner. It has not run on a module.",
+   "evidence_source": "computed",
+   "links": [
+    "https://kno.wled.ge/interfaces/udp-notifier/",
+    "https://wled.discourse.group/t/possibility-to-access-all-the-segments-of-multiple-instances-on-one-screen-login/8818"
+   ],
+   "gives_user": "One address to remember, one lamp in the phone app, and any way of switching it (page, app, button, timer, night light) works for the whole set while each park keeps its own colors.",
+   "fix": "Prototype to start from: /tmp/review/revU/scratch-8/fw/park_map.cpp, park_map.h, map_page.h and the simulation in scratch-8/lead/lead_sim2.cpp.\n1. Table::lead(me, online, now), once a second: true if solve()'s root is this park, 12 s long if it has the charger, 120 s long if no charger park is in the joined group. A new bit in Packet.charger (4, 'I lead', counted from firmware 7 on) makes a charger park that comes late to the Wi-Fi wait until the other one has let go of the name; without that bit old and new lead overlapped for some 10 s in 3 to 6 of 40 two-park sets. Compare times with '+ 1' as joints() does: 'now | 1' can lie 1 ms ahead, and my first version made every park lead for a second. Put lead_sim2's cases into test_park_map.cpp.\n2. On a change, setLead(): MDNS.setHostname(\"parks\") for the lead, back to wled-xxxxxx for the others, and only the lead announces _wled._tcp, which apps and Home Assistant look for. The library has no handler for a taken name: set one with setHostProbeResultCallback: ask again twice, 15 s apart, then indexDomain (parks-2), and save the name, so that two sets do not swap names after a power cut. '/' on that name shows the map.\n3. The lead passes on its master on/off, brightness and preset number as WLED's own JSON over UDP 21324, one packet a park ({\"on\":true,\"bri\":90,\"udpn\":{\"nn\":true},\"parks\":{\"q\":7}}): WLED already accepts that, so the receiving side needs 1 line. q is an order number that comes back in the spare byte of the map packet; who has not answered gets it again after 1.5 s. Computed for 18 others: all have it in 0.1 s, with 10 % loss 95 % of the time within 3.1 s; a park that restarted gets the present state again, and one that has no saved look under that number keeps what it shows. Trigger: the add-on hook onStateChange(), so page, app, button, timers and night light all count.\n4. Rule for people: master brightness is the set, segment brightness and color are that one park. Check boxes: 'same look in all parks' (WLED's sync, sent by the lead only) and 'show every park in apps' for those who want each park in Home Assistant.\n5. The page sends one request (/map/all) instead of 40. Guide, setup page and Home Assistant package use parks.local.\nNot in the prototype yet: saving the name, asking again for it, the 'show every park' box, the guide. Path after this: 8-3, then 8-4 on the breadboard.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "a day",
+   "conflicts_with": "The lead's own wled-xxxxxx.local name rests while it leads (the library holds one name), so parks.yaml, which asks two parks by such names, must ask parks.local. Replaces the advice of 10-4 (sync in one park by hand). The charger park alone can then be dimmed only through its segment.",
+   "confidence": 0.75
+  },
+  {
+   "id": "8-2",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "Parks follow any other WLED lamp in the house that has sync on, and the guide's own sync advice makes those lamps follow the parks",
+   "where": "WLED defaults wled.h 672, 673, 735 to 738; nothing in firmware/ changes them; setup-guide.md line 160",
+   "evidence": "syncGroups and receiveGroups start as 0x01, and receiving brightness, color, effect and palette starts as on, in the parks as in every other WLED lamp. parseNotifyPacket() (udp.cpp) takes any packet whose group matches. So when a WLED lamp in another room has its Sync button on, all 20 parks take over its brightness and color at its next change. And when the owner follows line 160 (turn on sending in one park), 'All off' on the map also switches off every other WLED lamp at home that has the standard settings. WLED's own guide says sync receiving is on by default.",
+   "evidence_source": "source",
+   "links": [
+    "https://kno.wled.ge/interfaces/udp-notifier/"
+   ],
+   "gives_user": "The parks change only when somebody means the parks.",
+   "fix": "One line in park_map.cpp, a constructor: ParkMapUsermod() { syncGroups = receiveGroups = 0x80; } (group 8). The defaults are plain constants, set before constructors run, and a saved setting still wins (cfg.cpp, CJSON lines for 'grp'). Do it before the first load, because the group is saved with the first settings. Guide, line 160: 'Parks use sync group 8. Tick group 8 on another WLED lamp if it should follow them.'",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.85
+  },
+  {
+   "id": "8-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Second step: every park carries the set's own number, address name and schedule, so moving the charger or a dead charger park changes nothing for phone and Home Assistant",
+   "where": "park_map.h (a second packet type beside Packet), park_map.cpp (setLead, loop, onMqttConnect), WLED globals escapedMac, timers, ntpEnabled, currentTimezone, latitude, longitude",
+   "evidence": "With 8-1 alone the address moves to the new lead, but two things stay behind. (1) The schedule: timers live in the settings of the one park where they were typed in, so after the charger moves the evening light no longer comes on. (2) Home Assistant knows a WLED lamp by its hardware number: coordinator.py of its WLED integration stops with 'mac_address_mismatch' when another one answers at the old address. The same integration follows by itself when a known number announces itself from a new address (config_flow.py, async_step_zeroconf). So the lead must show a number that belongs to the set. WLED takes it from one global, escapedMac, for both the mDNS record (wled.cpp initInterfaces) and /json/info (json.cpp).",
+   "evidence_source": "source",
+   "links": [
+    "https://github.com/home-assistant/core/blob/dev/homeassistant/components/wled/coordinator.py",
+    "https://github.com/home-assistant/core/blob/dev/homeassistant/components/wled/config_flow.py"
+   ],
+   "gives_user": "You can move the charger to another park or lose a park, and the address, the lamp in Home Assistant and the evening schedule go on working.",
+   "fix": "A record of about 120 bytes, kept as /set.bin in every park: set number (made once from the first charger park's number, with the 'locally made' bit set), address name, NTP on/off, time zone, place, up to 10 timers of 8 bytes, and a change counter. The lead sends it as packet 'PKS1' on port 21326 when it changes and when a park shows an older counter (one more byte at the end of Packet; longer packets are already accepted). setLead(true) puts the set number into escapedMac before the announcement, setLead(false) takes the park's own back; MQTT topics in onMqttConnect keep using the park's own number. All parks run the same timers: a preset that arrives a second time does nothing (json.cpp compares it with currentPreset), and the schedule still works while the lead is missing. Saved looks are already in every park under the same number, each in its own colors. Estimate: 1.5 to 2 kB flash, 150 bytes RAM.\nWhat is left when the charger park's module dies: 3 minutes without the address, then the next park has it. Passwords: all parks keep the Wi-Fi password, as today. Keeping it in the lead only would be safer if a park gets lost, but a dead lead would mean setting up the whole set again, and the guide already says to reset a park alone before giving it away.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Only together with 8-1. With 'show every park in apps' on, each park must keep its own number. If a set is split into two sets with two chargers, the second needs a new number.",
+   "confidence": 0.6
+  },
+  {
+   "id": "8-4",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Third step: talk about 50 times faster through the plugs with the present board; the first setup of 20 parks drops from ten minutes to one or two, and orders could later go without Wi-Fi",
+   "where": "park_map.h (Speaker, Listener), park_map.cpp (sayNext, edgeSeen, edges[]), bringup step S6.MAP",
+   "evidence": "Today one bit takes 40 or 100 ms (about 14 bit/s): a usual Wi-Fi name with password takes 31 s to the next park, the longest 104 s. I ran the repo's own sim/map_link.py circuit (generic models, worst corner 18 V, 60 C, weak capacitor) with shorter, denser dips. Gate drive of the side switch, limit 4.5 V: dips of 20 us every 40 ms (today) 4.86 V; 20 us every 5 ms 3.64 V, too low; 5 us every 5 ms 4.66 V; 5 us every 2 ms 4.03 V, too low. 5 us dips reach the neighbor's input with at least 3.15 V (needs 2.48) and were missed in 0 of 16 corners; 3 us still gave 2.91 V.\nSo: dips of 5 us, 4.0 to 5.9 ms apart, 16 positions of 0.125 ms = 4 bits a dip = 0.8 kbit/s. 10 kbit/s is not possible on this board. A Wi-Fi gift then takes 0.5 to 1.6 s a step, and joining the router (5 to 10 s a step, estimate) is what remains.\nWHAT IT OPENS: one order for looks, brightness and time fits in 20 bytes (on/brightness, preset, effect, speed, intensity, palette, three colors, clock, number, check) = 0.2 s a step, 2 s through 10 parks; an alarm of 6 bytes 0.06 s a step. Then all but the lead could switch the radio off: one Wi-Fi client instead of 20, one web server instead of 20, the set obeys its button and schedule with the router off. Lost: the own page of each sleeping park; updates still need the radio (a 921 kB file would take 2.6 hours a step), so an order must wake it. What it saves depends on the nap: the module's data sheet gives 20 mA both for radio off and for a nap between beacons, 56 mA while listening. If bring-up step S6.NAP shows the nap works, radio off saves about nothing; if not, 36 to 51 mA = 0.20 to 0.28 W a park.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_user": "A new Wi-Fi or PIN is through the whole set in a minute or two, and a park you snap on is on the map about ten seconds later instead of up to thirty.",
+   "fix": "Speaker: replace the os_timer by the core's hardware timer hook setTimer1Callback() (core_esp8266_waveform.h; it lives side by side with the startWaveform() of 'others off'; needs about 0.5 kB flash and 0.8 kB RAM, estimate). Each call: GPIO16 high, 5 us, low, then wait 4.0 ms + 0.125 ms x 4 bit value. Start mark: 8 ms. Listener: (gap - 4.0 ms) / 0.125 ms; edgeSeen's 2 ms filter stays, dip()'s 5 ms filter goes to 2 ms, edges[] from 16 to 64 places (a third of a second of dips). Every frame ends with crc16 and is sent twice. Test on a computer as today (test_park_map.cpp, with 0 to 50 us of lateness), then on the breadboard in S6.MAP: scope on GATE, at least 4.5 V below 20 V during a long talk at full load. Fall back to 40/100 ms if it does not hold.\nRadio off is a fourth step and a separate decision: only if S6.NAP shows more than about 40 mA, or the router is full (8-5).",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "days",
+   "conflicts_with": "Same pin and timer as 'others off' (the pulse train stops the talking, as now). Old and new speed do not understand each other: change it before the first load. Uses part of the gate drive margin that the 20 us / 40 ms choice left.",
+   "confidence": 0.5
+  },
+  {
+   "id": "8-5",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "A full router looks like a park that was not set up: nothing says that 20 parks need 20 places, and many simple routers stop at about 32 devices",
+   "where": "map_page.h draw(), text 'Joined, but not heard over Wi-Fi ... Set up its Wi-Fi'; setup-guide.md part 2 and 'A dashed square'",
+   "evidence": "19 parks plus 13 other 2.4 GHz things reach 32. Owners of TP-Link, Netgear, Zyxel and OpenWrt devices report a limit of 32 a radio or a router (links; I could read the titles only, the page budget was used up). Then the last parks to come never join: park_map asks the neighbor again every 10 minutes, gets the same password, and the map goes on saying 'Set up its Wi-Fi', which the owner has done. The guide names client isolation and guest networks, not this.",
+   "evidence_source": "web",
+   "links": [
+    "https://community.tp-link.com/en/home/forum/topic/632902",
+    "https://community.netgear.com/discussions/en-home-routers-nighthawk-wifi-ax6/new-rax75---is-it-really-only-32-devices-per-band/1800708",
+    "https://community.zyxel.com/en/discussion/comment/43519/",
+    "https://forum.openwrt.org/t/archer-c2600-32-client-limit/250748"
+   ],
+   "gives_user": "When the last two parks stay off the map you know why, instead of typing the password again.",
+   "fix": "Map text: 'Joined, but not on the Wi-Fi: ... Give it a few minutes. If only the last ones stay out, the router may be full: many take about 32 devices on 2.4 GHz.' Guide, before part 2: 'Each park is one device on your 2.4 GHz Wi-Fi. For more than 10 parks look up how many your router takes.' The parks light and keep their heat guard without Wi-Fi, so nothing else is needed.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.6
+  }
+ ],
+ "checked_ok": [
+  "Airtime of map and node broadcasts for 20 parks: 2.6 packets a second, about 0.45 % of the channel. A sync packet is 617 bytes, about 6 ms, only when something changes.",
+  "All 20 joining after a power cut or router restart: WLED tries again every 18 s, all parks in step; 11 mDNS packets a park = 220 in about 9 s. No endless loop found in the source, and the LEDs do not wait for the Wi-Fi. A channel change of the router costs one such round.",
+  "WLED's node list holds 24 entries on the ESP8266, the map 24: enough for 19 parks.",
+  "The web guard HomeOnly lets parks.local through, and a form-encoded request needs no extra permission request by the browser.",
+  "The mDNS library holds one host name per park and has no handler for a taken name (LEAmDNS_Control.cpp, _cancelProbingForHost); services added by WLED keep their own name when the host name changes.",
+  "A preset is announced to add-ons twice (without, then with its number, presets.cpp); the 60 ms wait before passing it on covers both.",
+  "Streaming or JSON from outside cannot get past the heat guard; after a lost stream a park falls back to its own look after 2.5 s.",
+  "Home Assistant's WLED integration, read in source: brightness of a one-segment lamp goes to the master, so 8-1 passes it on."
+ ],
+ "not_checked": [
+  "Nothing ran on a module. The prototype was compiled as one file and sized against the finished firmware, not linked.",
+  "Router limits: titles of search results only. Mesh sets: not checked.",
+  "How the WLED phone app finds lamps (_wled._tcp): from memory. ESP-NOW limits (20 partners, about 6 to 10 of them encrypted, 250 bytes) and how long routers hold back broadcasts: from memory.",
+  "The 5 us dips: simulation with the repo's generic models only. What the 1 ms nap saves: unmeasured (S6.NAP).",
+  "Whether .local opens on older Android phones; the guide's fallback (address from the router) stays."
+ ],
+ "not_worth_it": [
+  "Private Wi-Fi network in the charger park, the others behind it: 8 clients at most, so 10 parks need two levels; the radio of the hottest park never naps; if that park dies, all are offline.",
+  "ESP-NOW between the parks: 6.4 to 6.8 kB flash, 0.5 kB RAM and 1.6 kB heap are affordable, but a park that only listens cannot nap (56 mA instead of 20, about 0.2 W a park) and has to follow the router's channel. Only the fallback if the plug link fails.",
+  "One WLED that streams to all parks (DDP outputs made from the map): 26 % of the channel at 25 frames a second for 20 parks, no naps, and 20 outputs take 6.1 kB of WLED's 10,240 byte settings memory on top of about 4.7, so the settings no longer load. Sent as one broadcast it is one packet, but routers hold those back 0.1 to 0.3 s, so the picture jerks. A park that drops out only goes back to its own look. Better: every park works out the whole picture from the shared clock (11-1, reviewer 9).",
+  "All parks as segments of the lead, so that phone app and Home Assistant show one device with one lamp per park: 548 bytes of JSON memory a park, so the present 10,240 byte buffer ends at about 14 parks, WLED's limit is 16 segments, and the state has to be kept equal in both directions. Days of work for what 'show every park in apps' gives for nothing.",
+  "Radio off in the other parks right now: see 8-4, first measure the nap.",
+  "Spreading the 18 s retry over the parks: no fault found that it would cure."
+ ]
+}

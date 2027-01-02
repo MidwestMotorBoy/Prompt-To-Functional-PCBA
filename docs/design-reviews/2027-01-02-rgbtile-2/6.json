@@ -1,0 +1,158 @@
+{
+ "role": "6 cost of the order as a whole",
+ "findings": [
+  {
+   "id": "6-1",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "This board can only be ordered as JLCPCB's dearer Standard assembly, because its LED is marked 'Standard Only': about $76 more per order than every cost table says (10 parks $258, not $192, before shipping).",
+   "where": "D101 to D404 = C22461793; cost.py, cost-breakdown.md, order-hold.md and fab/ORDER-NOTES.md (line 'white ... cheaper Economic assembly'), fab/sourcing.md, tools/sourcing",
+   "evidence": "JLCPCB's page of our LED says 'PCBA Type: Standard Only' and 'MSL 5a' (read twice, web). Seven other addressable LEDs say the same, from 1.5 mm to 5 mm in size: C2843785 (the brighter grade of finding 2-2), C2920042, C42417498, C5378720, C5349955, C41413180, C2890035. So 8 of 8 looked at; another LED does not help. The Wi-Fi module C19949064 says 'Economic and Standard'. A separate public list also names 'WS2812 LEDs in 5050 packages'. Why it was missed: the offline catalogue has no such field. All papers price Economic and show Standard only as an extra for a white board. Fees from JLCPCB's price page (updated 2026-10-22, web): Economic 8.18 setup + 1.53 stencil + 8 x 3.07 = $34.27. Standard 25.56 + 8.21 + 37 x 1.53 = $90.38, because Standard charges for every part line, basic ones too. Difference $56.11, with 35 % duty $75.75, the same for 5, 10 or 20 boards. Before shipping, 5 / 10 / 20 parks: 136 / 192 / 306 in the papers, 206 / 258 / 385 in truth (with today's published bare board prices of $4, $5 and about $22 in place of the guessed 8, 12, 20). The heat limits point the same way: Economic reflow is fixed at 255 +/-5 C, the LED sheet recommends 240 +/-5 C for 6 s at most, Standard runs at 240 +/-5 C.",
+   "evidence_source": "web",
+   "links": [
+    "https://jlcpcb.com/partdetail/XINGLIGHT-XL_5050RGBC_WS2812BS/C22461793",
+    "https://jlcpcb.com/partdetail/XINGLIGHT-XL_5050RGBCWS2812B/C2843785",
+    "https://jlcpcb.com/partdetail/C2920042",
+    "https://jlcpcb.com/partdetail/WS2812/C42417498",
+    "https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812/C5378720",
+    "https://jlcpcb.com/partdetail/Xinglight-XL_2020RGBCWS2812B/C5349955",
+    "https://jlcpcb.com/partdetail/XINGLIGHT-XL_1615RGBC_WS2812BS/C41413180",
+    "https://jlcpcb.com/partdetail/SK6805-EC15/C2890035",
+    "https://jlcpcb.com/partdetail/Doit-ESP12F/C19949064",
+    "https://techoverflow.net/2024/04/10/jlcpcb-pcb-assembly-list-of-known-standard-only-parts/",
+    "https://jlcpcb.com/help/article/pcb-assembly-price",
+    "https://jlcpcb.com/capabilities/pcb-assembly-capabilities",
+    "https://jlcpcb.com/help/article/pcb-assembly-fixtures",
+    "https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order"
+   ],
+   "gives_user": "The owner sees the real price before deciding, meets no surprise on the order form, and can have a white board with lead-free solder at no extra assembly cost.",
+   "fix": "1) order-hold.md: replace the color line by 'Assembly: Standard, the LED forces it. Any color, white too, with lead-free HASL.' Delete the pair 'white with leaded HASL (Economic)'. Keep the baking line; 240 C is Standard's normal profile. 2) cost.py: setup 9.71 becomes 33.77; loading becomes 1.53 x every part line (37), not 3.07 x extended ones; BARE becomes 5: 4, 10: 5, 20: 22.3. Print the cost table again with columns 5, 10, 20. 3) Look on the form for two more charges that belong to Standard. Fixture: JLCPCB wants one when parts stand out past the board, and U4 does by 0.95 mm and J1 by 0.2 mm (measured in the board file); $8.21 each, two below 30 boards, $22 with duty. Rails: its help page calls rails at least 5 mm wide and fiducials 'required' for Standard; the price effect is not stated. 4) tools/sourcing: add a field 'PCBA type', read by hand from the part page, to live_checks.json. 5) New rule for every other idea: a part line costs $2.07 an order with duty, basic or extended. Dropping an extended part saves half of what cost.py says, and merging two values now pays. Two merges need no copper and save $4.13 an order: R6 and R7 from 470R to the 1k already used; R18 and R19 from 100k and 18k to the 27k and 4.7k already used (GPIO13 then sees 2.97 V at 20 V, needs 2.48 V; 12.6 mW in the charger park instead of 3.4; change the expected 3.05 V in top.py).",
+   "needs": "order notes",
+   "before_first_order": true,
+   "cost_per_park_usd": 7.6,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Every saving that counts a loading fee (3-1, 3-2, 5-1, 5-2): $2.07 and not $4.14 for an extended part, and $2.07 and not 0 for a basic one. 4-2 and 19-3 still call white with lead-free solder about $76 dearer; with this LED it is not.",
+   "confidence": 0.9
+  },
+  {
+   "id": "6-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "The full bill at the door is about $398 for 10 parks; ordering it differently, with the same boards, brings it to about $365.",
+   "where": "cost-breakdown.md ('Not in the totals'), order-hold.md, setup-guide.md part 0",
+   "evidence": "US dollars for 5 | 10 | 20 parks. BEFORE = as planned, with the real Standard fees. AFTER = the same boards, slower parcels, plugs only where parks meet (6-3). Parts and module 37 | 57 | 101, after: same. Bare boards 4 | 5 | 22, same. Assembly fees 93 | 96 | 102, same. Duty 35 % 47 | 55 | 79, same. Parcel from the factory 26 | 26 | 30, after 13 | 14 | 19. Side plugs with 4 for practice 30 | 49 | 86, after 20 | 35 | 70. Two Digi-Key parcels 17 | 17 | 17, after 10 | 10 | 10. Charger and cable 22 | 22 | 27, same. Filament 24 | 47 | 94, same. Serial adapter, clip, tape, bought once 23 | 23 | 23, same. TOTAL BEFORE 322 | 398 | 581. TOTAL AFTER 292 | 365 | 548. A park: 64 | 40 | 29, after 58 | 37 | 27. The papers' prices with the same left-out lines added give 238 | 318 | 489; the papers print 136 | 192 | 306, before shipping. Not in the totals: smart plug with meter +13 (option); fixture +22 if the form asks for it; sales tax; the monthly $9 coupon -12 if it holds for Standard; the two part lines of 6-1 -4; finding 5-3 about -4.50. Sources: parcels for ten bare boards, 2027-01-02: Global Standard Direct Line $13.56 in 8 to 10 days, UPS $25.59, DHL $29.07 (web; other weights scaled, boards weigh about 33 g each). Digi-Key: USPS Ground Advantage $4.99, UPS or FedEx Ground $8.49 (web). Charger, cable, adapter, clip, tape and smart plug: memory. Filament: a guess, 200 g a park plus 30 % waste at $18 a kg; it is as large as the plugs, so weigh one finished park with its waste.",
+   "evidence_source": "computed",
+   "links": [
+    "https://comparepcb.com/pcb-shipping-to-united-states",
+    "https://www.digikey.com/en/help/same-day-shipping",
+    "https://github.com/jrwagz/cal-clock-v2-schematic/issues/166",
+    "https://pcbtools.eu/pcb-price-comparison",
+    "https://jlcpcb.com/news/smt-monthly-coupons-adjustment",
+    "https://jlcpcb.com/news/logistics-update-us-china-tariff"
+   ],
+   "gives_user": "One honest number before the order, and about $19 less for a wait of one week more.",
+   "fix": "Order notes: 'Parcel: Global Standard Direct Line, 8 to 10 days' and 'Digi-Key: USPS Ground Advantage'. Two Digi-Key parcels stay, because the plug test comes before the order; buying all plugs in the first parcel would save about $6 more and lose about $29 if the plug is rejected. Try one of the two $9 assembly coupons JLCPCB gives each month; its page does not say if they hold for Standard. Put this table into cost-breakdown.md. Without the plugs of 6-3 the saving is $18.50 for 10 parks (factory parcel 11.50, Digi-Key 7.00). The sums: python3 -I /tmp/review/revU/scratch-6/bill3.py",
+   "needs": "order notes",
+   "before_first_order": true,
+   "cost_per_park_usd": -1.85,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "None. Whether duty is prepaid on the slow line is not stated on the pages read; the cart shows it.",
+   "confidence": 0.75
+  },
+  {
+   "id": "6-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Asks owner to reopen 'plugs on all four sides': solder plugs only where two parks will meet, 30 plugs instead of 44 for 10 parks, $14 and 112 solder joints less.",
+   "where": "setup-guide.md line 22 ('Side plugs, 4 a board, first'), order-hold.md ('buy 4 a board and about 10 % spare'), cost.py (4 x n + 4)",
+   "evidence": "Two plugs for each joint; m x n parks have 2mn-m-n joints, so 4mn-2m-2n plugs. Digi-Key prices (web): 10 at 1.074, 25 at 1.0064, 50 at 0.9582, 100 at 0.9124, 250 at 0.8552, reel of 975 at 0.7769. 5 parks (2 x 3 less one): 5 joints, 10 plugs + 4 spare = 14, $15.04; today 24, $25.16. 10 parks (2 x 5): 13 joints, 26 + 4 = 30, $30.19; today 44, $44.28. 20 parks (4 x 5): 31 joints, 62 + 6 = 68, $65.16; today 84, $80.49. In one row 10 parks need 18 + 4 = 22, $23.63. Quantity does not help: each price step from 50 to 250 is 5 to 6 %, a reel costs $757, and no cheaper shop was found (LCSC lists only the 4 contact version). Fewer plugs is the only lever. A side without a plug is the same as an open side: DETECT floats, R4k4 keeps Q4k on, the side switch stays off (side_circuit.py). It is safer, because no bare contact is left on the rim for metal or damp to wake. The last round confirmed this (15-1), but the guide, the hold note and the cost table still say four a board.",
+   "evidence_source": "computed",
+   "links": [
+    "https://www.digikey.com/en/products/detail/amphenol-cs-fci/10120045-600LF/25928806"
+   ],
+   "gives_user": "About half an hour less soldering for 10 parks, $14 less, and no live-looking contacts on the outside of the set.",
+   "fix": "Guide, before part 0: 'Draw your layout. Put a plug on every side where two parks will meet and on no other. The park with the charger keeps side 1 free.' Order note: 'Plugs: 2 for each joint, 4 spare (6 for 20 parks), and 4 for practice.' cost.py: q = 2 x joints + 4. If only 'two rows' is settled, 3 plugs a park (34, $34.22) leave the order within a row free. What the owner loses: a park can only move to a place where the same sides are joined; another shape later means soldering more plugs with the same guide (the pads stay clean, no paste there), about $1.07 each plus a $5 parcel. The printed end cap on such a side is then only for looks. Do not go further and join the parks as a tree: it saves $6.60 more, but one bad joint then darkens everything behind it.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": -1.41,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "16-6 (factory solders the plugs): then every board must be alike. For sets given to others who will rearrange them, fit all four.",
+   "confidence": 0.85
+  },
+  {
+   "id": "6-4",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Order every park you will want in one go, as 10 or 20 boards: each further order costs $122 before its first board, so '5 first, then 15' costs $141 more than 20 at once.",
+   "where": "docs/design-reviews/2027-01-02-rgbtile/REPORT.md 15-4 ('19: order 5 first'), cost-breakdown.md columns",
+   "evidence": "With Standard fees the fixed part of an order is (25.56 + 8.21 + 56.61) x 1.35 = $122; the papers assumed $46. Boards with parts, module and duty, without parcel and plugs: 5 $181, 10 $214, 15 $265, 20 $304, 25 $346, 30 $374, which is 36 / 21 / 18 / 15 / 14 / 12.50 a board. One order of 20 costs $123 less than two of 10, plus a parcel. 5 then 5 costs $148 more than 10. Ten more parks cost $91 now or $214 and a parcel later: take them now if the chance of wanting them is above about 40 %. Risk, since nothing has been built: if the first boards were useless and all had to be made again, 20 at once is still cheaper than 5 first unless the chance of that is above about 53 %; for 10 the limit is 82 %. This changes the last round's advice for 19 parks, which was worked out with the Economic fees. Boards are sold as 5, 10, 15, 20, 25, 30 (public price log, web), so 3 and 19 are not choices. Steps of 15 or 25 are fine but cost more a board than 20.",
+   "evidence_source": "computed",
+   "links": [
+    "https://github.com/jrwagz/cal-clock-v2-schematic/issues/166",
+    "https://pcbtools.eu/pcb-price-comparison",
+    "https://jlcpcb.com/help/article/pcb-assembly-price"
+   ],
+   "gives_user": "A set of 20 costs about $7 a park less than the same set ordered in two steps.",
+   "fix": "Order notes: 'After the plug and breadboard tests: one order, 10 or 20 boards, including sets meant for other people. Finish one park fully before soldering plugs to the rest.' Cost table: columns 5, 10, 20 only. Plugs and the print can still follow in steps, they have no fixed fee.",
+   "needs": "order notes",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "15-4 of the last round for 19 parks. 20 boards at once lock in rev U: layout ideas that need copper have to be settled first.",
+   "confidence": 0.8
+  },
+  {
+   "id": "6-5",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "For 5 or 10 parks, have the owner ask NextPCB for a price with the same files before paying JLCPCB: it waives up to $200 of assembly cost on orders of 1 to 10 boards, which could save about $48.",
+   "where": "order-hold.md, fab/ORDER-NOTES.md",
+   "evidence": "At JLCPCB $96 of a 10 park order is assembly fees, $130 with duty. NextPCB's offer page (web): 'Up to $200 off eligible assembly costs', 1 to 10 pieces, at least $50 of assembly, 'use as many times as you like', open to all users, FR-4 and turnkey only, under 5 % customer-supplied parts; no color limit named. Estimate for 10 boards with duty: 20 bare + 68 parts (20 % dearer, a guess) + 10 other charges (a guess) = $98, with duty $133, range 104 to 196, against $214. Less the dearer parcel (+11) and duty paid on arrival with the courier's own fee (+22, memory): about $48 saved, range 77 saved to 15 lost. 5 boards: about $46 saved. 20 boards: no gain, because the offer ends at 10 and two orders cost more than JLCPCB's one. PCBWay is no help: its $29 assembly offer ends at 600 parts in all (we have 150 a park); its normal price comes to about $164 against $158 before duty.",
+   "evidence_source": "web",
+   "links": [
+    "https://www.nextpcb.com/offers",
+    "https://www.nextpcb.com/blog/200-Off-PCB-Assembly",
+    "https://www.nextpcb.com/helpcenter/relevant-information-on-delivery",
+    "https://www.pcbway.com/blog/PCB_Assembly/How_to_Get_29_PCB_Assembly_and_Meet_the_Requirements_e334dbde.html"
+   ],
+   "gives_user": "Possibly $48 less for the first 10 parks, for half an hour of the owner's time.",
+   "fix": "The owner, not an agent, uploads the fab zip, the parts list (add maker and part number beside each LCSC code) and the placement file, and compares the final sum with JLCPCB's cart. Ask for: LEDs baked, reflow at 240 C at most, no paste on the plug pads, side plugs not fitted. First check that they can get CH224A, AP63205 and the same Wi-Fi module; CH224A and AP63205 were not seen in their own store. Another module or LED means the land checks again, so then stay with JLCPCB.",
+   "needs": "order notes",
+   "before_first_order": true,
+   "cost_per_park_usd": -4.8,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "6-4: only for orders of 5 or 10, not 20.",
+   "confidence": 0.4
+  }
+ ],
+ "checked_ok": [
+  "Board size: 96.80 x 97.50 mm in the outline layer. The new step (x 104.35) lies inside the tab's edge (x 101.6) and adds nothing, so '100 x 98' is wrong and the board stays inside the 100 x 100 mm price.",
+  "Wi-Fi module C19949064 is allowed in both assembly classes and is MSL 1 on JLCPCB's page.",
+  "Quantities: both classes assemble from 2 boards; Economic ends at 50.",
+  "Panels: 2 or 4 boards in a panel cut nothing. Setup, stencil and part lines are charged per order, joints per joint, and any panel leaves the 100 x 100 mm price.",
+  "Duty at JLCPCB: the same prepaid 35 % for bare and assembled boards (its table of 2026-03-17). In law they differ: bare 2 layer boards have an exclusion that ends 2027-01-09, assembled boards are classed by function and never had it (about 37.5 %). Nothing is gained by ordering before that date.",
+  "New duties proposed in December 2026 (10 to 20 % more, hearing 2027-01-25, no start date): each 10 % is about $16 on a 10 park order. No reason to skip the plug and breadboard tests. Sources: https://public-inspection.federalregister.gov/2026-24549.pdf, https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22925.htm",
+  "Plug 10120045-600LF: Digi-Key had 885, next delivery 22 weeks; enough for any set here. No second maker with the same self-aligning shape found.",
+  "Factory fits small parts, owner adds the module: saves only about $2.40 per 10 park order on Standard. Not a lever."
+ ],
+ "not_checked": [
+  "Any order form or cart (not allowed): whether the fixture, rails or LED baking are charged, and whether the $9 coupon holds for Standard.",
+  "JLCPCB's duty table valid from 2026-12-31: it is a picture that did not load. All sums use the 35 % of March 2026.",
+  "NextPCB's part prices, stock of CH224A and AP63205, and its duty handling for the US.",
+  "Plug prices at Mouser, TTI and Arrow, and whether Digi-Key adds a tariff line in the cart.",
+  "Charger, cable, adapter, clip, tape, smart plug (memory) and filament weight (guess). Sales tax."
+ ],
+ "not_worth_it": [
+  "Another addressable LED to get back to Economic: 8 of 8 looked at are Standard Only.",
+  "Leaving the LEDs off and soldering them by hand to keep Economic: 640 joints for 10 parks to save $76.",
+  "Ready-made LED strip pieces in place of the 16 LEDs: would bring Economic back, but needs a new layout and 16 to 24 hand joints a park. Not before the first order.",
+  "A bag of 100 or a reel of plugs: 100 pays only from 96 plugs on; the reel costs $757.",
+  "PCBWay, and ALLPCB's old assembly offer (page of January 2025): no gain that can be shown.",
+  "Hurrying the order because of the coming duty."
+ ]
+}

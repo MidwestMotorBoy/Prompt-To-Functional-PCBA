@@ -1,0 +1,174 @@
+{
+ "comps": {
+  "P1": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C2826549",
+    "MPN": "BWCD-L5.0W2.0H2.5"
+   },
+   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 3,
+   "section": "Spring pins",
+   "value": "pin 6 mm"
+  },
+  "P2": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C2826549",
+    "MPN": "BWCD-L5.0W2.0H2.5"
+   },
+   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 4,
+   "section": "Spring pins",
+   "value": "pin 11 mm"
+  },
+  "P3": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C2826549",
+    "MPN": "BWCD-L5.0W2.0H2.5"
+   },
+   "footprint": "rgbset:PogoPin_BWCD-L5.0W2.0H2.5",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 5,
+   "section": "Spring pins",
+   "value": "pin 16 mm"
+  },
+  "R1": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "C25744",
+    "MPN": "0402WGF1002TCE",
+    "Notes": "0402 so that nothing on the outer face is taller than 0.4 mm; 15 V across it is 0.03 W"
+   },
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lib": "Device:R",
+   "order": 6,
+   "section": "Spring pins",
+   "value": "10k 1%"
+  },
+  "TP1": {
+   "block": "Contacts",
+   "fields": {},
+   "footprint": "rgbset:ContactPad_D3.4mm",
+   "lib": "Connector:TestPoint",
+   "order": 7,
+   "section": "Bare pads",
+   "value": "pad 6 mm"
+  },
+  "TP2": {
+   "block": "Contacts",
+   "fields": {},
+   "footprint": "rgbset:ContactPad_D3.4mm",
+   "lib": "Connector:TestPoint",
+   "order": 8,
+   "section": "Bare pads",
+   "value": "pad 11 mm"
+  },
+  "TP3": {
+   "block": "Contacts",
+   "fields": {},
+   "footprint": "rgbset:ContactPad_D3.4mm",
+   "lib": "Connector:TestPoint",
+   "order": 9,
+   "section": "Bare pads",
+   "value": "pad 16 mm"
+  },
+  "W1": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad on the back for a soldered wire"
+   },
+   "footprint": "rgbset:WirePad_3x4mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 0,
+   "section": "Wires to the LED board",
+   "value": "DETECT"
+  },
+  "W2": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad on the back for a soldered wire"
+   },
+   "footprint": "rgbset:WirePad_3x4mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 1,
+   "section": "Wires to the LED board",
+   "value": "GND"
+  },
+  "W3": {
+   "block": "Contacts",
+   "fields": {
+    "LCSC": "",
+    "MPN": "",
+    "Notes": "bare pad on the back for a soldered wire"
+   },
+   "footprint": "rgbset:WirePad_3x4mm",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 2,
+   "section": "Wires to the LED board",
+   "value": "15V"
+  }
+ },
+ "nc": [],
+ "nets": {
+  "15V_EDGE": [
+   [
+    "P3",
+    "1"
+   ],
+   [
+    "TP3",
+    "1"
+   ],
+   [
+    "W3",
+    "1"
+   ]
+  ],
+  "DETECT": [
+   [
+    "TP2",
+    "1"
+   ],
+   [
+    "W1",
+    "1"
+   ]
+  ],
+  "GND": [
+   [
+    "P1",
+    "1"
+   ],
+   [
+    "R1",
+    "2"
+   ],
+   [
+    "TP1",
+    "1"
+   ],
+   [
+    "W2",
+    "1"
+   ]
+  ],
+  "HERE": [
+   [
+    "P2",
+    "1"
+   ],
+   [
+    "R1",
+    "1"
+   ]
+  ]
+ }
+}

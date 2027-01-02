@@ -1,0 +1,7962 @@
+(export
+	(version "E")
+	(design
+		(source "/w/ledring.kicad_sch")
+		(date "2026-12-31T02:02:24")
+		(tool "Eeschema 10.0.9")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "ledring")
+				(company)
+				(rev)
+				(date)
+				(source "ledring.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "2")
+			(name "/Power and Brightness/")
+			(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			(title_block
+				(title "Power and Brightness")
+				(company)
+				(rev)
+				(date)
+				(source "power_and_brightness.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "3")
+			(name "/LED Group 1/")
+			(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			(title_block
+				(title "LED Group 1")
+				(company)
+				(rev)
+				(date)
+				(source "led_group_1.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "4")
+			(name "/LED Group 2/")
+			(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			(title_block
+				(title "LED Group 2")
+				(company)
+				(rev)
+				(date)
+				(source "led_group_2.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "5")
+			(name "/LED Group 3/")
+			(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			(title_block
+				(title "LED Group 3")
+				(company)
+				(rev)
+				(date)
+				(source "led_group_3.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated from code. Do not edit: change the block source and rebuild.")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components
+		(comp
+			(ref "C1")
+			(value "10u 25V")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "LCSC") "C15850")
+				(field
+					(name "MPN") "CL21A106KAYNNNE")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C15850")
+			)
+			(property
+				(name "MPN")
+				(value "CL21A106KAYNNNE")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "b93292a2-c4bf-5a8a-912a-3ae61bd1778b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C2")
+			(value "100n 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C14663")
+				(field
+					(name "MPN") "CC0603KRX7R9BB104")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
+			)
+			(property
+				(name "MPN")
+				(value "CC0603KRX7R9BB104")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "68d5f01a-60cb-5aac-bea5-0eaf8aff3354")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D1")
+			(value "SMF5.0A")
+			(footprint "Diode_SMD:D_SOD-123F")
+			(fields
+				(field
+					(name "LCSC") "C19077497")
+				(field
+					(name "MPN") "SMF5.0A")
+				(field
+					(name "Notes") "one-way TVS, drawn as a zener; the cathode band is on 5 V")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-123F")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D_Zener")
+				(description "Zener diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C19077497")
+			)
+			(property
+				(name "MPN")
+				(value "SMF5.0A")
+			)
+			(property
+				(name "Notes")
+				(value "one-way TVS, drawn as a zener; the cathode band is on 5 V")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "e7f7c141-5bce-5ad8-b721-4b913e66a5a3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "F1")
+			(value "1.1A 8V PTC")
+			(footprint "Fuse:Fuse_1206_3216Metric")
+			(fields
+				(field
+					(name "LCSC") "C269119")
+				(field
+					(name "MPN") "SMD1206B110TFT")
+				(field
+					(name "Footprint") "Fuse:Fuse_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "Polyfuse")
+				(description "Resettable fuse, polymeric positive temperature coefficient")
+			)
+			(property
+				(name "LCSC")
+				(value "C269119")
+			)
+			(property
+				(name "MPN")
+				(value "SMD1206B110TFT")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resettable fuse PTC PPTC polyfuse polyswitch")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "*polyfuse* *PTC*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "320fa3e6-24cc-589c-8419-2e0737ce7a05")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J1")
+			(value "USB-C 16P")
+			(footprint "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
+			(fields
+				(field
+					(name "LCSC") "C165948")
+				(field
+					(name "MPN") "TYPE-C-31-M-12")
+				(field
+					(name "Footprint") "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "USB_C_Receptacle_USB2.0_16P")
+				(description "USB 2.0-only 16P Type-C Receptacle connector")
+			)
+			(property
+				(name "LCSC")
+				(value "C165948")
+			)
+			(property
+				(name "MPN")
+				(value "TYPE-C-31-M-12")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "usb universal serial bus type-C USB2.0")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "USB*C*Receptacle*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "b02f8a1d-e9ce-551a-beca-9054fd5a2da2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "SH")
+						)
+						(pin
+							(num "B1")
+						)
+						(pin
+							(num "B12")
+						)
+						(pin
+							(num "A1")
+						)
+						(pin
+							(num "A12")
+						)
+						(pin
+							(num "A9")
+						)
+						(pin
+							(num "B4")
+						)
+						(pin
+							(num "B9")
+						)
+						(pin
+							(num "A4")
+						)
+						(pin
+							(num "A5")
+						)
+						(pin
+							(num "B5")
+						)
+						(pin
+							(num "A7")
+						)
+						(pin
+							(num "B7")
+						)
+						(pin
+							(num "A6")
+						)
+						(pin
+							(num "B6")
+						)
+						(pin
+							(num "A8")
+						)
+						(pin
+							(num "B8")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q1")
+			(value "AO3400A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C20917")
+				(field
+					(name "MPN") "AO3400A")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "AO3400A")
+				(description "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C20917")
+			)
+			(property
+				(name "MPN")
+				(value "AO3400A")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "N-Channel MOSFET")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "d54326fe-da4a-5df4-876b-55539550632b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q2")
+			(value "AO3400A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C20917")
+				(field
+					(name "MPN") "AO3400A")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "AO3400A")
+				(description "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C20917")
+			)
+			(property
+				(name "MPN")
+				(value "AO3400A")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "N-Channel MOSFET")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "4d0436a4-0528-5be4-81d9-7dd66fb5b089")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q3")
+			(value "AO3400A")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C20917")
+				(field
+					(name "MPN") "AO3400A")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "AO3400A")
+				(description "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C20917")
+			)
+			(property
+				(name "MPN")
+				(value "AO3400A")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "N-Channel MOSFET")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "d2efe9e8-cc10-5b60-afc5-8017a45421e2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1")
+			(value "5.1k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23186")
+				(field
+					(name "MPN") "0603WAF5101T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23186")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF5101T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "6b5bc00c-0aab-5074-9816-cd0b56fe869c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R2")
+			(value "5.1k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23186")
+				(field
+					(name "MPN") "0603WAF5101T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23186")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF5101T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "2af93e21-a8c7-5e96-8f22-9e4e0c3094a4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R3")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "7de40fc9-6060-5a61-8dd9-f4f21bc3436e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R4")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "dad918a0-61c1-53e5-a742-1758fef6ffa4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R5")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "36e99a52-d8ed-5942-9642-d05a2f5e2ec2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R6")
+			(value "100k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25803")
+				(field
+					(name "MPN") "0603WAF1003T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1003T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "001e5480-8a95-55e1-ad46-e82dad720af4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R7")
+			(value "100k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25803")
+				(field
+					(name "MPN") "0603WAF1003T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1003T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "6e98cddb-36ae-57ad-9ea6-eecec415eb42")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R8")
+			(value "100k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C25803")
+				(field
+					(name "MPN") "0603WAF1003T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1003T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "640ee5cb-8cdd-5f31-85e9-51aaee9a81e0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "SW1")
+			(value "3-way DIP")
+			(footprint "Button_Switch_SMD:SW_DIP_SPSTx03_Slide_KingTek_DSHP03TS_W7.62mm_P1.27mm")
+			(fields
+				(field
+					(name "LCSC") "C3293143")
+				(field
+					(name "MPN") "DSHP03TSGER")
+				(field
+					(name "Footprint") "Button_Switch_SMD:SW_DIP_SPSTx03_Slide_KingTek_DSHP03TS_W7.62mm_P1.27mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Switch")
+				(part "SW_DIP_x03")
+				(description "3x DIP Switch, Single Pole Single Throw (SPST) switch, small symbol")
+			)
+			(property
+				(name "LCSC")
+				(value "C3293143")
+			)
+			(property
+				(name "MPN")
+				(value "DSHP03TSGER")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power and Brightness")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power_and_brightness.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "dip switch")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SW?DIP?x3*")
+			)
+			(sheetpath
+				(names "/Power and Brightness/")
+				(tstamps "/e61cc2c4-e5b4-5ab7-aa64-d45a45fa69ff/")
+			)
+			(tstamps "66930b45-8aa3-5f96-bf75-2652f5fa28cf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D101")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "b4899cb9-18a7-5b51-919b-313da63c9c92")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D102")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "e821cb8c-fd64-5433-b26d-94a5129f51c4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D103")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "ceed2e96-8f24-5694-ba67-a3cbab3fd239")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D104")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "60273510-ae4b-5b83-9903-22042f9d4f3a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D105")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "43ff6300-2b37-53bf-954a-1f88da35e8ae")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D106")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "bc3ceaaf-fdc4-5626-8280-d7fb76f96ea3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D107")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "dbe4483c-82cd-5f00-92c7-90b5a3a19f4f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D108")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "7495a219-24a4-5fcb-bbd7-5d8010789e70")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D109")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "a02c747b-bfb1-5f22-8190-2938947061c8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D110")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "6918b7c9-d9be-5015-89a5-20303c1da8cb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D111")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "5acaa234-58a2-5335-a695-18b81bec2314")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D112")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "cd78491c-a330-5cf3-9f78-25210fe1cca1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R101")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "cb8d3b6f-f6dd-5296-b5a5-eff4d8702f1c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R102")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "fff6e83e-ec78-5f3e-9e14-c1dc7d95c887")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R103")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "30ebd506-f482-5e7d-aa1d-52db09ec8753")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R104")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "44757542-a0ab-5687-bf98-e05288c3a526")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R105")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "042acd11-5984-5cc1-8b78-9e9e2b8bc81b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R106")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "a5a9859e-aa27-5f92-ad05-afec960306ea")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R107")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "bfd8c1f7-ffb5-5c13-9f7a-bb9faf7a32fb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R108")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "6e554f4d-dde3-5e88-9717-2961e258b7d5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R109")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "e4ac8303-974f-5002-88cb-d0fcad88d4f3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R110")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "1bdb3c14-e79c-5be1-b683-9c1b38c847fe")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R111")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "2b15f7d2-e2aa-5e05-9af5-6f0eca638ca0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R112")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 1")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_1.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 1/")
+				(tstamps "/7a52d8d6-9889-56ff-b04e-c3e3d9a20f70/")
+			)
+			(tstamps "45044d2d-5556-562e-ae95-aeb63dae218a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D201")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "bb2d0ef9-4d46-564f-9e2f-67b71e745d23")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D202")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "4c67dce5-ec66-50cd-a549-28542c344ada")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D203")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "22c2d0a2-9d7c-5358-984b-8a9cda60c979")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D204")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "c36e1732-a802-579e-9514-5091592ed467")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D205")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "71db0b7c-5847-5e48-bad5-520c31d611b8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D206")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "715c387a-fee8-5c4e-ade3-5a3957da8697")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D207")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "ba5e210b-12e4-533b-9c78-5227f18be493")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D208")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "ba07b6df-e90d-50b1-a1cc-9be3944e4f10")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D209")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "074672a5-331c-5c36-a340-1f07975f6bec")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D210")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "56cecbea-0b7c-59bc-8797-fed689bd7683")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D211")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "11e4d7cb-341f-5528-9241-0d0e2776994d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D212")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "d0484df0-201b-515d-b5de-4c3dd7926749")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R201")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "acfe2b96-02a9-507a-9b26-ec52b30e4fc4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R202")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "0ca6288f-7631-5ddc-9165-a8830e6cc6d0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R203")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "dc4e0be9-06ca-505a-9fc5-b4a51a7df6a6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R204")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "7a6434c0-e6b2-5331-8587-ba1bc9069d2c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R205")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "c5a03b80-9ebb-5dd9-9e09-950824a42ffd")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R206")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "4a44719c-bd31-5236-b300-7bcb070ca9d7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R207")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "89f7e883-6b02-5594-861f-f1c3a06a83be")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R208")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "3052593d-d60b-5b6b-8416-fb1b77170082")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R209")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "5a828ac1-cfe9-524c-bb96-58f567e0650c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R210")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "dff92efd-53f6-54c3-9e94-3f9e91eee9e9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R211")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "edb67e96-046b-50db-b966-01ac8a089a59")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R212")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 2/")
+				(tstamps "/4f808f3b-2c16-5d7a-b499-cbf3cf8a858b/")
+			)
+			(tstamps "20f5e6ed-a2ad-5640-b724-6ecc319756e8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D301")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "17ef22ce-d7f5-56aa-bebe-1de692839ad3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D302")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "1ecc2ddb-e862-5193-ae94-6562fb849aa8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D303")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "d41a7bd7-e2d1-5fa0-b1fc-fafd14ad09e9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D304")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "9468c0d0-65ac-5fe6-b49d-a43f58ce0eba")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D305")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "0bc82b89-40c3-50f5-a03f-6019ca97449c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D306")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "2a0196eb-e1fb-5825-89c3-8511a7116010")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D307")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "403b91ec-5145-5517-977d-4f366e347e2a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D308")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "7da16aa5-7cc4-581d-a752-1d3da026b944")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D309")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "6fbf7d37-067d-5eab-aee6-0cd835f05575")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D310")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "579763e8-2f40-58e4-b28f-dec3f8192305")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D311")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "a546b8dd-f107-501f-b87c-0b9e481b14d4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D312")
+			(value "white 6000K")
+			(footprint "LED_SMD:LED_PLCC_2835")
+			(fields
+				(field
+					(name "LCSC") "C210318")
+				(field
+					(name "MPN") "HL-AM-2835H421W-S1-08-HR3")
+				(field
+					(name "Footprint") "LED_SMD:LED_PLCC_2835")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED")
+				(description "Light emitting diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C210318")
+			)
+			(property
+				(name "MPN")
+				(value "HL-AM-2835H421W-S1-08-HR3")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "fe132b8b-aae2-516e-9760-f679b5746cff")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R301")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "69f71f11-6462-5bb1-a852-80fded16d0de")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R302")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "62e0ca84-bac0-5172-b4d8-e1abd37a9f25")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R303")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "6a65f036-f419-5cab-995f-205111aa6ceb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R304")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "2d25aa28-2c59-52f5-9521-8b5e3e89f67d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R305")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "09e76277-f6dc-51fb-a6e9-0b0152928990")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R306")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "7f0755bd-9602-5b83-b375-a8e38c612d64")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R307")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "a644ffad-8264-5732-b17f-847cec131381")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R308")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "ba1c667c-002a-5c32-84b5-18a0e4048353")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R309")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "9a58e3e8-b94f-58f4-b4c8-a44669963fef")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R310")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "9472e84d-d815-5181-ab92-270fb35efb47")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R311")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "ec0c2473-c054-561e-a26e-738eef9c5db6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R312")
+			(value "100R 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22775")
+				(field
+					(name "MPN") "0603WAF1000T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1000T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "LED Group 3")
+			)
+			(property
+				(name "Sheetfile")
+				(value "led_group_3.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/LED Group 3/")
+				(tstamps "/d55f8129-9127-5353-a622-1f68382c7964/")
+			)
+			(tstamps "3c15c38e-c7e0-52d1-9b67-3a747988003f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+	)
+	(groups)
+	(variants)
+	(libparts
+		(libpart
+			(lib "Connector")
+			(part "USB_C_Receptacle_USB2.0_16P")
+			(description "USB 2.0-only 16P Type-C Receptacle connector")
+			(docs "https://www.usb.org/sites/default/files/documents/usb_type-c.zip")
+			(footprints
+				(fp "USB*C*Receptacle*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "USB_C_Receptacle_USB2.0_16P")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet") "https://www.usb.org/sites/default/files/documents/usb_type-c.zip")
+				(field
+					(name "Description") "USB 2.0-only 16P Type-C Receptacle connector")
+			)
+			(pins
+				(pin
+					(num "A1")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "A4")
+					(name "VBUS")
+					(type "passive")
+				)
+				(pin
+					(num "A5")
+					(name "CC1")
+					(type "bidirectional")
+				)
+				(pin
+					(num "A6")
+					(name "D+")
+					(type "bidirectional")
+				)
+				(pin
+					(num "A7")
+					(name "D-")
+					(type "bidirectional")
+				)
+				(pin
+					(num "A8")
+					(name "SBU1")
+					(type "bidirectional")
+				)
+				(pin
+					(num "A9")
+					(name "VBUS")
+					(type "passive")
+				)
+				(pin
+					(num "A12")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "B1")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "B4")
+					(name "VBUS")
+					(type "passive")
+				)
+				(pin
+					(num "B5")
+					(name "CC2")
+					(type "bidirectional")
+				)
+				(pin
+					(num "B6")
+					(name "D+")
+					(type "bidirectional")
+				)
+				(pin
+					(num "B7")
+					(name "D-")
+					(type "bidirectional")
+				)
+				(pin
+					(num "B8")
+					(name "SBU2")
+					(type "bidirectional")
+				)
+				(pin
+					(num "B9")
+					(name "VBUS")
+					(type "passive")
+				)
+				(pin
+					(num "B12")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "SH")
+					(name "SHIELD")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "C")
+			(description "Unpolarized capacitor")
+			(footprints
+				(fp "C_*")
+			)
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "C")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "D_Zener")
+			(description "Zener diode")
+			(footprints
+				(fp "TO-???*")
+				(fp "*_Diode_*")
+				(fp "*SingleDiode*")
+				(fp "D_*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D_Zener")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Zener diode")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "LED")
+			(description "Light emitting diode")
+			(footprints
+				(fp "LED*")
+				(fp "LED_SMD:*")
+				(fp "LED_THT:*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "LED")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Light emitting diode")
+				(field
+					(name "Sim.Pins") "1=K 2=A")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "Polyfuse")
+			(description "Resettable fuse, polymeric positive temperature coefficient")
+			(footprints
+				(fp "*polyfuse*")
+				(fp "*PTC*")
+			)
+			(fields
+				(field
+					(name "Reference") "F")
+				(field
+					(name "Value") "Polyfuse")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resettable fuse, polymeric positive temperature coefficient")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "R")
+			(description "Resistor")
+			(footprints
+				(fp "R_*")
+			)
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "R")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Switch")
+			(part "SW_DIP_x03")
+			(description "3x DIP Switch, Single Pole Single Throw (SPST) switch, small symbol")
+			(footprints
+				(fp "SW?DIP?x3*")
+			)
+			(fields
+				(field
+					(name "Reference") "SW")
+				(field
+					(name "Value") "SW_DIP_x03")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "3x DIP Switch, Single Pole Single Throw (SPST) switch, small symbol")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Transistor_FET")
+			(part "AO3400A")
+			(description "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23")
+			(docs "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf")
+			(footprints
+				(fp "SOT?23*")
+			)
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "AO3400A")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet") "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf")
+				(field
+					(name "Description") "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "D")
+					(type "passive")
+				)
+			)
+		)
+	)
+	(libraries)
+	(nets
+		(net
+			(code "1")
+			(name "/LED Group 1/K101")
+			(class "Default")
+			(node
+				(ref "D101")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R101")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "2")
+			(name "/LED Group 1/K102")
+			(class "Default")
+			(node
+				(ref "D102")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R102")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "3")
+			(name "/LED Group 1/K103")
+			(class "Default")
+			(node
+				(ref "D103")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R103")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "4")
+			(name "/LED Group 1/K104")
+			(class "Default")
+			(node
+				(ref "D104")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R104")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "5")
+			(name "/LED Group 1/K105")
+			(class "Default")
+			(node
+				(ref "D105")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R105")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "6")
+			(name "/LED Group 1/K106")
+			(class "Default")
+			(node
+				(ref "D106")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R106")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "7")
+			(name "/LED Group 1/K107")
+			(class "Default")
+			(node
+				(ref "D107")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R107")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "8")
+			(name "/LED Group 1/K108")
+			(class "Default")
+			(node
+				(ref "D108")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R108")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
+			(name "/LED Group 1/K109")
+			(class "Default")
+			(node
+				(ref "D109")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R109")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "10")
+			(name "/LED Group 1/K110")
+			(class "Default")
+			(node
+				(ref "D110")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R110")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "11")
+			(name "/LED Group 1/K111")
+			(class "Default")
+			(node
+				(ref "D111")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R111")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "12")
+			(name "/LED Group 1/K112")
+			(class "Default")
+			(node
+				(ref "D112")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R112")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "13")
+			(name "/LED Group 2/K201")
+			(class "Default")
+			(node
+				(ref "D201")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R201")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "14")
+			(name "/LED Group 2/K202")
+			(class "Default")
+			(node
+				(ref "D202")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R202")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "15")
+			(name "/LED Group 2/K203")
+			(class "Default")
+			(node
+				(ref "D203")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R203")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "16")
+			(name "/LED Group 2/K204")
+			(class "Default")
+			(node
+				(ref "D204")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R204")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "17")
+			(name "/LED Group 2/K205")
+			(class "Default")
+			(node
+				(ref "D205")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R205")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "18")
+			(name "/LED Group 2/K206")
+			(class "Default")
+			(node
+				(ref "D206")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R206")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "19")
+			(name "/LED Group 2/K207")
+			(class "Default")
+			(node
+				(ref "D207")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R207")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "20")
+			(name "/LED Group 2/K208")
+			(class "Default")
+			(node
+				(ref "D208")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R208")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "21")
+			(name "/LED Group 2/K209")
+			(class "Default")
+			(node
+				(ref "D209")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R209")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "22")
+			(name "/LED Group 2/K210")
+			(class "Default")
+			(node
+				(ref "D210")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R210")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "23")
+			(name "/LED Group 2/K211")
+			(class "Default")
+			(node
+				(ref "D211")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R211")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "24")
+			(name "/LED Group 2/K212")
+			(class "Default")
+			(node
+				(ref "D212")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R212")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "25")
+			(name "/LED Group 3/K301")
+			(class "Default")
+			(node
+				(ref "D301")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R301")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "26")
+			(name "/LED Group 3/K302")
+			(class "Default")
+			(node
+				(ref "D302")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R302")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "27")
+			(name "/LED Group 3/K303")
+			(class "Default")
+			(node
+				(ref "D303")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R303")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "28")
+			(name "/LED Group 3/K304")
+			(class "Default")
+			(node
+				(ref "D304")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R304")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "29")
+			(name "/LED Group 3/K305")
+			(class "Default")
+			(node
+				(ref "D305")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R305")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "30")
+			(name "/LED Group 3/K306")
+			(class "Default")
+			(node
+				(ref "D306")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R306")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "31")
+			(name "/LED Group 3/K307")
+			(class "Default")
+			(node
+				(ref "D307")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R307")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "32")
+			(name "/LED Group 3/K308")
+			(class "Default")
+			(node
+				(ref "D308")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R308")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "33")
+			(name "/LED Group 3/K309")
+			(class "Default")
+			(node
+				(ref "D309")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R309")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "34")
+			(name "/LED Group 3/K310")
+			(class "Default")
+			(node
+				(ref "D310")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R310")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "35")
+			(name "/LED Group 3/K311")
+			(class "Default")
+			(node
+				(ref "D311")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R311")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "36")
+			(name "/LED Group 3/K312")
+			(class "Default")
+			(node
+				(ref "D312")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R312")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "37")
+			(name "/Power and Brightness/GATE1")
+			(class "Default")
+			(node
+				(ref "Q1")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R3")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R6")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "38")
+			(name "/Power and Brightness/GATE2")
+			(class "Default")
+			(node
+				(ref "Q2")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R4")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "39")
+			(name "/Power and Brightness/GATE3")
+			(class "Default")
+			(node
+				(ref "Q3")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R5")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R8")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "40")
+			(name "/Power and Brightness/SW1")
+			(class "Default")
+			(node
+				(ref "R3")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "SW1")
+				(pin "6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "41")
+			(name "/Power and Brightness/SW2")
+			(class "Default")
+			(node
+				(ref "R4")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "SW1")
+				(pin "5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "42")
+			(name "/Power and Brightness/SW3")
+			(class "Default")
+			(node
+				(ref "R5")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "SW1")
+				(pin "4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "43")
+			(name "/Power and Brightness/VBUS")
+			(class "Default")
+			(node
+				(ref "F1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "A4")
+				(pinfunction "VBUS_A4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "A9")
+				(pinfunction "VBUS_A9")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "B4")
+				(pinfunction "VBUS_B4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "B9")
+				(pinfunction "VBUS_B9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "44")
+			(name "5V")
+			(class "Default")
+			(node
+				(ref "C1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D1")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D101")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D102")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D103")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D104")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D105")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D106")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D107")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D108")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D109")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D110")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D111")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D112")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D201")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D202")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D203")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D204")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D205")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D206")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D207")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D208")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D209")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D210")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D211")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D212")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D301")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D302")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D303")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D304")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D305")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D306")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D307")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D308")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D309")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D310")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D311")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D312")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "F1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "SW1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "SW1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "SW1")
+				(pin "3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "45")
+			(name "GND")
+			(class "Default")
+			(node
+				(ref "C1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D1")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "A1")
+				(pinfunction "GND_A1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "A12")
+				(pinfunction "GND_A12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "B1")
+				(pinfunction "GND_B1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "B12")
+				(pinfunction "GND_B12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "SH")
+				(pinfunction "SHIELD_SH")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q1")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q2")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q3")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R6")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R8")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "46")
+			(name "LED_RTN1")
+			(class "Default")
+			(node
+				(ref "Q1")
+				(pin "3")
+				(pinfunction "D_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R101")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R102")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R103")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R104")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R105")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R106")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R107")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R108")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R109")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R110")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R111")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R112")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "47")
+			(name "LED_RTN2")
+			(class "Default")
+			(node
+				(ref "Q2")
+				(pin "3")
+				(pinfunction "D_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R201")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R202")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R203")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R204")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R205")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R206")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R207")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R208")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R209")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R210")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R211")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R212")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "48")
+			(name "LED_RTN3")
+			(class "Default")
+			(node
+				(ref "Q3")
+				(pin "3")
+				(pinfunction "D_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R301")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R302")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R303")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R304")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R305")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R306")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R307")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R308")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R309")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R310")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R311")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R312")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "49")
+			(name "Net-(J1-CC1)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "A5")
+				(pinfunction "CC1_A5")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "R1")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "50")
+			(name "Net-(J1-CC2)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "B5")
+				(pinfunction "CC2_B5")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "R2")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "51")
+			(name "unconnected-(J1-D+-PadA6)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "A6")
+				(pinfunction "D+_A6")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "52")
+			(name "unconnected-(J1-D+-PadB6)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "B6")
+				(pinfunction "D+_B6")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "53")
+			(name "unconnected-(J1-D--PadA7)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "A7")
+				(pinfunction "D-_A7")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "54")
+			(name "unconnected-(J1-D--PadB7)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "B7")
+				(pinfunction "D-_B7")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "55")
+			(name "unconnected-(J1-SBU1-PadA8)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "A8")
+				(pinfunction "SBU1_A8")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "56")
+			(name "unconnected-(J1-SBU2-PadB8)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "B8")
+				(pinfunction "SBU2_B8")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+	)
+)

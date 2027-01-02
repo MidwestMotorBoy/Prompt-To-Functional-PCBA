@@ -1,0 +1,11 @@
+# Dashboard card with the map. Works away from home too, because Home Assistant draws it. Tap a name to open that park (at home only).
+type: markdown
+title: Parks
+content: >-
+  {% set P = (state_attr('sensor.parks_map_a', 'parks') or state_attr('sensor.parks_map_b', 'parks') or []) | selectattr('x', 'defined') | list %}
+  {% if not P %}The parks are switched off or not reachable.{% else %}
+  {% set w = P | map(attribute='x') | max + 1 %}{% set h = P | map(attribute='y') | max + 1 %}
+  <table>{% for y in range(h) %}<tr>{% for x in range(w) %}<td align="center">{% for p in P if p.x == x and p.y == y %}<a href="http://{{ p.ip }}">{{ p.name | e if p.name != 'WLED' else 'WLED-' ~ p.id }}</a>{{ ' 🔌' if p.charger }}{{ ' 🔥' if p.hot }}{{ ' ⚠️ contact' if p.bad }}{% endfor %}</td>{% endfor %}</tr>{% endfor %}</table>
+  {% endif %}
+
+  {% if states('sensor.parks_warning') not in ['ok', 'unknown', 'unavailable'] %}**{{ states('sensor.parks_warning') }}**{% endif %}

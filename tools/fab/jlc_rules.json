@@ -40,6 +40,25 @@
       "large_pad_mm2": 4.0,
       "ep_paste_coverage":    {"low": 0.40, "high": 0.90, "_note": "pads >= large_pad_mm2 with vias in them: windowpane to 40-90 %"}
     },
+    "jlc_2l_1oz": {
+      "copper_layers": 2, "outer_oz": 1,
+      "_source": "jlcpcb.com/capabilities/pcb-capabilities, web fetch 2026-12-31 (page copy of 2026-12-30): track and space 0.10, via 0.15/0.25, component-hole ring 0.18 minimum and 0.25 recommended, via holes 0.2 apart, component holes 0.45 apart, copper to routed edge 0.2, plated slot 0.5 wide, silk line 0.15, silk text 1.0 high. Paste and hole-to-edge values copied from jlc_4l_1oz, unverified",
+      "drill_min":            {"fail": 0.15, "warn": 0.30},
+      "npth_min":             {"fail": 0.50, "warn": 0.50},
+      "via_ring":             {"fail": 0.05, "warn": 0.075},
+      "pth_ring":             {"fail": 0.18, "warn": 0.25},
+      "hole_to_hole_via":     {"fail": 0.20, "warn": 0.25},
+      "hole_to_hole_pad":     {"fail": 0.45, "warn": 0.45},
+      "hole_to_edge":         {"fail": 0.25, "warn": 0.30},
+      "copper_to_edge":       {"fail": 0.20, "warn": 0.25},
+      "copper_clearance":     {"fail": 0.10, "warn": 0.127},
+      "paste_min_side":       {"fail": 0.20, "warn": 0.25},
+      "silk_line_width":      {"fail": 0.10, "warn": 0.12, "_note": "as jlc_4l_1oz"},
+      "silk_past_edge":       "warn",
+      "silk_on_pads":         "warn",
+      "large_pad_mm2": 4.0,
+      "ep_paste_coverage":    {"low": 0.40, "high": 0.90}
+    },
     "jlc_4l_1oz": {
       "copper_layers": 4, "outer_oz": 1,
       "drill_min":            {"fail": 0.15, "warn": 0.30},

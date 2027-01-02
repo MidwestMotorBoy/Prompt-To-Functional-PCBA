@@ -1,0 +1,188 @@
+{
+ "role": "Home Assistant and the home network",
+ "findings": [
+  {
+   "id": "10-1",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "Both board temperature readings in Home Assistant can show an old value as if it were live, so a heat alarm built on them stays silent",
+   "where": "firmware/park_heat/park_heat.cpp addToJsonInfo and onMqttConnect; setup-guide.md part 4",
+   "evidence": "Path A, built in: Home Assistant from 2026.11.0 on makes a temperature sensor by itself from info.sensor.temperature (sensor.py, key usermod_temperature; absent in 2026.9.0 and 2026.10.0). But coordinator.py sets update_interval = None while the WebSocket is open ('Stop polling as long as we have a websocket'), and WLED sends state and info on the socket only when a client connects or interfaceUpdateCallMode is set, that is when the light changes (wled00/led.cpp updateInterfaces, ws.cpp sendDataWs). Our add-on never sets it. So a park turned on at 24 C and left alone keeps reading about 24 C while the board settles near 45 to 50 C. Path B, MQTT: the discovery message in onMqttConnect has stat_t but neither avty_t nor exp_aft, and Home Assistant's default is that the value never expires. A park that hangs, loses Wi-Fi or power keeps its last temperature. WLED already publishes <topic>/status online/offline with a last will; the add-on does not use it. On 2026.11 and later with MQTT the owner also gets two temperature sensors on one device. Same guide section: the YAML fallback says 'once per park'; pasted 19 times it repeats the top-level key rest:, and only the last one is kept (checked with PyYAML).",
+   "evidence_source": "source",
+   "links": [
+    "https://raw.githubusercontent.com/home-assistant/core/2026.12.4/homeassistant/components/wled/sensor.py",
+    "https://raw.githubusercontent.com/home-assistant/core/2026.12.4/homeassistant/components/wled/coordinator.py",
+    "https://raw.githubusercontent.com/frenck/python-wled/v1.1.1/src/wled/wled.py",
+    "https://www.home-assistant.io/integrations/sensor.mqtt/"
+   ],
+   "gives_owner": "The temperature shown in Home Assistant is the real one, or says 'unavailable'.",
+   "fix": "In ParkHeatUsermod::loop: when heat.state changes, or the temperature moved 1 C and 30 s have passed since the last push, set interfaceUpdateCallMode = CALL_MODE_WS_SEND if it is 0 (one global already in wled.h; this mode does not publish MQTT). In the MQTT discovery add \"avty_t\":\"%s/status\" and \"exp_aft\":120 and enlarge msg, or drop the MQTT temperature sensor altogether. Estimated 100 to 200 bytes of flash. Add avty_t to the 'Place in the set' sensor too. Guide: delete the YAML block and say 'Home Assistant 2026.11 or newer shows the temperature by itself'. Test on the bench: leave a park on for 30 min, compare Home Assistant with the Info page; pull its power, the sensor must go unavailable.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.9
+  },
+  {
+   "id": "10-2",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "'Still heating with the LEDs off: unplug the charger' and the bad contact warning never reach Home Assistant or a phone",
+   "where": "firmware/park_map/park_map.cpp warning(), firmware/park_heat/park_heat.cpp stateText(), setup-guide.md part 4",
+   "evidence": "The warnings exist in three places only: /map, /map.json and the 'u' block of the Info page. Home Assistant's WLED integration does not make entities from 'u' (its docs: usermod settings except AudioReactive are not exposed; sensor.py reads only info.sensor). Our MQTT messages carry only temperature and place. So with no fuse and no heat cut-off chip, the one alarm that asks a person to pull the plug shows only to someone who happens to open a park's web page; in the room the owner just sees a dark or dimmer park. /map.json already has everything for the whole set: top-level warning, and hot and bad per park.",
+   "evidence_source": "source",
+   "links": [
+    "https://raw.githubusercontent.com/home-assistant/core/2026.12.4/homeassistant/components/wled/sensor.py",
+    "https://www.home-assistant.io/integrations/wled/",
+    "https://home-assistant.io/integrations/rest"
+   ],
+   "gives_owner": "A message on the phone within about a minute when a park asks to be unplugged or a contact is bad.",
+   "fix": "No firmware needed: a Home Assistant rest entry that reads http://wled-<id>.local/map.json every 15 s, a binary_sensor of class problem with value_json.warning != '', and an automation that sends the text to the phone. Read two different parks, so that a dead one does not take the alarm with it. Draft that parses as YAML: /tmp/review/revS/scratch-10/parks.yaml. It is information only: it does not replace the fire-safety limits of the board, and needs Wi-Fi and Home Assistant running. Put it in the guide as a required step, not an extra.",
+   "needs": "home assistant",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.9
+  },
+  {
+   "id": "10-3",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "Every time the charger is switched on at the wall, and after every power cut, all parks come up orange at half brightness and forget their colors",
+   "where": "WLED 16.0.1 wled00/wled.cpp beginStrip, wled.h turnOnAtBoot/briS/bootPreset; setup-guide.md parts 2 and 4",
+   "evidence": "Defaults in our build: turnOnAtBoot true, briS 128, bootPreset 0. With bootPreset 0, beginStrip sets DEFAULT_COLOR 0xFFA000. Nothing in platformio_override.ini or the add-ons changes that. The guide tells the owner to 'Switch on and off at the wall', so this is daily use, and a power cut at 3 in the morning lights the whole set. The guide never mentions a power-on preset. Home Assistant does not put a light back by itself either.",
+   "evidence_source": "source",
+   "links": [
+    "https://kno.wled.ge/interfaces/json-api/"
+   ],
+   "gives_owner": "The parks come back the way you left them on purpose, and a power cut at night need not light the room.",
+   "fix": "Guide and Home Assistant package: a 'Keep this look' button that sends one message to all parks: topic wled/all/api, {\"psave\":1,\"n\":\"At power-on\",\"ib\":true,\"sb\":true,\"bootps\":1}. savePreset in presets.cpp stores each park's own present look as preset 1 and bootps also makes it the power-on preset, so it is one step for 19 parks. Without MQTT: save preset 1 in WLED and choose it under LED Preferences, 'Apply preset at boot', per park. Do not save on every change: that wears the flash. Say in the guide that a look saved while off also comes back off.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.9
+  },
+  {
+   "id": "10-4",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "The guide's advice to turn on WLED sync, followed on every park, takes away single-park control in Home Assistant",
+   "where": "setup-guide.md part 4, 'To make parks change together without Home Assistant, turn on sync in WLED'",
+   "evidence": "wled.h: syncGroups and receiveGroups are both 1 and brightness, color, effect and palette are all accepted by default; only sending is off. notify() in udp.cpp broadcasts on every CALL_MODE_DIRECT_CHANGE, which is what a Home Assistant command is. So as soon as sending is on, setting Yosemite red turns all parks red, and a scene with 19 colors becomes a race between 19 broadcasts. The guide recommends both 'each park is its own light, group them there' and sync, and does not say which park sends or that the two exclude each other. A second set on the same Wi-Fi is in the same group 1 and follows as well.",
+   "evidence_source": "source",
+   "links": [
+    "https://www.home-assistant.io/integrations/wled/"
+   ],
+   "gives_owner": "Every park keeps its own color when you want it, and the whole set still changes together.",
+   "fix": "Guide: with Home Assistant leave 'send' off everywhere and use the one light from 10-5. Without Home Assistant turn sending on in ONE park only, and say that this park then always speaks for the whole set; give a second set group 2.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.85
+  },
+  {
+   "id": "10-5",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "A ready Home Assistant package: one light 'Parks' for the whole set, a map card that also works away from home, and the warning",
+   "where": "new file designs/rgbtile/homeassistant/parks.yaml, setup-guide.md part 4",
+   "evidence": "One light: every park already listens to the topic wled/all (wled.h mqttGroupTopic) and /api takes full JSON, so one MQTT template light with command_topic wled/all/api reaches 19 parks with one message instead of 19 requests; \"tb\":0 in it restarts all effect clocks together, which a Home Assistant light group does not do (json.cpp line 417, strip.timebase). The five on commands I tried gave valid JSON. Map: the web page card cannot show http://park/map when Home Assistant is opened over https (HA docs), so it fails in the phone app away from home. A Markdown card with a Jinja table over the parks list of /map.json needs no add-on; with made-up 7-park data it rendered rows and columns with names, charger mark and a red square for the bad contact. 19 parks are about 3.6 KB of JSON. Not run in a real Home Assistant. Without it the owner builds a group of 19 lights, 19 MQTT pages and a map link by hand.",
+   "evidence_source": "computed",
+   "links": [
+    "https://www.home-assistant.io/integrations/light.mqtt/",
+    "https://www.home-assistant.io/dashboards/iframe/",
+    "https://www.home-assistant.io/docs/configuration/packages/"
+   ],
+   "gives_owner": "Say 'turn on the parks' for all, or 'Yosemite blue' for one, and see the set on the phone as it stands on the table.",
+   "fix": "One file to copy: the light, the map sensor and alarm of 10-2, 'Keep this look' of 10-3, the card text, and a small script that reads /map.json once and posts the same settings to every park: POST http://<ip>/json/cfg {\"if\":{\"mqtt\":{\"en\":true,\"broker\":..,\"user\":..,\"psk\":..}},\"rb\":true} (wled_server.cpp accepts this when no PIN is set), so nobody fills in 19 MQTT pages. Guide: name the park before adding it, because the name becomes the device, entity and voice name; use names that are said as written; give all an area; offer 'Parks' and the single parks to the voice assistant. Limits: needs an MQTT broker; the whole-set light shows what was last sent, not what single parks do, so keep a normal light group if the true state matters. Draft: /tmp/review/revS/scratch-10/parks.yaml.",
+   "needs": "home assistant",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "a day",
+   "conflicts_with": "10-4: sync sending must stay off",
+   "confidence": 0.8
+  },
+  {
+   "id": "10-6",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Let Home Assistant update the parks with OUR firmware, with its own Update button, by naming our own public repository in the build",
+   "where": "firmware/platformio_override.ini (WLED_REPO), firmware/README.md, a public GitHub repository with releases",
+   "evidence": "WLED 16 reports info.repo; our .bin contains 'unknown', and python-wled then falls back to wled/WLED because the product is FOSS. Home Assistant since 2026.10 follows info.repo: it reads the releases of that repository, looks for the file WLED_<version>_<release name>.bin, here WLED_<version>_PARK.bin, checks GitHub's SHA-256 and posts it to /update. WLED's release check passes because the name is PARK in both. set_metadata.py uses WLED_REPO from the build flags if given. Today the guide asks for 19 uploads by hand for each firmware fix, and nothing on hardware has been tried, so there will be fixes. WLED 16.1.0 is already tagged: Home Assistant 2026.9 and older offers it for every park (the install fails, no PARK file); 2026.10 and newer normally does not offer it.",
+   "evidence_source": "source",
+   "links": [
+    "https://raw.githubusercontent.com/home-assistant/core/2026.12.4/homeassistant/components/wled/update.py",
+    "https://raw.githubusercontent.com/frenck/python-wled/v1.1.1/src/wled/wled.py",
+    "https://raw.githubusercontent.com/frenck/python-wled/v1.1.1/src/wled/models.py"
+   ],
+   "gives_owner": "A firmware fix arrives in Home Assistant as a normal update for each park, and standard WLED is never offered.",
+   "fix": "Add -D WLED_REPO=\\\"<owner>/<public repo>\\\" to build_flags. Raise the version in package.json for each of our builds, for example 16.0.101, 16.0.102 (three plain numbers, tag v16.0.101), and attach WLED_16.0.101_PARK.bin to the release. Needs Home Assistant 2026.10. The repository must be public, which also settles passing on the EUPL source; the owner has to agree to that. Protect it: whoever can publish there can put firmware without a heat guard into closed tiles. Update one park first, wait a day, then the rest. No extra flash. Do it before the first firmware goes in, so the serial load happens only once.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.85
+  },
+  {
+   "id": "10-7",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Light that travels across the parks in their real order, started with one tap and no new firmware",
+   "where": "Home Assistant script using /map.json and the topics wled/<id>/api",
+   "evidence": "The map number of a park (last three bytes of its address, park_map.cpp) is the same six digits as its MQTT topic (wled.cpp line 538), so a script can go from place to park with no table to fill in. WLED's \"tb\" sets the clock that effects run on (json.cpp 417, FX_fcn.cpp 1324: now = millis + timebase). Giving each park tb = (40 - x - y) x 400 ms makes the same Breathe effect run 400 ms later per step away from the charger's corner. From the formula in FX.cpp: speed 0 has a period of 6.55 s, and with an 800 ms step seven steps show brightness 209, 242, 180, 109, 34, 30, 53 at one instant, a clear wave. It then runs in the parks with no further messages. Re-placed parks are handled by running it again.",
+   "evidence_source": "computed",
+   "links": [
+    "https://kno.wled.ge/interfaces/json-api/"
+   ],
+   "gives_owner": "A slow wave, like a sunrise, rolls through the whole set the way it stands on the table. This is what the map is good for beyond diagnosis.",
+   "fix": "Script: for each park with an x, publish to wled/<id>/api {\"on\":true,\"tb\":<as above>,\"seg\":{\"fx\":2,\"sx\":0}}. Include in the package of 10-5; needs MQTT. Repeat it every few hours, because the parks' clocks drift and a restarted park loses its offset (drift not measured; 20 to 40 ppm would be 2 to 3 s a day, from memory). Breathe works on LED average below full, so it adds no load beyond the LED limit.",
+   "needs": "home assistant",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.8
+  },
+  {
+   "id": "10-8",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Whole-set on, off, brightness and 'keep this look' on the map page, so the set still works as one when Home Assistant is down",
+   "where": "firmware/park_map/map_page.h",
+   "evidence": "Without Home Assistant or its MQTT broker there is no way to switch all parks except the wall socket or sync (see 10-4). The map page already has every park's IP address, and WLED answers JSON requests from other pages (wled_server.cpp 342: Access-Control-Allow-Origin, -Methods, -Headers *), so the page's own script can send to each park: for(const p of d.parks) fetch('http://'+p.ip+'/json/state',{method:'POST',headers:{'Content-Type':'application/json'},body:...}). The .bin is 944,896 bytes of about 1,044,464 (90 %), so about 1 KB of page text fits.",
+   "evidence_source": "source",
+   "links": [
+    "https://kno.wled.ge/interfaces/json-api/"
+   ],
+   "gives_owner": "One bookmark on any phone in the house controls the whole set, no app and no Home Assistant.",
+   "fix": "Three controls under the map: on/off, a brightness slider (send on release, not while dragging), 'Keep this look' (the psave message of 10-3). Send only to parks with an x, so another set on the Wi-Fi is left alone. About 1 KB flash, no RAM beyond the request. Try in a phone browser with two boards.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.8
+  }
+ ],
+ "checked_ok": [
+  "Standard WLED cannot get in through Home Assistant: 2026.10 and newer finds no PARK file in WLED's releases and does not offer it (only if GitHub cannot be asked may it still show); 2026.9 offers it but its download name also ends in _PARK.bin, which does not exist. WLED 16 itself refuses a file with another release name unless validation is skipped.",
+  "Discovery: _wled._tcp with the MAC; each park is one device with one light (segment 0 takes the device name), sensors, buttons, selects and numbers. Home Assistant updates the address by itself when the router gives a new one.",
+  "Router restart: parks retry about every 18 s, keep their light meanwhile, and do not open the setup network if they were connected before. After a power cut with a slow router they do open it after about 12 s and close it once connected (WLED's default).",
+  "Home Assistant offline: parks keep their state and effects; web pages, map, heat guard and setup go on. WLED schedules need time sync, which is off by default.",
+  "Map number = last six digits of the MQTT topic and of the mDNS name.",
+  "Native sensor format: info.sensor.temperature as [number, '°C'] is what Home Assistant expects."
+ ],
+ "not_checked": [
+  "Nothing was run in a real Home Assistant or on hardware; the package is a draft checked for YAML, JSON and table output only.",
+  "How many of 19 WebSocket connections survive weak Wi-Fi under a tile, and free memory with MQTT, WebSocket and the map together.",
+  "Release file list of WLED 16.1.0 (GitHub API not reachable from here; only the tag was seen).",
+  "Google and Alexa naming behavior."
+ ]
+}

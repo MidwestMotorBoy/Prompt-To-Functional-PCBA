@@ -1,0 +1,402 @@
+{
+ "role": "20 similar products",
+ "findings": [
+  {
+   "id": "20-1",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "A set that never gets Wi-Fi can only ever glow blue: let it be a finished lamp out of the box",
+   "where": "firmware/park_heat/park_heat.cpp 54 (show) and 65-66 (drawShow); park_map/setup_page.h; park_reset/park_reset.cpp setup(); load_parks.py block(); setup-guide.md parts 2 and 3",
+   "evidence": "SOURCE: NEW_PARK is shown for as long as a park is offline and no Wi-Fi was ever entered, with no end, and it paints all 16 LEDs: the park with the charger breathes blue, the others are steady blue with green at the joints. A color chosen at 4.3.2.1/?sliders shows only while the phone stays in the setup network; then the blue is back. The button only switches this blue on and off. So in a home without usable Wi-Fi (relatives without internet, a cabin, a classroom, a network with a login page, 5 GHz or WPA3 only) the parks never show their own light, and for everybody else the first impression is a 'not finished' color. Once online, the first look is WLED's orange 0xFFA000 (wled.cpp 633-637), on a glacier too. WHAT PEOPLE GET ELSEWHERE (pages read): Nanoleaf says 'You can use the panels straight out of the box without connecting them to the internet or your device'. Reviews of Nanoleaf Shapes (495 reviews, 88 % recommend): after price (43 mentions) the named minuses are App (16) and Connectivity (13), and one-star texts say it could not sync to Wi-Fi. Our guide says 'The parks need nothing but your Wi-Fi'; it does not say what happens without one.",
+   "evidence_source": "source",
+   "links": [
+    "https://nanoleaf.gorgias.help/en-US/do-i-need-the-internet-or-a-device-phone-tablet-to-use-nanoleaf-panels-15713",
+    "https://www.bestbuy.com/site/reviews/nanoleaf-shapes-hexagons-smarter-kit-7-panels-multicolor/6426520?page=24"
+   ],
+   "gives_user": "Plug it in and it is a lit glacier, without phone, Wi-Fi or account; blue appears only while there is something to do.",
+   "fix": "(1) show(): add '&& now - parkSetupMs < 180000'. parkSetupMs (volatile, 0 at power-on) is set to now by park_map when the setup network opens (button, or again after a wrong password) and whenever a part of the Wi-Fi message is heard or sent. So blue marks the first 3 minutes after every switch-on and then walks through the set while the Wi-Fi is passed on; otherwise each park shows its own look. (2) Maker's color instead of WLED orange: the name block at 0x3FB000 has two unused bytes (30 and 31). load_parks.py asks 'Color (like 9fd8ff, Enter: warm white)' and writes it there as a 5-6-5 color, 0 = none. park_reset setup() runs right after beginStrip(): if bootPreset is 0, set colPri to it (none: 255,196,72, the guide's warm white) and call colorUpdated(CALL_MODE_INIT). It survives reset and update like the name. (3) setup_page.h: a line under Save, 'No Wi-Fi here? Use the lights as they are', linking to /?sliders (colors of this one park; opening it also ends the blue at once), and 'until no park is blue any more' becomes 'until all parks are on the map'; same change in guide part 2 step 4. (4) Guide: without Wi-Fi the button under a park gives on/off with a short press and another color when held for one second. WLED already does that (button.cpp, button 0), the blue hides it today. Step 7 of the loading test (steady blue) still holds within 3 minutes. About 0.3 kB (88 bytes of it compiled, the rest estimated). Put it into the first firmware: a set that was given away is hardly ever updated.",
+   "needs": "firmware, loader, guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Roles 13 and 17 may change the same page and lights. The setup network stays open for good in a home without Wi-Fi, as it does today.",
+   "confidence": 0.9
+  },
+  {
+   "id": "20-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Put one picture across all parks with one tap, worked out on the phone from the map: this cheap first step of 11-1 should come now, moving waves later",
+   "where": "park_map/map_page.h (buttons), park_map.cpp (one address /map/look), park_heat.cpp handleOverlayDraw (one line), WLED strip.addEffect",
+   "evidence": "WHAT PEOPLE WANT (pages read): on the WLED forum one maker has five ESP-12 'no where in sync' and cannot make them 'behave as an array of 5'; another is told one effect over several controllers 'Can't do that just yet'; three lights drift 'completely out of whack'. Every panel product I read about treats all its panels as one picture. Hallmark sells its linked ornaments with 'The more ornaments you have, the more dynamic the performance'. Here a second park adds only a second lamp, although the map is the hard part and is built. WHY NOW: 11-1 waits for map AND clock; a still picture needs no clock. COMPUTED with the real park_heat.h on 4 parks with 4 different turns (scratch-20/t): if each park limits itself as today, a sunset breaks at the joints (255 against 66 of 255, 3.9 times); with one shared number all four get the same factor at 40, 80 and 120 mA, and none passes its limit (78 of 80 mA at most). The picture is the same however the parks are turned. SIZE: 1,164 bytes of page text, 0.5 kB of code compiled for this processor, about 0.4 kB of glue (estimate), 70 bytes of RAM; 127 kB are free.",
+   "evidence_source": "computed",
+   "links": [
+    "https://wled.discourse.group/t/controlling-an-array-of-wled-devices-analog/7635",
+    "https://wled.discourse.group/t/help-with-syncing-2-or-more-node-mcus-for-a-cotinuous-effect/1826",
+    "https://wled.discourse.group/t/sync-gone-haywire-on-three-lights/4334",
+    "https://starwars.com/news/swco-2017-hallmark-star-wars-storytellers-ornaments"
+   ],
+   "gives_user": "Tap Sunset and one sunset lies over all parks together, whichever way each is turned; a new park gets its own piece of it.",
+   "fix": "(1) An own effect 'Park look' (strip.addEffect with a fixed reserved number, so saved looks survive updates) that shows 16 stored colors, or the maker's color when none are stored. Not WLED's per-LED colors in JSON ('i'): they are lost when the light goes off and on, and 'Keep this look' does not save them. (2) POST /map/look?s=<number>&c=<96 hex digits>: the handler leaves a note, the main loop sets the effect. (3) handleOverlayDraw: while the segment's effect is 'Park look', sum = max(sum, s), where s is the largest color sum of any park. Test the effect number, not a flag from the last frame, because park_heat also sends frames of its own. (4) Map page: buttons Day, Sunset, Aurora, Moonlight; the page takes x, y and turn from /map.json, with 6.157 LED steps from park to park, and sends each park its 16 colors. (5) 'Keep this look' also writes the 51 bytes to a file. After moving parks: tap again. (6) 11-1 later adds movement to this same effect. Do not build on WLED sync for that: 81 calls in about 30 of its effects use the park's own clock and ignore a shared one. Check S6.MAP first.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "days",
+   "conflicts_with": "Role 9 works on the same subject in depth: settle one effect and one address. A park that gets warm still dims alone (2-3).",
+   "confidence": 0.8
+  },
+  {
+   "id": "20-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Remember 'off' through a power dip, and let a second flip of the switch bring the light back: 3-4 should come now",
+   "where": "firmware/park_reset or park_heat (hook onStateChange, start); setup-guide.md part 3; WLED wled.cpp beginStrip",
+   "evidence": "SOURCE: WLED lights up after every power cut (turnOnAtBoot true, brightness 128). 'Keep this look' sets color and effect, so a dip at 3 in the morning still lights the whole set. WHAT PEOPLE SAY: an owner of Nanoleaf panels writes that they come on at all hours in a child's room (page read). By title only, pages not opened because the shared page budget ran out: a Wyze wish 'Bulbs should remember their last state after power outage' (the link goes to post 115), Home Assistant 'that famous power outage problem', SmartThings '... lights in bedroom while sleeping'. The last round put 3-4 off because of 'dark after the wall switch' calls and more flash writes. The second flip answers the first; one write per change of on/off, a few a day, answers the second. SIZE: 0.3 kB compiled, about 0.5 kB with file names.",
+   "evidence_source": "source",
+   "links": [
+    "https://community.homey.app/t/nanloeaf-shapes-turning-on-randomly/122110.md",
+    "https://forums.wyze.com/t/bulbs-should-remember-their-last-state-after-power-outage/63569/115",
+    "https://community.home-assistant.io/t/lights-power-on-behavior-that-famous-power-outage-problem/242001/9",
+    "https://community.smartthings.com/t/power-outage-hue-lights-in-bedroom-while-sleeping-kind-of-a-mess-in-my-opinion/99503"
+   ],
+   "gives_user": "A power cut at night no longer lights the bedroom, and switching off and on again at the wall always brings the light.",
+   "fix": "onStateChange() notes the time. 30 s after the last change: light off = write the file /off, light on = delete it, only when it differs. At start, if /off is there: hold brightness 0 through the first second, until the power-on look has been applied in the loop. The heat guard keeps the LEDs dark for the first 1.25 s anyway (five readings), so nothing flashes. Second flip: when a park stays dark at a power-on start (ESP.getResetInfoPtr()->reason 0 or 6, from memory; not watchdog or update), write /flip and delete it after 20 s; if /flip is there at the next power-on start, delete both files and light up. Two dips within 20 s also light the set: accepted, today every dip does. All parks of a set see the same switch, so they agree. Guide: 'Dark after switching on? Switch off and on once more.'",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Replaces the guide line 'A look saved while the lights are off also comes back off'. Same state as 20-6: parks that were cut off while lit must come back lit, and they do, because /off was never written.",
+   "confidence": 0.75
+  },
+  {
+   "id": "20-4",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Mark a park as 'We have been here' on the map, without Home Assistant; it shows in the light",
+   "where": "park_map.h (Packet.spare, Entry), park_map.cpp (/map/been, sendJson, add-on settings), map_page.h",
+   "evidence": "Keeping track of visits is what sells around this theme: one Etsy listing of a scratch-off map of the 63 parks carries 'Over 15,000 sold' in its title, and a lamp maker numbers its park series ('#26 Shenandoah'). Both known from search titles only; the pages were not opened. 11-7 was confirmed, but only as Home Assistant helpers, which most people who get a set will not have. No light panel, LEGO light kit or lit model I looked at offers it. A byte for it is free: Packet.spare is sent as 0 and read by nobody.",
+   "evidence_source": "web",
+   "links": [
+    "https://www.etsy.com/it/listing/477852466/63-national-parks-scratch-off-travel-map",
+    "https://www.nightlightdesigns.com/product/national-parks-series-26-shenandoah-national-park/"
+   ],
+   "gives_user": "After a trip you tap the park, 'We have been here': it gets a star on the map and can shine in full while the others wait in moonlight.",
+   "fix": "park_map keeps 'been' in its own settings (survives updates and moves with the park; a factory reset clears it). It goes out as bit 0 of Packet.spare; Entry gets one byte; map.json gets \"been\":true. POST /map/been?v=1 with the same PIN check as /map/name. Map page: a button in the park's window, a star on its tile, '4 of 10 visited' in the line above, and a look button 'Where we have been': visited parks warm and full, the others dim moonlight, sent like 'All on' (with 20-2 it is one more picture). About 0.35 kB of code and 0.45 kB of page (estimate). Next trip and countdown: later, as in 11-7.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Takes bit 0 of the last free byte in the map packet: settle with role 10. The mark belongs to the base, not to the top, if tops are swapped (8-5).",
+   "confidence": 0.7
+  },
+  {
+   "id": "20-5",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Let the loader print two stickers per park: 'needs a 20 V USB-C charger' for the socket, and a code underneath that joins the setup network",
+   "where": "firmware/load_parks.py; the print beside the USB opening; setup-guide.md part 1",
+   "evidence": "CHARGER: Hallmark's linked ornaments have 4.5 stars from 852 reviews, and the complaint is that nobody said the power cord is needed and not in the box (page read). Here the same surprise gives no sign at all: U1 starts only above 12.8 V (top.py, R1 and R2), so a phone charger with 5, 9 or 12 V leaves the set dark. The only hint is printed on the underside of the board and is hidden in a finished park. SETUP: today one must find WLED-a1b2c3 in the phone's list and type wled1234; the guide also asks for an address with the same six digits. Connection and app are the most named minuses of light panels after price (see 20-1). COMPUTED with segno: the code for the setup network has 37 characters, 29 x 29 squares, 18.5 mm with its border at 0.5 mm a square; the code for http://wled-a1b2c3.local/map has 28 characters, 16.5 mm. Phone cameras on both systems join a network from such a code (memory).",
+   "evidence_source": "computed",
+   "links": [
+    "https://hallmark.com/ornaments/keepsake-ornaments/keepsake-power-cord-required-for-storytellers-1QSB6269.html"
+   ],
+   "gives_user": "Nobody thinks the gift is broken because of a phone charger, and setup starts by pointing the phone at the park.",
+   "fix": "load_parks.py: pip install segno; after each good load add the park to labels.html, to be printed from any browser: (a) a round or square sticker for the underside with name, six digits, 'First time: scan me' (WIFI:T:WPA;S:WLED-a1b2c3;P:wled1234;;) and 'Afterwards: map'; (b) a narrow one for the socket: '20 V USB-C charger, 30 to 45 W. A phone charger stays dark.' Better than (b): raised letters '20 V' beside the opening in the print. Any park may be the one with the charger, so each needs its own code; scan before joining. Put a fitting charger in the box of every gift.",
+   "needs": "loader, print, guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.05,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Roles 13, 16 and 17 may propose a card or label too: one loader output for all. If the setup password ever becomes different per park, this is the place to print it.",
+   "confidence": 0.85
+  },
+  {
+   "id": "20-6",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Give the set its own evening: light for some hours after switching on, every day, then the park with the charger cuts the others off",
+   "where": "park_map.cpp holdOthers() and a new /map/daily; map_page.h; homeassistant/parks.yaml",
+   "evidence": "A timer is sold separately for lit models: Light My Bricks' dimmer board with a switch-off after 1 to 4 hours costs $11.99 and has 5.0 of 5, but from only 4 reviews: 'Timer and dimmer combo is perfect' against 'don't really use the timer but nice to have' (page read). So the wish is real but mild; the saving is the better half. WLED's schedules are set in every park by itself and need the time from the internet. COMPUTED: a park with its LEDs off still takes about 0.55 W (module 0.26, U3 0.17, idle LEDs 0.08, U1 and L1 the rest; about 0.25 W if the radio really naps, not measured). With the sides held dead nine of ten parks take nothing: 9 x 0.55 = 5 W, at 19 hours a day 34 kWh or about $6 a year.",
+   "evidence_source": "computed",
+   "links": [
+    "https://www.lightmybricks.com/products/dimmer-control-board-with-timer"
+   ],
+   "gives_user": "The set lights up every evening and goes out by itself, also without internet, and takes almost nothing for the rest of the day.",
+   "fix": "Map page: 'Every day: light for [5] hours, starting now'. POST /map/daily?h=5 goes to the park with the charger, which keeps the length in its settings and counts from now, later from the moment of switching on. No clock needed; the crystal drifts a few seconds a day. At the end it switches its own LEDs off and holds the sides dead with the pulse train that 'Others off' already uses, as a new reason DAILY in map.json, so the page says 'off until about 18:00' and not a warning. After 24 hours less the set length it lets go and the others start with their kept look. 'All on' or a short press on that park ends the pause. About 0.5 kB (estimate).",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": -0.5,
+   "effort": "a day",
+   "conflicts_with": "Roles 1 and 11 (standby, daily rhythm): one timer for all. With Home Assistant the warning parks_one_missing would fire after 10 minutes: make it look at the reason in map.json, or leave the cut-off out there. Needs S6.HOLDOFF proven. The watts count only while the lights are off.",
+   "confidence": 0.65
+  }
+ ],
+ "market": [
+  {
+   "group": "Light panels (Nanoleaf Shapes, Blocks, Expo; Govee; Twinkly Squares; LIFX Tile; Linkind EP6; GE Cync)",
+   "praise": [
+    "Nanoleaf Shapes, 495 reviews, 88 % recommend: brightness 113 mentions, ease of use 96, installation 34",
+    "Govee Hexa, 84 reviews, 92 % recommend",
+    "one plug for many panels, the layout as a picture in the app"
+   ],
+   "one_star_and_returns": [
+    "loses the connection, could not sync to Wi-Fi, updates break it, long update before first use (Nanoleaf)",
+    "falls off the wall (Nanoleaf, Govee)",
+    "connectors: 'flimsy' in the first generation (TechHive), too rigid for corners (Blocks), 'impossible to connect together' (Govee); a panel that stays white was not detected and must be moved or plugged in again (Nanoleaf help)",
+    "dead after weeks",
+    "Expo cases: 'temperamental' software, six hours lost (TechRadar); failed pairing (MobileSyrup); touch buttons 'too sensitive ... I hate them' (MacRumors)",
+    "Twinkly: needs a phone camera scan, poor instructions, 78 % recommend",
+    "'a little too involved for something that's basically a lamp' (Govee)",
+    "controllers browned by heat, one burn mark on a wall (Nanoleaf owners)"
+   ],
+   "wishes": [
+    "real buttons instead of touch",
+    "software that just works, no forced updates",
+    "stronger and looser joints, spare joints in the box"
+   ],
+   "newest": [
+    "Nanoleaf Expo: stackable lit display cases for collectibles, the closest product: 50 lm a case, 8 cases on 42 W or 14 on 75 W, about $67 a case, 9 spare linkers $8.99; the MacRumors reviewer runs them at half or lower",
+    "Linkind EP6 (2025): joins on any side, finds its own layout live, 7 panels per power brick, 21 per controller, $94",
+    "Govee Glide Hexagon Ultra: 72 W for 10 panels, no touch, $349.99, layout still drawn by hand"
+   ],
+   "links": [
+    "https://www.macrumors.com/review/nanoleaf-expo-display-cases/",
+    "https://www.techradar.com/home/smart-home/nanoleaf-x-fantaqi-expo-review",
+    "https://mobilesyrup.com/2025/01/11/nanoleaf-expo-display-case-review/",
+    "https://cdn.shopify.com/s/files/1/0573/3207/2636/files/Nanoleaf_Shapes_-_Hexagons_-_SKUs_spec_sheet_EN.pdf",
+    "https://www.bestbuy.com/site/reviews/nanoleaf-shapes-hexagons-smarter-kit-7-panels-multicolor/6426520?page=24",
+    "https://www.bestbuy.com/site/reviews/nanoleaf-blocks-combo-xl-smarter-kit-smart-led-wall-light-panels-multicolor/6589617",
+    "https://nanoleaf.gorgias.help/en-US/a-single-panel-is-not-syncing-with-the-remainder-of-the-panels-15711",
+    "https://www.techhive.com/article/3513480/nanoleaf-unified-light-panels-will-feature-sturdier-connectors-ces-2020.html",
+    "https://www.bestbuy.com/site/reviews/govee-hexa-wall-light-panels-7-panels-multi/6503425?page=4",
+    "https://www.techradar.com/home/smart-lights/govee-glide-hexagon-light-panels-ultra-review",
+    "https://reviewed.com/smarthome/content/govee-hexa-pro-light-panels-review",
+    "https://www.trustedreviews.com/reviews/twinkly-squares",
+    "https://www.bestbuy.com/site/reviews/twinkly-squares-led-panels-5-1-combo-pack-black/6514508?page=3",
+    "https://9to5mac.com/2018/08/16/review-lifx-tile-is-a-fun-but-flawed-homekit-accent-lighting-accessory/?extended-comments=1",
+    "https://www.yankodesign.com/2025/07/03/linkind-ep6-smart-hexagon-panel-lights-review-lighting-that-communicates/amp/",
+    "https://cyncsupport.gelighting.com/s/article/setting-up-cync-panels",
+    "https://lr.in.psf.lt/r/Nanoleaf/comments/1k71gfb/nanoleaf_shapes_miscoloring_and_hot"
+   ]
+  },
+  {
+   "group": "Lit collectibles and dioramas (Hallmark linked ornaments, Department 56 villages, LEGO light kits, national park lamps)",
+   "praise": [
+    "one cord for up to 7 Hallmark ornaments, 4.5 stars of 852; pieces that react to each other, 127 combinations",
+    "'with just one plug!' (Department 56 lighting system, $182 for 9 buildings and 3 accessories, sold since 2005)",
+    "LEGO light kits: 4.4 of 5 from 718 reviews (Light My Bricks EU)"
+   ],
+   "one_star_and_returns": [
+    "nobody said the power cord is needed and not in the box (Hallmark)",
+    "'we have not found an acceptable solution to the adapters and multiple power strips', one village on 27 power strips (Department 56 owners)",
+    "delicate cables, mistakes in the guide, price (Light My Bricks)"
+   ],
+   "wishes": [
+    "one plug for everything",
+    "timer, dimmer and remote, which the LEGO light makers sell as extra parts"
+   ],
+   "newest": [
+    "LEGO Smart Play, 2026: bricks that react to each other (titles only)",
+    "lit maps with live weather (titles only), which supports 11-2"
+   ],
+   "links": [
+    "https://hallmark.com/ornaments/keepsake-ornaments/keepsake-power-cord-required-for-storytellers-1QSB6269.html",
+    "https://starwars.com/news/swco-2017-hallmark-star-wars-storytellers-ornaments",
+    "https://ogrforum.com/topic/lighting-for-large-collections-of-dept-56-on-your-rr",
+    "https://www.bronners.com/buildings-and-accessories-lighting-system",
+    "https://ca.trustpilot.com/review/lightmybricks.eu",
+    "https://www.lightmybricks.com/products/dimmer-control-board-with-timer"
+   ]
+  },
+  {
+   "group": "Open projects and makers (WLED walls, magnetic tiles, several boards as one picture)",
+   "praise": [
+    "WLED itself, local control, Home Assistant"
+   ],
+   "one_star_and_returns": [
+    "several boards never run in step (three WLED threads, see 20-2)",
+    "cheap routers allow few devices, 'often up to 5 only'",
+    "pogo pins 'really don't work all that well'",
+    "PLA 'is likely to creep over time', PETG or ASA advised"
+   ],
+   "wishes": [
+    "several boards behaving as one array",
+    "neighbors that find each other"
+   ],
+   "newest": [
+    "magnetic LED tiles with 4 contacts (2024)",
+    "hexagons with a module in every panel (2025); a commenter runs 74 elements from one WLED instead"
+   ],
+   "links": [
+    "https://wled.discourse.group/t/issue-running-multiple-esp32-on-same-wifi-network/9038",
+    "https://hackaday.io/project/162203/log/155643-pogo-pin-connectors",
+    "https://hackaday.com/2024/10/15/modular-magnetic-led-matrix",
+    "https://hackaday.com/2025/11/29/diy-light-panels-work-with-home-assistant",
+    "https://makerworld.com/en/models/2006645-modular-led-lighting-system",
+    "https://www.digikey.com/es/maker/projects/designing-interactive-led-game-tiles-from-scratch/237a699db3be477ea00c898b55a27eea"
+   ]
+  }
+ ],
+ "comparison": [
+  {
+   "feature": "Finding a bad joint",
+   "others": "the panel stays white or dark; try every linker (Nanoleaf help)",
+   "ours": "red light at that very side, red mark on the map, set goes to 40 mA",
+   "verdict": "better (on paper, never run)"
+  },
+  {
+   "feature": "No separate controller",
+   "others": "one controller box or main panel per set",
+   "ours": "any park takes the one charger, open sides are dead, each park is a whole lamp with a name",
+   "verdict": "better"
+  },
+  {
+   "feature": "Setup for the whole set",
+   "others": "app, account, pairing",
+   "ours": "once, passed on by touch, no account, works without internet",
+   "verdict": "better once Wi-Fi exists"
+  },
+  {
+   "feature": "Works without app and Wi-Fi",
+   "others": "yes, straight out of the box (Nanoleaf)",
+   "ours": "only blue light",
+   "verdict": "missing (20-1)"
+  },
+  {
+   "feature": "Layout found by itself",
+   "others": "Nanoleaf and Linkind yes, Twinkly by camera, Govee and Cync by hand",
+   "ours": "yes, with turn and names",
+   "verdict": "equal"
+  },
+  {
+   "feature": "Joins on any side, branches",
+   "others": "Linkind yes; Govee Hexa Pro two ports, no branches",
+   "ours": "four equal sides",
+   "verdict": "better or equal"
+  },
+  {
+   "feature": "Tiles on one plug",
+   "others": "Nanoleaf 21 at 42 W, Twinkly 15, Expo 8 at 42 W or 14 at 75 W, Linkind 7",
+   "ours": "about 19 at 45 W",
+   "verdict": "equal"
+  },
+  {
+   "feature": "Watts per tile",
+   "others": "Nanoleaf 2, Expo up to about 5.3, Govee Ultra 7.2",
+   "ours": "about 1",
+   "verdict": "better per tile; per area 95 W against 58 W a square meter for a Nanoleaf hexagon (its size from memory), because every park carries a radio"
+  },
+  {
+   "feature": "Brightness",
+   "others": "Nanoleaf 100 lm a hexagon, Expo 50 lm a case, LIFX 2,100 lm a set",
+   "ours": "about 11 lm at the LEDs at 80 mA (from the LED's data sheet)",
+   "verdict": "worse: a ninth per piece, 1/2.7 per area. Enough for a display piece in a room, not for lighting one"
+  },
+  {
+   "feature": "Scenes over all tiles with one tap",
+   "others": "all panel products",
+   "ours": "on, off and brightness only",
+   "verdict": "missing (20-2)"
+  },
+  {
+   "feature": "Evening timer",
+   "others": "in the apps; LEGO light kits as an extra part",
+   "ours": "per park in WLED, needs internet time",
+   "verdict": "missing for the set (20-6)"
+  },
+  {
+   "feature": "A switch within reach",
+   "others": "touch or buttons on the controller; the Expo reviewer wants real buttons",
+   "ours": "wall switch; button underneath, only for its own park",
+   "verdict": "worse"
+  },
+  {
+   "feature": "Wi-Fi devices per set",
+   "others": "1",
+   "ours": "one per park, up to 19",
+   "verdict": "worse"
+  },
+  {
+   "feature": "Joint as a wear part",
+   "others": "loose linkers or cables, 9 spares for $8.99 (Expo)",
+   "ours": "soldered, 10 joins; a worn one means a new plug or board",
+   "verdict": "worse"
+  },
+  {
+   "feature": "Updates",
+   "others": "automatic, and blamed for broken sets",
+   "ours": "by hand, park by park",
+   "verdict": "safer but more work"
+  },
+  {
+   "feature": "Adding or replacing one tile",
+   "others": "add it, then look at the layout in the app again (memory)",
+   "ours": "join it: gets Wi-Fi, PIN and place by itself",
+   "verdict": "better"
+  },
+  {
+   "feature": "Touch and music",
+   "others": "Nanoleaf and others",
+   "ours": "none",
+   "verdict": "missing on purpose"
+  }
+ ],
+ "nobody_else_offers": [
+  {
+   "what": "A bad joint shows itself: red light at the very side, and on the map",
+   "why_first": "Joints are a standing complaint about every modular panel, and the rivals' advice is to try each linker",
+   "prove": "S6.JOINTBAD needs two finished parks. Do it earlier on the S6.MAP breadboard: lift the second board's DETECT wire, leave HERE, 20 V and ground connected, and see that the map names that side after about 70 s"
+  },
+  {
+   "what": "Parks with names on a map, and Wi-Fi and PIN passed on by touch: one setup, no account, no cloud, no controller",
+   "why_first": "App, pairing and connection are the most named complaints after price",
+   "prove": "S6.MAP, already 'FIRST, before any order': also measure how long the handover takes with the LEDs running"
+  },
+  {
+   "what": "The park with the charger can cut the power of all others",
+   "why_first": "No product page or review I read mentions anything like it, and it is both the second safety stage and the only real zero-watt state (20-6)",
+   "prove": "S6.HOLDOFF, already 'FIRST, before any order'"
+  }
+ ],
+ "evidence_against_plans": [
+  "11-1 (one picture) and 3-4 (remember off) were put off. The evidence puts both first, in the cheap forms of 20-2 and 20-3: neither needs the shared clock.",
+  "11-7 (visited parks) as a Home Assistant example misses most people who get a set; see 20-4.",
+  "One Wi-Fi device per park: no product I found does this, all use one radio per set. A forum answer says cheap routers allow 'often up to 5 only' (https://wled.discourse.group/t/issue-running-multiple-esp32-on-same-wifi-network/9038); others stop at 32 per band (titles only: Zyxel, OpenWrt, SNBForums). 19 parks plus a household can pass that. This speaks for roles 7 and 8, and the guide should name the limit before someone builds 19.",
+  "More light by more watts is not needed. Brightness is the most praised point of wall panels, but those light a room. The MacRumors reviewer of the closest product runs its 50 lm cases at half or lower, so 25 lm a park is as much as such a piece needs. We have about 11 lm before the print takes its part: take the free gain (9-6, light only where the print glows, 1.6 times) before raising the 80 mA.",
+  "Browned controllers, a burn mark on a wall and the makers' warning that PLA creeps support the 80 mA start, the heat guard and a PETG base.",
+  "Ten joins and a soldered plug are weak against rivals that sell loose linkers. For a set that is given away the guide should say: join it once and leave it joined."
+ ],
+ "checked_ok": [
+  "Number of tiles on one plug (about 19 at 45 W) is in line with the best of the market (Nanoleaf 21 at 42 W)",
+  "No forced updates and no account: both answer frequent complaints about rivals. Keep it so",
+  "Limiter math rerun with the real park_heat.h: no park passes 80 mA with any of the four pictures; room is 62 mA, so a color sum above 1,317 is limited at full slider",
+  "Map index of the 16 LEDs and the step of 6.157 LEDs between parks agree with the board data",
+  "onStateChange, addEffect and the order beginStrip, then add-on setup() are as the fixes need them in WLED 16.0.1",
+  "Cost: nothing here changes a part; cost.py gives $112 / 136 / 192 / 298 as before"
+ ],
+ "not_checked": [
+  "Nothing ran on hardware; no full firmware build. Sizes: page text measured, core code compiled alone for the module's processor, the rest estimated",
+  "The shared web page budget ran out several times. Known by search title only: the Wyze, Home Assistant, SmartThings and TP-Link power cut threads, the Etsy and night light listings, the 32-device router threads, LEGO Smart Play, live weather maps",
+  "Two Reddit mirrors were refused by the permission system; I did not try to reach them another way. Two other mirror pages had been read before that (heat marks, recent posts)",
+  "Not read: reviews of Divoom, Cololight, Helios, book nooks; what Nanoleaf does after a power cut; return rates (shops do not publish them, one-star texts were used)",
+  "Review counts and quotes come from page summaries, not from a full read of all reviews",
+  "Whether a phone's camera joins the setup network from the code AND then opens the setup page by itself: try it on one iPhone and one Android phone",
+  "Size of a Nanoleaf hexagon (20 cm across) is from memory"
+ ],
+ "not_worth_it": [
+  "Touch on the parks: reviewers are split ('too sensitive ... I hate them'), it needs parts and wires into the print",
+  "Music: needs a microphone in every set, and it is a gaming panel's feature, not a park model's",
+  "A USB-C cable with a switch in the cord as the lamp's switch: it cuts 20 V and puts it back in one step. D2 should hold that at about 25 V (top.py), but whether charger and CH224A start again cleanly is unknown. A switch on the mains side of the charger does the same without the question",
+  "Letting the board start at 5 V so it can say 'wrong charger': R2 would do it, but then several parks could hang on a 5 V charger, with half-open side transistors. A printed line costs nothing",
+  "Flexible link cables between tiles, as Nanoleaf and LIFX sell them: a second charger for the second group is simpler (8-6)",
+  "Pogo pins or magnets for the contacts: makers report trouble, and the plug is decided",
+  "Camera scan of the layout as Twinkly does: reviewers dislike it, and our map needs none",
+  "Roll call light (11-3): still skip, no product has it and no thread asks for it",
+  "Matter or HomeKit: no room and no support on the ESP8266; the setup without an account is the better argument"
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "role": "11 heat in a closed printed tile",
+ "findings": [
+  {
+   "id": "11-1",
+   "severity": "should_fix",
+   "title": "With its LEDs off the charger park still makes 60 to 70 % of its heat, so the 45/50 C guard cannot hold down the corner beside the USB socket",
+   "where": "firmware/park_heat; U6, Q6, U3, U4, side FETs; corner around PEG2 (37,-37)",
+   "evidence": "Re-run of sim/first_park.py's own model on the routed board (scripts a.py, b.py in /tmp/review/rgbtile/scratch-11; it reproduces README's 54/72 C). Charger park, hollow PLA on PETG, one side open, U6 at its 12 mA maximum (CH224 data sheet table 8.2.1). Total / LEDs off: 1.34 / 0.86 W at 0.5 A passed on, 1.51 / 1.03 W at 1.0 A. LEDs OFF in a 32 C room, 0.5 A: RT1 48, board at the pin hole PEG2 54, edge beside U6 58, under U6 66 C; 1.0 A: RT1 52, PEG2 60, edge 63, U6 69-71 C. Back-on needs RT1 <= 45 C (limit - BACK_ON_C), so once off it stays dark. With U6 at its typical 1.8 to 3 mA the same LED-off points are 45/46/47 C and 49/50/51 C: fine. Hand check: top path 1/(10 x 0.010)+3+16 = 29 K/W, bottom 43 K/W, parallel 17 K/W; x 1.5 W = 26 K mean rise, model 26 K. Error of either about +/- a third of the rise.",
+   "evidence_source": "computed",
+   "consequence": "If U6 draws near its data sheet maximum, or the model is a third low, plastic touching that corner sits at PLA's 55 to 60 C for good and the firmware has nothing left to switch off. Tile goes dark as well. Only tripping RT1 protects nothing there.",
+   "fix": "Measure U6's current and the PEG2 corner on the first board before building a set (S6.USB.in exists; make above about 5 mA a stop). In firmware let the charger park (GPIO13 high) send 'dim' to all parks over the existing park_map UDP: that is the only way to cut the current passed on. Require PETG at that corner (next finding). Cooler copper: finding 11-3.",
+   "affects_board": true,
+   "affects_printed_base": true,
+   "confidence": 0.6
+  },
+  {
+   "id": "11-2",
+   "severity": "should_fix",
+   "title": "RT1 reads 5 to 8 C below the board at the hot corner and about 15 C below U6, so a 50 C limit is not a 50 C board",
+   "where": "RT1 (22.0,-16.6) against U6 (39.4,-25.0), Q6 (24.7,-37.8), PEG2 (37,-37); park_heat.h limitC, LIMIT_MAX, offsetC",
+   "evidence": "Re-run of sim/first_park.py's own model on the routed board (scripts a.py, b.py in /tmp/review/rgbtile/scratch-11; it reproduces README's 54/72 C). 1.0 A, 25 C room, U6 12 mA: RT1 53.9, PEG2 edge 60.2, board edge (42.5,-34) 63.4, U6 69 to 72, Q6 64 C. With typical U6 current: 48.3 / 49.4 / 49.9 / 52 / 52.5 to 55. So at RT1 = 50 C the corner is about 51 to 59 C. The header calls 60 C the cap because PLA softens there, but at the allowed 60 C the corner is 61 to 69 C. offsetC (-5 to 5) is added before the comparison, so limit 60 with offset -5 trips at 65 C real, contrary to README line 116, '60 C is the most any setting allows'.",
+   "evidence_source": "computed",
+   "consequence": "The stored limit gives false comfort exactly in the one park that gets hottest; raising it to 60 as the guide allows with a PETG base puts the corner above PLA softening.",
+   "fix": "No new board needed: when GPIO13 says the charger is here, compare RT1 plus about 8 C (settable, from the first measurement) with the limit, and clamp limit minus offset to 60. If the board is redone anyway, put RT1 in the corner at about (35,-30), on the same GND pocket; the model puts that spot within 1 C of PEG2. The TEMP track must be lengthened by about 20 mm.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.65
+  },
+  {
+   "id": "11-3",
+   "severity": "improve",
+   "title": "U6's heat is caught in a 195 mm2 ground island",
+   "where": "B.Cu GND fill x 18..42, y -48..-19; F.Cu GND under U6 17 mm2",
+   "evidence": "Filled polygons in rgbtile.kicad_pcb: U6's pad has 5 vias into a B.Cu GND fill of 195 mm2, cut off from the main 2297 mm2 fill by the 20 V bar and the TEMP/CHARGER tracks. The model gives U6's pad +15 to 18 C over RT1 at 0.24 W and the hottest spot on the board at (41.3,-27.3). USB ground current returns through the same island's links.",
+   "evidence_source": "computed",
+   "consequence": "Concentrates the charger park's extra heat right at the pin hole, the tile's USB opening and the board edge.",
+   "fix": "If the board is changed: reroute the lines that cut B.Cu between (18..42,-19) so that the island joins the large ground fill, and add GND vias from it to the top fill. Rerun sim/first_park.py. Not worth a change alone if U6 measures about 2 mA.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.55
+  },
+  {
+   "id": "11-4",
+   "severity": "should_fix",
+   "title": "The rev R print list never says which parts must be PETG, though the model and the 45/50 C limits assume a PETG base",
+   "where": "README.md 'For the print' under Park rev R; README line on raising the limit ('Logan has confirmed neither yet'); setup-guide.md limit row",
+   "evidence": "The rev R list asks for pins in the 4.3 mm holes, four thin centering springs, a cover pressing at the holes, ribs and a top ring that carries 60 N, with no material. The heat table says 'hollow park on PETG'. Board at the places those parts touch in the charger park, 1.0 A, 25 C room: 49 to 50 C (U6 typical) to 58 to 63 C (U6 12 mA); 32 C room 56 to 70 C. PLA glass transition 55 to 60 C (given in the review task). The springs must keep the board within 0.3 mm of the middle for the plugs to meet.",
+   "evidence_source": "computed",
+   "consequence": "A PLA base works cold, then springs and pins relax in the charger park, the board rests off centre, and the next joining misses the 1 mm lead-in.",
+   "fix": "Write it into the request to the print: base, pins, springs, cover and end cap in PETG (or ASA); only the park on top may be PLA, hollow, 20 mm of air over the board, and not touching the board anywhere. Ask for a yes before printing.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.7
+  },
+  {
+   "id": "11-5",
+   "severity": "improve",
+   "title": "The power-up plan's heat check S6.FIRST still has the older boards' numbers and no probe at the hot corner",
+   "where": "bringup/plan.md S6.FIRST (and bringup/hints.json)",
+   "evidence": "It expects RT1 'about 45 to 49 C, rim at most 49 C, LEDs stay on' at 1.0 A with the other sides covered. README rev R itself says 48 / 54 C; the model on the routed board gives RT1 48 to 54 and rim 45.5 to 51 with one side open, RT1 51 to 57 and rim 48 to 54.5 with four closed. Probes: RT1, rim, room only.",
+   "evidence_source": "computed",
+   "consequence": "A good board fails its own test, or a tester accepts RT1 while the unmeasured corner is 6 to 15 C hotter.",
+   "fix": "RT1 48 to 54 C expected, stop above 55. Add thermocouples on U6, on the board at PEG2 and on the plastic pin there; stop if that plastic passes 50 C (PLA) or 60 C (PETG). Repeat with LEDs off to get the heat firmware cannot remove.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.8
+  },
+  {
+   "id": "11-6",
+   "severity": "improve",
+   "title": "At normal temperatures middle parks already sit at the 45 C dimming point, so tiles of one set will differ in brightness",
+   "where": "park_heat.h dimSpanC 5, limitC 50; any park with four joined sides",
+   "evidence": "Re-run of sim/first_park.py's own model on the routed board (scripts a.py, b.py in /tmp/review/rgbtile/scratch-11; it reproduces README's 54/72 C). Park far from the charger, 80 mA LEDs, 0.5 A passing, four closed sides: RT1 45.5 C in a 25 C room, 51.9 C undimmed in a 32 C room. It settles where T = T_off + 8.4 K x d and d = 0.1 + 0.9(50-T)/5: about 47.8 C and d about 0.5 in the 32 C room. An end park with one open side (48.6 C undimmed) settles near 0.7. README knows that single parks dim at 30 C, not that the set becomes uneven. The model also leaves out AMS1117's own 5 mA typical (25 mW) and 16 x 0.6 mA of the LED chips (48 mW): about +1.2 to 1.4 C at RT1.",
+   "evidence_source": "computed",
+   "consequence": "On a warm day the map looks patchy, center tiles at about half the brightness of edge tiles.",
+   "fix": "Firmware only: share the lowest dim level over the park_map UDP so that the set dims together, or run the set at 60 mA in summer.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.55
+  },
+  {
+   "id": "11-7",
+   "severity": "improve",
+   "title": "README reads the CH224A's 1.8 mA as a minimum; the data sheet lists it as typical",
+   "where": "README.md rev Q/R heat ('chip current of 1.8 to 12 mA'); sim/first_park.py comment 'its minimum is 1.8'",
+   "evidence": "CH224 data sheet V2.0, table 8.2.1, ICC: 1.8 stands in the Typ. column and 12 in the Max. column (compare VVHVX 32 / 33 / 34 below it). 1.8 mA x 20 V = 0.036 W, against 0.07 W used as 'typical' and 0.24 W as worst.",
+   "evidence_source": "datasheet",
+   "consequence": "The usual charger park is probably about 1 C cooler than the typical column; the worst column is a rare part, not a coin toss.",
+   "fix": "Correct the text; keep 12 mA as the worst case until measured.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.8
+  }
+ ],
+ "checked_ok": [
+  "README's rev R heat figures reproduce from the routed board (54 C thermistor, 72 C hottest, 1.0 A, worst)",
+  "Independent hand network gives 17 K/W for four closed sides, same as closed_tile.py",
+  "Far park: 1.0 to 1.1 W, mean board 40 to 43 C, hottest 51 to 54 C at 25 C; with LEDs off 0.5 W and 34 C: the guard works there",
+  "Copper loss 0.04 W at 1.0 A, plug contacts about 0.05 W: small",
+  "CH224A at 0.24 to 0.25 W stays inside its 300 mW limit",
+  "RT1/R13 curve: 50 C and 60 C are well inside the ADC's 1 V range"
+ ],
+ "not_checked": [
+  "AP63205 efficiency at 20 V in and 0.17 A out: data sheet host blocked; the model scales a 12 V figure",
+  "Real plastic conductivity, air leaks, table material, sun on the tile",
+  "Actual print geometry and material",
+  "ESP8266 ADC gain error",
+  "LED heat split between board and light"
+ ]
+}

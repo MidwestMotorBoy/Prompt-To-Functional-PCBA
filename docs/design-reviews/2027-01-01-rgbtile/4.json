@@ -1,0 +1,77 @@
+{
+ "role": "ESP8266 module, straps, GPIO, programming and recovery",
+ "findings": [
+  {
+   "id": "4-1",
+   "severity": "should_fix",
+   "title": "The first-power tables expect the USB-C and side transistors to work backwards, so a good board is stopped and a board with a live 'dead' side passes",
+   "where": "designs/rgbtile/bringup/plan.md tables S2USB5, S2BENCH19, S2USB19 (generated from bringup/hints.json); Q1-Q4, Q6, U1",
+   "evidence": "Netlist: Q6 pin 3 (drain)=VBUS, pin 2 (source)=20V; Q1 pin 3 (drain)=EDGE1, pin 2 (source)=20V. In a P-FET the body diode conducts drain to source: VBUS->20V and EDGE->20V, never 20V->VBUS or 20V->EDGE. (a) S2BENCH19.V.EDGE1..4 and .V.VBUS expect 18.3 V [16.8..19.8] 'through the body diode'; a correct board reads near 0 (S6.SIDE.dead and S6.USB.dead in the same plan demand under 0.5 V, and call about 19 V a transistor fitted the wrong way round). (b) S2USB19 expects 20V, 5V and 3V3 at <=300 mV with 19 V in the socket; the real ring rises to about 18.3 V or more through Q6, above the 12.8 V start of U1, so all rails come up. (c) S2USB5 expects 20V <=300 mV with 5 V on J7; L1 and U1's upper switch body diode lift the ring to about 4 V, as the plan's own source note says. Every table says stop if a rail is outside its window. The programming step written in hints.json (program.U4) also does not appear in plan.md: the stages go S2 to S5.",
+   "evidence_source": "computed",
+   "consequence": "The builder stops on three good results at the very first power-up, or accepts about 18 V on open side contacts and on the unused USB-C socket, which is the exact fault the tables should catch.",
+   "fix": "Correct the P-FET body diode direction in the bring-up generator (or override in hints.json), then: S2BENCH19 EDGE1-4 and VBUS <=0.5 V; S2USB19 20V 17.5 to 19 V, 5V and 3V3 on; S2USB5 20V about 3.5 to 4.7 V. Add the programming stage. No board change.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  },
+  {
+   "id": "4-2",
+   "severity": "improve",
+   "title": "The Tag-Connect pads take 3.3 V from the cable, which may be too weak for the radio, and the common 5 V cable destroys the module; 5 V on that pad would solve both",
+   "where": "J8 pin 1 (net 3V3, B.Cu 146.77, 82.84), U3, setup-guide.md part 1",
+   "evidence": "J8.1 joins 3V3 directly. Espressif's ESP8266 troubleshooting page (web) asks for 200 to 300 mA peaks and says the 3.3 V output of FTDI FT232R adapters is not enough; the DOIT sheet p.7 gives 170 mA typical in 802.11b transmit. The current of the recommended FT232H cable was not established anywhere in the repo. The cable also feeds the 5 V rail backwards: the AMS1117 sheet ('Protection Diodes') names an internal diode between input and output, so 68.7 uF and the LEDs load the cable too. J8 pin 6 is RTS, so the installer restarts the module into WLED while it still hangs on the cable. README itself says the common TTL-232R-3V3 cable has 5 V on pin 1 and would destroy the module.",
+   "evidence_source": "web",
+   "consequence": "Possible brown-out while programming or at the first start; one wrong but common cable kills the module. J7 stays as a working second way.",
+   "fix": "Move J8.1 from net 3V3 to net 5V (as J7.1 already is) and print 'TAG-CONNECT 5V, 3.3V SIGNALS'. The common TTL-232R-3V3 cable then fits and U3 makes the 3.3 V. Put 1k in series with J8.2 and J8.6, so that a 3.3 V cable used by mistake cannot push current into a half-powered module; 1k against the 10k pull-ups still gives a low of 0.3 V. If the board stays as it is, get the cable's 3.3 V rating before buying it, and recommend J7.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.6
+  },
+  {
+   "id": "4-3",
+   "severity": "improve",
+   "title": "Programming data goes straight into the LED chain and may light it full white from the adapter's 5 V",
+   "where": "J7.3/J8.4 -> R6 -> LED_DATA_3V3 (U4 pad 21, U5 pin 2) -> R10 -> D101; U5 pin 1 (enable) tied to GND",
+   "evidence": "GPIO3 is both RXD and LED data, and U5 is always enabled. At 115200 baud a bit lasts 8.68 us, so each high run is longer than the LED's '1' (0.55 to 1.2 us) and can be read as a 1. A 0x00 byte holds the line low for 9 bits = 78.1 us. The XL-5050RGBC sheet gives reset as 80 us minimum, but its note says keep gaps under 35 us or they may count as a reset. A chip that latches anywhere from 35 to 78 us therefore shows runs of ones, which is white. All 16 white: 16 x 3 x 12 mA = 576 mA, plus the module. WLED's current limit is not running then.",
+   "evidence_source": "computed",
+   "consequence": "White flashes during the install, and with a 500 mA USB port a possible voltage dip and failed install. Depends on the real latch time, so it may not happen. No damage expected.",
+   "fix": "No board change needed: load with esptool at --baud 460800, where the longest low is 19.5 us, under the 35 us in the note; or feed 5 V from a supply of 1 A. Add one line to setup-guide.md. Check on the first board: adapter 5 V current while installing.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.4
+  },
+  {
+   "id": "4-4",
+   "severity": "improve",
+   "title": "The heat test asks for the thermistor to be shorted, which puts 3.3 V on an input made for 0 to 1 V",
+   "where": "bringup/plan.md S6.CUTOFF; RT1 (3V3 to TEMP), R13, U4 pad 2",
+   "evidence": "RT1 joins 3V3 to TEMP, and TEMP goes to U4 pad 2 with no series resistor. A short across RT1 gives 3.3 V on the pin with almost no source resistance; DOIT sheet table 2.2 gives pin 2 'Voltage Range: 0-1V'. The firmware trips at raw 1000, 0.978 V. With a resistor Rx across RT1's pads (RT1 100k at 25 C), 10k gives 3.3 x 4.7/(4.7+9.09) = 1.12 V, enough to trip.",
+   "evidence_source": "datasheet",
+   "consequence": "The test, or a real shorted thermistor, may harm the analog input that the only heat guard depends on. Survival at 3.3 V is not promised by the sheet.",
+   "fix": "Now: change the test to 10k across RT1 instead of a short. At the next layout change: 10k between the R13/RT1 node and pad 2, with C14 kept at the pad. That limits the fault current to about 0.25 mA.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.6
+  }
+ ],
+ "checked_ok": [
+  "U4 pads 1-22 recomputed from the board file (B.Cu, 125.25/75.25, -135 deg): pads 1,8,15,22 at (128.15,67.40),(138.05,77.30),(127.30,88.05),(117.40,78.15), clockwise seen from above, so correctly mirrored for the underside; 2 mm pitch, antenna toward the empty corner; render agrees",
+  "Every pad's net against DOIT table 2.2 and fig 2.1, including IO4=pad 19, IO5=pad 20; flash pads 9-14 unconnected",
+  "Straps: GPIO15 10k down, GPIO2 10k up, GPIO0 10k up; RST and EN joined with 10k and 1 uF (about 10 ms)",
+  "GPIO16 high at reset gives one dip only, AC coupled; GPIO14/12/4/5 see only open collectors; GPIO13 3.05 V at 20 V through 15k",
+  "GPIO3: R6 470R limits a fight between adapter and LED output to 7 mA (12 mA rated); U5 is an AHCT part, 3.3 V drives it; R9 holds data low",
+  "ADC: 0.148 V at 25 C, 0.41 V at 50 C, 0.95 V at 78 C; 10 % gain error moves the 50 C trip by about 3 C, inside the offset setting",
+  "J7: 5V, TX, RX, GND pads match silk and guide; J8 footprint mirrored correctly for B.Cu; pins 3 and 4 cross correctly",
+  "Direct RTS to EN and DTR to GPIO0 suits esptool's reset order (Espressif page, web); 1 uF on EN is in the advised 1 to 10 uF",
+  "Firmware image header: DOUT, 4 MB, 40 MHz; 942,400 bytes, under the 1,044,464 limit of the usual 4 MB layout (limit from memory)",
+  "Button polarity and net; recovery from bad firmware possible through J8 or J7 without Wi-Fi"
+ ],
+ "not_checked": [
+  "Actual Tag-Connect cable pinout and 3.3 V current: maker's shop page not opened, FTDI site blocked here; pin order taken from the repo",
+  "DOIT module's real size, flash chip and pin-hole quality",
+  "Firmware behavior on hardware; WLED 16.0.1 source not read",
+  "XL-5050 real latch time",
+  "Whether the cover leaves room to reach SW1 and J8",
+  "Antenna performance"
+ ]
+}

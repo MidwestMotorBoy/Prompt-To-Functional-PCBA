@@ -1,0 +1,60 @@
+{
+ "part": "TZ-5050S2RGB-5V-I4-H1",
+ "pdf": "TZ-5050S2RGB-5V-I4-H1, TUOZHAN, LCSC C26167850, dated 2021-08-17, read as text and as pictures 2027-01-02",
+ "abs_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 7.5,
+   "page": 5,
+   "quote": "Vin logic supply 3.0 to 7.5 V"
+  },
+  {
+   "pins": [
+    "DIN",
+    "DOUT"
+   ],
+   "max_v": 5.5,
+   "page": 5,
+   "quote": "V1 logic input -0.5 to 5.5 V"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VDD"
+   ],
+   "max_v": 7.5,
+   "page": 5,
+   "quote": "Vin 3.5 / 5 / 7.5 V"
+  }
+ ],
+ "facts": {
+  "I_RGB": {
+   "value": 12,
+   "unit": "mA",
+   "page": 5,
+   "quote": "Iol1 RGB output current 12 mA"
+  },
+  "I_DARK": {
+   "value": 0.3,
+   "unit": "mA",
+   "page": 5,
+   "quote": "IDD 0.3 mA"
+  },
+  "VDD_MIN": {
+   "value": 3.5,
+   "unit": "V",
+   "page": 5,
+   "quote": "Vin min 3.5 V"
+  }
+ },
+ "notes": [
+  "Pins: 1 = VDD, 2 = DOUT, 3 = GND at the cut corner, 4 = DIN, as in KiCad's LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, whose lands the sheet asks for (1.5 mm long, 3.4 mm between).",
+  "Input high 0.7 VDD, low 0.3 V: 3.5 V at a 5 V supply, 2.94 V at 4.2 V.",
+  "Timing: 0 is high for 0.2 to 0.35 us, 1 for 0.55 to 1.2 us, a bit 0.9 us or more, 80 us low shows the picture. Green, red, blue, high bit first.",
+  "Blue and green drop up to 3.2 V; the sheet gives no curve of the current over the supply.",
+  "Moisture level 3. Its own soldering test: 260 C for 10 s, twice, 0 of 22 failed."
+ ]
+}

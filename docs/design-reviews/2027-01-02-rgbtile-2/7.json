@@ -1,0 +1,89 @@
+{
+ "role": "7 one Wi-Fi park and cheap chips in the others: hardware, cost, power",
+ "findings": [
+  {
+   "id": "7-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Keep a Wi-Fi radio in every park and order rev U as it is: once the radio nap works, switching the radio off in all but one park (B) saves only about 0.06 W and 1 degree a park",
+   "where": "bringup/plan.md S6.NAP; firmware/park_heat/park_heat.cpp line 110 (the nap, already built)",
+   "evidence": "What the module draws, awake / connected and napping / radio off (CPU on, 80 MHz):\n- Five D1 mini boards measured at 5 V, regulator and USB chip included: 69-82 / 19-33 / 16-29 mA. Radio off gains a few mA over the nap (web).\n- Espressif's low power table: 16.2 mA average connected in modem sleep at DTIM 1, 15 mA of it is the base with the radio off (web).\n- Tasmota with a 1 ms pause: 80 mA falls to 15-20 mA for about 90 of every 100 ms, about 23 mA average (web).\nOrdinary park from 20 V at 80 mA of LEDs = (0.43 W LEDs + 5 V x I + 5 V x 5 mA of U3) / 0.87:\n- 80 mA as assumed today: 0.98 W = 49 mA at 20 V.\n- Nap at 27 mA: 0.68 W = 34 mA.\n- B, radio off at 17 mA: 0.62 W = 31 mA.\n- C, a small chip and no module: 0.51-0.53 W = 26 mA.\nSo the nap is worth 0.30 W (about 5 C at 15-18 C per watt) and B only 0.06 W more (1 C). Each 10 mA of module current is 0.057 W or 2.9 mA at 20 V. Parks at today's through-current (19 x 0.98 W, 0.93 A): nap 26-27, B 29, C 35.\nNobody has measured this WLED build, and a busy home network can keep the radio awake longer.",
+   "evidence_source": "web",
+   "links": [
+    "https://kevinstadler.github.io/notes/wemos-d1-mini-clones-sleep-mode-current-power-consumption-esp8266",
+    "https://documentation.espressif.com/9b-esp8266-low_power_solutions__en.html",
+    "https://tasmota.github.io/docs/Energy-Saving/"
+   ],
+   "gives_user": "Every park keeps its own page, name and smart home entry and still works when another park's module fails, and it runs about as cool as with its radio off.",
+   "fix": "As far as this question goes, build rev U unchanged. Nothing has to go on the board now: B is firmware only, and C needs a new board layout whatever we add today.\nGive S6.NAP three readings at 20 V with the same steady color, a minute each: 'Disable WiFi sleep' ticked, unticked, and radio off (test build: WiFi.mode(WIFI_OFF); WiFi.forceSleepBegin(); two minutes after the start).\nExpected: 49 / 34 / 31 mA. Decide from the gap between the second and the third reading: up to 5 mA (0.1 W, under 2 C) forget B; 10 mA or more (0.2 W, 3 C) B is worth its firmware, with 7-2 as its link.\nWhat B would cost: days to weeks of firmware. A park with its radio off has no page, sync, Home Assistant entry or update until it is woken over the plugs.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Reviewer 8, if B is proposed there for other reasons than watts",
+   "confidence": 0.8
+  },
+  {
+   "id": "7-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "The data link through the plugs can run about 60 times faster with the parts already on the board, so the Wi-Fi reaches a set of 20 in about two minutes instead of ten",
+   "where": "firmware/park_map/park_map.h (Speaker, Listener), park_map.cpp (sayNext, edgeSeen, holdOthers)",
+   "evidence": "Today a bit is a gap of 40 or 100 ms, 14 bit/s on average. A usual Wi-Fi name, password and PIN is 9 parts of 3.9 s = 35 s a hop; the guide says a minute a step and ten minutes for 20 parks.\nWhat really limits the link (ngspice, generic transistor models):\n- Not the RC times. While DETECT is low, the lock-out transistor Q5k empties the gate capacitor C4k1 with about 15 mA, and only about 40 uA fills it again. A 10 us dip costs 29 mV of gate drive, 80 mV in the strongest corner.\n- Shortest safe dip: 7 and 10 us arrive in all 216 corners (10 us: peak 2.93 V or more at the module, 2.48 V needed); 5 us is missed in 22 of 324, 3 us in 27 of 216.\n- The edge arrives 1.2-7.3 us late, the same for every dip of a unit.\nWhole side circuit, all four sides, 1.2 s of talk with 10 us dips and gaps of 2 to 9.75 ms in 0.25 ms steps (5 bits a dip, 170 dips/s, 850 bit/s), four corners:\n- All 204 dips arrive, jitter 0.4 us or less.\n- Gate drive stays at 4.35 V or more.\n- The side still goes dead 1.4-20 ms after the neighbor leaves in the middle of the talk.\nA module that hangs cannot hold the sides open or shut: C15 passes edges only.\nAt this speed a hop takes 0.8 s. Each park must also join the Wi-Fi before it passes it on, about 5 s (my estimate): 19 hops x 6 s = 2 min in the worst line, under 1 min in a 4 x 5 block.\nDecks: /tmp/review/revU/scratch-7/link/s2.py to s5.py and full2.py (under a minute).",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_user": "After the setup on the phone the whole set is on the Wi-Fi in about two minutes instead of ten, and a new or moved park can show on the map in about ten seconds, most of it its own start, instead of half a minute.",
+   "fix": "1. Sender: hardware Timer1 as a one-shot instead of os_timer. Its interrupt sets GPIO16 for 10 us through GP16O and loads the next gap. This also ends the README's worry about timers that come 30 ms late.\n2. Code: gap = 2 ms + n x 0.25 ms (n = 0 to 31), a 12 ms gap starts a frame, 16 bit check. Number frame about 0.1 s, once a second for a minute after a change, then every 5 s.\n3. Listener: dead time 1 ms instead of 2, ring of 64 edges instead of 16 (+768 bytes RAM), about 1.5 kB flash (both estimates). Drop the rule that ignores gaps under 5 ms.\n4. 'Others off' uses Timer1 too (startWaveform): stop the sender first and attach its interrupt again after stopWaveform.\n5. Do it before the first boards are loaded: then there is no older firmware to get along with. Extend test_park_map.cpp, and measure on the first two boards how late the edges come under Wi-Fi load.\nNot measured anywhere: the ESP8266's interrupt delay. If 1 edge in 100 is more than 0.125 ms late, 13 % of the frames are lost and simply come again. Fallback: 0.5 ms steps, 4 bits a dip, 690 bit/s.\nThe same link carries short orders (on, off, brightness, look) at about 0.1 s a hop without a router, and is what B or C would need.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "days",
+   "conflicts_with": "Changes the same files as anything reviewer 8 or 18 proposes for park_map; the times in setup-guide.md steps 4 and 'The map' change",
+   "confidence": 0.65
+  },
+  {
+   "id": "7-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Asks owner to reopen, but not now: one Wi-Fi board for the whole set and a 26 cent chip in each park would save about $3.20 and 0.17 W a park, and costs weeks of work, a new board and WLED in every park",
+   "where": "top.py: U4, U3, U5 and the parts around them; J7; firmware at both ends",
+   "evidence": "Leaves: U4, U3, U5, C6, C7, C11, C12, C13, R5, R9, R11, R16, R24, R25, R26. Comes: PY32F003F18P6TR (C55338319, $0.2558, extended, 50,853 in stock, TSSOP-20, 64 kB flash, 8 kB RAM, 1.7-5.5 V).\npython3 -I cost.py --drop U4,U3,U5,C6,C7,C11,C12,C13,R5,R11,R16,R9,R24,R25,R26 --add C55338319:1:20\n- Sets of 5 / 10 / 19 parks: $111 / 155 / 236 instead of $136 / 192 / 298.\n- Less one ready-made ESP32-C3 board for the set ($4.90, web): net $21 / 32 / 57, so $4.10 / 3.20 / 3.00 a park.\nWatts: the chip draws 1.5 mA at 24 MHz (data sheet, web), I count 3-6 mA from 5 V. Ordinary park 0.51-0.53 W, against 0.68 W with a working nap (2.5-3 C cooler) and 0.98 W as assumed today (7-8 C cooler).\nAt today's through-current 35 parks instead of 19; the firmware's table stops at 24.\nSame exercise with other chips, saving for 10 parks before the Wi-Fi board:\n- CH32V002F4P6 (C47148854, $0.19, 7,200 in stock): $37.82, but 16 kB flash and a special programmer (memory).\n- STM8S003F3P6TR (C52717, $0.51, no loading fee, 79,041 in stock): $31.23, 8 kB flash.\n- Module pads and 3.3 V parts kept on every board: $29.31.",
+   "evidence_source": "computed",
+   "links": [
+    "https://download.kamami.pl/p1192443-PY32F003_Datasheet_Rev1.7.pdf",
+    "https://files.seeedstudio.com/Bazaar/product_pdf/113991054.pdf"
+   ],
+   "gives_user": "A cheaper and cooler set with one Wi-Fi device to set up and update, but parks without their own page, app entry and ready-made WLED effects.",
+   "fix": "Do not build it for the first sets: $32 on 10 parks does not pay for weeks of new firmware and another prototype round. Reopen it when 50 or more parks are planned (50 x $3.20 = $160, about one more prototype order of 10 parks) or when sets go out in number. Then one certified Wi-Fi board a set also replaces many modules without a certificate (check the board's papers, its sales sheet names none).\nHow it would work:\n- The chip runs from 5 V and drives the LEDs by SPI and DMA without U5. 13 signals: LED data, 4 HEARD, SAY, CHARGER, TEMP, BUTTON, 2 serial, 2 debug. R19 goes from 18k to 27k.\n- The Wi-Fi board is wired to J7's four holes (5V, TX, RX, GND) of one park and has its own regulator, so no module pads are needed. Its 3.3 V signal is below the chip's 3.5 V input level (0.7 x VCC): one transistor stage on the chip's RX, and two resistors from its 5 V TX down to the Wi-Fi board.\n- First load: the chip's built-in serial loader, started with BOOT0, so BUTTON, clip and batch loader could stay. The adapter must give 5 V signals.\n- Updates: through the Wi-Fi board and the plugs at 850 bit/s (7-2), 24 kB in about 4 minutes, passed on block by block. 64 kB holds the old and the new version.\n- Each park keeps its name, its look, its current limit and its heat guard in its chip. Effects, pages and the Home Assistant side have to be written anew.",
+   "needs": "board",
+   "before_first_order": false,
+   "cost_per_park_usd": -3.2,
+   "watts_per_park": -0.17,
+   "effort": "weeks",
+   "conflicts_with": "The owner's choice of ESP8266 with WLED in every park ('each should know what it is'); every finding that builds on WLED in each park",
+   "confidence": 0.6
+  }
+ ],
+ "checked_ok": [
+  "B and C need nothing on rev U today: no resistor value, pad or pin. The link is fast enough with the parts that are there.",
+  "The two directions of the link are separate contacts, so neighbors can talk at the same time; a hung module cannot hold DETECT low (C15 passes edges only).",
+  "'Others off / Restart the others' (40 us of every 200): with the repo's own deck the train holds in 7 of 8 corners I ran, also at 19 V, 15 C, gain 60 and at 18.5 V, 5 C, gain 80. It fails only when 18 V, 0 C, gain 60, 30 mV more base voltage and a full 10 uF at C4k1 come together. Optional: startWaveform(SAY_PIN, 40, 60, ...) holds there too (off after 127 ms) and lets go in about half the time elsewhere.",
+  "A park that waits for its Wi-Fi does not nap (the nap line asks for WLED_CONNECTED, and WLED leaves the modem on), so it draws 67-86 mA by web figures. Harmless: the heat was worked out with 80 mA, and it lasts minutes."
+ ],
+ "not_checked": [
+  "Nothing was measured on hardware: module current with this WLED build, interrupt delay of the ESP8266 under Wi-Fi load, real 3904, 3906 and HL3407A parts (generic models).",
+  "How long a park takes to join the Wi-Fi (5 s is my estimate).",
+  "PY32F003: which pins its serial loader uses, and that it starts from BOOT0 on this pinout. Certificates, shipping, duty and room in the closed tile for the ready-made Wi-Fi board.",
+  "The network, firmware and user side of B and C (reviewer 8)."
+ ],
+ "not_worth_it": [
+  "B for its watts alone: 0.06 W and 1 C a park once the nap works; measure first (7-1).",
+  "Four capacitors of 10 to 22 nF across R4k6 for a still faster link ($0.04 a park, 3 to 70 times more dips a second): 'Others off' no longer holds with 22 nF in normal parts and only just with 10 nF, and 850 bit/s is enough.",
+  "Module pads and 3.3 V parts on every board, module fitted on one: takes $0.74 a park of C's saving; a ready-made Wi-Fi board wired to J7 needs neither.",
+  "STM32C011: none cheap in stock, 3.6 V at most (memory), so U3 and U5 would stay.",
+  "ESP32-C2 or C3 module in place of the ESP-12F: $2.24 to 3.04 against $1.60 to 2.15 in the same list, and it still runs WLED and Wi-Fi in every park.",
+  "Longer Wi-Fi listen interval (DTIM 3 or 10): 16.2 to 15.4 or 15.2 mA in Espressif's table, 0.005 W a park, and the map's broadcasts get lost."
+ ]
+}

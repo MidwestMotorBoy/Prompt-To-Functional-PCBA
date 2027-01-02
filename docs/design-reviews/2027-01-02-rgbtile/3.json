@@ -1,0 +1,112 @@
+{
+ "role": "single faults and ordinary misuse in a home",
+ "findings": [
+  {
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "When a park heats with its LEDs off, nobody is told, the other parks keep running through it, and the warning disappears 45 s after the hot module dies",
+   "where": "firmware/park_map/park_map.cpp loop() (parkCapMa line), warning(), onMqttConnect(); park_map.h anyHot(), drop(); park_heat.cpp onMqttConnect()",
+   "evidence": "Three source facts. (1) The flag only reaches a web page somebody has to open: 'hot' is used in warning(), map.json and the page color. MQTT sends only temperature and place; there is no problem sensor and no LED signal. Review 7-1's fix asked for 'every park' and 'sent to Home Assistant', so that fix is incomplete. (2) The set does nothing: parkCapMa = anyBad() ? 40 : 160, and anyHot() is not in it. A hot joint or side switch carries the current of the parks behind it. At 80 mA the LEDs are 5 V x 80 mA / 0.88 / 20 V = 23 mA of about 50 mA a park, so LEDs off everywhere cuts that heat (I squared) to about 0.3 of its value. (3) Table::drop() forgets a silent park after 45 s, flag included. I compiled park_map.h and killed the hot park's module: hot=1 at 120 s, hot=0 at 140 s, no warning left (t.cpp, first part). Lumped run of park_heat.h (17 K/W from finding 11-1 of the last review, 15 min time constant, both guesses): a 2 W fault raises the flag after about 6 min, then RT1 climbs on to 68 C; 3 W to 85 C. So detection works; what is missing is any action or message.",
+   "evidence_source": "computed",
+   "gives_owner": "If a park gets hot at night, the whole set goes dark, the phone rings, and Home Assistant can cut the charger.",
+   "fix": "park_map: on anyHot() set the cap of every park to LEDs off, except a short dim red pulse; hold that and the warning until power is removed, also after the hot park has left the table (keep its name). Publish one retained Home Assistant binary_sensor (device_class problem) per park with the warning text as attribute, for hot, bad contact, sensor fault and two chargers. Guide: an automation that sends a phone message and turns off a mains smart plug under the charger; give the REST version too, because MQTT is optional. Add 'hot park falls silent' to test_park_map.cpp. Limit: needs the home Wi-Fi.",
+   "needs": "firmware",
+   "effort": "a day",
+   "conflicts_with": "Strong sun can raise the same flag (LEDs off at 50 C, then 2 C more): use the flag for dark LEDs and a message, and cut the plug only when RT1 is also at 60 C.",
+   "confidence": 0.85,
+   "id": "3-1",
+   "links": [],
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0
+  },
+  {
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Give the firmware an off switch for the whole set: the charger chip already fitted can be told over I2C to ask the charger for 5 V instead of 20 V",
+   "where": "U6 CH224A pins 2 (CFG2/SCL) and 3 (CFG3/SDA), now unconnected; U4 GPIO13, 15, 16; R18, R19, C15; firmware/park_map",
+   "evidence": "ds/ch224.pdf: with single resistor setting (our R17 120k) I2C is on by itself (5.2.3); address 0x22 or 0x23; register 0x0A: 0 = 5 V, 4 = 20 V; 0x50 = highest current of the present voltage step, 50 mA a count; pull-ups 7 to 15k inside, high 1.5 to 3.3 V (8.2.1). At 5 V every U1 is off: EN falls at 1.10 V, with R1/R2 that is 11.9 V on the ring. A 20 ohm fault drops from 20 W to 1.25 W, a 45 W fault (8.9 ohm) to 2.8 W. U6 stays powered from VBUS at 5 V, so it should stay there until the charger is unplugged, even though the ESP is off: this latching is my reading, NOT stated in the data sheet. Pins: GPIO13 becomes SDA, and an answer from U6 replaces the charger divider. SCL takes GPIO16; the SAY signal moves to GPIO15, where R11's pull-down suits it. GPIO2, 15 and 1 cannot be the I2C pins: boot levels clash with U6's pull-up or an unpowered U6. Rough grid router on board.e.json, 0.2 mm tracks: SCL 62 mm and 1 via, SDA 30 mm and 2 vias, SAY 18 mm and 3 vias, all found without moving a part (route.py; it ignores pours, so they need a refill, DRC and heat check).",
+   "evidence_source": "datasheet",
+   "links": [
+    "https://done.land/components/power/powersupplies/usb/usbtriggers/ch224/"
+   ],
+   "gives_owner": "The set can switch itself nearly powerless when a park overheats, without a smart plug, and it can say that your charger is too strong or too weak.",
+   "fix": "Remove R18 and R19 (100k, 18k); put a 1k (C21190, already in the parts list) in series in SDA and in SCL. Firmware: about 60 lines of bit-banged single-byte I2C (the Arduino Wire library does not take GPIO16). Write 0x0A = 0 when this park, or any joined park by the existing UDP packet, has its hot flag AND RT1 at 60 C or more. At start read 0x50: above 2.3 A at 20 V show 'charger stronger than 45 W', below 1.5 A 'small charger'. Drive SCL low in parks where U6 does not answer. FIRST try on a loose CH224A module with an ESP8266: 20 to 5 V, does it stay when the ESP loses power, does it return after unplugging, and is a charger park still detected. Decide before the first order; the firmware can follow later.",
+   "needs": "board",
+   "before_first_order": true,
+   "effort": "days",
+   "conflicts_with": "Keeps the owner's decisions: no new chip, the charger stays the only hardware protection. Not a fuse: it acts in minutes, needs a living ESP, and for a fault in another park the home Wi-Fi. A nearly hard short can still take up to 5 V x 3 A. A failed Q6 that feeds 20 V backwards is still seen (U6 then answers).",
+   "confidence": 0.6,
+   "id": "3-2",
+   "cost_per_park_usd": 0.0
+  },
+  {
+   "kind": "fault",
+   "severity": "improve",
+   "title": "A dead module takes the heat guard with it and freezes the LEDs, its neighbors notice, but no warning is given",
+   "where": "park_map.cpp warning(); park_map.h Listener::silent(), state SILENT",
+   "evidence": "The frozen LEDs are known. New: the neighbor already works it out (power there, no number: state SILENT, 45 s after the last number has been forgotten at 60 s), and my run of park_map.h shows state 3 after the module dies. warning() tests only anyHot, anyBad and chargers()>1. So the only sign is a small '?' on a page, for the one park that has lost its heat protection. Home Assistant shows it as unavailable, the same as a Wi-Fi hiccup.",
+   "evidence_source": "source",
+   "gives_owner": "You are told which park to take out when its brain dies.",
+   "fix": "Add to warning(), after anyBad: a side in state SILENT for 2 minutes gives 'The park beside <name> no longer answers and has no heat guard. Unplug, take it out.' Send it through the same Home Assistant sensor as 3-1, and lower the set to 40 mA. Wait 5 minutes after power-up, so that a park still being set up does not trigger it.",
+   "needs": "firmware",
+   "effort": "hours",
+   "conflicts_with": "While our own file is being loaded over Wi-Fi the park is silent for under two minutes: no alarm.",
+   "confidence": 0.75,
+   "id": "3-3",
+   "links": [],
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0
+  },
+  {
+   "kind": "fault",
+   "severity": "improve",
+   "title": "After any power dip, charger hiccup or watchdog restart all parks light up by themselves, also at 3 in the morning",
+   "where": "firmware/platformio_override.ini and park_heat.cpp; WLED wled.h 396 (turnOnAtBoot true), 629 (briS 128), wled.cpp 622-640; setup-guide.md parts 2 and 3",
+   "evidence": "WLED starts with bri = briS = 128 and its default orange unless a boot preset is set (beginStrip). Our build changes neither, and the guide never mentions it. The state before the restart is not remembered. Likely triggers: a mains blip, a multi-port charger that renegotiates when a phone is plugged in (the guide warns of it), our own 10 s watchdog. Simply unticking 'Turn LEDs on after power up' is no cure: the guide tells the owner to switch on and off at the wall, and then the set would stay dark.",
+   "evidence_source": "source",
+   "gives_owner": "The lights come back the way you left them, so a sleeping room stays dark.",
+   "fix": "In one of our add-ons: write on/off, brightness and main color to a small file 30 s after the last change, only if it differs; in setup() use it when present (off stays off). Keep 'on' for a new park. Then wall switching works as before if the set was on. The button or the app turns it on again. Mention it in the guide.",
+   "needs": "firmware",
+   "effort": "hours",
+   "conflicts_with": "An owner who turns the LEDs off in the app and later uses only the wall switch will see a dark set: say so in the guide, or make it a tick box.",
+   "confidence": 0.75,
+   "id": "3-4",
+   "links": [],
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0
+  },
+  {
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Let every park measure its own 20 V with the thermistor input, so that a hot contact, a leak or a 15 V charger shows before it gets warm",
+   "where": "RT1.1 (now 3V3), new 270k 0603 from 20V to net TEMP, U4 GPIO1 (MCU_TX); park_heat.cpp; map page",
+   "evidence": "Feed RT1 from GPIO1 instead of 3V3. Pin high: temperature plus voltage. Pin low for 10 ms: voltage only. Worked out with R13 4.7k: at 20 V and 25 / 50 / 60 C high gives 0.47 / 0.70 / 0.85 V, low 0.33 / 0.30 / 0.28 V, both inside the 1 V input; one count is 60 to 69 mV of 20 V. R24 x C14 = 1 ms, so 10 ms is enough. Bring-up row S6.JOINT expects about 0.31 V a joint at 1.3 A (0.24 ohm), so 1 A of leakage shows as 0.24 V (4 counts) at every joint on the way to it; a joint running through a body diode as about 0.6 V. The input's own error is several percent (memory), so compare each park with its own value with the LEDs off, never in absolute terms. It is weak for a fault in the charger park itself. Bonus: the high to low step proves that RT1 and the input are alive.",
+   "evidence_source": "computed",
+   "gives_owner": "The map can show the voltage at every park and point at the joint that is going bad.",
+   "fix": "One resistor and one moved net. Firmware: average 64 readings, send the value in the map packet, warn when the step between two neighbors grows by more than 0.4 V against its stored value. NOT routed: my rough router (pours ignored) found no free path for GPIO1 to RT1 with 0.2 mm tracks; try reusing the 3V3 track along y = 80.1 that now ends at RT1. If it does not fit, leave it out; 3-2 is worth more.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.01,
+   "effort": "days",
+   "conflicts_with": "The heat guard would depend on a switched pin: a pin stuck low must count as a sensor fault (no step between high and low). The boot messages on GPIO1 must not be read as temperature. Changes the thermistor formula and S6.CUTOFF.",
+   "confidence": 0.35,
+   "id": "3-5",
+   "links": []
+  }
+ ],
+ "checked_ok": [
+  "Spilled drink across a live joint: DETECT lies between GND and HERE, so a wet path under about 12k to GND trips the side's lock-out and the side goes dead (README detect window). The remaining leak on the 20 V contacts is the known limit of 'charger only'.",
+  "A coin across an open side: anything wide enough to reach DETECT and HERE plus one more contact touches GND and keeps the side off. Only a small piece on exactly those two wakes it (known).",
+  "Normal heat guard path by source and by running park_heat.h: LEDs off at 50 C, no flicker on and off, flag for faults of about 1.2 W and more seen at RT1. Faults of about 1 W stay unflagged, RT1 then ends near 51 C.",
+  "strip.show() calls the add-on's limiter for every frame, live data included (WLED FX_fcn.cpp show()).",
+  "Our watchdog's ESP.reset() and WLED's crash loop handling do not remove our add-on; a config reset goes back to 50 C and 80 mA.",
+  "Phone or second charger in an unused socket: off by Q6, two chargers are reported on the map."
+ ],
+ "not_checked": [
+  "Nothing on hardware. CH224A's behavior when told to go from 20 to 5 V, and whether it stays there, is not documented: bench test.",
+  "Thermal numbers use one 17 K/W figure and a guessed time constant; local hot spots not modelled.",
+  "Flash room for the changes was not compiled; file is 944,896 bytes.",
+  "Small parts a child could swallow (end caps, any magnets): final print files not seen.",
+  "Setup network password wled1234 when the router is down after a power cut: left to the network reviewer."
+ ]
+}

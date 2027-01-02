@@ -1,0 +1,153 @@
+{
+ "role": "13: the person who receives, assembles, mounts, joins and brings up the boards",
+ "findings": [
+  {
+   "id": "13-1",
+   "severity": "should_fix",
+   "title": "The power-up plan has the side and USB transistors the wrong way round: it expects 18.3 V where a good board reads 0 V, and 0 V where a good board is fully on",
+   "where": "bringup/plan.md S2BENCH19.V.EDGE1..4 and V.VBUS; S2USB19.V.20V, 5V, 3V3, U1.EN; power state table; tools/bringup/design.py line 103",
+   "evidence": "Q1..Q4: D=EDGEk, S=20V; Q6: D=VBUS, S=20V (top.py, side_circuit.py, board pads). HL3407A is P-channel (3407.pdf p.1), so its body diode conducts drain to source: EDGE to 20V and VBUS to 20V, never outward. The plan says 'from 20V through the body diode of Q1' and expects EDGE and VBUS at 18.3 V [16.8..19.8] in S2BENCH19; its own S6.SIDE.dead and S6.USB.dead want under 0.5 V. In S2USB19 it expects 20V, 5V and 3V3 under 0.3 V and U1 off, but 19 V at VBUS reaches the ring through Q6, so the real values are about 19 V, 5 V, 3.3 V and START about 1.7 V. Cause: the P-channel pattern in design.py line 103 lists AO3407 but neither HL3407A nor Si2319CDS, so power.py treats them as N-channel.",
+   "evidence_source": "computed",
+   "consequence": "On a good board both 19 V stages end at 'any rail is outside its window'. Worse, a side transistor that is shorted (EDGE at 19 V) passes S2BENCH19, although 'dead until joined' is the owner's rule.",
+   "fix": "Recognise HL3407A / Si2319 as P-channel in design.py and regenerate. Expected: S2BENCH19 EDGE1..4 and VBUS under 0.5 V; S2USB19 20V 18.8..19 V, 5V, 3V3, START 1.73 V, EDGE under 0.5 V. Check every other P-FET board made with the tool.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.97
+  },
+  {
+   "id": "13-2",
+   "severity": "should_fix",
+   "title": "Unplugging the charger, or a tug on its cable, can pull the loose board out of its joint on side 3",
+   "where": "J1 (x 26.6, mouth 49.3 mm from the middle, side 1), holes PEG1..4 4.3 mm on 2.5 mm pins; setup-guide.md part 2 'pulling the plug turns the set off'",
+   "evidence": "Holes allow (4.3-2.5)/2 = 0.9 mm of travel. Springs are 4.4 N/mm (README), so 4 N reaches the stop. hh.pdf gives the socket 5 to 20 N mating and 6 to 20 N unmating force. The pull on side 1 points straight away from side 3. README: that joint keeps contact only from 0 to 0.8 mm too far apart, with 0.56 mm of it already needed for tolerance on a good print. The plug has no latch; only friction (README: 6.7 N at least to part a 4 contact pair vertically) resists. Nothing in the README base notes or the guide holds the cable or the board on the USB side.",
+   "evidence_source": "computed",
+   "consequence": "Each use of the only off switch works the side 3 plug in depth, and can open it while it still carries the set's current (up to about 1 A at 20 V), on a part rated for 10 joins. A hanging cable can leave side 3 dark or intermittent.",
+   "fix": "Let the printed side 1 cap grip the USB plug's body or cable, so the base and not the board takes the force. In the guide: switch off at the wall end and leave the USB-C plug in. Add a cable pull of 20 N to S6.KNOCK. Do not fix the board itself: it must float to join.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.55
+  },
+  {
+   "id": "13-3",
+   "severity": "should_fix",
+   "title": "The USB opening given to the print designer is narrower than the board's own USB shelf and leaves no room for the board's float",
+   "where": "README rev R, 'Charger side: ... opening at x 20.1 to 33.1 mm'; Edge.Cuts x 169 to 183, y 50.9 (board x 19 to 33, r 49.1)",
+   "evidence": "Socket centre x = 26.6, so a 12.35 mm plug body spans 20.43 to 32.78: 0.33 mm of room each side, while the board may sit 0.9 mm off (0.3 mm even at spring rest, before print error). The FR4 shelf beside it is x 19 to 33 and reaches r 49.1, 50.0 with float. The README's 2.5 mm deep channel implies a wall at least 2.5 mm thick, i.e. an inner face at r 48.3 or less, so the shelf lies inside the wall's depth and its x 19 to 20.1 strip hits the wall. Height 12.5 to 20 mm is right: the body spans 12.95 to 19.45.",
+   "evidence_source": "computed",
+   "consequence": "The board may not drop in or cannot float on side 1, and the charger plug catches on the wall whenever neighbours hold the board off centre.",
+   "fix": "Tell the print designer: x 18 to 34 mm at the board's height and for the plug body (shelf 19..33 and plug 20.4..32.8, each +/-0.9, plus 0.1 to 0.2). The magnet must then start at 34 or later. Ask for the wall's real inner face first.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.6
+  },
+  {
+   "id": "13-4",
+   "severity": "should_fix",
+   "title": "The channel for the neighbour's fingers is 2.5 mm deep but needs about 3.1 mm or more",
+   "where": "README rev R: 'a channel 24 mm wide and 2.5 mm deep'; rgbedge/side.py BODY 48.6; J11..J41 finger tips r 53.0",
+   "evidence": "Tips stand 53.0 - 50.8 = 2.2 mm past the tile face. The neighbour's board can sit 0.9 mm outward: 3.1 mm. Even at the README's best case (rest within 0.3 mm) it is 2.5 mm, i.e. zero clearance, before print error. Bases pressed or printed 0.2 mm oversize use it up. Width 24 mm is enough: 21 + 2 x 0.9 = 22.8.",
+   "evidence_source": "computed",
+   "consequence": "While a park is lowered its fingers scrape or sit on the neighbour's wall above or below the opening. It jams or loads the plug, in the one allowed way of joining.",
+   "fix": "Make the channel 3.5 mm deep (and the cover's notch the same), or make the wall end behind r 47.3 across 24 mm. Keep a 45 degree lead-in at the top.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.65
+  },
+  {
+   "id": "13-5",
+   "severity": "improve",
+   "title": "The first 19 V is to be fed through clip leads on flat 1.5 mm pads, which a clip cannot hold",
+   "where": "bringup/plan.md S2BENCH19 connector; TP2 (128.0,103.1), TP4 (136.0,116.5), both TestPoint_Pad_D1.5mm on F.Cu; also S6.USB.dead, S6.REVERSE",
+   "evidence": "TP2 and TP4 are bare SMD pads without holes. The only holes are J7 (5V, TX, RX, GND); none carries 20V.",
+   "evidence_source": "computed",
+   "consequence": "The clip slips off during bring-up, with 19 V loose beside the 3.3 V parts.",
+   "fix": "Plan: solder two short wires to TP2 and TP4 (or GND at J7 hole 4) first. On the next board change make TP2 and TP4 plated 1.0 mm holes; check B.Cu around TP2 before doing so.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.85
+  },
+  {
+   "id": "13-6",
+   "severity": "improve",
+   "title": "The guide's only check after hand soldering looks at nets the module and the button do not touch",
+   "where": "setup-guide.md part 0 step 3",
+   "evidence": "U4 pads: 3V3 (pad 8), GND (pad 15), EN, TEMP, GPIOs; SW1: BUTTON, GND. None is on 20V or EDGE. The '20V' contact of a side is EDGEk, separated from the ring by Qk, so measuring 'on every side' does not show a short of the ring either.",
+   "evidence_source": "computed",
+   "consequence": "A solder bridge at the module passes the check and is found only at first power.",
+   "fix": "With no power: TP3 (3V3) to TP4, TP1 (5V) to TP4 and TP2 (20V IN) to TP4 must each read above 10 ohm once settled; then look at neighbouring module pads for bridges. Keep the side check as an extra.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  },
+  {
+   "id": "13-7",
+   "severity": "improve",
+   "title": "The power-up plan never programs the board, and its hint file names stock WLED, which has no heat guard",
+   "where": "bringup/plan.md goes from S2USB19 to S5; S5 refers to a 'stage-4 state' that is absent; bringup/hints.json program.U4.how",
+   "evidence": "S5 and S6 start with 'Programmed board', but plan.md has only S0, S1, S2USB5, S2BENCH19, S2USB19, S5, S6. hints.json says 'install WLED 16.0.1 for ESP8266 4 MB from the browser', while setup-guide.md step 1.3 requires firmware/build/park-wled-16.0.1.bin. S6.CUTOFF, MAP, RESET and WATCHDOG need the latter.",
+   "evidence_source": "computed",
+   "consequence": "Someone following the plan or its hints can run the heat stages on firmware that watches no temperature.",
+   "fix": "Add a programming step before S5: 20 V off, setup-guide part 1, our own .bin, then check the Info page shows the temperature. Correct hints.json.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  },
+  {
+   "id": "13-8",
+   "severity": "improve",
+   "title": "S6.CUTOFF tells the tester to short RT1, which puts 3.3 V straight on an input made for 0 to 1 V",
+   "where": "bringup/plan.md S6.CUTOFF; RT1 3V3 to TEMP, R13 4.7k to GND, U4 pad 2",
+   "evidence": "TEMP goes directly to ADC pad 2. Both module data sheets give 0 to 1 V for it (doit.pdf and esp12f.pdf pin tables). Shorting RT1 makes TEMP 3.3 V with no series resistor. Whether that kills the input is not stated.",
+   "evidence_source": "datasheet",
+   "consequence": "The safety test may damage the sensor input it is meant to prove.",
+   "fix": "Bridge RT1 with 15k instead: 15k || 100k = 13.0k, TEMP = 3.3 x 4.7/17.7 = 0.87 V, read as about 75 C, LEDs must go off. Test a hard short in the computer test only.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.6
+  },
+  {
+   "id": "13-9",
+   "severity": "improve",
+   "title": "CHANGES-FROM-SPEC says the power light was kept, but the board has none",
+   "where": "CHANGES-FROM-SPEC.md 'Kept: ... power light'; fab/rgbtile-bom.csv; top.py",
+   "evidence": "The only LEDs in the BOM are the 16 XL-5050RGBC (D101..D404). No indicator is in top.py or the netlist, and U4's blue light is kept off on purpose (R16, S6.BLUE).",
+   "evidence_source": "computed",
+   "consequence": "The owner is told that a requested feature exists. A dark park gives no sign whether it has power.",
+   "fix": "Move 'power light' to Removed and let the owner decide; the map page and the first LED can serve as a sign of life.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  },
+  {
+   "id": "13-10",
+   "severity": "improve",
+   "title": "The 8.4 mm post under the antenna corner can touch the module now that the board floats",
+   "where": "README 'Before an order' (post 8.4 mm, 1.1 mm from module); PEG1 (-37,-37); U4 B.Fab end edge (-38.89,-27.58) to (-27.58,-38.89)",
+   "evidence": "Module end: 66.47/1.414 = 47.0 mm from the middle; hole 52.33 mm; post side 52.33-4.2 = 48.13. Gap 1.13 mm. Board float 0.9 mm and the guide's 0.5 mm hand placement use 1.4 mm. The antenna board takes the 0.8 mm directly under the park board, which is where the post's top is.",
+   "evidence_source": "computed",
+   "consequence": "The post can push on the hand-soldered module's end and limit the float there.",
+   "fix": "Use a post of 6 mm or less at this corner (covers the 4.3 mm hole; gap 2.3 mm), or cut a flat facing the module.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.55
+  }
+ ],
+ "checked_ok": [
+  "Holes at (+/-37, +/-37) mm, 4.3 mm, as documented; float +/-0.9 mm",
+  "Heights with the board's underside at 13.0 mm: plug 14.8 to 18.3, USB plug body 12.95 to 19.45, module 9.5 to 13.0",
+  "Body front 48.6, edge 48.4, tips 53.0, USB mouth 49.3 mm against footprints and outline; 97.5 mm overall with the USB shelf",
+  "Underside DET / HERE / GND / 20V names match the pads on all four sides",
+  "30 mm side opening clears the 28 mm tab with 0.9 mm float, by 0.1 mm",
+  "Face down for hand soldering, the board rests on the four side plugs (3.7 mm), not on the LEDs (1.6 mm)",
+  "SW1 can be fitted either way round; J7 names match its nets; J8 pin order matches the guide",
+  "The firmware file named in the guide exists",
+  "Side plug signals can be probed on the solder pads behind each plug; test pads are on the top, so they need the print's top off"
+ ],
+ "not_checked": [
+  "The printed base model itself (not in the material): wall thickness, ribs, springs, cover, finger hole for the button",
+  "Amphenol's 6 way drawing and its mating force table (an image, not read)",
+  "Real forces: cable, springs, joining from above",
+  "Firmware behaviour on hardware; older README sections except where they still apply",
+  "limits/, sim/ and the schematic pages beyond the nets named here"
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "role": "Routed board: signals, antenna, ESD, silkscreen",
+ "findings": [
+  {
+   "id": "9-1",
+   "severity": "improve",
+   "title": "Magnets where the README puts them would sit about 10 mm from the Wi-Fi antenna, and the Wi-Fi test does not cover a joined set",
+   "where": "U4 antenna end, corners (122.42, 60.94) and (110.94, 72.42); README 'Park rev Q', Print line: 'Magnets start at 33'; same note in layout/geometry.py; bringup S6.WIFI",
+   "evidence": "Measured from the antenna keep-out to a magnet zone starting 33 mm from the middle along side 1 (x <= 117, between tile face y 49.2 and y 52; the 52 is my assumption) is 10.5 mm, and the same at side 4 by symmetry. The module manual (ds/doit.pdf page 10 as printed, PDF page 13) asks for no metal around the antenna in its solutions 1 and 2. A neighbor turned so that its side 1 meets this side 1 puts its USB-C shell 13.2 mm away (shell x 118.9 to 127.9, mouth at y 47.7). S6.WIFI measures a 'closed tile' 5 m from the router and does not ask for neighbors or magnets. I could not find whether today's base still has the magnets.",
+   "evidence_source": "computed",
+   "consequence": "Possible detuning and weaker Wi-Fi in a few parks of a joined set, seen only after the set is built. Size of the loss not calculated.",
+   "fix": "Ask the base designer to keep magnets, metal springs and steel at least 15 mm (rule of thumb, from memory) from the antenna corner, and repeat S6.WIFI with side 1 and side 4 joined, one neighbor turned side 1 to side 1, magnets fitted. No copper change.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.45
+  },
+  {
+   "id": "9-2",
+   "severity": "improve",
+   "title": "The antenna lies over solid board material, the last of the three ways in the module maker's list",
+   "where": "U4, both-layer keep-out (127.60, 66.11) (116.11, 77.60) (110.94, 72.42) (122.42, 60.94); Edge.Cuts has no opening there",
+   "evidence": "ds/doit.pdf page 10: solution 1 antenna past the board edge ('optical' [optimal]), solution 2 board hollowed out below it with at least 5 mm gap ('sub-optical'), solution 3 board left but without copper. The board is solution 3: copper is kept out on both layers over the 16.2 x 7.3 mm antenna area, FR4 stays. It is an allowed way, not an error.",
+   "evidence_source": "datasheet",
+   "consequence": "Some range may be given away. Range has not been measured.",
+   "fix": "If the board is changed anyway, consider a milled window under the antenna area. The peg hole's wall is 3.05 mm from that area, so size the window to keep a solid rim and check the corner's strength. A window the size of the antenna area still does not give the 5 mm side gap of solution 2. Otherwise let S6.WIFI decide.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.4
+  },
+  {
+   "id": "9-3",
+   "severity": "improve",
+   "title": "Connector, warning and pin labels are 0.8 to 0.9 mm high, under the 1.0 mm noted for JLCPCB, and the DFM gate has no text-height check",
+   "where": "B.Silkscreen: 'TAG-CONNECT 3.3V ONLY' (147.5, 79.1) 0.8 mm; all 24 side contact names 0.8 mm; 'PLASTIC PINS, NO SCREWS' (118.4, 59.1) 0.9 mm; 'BUTTON' 0.9 mm. F.Silkscreen: J7 GND/RX/TX/5V, test point names, 'USB-C 20V' 0.8 mm",
+   "evidence": "Text sizes read from rgbtile.kicad_pcb. tools/fab/jlc_rules.json, jlc_2l_1oz _source (web fetch 2026-12-31): 'silk line 0.15, silk text 1.0 high'. The rule set has silk_line_width, silk_past_edge and silk_on_pads only, so dfm.md's 'silk pass' says nothing about height. Another note in the repo (skills pcb-layout dfm-jlcpcb.md) says about 0.8 mm, so the two disagree. I could not open JLCPCB's page.",
+   "evidence_source": "web",
+   "consequence": "Small labels may print blurred. The one that matters most is the 3.3 V warning: the setup guide says a 5 V cable there destroys the module.",
+   "fix": "Make the Tag-Connect warning, J7 names and 'PLASTIC PINS' 1.0 mm high; there is free space around them. Side contact names are 3.0 mm apart, so at 1.0 mm DET/HERE/GND would touch: use D and H or stagger them. Add a height check to the gate.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.6
+  },
+  {
+   "id": "9-4",
+   "severity": "improve",
+   "title": "The two CC contacts of the USB-C socket run to U6 with no ESD part",
+   "where": "J1 A5 (177.1, 57.6) to U6.7 (190.4, 72.36) and J1 B5 (176.1, 57.6) to U6.6 (191.4, 72.36); nets CC1, CC2",
+   "evidence": "out of board.e.json: CC1 28.5 mm and CC2 30.8 mm of track, two vias each, and no other part on either net. D2 protects VBUS only. ds/ch224.pdf section 8.1.1 gives -0.5 to 32 V for CC1/CC2, so a slip onto 20 V VBUS is fine, but I found no ESD rating in the file.",
+   "evidence_source": "datasheet",
+   "consequence": "A static discharge into the socket reaches U6 directly. If U6 dies, that park no longer gets 20 V from a charger, though it still runs from a neighbor.",
+   "fix": "On the next board change, add a two-channel low-capacitance ESD part with a working voltage of 24 V (not 5 V: CC can touch 20 V VBUS) between the J1 pads and the two CC vias, with its own ground via. Capacitance must stay within the USB-C CC limit (200 to 600 pF total, from memory). Small cost; U6's own protection may be enough.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.45
+  }
+ ],
+ "checked_ok": [
+  "All pictures in look/ opened at full size; top, bottom and USB corner also enlarged",
+  "Copper keep-out at the antenna: no pour, track or via of either layer inside it. Nearest neighbor board copper 20 mm, nearest own plug tab 16.6 mm (pad center)",
+  "ESP-12F pad order and mirroring on the underside; antenna points to the empty corner",
+  "LED pads against ds/xl.pdf page 11: 1 VDD, 2 DO, 3 GND, 4 DI, corner mark at GND. LED numbers 1 to 16 follow the data chain",
+  "LED data: first hop 11.0 mm after R10, hops 12.2 mm, row changes 17.7 mm; almost all over bottom ground, short crossings of bottom 5V, 3V3, HEARD3 and CHARGER copper on a few hops. Short against the signal edges",
+  "LED_DATA_3V3, 78.7 mm on the bottom: mostly over 5 V or ground pour. Too short to need termination at about 3 ns edges",
+  "HEARD3 runs about 29 mm close beside LED_DATA_3V3. Rough estimate 0.45 V of coupling on a released line; firmware also ignores further edges for 2 ms. No false neighbor expected",
+  "Reset (EN): 37 mm with 10k and 1 uF, long against any coupled pulse. TEMP: 100 nF and 4.7k at the module end, 52 mm of track",
+  "Buck: C2 directly below U1, small switch node, L1 and SW more than 15 mm from the ADC parts and the module",
+  "Side contact names on the underside match the pads on all four sides; J7 names match nets and setup guide; Tag-Connect pin 1 side and hole pattern correct for the underside",
+  "Cathode bars of D1, D2, D3 drawn at the cathode pads in the pictures; SW1 works either way round",
+  "CC pins stand 32 V, so a slip onto VBUS at 20 V does not harm U6"
+ ],
+ "not_checked": [
+  "Antenna matching and range: no field solver or hardware",
+  "Whether the current printed base still has magnets, and their height",
+  "Wi-Fi bursts rectified at Q5's base (SAY_BASE, 1 Mohm to ground, 2.5 mm from the antenna keep-out): not calculated. Watch DETECT and PING with the radio at full power in S6.MAP",
+  "ESD strength of U6, the module pins and the plugs: no ratings found, no discharge simulated",
+  "ADC noise from the module itself; conducted and radiated emissions",
+  "Coupling figures are hand estimates, no field solve. JLCPCB's current silkscreen limit could not be opened",
+  "HEARD1, HEARD2, HEARD4, PING coupling to switching copper: checked by distance only"
+ ]
+}

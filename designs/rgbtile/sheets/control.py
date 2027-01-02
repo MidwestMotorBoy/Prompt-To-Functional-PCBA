@@ -1,0 +1,32 @@
+"""The Wi-Fi module on the left, its button and the two ways to load the first firmware top right, LED data middle right."""
+from board import *
+TITLE_TEXT = "Wi-Fi control"
+def draw(s):
+    s.head(purpose="The Wi-Fi module runs WLED with our own add-ons, and sends one data line to all 16 LEDs. It also tells its number to the neighbors and hears theirs, so the set draws its own map. Its built-in address makes this park different from every other, and its name is set in the app.")
+    gnd = lambda x, y: s.gnd("GND", (x, y))
+    s.title("Wi-Fi module", 50, 27); s.add("U4", 62, 52, text=(64, 61, "l")); s.gnd("GND", "U4.GND")
+    s.w("U4.VCC", (62, 34)); s.w((62, 34), (54, 34)); s.w((62, 34), (70, 34)); s.pwr("3V3", (62, 34)); s.v("C6", 54, 34, 40, text="l"); s.v("C7", 70, 34, 40, text="r"); gnd(54, 40); gnd(70, 40)
+    s.title("Start-up delay", 24, 34); s.w("U4.EN", (32, 48)); s.v("R5", 40, 41, 48, text="l"); s.pwr("3V3", (40, 41)); s.v("C13", 32, 48, 54, text="l"); gnd(32, 54); s.lab("EN", (43, 48), "r"); s.w("U4.~{RST}", (52, 46), (52, 48))
+    s.pwr("3V3", (78, 38)); s.v("R16", 78, 38, 45, text="l"); s.w((78, 45), (78, 48), "U4.GPIO2"); s.lab("BOOT_HIGH", (69, 48), "r")
+    s.title("Button", 88, 15); s.para("The button sits at the board's edge, left of side 1's plug. Short press: the light. Hold 5 to 10 s: open the setup Wi-Fi. Hold longer, until the LEDs stay red: factory reset.", 88, 17.5, 26)
+    s.w("U4.GPIO0", (82, 46), (82, 36), (106, 36)); s.v("R8", 90, 29, 36); s.pwr("3V3", (90, 29)); s.add("SW1", 100, 39, rot=270, text=(102.5, 39, "l")); s.w((100, 36), "SW1.1"); s.w("SW1.2", (100, 42)); gnd(100, 42); s.w("SW1.SH", (s.at("SW1.SH")[0], 42), (100, 42)); s.lab("BUTTON", (91, 36), "r")
+    s.title("Loading the first firmware", 119, 15); s.para("Six bare holes (J7), or the Tag-Connect pads on the underside (J8), for a USB serial adapter with 3.3 V signals. Used once per board, later updates come over Wi-Fi. The adapter's 5 V comes in through D10 or D11 and never gets out, so the charger may be in at the same time. Loading needs no finger on the button: the adapter pulls BUTTON and EN low by itself.", 119, 17.5, 38)
+    s.add("J7", 134, 47, rot=180, mirror=True, text=(137, 46.5, "l")); s.w("U4.GPIO1/TXD", (102, 47)); s.lab("MCU_TX", (86, 47), "r"); s.h("R7", 47, 102, 110, flip=True, text="t"); s.w((110, 47), "J7.3"); s.lab("SET_TX", (112, 47), "r")
+    s.w("U4.GPIO3/RXD", (90, 49)); s.w((90, 49), (90, 53)); s.w((90, 53), (102, 53)); s.h("R6", 53, 102, 110, flip=True, text="b"); s.w((110, 53), (125, 53), (125, 48), "J7.2"); s.lab("SET_RX", (112, 53), "r"); s.w("J7.1", (128, 49), (128, 50)); gnd(128, 50)
+    # the two lines an adapter pulls low by itself: no finger on the button while a board loads
+    s.h("R25", 36, 106, 114, flip=True, text="t"); s.w((114, 36), (130, 36), (130, 44), "J7.6"); s.lab("PULL_BUTTON", (118, 36), "r")
+    s.lab("EN", (110, 40), "l"); s.h("R26", 40, 110, 117, flip=True, text="b"); s.w((117, 40), (128, 40), (128, 45), "J7.5"); s.lab("PULL_RESET", (118, 40), "r")
+    s.w("J7.4", (126, 46), (126, 43.5)); s.h("D10", 43.5, 118, 126, text="b"); s.pwr("4V", (118, 43.5)); s.lab("SETUP_5V", (130.5, 46), "l")
+    s.add("J8", 142, 59, text=(138, 64, "l")); s.w((121, 47), (121, 59), "J8.3"); s.w("J8.5", (137, 60)); gnd(137, 60); s.w((125, 53), (125, 67), (153, 67), (153, 59), "J8.4"); s.lab("PULL_BUTTON", "J8.2", "r"); s.lab("PULL_RESET", "J8.6", "r")
+    s.w("J8.1", (136, 58)); s.v("D11", 136, 51, 58, text="r"); s.pwr("4V", (136, 51)); s.lab("TAG_5V", (136, 58), "l")
+    s.w("U4.GPIO15", (80, 55)); s.v("R11", 80, 55, 61, text="r"); gnd(80, 61); s.lab("BOOT_LOW", (73.5, 55), "r")
+    y = 75; s.title("LED data", 95, 68); s.w((90, 53), (90, y), (117, y)); s.lab("LED_DATA_3V3", (91, y), "r"); s.v("R9", 104, y, y + 6, text="l"); gnd(104, y + 6)
+    s.add("U5", 123, y, text=(124, y + 4, "l")); s.w((117, y), "U5.2"); s.w("U5.VCC", (121, y - 7), (113, y - 7)); s.pwr("4V", (113, y - 7)); s.v("C9", 113, y - 7, y - 2, text="l"); gnd(113, y - 2)
+    s.w((109, y), (109, y + 9)); s.h("R29", y + 9, 109, 138, text="b"); s.w((138, y + 9), (138, y))
+    s.gnd("GND", "U5.GND"); s.w("U5.1", (128, y - 4)); gnd(128, y - 4); s.w("U5.4", (139, y)); s.h("R10", y, 139, 146, text="t"); s.w((146, y), (153, y)); s.add("TP5", 149, y, text="t"); s.lab("LED_DATA", (153, y), "r"); s.lab("LED_DRIVE", (129, y), "r")
+    s.para("The LEDs run on 4 V and take the module's 3.3 V signal as it is: R29 is the link. U5 and C9 are empty places. Should a test show that the LEDs want more, the same board is fitted for 4.8 V: U5 lifts the signal and R29 stays out.", 112, 89, 46)
+    s.lab("TEMP_ADC", "U4.ADC", "l"); s.lab("CHARGER", "U4.GPIO13", "r")
+    for k, p in ((3, "GPIO4"), (4, "GPIO5"), (2, "GPIO12"), (1, "GPIO14")): s.lab(f"HEARD{k}", "U4." + p, "r")
+    y = 91; s.title("Says its number to the neighbors", 72, y - 7.5); s.w("U4.GPIO16", (71, s.at("U4.GPIO16")[1]), (71, y)); s.w((71, y), (75, y)); s.lab("SAY", (71.5, y), "r"); s.h("C15", y, 75, 81, text="t"); s.h("R14", y, 83, 89, text="t"); s.w((81, y), (83, y)); s.lab("SAY_EDGE", (82, y), "d")
+    s.w((89, y), (93, y)); s.v("R15", 93, y, y + 6, text="l"); gnd(93, y + 6); s.add("Q5", 102, y, text=(105, y + 1, "l")); s.w((93, y), "Q5.B"); s.lab("SAY_BASE", (93, y), "r"); gnd(*s.at("Q5.E")); c = s.at("Q5.C"); s.w(c, (c[0], y - 4)); s.lab("PING", (c[0], y - 4), "r")
+    s.para("Each rising edge on SAY pulls PING down for some 20 µs. C15 lets only edges through, so a hung module cannot hold the sides off. A fast train of edges can: the park with the charger uses it to switch the others off.", 72, y + 11, 34)

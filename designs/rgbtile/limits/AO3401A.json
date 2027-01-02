@@ -1,0 +1,31 @@
+{
+ "part": "AO3401A",
+ "pdf": "AOS AO3401A rev 3.1 (read 2026-12-31; not in the repo)",
+ "abs_max": [
+  {
+   "pins": [
+    "D"
+   ],
+   "max_v": 30,
+   "page": 1,
+   "quote": "Drain-Source Voltage VDS -30 V"
+  },
+  {
+   "pins": [
+    "G"
+   ],
+   "max_v": 12,
+   "page": 1,
+   "quote": "Gate-Source Voltage VGS +-12 V",
+   "ref": "S"
+  }
+ ],
+ "no_limit": [
+  {
+   "pins": [
+    "S"
+   ],
+   "why": "source is the reference terminal: the drain and gate rows are relative to it"
+  }
+ ]
+}

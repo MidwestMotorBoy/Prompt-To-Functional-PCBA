@@ -1,0 +1,114 @@
+{
+ "role": "1: what the set draws with the lights off, 24 hours a day",
+ "findings": [
+  {
+   "id": "1-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Night rest: when the whole set has been dark for 30 minutes, the charger park takes the power off all other parks, and switching it on by any means brings every park back in about 1 to 2 seconds with its last look",
+   "where": "designs/rgbtile/firmware/park_map/park_map.h, park_map.cpp (holdOthers, loop, setup), map_page.h (all), test/test_park_map.cpp, setup-guide.md",
+   "evidence": "DARK TODAY, per park: 5 V rail = LED chips 16 x 0.6 mA (xl.pdf p.5, typical, no maximum given) + U3 5 mA (ams.pdf) + module 16 mA (modem sleep; WLED really gets there: offMode 0.6 s after off, then delay(1) each loop, wled.cpp 130 to 135) = 30.6 mA = 0.153 W, / 0.82 for U1 = 0.187 W; + dividers and Q7 0.019; + joined sides 0.022 (8.6 mW each, simulated); + radio held awake by our own packets 0.03 to 0.12 (finding 1-4) = 0.25 to 0.35 W. Charger park 0.04 more (CH224A at 1.8 mA; 0.24 if it takes 12). Whole set dark at 20 V: 1 park 0.25, 10 parks 2.6 to 3.1, 19 parks 5.2 to 6.8 W; at the wall about 0.42 / 3.3 / 6.8 W. RESTING: only the charger park is alive: 0.25 W + pulse train 0.063 W (ngspice with the repo's model: 3.35 mA at 20 V for all four sides, gate 0.08 V, neighbors' contacts at 0 V) = 0.31 W at 20 V (0.51 worst), about 0.5 W at the wall for any size. At 17 cents a kWh 1 W all year is $1.49: dark 18 h a day costs $3.66 a year for 10 parks and $7.56 for 19, with rest $0.63 and $0.74. So it saves about $3 and $7 a year; six lit hours a day cost $4.15 and $7.76. SMALL MONEY. The better reason: in a set without fuse or heat cut-off chip, 9 of 10 boards and all joints then carry no voltage for 17 hours a day. The train has no wear (transistors only, no relay) and takes a few percent of the processor.",
+   "evidence_source": "computed",
+   "links": [
+    "https://documentation.espressif.com/9b-esp8266-low_power_solutions__en.html",
+    "https://cdn.sparkfun.com/assets/e/3/d/9/d/AP63200-AP63201-AP63203-AP63205.pdf"
+   ],
+   "gives_user": "Lights off really means off: one park sips half a watt, all others are dead, and the next On brings the whole set back the way it was.",
+   "fix": "Firmware only; the hardware for it (R15 = 10k) is in rev U.\n(1) park_map.h: two free bits of Packet.charger: SOON = 4 (charger park: I want to cut the power) and READY = 8 (the others: my lights are off, my look is saved, nothing is being written); KNOWN = 15. Older firmware never says READY, so a mixed set just never rests. New struct Rest, testable on a computer: step(now, dark, whole, allReady, afterMs) returns NOTHING, ASK or CUT: after afterMs of darkness ASK for up to 15 s, CUT when every park of the set answered READY after the question, otherwise count the 30 minutes again. New Table::whole(me): two or more parks, one charger, nothing odd, hot, bad or silent, every joined side leads to a park on the map heard in the last 30 s.\n(2) park_map.cpp, charger park: new reason REST = 5. In holdOthers(): CUT sets held = REST; (held == REST && bri) lets go, so its map button, its schedule, the WLED app and Home Assistant all wake the set without extra code; HEAT stays first. dark = !bri && offMode && !realtimeMode && !spread.on && !asked(). Leaving REST must not call table.only(me) but set seen = now for all entries; in loop() skip send, drop, joints and quiet while resting, or the map falls apart.\n(3) The others, on SOON and dark, no update running (onUpdateBegin), settings locked, no heat alarm: savePreset(255) once (WLED's own temporary preset; on the ESP8266 it is the file /tmp.json and survives power-off), then READY at once. A running playlist is kept by its number. setup(): if the file exists, bri = 0, applyPreset(255, CALL_MODE_INIT), and toggleOnOff() once it is loaded, so the park lights in its own look, never orange. onStateChange() with lights on, or one minute of running, deletes it. One small file a day.\n(4) Charger park restarts meanwhile: finding 1-3 starts the train again in setup(), before the neighbors have started far enough to light. A real power cut forgets it, so the wall switch always brings light.\n(5) map_page.h: held 5 shows 'All lights are off, so the other parks have no power. All on wakes them.' all() then sends to the charger park first and repeats to the others every 2 s until they answer (40 s at most). All off moves the browser to the charger park's page, as Others off does now.\n(6) Setting 'rest after minutes' (0 = never) in addToConfig. Ship it at 0 until a new bring-up step S6.REST passed (20 V current at rest about 16 mA, seconds to the last light, reset pulled while resting, one whole night), then 30.\nWHAT THE PERSON SEES at On: the charger park at once, the others in a ripple, 20 to 65 ms per park plus about 1 s for WLED to start (memory). Light does not wait for Wi-Fi. App, map and Home Assistant have them again after about 3 to 30 s; a park that misses its first try tries again after 18 s. No blue lights (they need a park without a stored Wi-Fi) and no red ones (numbers are heard in 6 to 10 s, the alarms need 45 to 120 s).\nWHAT IT BREAKS: while resting, single parks cannot be reached: the app shows them offline, their own schedules do not fire (the charger park's schedule wakes all), a bookmark of another park's map is dead, and a Home Assistant scene with colors must wait until the parks are back. Hence 30 minutes, a setting, and the guide naming the charger park's page. Flash about 3 kB, RAM under 100 bytes (estimates).",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": -0.25,
+   "effort": "days",
+   "conflicts_with": "Anything that must reach single parks at night. Needs 1-2 and 1-3. Contains the useful half of 3-4 (remember the look). Makes 3-2 (5 V as off switch) pointless.",
+   "confidence": 0.7
+  },
+  {
+   "id": "1-2",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "Home Assistant never gets the heat message, and leaves the charger on, if neither of the two parks it asks is the one with the charger; and 'Others off' raises a false alarm after 10 minutes",
+   "where": "designs/rgbtile/homeassistant/parks.yaml (Parks map A and B, sensor Parks warning, automation parks_one_missing); setup-guide.md part 4 step 2",
+   "evidence": "When a park keeps heating with its LEDs off, the charger park cuts the power of all others on the first packet that says so (holdOthers, held = HEAT): gone in 12 to 65 ms, while Home Assistant asks every 15 s. From then on only the charger park is alive and only its /map.json holds the text 'kept heating ...'. The file says '# CHANGE: first park' and '# CHANGE: another park, not beside the first', never that one must be the charger park, and 'Each knows the whole set', which is no longer true then. With two other parks both sensors become unavailable, which the file reads as 'switched off at the wall. That is no alarm': no message, smart plug stays on. The hot park has no power by then, so it is a lost message and not a fire, but nobody learns why the set is dark, and the guide promises both the message and the plug. I ran the file's own templates with stand-ins for Home Assistant's functions (/tmp/review/revU/scratch-1/ha.py): heat cut-off with the charger park asked: text arrives; not asked: 'unavailable', parks_one_missing False. Same run, Others off with the charger park asked: parks_one_missing True, so after 10 minutes the phone says parks are missing and 'The rest of the set is on'. The attribute held is fetched but never used.",
+   "evidence_source": "source",
+   "links": [],
+   "gives_user": "The one message that matters reaches the phone and the plug switches off, and switching the others off on purpose no longer sends an alarm.",
+   "fix": "parks.yaml: (1) Parks map A: '# CHANGE: the park with the charger. When the set cuts off a hot park it is the only one left that can say so.' The same sentence in the guide, step 2. (2) parks_one_missing: add  and ((state_attr('sensor.parks_map_a','held') or state_attr('sensor.parks_map_b','held') or 0) | int(0)) == 0 . (3) New automation, for a charger plugged into another park later: for 1 minute  {{ not has_value('sensor.parks_warning') and (state_attr('light.parks','entity_id') or []) | reject('is_state','unavailable') | list | count > 0 }}  sends 'The parks that are asked for warnings do not answer, but another one does. Look at the set.' All three checked in the same run: right in six cases, silent with the charger off at the wall. Home Assistant only.",
+   "needs": "home assistant",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.9
+  },
+  {
+   "id": "1-3",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "If the charger park restarts, it forgets that it had switched the others off: a park cut off for heat gets its power back, and 'Others off' ends in the middle of the night",
+   "where": "designs/rgbtile/firmware/park_map/park_map.cpp (held, holdOthers, setup); park_reset/park_reset.cpp",
+   "evidence": "held lives in ordinary memory and starts as NO; setup() restores nothing; without the train the sides switch on again (28 ms in sim/hold_off.py). Restarts that keep the power on: the three watchdogs, the low-memory rescue (ESP.reset() in park_heat loop), a firmware update, WLED's or Home Assistant's Restart button, which is what a person tries when most of the set is dark. After a heat cut-off the hot park then runs again for at least 2 minutes with its LEDs off before it may report again (STILL_MS 120 s; 15 s only at 60 C and rising), and the warning text that named it is gone. The page promises of Others off: 'They stay off until you press Others on here, or the charger is unplugged.'",
+   "evidence_source": "source",
+   "links": [],
+   "gives_user": "What was switched off, by you or for safety, stays off until you say otherwise or pull the charger.",
+   "fix": "Keep it in the memory that survives a restart but not a power cut. park_map.cpp: when held changes to or from OFF, HEAT (or REST of 1-1) write three words with ESP.rtcUserMemoryWrite(40, w, 12): mark + reason, its complement, number of the hot park (WLED uses words 32 to 34, util.cpp; the first 32 belong to updates). In setup(), after the pins: if ESP.getResetInfoPtr()->reason is 1 to 4 (watchdog, crash, software restart), CHARGER_PIN is high and mark and complement fit, set charger = 1, held = the reason, and call holdOthers(millis()) right there, before the Wi-Fi starts; the text names the hot park as WLED-xxxxxx. Reasons 0 and 6 (power on) start as today; try what the ESP.reset() of the low-memory rescue reports, ESP.restart() reports 4. park_reset clears the words. The safety idea stays: a module that hangs for good still lets go after 1.5 s. Test: bring-up step S6.OTHERS, plus pressing Restart in WLED while the others are off. About 300 bytes of flash (estimate).",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.8
+  },
+  {
+   "id": "1-4",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Our own map packets keep every radio awake 8 to 25 % of the time in a set of 10 and 13 to 39 % in a set of 19; letting all parks speak in one short burst brings that under 8 %",
+   "where": "designs/rgbtile/firmware/park_map/park_map.cpp (loop, send); WLED wled.cpp line 163 (device list broadcast)",
+   "evidence": "The radio nap (lit) and WLED's own modem sleep (dark) only help while the radio sleeps. In the kit's library (libpp.a, NONOSDK22x_190703, disassembled) every received data frame, broadcasts too, starts a wait of 80, 160 or 240 ms before the radio may sleep again. Each park sends its map packet every 10.0 to 11.0 s at its own time and WLED adds a device-list broadcast every 30 s, so a park hears 1.2 packets a second with 10 parks and 2.3 with 19. Small simulation (/tmp/review/revU/scratch-1/radio.py), share of time awake: 10 parks 8 to 25 %, 19 parks 13 to 39 %; all together once per 10 s: 2 to 5.5 % and 2.5 to 7.5 %. Awake costs about 52 mA more (67 against 15 to 16 mA, core's LowPowerDemo notes) = 0.32 W at 20 V, so the saving is 0.02 to 0.06 W per park (10 parks) and 0.03 to 0.10 W (19), lit and dark: about 0.45 and 1.4 W at the wall, $0.7 and $2.1 a year if always on, and 0.7 to 1 C less PLA heat. Other devices at home that broadcast much make the gain smaller.",
+   "evidence_source": "computed",
+   "links": [
+    "https://documentation.espressif.com/9b-esp8266-low_power_solutions__en.html",
+    "https://hackaday.com/2022/10/28/esp8266-web-server-saves-60-power-with-a-1-ms-delay"
+   ],
+   "gives_user": "Nothing to see or do: a big set runs about a degree cooler and uses 4 to 7 % less.",
+   "fix": "(1) One line in park_map setup(): nodeBroadcastEnabled = false (only WLED's own list of devices is lost; map, app and Home Assistant do not use it). (2) The charger park sends every 10 s as now. Another park that receives a packet with CHARGER set from a park of its own set sends its own 25 ms x (number of parks of the set with a lower id) later; its own timer stays as a fallback after 25 s without that packet; sendSoon as now. Everyone still speaks every 10 s, so no limit changes (gone 45 s, fresh 30 s, bad contact 60 s). 25 ms apart and not all at once, because the Arduino UDP queue holds only 4 packets (UdpContext.h, rxBufMaxDepth) and drops the rest. (3) When the nap is measured in bring-up, let a computer broadcast the packets of 0, 9 and 18 parks: one park alone looks better than it will be in a set. Do it after that measurement, if the numbers hold.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": -0.04,
+   "effort": "a day",
+   "conflicts_with": "",
+   "confidence": 0.6
+  }
+ ],
+ "checked_ok": [
+  "TABLE, typical, watts at 20 V / at the wall / dollars a year at 17 cents. LIT (80 mA module as in known.md; in brackets if the nap works): 1 park 1.1 (0.7) / 1.4 (1.0) / $2.0 for 24 h, $0.51 for 6 h a day. 10 parks 9.9 (6.7) / 11.2 (7.6) / $16.6, $4.15. 19 parks 18.8 (13.2) / 20.8 (14.7) / $31, $7.76.",
+  "TABLE, DARK today: 1 park 0.25 / 0.42 / $0.63 for 24 h, $0.47 for 18 h a day. 10 parks 2.8 / 3.3 / $4.88, $3.66. 19 parks 6.0 / 6.8 / $10.1, $7.56. If steady Wi-Fi traffic keeps all radios awake: 6.2 W (10) and 11.8 W (19) at the wall.",
+  "TABLE, proposals: night rest (1-1) 0.31 / 0.49 / $0.73 for 24 h for 10 or 19 parks; one burst (1-4) 0.45 W (10) and 1.4 W (19) less at the wall, lit and dark. All off and then Others off on the map page gives the same half watt today, by hand, but every park comes back orange or in its kept look, and only Others on wakes them.",
+  "(c) Charger switched off at the wall: 0 W. At switch-on light needs no Wi-Fi, comes in about 1 to 2 s, orange at half brightness or in the look saved with Keep this look (the guide says so); no schedule meanwhile; Home Assistant stays quiet. Right for holidays. The guide never says what a dark set draws: one line, 'All off still takes about 3 W for 10 parks, 5 dollars a year', would help.",
+  "WLED 16 reaches modem sleep with the lights off: noWifiSleep is false by default and none of our add-ons changes it; the DETECT talk, the 50 ms look at the pins and the heat guard run on.",
+  "Coming back from Others off or rest shows no blue or red lights by themselves: read in park_heat.cpp show() and the limits in park_map.h.",
+  "The train holds: sim/hold_off.py rerun, sides off after 12 ms, gate 0.08 V; my longer run with four neighbors: their contacts at 0 V, 3.35 mA at 20 V."
+ ],
+ "not_checked": [
+  "Nothing was measured; no board exists. No firmware was built, flash and RAM figures are estimates.",
+  "The charger's loss at 0.3 to 7 W (0.15 W + 10 %) is from memory: the shared web fetch budget was used up (4 refused calls), so the reference design reports AN5813 (ST) and DER-702 (Power Integrations) with real numbers stayed unread. Wall watts and dollars may be 20 % off.",
+  "CH224A: 1.8 or 12 mA at 20 V (its table is shifted). At 12 mA resting takes 0.51 W at 20 V, 0.7 W at the wall.",
+  "U1's efficiency at 30 mA from 20 V (0.80 to 0.85) is between two numbers of the maker's first page; the curve was not read.",
+  "Seconds from power to first light on this module (about 1 s) and how fast a home router takes in 18 parks at once: memory and WLED's retry time only.",
+  "How much other devices in a home keep the radios awake anyway."
+ ],
+ "not_worth_it": [
+  "Light sleep while dark: 0.07 W per park, $0.90 a year for 10 parks, 9 cents once the set rests. It stops the software timers, misses the 20 us dips on DETECT, needs pauses longer than the beacon interval, and the core's notes say real boards often stay at 15 mA.",
+  "Slower loop while dark: nothing left to gain, 15 to 16 mA is what modem sleep takes with the processor on.",
+  "Switch for the LED supply (chips idle at 48 mW, 0.06 W at 20 V): 7 cents a year for the one park that stays on with rest; a transistor in every park, and the dark chips would be fed through their data pin.",
+  "U3 with low own current: 0.03 W, 5 cents a year per park. The parts file has no such 3.3 V part for the module's current peaks without loading fee (only 100 and 200 mA ones), so 41 cents per park in an order of 10: 8 years to pay back. Different if U3 becomes a switching converter for other reasons.",
+  "R20 at Q7 ten times larger: 13 mW, 2 cents per park and year; not worth touching a checked circuit.",
+  "Asking the charger for 5 V as off switch (3-2): still skip. It also takes the power from the one park that could wake the set.",
+  "Deep sleep: only GPIO16 can wake the module, and that pin speaks to the neighbors; no phone could wake it.",
+  "Timer or smart plug only to save power: the plug itself takes 0.3 to 1 W (memory), as much as a resting set. Worth having for safety, as the guide says."
+ ]
+}

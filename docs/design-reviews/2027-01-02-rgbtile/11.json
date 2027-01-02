@@ -1,0 +1,159 @@
+{
+ "role": "11 features in firmware and Home Assistant",
+ "findings": [
+  {
+   "id": "11-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Let light run across the whole set as one picture: an effect that uses each park's place and turn from the map, with a shared clock in the packet the parks already send",
+   "where": "firmware/park_map/park_map.h (Packet, Table::solve), park_map.cpp (send, loop), park_heat.cpp handleOverlayDraw; WLED wled00/udp.cpp, ntp.cpp, FX.cpp addEffect",
+   "evidence": "WHY WLED ALONE DOES NOT DO IT: its sync carries effect settings and a clock only when something is changed (udp.cpp notify(), strip.timebase); it knows no place. Two crystals 20 ppm off either way drift 144 ms an hour, 1.7 s in 12 h. WLED's own internet time is off by default (WLED_NTP_ENABLED false) and refreshed only every 42,000 s (ntp.cpp:19). TIMING: modem sleep is on by default on the ESP8266 (wled.h:374, wled.cpp:802), so the access point holds every broadcast until the next DTIM beacon (0 to 102 ms at DTIM 1, 307 at DTIM 3). All followers hear the same frame together; the least delayed of the last 8 is the best clock. Simulation sync.py, 18 followers, 20 % loss, 20 ppm, one packet per 10 s as now: worst park against the leader 33 ms median, 62 ms at 99 % (DTIM 1); 77 / 184 ms (DTIM 3). At 1 s per park a wave moves one LED row in 162 ms, so that is 0.2 to 0.4 of a row at DTIM 1 and about 1 at DTIM 3: fine for slow waves, not for strobes. PLACE: LEDs are 16.5 mm apart, 52.1 mm across a joint (board.e.json), tile pitch = 6.157 LED steps. host.cpp: the same field comes out for a tile turned by 0, 90 or 270 degrees, and the step over the joint is 38 against 12 inside, as 52.1/16.5 asks. SEAMS: our current limit works per park and per frame. In one full color at 80 mA it caps brightness at 82 of 255 with 16 LEDs lit, 165 with 8, 255 with 4 (formula in park_heat.h). At WLED's start brightness 128 a full park would be 1.6 times dimmer per LED than its half lit neighbor, 3 times at 255. Any wave made without care for this pumps at each joint. SIZE: clock plus wave weigh about 500 bytes of code with the xtensa compiler -Os (parts.cpp, WLED calls replaced by externs), say 1.5 KB with settings and names; 60 bytes of RAM. Room: 944,896 of 1,044,464 bytes used, so about 99 KB left.",
+   "evidence_source": "computed",
+   "links": [
+    "https://wireless.docs.kernel.org/en/latest/_sources/en/developers/documentation/ieee80211/power-savings.rst.txt"
+   ],
+   "gives_owner": "Pick 'Across the parks' and a band of color rolls over all parks as if they were one landscape, whichever way each tile is turned.",
+   "fix": "(a) Add uint32 setTime to the packet (48 to 52 bytes); no extra packets. (b) Leader: the map's root, which every park already works out alike; expose it from solve(). Each park keeps its own running copy, so a new leader causes no jump. Follower: offset = largest of the last 8 (leader time minus own millis), eased in by a quarter a packet. (c) strip.addEffect(255, ...) 'Across the parks': color = palette(x*cos + y*sin - time), speed = speed, width = intensity, direction and ring/straight = custom sliders; 16 LEDs in integer math. It depends only on set time and place, so Home Assistant may start 19 parks one after another (a light group with this effect) and they still line up. WLED's own sync is not needed. (d) Seam: while this effect runs, park_heat uses sum = 16 x the brightest palette entry after gamma instead of the real sum, so all parks get the same factor and the 80 mA limit still holds. The heat dimming stays per park, so a warm charger park will still look dimmer. (e) Parks without a place, or without Wi-Fi, run the same effect as a tile of their own. Try with two bare ESP8266 boards and a phone's slow motion film before believing the 62 ms.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "days",
+   "conflicts_with": "Not frame streaming: at 42 frames a second for 19 parks that is 798 packets/s and it stops with the sender; leave it out.",
+   "confidence": 0.8
+  },
+  {
+   "id": "11-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Real sky: each park shows the sun as it stands over the real park now, worked out in the park from its name alone; clouds come from Home Assistant",
+   "where": "new effect in a park add-on; platformio_override.ini; WLED serverDescription; Home Assistant",
+   "evidence": "WLED can already start a preset at sunrise and sunset for a latitude and longitude (ntp.cpp checkTimers, calculateSunriseAndSunset), but each park would need its coordinates and time zone typed in, internet time is off by default, and after switching on at noon nothing happens until the next event. Working out the sun's height and bearing directly needs only UTC and two numbers. host.cpp, 2027-01-02: Yosemite sunrise 15:14, sunset 00:51 UTC (7:14 and 16:51 there), Denali up only 19:41 to 00:31 UTC; on 2027-06-19 Denali's sun is down for 3.5 h. Sun plus sky compile to about 1.4 KB (parts.cpp); float remainder, tangent and arc tangent should use WLED's fmod_t, tan_t, atan_t, since the C library's are not in the build. A table of 63 parks (name, two int16) is about 1.2 KB. Under 4 KB of 99 KB free, under 100 bytes of RAM, recomputed every 20 s. WEATHER must stay in Home Assistant: an https connection needs tens of KB of heap (memory) while static data already take 49,764 of 81,920 bytes, before Wi-Fi and WLED's own use. Open-Meteo takes many places in one call; every 30 min is 48 calls a day against 10,000 free. Home Assistant exposes WLED's intensity as a number entity, so cloud cover needs no new protocol.",
+   "evidence_source": "computed",
+   "links": [
+    "https://openmeteo.substack.com/p/weather-data-for-multiple-locations",
+    "https://open-meteo.com/en/pricing",
+    "https://www.home-assistant.io/integrations/wled"
+   ],
+   "gives_owner": "Acadia turns gold while Yosemite is still dark, and the glow sits on the side where the sun really is.",
+   "fix": "Build flag -D WLED_NTP_ENABLED=true. On start and on rename match serverDescription with the table, longest match first ('Glacier Bay' before 'Glacier'); no match: use WLED's own latitude and longitude fields. Effect 'Real sky': color by sun height in six steps from night blue (-18 degrees) over red-orange (-2) to daylight (40); brightness tilted across the 4 x 4 grid towards the sun's bearing with the map's turn, one setting for which way the set's back faces. Night level above zero. Intensity = cloud cover 0 to 100: greyer and flatter. No time yet: show a plain daylight color, not night. Home Assistant: one rest sensor for all places, one automation that sets number.<park>_intensity ONLY while that park's effect is Real sky, or it changes the owner's other effects. Without Home Assistant it simply shows a clear sky.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "days",
+   "conflicts_with": "The low night level has few color steps; see 11-5.",
+   "confidence": 0.8
+  },
+  {
+   "id": "11-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Roll call: when a park is new to the set, light runs out from it over all parks; on an ordinary switch-on nothing happens",
+   "where": "firmware/park_map/park_map.cpp, park_map.h Packet.charger bits",
+   "evidence": "Parks are joined with the charger out (setup guide part 2), so 'a park was just joined' can only be seen at the next switch-on. Times from the code: a number takes 32 gaps of 40 or 100 ms, said twice, 300 ms between, about 4.8 s, and the first is said about a second after a neighbor is seen. map_time.py: with 3 to 10 s for Wi-Fi (assumed) the map is whole after about 11 s with 5, 10 or 19 parks if no word is lost; the guide says up to half a minute. A show at every power-up would also run at 3 in the morning after a power cut, because WLED switches on by default (turnOnAtBoot true). So it needs a memory of the set. A rule needing no talk: a park is new if none of the numbers it stored last time is in today's set. An old set that gets one park stays quiet except that park; a first assembly celebrates all. Packet.charger uses 2 of 8 bits, so a NEW bit costs nothing.",
+   "evidence_source": "source",
+   "links": [],
+   "gives_owner": "Add Zion to the set, plug in, and about 20 seconds later a ring of light spreads from Zion through every other park.",
+   "fix": "When the map has not changed for 8 s: compare Table ids that are 'mine' with a 73 byte file (24 ids of 3 bytes and a count). If new: set bit 2 of charger and the start time in set time (11-1). All parks draw the ripple of 11-1 from that place for 6 s as an overlay, then the normal picture returns. Write the file only when the set changed and only when the map has been whole for 10 minutes, so flash sees a handful of writes a year. Skip when the lights are off or any warning is showing; draw it in handleOverlayDraw BEFORE park_heat counts the current (one call order, test it), or as a temporary effect. Ripple code is already in 11-1; about 700 bytes more (estimate).",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Needs 11-1. Order of add-ons: the current limit must see the overlay.",
+   "confidence": 0.7
+  },
+  {
+   "id": "11-4",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "Parks with different firmware cannot hear each other at all, because a map packet of any other length is thrown away; fix it before the first firmware is loaded",
+   "where": "firmware/park_map/park_map.cpp loop(): if (len == sizeof(p) && ...) else udp.flush(); Packet is a fixed 48 bytes",
+   "evidence": "Updates go one park at a time over Wi-Fi (setup guide part 1). Any later feature that adds one field (11-1 needs four bytes) changes sizeof(Packet), so updated and old parks drop each other's packets: the map falls into two halves, and a bad contact between an old and a new park is no longer found (joints() needs fresh packets from both), so the 40 mA protection is off there too. It lasts as long as one park stays un-updated. Today it costs two lines; after 19 boards are loaded it means a mixed set during every update.",
+   "evidence_source": "source",
+   "links": [],
+   "gives_owner": "Later features can be loaded park by park without the map or the bad contact warning failing meanwhile.",
+   "fix": "Accept len >= 48, read at most sizeof(Packet) into a zeroed Packet, flush the rest; never shorten or reorder the first 48 bytes; add a version byte and setTime now, zero = not known. Add one case to test_park_map.cpp with a longer and a shorter packet.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.9
+  },
+  {
+   "id": "11-5",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Campfire night mode: light only the four middle LEDs, so that the night color stays amber and does not turn red in steps",
+   "where": "a WLED preset in every park; LED order from the placed board: 5, 6, 9, 10 are the middle four",
+   "evidence": "An LED has 255 steps per color. Amber (255,110,16) at a low level spread over 16 LEDs is (20, 8.6, 1.3): blue has one step, green eight, so fades jump and the hue shifts. The same light from 4 LEDs is (80, 34, 5). The middle LEDs are WLED numbers 5, 6 (D202, D203) and 9, 10 (D302, D303) (positions in board.e.json, chain order in top.py). One segment does it: start 5, stop 11, grouping 2, spacing 2 lights 5, 6, skips 7, 8, lights 9, 10. One segment keeps one light entity in Home Assistant; two would make more. LED current then is about 21 mA, 16 of it the 1 mA each that dark LEDs take.",
+   "evidence_source": "computed",
+   "links": [
+    "https://www.home-assistant.io/integrations/wled"
+   ],
+   "gives_owner": "At bedtime every park becomes a small steady campfire glow in its middle, dim enough for a bedroom.",
+   "fix": "Preset \"Night\": {\"on\":true,\"bri\":255,\"transition\":30,\"seg\":[{\"id\":0,\"start\":5,\"stop\":11,\"grp\":2,\"spc\":2,\"fx\":0,\"col\":[[80,34,5]]}]} with gamma taken into account when choosing the numbers by eye, or the Candle effect. EVERY day preset must set start 0, stop 16, grp 1, spc 0 again, or the park stays on four LEDs. Home Assistant starts it at the home's own bedtime with the preset select of all parks. Load the same presets file into each park with a 15 line script: read /map.json from one park for all addresses, then POST presets.json to each /upload.",
+   "needs": "home assistant",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Through 5 mm of print four LEDs may show as four spots instead of one glow; look at the first tile. 11-1 and 11-2 need the full segment back.",
+   "confidence": 0.75
+  },
+  {
+   "id": "11-6",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Park news: a park breathes amber for a minute when the National Park Service posts a NEW closure or danger alert for the real park",
+   "where": "Home Assistant only",
+   "evidence": "The NPS data service is free with a key, 1,000 requests an hour, loaded about every 2 h (older FAQ). Alerts have id, parkCode, title, category (Danger, Caution, Information, Park Closure) and lastIndexedDate (field list from a third party page, web). One request an hour for all parks is enough. A light for 'there is an alert' would be worthless: large parks nearly always have some (memory), so it must react to new ids only. It cannot run on the park: https and a large JSON answer do not fit the heap, and the key would sit in every park.",
+   "evidence_source": "web",
+   "links": [
+    "https://www.nps.gov/subjects/developer/guides.htm",
+    "https://www.nps.gov/subjects/developer/faqs.htm",
+    "https://apify.com/scrupulous_waterbird_m4w/nps-park-alerts.md"
+   ],
+   "gives_owner": "Glacier pulses softly on the shelf on the day a road there is closed, and your phone says which.",
+   "fix": "A scheduled Home Assistant job: GET alerts for the park codes of the set (key in secrets.yaml, as a header), keep Danger and Park Closure, compare ids with the last list; the first run only stores. For a new id: remember the park's preset or effect, choose preset 'News' (slow Breathe, amber), 60 s later go back, and send the title as a notification. Not at night, and not for a park that is off. Keep the list of alerts as an attribute of one sensor, not one sensor each. Check the field names against one real answer first.",
+   "needs": "home assistant",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Amber must not look like the heat guard's or the reset's signals: those are off, dimmed, and blinking red.",
+   "confidence": 0.65
+  },
+  {
+   "id": "11-7",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Where we have been: visited parks glow in full, the others stay in dim moonlight, and the next trip's park fills up LED by LED as the day comes closer",
+   "where": "Home Assistant helpers and two WLED presets",
+   "evidence": "Nothing on the park is missing. WLED 16's built-in effect Percent lights intensity % of the strip (FX.cpp mode_percent), and Home Assistant exposes intensity as a number: 16 LEDs give a step every 6.25 %, about one LED every 6 days for a trip 100 days away. The button cannot be used to mark a visit: it is on the underside of a set that is joined and has 10 joins in its plugs.",
+   "evidence_source": "source",
+   "links": [
+    "https://www.home-assistant.io/integrations/wled"
+   ],
+   "gives_owner": "The set becomes your travel map: one look shows where you have been and how close the next trip is.",
+   "fix": "One toggle helper per park ('been there') and one date helper with a park picker ('next trip'). A 'Travel map' scene: toggle on = preset Visited (warm), off = preset Moonlight (dim blue), the picked park = Percent with number.<park>_intensity = 100 - days left (0 to 100), set once a day. On the day of return set the toggle and start the ripple of 11-1 from that park if it is built.",
+   "needs": "home assistant",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "LED order runs back and forth, so Percent fills the tile in a snake from the front right corner; that is fine.",
+   "confidence": 0.8
+  }
+ ],
+ "checked_ok": [
+  "Flash: 944,896 of 1,044,464 bytes used, about 99 KB free: '90 % full' does not stop small effects. All firmware ideas together are under 10 KB (part compiled, part estimated)",
+  "IRAM: 48 KB mode, 32.7 KB used",
+  "Map turn and side order agree with LED places on the board: turned tiles give the same field (host.cpp)",
+  "Clock in the existing packet adds no packets: 19 parks send about 2 a second",
+  "Sun times checked for four parks on two dates, plausible to the minute"
+ ],
+ "not_checked": [
+  "Nothing was run on an ESP8266; free heap with Wi-Fi and WLED running is not known",
+  "Access point delay is a model; real routers may hold or convert broadcasts",
+  "No live answer from the NPS or Open-Meteo services was read",
+  "Whether Home Assistant's WLED integration accepts WLED 16.0.1 with an added effect was read in its documentation only",
+  "How four or sixteen LEDs look through the print"
+ ]
+}

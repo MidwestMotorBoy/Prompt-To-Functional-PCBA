@@ -1,0 +1,158 @@
+{
+ "role": "12 the map page as the one app",
+ "findings": [
+  {
+   "id": "12-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Replace the map page by one a stranger can use: on/off, brightness, eight ready looks, colors, undo and one plain sentence of what to do now, for all parks or for the ones you tap; the draft is written and works with today's firmware",
+   "where": "firmware/park_map/map_page.h (today's page); draft: /tmp/review/revU/scratch-12/map_new.html, pictures phone-1-all-parks.png, phone-2-one-park-undo.png, new-dark.png, new-warn.png, new-lower.png, new-twenty.png",
+   "evidence": "TODAY, page rendered at 390 x 844 with 7 made-up parks (today-ok.png): no color or look at all; for that a person opens WLED's own page (about 190 effects, one park at a time). No park shows whether it is on. The brightness slider always starts at 128 and sends on:true, so moving it wakes parks that were off. Tapping a park shows 'WLED-aa10df, 192.168..., -79 dBm, park firmware 6'. 'Others off', which cuts the power, sits beside 'All off'. When a message comes, the All on/All off row jumps from y 459 to 543 or 547, so a finger hits something else. Every refresh (2 s) rebuilds the map, and a screen reader loses its place. DRAFT, tested with Playwright against a make-believe set (behave.js): Off button at y 385 in all three cases; one tap for 'all parks warm white' (today about 4 taps in each park), two for 'only Zion blue'; undo gives the exact state back; brightness keeps the differences between parks and leaves dark ones dark; focus stays; no page errors with 7 and 19 parks, light and dark, old and new firmware. SIZE: 26,676 B source, 22,142 B minified, 9,097 B minified + gzip. Today's page is sent and stored unpacked: 8,316 B (3,574 B if packed the same way). Map and setup page packed, compiled and linked with the objects of the last real build: 1,024 B LESS flash than today, same RAM. On the air 9.1 instead of 8.3 kB, sent in 536 B pieces straight from flash, so the 20 kB of free RAM do not matter.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_user": "Anyone in the house opens one page, sees the parks in their real places and colors, taps Campfire, and it happens; if they do not like it, they tap Undo.",
+   "fix": "ORDER ON THE PAGE: (1) one line: 'All 7 parks are fine', or what to do now ('Unplug the charger, lift Zion out and put it back'); (2) the map, each park in its present light, tap one or several; the charger's park has a bolt; (3) 'All parks' or 'Only Zion'; (4) Off | On, Brightness; (5) Looks with pictures: Park colors (each park its own color, from its name), Daylight, Evening, Moonlight, Golden hour, Campfire, Aurora, Lake; (6) One color: 3 whites, 8 colors, free choice; (7) Every day (12-3), hidden while the firmware cannot do it; (8) Help and settings, folded: restart or cut the others, PIN, weak Wi-Fi, home screen. A bar at the bottom says what was done, with Undo for 9 s. Dark mode and letter size follow the phone. NOT ON IT: the word WLED (except in the notice its licence asks for, 17-7, under Help), effect and palette lists, IP numbers, dBm, firmware number, sync, 'Keep this look' (the page saves the look 5 s after the last change, with the same command as that button today). Rename, blink and 'Open' are behind 'More' of one park. HOW: copy map_new.html; pack.js minifies and packs it with the tools WLED's own build uses, fw/pages.py writes the header; the function page() in fw/new/park_map.cpp sends it with Content-Encoding gzip and a tag, so a phone that has it loads nothing again. No new address is needed. mock.js lets you try it on a computer with 1 to 19 pretend parks. IF THERE IS ONLY ONE EVENING: put this page in and nothing else (a second evening to tune the looks on real parks). Then 12-3, then 12-2 when two or three real parks run. Other reviewers' buttons have a place: one picture (9-1, 20-2) as two more looks, 'give away' and 'who made this' (17-4, 17-7) under Help.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Saving by itself writes two small files in each changed park after every round of changes; the 'remember' file of 3-4 / 20-3 would replace that. The looks were chosen from WLED's source (effects 0, 38, 101, 102, 107), nobody has seen them in a park; expect to change two or three.",
+   "confidence": 0.85
+  },
+  {
+   "id": "12-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "One request from the phone for the whole set, passed on by the park that gets it in one 248 byte broadcast: today one tap is up to 37 requests from the phone to 19 parks, and Chrome has announced that it will close that way",
+   "where": "park_map.cpp, park_map.h; today map_page.h line 31 (function all). Draft, compiles and links: /tmp/review/revU/scratch-12/fw/new/; simulation fw/hosttest/order2.cpp",
+   "evidence": "COUNTED with 19 pretend parks: 'All off' = 19 commands + 18 requests that only ask whether the next may come; with the new address 1. CHROME since version 142 asks before a public page may reach a device at home; the permission is refused without a question on http pages, and the team writes 'we plan to extend these protections to cover all cross-origins requests going to destinations on the local network'. A page from park A that calls park B is such a request. No date is given, it may change. If it comes, All on/off reaches only the park that serves the page, also in sets given away that nobody updates. FASTER OR SAFER? About equally fast, clearly safer: it goes on when the phone leaves the room, repeats by itself, and a Wi-Fi button or a phone shortcut can use it (11-6). Simulated with the real structs, packets that wait for the router's next beacon, and the library's queue of only 4 packets, counted from the moment the asked park has the request: 20 parks all lit as told after 0.09 s (half of 300 runs), 0.13 s (95 %); with 10 % of packets lost 0.25 / 0.44 s, worst 0.74; 30 % lost 0.44 / 0.86, worst 1.4; never a wrong park; a router that wakes its sleepers only at every third beacon: 0.32 s without and 0.96 s with 10 % loss (95 %). The asked park knows that all did it after 1.0 to 1.3 s (95 %, 0 to 10 % lost). The simulation also showed that the answers must be 30 ms apart, or the queue drops most of them. BYTES, linked: +2,044 B flash, +20 B RAM, 308 B of heap for at most 4 s; the light of every park in packet and /map.json another +384 B flash, +200 B RAM. The web guard needs no change: the request goes to the page's own park.",
+   "evidence_source": "computed",
+   "links": [
+    "https://developer.chrome.com/blog/local-network-access",
+    "https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access.md",
+    "https://wicg.github.io/local-network-access"
+   ],
+   "gives_user": "All parks change at the same moment, also when somebody taps and walks out of the door.",
+   "fix": "POST /map/set, field c = 24 hex digits for each park: number (6, 000000 = all), what (on 1, off 2, brightness 4, color 8, look 16, blink 32, keep 64), brightness, red, green, blue, effect, palette, speed, strength. Answer 200 at once, 503 while one waits, 400 if malformed. No PIN, as for /json/state today. The main loop broadcasts 'PKW1' + own number + order number + 12 B a park on port 21326, again every 150 ms, without the parks that have answered, for 4 s at most. A park obeys only a park that is joined to it, each order once, and answers every time with the order number in the spare byte of its map packet (place in the list x 30 ms later). /map.json gets set:1 and for each park on, bri, col, fx, pal, sx, ix and, while it has not answered, owes:1: 1.5 kB become 2.0 (7 parks), 4.0 become 5.4 (19). The packet grows from 56 to 76 B at its end, old firmware ignores that; the repo's own map tests pass with the changed header after one test buffer grew from 72 to 96 B. The page already uses the address if set:1 is there and asks each park itself if not. Build it when three real parks run.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "days",
+   "conflicts_with": "8-1 passes on/off and brightness on with one packet to each park in WLED's own format; take one of the two. This one lets every park get another color in the same packet, 8-1 also follows WLED's app and timers: the lead's onStateChange() could fill this same packet. Rename and 'Others off' still go straight to one park; after Chrome's change they would have to be done on that park's own page.",
+   "confidence": 0.7
+  },
+  {
+   "id": "12-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "A switch 'Every day: on at sunset, off at 11 PM' on the map page, one tap for the whole set, also for parks that join later",
+   "where": "map_new.html (row 'Every day', picture new-lower.png); park_map.cpp: POST /map/daily, draft in /tmp/review/revU/scratch-12/fw/new/",
+   "evidence": "TODAY the same takes, in EVERY park, internet time, time zone, latitude and longitude on one settings page, two presets and two timers: WLED has internet time off and the place at 0,0 (wled.h 550, 552, 870, 871), and its timers only start presets. DRAFT: one tap sends one request; the page then says 'on at sunset, today 4:31 PM, off at 11:00 PM' (tested against the make-believe set). A page on http may not ask the phone for its place, so it takes the time zone: sunset can be 40 to 65 min off at the edge of a zone (11-3 computed it); a fixed time can be chosen instead. WATTS: LEDs off saves 0.43 - 16 x 0.6 mA x 5 V (xl.pdf) + 0.045 in U1 and L1 = 0.43 W a park. Sunset to 23:00 is 3.7 to 4.4 h a day over a year (Atlanta, New York, Denver, Chicago, computed), so about 19.6 h dark: -0.35 W on average against a set that is left on, 34 kWh a year at the wall for ten parks; nothing against someone who switches off by hand. While dark the warmest print is about 6 C cooler (known.md: 15 to 18 C per W). BYTES, linked: +2,836 B flash, +52 B RAM, 10 of the 20 new bytes of the map packet.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_user": "The parks light up when it gets dark and go out at bedtime, and nobody has to learn what a preset, a timer or a time zone number is.",
+   "fix": "POST /map/daily: on=1 (empty = no more), at = HH:MM or empty for sunset, off = HH:MM, tz = WLED's number of the zone, utc = minutes if the zone is unknown, lat, lon, time = seconds. The park writes zone, place and internet time into WLED's own settings, the two times into the add-on's; its packet carries them (on 2 B, off 2, place 4, zone 1, offset 1). The park a phone just told leads for a minute, after that the park with the charger: a new or moved park follows within 10 s. /map.json: daily {at, off, clock} and sunset. At the two moments each park fades over a minute. Better than my draft, which acts only at those two minutes: 11-3's rule that a park works out in which part of the day it is and so catches up after a power cut; take that rule with this row, address and packet.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": -0.35,
+   "effort": "days",
+   "conflicts_with": "The same wish as 11-3, 10-3 and 8-3: build one. Guide line 96 (not running with nobody at home until a closed tile was measured): hide the row until then. Fits 1-1 (night rest): the park with the charger keeps the clock and wakes the others. Needs internet for the time, or a phone that opened the page since the last power cut.",
+   "confidence": 0.7
+  },
+  {
+   "id": "12-4",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "The page becomes the app on the phone's home screen: an icon of 1 kB and the address http://parks.local, which stays right when the router gives new numbers or the charger moves",
+   "where": "map_new.html (head), park_map.cpp nameMe() and '/map/icon.png' in /tmp/review/revU/scratch-12/fw/new/; setup_page.h (the sentence 'Then open your park map')",
+   "evidence": "A saved page is only as good as its address. Today it is a number the router may change, or http://wled-aa10df.local/map, which the setup page shows once and which dies when that park is given away. WHAT PLAIN HTTP ALLOWS: iPhone: since iOS 26 every page that is added to the home screen opens as an app in its own window, no manifest needed (WebKit; it says 'any site' and nothing about http); before that the one line apple-mobile-web-app-capable, in the draft. Android: a shortcut with our icon; whether it opens without the address bar on an http page I could not check. Not possible without https: working offline, asking for the place, a real install (memory). .local names open on Android since the Google Play system update of November 2021 (Android 12 or 13 on), and on iPhones. WHAT TO PRINT: 'http://parks.local', 18 characters, a code of 25 x 25 dots, the same for every set ever made, so it can go into the guide before anybody knows the network. An NFC sticker would hold the same text (see not_worth_it). BYTES, linked: name, second-set fallback and '/' leading to the map +816 B flash, 0 RAM; icon 782 B + 258 B.",
+   "evidence_source": "web",
+   "links": [
+    "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+    "https://www.macrumors.com/how-to/save-safari-bookmark-web-app-iphone-home-screen/",
+    "https://www.esper.io/blog/android-dessert-bites-26-mdns-local-47912385"
+   ],
+   "gives_user": "One icon 'Parks' on everybody's phone that still works next year.",
+   "fix": "The park with the charger calls MDNS.setHostname(\"parks\"), and its own name again when it loses the charger; setHostProbeResultCallback sets parks-2 when the name is taken (without it the library then serves no name at all); reset in connected(), because WLED starts the name service anew with every connection. '/' under that name leads to /map. The setup page ends with 'http://parks.local'. Help on the map page says 'tap Share, then Add to Home Screen', and nothing once it runs from there.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "13-4 and 8-1 propose the same name (13-4 with a printed card): build it once. New here: the icon, what iPhones do since iOS 26, the bytes. While a park is called parks.local its wled-xxxxxx.local name does not answer, so the Home Assistant package should ask parks.local.",
+   "confidence": 0.75
+  },
+  {
+   "id": "12-5",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "On an iPhone or iPad that stops at iOS 15, and in other older browsers, today's map page never shows the map: it says 'No answer from this park, trying again.' for ever",
+   "where": "firmware/park_map/map_page.h, lines 31, 33, 42 and 43: AbortSignal.timeout(6000)",
+   "evidence": "AbortSignal.timeout exists on iPhones from iOS 16.0 and in Firefox from 100 (caniuse, read); 3.7 % of all browsing in the world is done without it. Where it is missing, the call itself throws inside try, so catch writes the 'No answer' line every 2 s although the park is fine. Tested: same page, same pretend set, function removed before loading: that line and no map; the draft page shows 'All 7 parks are fine'. An old tablet on the kitchen wall is a likely remote control for such a set, and the text sends its owner to look for a fault in the park.",
+   "evidence_source": "computed",
+   "links": [
+    "https://caniuse.com/mdn-api_abortsignal_timeout_static"
+   ],
+   "gives_user": "Old phones and tablets work too, and nobody searches for a fault that is not there.",
+   "fix": "12-1 has it done. If today's page stays: const T=ms=>{const c=new AbortController;setTimeout(()=>c.abort(),ms);return c.signal} and T(6000) in the four places, about 70 B.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.9
+  },
+  {
+   "id": "12-6",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "The guide says a website cannot send commands to the parks; a plain link can still switch a park on or off or restart it",
+   "where": "setup-guide.md line 192; park_map.cpp, HomeOnly::canHandle; WLED wled_server.cpp 396 (/reset) and 675 (/win)",
+   "evidence": "The guard refuses a foreign Host or a foreign Origin. Browsers send no Origin with a plain GET: a link, a redirect, a picture address. WLED takes commands by GET: http://192.168.1.21/win&T=0 is off, /reset restarts. So a page that guesses home numbers can do that; Chrome 142 and newer asks first for pictures; a link that somebody opens is not covered (memory). Settings, updates and Wi-Fi are not reachable this way (POST, and the PIN), so it is a nuisance and no more.",
+   "evidence_source": "source",
+   "links": [
+    "https://wicg.github.io/local-network-access"
+   ],
+   "gives_user": "The guide promises only what is true.",
+   "fix": "Guide: 'A website cannot change settings. At worst a bad link switches lights or restarts a park.' Leave the code: Wi-Fi buttons and phone shortcuts use the same plain GET (11-6), and no header tells them apart for sure. New commands such as /map/set should accept POST only.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "11-6 offers GET for /map/all: that would open the same way for the whole set; POST only is safer, and the iPhone's shortcut app can send it.",
+   "confidence": 0.85
+  }
+ ],
+ "checked_ok": [
+  "Everyday use needs no PIN today and should not: /json/state is open, only /json/cfg, settings, updates and rename ask for it (wled_server.cpp 428 to 447, park_map.cpp).",
+  "The new page on today's firmware: 7 parks, one look = 7 commands + 6 questions the first time, 7 afterwards; 19 parks without errors.",
+  "The web guard lets a page under http://parks.local or a home number reach the other parks, and refuses foreign sites with an Origin.",
+  "Serving the page costs no RAM: it goes out of flash in 536 B pieces. /map.json for 19 parks (5.4 kB with the new fields) is built in pieces of the same size, never as one block.",
+  "All new firmware together, compiled and linked with the objects of the last real build (method checked: the unchanged file gives 917,083 B against the real 917,003, RAM equal): 923,195 B flash, 49,404 B RAM, so +6.1 kB and +272 B; 121 kB of flash stay free.",
+  "New addresses and fields with bytes: pages packed -1,024; /map/icon.png +1,040; light of each park in packet and /map.json +384 (+200 RAM); POST /map/set +2,044 (+20 RAM); POST /map/daily +2,836 (+52 RAM); parks.local and '/' +816; changed structs +16.",
+  "The repo's own map tests (296 of 296 maps right) pass with the longer packet; one test buffer had to grow."
+ ],
+ "not_checked": [
+  "No real park, no real phone, no iPhone browser: everything ran in Chromium with a pretend set on this computer. The firmware draft compiles and links but never ran.",
+  "How the eight looks and the colors look on the real LEDs under a printed park; the whites are estimated from the LED's data.",
+  "Whether Chrome on Android opens a saved http page without its address bar, and whether an iPhone reads an http address from an NFC sticker.",
+  "When, or whether, Chrome extends its rule to requests between devices at home.",
+  "How long a real request takes while the radio naps: the times are simulated.",
+  "Whether iOS 26 treats a saved http page like an https one: WebKit's text names no such limit."
+ ],
+ "not_worth_it": [
+  "PIN optional (would ask the owner to reopen a decision): it saves four digits once in the life of a set, since everyday use never asks. Without one, a guest or a child could load other firmware or change the heat limit, and passing on Wi-Fi is tied to having one. Keep it.",
+  "NFC sticker on the base: same text as the printed code, but it must be a kind made for metal because the board's copper is right behind it, costs about $0.30 to 0.50 a park (memory), and the park has to be lifted. The code on the card costs nothing.",
+  "Code on the underside of the base: to scan it you lift a live park. Put it on the card, the box or inside a cupboard door.",
+  "Manifest and offline page: they work only over https (memory), and iPhones no longer need a manifest.",
+  "Brightness that follows the finger: 20 parks times several commands a second for a small park computer; sending on release is enough.",
+  "A list of all 190 effects on the page: most show nothing useful on 16 hidden LEDs. 'More', 'Open' still leads to WLED for those who want it.",
+  "Sleep timer button: the daily off time does it for most; WLED's own page has one. It is one line to add if somebody asks.",
+  "A native phone app: two stores, yearly fees and updates, for what one page of 9 kB does."
+ ]
+}

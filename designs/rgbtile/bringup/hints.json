@@ -1,0 +1,557 @@
+{
+ "_doc": "Bring-up facts for the park board, rev V with firmware rev 8. First written 2026-12-31, corrected after the reviews of 2027-01-01 and 2027-01-02 (two), from the design files, the read data sheets and sim/. Nothing tried on hardware.",
+ "sources": [
+  {
+   "id": "usb5",
+   "name": "USB serial adapter, 5 V",
+   "net": "SETUP_5V",
+   "kind": "bench",
+   "v": 5.0,
+   "connector": "J7, six bare holes beside the button's corner: GND, RX, TX, 5V, RST, BTN (a bent pin strip stays in them by itself), or a Tag-Connect TC2030 cable on J8",
+   "i_first_a": 0.35,
+   "i_idle_a": [
+    0.02,
+    0.3
+   ],
+   "ovp_v": 5.2,
+   "why": "The adapter feeds the 4 V line through D10 (J7) or D11 (Tag-Connect): the 3.3 V supply, the module and the dark LEDs. About 3.6 V also leaks backwards through U1 to the 20 V ring; the side contacts stay dead. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V."
+  },
+  {
+   "id": "bench19",
+   "name": "bench supply on the 20 V ring, 19 V",
+   "net": "20V",
+   "kind": "bench",
+   "v": 19.0,
+   "connector": "wires soldered into the TP2 (20V IN) and TP4 (GND) holes from the top, ends flush with the underside. Take the wires out before the board goes into a tile. Not on the side plugs: they stay dead until a neighbor is seen",
+   "i_first_a": 0.1,
+   "ovp_v": 20.0,
+   "i_idle_a": [
+    0.005,
+    0.09
+   ],
+   "why": "First full voltage from a limited supply; 19 V, so that the surge clamp D2 stays idle. The module alone takes about 23 to 34 mA at 20 V, with short peaks near 70 mA. The USB-C socket must stay dead (check USB.dead). Q7 holds Q6 off in this state; the analysis does not follow transistors like Q7, so it is set here (sim/usb_in.py).",
+   "assume": {
+    "Q6": false
+   }
+  },
+  {
+   "id": "usb19",
+   "name": "bench supply through the USB-C socket, 19 V",
+   "net": "VBUS",
+   "kind": "bench",
+   "v": 19.0,
+   "connector": "USB-C breakout plug in J1, CC open",
+   "i_first_a": 0.1,
+   "ovp_v": 20.0,
+   "i_idle_a": [
+    0.005,
+    0.1
+   ],
+   "why": "The way the charger feeds the set, before a real charger, which can give 2 A or more."
+  }
+ ],
+ "rails": {
+  "4V": {
+   "expect_v": 4.02,
+   "tol": 0.045,
+   "why": "TPS54202: 0.596 V x (1 + 27/4.7); 3.85 to 4.21 V with its 0.581 to 0.611 V and 1 % resistors. 4.2 to 4.4 V when a USB serial adapter feeds it"
+  },
+  "3V3": {
+   "expect_v": 3.3,
+   "tol": 0.03,
+   "why": "ME6118A33, 2 %"
+  }
+ },
+ "regulators": {
+  "U1": {
+   "why": "EN divider R1/R2: on from about 13.2 V",
+   "back_diode": true
+  },
+  "U3": {
+   "why": "no enable pin: on with 4 V"
+  }
+ },
+ "program": {
+  "U4": {
+   "how": "power from the charger or the 19 V supply through the USB-C socket; serial adapter with 3.3 V signals on J7: GND, RX, TX, and its RTS to RST and DTR to BTN if it has them; its 5 V wire left off. Then `python load_parks.py <port>` (setup-guide.md, part 1): it loads the newest file beside it, writes the name and listens to the park's own report. NEVER normal WLED: it has no heat guard and no current limit that holds. The LEDs may glow white while it loads",
+   "ok": "the program says GOOD: all LEDs red, green, blue one after the other, the temperature within 3 C of the room, button, charger, flash and Wi-Fi seen. Two blue LEDs beside the charger then breathe: the setup network is open",
+   "idle_max_a": 0.3
+  }
+ },
+ "functional": [
+  {
+   "id": "DUMMY",
+   "kind": "text",
+   "what": "two printed dummy tabs (plug-guide/dummy-tab.stl) and the printed guide: lay a loose plug on each, glue, lower one onto the other ten times",
+   "measure": "by eye and by hand",
+   "expect": {
+    "ok": "plug drops into the guide without force, all eight feet over their marks; the pair goes together from straight above and holds"
+   },
+   "basis": "rgbedge/mech/plug_jig.py",
+   "feeds": "whether the guide and the footprint fit the real part",
+   "group": "order"
+  },
+  {
+   "id": "PIN",
+   "kind": "text",
+   "what": "two plugs 10120045-600LF soldered on scrap boards: join them straight down from above, 1.5 A through one contact for an hour in a small closed box; then 50 joins, and the drop measured again. The force of joining: the maker allows up to 30 N a plug",
+   "measure": "millivolts across the contact, thermocouple beside it, force of joining on a kitchen scale",
+   "expect": {
+    "ok": "under 35 mV (23 milliohm) at both depths, and under 20 C above the room"
+   },
+   "basis": "Amphenol GS-12-1079 rev D: 3.5 A with all six contacts loaded, at most 18 milliohm new and 23 aged, 10 joins, up to 30 N",
+   "feeds": "how the parks are put together, and how often",
+   "group": "order"
+  },
+  {
+   "id": "KNOCK",
+   "kind": "text",
+   "what": "the same two plugs: start them 0.3, 0.6, 0.9 and 1.2 mm out of line, sideways and in depth, and lower one onto the other with one board loose. Then, seated, 1.5 A through a contact while one board is pulled sideways with 20 N, as a cable would",
+   "measure": "calipers; does it find its way in; millivolts across the contact once seated and while pulled",
+   "expect": {
+    "ok": "finds its way from 0.9 mm sideways; under 35 mV at 1.5 A seated, with the boards 0 to 0.6 mm too far apart, and while pulled"
+   },
+   "basis": "Amphenol's 3D model: two tapers of 0.45 mm and 0.1 mm of play; blade and fork overlap from 0 to 0.6 mm too far apart",
+   "feeds": "how freely the print must let the board move",
+   "group": "order"
+  },
+  {
+   "id": "MAKEBREAK",
+   "kind": "text",
+   "what": "on a loose pair of side plugs, the real circuit, 6 uF per park behind it: 20 pulls and 20 joins at 20 V with 1.3 A, then the same on a fresh pair at 23 V, half of them slow and half fast; then 5 joins onto a contact that is already live with empty capacitors behind it",
+   "measure": "scope on contact voltage and current; millivolts at 1.5 A before and after",
+   "expect": {
+    "ok": "no arc longer than 0.1 ms, no welding, still under 35 mV at 1.5 A afterwards"
+   },
+   "basis": "Amphenol's 3.5 A and 125 V say nothing about switching, and it promises only 10 joins. Simulated: 1.2 to 1.4 A is broken, the gap reaches about 9 V; closing onto empty parks peaks at 23 to 46 A, bounce at about 20 A",
+   "feeds": "whether 20 V may be used on this plug at all, and how often parks can be moved",
+   "group": "order"
+  },
+  {
+   "id": "LED",
+   "kind": "text",
+   "what": "ten loose LEDs C26167850 in a chain, 100 nF at each, data from the RX pin of an ESP8266 board with our firmware through 100 ohm, the LEDs on a supply of their own at 3.85, 4.0 and 4.2 V, ground joined: ten minutes each, every color and white, cold from the fridge and hand warm",
+   "measure": "eye; supply current at white; scope on the first data input if there is one",
+   "expect": {
+    "ok": "no flicker and no wrong color at any of the three; white at 3.85 V at least 80 % of the current at 4.2 V"
+   },
+   "basis": "data sheet: a high needs 0.7 x supply, 2.94 V at 4.2 V, the module gives 3.3 V; it gives no curve of the light below 5 V",
+   "feeds": "4 V, or the same board with the 4.8 V parts list (README, LED_SUPPLY)",
+   "group": "order"
+  },
+  {
+   "id": "MAP",
+   "kind": "text",
+   "what": "on a breadboard: two ESP8266 boards with our firmware, each with one side circuit, the listener and the sender, joined through loose contacts on a 20 V supply limited to 0.2 A, a look running and a phone on the page. Pin D7 (GPIO13) of one through 10k to 3.3 V, it is then the park with the charger, of the other to ground. A0 of each with 27k to 3.3 V and 4.7k to ground: without them the heat guard sees a broken sensor and keeps the LEDs dark",
+   "measure": "/map.json on both, scope on one DETECT and one GATE",
+   "expect": {
+    "ok": "over an hour: both parks on the map within 30 s, never a wrong number. Then reset one board: it gets Wi-Fi and PIN from the other within 3 min, through the contact alone. Gate to source stays above 4.5 V during dips. Side off within 20 ms of pulling the HERE wire"
+   },
+   "basis": "sim/map_link.py and firmware/test/test_park_map.cpp; generic transistor models",
+   "feeds": "whether the parks map themselves",
+   "group": "order"
+  },
+  {
+   "id": "HOLDOFF",
+   "kind": "text",
+   "what": "on the same breadboard with R15 = 10k: SAY high 40 us, low 160 us, for a minute; then stop the train by pulling the module's reset",
+   "measure": "scope on GATE against 20 V, and on the 20 V contact",
+   "expect": {
+    "ok": "gate drive under 0.5 V within 0.1 s and the contact dead for the whole minute; side back within 2 s of the reset"
+   },
+   "basis": "sim/hold_off.py, generic transistor models",
+   "feeds": "Restart the others, Others off, and the automatic cut when a park overheats",
+   "group": "order"
+  },
+  {
+   "id": "UPDATE",
+   "kind": "text",
+   "what": "the two boards of S6.MAP with a name, a PIN, Wi-Fi and a look set. Send the firmware file to the second one over Wi-Fi (its page, Config, Security, Update) three times, once while Others off is active on the first. Then try WLED's own file. Last: a Wi-Fi with the password password1, save the Wi-Fi page five times, hold the button 10 s, and read the flash back with esptool (read_flash 0x300000 0xFA000 x.bin)",
+   "measure": "Info page after each update; search x.bin for the password",
+   "expect": {
+    "ok": "after every update name, PIN, Wi-Fi and look are still there and the others stay off; WLED's own file is refused; the password is nowhere in x.bin"
+   },
+   "basis": "read in WLED's source, never tried",
+   "feeds": "whether parks in closed tiles can be repaired over Wi-Fi at all",
+   "group": "order"
+  },
+  {
+   "id": "WIFI",
+   "kind": "text",
+   "what": "signal strength on the Info page, closed tile, 5 m from the router, against a bare ESP-12F in the same place; once alone, once in the middle of a joined set",
+   "measure": "WLED info page",
+   "expect": {
+    "ok": "no more than 6 dB worse"
+   },
+   "basis": "a 20 V strip now runs on the bottom, behind the antenna",
+   "feeds": "whether the ring stays closed there",
+   "group": "first"
+  },
+  {
+   "id": "REG",
+   "kind": "text",
+   "what": "the 3.3 V line with the radio busy (a look running, the page open on a phone)",
+   "measure": "scope on TP3, tip and ring, AC, 20 MHz; 1 us and 1 ms a division",
+   "expect": {
+    "ok": "no steady sine wave between 10 kHz and 1 MHz; never under 3.1 V"
+   },
+   "basis": "ME6118 wants 10 uF or more and has 22 uF; it drops up to 0.4 V at 0.5 A, and the 4 V line may be 3.85 V",
+   "feeds": "C12; whether the 4 V line must be a little higher",
+   "group": "first"
+  },
+  {
+   "id": "D1",
+   "kind": "text",
+   "what": "leakage of D1 when hot: one board, no module fitted or LEDs off, 20 V limited to 0.1 A, D1 warmed to 80 C",
+   "measure": "rise of the supply current against 25 C",
+   "expect": {
+    "ok": "under 2 mA"
+   },
+   "basis": "a Schottky diode always across 20 V near the warmest spot; a leaky one can heat itself",
+   "feeds": "whether D1 stays",
+   "group": "first"
+  },
+  {
+   "id": "BLUE",
+   "kind": "text",
+   "what": "the module's own blue light stays off in normal use",
+   "measure": "look in the dark",
+   "expect": {
+    "ok": "off after start-up"
+   },
+   "basis": "LED data moved to GPIO3",
+   "feeds": "light leaks in the print",
+   "group": "first"
+  },
+  {
+   "id": "LEDS",
+   "kind": "text",
+   "what": "16 LEDs light in order 1 to 16, right colors, LED current 80 mA (Config, Usermods, Park heat guard)",
+   "measure": "WLED, one LED at a time",
+   "expect": {
+    "ok": "numbers match the print on the board, red is red; full white draws about 60 mA more on the 4 V line than black, also with WLED's own brightness limiter switched off"
+   },
+   "basis": "80 mA is the whole; 16 dark LEDs take about 5 to 16 of it",
+   "feeds": "LED type and color order; placement turned the right way",
+   "group": "first"
+  },
+  {
+   "id": "SIDE.touch",
+   "kind": "v",
+   "what": "HERE and DETECT contacts touched to GND and to 20 V with a 1 k resistor: 20 V contact stays dead. Then DETECT to GND with 47k and 100k: the side MAY come on, write down which",
+   "measure": "DMM on the 20 V contact",
+   "expect": {
+    "min": 0,
+    "max": 0.5,
+    "unit": "V"
+   },
+   "basis": "sim/detect_window.py; about 12k to 150k wakes a side",
+   "feeds": "lock-out resistor values",
+   "group": "first"
+  },
+  {
+   "id": "SIDE.join",
+   "kind": "text",
+   "what": "27 k from DETECT to GND turns the side on, 20 V contact live within 70 ms; removing it turns the side off",
+   "measure": "scope on the 20 V contact",
+   "expect": {
+    "ok": "on in 20 to 65 ms, off when removed"
+   },
+   "basis": "sim/seam_lean.py, sim/detect_window.py",
+   "feeds": "R4k values, C4k1",
+   "group": "first"
+  },
+  {
+   "id": "CUTOFF",
+   "kind": "text",
+   "what": "warm RT1 with a hair dryer, LEDs on, thermocouple on RT1. Then lift one end of RT1. Then bridge RT1 with 15k. Then lift one end of R24",
+   "measure": "temperature on the Info page against the thermocouple at 25 and 45 C; when the LEDs dim, go off and return. Also raw volts at TEMP_ADC (the end of R13 nearest R24) with a 10 megohm meter",
+   "expect": {
+    "ok": "reading within 3 C (then set the offset); dims from 47 C, off at 50 C, back at 45 C; RT1 or R24 open: LEDs off within 2 s; bridged with 15k: reads far too hot, LEDs off within 2 s, and after two minutes the map says to unplug. TEMP_ADC 91 / 100 / 109 / 119 / 135 / 153 / 165 mV at 16 / 18 / 20 / 22 / 25 / 28 / 30 C. The reading moves less than 1 C between radio asleep and busy"
+   },
+   "basis": "firmware/park_heat, limit 50, tested on a computer only. 15k gives 0.56 V, a short 1.06 V",
+   "feeds": "PLA safety; the offset setting",
+   "group": "first"
+  },
+  {
+   "id": "WATCHDOG",
+   "kind": "text",
+   "what": "a test build whose main loop stops on a button press: once in a plain endless loop, once in a loop that keeps calling delay(1). LEDs lit before",
+   "measure": "stopwatch, LEDs",
+   "expect": {
+    "ok": "plain: restart within 10 s. With delay: restart within 15 s. LEDs go black at the restart"
+   },
+   "basis": "ESP8266 watchdogs, stallCheck in firmware/park_heat",
+   "feeds": "whether the watchdogs are enough",
+   "group": "first"
+  },
+  {
+   "id": "RESET",
+   "kind": "text",
+   "what": "set another name and the Wi-Fi, charger in. Hold the button at the edge of side 1 for 6 s and let go; then hold it for 10 s",
+   "measure": "LEDs, phone",
+   "expect": {
+    "ok": "6 s: the setup network opens, settings still there. 10 s: red blinking from 7 s, then steady red, restart, setup network open, settings gone, the name given while loading is back"
+   },
+   "basis": "firmware/park_reset",
+   "feeds": "factory reset",
+   "group": "first"
+  },
+  {
+   "id": "USB.dead",
+   "kind": "text",
+   "what": "19 V on TP2 and TP4, nothing in the USB-C socket",
+   "measure": "DMM from D2 (the end with the stripe, VBUS) to GND; then again with 1.8 k across it",
+   "expect": {
+    "ok": "under 0.5 V both times"
+   },
+   "basis": "sim/usb_in.py, 16 corners; an unused socket must stay dead",
+   "feeds": "Q6, R23",
+   "group": "first"
+  },
+  {
+   "id": "USB.in",
+   "kind": "text",
+   "what": "19 V into the socket through a breakout plug, CC open, one park lit",
+   "measure": "DMM from D2 stripe to TP2; current into U6 (idle current with and without R17 tells nothing, so read the supply and take off the 0.25 W of the module). Above about 5 mA into U6: stop and ask, the corner runs hotter than planned",
+   "expect": {
+    "ok": "20 to 170 mV drop; 2 to 12 mA for U6"
+   },
+   "basis": "sim/usb_in.py; CH224A data sheet 1.8 to 12 mA",
+   "feeds": "heat in the park with the charger",
+   "group": "first"
+  },
+  {
+   "id": "USB.two",
+   "kind": "text",
+   "what": "two chargers at once, on two joined parks, one minute; then pull one",
+   "measure": "DMM on the pulled socket",
+   "expect": {
+    "ok": "nothing warm; the pulled socket falls under 0.5 V within a second; the map warns about two chargers"
+   },
+   "basis": "sim/usb_in.py: under 2 mA into the lower charger",
+   "feeds": "what a mistake does",
+   "group": "first"
+  },
+  {
+   "id": "JOINTBAD",
+   "kind": "text",
+   "what": "two joined parks with a strip of thin tape over DETECT (contact 3) of the second one's plug, LEDs on, 0.3 A",
+   "measure": "/map on a phone; temperature of the second park's side transistor",
+   "expect": {
+    "ok": "both parks light; after about 70 s the map names the bad contact, the two LEDs at that side blink red and the LEDs go down to 40 mA; the transistor stays under 80 C"
+   },
+   "basis": "firmware/park_map, tested on a computer only",
+   "feeds": "whether a heating joint is noticed",
+   "group": "first"
+  },
+  {
+   "id": "FIRST",
+   "kind": "text",
+   "what": "the park with the charger, its other three sides covered, 1.0 A drawn through it to another side, LEDs at 80 mA, until two readings 30 minutes apart differ by less than 0.2 C; then the LEDs off for one hour more",
+   "measure": "thermocouples on RT1, on U6, on the board's corner at PEG2 (beside the USB-C socket), on the plastic at a plug; room",
+   "expect": {
+    "ok": "in a 25 C room RT1 about 44 to 50 C, the plastic under 50 C. With the LEDs off the corner at PEG2 stays within about 5 C of that: most of its heat is not the LEDs. Write all of it down"
+   },
+   "basis": "sim/first_park.py on rev R's copper, less the 3.5 to 5 C that rev V saves; the spread is the PD chip, 1.8 to 12 mA by its data sheet",
+   "feeds": "parks per charger; the offset of this park's heat guard; which plastic touches the board",
+   "group": "first"
+  },
+  {
+   "id": "HEAT",
+   "kind": "text",
+   "what": "closed tile with four closed neighbors, LED current 80 then 100 mA, each until two readings 30 minutes apart differ by less than 0.2 C: PLA under the rock, PLA rim at a contact tab, PLA beside the Wi-Fi module's outer edge, the ring's foot at a corner, RT1, room",
+   "measure": "thermocouples",
+   "expect": {
+    "ok": "PLA at or below 45 C at 80 mA; estimate in a 25 C room: rim 38 to 41, RT1 43 to 45"
+   },
+   "basis": "sim/closed_tile.py and sim/rim.py for rev U, less the 3.5 to 5 C that rev V saves",
+   "feeds": "brightness cap, heat limit, how high the park starts",
+   "group": "first"
+  },
+  {
+   "id": "SHIFT",
+   "kind": "text",
+   "what": "two tiles in their PRINTED bases and covers, supply limited to 0.2 A, no shared ground between them but the plug (no second serial adapter): lower one onto the other 3, 6 and 9 mm out of line, both ways. Then the same with bare boards",
+   "measure": "supply current",
+   "expect": {
+    "ok": "in the prints no contact at any place but the right one. Bare boards: nothing warms; the live board's 20 V contact MAY come on, known"
+   },
+   "basis": "contacts are 3 mm apart. One place out, 20 V cannot meet ground; two places out one way DETECT lands on ground and the lock-out holds, the other way it lands on 20 V and the lock-out does not. Only the print prevents that",
+   "feeds": "bump size in the print",
+   "group": "first"
+  },
+  {
+   "id": "OTHERS",
+   "kind": "text",
+   "what": "three joined parks: on the map page of the one with the charger press Others off, wait a minute, Others on; then Restart the others. Then make the far park report heat (limit 35, warm RT1 above 60 C)",
+   "measure": "map page, LEDs",
+   "expect": {
+    "ok": "the other two go dark at once and come back with their names; at the heat report the charger park switches them off by itself, blinks red and says which park"
+   },
+   "basis": "firmware/park_map",
+   "feeds": "the safety cut",
+   "group": "first"
+  },
+  {
+   "id": "NAP",
+   "kind": "text",
+   "what": "input current at 19 V with the LEDs at one steady color, with the 1 ms pause in park_heat.cpp and without it",
+   "measure": "supply current, averaged over a minute",
+   "expect": {
+    "ok": "with the pause clearly less; if not, take it out"
+   },
+   "basis": "WLED does the same only while the LEDs are off; not proven with them on",
+   "feeds": "heat in every park",
+   "group": "first"
+  },
+  {
+   "id": "T0H",
+   "kind": "text",
+   "what": "the LED data at TP5",
+   "measure": "scope, width of the short high pulse",
+   "expect": {
+    "ok": "0.2 to 0.35 us, about 0.31"
+   },
+   "basis": "NPB_CONF_4STEP_CADENCE; LED data sheet page 7 (0 is high for 0.2 to 0.35 us)",
+   "feeds": "flicker margin",
+   "group": "first"
+  },
+  {
+   "id": "MORE",
+   "kind": "text",
+   "what": "three more LEDs of the same kind on TP6, TP7, TP8 with 100 mm of wire, LED count 19 in WLED",
+   "measure": "eye; current on the 4 V line",
+   "expect": {
+    "ok": "they light as 17 to 19 and the whole park stays at the same current limit"
+   },
+   "basis": "top.py, Light in the model",
+   "feeds": "lights inside a model",
+   "group": "first"
+  },
+  {
+   "id": "PLUG",
+   "kind": "text",
+   "what": "every side plug after soldering it in the printed guide, and the four legs of the USB-C socket's shell",
+   "measure": "magnifier; calipers from the board's edge to the plug's body on both ends; meter between neighboring contacts, and from the shell to GND",
+   "expect": {
+    "ok": "body 0.2 mm past the board's edge on both ends, within 0.1 mm of each other, inside the printed corner marks; no bridges; shell joined to GND, its slots filled with solder"
+   },
+   "basis": "rgbedge/mech/plug_jig.py; the factory files put no paste on the plug's pads or in the shell's slots",
+   "feeds": "whether the guide is good enough to solder the other plugs with",
+   "group": "each"
+  },
+  {
+   "id": "SIDE.dead",
+   "kind": "v",
+   "what": "both contacts marked 20V of each side plug (names are printed underneath) with no neighbor, board powered, one second after power comes on (they jump to about 17 V for some 0.2 s, harmless)",
+   "measure": "DMM, 20 V contact to GND on every side",
+   "expect": {
+    "min": 0,
+    "max": 0.5,
+    "unit": "V"
+   },
+   "basis": "side switch off without HERE; R4k3 (470k) pulls it down, 0.47 V at the transistor's highest leakage. About 19 V here means the side transistor is fitted half a turn round",
+   "feeds": "dead until joined, a rule of the owner",
+   "net": "EDGE1",
+   "group": "each"
+  },
+  {
+   "id": "USB.PD",
+   "kind": "text",
+   "what": "the real charger, no other park joined (this is how load_parks.py tests each board)",
+   "measure": "DMM on D2 stripe and TP2, /map.json on a phone",
+   "expect": {
+    "ok": "19 to 21 V within a second; \"charger\":true. A charger without a 20 V output stays at 5 to 15 V: do not use it"
+   },
+   "basis": "CH224A, CFG1 120k",
+   "feeds": "which chargers work",
+   "group": "each"
+  },
+  {
+   "id": "JOINT",
+   "kind": "text",
+   "what": "every joint of the finished group, all parks lit for 10 minutes: voltage from one board to the next, once between the 20V IN test pads, once between the GND test pads",
+   "measure": "DMM, millivolts",
+   "expect": {
+    "ok": "20 V: up to about 230 mV beside the park with the charger at 19 parks, less farther out, above 350 mV bad. GND: up to about 45 mV"
+   },
+   "basis": "two plug contacts side by side, 23 milliohm each at most, the copper and, in 20 V, two side transistors of about 60 milliohm, at 1.3 A",
+   "feeds": "finds a contact that heats up; nothing in the electronics can",
+   "group": "set"
+  },
+  {
+   "id": "SHORT",
+   "kind": "text",
+   "what": "on boards you can spare: a hard short at an open joint of a live pair of parks, with the charger that will be used; then plug the charger in with the short already there, five times",
+   "measure": "watch the charger; finger-safe temperature of Q6 and the side transistor; then SIDE.dead again on both parks",
+   "expect": {
+    "ok": "it cuts off and comes back only when the short is gone; afterwards open sides still read under 0.5 V"
+   },
+   "basis": "no fuses anywhere",
+   "feeds": "the only protection of the set",
+   "group": "spare"
+  },
+  {
+   "id": "REVERSE",
+   "kind": "text",
+   "what": "20 V put on a dark park backwards (TP4 to plus, TP2 to minus), supply limited to 0.5 A, two seconds",
+   "measure": "DMM across D1",
+   "expect": {
+    "ok": "D1 holds about 0.5 V, the park works afterwards"
+   },
+   "basis": "what a slide by 10 mm can do to the dark tile",
+   "feeds": "D1",
+   "group": "spare"
+  }
+ ],
+ "hazards": [
+  {
+   "rule": "The serial adapter's signals must be 3.3 V; only its 5 V wire may carry 5 V",
+   "why": "the module's pins are not 5 V tolerant by its data sheet"
+  },
+  {
+   "rule": "Charger and adapter may be in at the same time",
+   "why": "D10 and D11 let the adapter's 5 V in and nothing out"
+  },
+  {
+   "rule": "Pull the charger's plug before joining or moving parks",
+   "why": "many dark parks joined at once can make the charger cut off"
+  },
+  {
+   "rule": "Nothing conductive may bridge the contacts between joined parks",
+   "why": "only the charger's own limit stops the current there; open sides of parks are dead"
+  },
+  {
+   "rule": "One charger per set",
+   "why": "a second one does nothing useful; Q6 in each park keeps them from feeding each other, in simulation only"
+  }
+ ],
+ "skip_checks": {},
+ "ceiling_waive": {
+  "D4": "SMAJ5.0A is the clamp for a broken U1. It starts to conduct at 6.4 V; at 4 to 5 V it only leaks, under 1 mA (from memory, UNVERIFIED)",
+  "constraints max_v of 4V": "the adapter's 5 V reaches the 4 V line through D10 or D11, which keep 0.5 V or more: 4.75 V at most from 5.25 V"
+ },
+ "functional_groups": {
+  "order": {
+   "title": "Before any order",
+   "setup": "No park board is needed. What to buy (about $30 and the plugs) and how to wire it: `before-the-order.md`."
+  },
+  "first": {
+   "title": "The first board",
+   "setup": "Load and finish ONE park before the others are loaded. Do S0 to S5 and the checks below on it: the LED current and the heat limit found here go into the firmware first, because a park keeps the start values it was loaded with."
+  },
+  "each": {
+   "title": "Every board",
+   "setup": "From S0 to S5 a further board needs only S1's resistance from 20V to GND, once its plugs are on. `load_parks.py` does most of the rest by itself."
+  },
+  "set": {
+   "title": "Every finished set",
+   "setup": "All parks joined on the table, covers off."
+  },
+  "spare": {
+   "title": "On a board that may die",
+   "setup": "Last, or never with the only board."
+  }
+ }
+}

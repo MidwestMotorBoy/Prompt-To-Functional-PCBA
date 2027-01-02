@@ -1,0 +1,129 @@
+{
+ "role": "12 firmware and setup",
+ "findings": [
+  {
+   "id": "12-1",
+   "severity": "should_fix",
+   "title": "The 240 mA ceiling can be lost for good from WLED's LED page: unticking the brightness limiter leaves no current limit, while the guard believes it set one",
+   "where": "firmware/park_heat/park_heat.cpp:50-51 (clamp); WLED 16.0.1 wled00/bus_manager.cpp:1447-1480 (initializeABL), :1481-1525 (applyABL), wled00/data/settings_leds.htm:164, wled00/set.cpp:184 and :404, wled00/wled.cpp:82-232",
+   "evidence": "WLED limits current only while BusManager::_useABL is true. That flag is set only by initializeABL(), called once from finalizeInit() (FX_fcn.cpp:1292). Unticking 'Enable automatic brightness limiter' submits MA=0 and per-output 0, so initializeABL() finds _gMilliAmpsMax==0 and bus max 0 and leaves _useABL=false. WLED then saves maxpwr 0 (wled.cpp:217-232, same pass). The guard afterwards writes _gMilliAmpsMax=240 but never calls initializeABL(), so applyABL() is skipped. At the next boot cfg maxpwr 0 is loaded and beginStrip() runs before usermod setup() and loop(): false again. It is a race: if the web request lands between the re-init and the usermod loop, the clamp wins; most of WLED's yield() calls are after the usermod loop (wled.cpp:82 on) and before line 217, so losing is the likely order. Order model: scratch-12/abl.py. Second way, without a race: LED mA = 0 (allowed once the limiter is off), or a small custom mA value such as 1, makes the estimate zero or 36 times too low; the guard never checks it.",
+   "evidence_source": "computed",
+   "consequence": "Full white is then 16 x 36 = 576 mA instead of 80 (160 at most): about 2.9 W of LEDs per tile, and 10 such parks exceed the 30 W charger that the guide calls enough. The README and the setup guide say that no setting passes 240. Only the thermistor guard is left. The app still shows a limit of 240.",
+   "fix": "In the usermod, do not rely on WLED's limiter. In handleOverlayDraw() add up the 16 pixel colors, estimate mA at a fixed 36 mA per LED, and lower the brightness to stay under our own cap. Keep the clamp as a second limit and, when it acts or when !BusManager::_useABL, also call BusManager::initializeABL(), and put the LED current back to 36. Add a check: untick the limiter, save, reboot, full white, measure the 5 V current.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.88
+  },
+  {
+   "id": "12-2",
+   "severity": "should_fix",
+   "title": "Between 45 and 50 C the heat guard hardly dims bright or white tiles; they stay at full allowed current and then switch off",
+   "where": "firmware/park_heat/park_heat.cpp:68-70 and park_heat.h:50-54 against WLED bus_manager.cpp:276-290 (setPixelColor) and :1498-1520 (applyABL)",
+   "evidence": "The guard scales the brightness first; WLED then adds up the scaled colors and limits them to (maximum current - 80) mA. As long as the scaled request is above 80 mA the limiter gives the full 80 mA back. Requested for full white: 16 x 36 + 16 = 592 mA, so the scale must fall below (80-16)/576 = 0.11, and the guard's lowest step is 26/255 = 0.10. Recalculated with WLED's own integer arithmetic (scratch-12/dim.py), 160 mA setting, brightness 255, white, estimated mA at 44 / 47 / 49 / 49.9 C: 79 / 77 / 72 / 66. White at brightness 128: 77 / 75 / 68 / 34. WLED's default orange at 128: 71 / 67 / 37 / 15. The unit test only checks the number dim(), not the current.",
+   "evidence_source": "computed",
+   "consequence": "The promised 'that park dims itself' does not work for the brightest settings: LED heat is unchanged up to the limit, then the tile goes dark at 50 C, returns at 45 C and repeats. README rev R puts the charger park at 50 C in the worst case with 10 parks, so this is a case a user can meet. The cut-off at the limit itself still works.",
+   "fix": "Scale the allowed current, not only the brightness: with the usermod's own estimate (fix of 12-1), brightness = min(wanted, cap x dim/255 / estimate). Add a test on the resulting mA. Do not write a lowered value into setMilliampsMax(): any settings save would store it.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  },
+  {
+   "id": "12-3",
+   "severity": "should_fix",
+   "title": "WLED's LED page will not save 160 mA: it demands 250 or more, which our firmware turns into 240, twice the LED current tiles should start with",
+   "where": "setup-guide.md part 3; WLED 16.0.1 wled00/data/settings_leds.htm:191 (MA.min = 250), :1004-1023 (form with type=submit, no novalidate), :165 (checkValidity); firmware/park_heat/park_heat.cpp:26 and :51",
+   "evidence": "The page shows the running value 160 in a number field with min=250, so the browser refuses Save for any change on that page (color order, button, LED count). What can be entered is 250 or more, which the guard clamps to 240 (160 mA of LEDs), or limiter off (see 12-1). Values 81 to 249, including the guide's 160, cannot be entered there. README's own table for a hollow park with four neighbors gives 56 C at U6 (RT1's spot) for 160 mA of LEDs in a 25 C room, over the 50 C limit.",
+   "evidence_source": "computed",
+   "consequence": "The first time an owner saves anything on that page the tile goes from 80 to 160 mA of LEDs, then cycles off on heat. The guide's advice to raise it in steps after measuring cannot be followed.",
+   "fix": "Move the limit into the heat guard's own settings, for example 'LED current', start 80, 20 to 160 mA, enforced as in 12-1, and let WLED's field stand at 250. Change the guide: do not use WLED's maximum current field.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  },
+  {
+   "id": "12-4",
+   "severity": "should_fix",
+   "title": "The guide says later updates come from the WLED app or Home Assistant, but neither can update this firmware",
+   "where": "setup-guide.md end of part 1 ('Every later update goes over Wi-Fi from the WLED app or Home Assistant'); firmware/README.md; firmware/platformio_override.ini WLED_RELEASE_NAME PARK",
+   "evidence": "WLED's update page looks for a release file ending in _<version>_PARK.bin (wled00/data/update.htm:96) and none exists; here the build also has no git origin, so WLED_REPO is 'unknown' (pio-scripts/set_metadata.py:15) and the page hides the button. ota_update.cpp refuses a file with another release name unless 'Ignore firmware validation' is ticked. Home Assistant's WLED code (home-assistant/core components/wled/update.py and frenck/python-wled wled.py, read on 2027-01-02) removes the update entity without a repo and otherwise offers only versions that have a file for the device's release name. The guide contradicts itself eight lines earlier.",
+   "evidence_source": "web",
+   "consequence": "The owner finds no update, or ticks 'ignore' and loads normal WLED: heat guard, 240 mA clamp, map and hard reset are gone and nothing watches the temperature. Security fixes of WLED do not reach the parks.",
+   "fix": "Replace the sentence: updates are our own park-wled-*.bin, loaded by hand at http://<park>/update, one park at a time; never tick 'Ignore firmware validation'; turn off or ignore WLED updates in Home Assistant. Keep each released .bin with its version name. Automatic updates would need a public repo with WLED_*_PARK.bin files and WLED_REPO set.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.93
+  },
+  {
+   "id": "12-5",
+   "severity": "should_fix",
+   "title": "The guide powers the whole set first, so up to 19 parks open the same network WLED-AP at the same address and the owner cannot tell which one is being set up",
+   "where": "setup-guide.md part 2 steps 1 to 3; firmware/platformio_override.ini (no WLED_AP_SSID_UNIQUE); WLED wled00/wled.h:1028-1040, wled00/wled.cpp:655",
+   "evidence": "Step 1: join the tiles, plug in, then 'do one park at a time'. Every unconfigured park runs an access point WLED-AP / wled1234 at 4.3.2.1. A phone picks the strongest or moves between them, because name and password are the same. Step 3 names 'the park' and asks to write that name on the NAME line, but the NAME line is on the underside (board file, B.SilkS at 150,121) of a tile that is already joined and not identified. The map does not help yet: it needs Wi-Fi and names.",
+   "evidence_source": "computed",
+   "consequence": "Names end up on the wrong tiles, a settings page can be opened on one park and saved on another, and sorting it out costs plug cycles on connectors promised for 10 joins.",
+   "fix": "Add -D WLED_AP_SSID_UNIQUE to build_flags (WLED then uses WLED-<last 6 of the MAC>; adjust the guide). Move Wi-Fi and naming into part 1: with the serial adapter still giving 5 V, one loose park at a time, write the name on the underside, then join. Nothing on the board changes.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  },
+  {
+   "id": "12-6",
+   "severity": "improve",
+   "title": "The offset setting lets the board reach 65 C although code and README say no setting passes 60 C",
+   "where": "firmware/park_heat/park_heat.h:10 and :20-24, :41-42; README.md rev K",
+   "evidence": "tempC = t + offsetC, offset may be -5, limit may be 60: cut-off at t = 65 C measured at RT1. load(60,5,-5) is accepted. Start values (50, 0) are not affected.",
+   "evidence_source": "computed",
+   "consequence": "The fixed ceiling at PLA's softening point is 5 C softer than stated.",
+   "fix": "Cut off on either: tempC >= limitC or the uncorrected t >= 60. Add the case to test_park_heat.cpp.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  },
+  {
+   "id": "12-7",
+   "severity": "improve",
+   "title": "First firmware goes through four empty holes with nothing in them to hold a cable, and the guide does not say so",
+   "where": "setup-guide.md parts 0 and 1; J7 at 153 to 160.62, 82.0; top.py:87 'nothing fitted'",
+   "evidence": "J7 is four 1.0 mm holes, 'DNP SETUP'. Part 0 solders only the module and SW1. Part 1 says 'connect the adapter to the four holes'. A loose jumper pin (0.64 mm) in a 1.0 mm plated hole does not touch reliably, for a whole flash at 115200 baud, while BUTTON on the other side is held.",
+   "evidence_source": "computed",
+   "consequence": "A newcomer is stuck at the first powered step, or gets failed flashes, 3 to 19 times over.",
+   "fix": "Name the tool in the parts list: a 4 pin pogo clip of 2.54 mm pitch, or a 1x4 header put in from above and pressed sideways while loading, or the Tag-Connect cable. Do not solder a header: say whether it would hit the print.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.75
+  },
+  {
+   "id": "12-8",
+   "severity": "improve",
+   "title": "Two sets on one home network break the map: only the first set is placed, and 24 parks are the most in total",
+   "where": "firmware/park_map/park_map.h:67 (MAX = 24), :74 (a full table drops new parks), :82-105 (solve starts from one root only); setup-guide.md 'The map'",
+   "evidence": "All parks in the same subnet send to UDP 21326 and land in one table. solve() walks only from one root (charger first, then lowest number), so every park of a second set stays placed=false. The guide allows 19 in a set, so two sets can be 38. With a full table take() returns false for a new park, its own entry included.",
+   "evidence_source": "computed",
+   "consequence": "The second set is listed as 'Not placed yet', which the guide explains as bad contacts, so the owner takes good joints apart. Above 24 each park shows a different selection.",
+   "fix": "Keep only the parks connected to this one (walk from itself, then turn the map to the charger), or draw each group beside the other. Say the limit in the guide. Add a two-set case to test_park_map.cpp.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.85
+  }
+ ],
+ "checked_ok": [
+  "Both unit tests compiled and passed here (park_heat all; park_map 271 of 271 maps, 0 wrong numbers)",
+  "build/park-wled-16.0.1.bin is byte-identical to the local build output, and that build tree's usermod sources equal the ones in the repo",
+  "GPIO use against out/netlist.json: SAY 16, HEARD1-4 on 14/12/4/5, CHARGER 13, LED 3, BUTTON 0, GPIO15 low, GPIO2 high: module pads and code agree",
+  "GPIO16 high at boot or stuck high cannot hold the sides off: C15 (10 nF) passes only the edge",
+  "Heat guard hook runs before WLED writes pixels, also for live data (FX_fcn.cpp:1705 callback, then setPixelColor); LEDs stay dark until five readings are in",
+  "First boot: 160 mA is set in usermod setup() and saved after it (wled.cpp:501-504), with WLED's limiter active from the default 850",
+  "Extra watchdog: armed at the first loop, runs from the system timer, so it catches a loop that still yields; a loop that does not yield falls to the chip's own watchdogs",
+  "Restart by the extra watchdog counts as a software reset, so WLED's crash-loop handling does not erase settings",
+  "Map packets: size and magic checked, name cut to 23 characters, JSON escaping fits its 50 byte buffer, page uses textContent (no script injection). Any device on the LAN can still fake parks; effect is limited to the map picture",
+  "Flash: 942 kB image, 4m1m layout, room for over-the-air load. Static RAM 49 kB of 80 kB, park_map 1.7 kB of it",
+  "Hard reset reads the pin itself; stuck button cannot loop it (must be seen released first)"
+ ],
+ "not_checked": [
+  "Nothing ran on an ESP8266: free heap with the map page open, dip detection under Wi-Fi load, real reset time",
+  "Whether the chip starts normally if BUTTON (GPIO0) is still held when the hard reset restarts it; waiting for release before ESP.reset() would settle it",
+  "ESP8266 analog input error from part to part (no number in the supplied sheets)",
+  "web.esphome.io was not opened with the real file; Home Assistant was read as source code, not run",
+  "Firmware was not rebuilt from scratch"
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "role": "15 cost and part count",
+ "findings": [
+  {
+   "id": "15-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Buy and solder side plugs only where two parks will meet, not on all four sides.",
+   "where": "J11,J21,J31,J41; cost-breakdown.md row 'Side plugs'; setup-guide.md",
+   "evidence": "Plugs needed = 2 x seams. 3 in a row: 2 seams, 4 of 12 sides. 5 as 2x2+1: 5 seams, 10 of 20. 10 as 2x5: 13 seams, 26 of 40. 19 as 4x5 less a corner: 29 seams, 58 of 76. With 4 spares kept and the breakdown's tiers ($0.96 to 1.10): buy 8/14/30/62 instead of 16/24/44/80, saves about $8/10/13/15 and 8/10/14/18 plugs of hand soldering. Circuit: a side with no plug is the same as an open side. In side_circuit.py DETECT then floats, R4k4 holds Q4k on, the gate stays at the bus, Q1..4 off. 20 V, ground and Wi-Fi of the park do not use that connector otherwise. All seams of the chosen shape stay, so the ring and its current sharing stay.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_owner": "The same lit set for less money and a third less soldering; a missing plug can be added later.",
+   "fix": "Guide: draw the layout first, mark the joined sides, solder those plus the spares. Keep the rest of the pads bare (no solder paste there, so they stay usable). The charger park's side 1 must be one of the free sides.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": -0.8,
+   "effort": "hours",
+   "conflicts_with": "Rearranging the set later needs more plugs soldered; 10 joins are promised anyway.",
+   "confidence": 0.85
+  },
+  {
+   "id": "15-2",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "The '3 parks' price probably cannot be bought: JLCPCB support says it assembles 2 boards of an order or all of them.",
+   "where": "cost-breakdown.md column '3 parks', fab/ORDER-NOTES.md",
+   "evidence": "JLCPCB support on its sister site's forum: 'Now we only support 2 or all selection' (old post, undated; check on the form). Least board order is 5. So 3 parks means 5 assembled: from the table, 5-park boards without plugs and with 4 instead of 6 modules = 132 - 25.78 - 1.35 x (12.89 - 8.60) = $100, against 107 - 17.18 = $90 for 3. So about $11 more, with two assembled spares. For 19 the board count is likely 20: about $5 to 6 more (19-park and 10-park totals differ by $5.40 a board without plug and module).",
+   "evidence_source": "web",
+   "links": [
+    "https://easyeda.com/forum/topic/Assembly-QTY-choice-restriction-2b4b5f7004e247fab0fd1e02301e8085"
+   ],
+   "gives_owner": "No surprise at the order form, and two spare boards for a first build that will need them.",
+   "fix": "In the cost table replace the 3 column by '5 assembled, 3 finished' and 19 by 20 assembled. Order notes: assemble all.",
+   "needs": "order notes",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.7
+  },
+  {
+   "id": "15-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Replace the LED level shifter U5 by two small transistors that carry no loading fee.",
+   "where": "U5, C9, R10; top.py section 'LED data, 3.3 V to 5 V'",
+   "evidence": "U5 (C7484, extended) costs $3.07 an order plus $0.14 each. Two BSS138 (C7420339, preferred, 495,921 in stock, $0.027) and two 1k (C21190, already in the BOM) as two inverters in a row: GPIO3 to gate A, drain A with 1k to 5 V to gate B, drain B with 1k to 5 V to R10. Saves with duty $4.5/4.7/5.3/6.4 for 3/5/10/19 parks. ngspice (scratch-15/ls.cir, level 1 model, 3.0 V input, threshold 0.5 to 1.7 V, 20 and 60 pF load; the real LED_DATA track is 11 mm): WLED's 312 ns zero pulse arrives as 229 to 334 ns, its 937 ns one pulse as 855 to 959 ns. The LED sheet allows 200 to 400 and 550 to 1200 ns. High level above 4.9 V against 3.5 V needed. README says a transistor shifter has too little margin: true for one stage or MMBT3904, whose storage time eats the pulse, not for this one. It loads the serial adapter's line no more than U5 does, and GPIO3 low still means LED line low.",
+   "evidence_source": "computed",
+   "links": [
+    "https://jlcpcb.com/help/article/pcb-assembly-price"
+   ],
+   "gives_owner": "About $5 less per order, same light.",
+   "fix": "Two BSS138, two 1k, drop U5 and C9, keep R9 and R10. Heat: about 25 mW per park all the time (5 V across one 1k). Area about 10 mm2 more. Scope the first LED's input at bring-up (TP5). Only worth it if the board is being changed anyway.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": -0.53,
+   "effort": "a day",
+   "conflicts_with": "Any change that re-routes near U5.",
+   "confidence": 0.6
+  },
+  {
+   "id": "15-4",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Order the whole set in one go; a pilot of 5 and a second order costs about $80 to 105 more when the boards work.",
+   "where": "fab/ORDER-NOTES.md, cost-breakdown.md",
+   "evidence": "Fixed cost per order: setup and stencil 9.71 + seven fees 21.49 + boards 8 = 39.2, x 1.35 = $53, plus $20 to 45 shipping. Boards alone, without plugs and modules, from the table: 5 = $89, 10 = $117, 14 = about $138, 19 = $165. Pilot then rest: 10 parks +$81 to 106 if good, saves $28 if a respin is needed, so a pilot pays only above about 75 % chance of a respin; 19 parks +$82 to 107 against $77 saved, above about 52 to 58 %. Modules and plugs can wait until one board works, so they are not at risk. Assumes a respin's own cost is the same either way.",
+   "evidence_source": "computed",
+   "links": [
+    "https://jlcpcb.com/help/article/pcb-assembly-price"
+   ],
+   "gives_owner": "Does not pay twice for setup, fees and shipping, and has boards to spare.",
+   "fix": "Before any order do the loose plug tests (about $10 of plugs). Then one order for the set. Build and test one park fully, only then solder the others. For 19 it is close to even: choose the pilot if waiting is no problem.",
+   "needs": "order notes",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Advice to order a small first batch for reasons other than money.",
+   "confidence": 0.6
+  },
+  {
+   "id": "15-5",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "The LEDs are rated to be soldered within 24 hours of opening the bag; nothing in the order notes asks for baking.",
+   "where": "D101 to D404, C22461793; fab/ORDER-NOTES.md",
+   "evidence": "xl.pdf page 1: moisture level 5; handling page: solder within 24 hours after opening, else bake at 60 C for 24 hours. JLCPCB offers component baking (60 C, 48 h) and says to choose it or note it in the remarks. One moist LED that fails breaks the data chain for all after it, 16 in a row. Price and whether Economic offers it: not found.",
+   "evidence_source": "datasheet",
+   "links": [
+    "https://jlcpcb.com/help/article/how-to-prevent-pcba-led-failure-after-soldering"
+   ],
+   "gives_owner": "Fewer dead LEDs, which are hard to replace by hand on a finished board.",
+   "fix": "Order notes: pick component baking for C22461793 if the form offers it without moving the order to Standard; otherwise write it in the remarks. Spend up to a few dollars on this, not $79 on Standard.",
+   "needs": "order notes",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.6
+  }
+ ],
+ "checked_ok": [
+  "SAVINGS TABLE, US dollars with 35 % duty, for 5 / 10 / 19 parks: plugs only at seams 10/13/15; U5 to two BSS138 4.7/5.3/6.4; both 15/18/21 (of 132/188/291). Merging resistor or capacitor lines: 0. Not worth it: USB-C parts left off all but one park, below.",
+  "Loading fees: 7 extended lines x 3.07 x 1.35 = $29 per order, independent of count. Preferred parts are exempt on Economic (JLCPCB FAQ).",
+  "Merging R and C values saves nothing: all are basic or preferred, no fee per line, about $0.002 each, $0.0016 a joint. R16 in 0402 is free as well.",
+  "USB-C parts left off all parks but one: saves at most $3/8/15 of parts for 5/10/19, but one order has one parts list, so it needs a second order with its own $53 and shipping. Loses money.",
+  "U1 and L1: XL1509-5.0 (basic) needs a far larger coil, also extended, and a diode, and runs warmer; TPS54331 (preferred) is rated 28 V, below D2's 32.4 V clamp. No free 4.7 uH power coil exists in the offline catalogue. Keep.",
+  "RT1: no free thermistor in the catalogue; a transistor as sensor was rejected before (10 C error) and it is the only heat guard. Keep.",
+  "No free 5050 addressable LED, USB-C socket or 20 V PD chip in the catalogue. Keep.",
+  "Board is 96.8 x 97.5 mm, 2 layers, inside the 100 x 100 mm low price band; shrinking gains nothing.",
+  "Standard assembly costs about $79 more per order with duty and buys only white with lead-free solder; white with leaded solder on Economic costs nothing extra."
+ ],
+ "not_checked": [
+  "Live prices, duty and the order form (no contact with the fab): 2-or-all rule, baking price, bare board price at 10 and 20",
+  "BSS138 datasheet: capacitances and threshold in the simulation are assumed ranges",
+  "Layout room for the two transistors: only bounding boxes looked at",
+  "Digi-Key price steps between the quantities in the breakdown"
+ ]
+}

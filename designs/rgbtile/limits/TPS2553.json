@@ -1,0 +1,6 @@
+{"part": "TPS2553-1", "pdf": "tps2553.pdf", "pdf_about": "(TI SLVS841G, October 2026, read 2026-12-31)",
+ "abs_max": [{"pins": ["IN", "OUT", "EN", "ILIM", "FAULT"], "max_v": 7, "page": 5, "quote": "Voltage range on IN, OUT, EN or EN, ILIM, FAULT –0.3 7 V"}],
+ "rec_max": [{"pins": ["IN", "EN"], "max_v": 6.5, "page": 5, "quote": "Input voltage, IN 2.5 6.5 V"}],
+ "cap_on": [{"pins": ["IN"], "min_uf": 0.1, "page": 5, "quote": "Input de-coupling capacitance, IN to GND 0.1"}],
+ "facts": {"LOAD_SWITCH": {"value": 1, "unit": "", "page": 1, "quote": "Precision Adjustable Current-Limited Power-Distribution Switches: passes IN to OUT, regulates nothing (read by the bring-up planner)"}},
+ "notes": ["The -1 type latches off about 7.5 ms after the limit is reached, until EN is toggled or power is cycled (8.3.1).", "Limit with 33k from equations 1 to 3 (8.5.1): 723 / 786 / 859 mA minimum / nominal / maximum."]}

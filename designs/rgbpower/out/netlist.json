@@ -1,0 +1,436 @@
+{
+ "comps": {
+  "B11": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ"
+   },
+   "footprint": "rgbset:SidePost_SMTWE2060MTJ",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 15,
+   "section": "Contacts, always live",
+   "value": "post 20V"
+  },
+  "B12": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ"
+   },
+   "footprint": "rgbset:SidePost_SMTWE2060MTJ",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 16,
+   "section": "Contacts, always live",
+   "value": "post SILENT"
+  },
+  "B13": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ"
+   },
+   "footprint": "rgbset:SidePost_SMTWE2060MTJ",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 17,
+   "section": "Contacts, always live",
+   "value": "post GND"
+  },
+  "C1": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C13585",
+    "MPN": "CL31A106KBHNNNE"
+   },
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lib": "Device:C",
+   "order": 2,
+   "section": "USB-C input",
+   "value": "10u 50V"
+  },
+  "C2": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 3,
+   "section": "USB-C input",
+   "value": "100n 50V"
+  },
+  "C3": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C15849",
+    "MPN": "CL10A105KB8NNNC"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 8,
+   "section": "Asks the charger for 20 V",
+   "value": "1u 50V"
+  },
+  "D1": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C19077575",
+    "MPN": "SMBJ20A",
+    "Notes": "one-way surge clamp, drawn as a zener"
+   },
+   "footprint": "Diode_SMD:D_SMB",
+   "lib": "Device:D_Zener",
+   "order": 1,
+   "section": "USB-C input",
+   "value": "SMBJ20A"
+  },
+  "D2": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C89811",
+    "MPN": "NCD0603Y2"
+   },
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "lib": "Device:LED",
+   "order": 5,
+   "section": "USB-C input",
+   "value": "yellow USB"
+  },
+  "J1": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C52711237",
+    "MPN": "HH 6P TYPE-C(Y026X)"
+   },
+   "footprint": "rgbset:USB_C_6P_HH-Y026X",
+   "lib": "Connector:USB_C_Receptacle_PowerOnly_6P",
+   "order": 0,
+   "section": "USB-C input",
+   "value": "USB-C 6P"
+  },
+  "J11": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C56124464",
+    "MPN": "BAT-03P30H54Y",
+    "Notes": "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads"
+   },
+   "footprint": "rgbset:SideSpring_BAT-03P30H54Y",
+   "lib": "Connector_Generic_MountingPin:Conn_01x03_MountingPin",
+   "order": 13,
+   "section": "Contacts, always live",
+   "value": "battery springs"
+  },
+  "J12": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C56124464",
+    "MPN": "BAT-03P30H54Y",
+    "Notes": "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads"
+   },
+   "footprint": "rgbset:SideSpring_BAT-03P30H54Y",
+   "lib": "Connector_Generic_MountingPin:Conn_01x03_MountingPin",
+   "order": 14,
+   "section": "Contacts, always live",
+   "value": "battery springs"
+  },
+  "R1": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 4,
+   "section": "USB-C input",
+   "value": "10k 1%"
+  },
+  "R2": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C25808",
+    "MPN": "0603WAF1203T5E",
+    "Notes": "120k asks for 20 V"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 7,
+   "section": "Asks the charger for 20 V",
+   "value": "120k 1%"
+  },
+  "R415": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 12,
+   "section": "Contacts, always live",
+   "value": "27k 1%"
+  },
+  "R419": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 11,
+   "section": "Contacts, always live",
+   "value": "22k 1%"
+  },
+  "TP2": {
+   "block": "Power",
+   "fields": {},
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "lib": "Connector:TestPoint",
+   "order": 9,
+   "section": "Output",
+   "value": "20V"
+  },
+  "TP3": {
+   "block": "Power",
+   "fields": {},
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "lib": "Connector:TestPoint",
+   "order": 10,
+   "section": "Output",
+   "value": "GND"
+  },
+  "U1": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C42459160",
+    "MPN": "CH224A"
+   },
+   "footprint": "rgbset:CH224A_HandSolder",
+   "lib": "rgbpower:CH224A",
+   "order": 6,
+   "section": "Asks the charger for 20 V",
+   "value": "CH224A"
+  }
+ },
+ "nc": [
+  [
+   "J11",
+   "2"
+  ],
+  [
+   "J11",
+   "MP"
+  ],
+  [
+   "J12",
+   "1"
+  ],
+  [
+   "J12",
+   "3"
+  ],
+  [
+   "J12",
+   "MP"
+  ],
+  [
+   "U1",
+   "10"
+  ],
+  [
+   "U1",
+   "2"
+  ],
+  [
+   "U1",
+   "3"
+  ]
+ ],
+ "nets": {
+  "20V": [
+   [
+    "B11",
+    "1"
+   ],
+   [
+    "C1",
+    "1"
+   ],
+   [
+    "C2",
+    "1"
+   ],
+   [
+    "C3",
+    "1"
+   ],
+   [
+    "D1",
+    "1"
+   ],
+   [
+    "J1",
+    "A9"
+   ],
+   [
+    "J1",
+    "B9"
+   ],
+   [
+    "J12",
+    "2"
+   ],
+   [
+    "R1",
+    "1"
+   ],
+   [
+    "R419",
+    "1"
+   ],
+   [
+    "TP2",
+    "1"
+   ],
+   [
+    "U1",
+    "1"
+   ],
+   [
+    "U1",
+    "8"
+   ]
+  ],
+  "CC1": [
+   [
+    "J1",
+    "A5"
+   ],
+   [
+    "U1",
+    "7"
+   ]
+  ],
+  "CC2": [
+   [
+    "J1",
+    "B5"
+   ],
+   [
+    "U1",
+    "6"
+   ]
+  ],
+  "GND": [
+   [
+    "B13",
+    "1"
+   ],
+   [
+    "C1",
+    "2"
+   ],
+   [
+    "C2",
+    "2"
+   ],
+   [
+    "C3",
+    "2"
+   ],
+   [
+    "D1",
+    "2"
+   ],
+   [
+    "D2",
+    "1"
+   ],
+   [
+    "J1",
+    "A12"
+   ],
+   [
+    "J1",
+    "B12"
+   ],
+   [
+    "J1",
+    "SH"
+   ],
+   [
+    "J11",
+    "1"
+   ],
+   [
+    "R2",
+    "2"
+   ],
+   [
+    "R415",
+    "2"
+   ],
+   [
+    "TP3",
+    "1"
+   ],
+   [
+    "U1",
+    "11"
+   ]
+  ],
+  "HERE1": [
+   [
+    "J11",
+    "3"
+   ],
+   [
+    "R415",
+    "1"
+   ]
+  ],
+  "LED_USB": [
+   [
+    "D2",
+    "2"
+   ],
+   [
+    "R1",
+    "2"
+   ]
+  ],
+  "PD_CFG": [
+   [
+    "R2",
+    "1"
+   ],
+   [
+    "U1",
+    "9"
+   ]
+  ],
+  "PD_DPDM": [
+   [
+    "U1",
+    "4"
+   ],
+   [
+    "U1",
+    "5"
+   ]
+  ],
+  "SILENT1": [
+   [
+    "B12",
+    "1"
+   ],
+   [
+    "R419",
+    "2"
+   ]
+  ]
+ }
+}

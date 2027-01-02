@@ -202,7 +202,7 @@ class Sheet:
         self.txt(self.title_text, 6, 5.4, 4, (0, 0, 0), bold=True)
         w = tw(self.title_text, 4) / U * 1.06 + 9
         self.txt(tag, w, 5.9, 2.4, self.side, bold=True)
-        if purpose: self.para(purpose, 6, 8.4, 150)
+        if purpose: self.para(purpose, 6, 8.4, min(150, self.paper[0] / U - 15))
         elif k: self.note(k, 6, 8.4, 150, lines, 2.0, swap)
         return self
     def para(self, s, x, y, width, size=NOTE):

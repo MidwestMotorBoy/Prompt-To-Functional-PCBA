@@ -50,6 +50,8 @@ design without hints.
 
 ## `bringup/hints.json`
 
+`sources[].assume` `{"Q6": false}` fixes a switch in that state when a transistor the analysis does not follow (a bipolar holding a gate) decides it. `regulators.<ref>.back_diode: true` lets a synchronous buck that is fed from its output leak to its input. Any part named in `program` gets a programming step.
+
 Facts from datasheets and the design intent that a netlist cannot carry. Every entry should say why, with the
 datasheet page or "UNVERIFIED from memory". All keys are optional.
 
@@ -88,6 +90,8 @@ Other keys (added after the 2026-12-26 review rounds):
 | `sources[].ceiling_v`, `ceiling_why` | a lower ceiling than the computed one |
 | `sources[].i_idle_a` | `[min, max]` idle-current window for first power (the computed lower bound only counts LEDs and resistors) |
 | `ceiling_waive` | `{"U101.VDD": "why"}` removes a rating row from every ceiling (for a pin the datasheet feeds through a resistor and clamps inside) |
+| `ceiling_waive` with `"constraints max_v of 4V"` | the same for a net the source reaches through a diode, which keeps the rest of the volts |
+| `functional_groups` | `{"order": {"title": "Before any order", "setup": "..."}, "first": ...}` and a `group` in each `functional` entry: one table for each group, in that order, so that nobody does 130 checks on every board |
 | `skip_checks` | `{"S5.VLOAD.DVDD": "why"}` leaves a generated check out; the gate warns with the count |
 | `regulators.<ref>.fsw_hz`, `fsw_tol`, `sw_net` | switching frequency, its window (default 0.15) and the node to probe for a controller with no SW pin |
 | `states[].rails` | `{net: {expect_v, tol, why}}`: a set-point the board holds in this state (a regulator's output), propagated like a source; checked against the net's ceiling |

@@ -1,0 +1,117 @@
+{
+ "part": "TPS54202",
+ "pdf": "SLVSD26C, April 2016, revised February 2026, www.ti.com/lit/ds/symlink/tps54202.pdf, read as text 2027-01-02",
+ "abs_max": [
+  {
+   "pins": [
+    "VIN"
+   ],
+   "max_v": 30,
+   "page": 4,
+   "quote": "VIN -0.3 to 30 V"
+  },
+  {
+   "pins": [
+    "EN"
+   ],
+   "max_v": 7,
+   "page": 4,
+   "quote": "EN -0.3 to 7 V"
+  },
+  {
+   "pins": [
+    "FB"
+   ],
+   "max_v": 7,
+   "page": 4,
+   "quote": "FB -0.3 to 7 V"
+  },
+  {
+   "pins": [
+    "SW"
+   ],
+   "max_v": 30,
+   "page": 4,
+   "quote": "SW -0.3 to 30 V; -5 V for 20 ns"
+  },
+  {
+   "pins": [
+    "BOOT"
+   ],
+   "max_v": 7,
+   "page": 4,
+   "quote": "BOOT-SW -0.3 to 7 V",
+   "follows": "SW"
+  }
+ ],
+ "rec_max": [
+  {
+   "pins": [
+    "VIN"
+   ],
+   "max_v": 28,
+   "page": 4,
+   "quote": "VIN 4.5 to 28 V"
+  },
+  {
+   "pins": [
+    "EN"
+   ],
+   "max_v": 5.5,
+   "page": 4,
+   "quote": "EN -0.1 to 5.5 V"
+  },
+  {
+   "pins": [
+    "FB"
+   ],
+   "max_v": 5.5,
+   "page": 4,
+   "quote": "FB -0.1 to 5.5 V"
+  }
+ ],
+ "facts": {
+  "VREF_MIN": {
+   "value": 0.581,
+   "unit": "V",
+   "page": 5,
+   "quote": "VFB 0.581 0.596 0.611 V"
+  },
+  "VREF_TYP": {
+   "value": 0.596,
+   "unit": "V",
+   "page": 5,
+   "quote": "VFB 0.581 0.596 0.611 V"
+  },
+  "VREF_MAX": {
+   "value": 0.611,
+   "unit": "V",
+   "page": 5,
+   "quote": "VFB 0.581 0.596 0.611 V"
+  },
+  "EN_RISING": {
+   "value": 1.21,
+   "unit": "V",
+   "page": 5,
+   "quote": "V(EN_RISING) 1.21, 1.28 V at most"
+  },
+  "ILIM_MIN": {
+   "value": 2.5,
+   "unit": "A",
+   "page": 5,
+   "quote": "I(LIM_HS) 2.5 3.2 3.9 A"
+  },
+  "FSW": {
+   "value": 500,
+   "unit": "kHz",
+   "page": 5,
+   "quote": "Fsw centre switching frequency 390 500 630 kHz"
+  }
+ },
+ "notes": [
+  "Pins: 1 GND, 2 SW, 3 VIN, 4 FB, 5 EN, 6 BOOT. TPS54302 (3 A, C311983) and LMR51420X (36 V in, C5246146) have the same pins.",
+  "The chip feeds 0.7 uA into EN below the threshold and 1.55 uA more above it, so a divider of 100k and 10k starts at 13.2 V and stops at about 13 V less the hysteresis.",
+  "390 to 630 kHz, soft start 5 ms, skips pulses below about 0.3 A peak: a quiet rail at a dark park costs little.",
+  "Our inductor saturates at 2.2 A, under the limit's 2.5 to 3.9 A: a short on the 4 V line goes into hiccup (512 cycles on, 16384 off), so the copper of the coil stays cool."
+ ]
+}

@@ -1,0 +1,116 @@
+# Park lights in Home Assistant. Needs Home Assistant 2026.11 or newer and every park added through the WLED integration. No MQTT needed.
+# 1. Put this file in config/packages/ and, once, in configuration.yaml:   homeassistant: { packages: !include_dir_named packages }
+# 2. Change the lines marked CHANGE. 3. Developer tools, YAML, Check configuration, then restart.
+# 4. Dashboard, add card, Manual: paste map-card.yaml.
+
+# One light for the whole set. It shows what the parks really do.
+light:
+  - platform: group
+    name: Parks
+    unique_id: parks_all
+    entities:                       # CHANGE: the light of each park, as Home Assistant named it
+      - light.park_1
+      - light.park_2
+
+# Two parks are asked, so that one dead park does not take the warning with it. Each knows the whole set.
+rest:
+  - resource: http://wled-aaaaaa.local/map.json          # CHANGE: first park, its six digits. If .local does not work, its IP address
+    scan_interval: 15
+    timeout: 8
+    sensor:
+      - name: Parks map A
+        unique_id: parks_map_a
+        value_template: "{{ value_json.parks | length }}"
+        json_attributes: [parks, warning, held]
+  - resource: http://wled-bbbbbb.local/map.json          # CHANGE: another park, not beside the first
+    scan_interval: 15
+    timeout: 8
+    sensor:
+      - name: Parks map B
+        unique_id: parks_map_b
+        value_template: "{{ value_json.parks | length }}"
+        json_attributes: [parks, warning, held]
+
+template:
+  - sensor:
+      - name: Parks warning
+        unique_id: parks_warning
+        icon: mdi:alert
+        # unavailable = neither park answers: the set is switched off at the wall. That is no alarm
+        availability: "{{ has_value('sensor.parks_map_a') or has_value('sensor.parks_map_b') }}"
+        state: >-
+          {% set w = [state_attr('sensor.parks_map_a', 'warning'), state_attr('sensor.parks_map_b', 'warning')] | select('string') | reject('eq', '') | list %}
+          {{ (w | first)[:250] if w else 'ok' }}
+  - binary_sensor:
+      - name: Parks problem
+        unique_id: parks_problem
+        device_class: problem
+        availability: "{{ has_value('sensor.parks_warning') }}"
+        state: "{{ states('sensor.parks_warning') != 'ok' }}"
+
+automation:
+  - id: parks_warning_to_phone
+    alias: "Parks: send a warning to the phone"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: sensor.parks_warning
+    conditions: "{{ trigger.to_state.state not in ['ok', 'unknown', 'unavailable'] and (trigger.from_state is none or trigger.from_state.state != trigger.to_state.state) }}"
+    actions:
+      # The message goes first: switching the charger off also ends the warning
+      - action: persistent_notification.create
+        data: {title: Parks, message: "{{ trigger.to_state.state }}", notification_id: parks}
+      - action: notify.notify       # CHANGE: to your phone, such as notify.mobile_app_my_phone
+        continue_on_error: true
+        data: {title: Parks, message: "{{ trigger.to_state.state }}"}
+      # Only for heat: switch the charger off and leave it off. Delete from here to the end of this automation if the charger has no smart plug
+      - if: "{{ 'heats up' in trigger.to_state.state or 'kept heating' in trigger.to_state.state }}"
+        then:
+          - action: switch.turn_off
+            target: {entity_id: switch.parks_charger}    # CHANGE: the smart plug of the charger
+
+  - id: parks_one_missing
+    alias: "Parks: one park stopped answering"
+    triggers:
+      - trigger: template
+        value_template: >-
+          {{ has_value('sensor.parks_warning') and (state_attr('light.parks', 'entity_id') or []) | select('is_state', 'unavailable') | list | count > 0 }}
+        for: "00:10:00"
+    actions:
+      - action: notify.notify       # CHANGE: as above
+        data:
+          title: Parks
+          message: >-
+            No answer for 10 minutes from {{ (state_attr('light.parks', 'entity_id') or []) | select('is_state', 'unavailable') | join(', ') }}. The rest of the set is on.
+
+# For buttons and automations: script.parks_keep_this_look and script.parks_restart_the_others
+rest_command:
+  parks_state:
+    url: "http://{{ ip }}/json/state"
+    method: post
+    content_type: application/json
+    payload: "{{ body }}"
+    timeout: 8
+  parks_restart_others:
+    url: "http://{{ ip }}/map/others?do=restart"
+    method: post
+    timeout: 8
+
+script:
+  parks_keep_this_look:
+    alias: "Parks: start with this look"
+    sequence:
+      - repeat:
+          for_each: "{{ (state_attr('sensor.parks_map_a', 'parks') or state_attr('sensor.parks_map_b', 'parks') or []) | selectattr('x', 'defined') | map(attribute='ip') | list }}"
+          sequence:
+            - action: rest_command.parks_state
+              continue_on_error: true
+              data: {ip: "{{ repeat.item }}", body: '{"psave":1,"n":"At power-on","ib":true,"sb":true,"bootps":1}'}
+  parks_restart_the_others:
+    alias: "Parks: restart all but the one with the charger"
+    sequence:
+      - repeat:
+          for_each: "{{ (state_attr('sensor.parks_map_a', 'parks') or state_attr('sensor.parks_map_b', 'parks') or []) | selectattr('charger') | map(attribute='ip') | list }}"
+          sequence:
+            - action: rest_command.parks_restart_others
+              data: {ip: "{{ repeat.item }}"}

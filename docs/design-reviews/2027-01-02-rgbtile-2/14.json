@@ -1,0 +1,129 @@
+{
+ "role": "14: updates, backup, swapping a park",
+ "findings": [
+  {
+   "id": "14-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Load our own version of the boot loader with the first firmware: then no power cut can kill a park during an update, and a bad version goes back by itself",
+   "where": "bootloaders/eboot/eboot.c of ESP8266 core 3.1.2, a new add-on park_care, load_parks.py. Working code: /tmp/review/revU/scratch-14/eboot/new (boot loader, journal.h, park_safe.h, sim/), /tmp/review/revU/scratch-14/park_care (park_care.cpp, release.py)",
+   "evidence": "WHEN A PARK IS AT RISK. Not while the file is sent: it goes to free flash below 0x300000, and an upload that breaks leaves the program as it was. The risk starts at the restart: eboot copies the file over the program, 224 sectors of 4 kB. The order to do so stands only in RTC memory, which a power cut erases, and the check afterwards is switched off in the source (#if 0). Per sector 45 ms erase + 16 pages x 0.4 ms = 51 ms typical, 448 ms worst (W25Q32JV, web; the maker of our module's flash chip is not known): 11.5 s typical, 100 s worst, plus a few seconds to unpack a .gz (estimate). WHO CUTS THE POWER: not only the wall plug. 'Restart the others', 'Others off' and the automatic heat cut of the charger park do it too, and a park that stays dark for half a minute is exactly when somebody presses or unplugs something. SIMULATED on a PC with the real eboot source (only the RTC address, the restart and the jump into the program replaced) and a flash model (a cut leaves garbage in the sector being erased or the page being written, RTC memory lost): today's eboot, cut at each of 340 flash steps: 330 dead parks, 10 alive. Ours: cut at each of 343 steps: 0 dead (2 on the old program, 341 on the new). 400 updates with up to 6 cuts in a row: 0 dead. Real 921 kB file, sampled: same result. A damaged .gz kills a park today even WITHOUT a power cut (eboot stops in the middle); with ours the old program is back. A program that never runs for a minute is replaced by the last good one at the 8th start. SIZE with the core's own compiler: 3,792 of 4,096 bytes of the first sector (today 3,504). The core's elf2bin.py makes our rev 6 byte for byte again, and the same program with our boot loader, so PlatformIO needs no change. The CRC that our eboot checks is already in every .bin at 0x1010 (rev 6: 921,152 bytes, 4c36ee8c, recomputed: same). DOING NOTHING: every update of 20 parks has 20 times about 15 s in which a cut means a rescue by cable, and a park that was given away has no cable: it comes back by mail. Costs no part, no watt, no board area.",
+   "evidence_source": "computed",
+   "links": [
+    "https://github.com/esp8266/Arduino/tree/3.1.2/bootloaders/eboot",
+    "https://www.digikey.at/htmldatasheets/production/1962685/0/0/1/w25q32jv.html"
+   ],
+   "gives_user": "You can pull the plug at any moment of an update and the park still comes back, on the new version or on the old one.",
+   "fix": "1. Boot loader: the order also stands in flash sector 0x100000, with four flag words (done, starts, good, fell back). Not done: copy again from the start. Then compare the program with its own CRC. Wrong CRC, or 6 starts that nobody called good: copy the last good file back. 2. park_care: Update.onEnd() writes the order into flash before the restart; after a good minute (sensor, Wi-Fi) it marks the program good and copies the file in the background to 0x102000-0x1FFFFF (1,016 kB, unused today: the updater only uses 0x200000 and up). So every park also holds its own installer (GET /park.gz). Needs the .gz (680 kB), which WLED's upload page takes. 3. release.py makes the files and refuses one whose first 4 kB differ from the first release: then no update ever rewrites the boot loader itself. 4. load_parks.py also writes park-N.first.bin at 0x100000 (blank order page + last good file): 15 s more a board. 5. Before the first load: one $3 ESP8266 board on the desk, its supply switched off 100 times at random moments of an update. THE FIRST FIRMWARE MUST HOLD: this boot loader; park_care with /care, /care.json, /care/open, /care/keep, /park.gz; the mark PARKREV:n in the program; the public address of 14-4; the open-ended message of 14-5; the filled store. Why first: bringing the boot loader in later is itself an update under the old rules, with the first sector rewritten: the one step that can still kill all parks. Flash about 5 kB + 7 kB page (123 kB free), RAM 0.3 kB fixed + about 1 kB (estimate).",
+   "needs": "firmware, loader",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "days",
+   "conflicts_with": "A file built without release.py brings the old boot loader and the old risk back. After a cable load without erase, 0x100000 must be blanked too, or a waiting order is carried out over it. LED effects stutter for about half a minute after each update while the file is kept (sector erases). The guide's 'Do not touch the charger' (line 63) stays true until this is tested on hardware.",
+   "confidence": 0.85
+  },
+  {
+   "id": "14-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "One page updates all parks from one file in about 6 minutes, tries one park first, and stops at the first that does not come back",
+   "where": "new page http://<any park>/care, linked from the map page. Working code: /tmp/review/revU/scratch-14/page/care.html, parks.js (20 made-up parks), test.js, result.txt, pictures phone.png, during.png, stopped.png, swap.png",
+   "evidence": "Run in Chromium against 20 made-up parks, each a web server with its own address that imitates WLED 16.0.1's answers, its PIN rule and our HomeOnly guard: 43 checks pass. Among them: wrong PIN, no PIN, a file for other boards, a damaged or cut file: nothing is sent. First park dead, fallen back or without a temperature: the other 19 untouched. One in the middle dies: its group of four ends, no other group starts. Phone closed in the middle: opened again, a park that has the new version hands the file on, only the rest is done. A park with a new address is found again; every look is as before. TIME 5.5 minutes for 20 parks: 680 kB at 73 kB/s (a 4 kB sector takes about 56 ms to erase and write, so flash is the limit, not Wi-Fi), 18 s copy and check, 7 s start: about 37 s a park; the first is watched for 60 s more, then 18 in groups of four, the serving park last. WHO SENDS: the phone, to each park. The guard allows it (0 requests refused), every park already answers Access-Control-Allow-Origin *, and WLED answers the browser's extra question before an upload. PIN: one flag for all clients, 15 minutes, 3 s wait after a wrong one. GZIP: WLED 16.0.1 unpacks the first 4.6 kB and does the same release name check ('PARK2'); 680 instead of 921 kB, and the build makes the .gz already. It saves no real time (3 s less sending, a few more unpacking); its gain is that two files fit (14-1). DOING NOTHING: page, PIN, file, wait and check by hand, about 2 minutes a park, 40 minutes for 20 (estimate). No part, no watt.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_user": "You press one button and type the PIN; six minutes later all parks have the new version, with the looks they had, and if the first one does not like it, the others were never touched.",
+   "fix": "Put care.html (16.5 kB, 6.9 kB gzip) into park_care; the add-on compiles with the real WLED headers (about 5 kB of code). The page looks at the file first: unpacks it in the browser, compares length and CRC at 0x1010, the board name at 0x1018 and the mark PARKREV:n. Per park: POST /care/open with the PIN, read /json/state, POST /update, wait until /care.json shows the new program's CRC and no sensor fault, put the look back. The file comes from the phone, from a park that has it already (/park.gz), or from the internet (14-4). On a plain http page the phone's screen cannot be held awake, so the text asks for it and every step can be taken up again. Owner's work: none a park.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Replaces the later script of 17-7 and updates from Home Assistant (10-6, blocked by the PIN). Use it only together with 14-1: four parks at once are four parks at risk with today's boot loader.",
+   "confidence": 0.85
+  },
+  {
+   "id": "14-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "The set keeps its own backup, so a reset park, or a new board in the place of a dead one, gets name, looks, schedules and heat settings back with one tap",
+   "where": "page /care and POST /care/keep in park_care; /tmp/review/revU/scratch-14/page/care.html (collect, keep, merge, give, swaps)",
+   "evidence": "Tested with the made-up parks: 'Crater Lake was reset' and 'WLED-c0ffee sits where Sequoia was' both appear by themselves, one tap restores presets, schedule, heat setting and name; all 20 reset and put back from the phone's file: each has its own again. /cfg.json and /presets.json can be read without the PIN and hold no passwords (those are in wsec.json). WHAT CAN TRAVEL THROUGH THE PLUGS: only Wi-Fi and PIN, as today. One part is 4 bytes in 3.9 s, about 1 byte a second: looks of 1.5 kB would take 24 minutes for each joint. Looks go over Wi-Fi. WHY A TAP AND NOT BY ITSELF: a reset is also how you get rid of a bad look or a wrong heat limit, handed back unasked it would return; and a new park on a free place is not always a replacement. DOING NOTHING: two files a park saved by hand, 40 downloads for 20 parks, so nobody does it. No part, no watt; flash and memory are in 14-1 and 14-2.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_user": "A dead park is replaced by clicking a new one into the gap and pressing 'Make it Sequoia'; nobody needs a saved file.",
+   "fix": "The page reads cfg.json and presets.json of all parks (when it opens, after an update, and after 'Keep this look' on the map page), leaves out network and setup network, and stores one /set.json in two parks (at most 200 kB; the file system has 1,000 kB). 'Save all parks in one file' gives the same file to the phone, 'Put back from a file' takes it. Rule: what a park had is never replaced by nothing. Swap: the saved neighbors say on which side of which park the dead one sat; the new number on that side is offered. Putting back: the page merges the saved cfg.json with the new board's own network, address name and MQTT client name, and uploads the whole file as WLED's own restore does; the park restarts once. No part of a config through /json/cfg, which resets some values that are left out. Steps for the person: click the new board in, wait about 2 minutes for Wi-Fi and PIN through the plug, open /care, PIN, one tap. In the guide: with Home Assistant, give the new device the old names by hand.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Makes 20-5 (swap in the spare) concrete. MQTT password is not in the backup: type it again on a new board. Two parks given away carry names and looks of the old set until they are reset.",
+   "confidence": 0.8
+  },
+  {
+   "id": "14-4",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "A set in another house learns of a new version through the phone that opens its page, and only the people there install it; the owner must choose the public address before the first load",
+   "where": "build flag PARK_NEWS in park_care, page /care (news), release.py writes the small file; /tmp/review/revU/scratch-14/page and /tmp/review/revU/scratch-14/park_care",
+   "evidence": "A page that comes from a park may read a file from raw.githubusercontent.com: it answers access-control-allow-origin: * (checked with curl on 2 January 2027). Files attached to a GitHub release carry no such header (checked), so the page cannot read those. The park itself should not ask: TLS wants about 20 kB of memory (memory) and only 20 to 25 kB are free. Tested with a made-up internet address: notice, 'Important:', download, size and CRC check, install; asked at most once a day; silent without internet or header. MAY THE OWNER FIX A FAULT IN ANOTHER HOUSE? There is no way in (no open port, foreign web pages refused, PIN), and it should stay so: a way to push means that whoever gets into that one account runs a program in every house, and the heat guard is part of that program. DOING NOTHING: nobody in another house ever learns that the heat guard had a fault. No part, no watt.",
+   "evidence_source": "computed",
+   "links": [
+    "https://raw.githubusercontent.com/esp8266/Arduino/3.1.2/bootloaders/eboot/eboot.c"
+   ],
+   "gives_user": "Friends with a set see 'Park firmware 7 is ready' when they open their page, press one button, and never need a file, a cable or you.",
+   "fix": "PARK_NEWS = address of parks.json {rev, file, size, important, text} in a public folder; release.py writes it beside the .gz. Left empty, the page never asks. The address is fixed in every park given away, so it has to stay alive for years: OWNER DECIDES which public place, or none. People rarely open a lamp's page: keep a list of who has which set (parks.csv has the six digits) and for anything about heat write them a message; the page then does the rest. The phone shows GitHub its internet address and a private number such as 192.168.1.23, nothing about the set. Without a public address: send the .gz by mail, they press 'Choose a file'.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Never give out a file built with CLIENT_PASS: every park hands its own file to anyone in the house (/park.gz). The Wi-Fi goes through the plugs, so that flag is no longer needed.",
+   "confidence": 0.8
+  },
+  {
+   "id": "14-5",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "The Wi-Fi message through the plugs is frozen for ever with the first firmware: as soon as a later version adds anything to it, older parks refuse it and get no Wi-Fi",
+   "where": "firmware/park_map/park_map.h, Gift::take, last line: z == 3; PARTS = 27",
+   "evidence": "Compiled with the real park_map.h (/tmp/review/revU/scratch-14/mixed/mixed.cpp): today's message followed by one more text (for example a key of the set) is refused by rev 6, and taken with the change below. Everything else between old and new firmware works: a map packet with 100 more bytes is taken, one of 48 bytes too, unknown bits and the spare byte are ignored, parts with numbers from 32 up do no harm. No park is loaded yet, so the change is free today and impossible later.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_user": "A park built in three years still gives its Wi-Fi to the ones you have now.",
+   "fix": "z == 3 becomes z >= 3 (texts behind the PIN are for later versions), and PARTS becomes 32, which the 32 bits of 'have' allow: 20 bytes of room behind the longest name and password, 40 bytes of RAM. Add the case to test/test_park_map.cpp.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.9
+  }
+ ],
+ "checked_ok": [
+  "Flash map (eagle.flash.4m1m.ld): program to 0x0FEFFF (1,044,464 bytes at most, 921,152 used), file system 0x300000 with 1,024,000 bytes, between them 2.1 MB free. 88 % full is no obstacle to updates: the new file does not need room in the program area.",
+  "WLED 16.0.1's upload page takes .gz on the ESP8266 and still checks the release name (ota_update.cpp, validateGzippedOTA); eboot unpacks it.",
+  "Map packets of old and new firmware understand each other in both directions (compiled, 48 to 156 bytes).",
+  "The web guard and the PIN let the page of one park update all others; a page opened from outside is refused.",
+  "Updating a park does not cut the power of the parks behind it: GPIO16 reaches the side switches only through a capacitor, a restart is one short dip. It also raises no alarm: a silent park is reported after 165 s, an update is silent for about 30 s.",
+  "WLED's own rescue after crashes (settings erased after 10 crashes) comes later than our way back (8th start)."
+ ],
+ "not_checked": [
+  "Nothing ran on a chip. The boot loader was simulated on a PC from the same source and compiled for the chip; it needs the desk test with 100 real power cuts.",
+  "The 20 parks in the page test are my imitation of WLED, written from its source, not WLED itself.",
+  "Only Chromium was tried, no iPhone.",
+  "park_care was compiled alone with the real headers, not linked into a firmware (no PlatformIO build allowed); memory use while running is an estimate.",
+  "Real sending speed with four parks at once on a home Wi-Fi, and which flash chip our modules carry."
+ ],
+ "not_worth_it": [
+  "Parks passing a new firmware on by themselves: one bad file would spread through the set with nobody watching, started by a map packet that anyone in the house can fake.",
+  "Signed update files: about 6 kB of the 20 to 25 kB free memory for good (memory), and a key that must not be lost for years; the PIN and the home-only guard already decide who may send.",
+  "Gzip only for speed: sending gets 3 s shorter, unpacking takes about as long.",
+  "Updates by themselves at night: a light and heat controller should not change its program without somebody saying yes.",
+  "Looks through the plugs: 24 minutes a joint for 1.5 kB.",
+  "The park asking for news itself, by TLS or by a DNS trick: too much memory, or an own domain to pay for; the phone does it for nothing.",
+  "Updates from Home Assistant: WLED's update entity needs an open /update, the PIN closes it, and it would skip the watched first park."
+ ]
+}

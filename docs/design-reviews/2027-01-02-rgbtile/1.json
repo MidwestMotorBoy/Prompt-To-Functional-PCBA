@@ -1,0 +1,104 @@
+{
+ "role": "1: circuit as it is now, rev S changes and their interactions",
+ "findings": [
+  {
+   "id": "1-1",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "The power-up plan connects the serial adapter's 5 V while the board already runs from 19 V, so two 5 V supplies push against each other and into the computer's USB port",
+   "where": "bringup/plan.md stage S3 (line 192 'Powered as at the end of stage 2') and S3.FLASH.U4; source: bringup/hints.json; top.py J7.1 and J8.1 on net 5V",
+   "evidence": "Stage 2 ends with S2USB19: 19 V on VBUS, U1 regulating 5V (plan's own state table: 5V = 5 V in usb19_blank). S3 says 'Powered as at the end of stage 2', then S3.FLASH.U4 says 'hold BUTTON while the adapter powers up', with the adapter's 5 V on J7.1 = net 5V. setup-guide.md part 1 says the opposite: '20 V charger unplugged'. U1 gives 4.95 to 5.05 V (limits/AP63205.json); a USB port or FTDI cable may sit at 4.25 to 5.25 V. Nothing blocks reverse current between J7.1/J8.1 and 5V. With an assumed 0.3 ohm of cable and plug: (5.05-4.75)/0.3 = 1 A back into the port. The BUTTON trick also does not work then: the module is already running before the adapter arrives, so it is not in download mode.",
+   "evidence_source": "source",
+   "links": [],
+   "gives_owner": "The first board is not programmed in a way that fails, or that feeds current into the computer.",
+   "fix": "In hints.json / plan S3: 'Bench supplies OFF and disconnected. Only the serial adapter, 5 V good for 1 A, charger out (setup-guide part 1)'. S3.I.after then reads the adapter's current. In the guide add: to read the serial log while the charger feeds the park, connect only GND and the adapter's RX with the clip, never its 5 V and not the Tag-Connect cable (its pin 1 always joins 5 V).",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.85
+  },
+  {
+   "id": "1-2",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "The Tag-Connect cable the guide names may give only 50 to 75 mA on its 5 V wire, while the park needs several times that",
+   "where": "setup-guide.md part 1, 'With a Tag-Connect cable'; README 'Park rev S' Tag-Connect line; top.py J8.1 on 5V",
+   "evidence": "Tag-Connect's page for the named cable (TC2030-NL-FTDI-TTL-232R-3V3): VCC 5 V, 75 mA maximum. An FTDI data sheet copy for the TTL-232R-3V3: VCC 4.25 to 5.25 V, 50 mA. Park on the adapter: module about 80 mA on average with radio (the design's own figure), supply for 500 mA peaks asked by the module sheet; 16 LEDs 9.6 mA idle (16 x 0.6) and up to 80 mA more in the red/green/blue look of step 8: about 170 mA average. While loading, data can flash the LEDs white: 16 x 36 = 576 mA. Also 4.25 V is under the 3.3 + 1.1 to 1.3 V = 4.4 to 4.6 V that U3 wants at full load. The guide's 'port good for 1 A' does not help: the limit is the cable's. The pinout itself is right: 1 VCC, 2 CTS, 3 RXD, 4 TXD, 5 GND, 6 RTS. The wire probably comes straight from USB, so it will often work, but outside the rating.",
+   "evidence_source": "web",
+   "links": [
+    "https://www.tag-connect.com/?p=112535",
+    "https://www.farnell.com/datasheets/81225.pdf"
+   ],
+   "gives_owner": "No purchase of a cable that then resets in the middle of an install for no visible reason.",
+   "fix": "Make the clip on J7 with an adapter whose 5 V pin is rated 500 mA or more the only recommended way for first loading. For Tag-Connect write: 5 V rated 75 mA; loading may fail; name and test the park afterwards on the charger, cable off. No board change: do not join the charger and this cable. Correct the README's claim that J8 powers the park.",
+   "needs": "guide",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.75
+  },
+  {
+   "id": "1-3",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "R24 was put where one bad joint leaves the heat guard's input floating, and where a shorted thermistor still puts more than 1 V on that input; the same resistor on the other side of RT1 avoids both",
+   "where": "top.py section Temperature: R24 between TEMP and TEMP_ADC; U4 pin 2; RT1 at (172.0,83.4), R24 at (135.8,71.6)",
+   "evidence": "Now: 3V3-RT1-TEMP, R13 to ground, R24 to TEMP_ADC with only C14. (a) If R24 or its joint opens, TEMP_ADC has no resistor to ground (rev R had R13 right there). Espressif's FAQ calls a floating ADC input an undefined state, so the reading can look like a normal temperature; no fault, LEDs unguarded. (b) With RT1 shorted, TEMP is 3.3 V. R24 limits current only if the pin itself clamps; no sheet says it does, both only say 0 to 1 V, so the pin may sit near 3.3 V. Proposed: 3V3-R24-RT1-node-R13 to ground, ADC and C14 on the node. Short of RT1: 3.3 x 4.7/14.7 = 1.055 V. R24, RT1 or the long track open: 0 V = fault; R13 open: top of range = off. Node voltage 25/50/60 C: 0.135/0.324/0.418 V (now 0.148/0.409/0.573); 9.4 counts per C at 50 C (now 15.1); a 5 % converter error costs 1.8 C at 50 C (now 1.4). Range no longer ends at 78 C.",
+   "evidence_source": "computed",
+   "links": [
+    "https://docs.espressif.com/projects/esp-faq/en/latest/software-framework/peripherals/adc.html"
+   ],
+   "gives_owner": "The only guard against overheating then fails to 'LEDs off' for every single open or short of its four parts.",
+   "fix": "Same R24 (C25804), placed beside RT1 in its 3V3 track (170.0,80.1)-(172.51,82.61); join TEMP and TEMP_ADC where R24 was. Needs a courtyard/DRC check at RT1. Firmware adcToC(): r = 4700*(3.3/v - 1) - 10000, guard r > 0, and the matching test; keep raw >= 1000 = too hot. Bring-up: bridging RT1 with 15k then gives 0.56 V = about 75 C, still off. If the board is not reopened: on each board check that lifting or warming RT1 moves the reading.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "Board and firmware must change together: old firmware on the new divider reads low (50 C shows as about 44 C).",
+   "confidence": 0.75
+  },
+  {
+   "id": "1-4",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "A broken thermistor is recognized only below 12 counts, and a grounded ESP8266 input has been reported to read 7 to 8 by itself",
+   "where": "firmware/park_heat/park_heat.h: COLDEST_C = -20 with adcToC()",
+   "evidence": "RT1 open gives 0 V. The fault test needs t < -20 C: RT1 = 1.26 Mohm, 12.3 mV, 12.5 counts of 1023. A user measured 7 to 8 counts with the input tied to ground on a bare ESP-12E pin: about 5 counts of margin, one sample, no data sheet offset figure. A module with an offset of 13 or more reads for example -19 C, state OK, full LED current, no guard, in a board whose sensor is missing. S6.CUTOFF tests RT1 open on one board, not on every module.",
+   "evidence_source": "web",
+   "links": [
+    "https://esp8266.com/viewtopic.php?p=56677"
+   ],
+   "gives_owner": "A park with a broken heat sensor goes dark and says so, on every module, not only on a good one.",
+   "fix": "COLDEST_C = 0: 42 mV = 43 counts, over three times the margin, and the parks are for indoors. Guide: 'below 0 C the park reports a sensor fault'. Adjust test_park_heat.cpp. With 1-3's divider it is 41 counts, the same.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "effort": "hours",
+   "conflicts_with": "",
+   "confidence": 0.6
+  }
+ ],
+ "checked_ok": [
+  "D4 against U1: 4.95 to 5.05 V against 6.40 V minimum breakdown, leak 0.8 mA at most at 5.0 V and 25 C (4 mW), from distributor data and Littelfuse's sheet; an adapter at 5.25 V only adds leakage",
+  "D4 with U1 shorted: about (20 - 7) V over some tenths of an ohm, far more than a 45 W charger gives, so its output falls to about 7 V and it should cut off. 7 V is above the LEDs' 5.5 V and FB's 6 V: README's 'limits damage only' is right. D4 also clamps a reversed adapter clip (forward diode)",
+  "Adapter 5 V backwards through U1: 20V about 4.3 V, EN 0.39 V so U1 stays off, Q7 holds Q6 off, sides stay off",
+  "J8 on the underside: pads and nets match Tag-Connect's published pin table, pin 2 CTS, pin 6 RTS",
+  "R26 against R5 and the module's own 12k on RST: EN falls to about 0.5 V with an ideal low, under the 0.825 V limit; recovery about 10 ms. R25 against R8: 0.3 V, a valid low. Straps GPIO0, 2, 15 correct with cable on or off",
+  "ESP.reset() with BUTTON still held after the 10 s reset: a software restart uses the strap value of the last hardware reset (Mongoose OS article), so the park should not stop in download mode",
+  "R24 with C14: 1.4 ms settling against a reading every 250 ms; no meaningful sampling error",
+  "U5 must stay: the LED sheet asks 0.7 x VDD = 3.5 V for a high, more than the module gives",
+  "R17 120k = 20 V and CFG1/VHV wiring against the CH224 sheet; R18/R19 give 3.05 V at 20 V",
+  "TP2, TP4 plated holes; their nets and mask side as README says"
+ ],
+ "not_checked": [
+  "D4 leakage hot: no curve found",
+  "Whether the ESP8266's serial input has its pull-up on during boot; if so R9 (100k down) leaves U5's input at about 1.7 to 2.5 V and the LEDs could see noise before WLED starts. Look at U5 pin 2 with a scope at first power-up; 4.7k on the same pads would settle it",
+  "How a given charger behaves into 7 V (cuts off for good or retries)",
+  "Maximum voltage the ESP8266 ADC pin survives",
+  "Free courtyard for R24 beside RT1 (not run through DRC)",
+  "Espressif PDFs: host not reachable, only the HTML copies were read"
+ ]
+}
