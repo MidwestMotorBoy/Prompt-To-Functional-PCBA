@@ -1962,6 +1962,29 @@
     "ki_fp_filters": "C_*"
    }
   },
+  "C18": {
+   "value": "220p 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C1603",
+    "MPN": "CL10B221KB8NNNC",
+    "Notes": "feed-forward: with R28 5.9 us, TI's table keeps this product at 5 to 7 us",
+    "Footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C1603",
+    "MPN": "CL10B221KB8NNNC",
+    "Notes": "feed-forward: with R28 5.9 us, TI's table keeps this product at 5 to 7 us",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "cap capacitor",
+    "ki_fp_filters": "C_*"
+   }
+  },
   "D1": {
    "value": "B5819W",
    "footprint": "Diode_SMD:D_SOD-123",
@@ -1993,7 +2016,7 @@
    "fields": {
     "LCSC": "C19077523",
     "MPN": "SMAJ5.0A",
-    "Notes": "only for the case that U1 fails and lets 20 V through: D4 then shorts the 5 V line and the charger cuts off. It limits the damage, it does not save the LEDs",
+    "Notes": "only for the case that U1 fails and lets 20 V through: D4 then shorts the 4 V line and the charger cuts off. It limits the damage; the LEDs stand 7.5 V",
     "Footprint": "Diode_SMD:D_SMA",
     "Datasheet": "",
     "Description": ""
@@ -2001,7 +2024,7 @@
    "props": {
     "LCSC": "C19077523",
     "MPN": "SMAJ5.0A",
-    "Notes": "only for the case that U1 fails and lets 20 V through: D4 then shorts the 5 V line and the charger cuts off. It limits the damage, it does not save the LEDs",
+    "Notes": "only for the case that U1 fails and lets 20 V through: D4 then shorts the 4 V line and the charger cuts off. It limits the damage; the LEDs stand 7.5 V",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "diode",
@@ -2009,20 +2032,20 @@
    }
   },
   "L1": {
-   "value": "4.7u 2.8A",
+   "value": "10u 1.6A",
    "footprint": "Inductor_SMD:L_Changjiang_FXL0420",
    "lib": "Device:L",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C167208",
-    "MPN": "FXL0420-4R7-M",
+    "LCSC": "C177242",
+    "MPN": "FXL0420-100-M",
     "Footprint": "Inductor_SMD:L_Changjiang_FXL0420",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C167208",
-    "MPN": "FXL0420-4R7-M",
+    "LCSC": "C177242",
+    "MPN": "FXL0420-100-M",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "inductor choke coil reactor magnetic",
@@ -2115,6 +2138,48 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R27": {
+   "value": "4.7k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "R28": {
+   "value": "27k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/Power/",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E",
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "RT1": {
    "value": "100k NTC B4250",
    "footprint": "Resistor_SMD:R_0402_1005Metric",
@@ -2137,7 +2202,7 @@
    }
   },
   "TP1": {
-   "value": "5V",
+   "value": "4V",
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
    "sheet": "/Power/",
@@ -2205,43 +2270,45 @@
    }
   },
   "U1": {
-   "value": "AP63205",
+   "value": "TPS54202",
    "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
-   "lib": "Regulator_Switching:AP63205WU",
+   "lib": "Regulator_Switching:TPS54202DDC",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C2071056",
-    "MPN": "AP63205WU-7",
+    "LCSC": "C191884",
+    "MPN": "TPS54202DDCR",
+    "Notes": "500 kHz, 2 A. TPS54302DDCR C311983 and LMR51420XDDCR C5246146 (36 V, for the case that more than 28 V is ever seen on the ring) fit the same pads",
     "Footprint": "Package_TO_SOT_SMD:TSOT-23-6",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C2071056",
-    "MPN": "AP63205WU-7",
+    "LCSC": "C191884",
+    "MPN": "TPS54202DDCR",
+    "Notes": "500 kHz, 2 A. TPS54302DDCR C311983 and LMR51420XDDCR C5246146 (36 V, for the case that more than 28 V is ever seen on the ring) fit the same pads",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
-    "ki_keywords": "2A Buck DC/DC",
-    "ki_fp_filters": "TSOT?23*"
+    "ki_keywords": "switching buck converter power-supply voltage regulator emi spread spectrum",
+    "ki_fp_filters": "SOT?23*"
    }
   },
   "U3": {
-   "value": "AMS1117-3.3",
+   "value": "ME6118A33",
    "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
    "lib": "Regulator_Linear:AMS1117-3.3",
    "sheet": "/Power/",
    "fields": {
-    "LCSC": "C6186",
-    "MPN": "AMS1117-3.3",
-    "Notes": "a part JLCPCB places without a fee. Needs 1.3 V over its output: 5 V is there without a diode",
+    "LCSC": "C151063",
+    "MPN": "ME6118A33B3G",
+    "Notes": "drops 0.08 V at 0.1 A and 0.4 V in a 0.5 A burst, so 4 V is enough. AMS1117-3.3 has the same pins but needs 1.3 V over its output: only with the 4.8 V list",
     "Footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C6186",
-    "MPN": "AMS1117-3.3",
-    "Notes": "a part JLCPCB places without a fee. Needs 1.3 V over its output: 5 V is there without a diode",
+    "LCSC": "C151063",
+    "MPN": "ME6118A33B3G",
+    "Notes": "drops 0.08 V at 0.1 A and 0.4 V in a 0.5 A burst, so 4 V is enough. AMS1117-3.3 has the same pins but needs 1.3 V over its output: only with the 4.8 V list",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "linear regulator ldo fixed positive",
@@ -2291,7 +2358,7 @@
    }
   },
   "C9": {
-   "value": "100n 50V",
+   "value": "DNP 100n 50V",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "sheet": "/Wi-Fi control/",
@@ -2353,23 +2420,69 @@
     "ki_fp_filters": "C_*"
    }
   },
+  "D10": {
+   "value": "SM4007PL",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "lib": "Device:D",
+   "sheet": "/Wi-Fi control/",
+   "fields": {
+    "LCSC": "C64898",
+    "MPN": "SM4007PL",
+    "Notes": "in from an adapter, never out to it: the charger may feed the board at the same time",
+    "Footprint": "Diode_SMD:D_SOD-123",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C64898",
+    "MPN": "SM4007PL",
+    "Notes": "in from an adapter, never out to it: the charger may feed the board at the same time",
+    "Sheetname": "Wi-Fi control",
+    "Sheetfile": "control.kicad_sch",
+    "ki_keywords": "diode",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
+  "D11": {
+   "value": "SM4007PL",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "lib": "Device:D",
+   "sheet": "/Wi-Fi control/",
+   "fields": {
+    "LCSC": "C64898",
+    "MPN": "SM4007PL",
+    "Notes": "in from an adapter, never out to it: the charger may feed the board at the same time",
+    "Footprint": "Diode_SMD:D_SOD-123",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C64898",
+    "MPN": "SM4007PL",
+    "Notes": "in from an adapter, never out to it: the charger may feed the board at the same time",
+    "Sheetname": "Wi-Fi control",
+    "Sheetfile": "control.kicad_sch",
+    "ki_keywords": "diode",
+    "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
+   }
+  },
   "J7": {
    "value": "DNP SETUP",
-   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
-   "lib": "Connector_Generic:Conn_01x04",
+   "footprint": "rgbset:SetupHoles_1x06_P2.54mm_Staggered",
+   "lib": "Connector_Generic:Conn_01x06",
    "sheet": "/Wi-Fi control/",
    "fields": {
     "LCSC": "",
     "MPN": "",
-    "Notes": "four holes, nothing fitted: a USB serial adapter with 3.3 V signals goes in for the first firmware",
-    "Footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+    "Notes": "six holes, nothing fitted: a 1x6 header pushed in stays by itself. For a USB serial adapter with 3.3 V signals: the first firmware and the self-test",
+    "Footprint": "rgbset:SetupHoles_1x06_P2.54mm_Staggered",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
     "LCSC": "",
     "MPN": "",
-    "Notes": "four holes, nothing fitted: a USB serial adapter with 3.3 V signals goes in for the first firmware",
+    "Notes": "six holes, nothing fitted: a 1x6 header pushed in stays by itself. For a USB serial adapter with 3.3 V signals: the first firmware and the self-test",
     "Sheetname": "Wi-Fi control",
     "Sheetfile": "control.kicad_sch",
     "ki_keywords": "connector",
@@ -2505,20 +2618,22 @@
    }
   },
   "R9": {
-   "value": "100k 1%",
+   "value": "10k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/Wi-Fi control/",
    "fields": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "keeps the LEDs dark until the firmware runs: the module's own pull-up on this pin is 30 to 100k",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "keeps the LEDs dark until the firmware runs: the module's own pull-up on this pin is 30 to 100k",
     "Sheetname": "Wi-Fi control",
     "Sheetfile": "control.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -2674,26 +2789,49 @@
     "ki_fp_filters": "R_*"
    }
   },
-  "SW1": {
-   "value": "BUTTON",
-   "footprint": "Button_Switch_SMD:SW_SPST_TS-1088-xR020",
-   "lib": "Switch:SW_Push",
+  "R29": {
+   "value": "0R",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
    "sheet": "/Wi-Fi control/",
    "fields": {
-    "ByHand": "on the underside, so that a finger reaches it in a finished park",
-    "LCSC": "C720477",
-    "MPN": "TS-1088-AR02016",
-    "Footprint": "Button_Switch_SMD:SW_SPST_TS-1088-xR020",
+    "LCSC": "C21189",
+    "MPN": "0603WAF0000T5E",
+    "Notes": "only with the 4 V list: the module drives the first LED itself. It wants 0.7 x supply = 2.94 V at most, the module gives 3.16 V or more",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "ByHand": "on the underside, so that a finger reaches it in a finished park",
-    "LCSC": "C720477",
-    "MPN": "TS-1088-AR02016",
+    "LCSC": "C21189",
+    "MPN": "0603WAF0000T5E",
+    "Notes": "only with the 4 V list: the module drives the first LED itself. It wants 0.7 x supply = 2.94 V at most, the module gives 3.16 V or more",
     "Sheetname": "Wi-Fi control",
     "Sheetfile": "control.kicad_sch",
-    "ki_keywords": "switch normally-open pushbutton push-button"
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
+  "SW1": {
+   "value": "BUTTON",
+   "footprint": "rgbset:SW_TS24CA",
+   "lib": "Switch:SW_Push_Shielded",
+   "sheet": "/Wi-Fi control/",
+   "fields": {
+    "LCSC": "C393942",
+    "MPN": "TS24CA",
+    "Notes": "at side 1's edge, left of the plug: a paper clip reaches it through a 3 mm hole in the park while the set stands joined",
+    "Footprint": "rgbset:SW_TS24CA",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C393942",
+    "MPN": "TS24CA",
+    "Notes": "at side 1's edge, left of the plug: a paper clip reaches it through a 3 mm hole in the park while the set stands joined",
+    "Sheetname": "Wi-Fi control",
+    "Sheetfile": "control.kicad_sch",
+    "ki_keywords": "switch normally-open pushbutton momentary"
    }
   },
   "TP5": {
@@ -2737,13 +2875,14 @@
    }
   },
   "U5": {
-   "value": "SN74AHCT1G125",
+   "value": "DNP SN74AHCT1G125",
    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
    "lib": "74xGxx:74AHCT1G125",
    "sheet": "/Wi-Fi control/",
    "fields": {
     "LCSC": "C7484",
     "MPN": "SN74AHCT1G125DBVR",
+    "Notes": "only with the 4.8 V list: lifts the module's 3.3 V data",
     "Footprint": "Package_TO_SOT_SMD:SOT-23-5",
     "Datasheet": "",
     "Description": ""
@@ -2751,6 +2890,7 @@
    "props": {
     "LCSC": "C7484",
     "MPN": "SN74AHCT1G125DBVR",
+    "Notes": "only with the 4.8 V list: lifts the module's 3.3 V data",
     "Sheetname": "Wi-Fi control",
     "Sheetfile": "control.kicad_sch",
     "ki_keywords": "Single Gate Buff Tri-State LVC CMOS",
@@ -3094,22 +3234,22 @@
    }
   },
   "D101": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3117,22 +3257,22 @@
    }
   },
   "D102": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3140,22 +3280,22 @@
    }
   },
   "D103": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3163,22 +3303,22 @@
    }
   },
   "D104": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3186,22 +3326,22 @@
    }
   },
   "D201": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3209,22 +3349,22 @@
    }
   },
   "D202": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3232,22 +3372,22 @@
    }
   },
   "D203": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3255,22 +3395,22 @@
    }
   },
   "D204": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3278,22 +3418,22 @@
    }
   },
   "D301": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3301,22 +3441,22 @@
    }
   },
   "D302": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3324,22 +3464,22 @@
    }
   },
   "D303": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3347,22 +3487,22 @@
    }
   },
   "D304": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3370,22 +3510,22 @@
    }
   },
   "D401": {
-   "value": "XL-5050RGBC",
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "value": "TZ-5050S2RGB",
+   "footprint": "rgbset:LED_WS2812B_PLCC4_ShortPads34",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
-    "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
+    "Footprint": "rgbset:LED_WS2812B_PLCC4_ShortPads34",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3393,22 +3533,22 @@
    }
   },
   "D402": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3416,22 +3556,22 @@
    }
   },
   "D403": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3439,22 +3579,22 @@
    }
   },
   "D404": {
-   "value": "XL-5050RGBC",
+   "value": "TZ-5050S2RGB",
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "sheet": "/16 LEDs in one data chain/",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn",
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly",
     "Sheetname": "16 LEDs in one data chain",
     "Sheetfile": "leds.kicad_sch",
     "ki_keywords": "RGB LED NeoPixel addressable",
@@ -3462,7 +3602,7 @@
    }
   },
   "TP6": {
-   "value": "5V OUT",
+   "value": "4V OUT",
    "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
    "lib": "Connector:TestPoint",
    "sheet": "/16 LEDs in one data chain/",
@@ -4187,7 +4327,29 @@
    [
     "U1",
     "6",
-    "BST_6"
+    "BOOT_6"
+   ]
+  ],
+  "/Power/FB": [
+   [
+    "C18",
+    "1",
+    ""
+   ],
+   [
+    "R27",
+    "1",
+    ""
+   ],
+   [
+    "R28",
+    "1",
+    ""
+   ],
+   [
+    "U1",
+    "4",
+    "FB_4"
    ]
   ],
   "/Power/START": [
@@ -4203,8 +4365,8 @@
    ],
    [
     "U1",
-    "2",
-    "EN_2"
+    "5",
+    "EN_5"
    ]
   ],
   "/Power/SW": [
@@ -4220,8 +4382,8 @@
    ],
    [
     "U1",
-    "5",
-    "SW_5"
+    "2",
+    "SW_2"
    ]
   ],
   "/Power/TEMP": [
@@ -4462,6 +4624,11 @@
   ],
   "/Wi-Fi control/LED_DATA_3V3": [
    [
+    "R29",
+    "1",
+    ""
+   ],
+   [
     "R6",
     "2",
     ""
@@ -4482,10 +4649,15 @@
     ""
    ]
   ],
-  "/Wi-Fi control/LED_DATA_5V": [
+  "/Wi-Fi control/LED_DRIVE": [
    [
     "R10",
     "1",
+    ""
+   ],
+   [
+    "R29",
+    "2",
     ""
    ],
    [
@@ -4504,6 +4676,40 @@
     "U4",
     "22",
     "GPIO1/TXD_22"
+   ]
+  ],
+  "/Wi-Fi control/PULL_BUTTON": [
+   [
+    "J7",
+    "6",
+    "Pin_6_6"
+   ],
+   [
+    "J8",
+    "2",
+    ""
+   ],
+   [
+    "R25",
+    "1",
+    ""
+   ]
+  ],
+  "/Wi-Fi control/PULL_RESET": [
+   [
+    "J7",
+    "5",
+    "Pin_5_5"
+   ],
+   [
+    "J8",
+    "6",
+    ""
+   ],
+   [
+    "R26",
+    "1",
+    ""
    ]
   ],
   "/Wi-Fi control/SAY": [
@@ -4547,11 +4753,23 @@
     ""
    ]
   ],
+  "/Wi-Fi control/SETUP_5V": [
+   [
+    "D10",
+    "2",
+    "A_2"
+   ],
+   [
+    "J7",
+    "4",
+    "Pin_4_4"
+   ]
+  ],
   "/Wi-Fi control/SET_RX": [
    [
     "J7",
-    "3",
-    "Pin_3_3"
+    "2",
+    "Pin_2_2"
    ],
    [
     "J8",
@@ -4567,8 +4785,8 @@
   "/Wi-Fi control/SET_TX": [
    [
     "J7",
-    "2",
-    "Pin_2_2"
+    "3",
+    "Pin_3_3"
    ],
    [
     "J8",
@@ -4581,26 +4799,14 @@
     ""
    ]
   ],
-  "/Wi-Fi control/TAG_CTS": [
+  "/Wi-Fi control/TAG_5V": [
    [
-    "J8",
+    "D11",
     "2",
-    ""
+    "A_2"
    ],
-   [
-    "R25",
-    "1",
-    ""
-   ]
-  ],
-  "/Wi-Fi control/TAG_RTS": [
    [
     "J8",
-    "6",
-    ""
-   ],
-   [
-    "R26",
     "1",
     ""
    ]
@@ -4657,7 +4863,7 @@
     "VCC_8"
    ]
   ],
-  "5V": [
+  "4V": [
    [
     "C10",
     "1",
@@ -4686,6 +4892,11 @@
    [
     "C11",
     "1",
+    ""
+   ],
+   [
+    "C18",
+    "2",
     ""
    ],
    [
@@ -4764,6 +4975,11 @@
     ""
    ],
    [
+    "D10",
+    "1",
+    "K_1"
+   ],
+   [
     "D101",
     "1",
     "VDD_1"
@@ -4782,6 +4998,11 @@
     "D104",
     "1",
     "VDD_1"
+   ],
+   [
+    "D11",
+    "1",
+    "K_1"
    ],
    [
     "D201",
@@ -4849,19 +5070,14 @@
     "VDD_1"
    ],
    [
-    "J7",
-    "1",
-    "Pin_1_1"
-   ],
-   [
-    "J8",
-    "1",
-    ""
-   ],
-   [
     "L1",
     "2",
     "2_2"
+   ],
+   [
+    "R28",
+    "2",
+    ""
    ],
    [
     "TP1",
@@ -4872,11 +5088,6 @@
     "TP6",
     "1",
     "1_1"
-   ],
-   [
-    "U1",
-    "1",
-    "FB_1"
    ],
    [
     "U3",
@@ -5073,7 +5284,7 @@
    [
     "U1",
     "3",
-    "IN_3"
+    "VIN_3"
    ]
   ],
   "CHARGER": [
@@ -5416,8 +5627,8 @@
    ],
    [
     "J7",
-    "4",
-    "Pin_4_4"
+    "1",
+    "Pin_1_1"
    ],
    [
     "J8",
@@ -5490,6 +5701,11 @@
     ""
    ],
    [
+    "R27",
+    "2",
+    ""
+   ],
+   [
     "R413",
     "2",
     ""
@@ -5540,6 +5756,11 @@
     "2_2"
    ],
    [
+    "SW1",
+    "SH",
+    "B_SH"
+   ],
+   [
     "TP4",
     "1",
     "1_1"
@@ -5551,8 +5772,8 @@
    ],
    [
     "U1",
-    "4",
-    "GND_4"
+    "1",
+    "GND_1"
    ],
    [
     "U3",

@@ -7,7 +7,7 @@
 # dx_mm, dy_mm: usual offset in the footprint's own frame (KiCad, rotation 0); blank = 0.
 pattern,rotation_delta,dx_mm,dy_mm,note
 ^USB_C_Receptacle_HRO_TYPE-C-31-M-12,180,,,HRO TYPE-C-31-M-12 model usually shows turned 180
-^USB_C_Receptacle,0,,,USB-C: check the shell legs land on their slots and the opening faces the edge
+^USB_C_,0,,,USB-C: check the shell legs land on their slots and the opening faces the edge
 ^SOT-23-[56],-90,,,SOT-23-5/6: pin 1 corner often differs from KiCad
 ^SOT-23(_|$|-3),-90,,,SOT-23 3-pin: often shown turned
 ^TSOT-23,180,,,
@@ -20,6 +20,7 @@ pattern,rotation_delta,dx_mm,dy_mm,note
 ^(.*_)?QFN-,-90,,,QFN: often 90 deg from KiCad; check pin 1 dot
 ^(LQFP|TQFP)-,-90,,,QFP: often 90 deg from KiCad; check pin 1 dot
 ^SW_SPST_B3U,90,,,Omron B3U: often shown turned 90
+^SW_TS24CA,0,,,side button: check the plunger points over the board edge
 ^CP_(Elec|EIA)_,180,,,polarised cap: check the + mark
 ^D_(SMA|SMB|SMC|SOD|MELF|PowerDI)|^D_\d{4}_,0,,,diode: check cathode band against silk
 ^LED_,0,,,LED: check cathode mark against silk

@@ -1,11 +1,13 @@
 """models.py: 3D models (STEP, in color) of our own footprints, for KiCad's 3D viewer and its STEP export. Needs cadquery. Writes rgbedge/3d/*.step and points the footprints at them.
-KiCad's model axes: x right, y UP (a footprint's +y is the model's -y), z = 0 on the board's top face. Main sizes are from the makers' drawings; the shape of the springs and the inside of the socket are simplified."""
-import cadquery as cq, math, os, re
+KiCad's model axes: x right, y UP (a footprint's +y is the model's -y), z = 0 on the board's top face. Main sizes are from the makers' drawings; the shape of the springs and the inside of the socket are simplified.
+models.py [name ...]: only these, the others stay as they are."""
+import cadquery as cq, math, os, re, sys
 from shapely.geometry import LineString
 H = os.path.dirname(os.path.abspath(__file__)); D = H + "/../3d/"; os.makedirs(D, exist_ok=True); W = lambda p="XY", **k: cq.Workplane(p, **k)
 steel, gold, black, tin = cq.Color(.72, .74, .76), cq.Color(.9, .7, .25), cq.Color(.1, .1, .11), cq.Color(.62, .64, .67)
 box = lambda x1, x2, y1, y2, z1, z2: W().box(x2 - x1, y2 - y1, z2 - z1, centered=False).translate((x1, y1, z1))
 def save(name, parts):
+    if sys.argv[1:] and name not in sys.argv[1:]: return
     A = cq.Assembly(name=name)
     for n, (s, c) in parts.items(): A.add(s, name=n, color=c)
     A.export(D + name + ".step"); b = A.toCompound().BoundingBox(); print(name, [round(v, 2) for v in (b.xmin, b.xmax, b.ymin, b.ymax, b.zmin, b.zmax)])
@@ -42,3 +44,9 @@ L = None
 for x in (-2.7, -1.5, -.5, .5, 1.5, 2.7):
     for q in (box(x - .13, x + .13, -2.4, 1, zc - .38, zc + .38), box(x - .2, x + .2, 2.9, 3.9, 0, .2)): L = q if L is None else L.union(q)
 save("USB_C_6P_HH-Y026X", {"shell": (s, steel), "tongue": (t, black), "contacts": (L, gold)})
+# push button pressed from the side: body 4.7 x 2.25 x 1.9, button 2.0 x 0.9 with its middle 0.95 up, tip at model y = 0, two pegs 0.5 wide and 0.4 down
+b = box(-2.05, 2.05, -3.5, -1.35, 0, 1.9).union(W().pushPoints([(-.85, -2.15), (.85, -2.15)]).circle(.25).extrude(-.4)); k = box(-1, 1, -1.35, 0, .5, 1.4).edges("|Z and >Y").fillet(.15)
+v = box(-2.35, 2.35, -1.45, -1.25, .05, 1.9).cut(box(-1.05, 1.05, -2, 0, .45, 1.45)); l = None
+for x in (-2.3, 2.1): v = v.union(box(x, x + .2, -2.4, -1.3, 0, 1.9))
+for x in (-1.675, 1.675): q = box(x - .175, x + .175, -3.65, -2.95, 0, .15); l = q if l is None else l.union(q)
+save("SW_TS24CA", {"body": (b, black), "button": (k, cq.Color(.9, .9, .88)), "cover": (v, steel), "legs": (l, tin)})

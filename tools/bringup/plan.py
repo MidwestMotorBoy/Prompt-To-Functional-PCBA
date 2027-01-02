@@ -138,7 +138,11 @@ class Plan:
                 rows.append(r)
             mv = d.netcons.get(n, {}).get("max_v")
             if mv and n in self._direct and n != net:
-                rows.append({"v": mv, "kind": "declared", "who": f"constraints max_v of {n}", "net": n, "v_at_source": mv, "frac": 1.0})
+                who = f"constraints max_v of {n}"
+                if who in waive:                             # such as a net behind a diode, which drops the rest
+                    waived.append(f"{who} ({waive[who]})")
+                else:
+                    rows.append({"v": mv, "kind": "declared", "who": who, "net": n, "v_at_source": mv, "frac": 1.0})
         mv = d.netcons.get(net, {}).get("max_v")
         if mv:
             rows.append({"v": mv, "kind": "declared", "who": f"constraints max_v of {net}", "net": net, "v_at_source": mv, "frac": 1.0})
@@ -727,11 +731,20 @@ class Plan:
         if not hs:
             return
         hvnets = {n for n, v in self.d.netcons.items() if (v.get("max_v") or 0) > SELV_V}
-        steps = [self.add("S6", c.get("kind", "text"), c["id"], c["what"], c.get("measure", ""), c.get("expect", {}), c.get("basis", ""),
-                          c.get("feeds", ""), model=c.get("model"), net=c.get("net"),
-                          hazardous=bool(c.get("hazardous", bool(hvnets) and (c.get("net") in hvnets or not c.get("net"))))) for c in hs]
-        self.stages.append({"id": "S6", "title": "Functional checks", "setup": "Programmed board.", "checks": steps,
-                            **({"human_only": True} if hvnets else {})})
+        # functional_groups: {"before": {"title": "Before any order", "setup": "..."}, ...} splits the stage by who needs the check, in that order
+        groups = self.d.hints.get("functional_groups") or {None: {"title": "Functional checks", "setup": "Programmed board."}}
+        for c in hs:
+            if c.get("group") not in groups:
+                self.finding("warn", f"functional check {c['id']}: group {c.get('group')!r} is not in functional_groups; listed in the last group")
+        last = list(groups)[-1]
+        for g, t in groups.items():
+            steps = [self.add("S6", c.get("kind", "text"), c["id"], c["what"], c.get("measure", ""), c.get("expect", {}), c.get("basis", ""),
+                              c.get("feeds", ""), model=c.get("model"), net=c.get("net"), **({"group": g} if g else {}),
+                              hazardous=bool(c.get("hazardous", bool(hvnets) and (c.get("net") in hvnets or not c.get("net")))))
+                     for c in hs if c.get("group") == g or g == last and c.get("group") not in groups]
+            if steps:
+                self.stages.append({"id": "S6", "title": t["title"], "setup": t.get("setup", "Programmed board."), "checks": steps,
+                                    **({"human_only": True} if hvnets else {})})
 
     # ------------------------------------------------ hazards
     def hazard_rules(self, prim):

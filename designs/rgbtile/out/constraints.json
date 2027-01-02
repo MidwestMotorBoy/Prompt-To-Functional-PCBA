@@ -1,6 +1,6 @@
 {
  "across": {
-  "C3": 5.5,
+  "C3": 6,
   "C411": 8.7,
   "C421": 8.7,
   "C431": 8.7,
@@ -29,14 +29,25 @@
  },
  "draw": {},
  "expect": {
+  "Power/LED supply": {
+   "at": "U1.FB",
+   "bind": {
+    "Rb": "R27",
+    "Rt": "R28"
+   },
+   "expr": "0.596 * (1 + Rt / Rb)",
+   "target": 4.02,
+   "tol": 0.01,
+   "unit": "V"
+  },
   "Power/start voltage": {
    "at": "U1.EN",
    "bind": {
     "Rb": "R2",
     "Rt": "R1"
    },
-   "expr": "1.18 * (1 + Rt / Rb) - 0.0000015 * Rt",
-   "target": 12.8,
+   "expr": "1.21 * (1 + Rt / Rb) - 0.0000007 * Rt",
+   "target": 13.2,
    "tol": 0.04,
    "unit": "V"
   },
@@ -58,132 +69,132 @@
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D102": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D103": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D104": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D201": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D202": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D203": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D204": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D301": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D302": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D303": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D304": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D401": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D402": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D403": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "D404": {
    "pads": [
     "1",
     "3"
    ],
-   "w": 0.08,
-   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
+   "w": 0.04,
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted"
   },
   "L1": {
-   "w": 0.04,
-   "why": "0.34 A squared x 0.105 ohm, and twice that for the core"
+   "w": 0.03,
+   "why": "0.23 A squared x 0.28 ohm, and as much again for the core"
   },
   "Q1": {
    "w": 0.17,
@@ -206,12 +217,12 @@
    "why": "0.16 V at most x 0.5 A with 10 parks, 0.17 W with 19; typically half (sim/usb_in.py)"
   },
   "U1": {
-   "w": 0.18,
-   "why": "1.7 W out at about 88 % (AP63205 figure 4, 12 V in): 0.23 W, less the inductor"
+   "w": 0.09,
+   "why": "0.91 W out at the highest LED setting, 89 % (TPS54202 figures for 24 V in): 0.11 W, less the inductor"
   },
   "U3": {
-   "w": 0.17,
-   "why": "(5.0 - 3.3 V) x 0.1 A on average"
+   "w": 0.06,
+   "why": "(4.02 - 3.3 V) x 0.08 A on average"
   },
   "U4": {
    "w": 0.26,
@@ -225,13 +236,13 @@
  "hot_loops": {
   "HL_BUCK": {
    "caps": [
-    "C2",
-    "C1"
+    "C1",
+    "C2"
    ],
    "ret": "GND",
    "supply": "20V",
    "switch_pins": [
-    "U1.IN",
+    "U1.VIN",
     "U1.GND"
    ]
   }
@@ -249,16 +260,16 @@
    "current_a": 0.5,
    "kind": "power",
    "max_v": 3.4,
-   "normal_v": 3.35
+   "normal_v": 3.37
   },
-  "5V": {
+  "4V": {
    "current_a": 1.0,
    "kind": "power",
-   "max_v": 5.2,
-   "normal_v": 5.05
+   "max_v": 4.95,
+   "normal_v": 4.21
   },
   "BOOT": {
-   "max_v": 26.2,
+   "max_v": 27,
    "normal_v": 25
   },
   "BOOT_HIGH": {
@@ -294,114 +305,114 @@
   "DO101": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO102": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO103": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO104": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO201": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO202": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO203": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO204": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO301": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO302": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO303": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO304": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO401": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO402": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO403": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "DO404": {
    "edge_ns": 20,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 4.95,
+   "normal_v": 4.21,
+   "swing_v": 4
   },
   "EDGE1": {
    "current_a": 1.65,
@@ -429,6 +440,9 @@
   },
   "EN": {
    "max_v": 3.4
+  },
+  "FB": {
+   "max_v": 0.65
   },
   "GATE1": {
    "max_v": 23.7
@@ -472,9 +486,8 @@
   "LED_DATA": {
    "edge_ns": 5,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 3.4,
+   "swing_v": 3.3
   },
   "LED_DATA_3V3": {
    "edge_ns": 5,
@@ -482,12 +495,11 @@
    "max_v": 3.4,
    "swing_v": 3.3
   },
-  "LED_DATA_5V": {
+  "LED_DRIVE": {
    "edge_ns": 5,
    "kind": "switching",
-   "max_v": 5.2,
-   "normal_v": 5.05,
-   "swing_v": 5
+   "max_v": 3.4,
+   "swing_v": 3.3
   },
   "LISTEN1": {
    "max_v": 0.9
@@ -537,6 +549,14 @@
   "PING": {
    "max_v": 23.7
   },
+  "PULL_BUTTON": {
+   "max_v": 5.2,
+   "normal_v": 3.3
+  },
+  "PULL_RESET": {
+   "max_v": 5.2,
+   "normal_v": 3.3
+  },
   "SAY": {
    "max_v": 3.4
   },
@@ -545,6 +565,10 @@
   },
   "SAY_EDGE": {
    "max_v": 3.4
+  },
+  "SETUP_5V": {
+   "max_v": 5.25,
+   "normal_v": 5
   },
   "SET_RX": {
    "max_v": 3.6
@@ -563,13 +587,9 @@
    "normal_v": 20,
    "swing_v": 21
   },
-  "TAG_CTS": {
-   "max_v": 5.2,
-   "normal_v": 3.3
-  },
-  "TAG_RTS": {
-   "max_v": 5.2,
-   "normal_v": 3.3
+  "TAG_5V": {
+   "max_v": 5.25,
+   "normal_v": 5
   },
   "TEMP": {
    "max_v": 3.4,
@@ -647,13 +667,19 @@
   "L1.2": [
    "2"
   ],
-  "U1.BST": [
+  "R29.1": [
+   "1"
+  ],
+  "R29.2": [
+   "2"
+  ],
+  "U1.BOOT": [
    "6"
   ],
   "U1.GND": [
-   "4"
+   "1"
   ],
-  "U1.IN": [
+  "U1.VIN": [
    "3"
   ],
   "U3.VI": [
@@ -677,12 +703,6 @@
   "U4.VCC": [
    "8"
   ],
-  "U5.2": [
-   "2"
-  ],
-  "U5.4": [
-   "4"
-  ],
   "U5.VCC": [
    "5"
   ],
@@ -694,7 +714,7 @@
   ]
  },
  "serves": {
-  "C1": "U1.IN",
+  "C1": "U1.VIN",
   "C101": "D101.VDD",
   "C102": "D102.VDD",
   "C103": "D103.VDD",
@@ -704,12 +724,12 @@
   "C13": "U4.EN",
   "C14": "U4.ADC",
   "C17": "U6.VHV",
-  "C2": "U1.IN",
+  "C2": "U1.VIN",
   "C201": "D201.VDD",
   "C202": "D202.VDD",
   "C203": "D203.VDD",
   "C204": "D204.VDD",
-  "C3": "U1.BST",
+  "C3": "U1.BOOT",
   "C301": "D301.VDD",
   "C302": "D302.VDD",
   "C303": "D303.VDD",
@@ -723,15 +743,16 @@
   "C6": "U4.VCC",
   "C7": "U4.VCC",
   "C9": "U5.VCC",
-  "R10": "U5.4",
+  "R10": "R29.2",
   "R11": "U4.GPIO15",
   "R16": "U4.GPIO2",
   "R17": "U6.CFG1",
   "R5": "U4.EN",
-  "R9": "U5.2"
+  "R9": "R29.1"
  },
  "waive": {
   "clamp: D2": "32.4 V is the clamp at 12 A; a cable plugged in live drives a few amperes at most, where D2 holds about 25 V. U6 takes 32 V",
+  "exclusive: Power/LED supply": "C18 is TI's feed-forward capacitor across R28; no direct current flows in it",
   "standoff: D2": "stands off 20 V and breaks down above 22.2 V; the 20 V contract is 21 V at most, where it only leaks. The next size up would clamp above what U6 takes"
  }
 }

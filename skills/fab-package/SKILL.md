@@ -122,6 +122,9 @@ the tracks below it: the first fix proposed on that board would have shorted two
 - `two different parts, and the assembler fits the code` (warn): the code meets the written value but the MPN names
   something else. One is wrong: decide which, correct it in **every** design that copied the pair (`grep -rn <code>
   designs/*/top.py`; one such pair stood in four designs).
+- `STANDARD ONLY`, `class not read`: open the part's JLCPCB page and read "PCBA Type". One "Standard Only" part turns the
+  whole order into Standard assembly (about $56 more, $76 with duty). Write what you read into
+  `tools/sourcing/assembly_class.json`. Read it before you quote a price to the owner.
 - `no LCSC code`: source it, or put it on the hand-fit list. A code written from memory counts as no code.
 - `sold out`, `thin stock`: use a listed replacement for R, C and LED. For anything else read
   `.claude/skills/component-sourcing/SKILL.md` first. Check stock again on the order day.

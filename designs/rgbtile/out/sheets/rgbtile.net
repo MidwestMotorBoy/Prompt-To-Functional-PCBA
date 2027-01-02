@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2027-01-02T16:25:12")
+		(date "2027-01-02T20:12:04")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -6611,6 +6611,78 @@
 			)
 		)
 		(comp
+			(ref "C18")
+			(value "220p 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C1603")
+				(field
+					(name "MPN") "CL10B221KB8NNNC")
+				(field
+					(name "Notes") "feed-forward: with R28 5.9 us, TI's table keeps this product at 5 to 7 us")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1603")
+			)
+			(property
+				(name "MPN")
+				(value "CL10B221KB8NNNC")
+			)
+			(property
+				(name "Notes")
+				(value "feed-forward: with R28 5.9 us, TI's table keeps this product at 5 to 7 us")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Power/")
+				(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
+			)
+			(tstamps "45358e9c-cda3-5c1b-8d33-e45cb5e0689c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "D1")
 			(value "B5819W")
 			(footprint "Diode_SMD:D_SOD-123")
@@ -6692,7 +6764,7 @@
 				(field
 					(name "MPN") "SMAJ5.0A")
 				(field
-					(name "Notes") "only for the case that U1 fails and lets 20 V through: D4 then shorts the 5 V line and the charger cuts off. It limits the damage, it does not save the LEDs")
+					(name "Notes") "only for the case that U1 fails and lets 20 V through: D4 then shorts the 4 V line and the charger cuts off. It limits the damage; the LEDs stand 7.5 V")
 				(field
 					(name "Footprint") "Diode_SMD:D_SMA")
 				(field
@@ -6717,7 +6789,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "only for the case that U1 fails and lets 20 V through: D4 then shorts the 5 V line and the charger cuts off. It limits the damage, it does not save the LEDs")
+				(value "only for the case that U1 fails and lets 20 V through: D4 then shorts the 4 V line and the charger cuts off. It limits the damage; the LEDs stand 7.5 V")
 			)
 			(property
 				(name "Sheetname")
@@ -6756,13 +6828,13 @@
 		)
 		(comp
 			(ref "L1")
-			(value "4.7u 2.8A")
+			(value "10u 1.6A")
 			(footprint "Inductor_SMD:L_Changjiang_FXL0420")
 			(fields
 				(field
-					(name "LCSC") "C167208")
+					(name "LCSC") "C177242")
 				(field
-					(name "MPN") "FXL0420-4R7-M")
+					(name "MPN") "FXL0420-100-M")
 				(field
 					(name "Footprint") "Inductor_SMD:L_Changjiang_FXL0420")
 				(field
@@ -6779,11 +6851,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C167208")
+				(value "C177242")
 			)
 			(property
 				(name "MPN")
-				(value "FXL0420-4R7-M")
+				(value "FXL0420-100-M")
 			)
 			(property
 				(name "Sheetname")
@@ -7091,6 +7163,138 @@
 			)
 		)
 		(comp
+			(ref "R27")
+			(value "4.7k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23162")
+				(field
+					(name "MPN") "0603WAF4701T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23162")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF4701T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power/")
+				(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
+			)
+			(tstamps "0b1b72fa-834b-5bc2-87e0-4e9a14979a53")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R28")
+			(value "27k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22967")
+				(field
+					(name "MPN") "0603WAF2702T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22967")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2702T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Power/")
+				(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
+			)
+			(tstamps "20e6e387-383f-53a8-bdb2-957d693a4868")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "RT1")
 			(value "100k NTC B4250")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
@@ -7158,7 +7362,7 @@
 		)
 		(comp
 			(ref "TP1")
-			(value "5V")
+			(value "4V")
 			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
 			(fields
 				(field
@@ -7362,13 +7566,15 @@
 		)
 		(comp
 			(ref "U1")
-			(value "AP63205")
+			(value "TPS54202")
 			(footprint "Package_TO_SOT_SMD:TSOT-23-6")
 			(fields
 				(field
-					(name "LCSC") "C2071056")
+					(name "LCSC") "C191884")
 				(field
-					(name "MPN") "AP63205WU-7")
+					(name "MPN") "TPS54202DDCR")
+				(field
+					(name "Notes") "500 kHz, 2 A. TPS54302DDCR C311983 and LMR51420XDDCR C5246146 (36 V, for the case that more than 28 V is ever seen on the ring) fit the same pads")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:TSOT-23-6")
 				(field
@@ -7380,16 +7586,20 @@
 			)
 			(libsource
 				(lib "Regulator_Switching")
-				(part "AP63205WU")
-				(description "2A, 1.1MHz Buck DC/DC Converter, fixed 5.0V output voltage, TSOT-23-6")
+				(part "TPS54202DDC")
+				(description "2A, 4.5 to 28V Input, EMI Friendly integrated switch synchronous step-down regulator, pulse-skipping, SOT-23-6")
 			)
 			(property
 				(name "LCSC")
-				(value "C2071056")
+				(value "C191884")
 			)
 			(property
 				(name "MPN")
-				(value "AP63205WU-7")
+				(value "TPS54202DDCR")
+			)
+			(property
+				(name "Notes")
+				(value "500 kHz, 2 A. TPS54302DDCR C311983 and LMR51420XDDCR C5246146 (36 V, for the case that more than 28 V is ever seen on the ring) fit the same pads")
 			)
 			(property
 				(name "Sheetname")
@@ -7401,11 +7611,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "2A Buck DC/DC")
+				(value "switching buck converter power-supply voltage regulator emi spread spectrum")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "TSOT?23*")
+				(value "SOT?23*")
 			)
 			(sheetpath
 				(names "/Power/")
@@ -7420,19 +7630,19 @@
 							(num "3")
 						)
 						(pin
-							(num "2")
-						)
-						(pin
-							(num "4")
-						)
-						(pin
 							(num "5")
+						)
+						(pin
+							(num "1")
 						)
 						(pin
 							(num "6")
 						)
 						(pin
-							(num "1")
+							(num "2")
+						)
+						(pin
+							(num "4")
 						)
 					)
 				)
@@ -7440,15 +7650,15 @@
 		)
 		(comp
 			(ref "U3")
-			(value "AMS1117-3.3")
+			(value "ME6118A33")
 			(footprint "Package_TO_SOT_SMD:SOT-223-3_TabPin2")
 			(fields
 				(field
-					(name "LCSC") "C6186")
+					(name "LCSC") "C151063")
 				(field
-					(name "MPN") "AMS1117-3.3")
+					(name "MPN") "ME6118A33B3G")
 				(field
-					(name "Notes") "a part JLCPCB places without a fee. Needs 1.3 V over its output: 5 V is there without a diode")
+					(name "Notes") "drops 0.08 V at 0.1 A and 0.4 V in a 0.5 A burst, so 4 V is enough. AMS1117-3.3 has the same pins but needs 1.3 V over its output: only with the 4.8 V list")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-223-3_TabPin2")
 				(field
@@ -7465,15 +7675,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C6186")
+				(value "C151063")
 			)
 			(property
 				(name "MPN")
-				(value "AMS1117-3.3")
+				(value "ME6118A33B3G")
 			)
 			(property
 				(name "Notes")
-				(value "a part JLCPCB places without a fee. Needs 1.3 V over its output: 5 V is there without a diode")
+				(value "drops 0.08 V at 0.1 A and 0.4 V in a 0.5 A burst, so 4 V is enough. AMS1117-3.3 has the same pins but needs 1.3 V over its output: only with the 4.8 V list")
 			)
 			(property
 				(name "Sheetname")
@@ -7647,7 +7857,7 @@
 		)
 		(comp
 			(ref "C9")
-			(value "100n 50V")
+			(value "DNP 100n 50V")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -7844,9 +8054,153 @@
 			)
 		)
 		(comp
+			(ref "D10")
+			(value "SM4007PL")
+			(footprint "Diode_SMD:D_SOD-123")
+			(fields
+				(field
+					(name "LCSC") "C64898")
+				(field
+					(name "MPN") "SM4007PL")
+				(field
+					(name "Notes") "in from an adapter, never out to it: the charger may feed the board at the same time")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-123")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D")
+				(description "Diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C64898")
+			)
+			(property
+				(name "MPN")
+				(value "SM4007PL")
+			)
+			(property
+				(name "Notes")
+				(value "in from an adapter, never out to it: the charger may feed the board at the same time")
+			)
+			(property
+				(name "Sheetname")
+				(value "Wi-Fi control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Wi-Fi control/")
+				(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
+			)
+			(tstamps "3f905a40-d8f7-52d9-8835-4128613e16e7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D11")
+			(value "SM4007PL")
+			(footprint "Diode_SMD:D_SOD-123")
+			(fields
+				(field
+					(name "LCSC") "C64898")
+				(field
+					(name "MPN") "SM4007PL")
+				(field
+					(name "Notes") "in from an adapter, never out to it: the charger may feed the board at the same time")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-123")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D")
+				(description "Diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C64898")
+			)
+			(property
+				(name "MPN")
+				(value "SM4007PL")
+			)
+			(property
+				(name "Notes")
+				(value "in from an adapter, never out to it: the charger may feed the board at the same time")
+			)
+			(property
+				(name "Sheetname")
+				(value "Wi-Fi control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Wi-Fi control/")
+				(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
+			)
+			(tstamps "17a1bd4c-df61-5fff-8c9a-67d5d047f49f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "J7")
 			(value "DNP SETUP")
-			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+			(footprint "rgbset:SetupHoles_1x06_P2.54mm_Staggered")
 			(fields
 				(field
 					(name "LCSC")
@@ -7855,9 +8209,9 @@
 					(name "MPN")
 				)
 				(field
-					(name "Notes") "four holes, nothing fitted: a USB serial adapter with 3.3 V signals goes in for the first firmware")
+					(name "Notes") "six holes, nothing fitted: a 1x6 header pushed in stays by itself. For a USB serial adapter with 3.3 V signals: the first firmware and the self-test")
 				(field
-					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+					(name "Footprint") "rgbset:SetupHoles_1x06_P2.54mm_Staggered")
 				(field
 					(name "Datasheet")
 				)
@@ -7867,8 +8221,8 @@
 			)
 			(libsource
 				(lib "Connector_Generic")
-				(part "Conn_01x04")
-				(description "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
+				(part "Conn_01x06")
+				(description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			)
 			(property
 				(name "LCSC")
@@ -7880,7 +8234,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "four holes, nothing fitted: a USB serial adapter with 3.3 V signals goes in for the first firmware")
+				(value "six holes, nothing fitted: a 1x6 header pushed in stays by itself. For a USB serial adapter with 3.3 V signals: the first firmware and the self-test")
 			)
 			(property
 				(name "Sheetname")
@@ -7918,6 +8272,12 @@
 						)
 						(pin
 							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
 						)
 					)
 				)
@@ -8344,13 +8704,15 @@
 		)
 		(comp
 			(ref "R9")
-			(value "100k 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C25803")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF1003T5E")
+					(name "MPN") "0603WAF1002T5E")
+				(field
+					(name "Notes") "keeps the LEDs dark until the firmware runs: the module's own pull-up on this pin is 30 to 100k")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -8367,11 +8729,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25803")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF1003T5E")
+				(value "0603WAF1002T5E")
+			)
+			(property
+				(name "Notes")
+				(value "keeps the LEDs dark until the firmware runs: the module's own pull-up on this pin is 30 to 100k")
 			)
 			(property
 				(name "Sheetname")
@@ -8877,18 +9243,18 @@
 			)
 		)
 		(comp
-			(ref "SW1")
-			(value "BUTTON")
-			(footprint "Button_Switch_SMD:SW_SPST_TS-1088-xR020")
+			(ref "R29")
+			(value "0R")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "ByHand") "on the underside, so that a finger reaches it in a finished park")
+					(name "LCSC") "C21189")
 				(field
-					(name "LCSC") "C720477")
+					(name "MPN") "0603WAF0000T5E")
 				(field
-					(name "MPN") "TS-1088-AR02016")
+					(name "Notes") "only with the 4 V list: the module drives the first LED itself. It wants 0.7 x supply = 2.94 V at most, the module gives 3.16 V or more")
 				(field
-					(name "Footprint") "Button_Switch_SMD:SW_SPST_TS-1088-xR020")
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -8897,21 +9263,21 @@
 				)
 			)
 			(libsource
-				(lib "Switch")
-				(part "SW_Push")
-				(description "Push button switch, generic, two pins")
-			)
-			(property
-				(name "ByHand")
-				(value "on the underside, so that a finger reaches it in a finished park")
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
 			)
 			(property
 				(name "LCSC")
-				(value "C720477")
+				(value "C21189")
 			)
 			(property
 				(name "MPN")
-				(value "TS-1088-AR02016")
+				(value "0603WAF0000T5E")
+			)
+			(property
+				(name "Notes")
+				(value "only with the 4 V list: the module drives the first LED itself. It wants 0.7 x supply = 2.94 V at most, the module gives 3.16 V or more")
 			)
 			(property
 				(name "Sheetname")
@@ -8923,7 +9289,79 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "switch normally-open pushbutton push-button")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Wi-Fi control/")
+				(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
+			)
+			(tstamps "c7ecc778-0c11-55b6-882b-f657d7ce911e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "SW1")
+			(value "BUTTON")
+			(footprint "rgbset:SW_TS24CA")
+			(fields
+				(field
+					(name "LCSC") "C393942")
+				(field
+					(name "MPN") "TS24CA")
+				(field
+					(name "Notes") "at side 1's edge, left of the plug: a paper clip reaches it through a 3 mm hole in the park while the set stands joined")
+				(field
+					(name "Footprint") "rgbset:SW_TS24CA")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Switch")
+				(part "SW_Push_Shielded")
+				(description "Generic push-button switch, two contact pins and shield pin(s)")
+			)
+			(property
+				(name "LCSC")
+				(value "C393942")
+			)
+			(property
+				(name "MPN")
+				(value "TS24CA")
+			)
+			(property
+				(name "Notes")
+				(value "at side 1's edge, left of the plug: a paper clip reaches it through a 3 mm hole in the park while the set stands joined")
+			)
+			(property
+				(name "Sheetname")
+				(value "Wi-Fi control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "switch normally-open pushbutton momentary")
 			)
 			(sheetpath
 				(names "/Wi-Fi control/")
@@ -8936,6 +9374,9 @@
 					(pins
 						(pin
 							(num "1")
+						)
+						(pin
+							(num "SH")
 						)
 						(pin
 							(num "2")
@@ -9129,13 +9570,15 @@
 		)
 		(comp
 			(ref "U5")
-			(value "SN74AHCT1G125")
+			(value "DNP SN74AHCT1G125")
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
 				(field
 					(name "LCSC") "C7484")
 				(field
 					(name "MPN") "SN74AHCT1G125DBVR")
+				(field
+					(name "Notes") "only with the 4.8 V list: lifts the module's 3.3 V data")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
@@ -9157,6 +9600,10 @@
 			(property
 				(name "MPN")
 				(value "SN74AHCT1G125DBVR")
+			)
+			(property
+				(name "Notes")
+				(value "only with the 4.8 V list: lifts the module's 3.3 V data")
 			)
 			(property
 				(name "Sheetname")
@@ -10260,15 +10707,15 @@
 		)
 		(comp
 			(ref "D101")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10285,15 +10732,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -10338,15 +10785,15 @@
 		)
 		(comp
 			(ref "D102")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10363,15 +10810,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -10416,15 +10863,15 @@
 		)
 		(comp
 			(ref "D103")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10441,15 +10888,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -10494,15 +10941,15 @@
 		)
 		(comp
 			(ref "D104")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10519,15 +10966,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -10572,15 +11019,15 @@
 		)
 		(comp
 			(ref "D201")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10597,15 +11044,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -10650,15 +11097,15 @@
 		)
 		(comp
 			(ref "D202")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10675,15 +11122,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -10728,15 +11175,15 @@
 		)
 		(comp
 			(ref "D203")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10753,15 +11200,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -10806,15 +11253,15 @@
 		)
 		(comp
 			(ref "D204")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10831,15 +11278,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -10884,15 +11331,15 @@
 		)
 		(comp
 			(ref "D301")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10909,15 +11356,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -10962,15 +11409,15 @@
 		)
 		(comp
 			(ref "D302")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -10987,15 +11434,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -11040,15 +11487,15 @@
 		)
 		(comp
 			(ref "D303")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -11065,15 +11512,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -11118,15 +11565,15 @@
 		)
 		(comp
 			(ref "D304")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -11143,15 +11590,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -11196,17 +11643,17 @@
 		)
 		(comp
 			(ref "D401")
-			(value "XL-5050RGBC")
-			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
+			(value "TZ-5050S2RGB")
+			(footprint "rgbset:LED_WS2812B_PLCC4_ShortPads34")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
-					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
+					(name "Footprint") "rgbset:LED_WS2812B_PLCC4_ShortPads34")
 				(field
 					(name "Datasheet")
 				)
@@ -11221,15 +11668,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -11274,15 +11721,15 @@
 		)
 		(comp
 			(ref "D402")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -11299,15 +11746,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -11352,15 +11799,15 @@
 		)
 		(comp
 			(ref "D403")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -11377,15 +11824,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -11430,15 +11877,15 @@
 		)
 		(comp
 			(ref "D404")
-			(value "XL-5050RGBC")
+			(value "TZ-5050S2RGB")
 			(footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 			(fields
 				(field
-					(name "LCSC") "C22461793")
+					(name "LCSC") "C26167850")
 				(field
-					(name "MPN") "XL-5050RGBC-2812B-S")
+					(name "MPN") "TZ-5050S2RGB-5V-I4-H1")
 				(field
-					(name "Notes") "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+					(name "Notes") "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 				(field
 					(name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
 				(field
@@ -11455,15 +11902,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22461793")
+				(value "C26167850")
 			)
 			(property
 				(name "MPN")
-				(value "XL-5050RGBC-2812B-S")
+				(value "TZ-5050S2RGB-5V-I4-H1")
 			)
 			(property
 				(name "Notes")
-				(value "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
+				(value "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
 			)
 			(property
 				(name "Sheetname")
@@ -11508,7 +11955,7 @@
 		)
 		(comp
 			(ref "TP6")
-			(value "5V OUT")
+			(value "4V OUT")
 			(footprint "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm")
 			(fields
 				(field
@@ -11857,8 +12304,8 @@
 		)
 		(libpart
 			(lib "Connector_Generic")
-			(part "Conn_01x04")
-			(description "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			(part "Conn_01x06")
+			(description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(footprints
 				(fp "Connector*:*_1x??_*")
 			)
@@ -11866,7 +12313,7 @@
 				(field
 					(name "Reference") "J")
 				(field
-					(name "Value") "Conn_01x04")
+					(name "Value") "Conn_01x06")
 				(field
 					(name "Footprint")
 				)
@@ -11874,7 +12321,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
+					(name "Description") "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			)
 			(pins
 				(pin
@@ -11895,6 +12342,16 @@
 				(pin
 					(num "4")
 					(name "Pin_4")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "Pin_5")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "Pin_6")
 					(type "passive")
 				)
 			)
@@ -12429,66 +12886,66 @@
 		)
 		(libpart
 			(lib "Regulator_Switching")
-			(part "AP63205WU")
-			(description "2A, 1.1MHz Buck DC/DC Converter, fixed 5.0V output voltage, TSOT-23-6")
-			(docs "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf")
+			(part "TPS54202DDC")
+			(description "2A, 4.5 to 28V Input, EMI Friendly integrated switch synchronous step-down regulator, pulse-skipping, SOT-23-6")
+			(docs "http://www.ti.com/lit/ds/symlink/tps54202.pdf")
 			(footprints
-				(fp "TSOT?23*")
+				(fp "SOT?23*")
 			)
 			(fields
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "AP63205WU")
+					(name "Value") "TPS54202DDC")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:TSOT-23-6")
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
-					(name "Datasheet") "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf")
+					(name "Datasheet") "http://www.ti.com/lit/ds/symlink/tps54202.pdf")
 				(field
-					(name "Description") "2A, 1.1MHz Buck DC/DC Converter, fixed 5.0V output voltage, TSOT-23-6")
+					(name "Description") "2A, 4.5 to 28V Input, EMI Friendly integrated switch synchronous step-down regulator, pulse-skipping, SOT-23-6")
 			)
 			(pins
 				(pin
 					(num "1")
-					(name "FB")
-					(type "input")
-				)
-				(pin
-					(num "2")
-					(name "EN")
-					(type "input")
-				)
-				(pin
-					(num "3")
-					(name "IN")
-					(type "power_in")
-				)
-				(pin
-					(num "4")
 					(name "GND")
 					(type "power_in")
 				)
 				(pin
-					(num "5")
+					(num "2")
 					(name "SW")
-					(type "output")
+					(type "power_out")
+				)
+				(pin
+					(num "3")
+					(name "VIN")
+					(type "power_in")
+				)
+				(pin
+					(num "4")
+					(name "FB")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "EN")
+					(type "input")
 				)
 				(pin
 					(num "6")
-					(name "BST")
+					(name "BOOT")
 					(type "passive")
 				)
 			)
 		)
 		(libpart
 			(lib "Switch")
-			(part "SW_Push")
-			(description "Push button switch, generic, two pins")
+			(part "SW_Push_Shielded")
+			(description "Generic push-button switch, two contact pins and shield pin(s)")
 			(fields
 				(field
 					(name "Reference") "SW")
 				(field
-					(name "Value") "SW_Push")
+					(name "Value") "SW_Push_Shielded")
 				(field
 					(name "Footprint")
 				)
@@ -12496,7 +12953,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Push button switch, generic, two pins")
+					(name "Description") "Generic push-button switch, two contact pins and shield pin(s)")
 			)
 			(pins
 				(pin
@@ -12507,6 +12964,11 @@
 				(pin
 					(num "2")
 					(name "2")
+					(type "passive")
+				)
+				(pin
+					(num "SH")
+					(name "B")
 					(type "passive")
 				)
 			)
@@ -13547,12 +14009,38 @@
 			(node
 				(ref "U1")
 				(pin "6")
-				(pinfunction "BST_6")
+				(pinfunction "BOOT_6")
 				(pintype "passive")
 			)
 		)
 		(net
 			(code "34")
+			(name "/Power/FB")
+			(class "Default")
+			(node
+				(ref "C18")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R27")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R28")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "4")
+				(pinfunction "FB_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "35")
 			(name "/Power/START")
 			(class "Default")
 			(node
@@ -13567,13 +14055,13 @@
 			)
 			(node
 				(ref "U1")
-				(pin "2")
-				(pinfunction "EN_2")
+				(pin "5")
+				(pinfunction "EN_5")
 				(pintype "input")
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "/Power/SW")
 			(class "Default")
 			(node
@@ -13589,13 +14077,13 @@
 			)
 			(node
 				(ref "U1")
-				(pin "5")
-				(pinfunction "SW_5")
-				(pintype "output")
+				(pin "2")
+				(pinfunction "SW_2")
+				(pintype "power_out")
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
 			(name "/Power/TEMP")
 			(class "Default")
 			(node
@@ -13610,7 +14098,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "38")
 			(name "/USB-C input/CC1")
 			(class "Default")
 			(node
@@ -13627,7 +14115,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "39")
 			(name "/USB-C input/CC2")
 			(class "Default")
 			(node
@@ -13644,7 +14132,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "40")
 			(name "/USB-C input/PD_CFG")
 			(class "Default")
 			(node
@@ -13660,7 +14148,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "41")
 			(name "/USB-C input/PD_DPDM")
 			(class "Default")
 			(node
@@ -13677,7 +14165,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "42")
 			(name "/USB-C input/USB_GATE")
 			(class "Default")
 			(node
@@ -13704,7 +14192,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "43")
 			(name "/USB-C input/USB_NODE")
 			(class "Default")
 			(node
@@ -13726,7 +14214,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "44")
 			(name "/USB-C input/USB_SENSE")
 			(class "Default")
 			(node
@@ -13742,7 +14230,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "45")
 			(name "/USB-C input/VBUS")
 			(class "Default")
 			(node
@@ -13803,7 +14291,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "46")
 			(name "/Wi-Fi control/BOOT_HIGH")
 			(class "Default")
 			(node
@@ -13819,7 +14307,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "47")
 			(name "/Wi-Fi control/BOOT_LOW")
 			(class "Default")
 			(node
@@ -13835,7 +14323,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "48")
 			(name "/Wi-Fi control/BUTTON")
 			(class "Default")
 			(node
@@ -13862,7 +14350,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "49")
 			(name "/Wi-Fi control/EN")
 			(class "Default")
 			(node
@@ -13894,9 +14382,14 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "50")
 			(name "/Wi-Fi control/LED_DATA_3V3")
 			(class "Default")
+			(node
+				(ref "R29")
+				(pin "1")
+				(pintype "passive")
+			)
 			(node
 				(ref "R6")
 				(pin "2")
@@ -13920,12 +14413,17 @@
 			)
 		)
 		(net
-			(code "50")
-			(name "/Wi-Fi control/LED_DATA_5V")
+			(code "51")
+			(name "/Wi-Fi control/LED_DRIVE")
 			(class "Default")
 			(node
 				(ref "R10")
 				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R29")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
@@ -13935,7 +14433,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "52")
 			(name "/Wi-Fi control/MCU_TX")
 			(class "Default")
 			(node
@@ -13951,7 +14449,49 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "53")
+			(name "/Wi-Fi control/PULL_BUTTON")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "6")
+				(pinfunction "Pin_6_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R25")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "54")
+			(name "/Wi-Fi control/PULL_RESET")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "5")
+				(pinfunction "Pin_5_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "6")
+				(pintype "passive")
+			)
+			(node
+				(ref "R26")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "55")
 			(name "/Wi-Fi control/SAY")
 			(class "Default")
 			(node
@@ -13967,7 +14507,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "56")
 			(name "/Wi-Fi control/SAY_BASE")
 			(class "Default")
 			(node
@@ -13988,7 +14528,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "57")
 			(name "/Wi-Fi control/SAY_EDGE")
 			(class "Default")
 			(node
@@ -14003,13 +14543,30 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "58")
+			(name "/Wi-Fi control/SETUP_5V")
+			(class "Default")
+			(node
+				(ref "D10")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "4")
+				(pinfunction "Pin_4_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "59")
 			(name "/Wi-Fi control/SET_RX")
 			(class "Default")
 			(node
 				(ref "J7")
-				(pin "3")
-				(pinfunction "Pin_3_3")
+				(pin "2")
+				(pinfunction "Pin_2_2")
 				(pintype "passive")
 			)
 			(node
@@ -14024,13 +14581,13 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "60")
 			(name "/Wi-Fi control/SET_TX")
 			(class "Default")
 			(node
 				(ref "J7")
-				(pin "2")
-				(pinfunction "Pin_2_2")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
@@ -14045,37 +14602,23 @@
 			)
 		)
 		(net
-			(code "57")
-			(name "/Wi-Fi control/TAG_CTS")
+			(code "61")
+			(name "/Wi-Fi control/TAG_5V")
 			(class "Default")
 			(node
-				(ref "J8")
+				(ref "D11")
 				(pin "2")
+				(pinfunction "A_2")
 				(pintype "passive")
 			)
-			(node
-				(ref "R25")
-				(pin "1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "58")
-			(name "/Wi-Fi control/TAG_RTS")
-			(class "Default")
 			(node
 				(ref "J8")
-				(pin "6")
-				(pintype "passive")
-			)
-			(node
-				(ref "R26")
 				(pin "1")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "59")
+			(code "62")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -14133,8 +14676,8 @@
 			)
 		)
 		(net
-			(code "60")
-			(name "5V")
+			(code "63")
+			(name "4V")
 			(class "Default")
 			(node
 				(ref "C10")
@@ -14164,6 +14707,11 @@
 			(node
 				(ref "C11")
 				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C18")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
@@ -14242,6 +14790,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "D10")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "D101")
 				(pin "1")
 				(pinfunction "VDD_1")
@@ -14264,6 +14818,12 @@
 				(pin "1")
 				(pinfunction "VDD_1")
 				(pintype "power_in")
+			)
+			(node
+				(ref "D11")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
 			)
 			(node
 				(ref "D201")
@@ -14344,20 +14904,14 @@
 				(pintype "power_in")
 			)
 			(node
-				(ref "J7")
-				(pin "1")
-				(pinfunction "Pin_1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J8")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
 				(ref "L1")
 				(pin "2")
 				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R28")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
@@ -14373,12 +14927,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "U1")
-				(pin "1")
-				(pinfunction "FB_1")
-				(pintype "input")
-			)
-			(node
 				(ref "U3")
 				(pin "3")
 				(pinfunction "VI_3")
@@ -14392,7 +14940,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "64")
 			(name "20V")
 			(class "Default")
 			(node
@@ -14594,12 +15142,12 @@
 			(node
 				(ref "U1")
 				(pin "3")
-				(pinfunction "IN_3")
+				(pinfunction "VIN_3")
 				(pintype "power_in")
 			)
 		)
 		(net
-			(code "62")
+			(code "65")
 			(name "CHARGER")
 			(class "Default")
 			(node
@@ -14620,7 +15168,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "66")
 			(name "GND")
 			(class "Default")
 			(node
@@ -14979,8 +15527,8 @@
 			)
 			(node
 				(ref "J7")
-				(pin "4")
-				(pinfunction "Pin_4_4")
+				(pin "1")
+				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node
@@ -15059,6 +15607,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R27")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R413")
 				(pin "2")
 				(pintype "passive")
@@ -15110,6 +15663,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "SW1")
+				(pin "SH")
+				(pinfunction "B_SH")
+				(pintype "passive")
+			)
+			(node
 				(ref "TP4")
 				(pin "1")
 				(pinfunction "1_1")
@@ -15123,8 +15682,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "4")
-				(pinfunction "GND_4")
+				(pin "1")
+				(pinfunction "GND_1")
 				(pintype "power_in")
 			)
 			(node
@@ -15158,7 +15717,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "67")
 			(name "HEARD1")
 			(class "Default")
 			(node
@@ -15175,7 +15734,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "68")
 			(name "HEARD2")
 			(class "Default")
 			(node
@@ -15192,7 +15751,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "69")
 			(name "HEARD3")
 			(class "Default")
 			(node
@@ -15209,7 +15768,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "70")
 			(name "HEARD4")
 			(class "Default")
 			(node
@@ -15226,7 +15785,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "71")
 			(name "LED_DATA")
 			(class "Default")
 			(node
@@ -15248,7 +15807,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "72")
 			(name "Net-(D101-DOUT)")
 			(class "Default")
 			(node
@@ -15265,7 +15824,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "73")
 			(name "Net-(D102-DOUT)")
 			(class "Default")
 			(node
@@ -15282,7 +15841,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "74")
 			(name "Net-(D103-DOUT)")
 			(class "Default")
 			(node
@@ -15299,7 +15858,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "75")
 			(name "Net-(D201-DOUT)")
 			(class "Default")
 			(node
@@ -15316,7 +15875,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "76")
 			(name "Net-(D202-DOUT)")
 			(class "Default")
 			(node
@@ -15333,7 +15892,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "77")
 			(name "Net-(D203-DOUT)")
 			(class "Default")
 			(node
@@ -15350,7 +15909,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "78")
 			(name "Net-(D301-DOUT)")
 			(class "Default")
 			(node
@@ -15367,7 +15926,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "79")
 			(name "Net-(D302-DOUT)")
 			(class "Default")
 			(node
@@ -15384,7 +15943,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "80")
 			(name "Net-(D303-DOUT)")
 			(class "Default")
 			(node
@@ -15401,7 +15960,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "81")
 			(name "Net-(D401-DOUT)")
 			(class "Default")
 			(node
@@ -15418,7 +15977,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "82")
 			(name "Net-(D402-DOUT)")
 			(class "Default")
 			(node
@@ -15435,7 +15994,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "83")
 			(name "Net-(D403-DOUT)")
 			(class "Default")
 			(node
@@ -15452,7 +16011,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "84")
 			(name "PING")
 			(class "Default")
 			(node
@@ -15487,7 +16046,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "85")
 			(name "TEMP_ADC")
 			(class "Default")
 			(node
@@ -15513,7 +16072,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "86")
 			(name "unconnected-(U4-CS0-Pad9)")
 			(class "Default")
 			(node
@@ -15524,7 +16083,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "87")
 			(name "unconnected-(U4-GPIO9-Pad11)")
 			(class "Default")
 			(node
@@ -15535,7 +16094,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "88")
 			(name "unconnected-(U4-GPIO10-Pad12)")
 			(class "Default")
 			(node
@@ -15546,7 +16105,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "89")
 			(name "unconnected-(U4-MISO-Pad10)")
 			(class "Default")
 			(node
@@ -15557,7 +16116,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "90")
 			(name "unconnected-(U4-MOSI-Pad13)")
 			(class "Default")
 			(node
@@ -15568,7 +16127,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "91")
 			(name "unconnected-(U4-SCLK-Pad14)")
 			(class "Default")
 			(node
@@ -15579,7 +16138,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "92")
 			(name "unconnected-(U6-CFG2-Pad2)")
 			(class "Default")
 			(node
@@ -15590,7 +16149,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "93")
 			(name "unconnected-(U6-CFG3-Pad3)")
 			(class "Default")
 			(node
@@ -15601,7 +16160,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "94")
 			(name "unconnected-(U6-PG-Pad10)")
 			(class "Default")
 			(node

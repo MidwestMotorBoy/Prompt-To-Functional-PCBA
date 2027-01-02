@@ -8,14 +8,16 @@ from kernel import *
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../rgbedge"))
 from side_circuit import side
 
-gnd, bus, v5, v3 = Net("GND"), Net("20V"), Net("5V"), Net("3V3"); vin = bus       # no fuse (Logan, 2027-01-01): the USB charger's own limit is the only protection
+# One copper, two parts lists (rev V). "4V": the LEDs run on 4.02 V and read the module's 3.3 V data directly. "4.8V": the same board with a 4.78 V supply and the level shifter U5, if a bench test of the LEDs at 3.85 to 4.2 V fails.
+LED_SUPPLY = os.environ.get("LED_SUPPLY", "4V"); LOW = LED_SUPPLY == "4V"; DNP = lambda fitted, v: v if fitted else "DNP " + v
+gnd, bus, v4, v3 = Net("GND"), Net("20V"), Net("4V"), Net("3V3"); vin = bus       # no fuse (Logan, 2027-01-01): the USB charger's own limit is the only protection
 volts(0, gnd)
 declare(bus, kind="power", current_a=1.65, max_v=21, normal_v=20)        # 21 V: 20 V + 5 %, the highest a USB-C charger may put there
-declare(v5, kind="power", current_a=1.0, max_v=5.2, normal_v=5.05)
-declare(v3, kind="power", current_a=0.5, max_v=3.4, normal_v=3.35)       # AP2112K 3.3 V + 1.5 %; 0.5 A peak in the module's data sheet, about 0.08 A on average
+declare(v4, kind="power", current_a=1.0, max_v=4.95, normal_v=4.21 if LOW else 4.95)       # 4.02 V, 3.85 to 4.21 with all tolerances; up to 4.6 V while an adapter feeds it through D10 or D11. The other list: 4.78 V, 4.6 to 4.95
+declare(v3, kind="power", current_a=0.5, max_v=3.4, normal_v=3.37)       # ME6118 3.3 V + 2 %; 0.5 A peak in the module's data sheet, about 0.08 A on average
 tx_h, rx_h, txd = Net("SET_TX"), Net("SET_RX"), Net("MCU_TX"); volts(3.6, tx_h, rx_h, txd)
-temp, adc, din3, data = Net("TEMP"), Net("TEMP_ADC"), Net("LED_DATA_3V3"), Net("LED_DATA"); volts(3.4, din3); volts(3.4, temp, normal=0.6); volts(1.07, adc, normal=0.2); volts(5.2, data, normal=5.05)
-declare(din3, kind="switching", swing_v=3.3, edge_ns=5); declare(data, kind="switching", swing_v=5, edge_ns=5)
+temp, adc, din3, data = Net("TEMP"), Net("TEMP_ADC"), Net("LED_DATA_3V3"), Net("LED_DATA"); volts(3.4, din3); volts(3.4, temp, normal=0.6); volts(1.07, adc, normal=0.2); volts(3.4 if LOW else 4.95, data)
+declare(din3, kind="switching", swing_v=3.3, edge_ns=5); declare(data, kind="switching", swing_v=3.3 if LOW else 4.8, edge_ns=5)
 
 R10K, R100, R470 = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C22775", MPN="0603WAF1000T5E"), dict(LCSC="C23179", MPN="0603WAF4700T5E")
 R100K, R75K = dict(LCSC="C25803", MPN="0603WAF1003T5E"), dict(LCSC="C23242", MPN="0603WAF7502T5E")
@@ -51,26 +53,30 @@ with block("USB"):                                 # Logan, 2027-01-01: "USB-C o
     C("C17", "1u 50V", "0603", vbus, gnd, serves="U6.VHV", **C1U); heat("U6", 0.24, "12 mA (the larger figure in the data sheet) x 20 V, only in the park with the charger")
 
 with block("Power"):
-    section("20 V to 5 V")
+    section("20 V to 4 V")
     k = part("Device", "D_Schottky", "D1", "B5819W", "Diode_SMD:D_SOD-123", LCSC="C8598", MPN="B5819W SL", Notes="a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it. If D1 fails it fails short, and the charger cuts off"); k["K"] += vin; k["A"] += gnd
-    C("C1", "10u 50V", "1206", vin, gnd, serves="U1.IN", LCSC="C13585", MPN="CL31A106KBHNNNE"); C("C2", "100n 50V", "0603", vin, gnd, serves="U1.IN", **C100N)
-    u = part("Regulator_Switching", "AP63205WU", "U1", "AP63205", "Package_TO_SOT_SMD:TSOT-23-6", LCSC="C2071056", MPN="AP63205WU-7")
-    sw = declare(Net("SW"), kind="switching", current_a=1.2, swing_v=21, edge_ns=5, max_v=21, normal_v=20); bst, uv = Net("BOOT"), Net("START"); volts(26.2, bst, normal=25); volts(2.5, uv)
-    u["IN"] += vin; u["GND"] += gnd; u["SW"] += sw; u["BST"] += bst; u["FB"] += v5; u["EN"] += uv
+    C("C1", "10u 50V", "1206", vin, gnd, serves="U1.VIN", LCSC="C13585", MPN="CL31A106KBHNNNE"); C("C2", "100n 50V", "0603", vin, gnd, serves="U1.VIN", **C100N)
+    u = part("Regulator_Switching", "TPS54202DDC", "U1", "TPS54202", "Package_TO_SOT_SMD:TSOT-23-6", LCSC="C191884", MPN="TPS54202DDCR", Notes="500 kHz, 2 A. TPS54302DDCR C311983 and LMR51420XDDCR C5246146 (36 V, for the case that more than 28 V is ever seen on the ring) fit the same pads")
+    sw = declare(Net("SW"), kind="switching", current_a=1.2, swing_v=21, edge_ns=5, max_v=21, normal_v=20); bst, uv, fb = Net("BOOT"), Net("START"), Net("FB"); volts(27, bst, normal=25); volts(2.5, uv); volts(0.65, fb)
+    u["VIN"] += vin; u["GND"] += gnd; u["SW"] += sw; u["BOOT"] += bst; u["FB"] += fb; u["EN"] += uv
     R("R1", "100k 1%", "0603", vin, uv, **R100K); R("R2", "10k 1%", "0603", uv, gnd, **R10K)
-    expect("start voltage", "1.18 * (1 + Rt / Rb) - 0.0000015 * Rt", 12.8, 0.04, "V", at="U1.EN", Rt="R1", Rb="R2")       # the chip feeds 1.5 uA into EN
-    C("C3", "100n 50V", "0603", bst, sw, serves="U1.BST", **C100N); across(5.5, "C3")
-    l = part("Device", "L", "L1", "4.7u 2.8A", "Inductor_SMD:L_Changjiang_FXL0420", LCSC="C167208", MPN="FXL0420-4R7-M"); l[1] += sw; l[2] += v5
-    C("C4", "22u 25V", "0805", v5, gnd, serves="L1.2", **C22U); C("C5", "22u 25V", "0805", v5, gnd, serves="L1.2", **C22U)
-    d = part("Device", "D_Zener", "D4", "SMAJ5.0A", "Diode_SMD:D_SMA", LCSC="C19077523", MPN="SMAJ5.0A", Notes="only for the case that U1 fails and lets 20 V through: D4 then shorts the 5 V line and the charger cuts off. It limits the damage, it does not save the LEDs"); d["K"] += v5; d["A"] += gnd
-    hot_loop("HL_BUCK", vin, gnd, ["U1.IN", "U1.GND"], ["C2", "C1"])
-    heat("U1", 0.18, "1.7 W out at about 88 % (AP63205 figure 4, 12 V in): 0.23 W, less the inductor"); heat("L1", 0.04, "0.34 A squared x 0.105 ohm, and twice that for the core")
+    expect("start voltage", "1.21 * (1 + Rt / Rb) - 0.0000007 * Rt", 13.2, 0.04, "V", at="U1.EN", Rt="R1", Rb="R2")       # the chip feeds 0.7 uA into EN
+    R("R28", *(("27k 1%",) if LOW else ("33k 1%",)), "0603", fb, v4, **(dict(LCSC="C22967", MPN="0603WAF2702T5E") if LOW else dict(LCSC="C4216", MPN="0603WAF3302T5E"))); R("R27", "4.7k 1%", "0603", fb, gnd, LCSC="C23162", MPN="0603WAF4701T5E")
+    expect("LED supply", "0.596 * (1 + Rt / Rb)", 4.02 if LOW else 4.78, 0.01, "V", at="U1.FB", Rt="R28", Rb="R27")       # reference 0.581 to 0.611 V
+    waive("exclusive: Power/LED supply", "C18 is TI's feed-forward capacitor across R28; no direct current flows in it")
+    C("C18", "220p 50V", "0603", fb, v4, LCSC="C1603", MPN="CL10B221KB8NNNC", Notes="feed-forward: with R28 5.9 us, TI's table keeps this product at 5 to 7 us")
+    C("C3", "100n 50V", "0603", bst, sw, serves="U1.BOOT", **C100N); across(6, "C3")
+    l = part("Device", "L", "L1", "10u 1.6A", "Inductor_SMD:L_Changjiang_FXL0420", LCSC="C177242", MPN="FXL0420-100-M"); l[1] += sw; l[2] += v4
+    C("C4", "22u 25V", "0805", v4, gnd, serves="L1.2", **C22U); C("C5", "22u 25V", "0805", v4, gnd, serves="L1.2", **C22U)
+    d = part("Device", "D_Zener", "D4", "SMAJ5.0A", "Diode_SMD:D_SMA", LCSC="C19077523", MPN="SMAJ5.0A", Notes="only for the case that U1 fails and lets 20 V through: D4 then shorts the 4 V line and the charger cuts off. It limits the damage; the LEDs stand 7.5 V"); d["K"] += v4; d["A"] += gnd
+    hot_loop("HL_BUCK", vin, gnd, ["U1.VIN", "U1.GND"], ["C1", "C2"])
+    heat("U1", 0.09, "0.91 W out at the highest LED setting, 89 % (TPS54202 figures for 24 V in): 0.11 W, less the inductor"); heat("L1", 0.03, "0.23 A squared x 0.28 ohm, and as much again for the core")
 
     section("3.3 V supply")
-    r = part("Regulator_Linear", "AMS1117-3.3", "U3", "AMS1117-3.3", "Package_TO_SOT_SMD:SOT-223-3_TabPin2", LCSC="C6186", MPN="AMS1117-3.3", Notes="a part JLCPCB places without a fee. Needs 1.3 V over its output: 5 V is there without a diode")
-    r["VI"] += v5; r["GND"] += gnd; r["VO"] += v3
-    C("C11", "1u 50V", "0603", v5, gnd, serves="U3.VI", **C1U); C("C12", "22u 25V", "0805", v3, gnd, serves="U3.VO", **C22U)
-    heat("U3", 0.17, "(5.0 - 3.3 V) x 0.1 A on average")
+    r = part("Regulator_Linear", "AMS1117-3.3", "U3", "ME6118A33", "Package_TO_SOT_SMD:SOT-223-3_TabPin2", LCSC="C151063", MPN="ME6118A33B3G", Notes="drops 0.08 V at 0.1 A and 0.4 V in a 0.5 A burst, so 4 V is enough. AMS1117-3.3 has the same pins but needs 1.3 V over its output: only with the 4.8 V list")
+    r["VI"] += v4; r["GND"] += gnd; r["VO"] += v3
+    C("C11", "1u 50V", "0603", v4, gnd, serves="U3.VI", **C1U); C("C12", "22u 25V", "0805", v3, gnd, serves="U3.VO", **C22U)
+    heat("U3", 0.06, "(4.02 - 3.3 V) x 0.08 A on average")
 
 with block("Controller"):
     section("Wi-Fi module")
@@ -85,11 +91,14 @@ with block("Controller"):
     R("R5", "10k 1%", "0603", v3, en, serves="U4.EN", **R10K); C("C13", "1u 50V", "0603", en, gnd, serves="U4.EN", **C1U)
     R("R11", "10k 1%", "0603", io15, gnd, serves="U4.GPIO15", **R10K); R("R16", "10k 1%", "0402", v3, io2, serves="U4.GPIO2", LCSC="C25744", MPN="0402WGF1002TCE")
     R("R6", "470R 1%", "0603", rx_h, din3, **R470); R("R7", "470R 1%", "0603", tx_h, txd, **R470)
-    j = part("Connector_Generic", "Conn_01x04", "J7", "DNP SETUP", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", LCSC="", MPN="", Notes="four holes, nothing fitted: a USB serial adapter with 3.3 V signals goes in for the first firmware")
-    j[1] += v5; j[2] += tx_h; j[3] += rx_h; j[4] += gnd
+    # the two lines an adapter pulls low by itself, DTR and RTS: with them nobody holds a button while a board is loaded. 1 k each, so an adapter that drives them hard cannot hurt the module
+    pull_b, pull_r, in5, tag5 = Net("PULL_BUTTON"), Net("PULL_RESET"), Net("SETUP_5V"), Net("TAG_5V"); volts(5.2, pull_b, pull_r, normal=3.3); volts(5.25, in5, tag5, normal=5)
+    R("R25", "1k 1%", "0603", pull_b, boot, LCSC="C21190", MPN="0603WAF1001T5E"); R("R26", "1k 1%", "0603", pull_r, en, LCSC="C21190", MPN="0603WAF1001T5E")
+    j = part("Connector_Generic", "Conn_01x06", "J7", "DNP SETUP", "rgbset:SetupHoles_1x06_P2.54mm_Staggered", LCSC="", MPN="", Notes="six holes, nothing fitted: a 1x6 header pushed in stays by itself. For a USB serial adapter with 3.3 V signals: the first firmware and the self-test")
+    j[1] += gnd; j[2] += rx_h; j[3] += tx_h; j[4] += in5; j[5] += pull_r; j[6] += pull_b
     t = part("Connector", "TC2030", "J8", "DNP TAG-CONNECT", "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", LCSC="", MPN="", Notes="bare pads on the underside, same pinout as Tag-Connect's USB serial cables with 5 V on pin 1")
-    cts, rts = Net("TAG_CTS"), Net("TAG_RTS"); volts(5.2, cts, rts, normal=3.3); t[1] += v5; t[2] += cts; t[3] += tx_h; t[4] += rx_h; t[5] += gnd; t[6] += rts          # named from the adapter: 3 is its RXD, 4 its TXD, 6 its RTS, which resets the module. 2 is CTS, an input, on Tag-Connect's own USB cable (hold BUTTON then); a plain TC2030 cable on an adapter with DTR there needs no button
-    R("R25", "1k 1%", "0603", cts, boot, LCSC="C21190", MPN="0603WAF1001T5E"); R("R26", "1k 1%", "0603", rts, en, LCSC="C21190", MPN="0603WAF1001T5E")       # a cable that drives its CTS or RTS line hard cannot hurt the module
+    t[1] += tag5; t[2] += pull_b; t[3] += tx_h; t[4] += rx_h; t[5] += gnd; t[6] += pull_r          # named from the adapter: 3 is its RXD, 4 its TXD, 6 its RTS, which resets the module. 2 is CTS, an input, on Tag-Connect's own USB cable (hold BUTTON then); a plain TC2030 cable on an adapter with DTR there needs no button
+    for r, n in (("D10", in5), ("D11", tag5)): d = part("Device", "D", r, "SM4007PL", "Diode_SMD:D_SOD-123", LCSC="C64898", MPN="SM4007PL", Notes="in from an adapter, never out to it: the charger may feed the board at the same time"); d["A"] += n; d["K"] += v4
     heat("U4", 0.26, "3.3 V x 0.08 A on average")
 
     section("Says its number to the neighbors")      # one dip on all four DETECT lines for each rising edge of GPIO16. C15 passes edges only, so a pin that stays high cannot hold the sides off. A train of 40 us every 200 us can (sim/hold_off.py): the park with the charger uses it to restart or switch off all others, and when its module stops, the train stops and the sides come back
@@ -102,17 +111,18 @@ with block("Controller"):
     R("R24", "10k 1%", "0603", temp, adc, Notes="part of the divider: a shorted RT1 gives 1.06 V at the module and not 3.3 V", **R10K); R("R13", "4.7k 1%", "0603", adc, gnd, LCSC="C23162", MPN="0603WAF4701T5E"); C("C14", "100n 50V", "0603", adc, gnd, serves="U4.ADC", **C100N)
 
     section("Button")
-    b = part("Switch", "SW_Push", "SW1", "BUTTON", "Button_Switch_SMD:SW_SPST_TS-1088-xR020", LCSC="C720477", MPN="TS-1088-AR02016", ByHand="on the underside, so that a finger reaches it in a finished park"); b[1] += boot; b[2] += gnd
+    b = part("Switch", "SW_Push_Shielded", "SW1", "BUTTON", "rgbset:SW_TS24CA", LCSC="C393942", MPN="TS24CA", Notes="at side 1's edge, left of the plug: a paper clip reaches it through a 3 mm hole in the park while the set stands joined"); b[1] += boot; b[2] += gnd; b["SH"] += gnd
     R("R8", "10k 1%", "0603", v3, boot, **R10K)
 
-    section("LED data, 3.3 V to 5 V")
-    q = part("74xGxx", "74AHCT1G125", "U5", "SN74AHCT1G125", "Package_TO_SOT_SMD:SOT-23-5", LCSC="C7484", MPN="SN74AHCT1G125DBVR")
-    y = Net("LED_DATA_5V"); declare(y, kind="switching", swing_v=5, edge_ns=5, max_v=5.2, normal_v=5.05)
-    q["VCC"] += v5; q["GND"] += gnd; q[1] += gnd; q[2] += din3; q[4] += y
-    R("R9", "100k 1%", "0603", din3, gnd, serves="U5.2", **R100K); C("C9", "100n 50V", "0603", v5, gnd, serves="U5.VCC", **C100N)
-    R("R10", "100R 1%", "0603", y, data, serves="U5.4", **R100); C("C10", "22u 25V", "0805", v5, gnd, **C22U)
+    section("LED data")
+    q = part("74xGxx", "74AHCT1G125", "U5", DNP(not LOW, "SN74AHCT1G125"), "Package_TO_SOT_SMD:SOT-23-5", LCSC="C7484", MPN="SN74AHCT1G125DBVR", Notes="only with the 4.8 V list: lifts the module's 3.3 V data")
+    y = Net("LED_DRIVE"); declare(y, kind="switching", swing_v=3.3 if LOW else 4.8, edge_ns=5, max_v=3.4 if LOW else 4.95)
+    q["VCC"] += v4; q["GND"] += gnd; q[1] += gnd; q[2] += din3; q[4] += y
+    R("R29", DNP(LOW, "0R"), "0603", din3, y, LCSC="C21189", MPN="0603WAF0000T5E", Notes="only with the 4 V list: the module drives the first LED itself. It wants 0.7 x supply = 2.94 V at most, the module gives 3.16 V or more")
+    R("R9", "10k 1%", "0603", din3, gnd, serves="R29.1", Notes="keeps the LEDs dark until the firmware runs: the module's own pull-up on this pin is 30 to 100k", **R10K); C("C9", DNP(not LOW, "100n 50V"), "0603", v4, gnd, serves="U5.VCC", **C100N)
+    R("R10", "100R 1%", "0603", y, data, serves="R29.2", **R100); C("C10", "22u 25V", "0805", v4, gnd, **C22U)
     section("Test points")
-    for k, n, v in ((1, v5, "5V"), (2, bus, "20V IN"), (3, v3, "3V3"), (4, gnd, "GND"), (5, data, "LED DATA")): tp(k, n, v)
+    for k, n, v in ((1, v4, "4V"), (2, bus, "20V IN"), (3, v3, "3V3"), (4, gnd, "GND"), (5, data, "LED DATA")): tp(k, n, v)
 
 # the chain: four rows, there and back again, from the bottom right corner up
 chain = data
@@ -120,15 +130,15 @@ for row, count in enumerate((4, 4, 4, 4), 1):
     with block(f"Row {row}"):
         for i in range(1, count + 1):
             if i == 1: section(f"LEDs, row {row}")
-            n = 100 * row + i; led = part("LED", "WS2812B", f"D{n}", "XL-5050RGBC", "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm", LCSC="C22461793", MPN="XL-5050RGBC-2812B-S", Notes="C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
-            led["VDD"] += v5; led["VSS"] += gnd; led["DIN"] += chain
-            chain = Net(f"DO{n}"); declare(chain, kind="switching", swing_v=5, edge_ns=20, max_v=5.2, normal_v=5.05); led["DOUT"] += chain
-            C(f"C{n}", "100n 50V", "0603", v5, gnd, serves=f"D{n}.VDD", **C100N)
-            heat(f"D{n}", 0.08, "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted", pads=["1", "3"])
+            n = 100 * row + i; led = part("LED", "WS2812B", f"D{n}", "TZ-5050S2RGB", "rgbset:LED_WS2812B_PLCC4_ShortPads34" if n == 401 else "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm", LCSC="C26167850", MPN="TZ-5050S2RGB-5V-I4-H1", Notes="C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly")
+            led["VDD"] += v4; led["VSS"] += gnd; led["DIN"] += chain
+            chain = Net(f"DO{n}"); declare(chain, kind="switching", swing_v=4, edge_ns=20, max_v=4.95, normal_v=4.21 if LOW else 4.95); led["DOUT"] += chain
+            C(f"C{n}", "100n 50V", "0603", v4, gnd, serves=f"D{n}.VDD", **C100N)
+            heat(f"D{n}", 0.04, "160 mA of LEDs, the most the firmware allows, shared by 16, x 4.02 V; light output not subtracted", pads=["1", "3"])
 
 with block("Light in the model"):                 # Logan, 2027-01-02: three holes for later. More LEDs of the same kind, lit by the same chain and counted by the same current limit
     section("More LEDs, later")
-    for k, n, v in ((6, v5, "5V OUT"), (7, chain, "LED OUT"), (8, gnd, "GND OUT")): tp(k, n, v)
+    for k, n, v in ((6, v4, "4V OUT"), (7, chain, "LED OUT"), (8, gnd, "GND OUT")): tp(k, n, v)
 
 if __name__ == "__main__":
     comps, nets = build(sys.argv[1] if len(sys.argv) > 1 else "out"); print(len(comps), "parts,", len(nets), "nets")

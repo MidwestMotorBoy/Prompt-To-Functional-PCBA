@@ -7,6 +7,7 @@ H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, "../../..");
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
 import dc_score as dc, thermal, rim
 from roles import Design
+FULL = 160          # mA of LEDs that the heat list in out/constraints.json stands for (rev U and before: 240)
 CONS = H + "/../out/constraints.json"; W = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(); os.makedirs(W, exist_ok=True)
 if not os.path.exists(W + "/cu.json"):
     os.chmod(W, 0o777); shutil.copy(H + "/../layout/rgbtile.kicad_pcb", W + "/b.kicad_pcb"); shutil.copy(R + "/tools/copper/cu_dump.py", W)
@@ -86,7 +87,7 @@ class T:
         H0={k:v['w'] for k,v in C0['heat'].items()}
         for r in H0:
             if r[0]=='Q' or r=='U6': continue
-            H[r]=dict(w=ma/240*H0[r] if r[0]=='D' and len(r)==4 else H0[r]*{'U1':.3+.7*ma/240,'L1':.5+.5*ma/240}.get(r,1))
+            H[r]=dict(w=ma/FULL*H0[r] if r[0]=='D' and len(r)==4 else H0[r]*{'U1':.3+.7*ma/FULL,'L1':.5+.5*ma/FULL}.get(r,1))
             if 'pads' in C0['heat'][r]: H[r]['pads']=C0['heat'][r]['pads']
         own=sum(v['w'] for v in H.values())/20; r,i=s.sol.point(a,out,own=own,split=split,acc=acc); cu=sum(sum(v.values()) for v in r.values())
         I=own+sum(out.values()); qf=con=0

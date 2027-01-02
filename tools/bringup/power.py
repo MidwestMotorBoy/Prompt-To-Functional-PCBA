@@ -46,8 +46,8 @@ def regulators(d):
         nets = d.net_of.get(ref, {})
         ins = sorted({nets[p] for p, pin in pins.items() if pin["type"] == "power_in" and p in nets and not d.is_ground(nets[p])
                       and nets[p] in d.rails})
-        outs = sorted({nets[p] for p, pin in pins.items() if pin["type"] == "power_out" and p in nets and not d.is_ground(nets[p])})
         sw = sorted({nets[p] for p, pin in pins.items() if SW_PIN.match(clean(pin["name"])) and p in nets})
+        outs = sorted({nets[p] for p, pin in pins.items() if pin["type"] == "power_out" and p in nets and not d.is_ground(nets[p])} - set(sw))      # some symbols call the switch pin a power output
         exp_rail = None
         for name, e in d.cons.get("expect", {}).items():
             if (e.get("at") or "").split(".")[0] == ref and "/" in name and name.split("/", 1)[1] in d.nl["nets"]:
@@ -194,7 +194,7 @@ def _passive(d, sources, decided, regs, edges):
                     if V.get(x) is not None and parent.get(x, (None,))[0] != ref:
                         ch |= setv(y, V[x], f"from {x} through {ref}", (ref, "conductor"))
         for ref, R in regs.items():              # hint back_diode: a synchronous buck fed from its output leaks backwards through its upper switch
-            if d.hints.get("regulators", {}).get(ref, {}).get("back_diode") and R["out"] in sources:
+            if d.hints.get("regulators", {}).get(ref, {}).get("back_diode") and (R["out"] in sources or (parent.get(R["out"]) or ("", ""))[1] == "diode"):
                 for n in R["in"]:
                     ch |= setv(n, V[R["out"]] - 0.7, f"from {R['out']} backwards through {ref} (-0.7 V, its upper switch's body diode)", (ref, "body diode"))
         for ref, role in d.role.items():

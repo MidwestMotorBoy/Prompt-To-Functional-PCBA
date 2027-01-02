@@ -9,7 +9,7 @@
    "footprint": "Capacitor_SMD:C_1206_3216Metric",
    "lib": "Device:C",
    "order": 84,
-   "section": "20 V to 5 V",
+   "section": "20 V to 4 V",
    "value": "10u 50V"
   },
   "C10": {
@@ -20,47 +20,11 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 124,
-   "section": "LED data, 3.3 V to 5 V",
+   "order": 130,
+   "section": "LED data",
    "value": "22u 25V"
   },
   "C101": {
-   "block": "Row 1",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 131,
-   "section": "LEDs, row 1",
-   "value": "100n 50V"
-  },
-  "C102": {
-   "block": "Row 1",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 133,
-   "section": "LEDs, row 1",
-   "value": "100n 50V"
-  },
-  "C103": {
-   "block": "Row 1",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 135,
-   "section": "LEDs, row 1",
-   "value": "100n 50V"
-  },
-  "C104": {
    "block": "Row 1",
    "fields": {
     "LCSC": "C14663",
@@ -72,6 +36,42 @@
    "section": "LEDs, row 1",
    "value": "100n 50V"
   },
+  "C102": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 139,
+   "section": "LEDs, row 1",
+   "value": "100n 50V"
+  },
+  "C103": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 141,
+   "section": "LEDs, row 1",
+   "value": "100n 50V"
+  },
+  "C104": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 143,
+   "section": "LEDs, row 1",
+   "value": "100n 50V"
+  },
   "C11": {
    "block": "Power",
    "fields": {
@@ -80,7 +80,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 95,
+   "order": 98,
    "section": "3.3 V supply",
    "value": "1u 50V"
   },
@@ -92,7 +92,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 96,
+   "order": 99,
    "section": "3.3 V supply",
    "value": "22u 25V"
   },
@@ -104,7 +104,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 101,
+   "order": 104,
    "section": "Wi-Fi module",
    "value": "1u 50V"
   },
@@ -116,7 +116,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 117,
+   "order": 122,
    "section": "Temperature",
    "value": "100n 50V"
   },
@@ -128,7 +128,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 110,
+   "order": 115,
    "section": "Says its number to the neighbors",
    "value": "10n 50V"
   },
@@ -156,6 +156,19 @@
    "section": "Asks the charger for 20 V",
    "value": "1u 50V"
   },
+  "C18": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C1603",
+    "MPN": "CL10B221KB8NNNC",
+    "Notes": "feed-forward: with R28 5.9 us, TI's table keeps this product at 5 to 7 us"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 91,
+   "section": "20 V to 4 V",
+   "value": "220p 50V"
+  },
   "C2": {
    "block": "Power",
    "fields": {
@@ -165,46 +178,10 @@
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
    "order": 85,
-   "section": "20 V to 5 V",
+   "section": "20 V to 4 V",
    "value": "100n 50V"
   },
   "C201": {
-   "block": "Row 2",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 139,
-   "section": "LEDs, row 2",
-   "value": "100n 50V"
-  },
-  "C202": {
-   "block": "Row 2",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 141,
-   "section": "LEDs, row 2",
-   "value": "100n 50V"
-  },
-  "C203": {
-   "block": "Row 2",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 143,
-   "section": "LEDs, row 2",
-   "value": "100n 50V"
-  },
-  "C204": {
    "block": "Row 2",
    "fields": {
     "LCSC": "C14663",
@@ -216,6 +193,42 @@
    "section": "LEDs, row 2",
    "value": "100n 50V"
   },
+  "C202": {
+   "block": "Row 2",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 147,
+   "section": "LEDs, row 2",
+   "value": "100n 50V"
+  },
+  "C203": {
+   "block": "Row 2",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 149,
+   "section": "LEDs, row 2",
+   "value": "100n 50V"
+  },
+  "C204": {
+   "block": "Row 2",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 151,
+   "section": "LEDs, row 2",
+   "value": "100n 50V"
+  },
   "C3": {
    "block": "Power",
    "fields": {
@@ -224,47 +237,11 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 89,
-   "section": "20 V to 5 V",
+   "order": 92,
+   "section": "20 V to 4 V",
    "value": "100n 50V"
   },
   "C301": {
-   "block": "Row 3",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 147,
-   "section": "LEDs, row 3",
-   "value": "100n 50V"
-  },
-  "C302": {
-   "block": "Row 3",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 149,
-   "section": "LEDs, row 3",
-   "value": "100n 50V"
-  },
-  "C303": {
-   "block": "Row 3",
-   "fields": {
-    "LCSC": "C14663",
-    "MPN": "CC0603KRX7R9BB104"
-   },
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lib": "Device:C",
-   "order": 151,
-   "section": "LEDs, row 3",
-   "value": "100n 50V"
-  },
-  "C304": {
    "block": "Row 3",
    "fields": {
     "LCSC": "C14663",
@@ -276,6 +253,42 @@
    "section": "LEDs, row 3",
    "value": "100n 50V"
   },
+  "C302": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 155,
+   "section": "LEDs, row 3",
+   "value": "100n 50V"
+  },
+  "C303": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 157,
+   "section": "LEDs, row 3",
+   "value": "100n 50V"
+  },
+  "C304": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C14663",
+    "MPN": "CC0603KRX7R9BB104"
+   },
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lib": "Device:C",
+   "order": 159,
+   "section": "LEDs, row 3",
+   "value": "100n 50V"
+  },
   "C4": {
    "block": "Power",
    "fields": {
@@ -284,8 +297,8 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 91,
-   "section": "20 V to 5 V",
+   "order": 94,
+   "section": "20 V to 4 V",
    "value": "22u 25V"
   },
   "C401": {
@@ -296,7 +309,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 155,
+   "order": 161,
    "section": "LEDs, row 4",
    "value": "100n 50V"
   },
@@ -308,7 +321,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 157,
+   "order": 163,
    "section": "LEDs, row 4",
    "value": "100n 50V"
   },
@@ -320,7 +333,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 159,
+   "order": 165,
    "section": "LEDs, row 4",
    "value": "100n 50V"
   },
@@ -332,7 +345,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 161,
+   "order": 167,
    "section": "LEDs, row 4",
    "value": "100n 50V"
   },
@@ -440,8 +453,8 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 92,
-   "section": "20 V to 5 V",
+   "order": 95,
+   "section": "20 V to 4 V",
    "value": "22u 25V"
   },
   "C6": {
@@ -452,7 +465,7 @@
    },
    "footprint": "Capacitor_SMD:C_0805_2012Metric",
    "lib": "Device:C",
-   "order": 98,
+   "order": 101,
    "section": "Wi-Fi module",
    "value": "22u 25V"
   },
@@ -464,7 +477,7 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 99,
+   "order": 102,
    "section": "Wi-Fi module",
    "value": "100n 50V"
   },
@@ -476,9 +489,9 @@
    },
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lib": "Device:C",
-   "order": 122,
-   "section": "LED data, 3.3 V to 5 V",
-   "value": "100n 50V"
+   "order": 128,
+   "section": "LED data",
+   "value": "DNP 100n 50V"
   },
   "D1": {
    "block": "Power",
@@ -490,60 +503,86 @@
    "footprint": "Diode_SMD:D_SOD-123",
    "lib": "Device:D_Schottky",
    "order": 83,
-   "section": "20 V to 5 V",
+   "section": "20 V to 4 V",
    "value": "B5819W"
+  },
+  "D10": {
+   "block": "Controller",
+   "fields": {
+    "LCSC": "C64898",
+    "MPN": "SM4007PL",
+    "Notes": "in from an adapter, never out to it: the charger may feed the board at the same time"
+   },
+   "footprint": "Diode_SMD:D_SOD-123",
+   "lib": "Device:D",
+   "order": 113,
+   "section": "Wi-Fi module",
+   "value": "SM4007PL"
   },
   "D101": {
    "block": "Row 1",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 130,
-   "section": "LEDs, row 1",
-   "value": "XL-5050RGBC"
-  },
-  "D102": {
-   "block": "Row 1",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 132,
-   "section": "LEDs, row 1",
-   "value": "XL-5050RGBC"
-  },
-  "D103": {
-   "block": "Row 1",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 134,
-   "section": "LEDs, row 1",
-   "value": "XL-5050RGBC"
-  },
-  "D104": {
-   "block": "Row 1",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "order": 136,
    "section": "LEDs, row 1",
-   "value": "XL-5050RGBC"
+   "value": "TZ-5050S2RGB"
+  },
+  "D102": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 138,
+   "section": "LEDs, row 1",
+   "value": "TZ-5050S2RGB"
+  },
+  "D103": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 140,
+   "section": "LEDs, row 1",
+   "value": "TZ-5050S2RGB"
+  },
+  "D104": {
+   "block": "Row 1",
+   "fields": {
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 142,
+   "section": "LEDs, row 1",
+   "value": "TZ-5050S2RGB"
+  },
+  "D11": {
+   "block": "Controller",
+   "fields": {
+    "LCSC": "C64898",
+    "MPN": "SM4007PL",
+    "Notes": "in from an adapter, never out to it: the charger may feed the board at the same time"
+   },
+   "footprint": "Diode_SMD:D_SOD-123",
+   "lib": "Device:D",
+   "order": 114,
+   "section": "Wi-Fi module",
+   "value": "SM4007PL"
   },
   "D2": {
    "block": "USB",
@@ -561,54 +600,54 @@
   "D201": {
    "block": "Row 2",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 138,
-   "section": "LEDs, row 2",
-   "value": "XL-5050RGBC"
-  },
-  "D202": {
-   "block": "Row 2",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 140,
-   "section": "LEDs, row 2",
-   "value": "XL-5050RGBC"
-  },
-  "D203": {
-   "block": "Row 2",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 142,
-   "section": "LEDs, row 2",
-   "value": "XL-5050RGBC"
-  },
-  "D204": {
-   "block": "Row 2",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "order": 144,
    "section": "LEDs, row 2",
-   "value": "XL-5050RGBC"
+   "value": "TZ-5050S2RGB"
+  },
+  "D202": {
+   "block": "Row 2",
+   "fields": {
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 146,
+   "section": "LEDs, row 2",
+   "value": "TZ-5050S2RGB"
+  },
+  "D203": {
+   "block": "Row 2",
+   "fields": {
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 148,
+   "section": "LEDs, row 2",
+   "value": "TZ-5050S2RGB"
+  },
+  "D204": {
+   "block": "Row 2",
+   "fields": {
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 150,
+   "section": "LEDs, row 2",
+   "value": "TZ-5050S2RGB"
   },
   "D3": {
    "block": "USB",
@@ -625,119 +664,119 @@
   "D301": {
    "block": "Row 3",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 146,
-   "section": "LEDs, row 3",
-   "value": "XL-5050RGBC"
-  },
-  "D302": {
-   "block": "Row 3",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 148,
-   "section": "LEDs, row 3",
-   "value": "XL-5050RGBC"
-  },
-  "D303": {
-   "block": "Row 3",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
-   },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
-   "lib": "LED:WS2812B",
-   "order": 150,
-   "section": "LEDs, row 3",
-   "value": "XL-5050RGBC"
-  },
-  "D304": {
-   "block": "Row 3",
-   "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
    "order": 152,
    "section": "LEDs, row 3",
-   "value": "XL-5050RGBC"
+   "value": "TZ-5050S2RGB"
+  },
+  "D302": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 154,
+   "section": "LEDs, row 3",
+   "value": "TZ-5050S2RGB"
+  },
+  "D303": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 156,
+   "section": "LEDs, row 3",
+   "value": "TZ-5050S2RGB"
+  },
+  "D304": {
+   "block": "Row 3",
+   "fields": {
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
+   },
+   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "lib": "LED:WS2812B",
+   "order": 158,
+   "section": "LEDs, row 3",
+   "value": "TZ-5050S2RGB"
   },
   "D4": {
    "block": "Power",
    "fields": {
     "LCSC": "C19077523",
     "MPN": "SMAJ5.0A",
-    "Notes": "only for the case that U1 fails and lets 20 V through: D4 then shorts the 5 V line and the charger cuts off. It limits the damage, it does not save the LEDs"
+    "Notes": "only for the case that U1 fails and lets 20 V through: D4 then shorts the 4 V line and the charger cuts off. It limits the damage; the LEDs stand 7.5 V"
    },
    "footprint": "Diode_SMD:D_SMA",
    "lib": "Device:D_Zener",
-   "order": 93,
-   "section": "20 V to 5 V",
+   "order": 96,
+   "section": "20 V to 4 V",
    "value": "SMAJ5.0A"
   },
   "D401": {
    "block": "Row 4",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
    },
-   "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+   "footprint": "rgbset:LED_WS2812B_PLCC4_ShortPads34",
    "lib": "LED:WS2812B",
-   "order": 154,
+   "order": 160,
    "section": "LEDs, row 4",
-   "value": "XL-5050RGBC"
+   "value": "TZ-5050S2RGB"
   },
   "D402": {
    "block": "Row 4",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "order": 156,
+   "order": 162,
    "section": "LEDs, row 4",
-   "value": "XL-5050RGBC"
+   "value": "TZ-5050S2RGB"
   },
   "D403": {
    "block": "Row 4",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "order": 158,
+   "order": 164,
    "section": "LEDs, row 4",
-   "value": "XL-5050RGBC"
+   "value": "TZ-5050S2RGB"
   },
   "D404": {
    "block": "Row 4",
    "fields": {
-    "LCSC": "C22461793",
-    "MPN": "XL-5050RGBC-2812B-S",
-    "Notes": "C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn"
+    "LCSC": "C26167850",
+    "MPN": "TZ-5050S2RGB-5V-I4-H1",
+    "Notes": "C22461793 (XL-5050RGBC-2812B-S) has the same pads and pins, but JLCPCB fits it only in the dearer Standard assembly"
    },
    "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
    "lib": "LED:WS2812B",
-   "order": 160,
+   "order": 166,
    "section": "LEDs, row 4",
-   "value": "XL-5050RGBC"
+   "value": "TZ-5050S2RGB"
   },
   "D41": {
    "block": "Sides",
@@ -908,11 +947,11 @@
    "fields": {
     "LCSC": "",
     "MPN": "",
-    "Notes": "four holes, nothing fitted: a USB serial adapter with 3.3 V signals goes in for the first firmware"
+    "Notes": "six holes, nothing fitted: a 1x6 header pushed in stays by itself. For a USB serial adapter with 3.3 V signals: the first firmware and the self-test"
    },
-   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
-   "lib": "Connector_Generic:Conn_01x04",
-   "order": 106,
+   "footprint": "rgbset:SetupHoles_1x06_P2.54mm_Staggered",
+   "lib": "Connector_Generic:Conn_01x06",
+   "order": 111,
    "section": "Wi-Fi module",
    "value": "DNP SETUP"
   },
@@ -925,21 +964,21 @@
    },
    "footprint": "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical",
    "lib": "Connector:TC2030",
-   "order": 107,
+   "order": 112,
    "section": "Wi-Fi module",
    "value": "DNP TAG-CONNECT"
   },
   "L1": {
    "block": "Power",
    "fields": {
-    "LCSC": "C167208",
-    "MPN": "FXL0420-4R7-M"
+    "LCSC": "C177242",
+    "MPN": "FXL0420-100-M"
    },
    "footprint": "Inductor_SMD:L_Changjiang_FXL0420",
    "lib": "Device:L",
-   "order": 90,
-   "section": "20 V to 5 V",
-   "value": "4.7u 2.8A"
+   "order": 93,
+   "section": "20 V to 4 V",
+   "value": "10u 1.6A"
   },
   "Q1": {
    "block": "Sides",
@@ -1049,7 +1088,7 @@
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23",
    "lib": "Transistor_BJT:MMBT3904",
-   "order": 113,
+   "order": 118,
    "section": "Says its number to the neighbors",
    "value": "MMBT3904"
   },
@@ -1183,7 +1222,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 87,
-   "section": "20 V to 5 V",
+   "section": "20 V to 4 V",
    "value": "100k 1%"
   },
   "R10": {
@@ -1194,8 +1233,8 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 123,
-   "section": "LED data, 3.3 V to 5 V",
+   "order": 129,
+   "section": "LED data",
    "value": "100R 1%"
   },
   "R11": {
@@ -1206,7 +1245,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 102,
+   "order": 105,
    "section": "Wi-Fi module",
    "value": "10k 1%"
   },
@@ -1218,7 +1257,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 116,
+   "order": 121,
    "section": "Temperature",
    "value": "4.7k 1%"
   },
@@ -1230,7 +1269,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 111,
+   "order": 116,
    "section": "Says its number to the neighbors",
    "value": "1k 1%"
   },
@@ -1243,7 +1282,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 112,
+   "order": 117,
    "section": "Says its number to the neighbors",
    "value": "10k 1%"
   },
@@ -1255,7 +1294,7 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:R",
-   "order": 103,
+   "order": 106,
    "section": "Wi-Fi module",
    "value": "10k 1%"
   },
@@ -1305,7 +1344,7 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 88,
-   "section": "20 V to 5 V",
+   "section": "20 V to 4 V",
    "value": "10k 1%"
   },
   "R20": {
@@ -1366,7 +1405,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 115,
+   "order": 120,
    "section": "Temperature",
    "value": "10k 1%"
   },
@@ -1378,7 +1417,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 108,
+   "order": 109,
    "section": "Wi-Fi module",
    "value": "1k 1%"
   },
@@ -1390,9 +1429,46 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 109,
+   "order": 110,
    "section": "Wi-Fi module",
    "value": "1k 1%"
+  },
+  "R27": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C23162",
+    "MPN": "0603WAF4701T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 90,
+   "section": "20 V to 4 V",
+   "value": "4.7k 1%"
+  },
+  "R28": {
+   "block": "Power",
+   "fields": {
+    "LCSC": "C22967",
+    "MPN": "0603WAF2702T5E"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 89,
+   "section": "20 V to 4 V",
+   "value": "27k 1%"
+  },
+  "R29": {
+   "block": "Controller",
+   "fields": {
+    "LCSC": "C21189",
+    "MPN": "0603WAF0000T5E",
+    "Notes": "only with the 4 V list: the module drives the first LED itself. It wants 0.7 x supply = 2.94 V at most, the module gives 3.16 V or more"
+   },
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "order": 126,
+   "section": "LED data",
+   "value": "0R"
   },
   "R411": {
    "block": "Sides",
@@ -1786,7 +1862,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 100,
+   "order": 103,
    "section": "Wi-Fi module",
    "value": "10k 1%"
   },
@@ -1798,7 +1874,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 104,
+   "order": 107,
    "section": "Wi-Fi module",
    "value": "470R 1%"
   },
@@ -1810,7 +1886,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 105,
+   "order": 108,
    "section": "Wi-Fi module",
    "value": "470R 1%"
   },
@@ -1822,21 +1898,22 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 119,
+   "order": 124,
    "section": "Button",
    "value": "10k 1%"
   },
   "R9": {
    "block": "Controller",
    "fields": {
-    "LCSC": "C25803",
-    "MPN": "0603WAF1003T5E"
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "keeps the LEDs dark until the firmware runs: the module's own pull-up on this pin is 30 to 100k"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 121,
-   "section": "LED data, 3.3 V to 5 V",
-   "value": "100k 1%"
+   "order": 127,
+   "section": "LED data",
+   "value": "10k 1%"
   },
   "RT1": {
    "block": "Controller",
@@ -1846,20 +1923,20 @@
    },
    "footprint": "Resistor_SMD:R_0402_1005Metric",
    "lib": "Device:Thermistor_NTC",
-   "order": 114,
+   "order": 119,
    "section": "Temperature",
    "value": "100k NTC B4250"
   },
   "SW1": {
    "block": "Controller",
    "fields": {
-    "ByHand": "on the underside, so that a finger reaches it in a finished park",
-    "LCSC": "C720477",
-    "MPN": "TS-1088-AR02016"
+    "LCSC": "C393942",
+    "MPN": "TS24CA",
+    "Notes": "at side 1's edge, left of the plug: a paper clip reaches it through a 3 mm hole in the park while the set stands joined"
    },
-   "footprint": "Button_Switch_SMD:SW_SPST_TS-1088-xR020",
-   "lib": "Switch:SW_Push",
-   "order": 118,
+   "footprint": "rgbset:SW_TS24CA",
+   "lib": "Switch:SW_Push_Shielded",
+   "order": 123,
    "section": "Button",
    "value": "BUTTON"
   },
@@ -1868,16 +1945,16 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 125,
+   "order": 131,
    "section": "Test points",
-   "value": "5V"
+   "value": "4V"
   },
   "TP2": {
    "block": "Controller",
    "fields": {},
    "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 126,
+   "order": 132,
    "section": "Test points",
    "value": "20V IN"
   },
@@ -1886,7 +1963,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 127,
+   "order": 133,
    "section": "Test points",
    "value": "3V3"
   },
@@ -1895,7 +1972,7 @@
    "fields": {},
    "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 128,
+   "order": 134,
    "section": "Test points",
    "value": "GND"
   },
@@ -1904,7 +1981,7 @@
    "fields": {},
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
-   "order": 129,
+   "order": 135,
    "section": "Test points",
    "value": "LED DATA"
   },
@@ -1913,16 +1990,16 @@
    "fields": {},
    "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 162,
+   "order": 168,
    "section": "More LEDs, later",
-   "value": "5V OUT"
+   "value": "4V OUT"
   },
   "TP7": {
    "block": "Light in the model",
    "fields": {},
    "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 163,
+   "order": 169,
    "section": "More LEDs, later",
    "value": "LED OUT"
   },
@@ -1931,34 +2008,35 @@
    "fields": {},
    "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
    "lib": "Connector:TestPoint",
-   "order": 164,
+   "order": 170,
    "section": "More LEDs, later",
    "value": "GND OUT"
   },
   "U1": {
    "block": "Power",
    "fields": {
-    "LCSC": "C2071056",
-    "MPN": "AP63205WU-7"
+    "LCSC": "C191884",
+    "MPN": "TPS54202DDCR",
+    "Notes": "500 kHz, 2 A. TPS54302DDCR C311983 and LMR51420XDDCR C5246146 (36 V, for the case that more than 28 V is ever seen on the ring) fit the same pads"
    },
    "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
-   "lib": "Regulator_Switching:AP63205WU",
+   "lib": "Regulator_Switching:TPS54202DDC",
    "order": 86,
-   "section": "20 V to 5 V",
-   "value": "AP63205"
+   "section": "20 V to 4 V",
+   "value": "TPS54202"
   },
   "U3": {
    "block": "Power",
    "fields": {
-    "LCSC": "C6186",
-    "MPN": "AMS1117-3.3",
-    "Notes": "a part JLCPCB places without a fee. Needs 1.3 V over its output: 5 V is there without a diode"
+    "LCSC": "C151063",
+    "MPN": "ME6118A33B3G",
+    "Notes": "drops 0.08 V at 0.1 A and 0.4 V in a 0.5 A burst, so 4 V is enough. AMS1117-3.3 has the same pins but needs 1.3 V over its output: only with the 4.8 V list"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
    "lib": "Regulator_Linear:AMS1117-3.3",
-   "order": 94,
+   "order": 97,
    "section": "3.3 V supply",
-   "value": "AMS1117-3.3"
+   "value": "ME6118A33"
   },
   "U4": {
    "block": "Controller",
@@ -1969,7 +2047,7 @@
    },
    "footprint": "rgbset:ESP-12F_NarrowLands",
    "lib": "RF_Module:ESP-12E",
-   "order": 97,
+   "order": 100,
    "section": "Wi-Fi module",
    "value": "ESP-12F"
   },
@@ -1977,13 +2055,14 @@
    "block": "Controller",
    "fields": {
     "LCSC": "C7484",
-    "MPN": "SN74AHCT1G125DBVR"
+    "MPN": "SN74AHCT1G125DBVR",
+    "Notes": "only with the 4.8 V list: lifts the module's 3.3 V data"
    },
    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
    "lib": "74xGxx:74AHCT1G125",
-   "order": 120,
-   "section": "LED data, 3.3 V to 5 V",
-   "value": "SN74AHCT1G125"
+   "order": 125,
+   "section": "LED data",
+   "value": "DNP SN74AHCT1G125"
   },
   "U6": {
    "block": "USB",
@@ -2229,7 +2308,7 @@
     "8"
    ]
   ],
-  "5V": [
+  "4V": [
    [
     "C10",
     "1"
@@ -2253,6 +2332,10 @@
    [
     "C11",
     "1"
+   ],
+   [
+    "C18",
+    "2"
    ],
    [
     "C201",
@@ -2315,6 +2398,10 @@
     "1"
    ],
    [
+    "D10",
+    "1"
+   ],
+   [
     "D101",
     "1"
    ],
@@ -2328,6 +2415,10 @@
    ],
    [
     "D104",
+    "1"
+   ],
+   [
+    "D11",
     "1"
    ],
    [
@@ -2383,15 +2474,11 @@
     "1"
    ],
    [
-    "J7",
-    "1"
-   ],
-   [
-    "J8",
-    "1"
-   ],
-   [
     "L1",
+    "2"
+   ],
+   [
+    "R28",
     "2"
    ],
    [
@@ -2400,10 +2487,6 @@
    ],
    [
     "TP6",
-    "1"
-   ],
-   [
-    "U1",
     "1"
    ],
    [
@@ -2839,6 +2922,24 @@
     "3"
    ]
   ],
+  "FB": [
+   [
+    "C18",
+    "1"
+   ],
+   [
+    "R27",
+    "1"
+   ],
+   [
+    "R28",
+    "1"
+   ],
+   [
+    "U1",
+    "4"
+   ]
+  ],
   "GATE1": [
    [
     "C411",
@@ -3218,7 +3319,7 @@
    ],
    [
     "J7",
-    "4"
+    "1"
    ],
    [
     "J8",
@@ -3277,6 +3378,10 @@
     "2"
    ],
    [
+    "R27",
+    "2"
+   ],
+   [
     "R413",
     "2"
    ],
@@ -3317,6 +3422,10 @@
     "2"
    ],
    [
+    "SW1",
+    "SH"
+   ],
+   [
     "TP4",
     "1"
    ],
@@ -3326,7 +3435,7 @@
    ],
    [
     "U1",
-    "4"
+    "1"
    ],
    [
     "U3",
@@ -3445,6 +3554,10 @@
   ],
   "LED_DATA_3V3": [
    [
+    "R29",
+    "1"
+   ],
+   [
     "R6",
     "2"
    ],
@@ -3461,10 +3574,14 @@
     "2"
    ]
   ],
-  "LED_DATA_5V": [
+  "LED_DRIVE": [
    [
     "R10",
     "1"
+   ],
+   [
+    "R29",
+    "2"
    ],
    [
     "U5",
@@ -3707,6 +3824,34 @@
     "3"
    ]
   ],
+  "PULL_BUTTON": [
+   [
+    "J7",
+    "6"
+   ],
+   [
+    "J8",
+    "2"
+   ],
+   [
+    "R25",
+    "1"
+   ]
+  ],
+  "PULL_RESET": [
+   [
+    "J7",
+    "5"
+   ],
+   [
+    "J8",
+    "6"
+   ],
+   [
+    "R26",
+    "1"
+   ]
+  ],
   "SAY": [
    [
     "C15",
@@ -3741,10 +3886,20 @@
     "1"
    ]
   ],
+  "SETUP_5V": [
+   [
+    "D10",
+    "2"
+   ],
+   [
+    "J7",
+    "4"
+   ]
+  ],
   "SET_RX": [
    [
     "J7",
-    "3"
+    "2"
    ],
    [
     "J8",
@@ -3758,7 +3913,7 @@
   "SET_TX": [
    [
     "J7",
-    "2"
+    "3"
    ],
    [
     "J8",
@@ -3780,7 +3935,7 @@
    ],
    [
     "U1",
-    "2"
+    "5"
    ]
   ],
   "SW": [
@@ -3794,26 +3949,16 @@
    ],
    [
     "U1",
-    "5"
+    "2"
    ]
   ],
-  "TAG_CTS": [
+  "TAG_5V": [
    [
-    "J8",
+    "D11",
     "2"
    ],
    [
-    "R25",
-    "1"
-   ]
-  ],
-  "TAG_RTS": [
-   [
     "J8",
-    "6"
-   ],
-   [
-    "R26",
     "1"
    ]
   ],

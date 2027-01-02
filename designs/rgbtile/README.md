@@ -5,12 +5,33 @@ all four sides and its own USB-C socket. One charger in any park feeds the group
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev U | one per park, 96.8 mm across the sides | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbtile` rev V | one per park, 96.8 mm across the sides | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
 | `rgbpower` rev K | the separate USB-C board | not used any more, since park rev Q |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files), `card/` (the gold contact card of rev N, no longer used) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev V: a cheaper LED, 4 V instead of 5, and nothing left to solder but the side plugs
+Logan, 2027-01-02, asked for a second large review ("keep thinking through additional features that we need and ways to improve, either from power consumption, cost, feature set, ease of use for the user", 11:38 Chicago) and chose "New board and the five features" (13:42). Report: `docs/design-reviews/2027-01-02-rgbtile-2/`. Outline, mounting holes, plugs and USB-C socket are those of rev U; the print changes in one place, the button's hole.
+- **LED C26167850** (TZ-5050S2RGB) instead of C22461793, which JLCPCB fits only in its dearer Standard assembly (about $76 more an order with duty; the older cost tables missed that). Same pads, pin order and data. 3.5 to 7.5 V, 0.3 mA dark instead of 1. Green and blue are stronger than in the old one, so the firmware takes green x 0.81 and blue x 0.66. Moisture level 3: bake.
+- **LED supply 4.02 V** (3.85 to 4.21): U1 is now TPS54202 (28 V, 2 A, needs R27, R28, C18), U3 is ME6118A33 (drops 0.1 V, 52 uA). The LEDs then understand the module's 3.3 V signal directly (they need 0.7 x supply, 2.94 V at most), so U5 and C9 stay empty and R29 is a 0 ohm link. R9 keeps the LEDs dark until the firmware runs.
+  - **If the loose LED test fails** (`bringup/plan.md`, `S6.LED`): `LED_SUPPLY=4.8V` makes the other parts list for the same board: R28 33k, U5 and C9 fitted, R29 left out.
+- **Button SW1** (TS24CA, C393942) is on top at the edge of side 1, left of its plug, and the factory fits it. Reached through a 3 mm hole in the print at x -18.7, 15.6 mm above the table, with a paper clip. Nothing is on the underside any more except the bare Tag-Connect pads.
+- **Loading:** J7 has six holes (GND, RX, TX, 5V, RST, BTN), 0.13 mm out of line each way so that a bent or straight pin strip holds by itself. With RTS and DTR wired the loader needs no finger on the button. The adapter's 5 V comes in through D10 (J7) or D11 (Tag-Connect) and never goes out, so the charger may be in at the same time.
+- **White ink** over the free top (44 of about 80 cm2: the board minus parts, pads and labels) on a green board: the light of a white board for no money. Three 1.152 mm tooling holes for the assembly line.
+- **Moved:** D51 to D54 0.8 mm (feet of the printed ring), L1 to (7.25, -0.8), TP1 to (11.6, -1.1), C4 and C5 to x 9.3 and 11.3 (mm from the middle, y up). C7 and the lines round J8 follow.
+- **Power:** an ordinary park takes about 0.72 W at 80 mA of LEDs (rev U 0.98), a dark one about 23 to 34 mA at 20 V.
+- **Heat, closed tile, LEDs 80 mA, 25 C room** (`sim/first_park.py`, `sim/heat_per_part.py`; calculated, nothing measured, a third of the rise either way):
+  | Park | Thermistor | Hottest spot | Rim of the PLA |
+  |---|---|---|---|
+  | ordinary, four neighbors | 39 C (rev U 44) | 53 C, the module's outer edge (59) | |
+  | with the charger, 10 parks, one side open, typical / worst PD chip | 40 / 45 C (44 / 49) | 53 / 63 C | 41 / 43 C |
+  | with the charger, 19 parks | 43 / 49 C | 55 / 68 C | 44 / 47 C |
+
+  In a 30 C room add 5 C. Bare board at full light: 12 C above the room on average, 3.5 less than rev U (`layout/heat.json`).
+- **Cost at the door** for 5 / 10 / 20 parks, with duty, parcels, plugs where parks meet, one charger and filament: about $213 / 283 / 464. Boards alone with duty: $102 / 132 / 220. See `cost-breakdown.md`.
+- **Not measured, not built.** First buy the small parcel in `before-the-order.md`.
 
 ## Park rev U: the Wi-Fi module on top, one mounting hole less
 Logan, 2027-01-02: "any way to get the ESP12F on the top of the PCB without messing with the LEDs?" (09:54 Chicago), "could you get rid of a mounting hole instead?" (09:58), then chose "Yes, move it to the top" (10:00). The circuit, the LEDs, the plugs, the USB-C socket and the firmware are those of rev T.
@@ -252,16 +273,17 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - Raise the limit toward 60 C ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base. With solid rock 60 C would let PLA reach about 51 to 53 C. Logan has confirmed neither yet.
 
 ## Before an order
-Read `order-hold.md` (printed on top of `fab/ORDER-NOTES.md`) and the checks marked FIRST in `bringup/plan.md`. Nothing has been uploaded; JLCPCB's own check and the turn of every part in its preview are still to do. If JLCPCB asks for Standard assembly, the board also needs rails.
+Read `order-hold.md` (printed on top of `fab/ORDER-NOTES.md`) and do the checks headed "Before any order" in `bringup/plan.md`. Nothing has been uploaded; JLCPCB's own check and the turn of every part in its preview are still to do. If JLCPCB asks for Standard assembly, the board also needs rails.
 
 ## Wi-Fi module
 - **Until rev T (rev U: on top, fitted by the factory):** on the underside and left out of the factory's parts list: JLCPCB charges about $70 more per order of five to place parts on both sides, so Logan solders it by hand (2026-12-31): 22 pads, 2 mm apart. Solder it after the factory has placed the top side. For factory placement, delete the field `ByHand` at U4 in `top.py` and make `fab/` again; the top-only rule then needs Logan's word, because the gate fails on a bottom part.
-- First firmware through four holes (J7) or the Tag-Connect pads on the underside (J8, TC2030-NL, no part to buy per board). J8, since rev S: 1 5 V, 2 GPIO0 (BUTTON) through 1k, 3 module TX, 4 module RX, 5 GND, 6 reset through 1k. This matches Tag-Connect's USB serial cable with 5 V power and 3.3 V signals, [TC2030-NL-FTDI-TTL-232R-3V3](https://www.tag-connect.com/?p=112535). A plain TC2030 cable on any such adapter with DTR on pin 2 and RTS on pin 6 should load firmware without the button (the usual esptool wiring; not tried).
+- Until rev U: first firmware through four holes (J7) or the Tag-Connect pads on the underside (J8, TC2030-NL, no part to buy per board). J8, since rev S: 1 5 V, 2 GPIO0 (BUTTON) through 1k, 3 module TX, 4 module RX, 5 GND, 6 reset through 1k. This matches Tag-Connect's USB serial cable with 5 V power and 3.3 V signals, [TC2030-NL-FTDI-TTL-232R-3V3](https://www.tag-connect.com/?p=112535). A plain TC2030 cable on any such adapter with DTR on pin 2 and RTS on pin 6 should load firmware without the button (the usual esptool wiring; not tried).
 - LED data is on GPIO3. WLED's usual GPIO2 also drives the module's own blue light, which would shine inside the tile.
 - C19949064 (DOIT) is in the parts list. C82891 (Ai-Thinker) has the same pads and costs about 0.74 dollars more. DOIT's data sheet lists no radio certification.
 
 ## LEDs
-- XL-5050RGBC-2812B-S, C22461793, about 3 cents. At a set current it gives less white light than an LED with its own white.
-- SKC6812RGBW-BW (C5181320, about 16 cents, real white) fits the same pads turned by half a turn: a parts list, placement and WLED setting change, no new layout.
-- Kept on purpose: U5 (a transistor level shifter leaves too little timing margin).
+- Since rev V TZ-5050S2RGB, C26167850, about 5 cents, the only one of ten looked at that JLCPCB also fits in Economic assembly. At a set current it gives less white light than an LED with its own white.
+- Until rev U XL-5050RGBC-2812B-S, C22461793, about 3 cents, "Standard Only".
+- SKC6812RGBW-BW (C5181320, about 16 cents, real white) fits the same pads turned by half a turn: a parts list, placement and WLED setting change, no new layout (its PCBA type was not read).
+- U5's place is kept (empty at 4 V): a transistor level shifter leaves too little timing margin.
 - First firmware needs a USB serial adapter with 3.3 V signals, once per board.

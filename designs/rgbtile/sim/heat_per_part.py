@@ -2,13 +2,13 @@
 import os,sys
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); W=sys.argv[1]
 import first_park as F
-C0=F.C0['heat']
+C0=F.C0['heat']; FULL=F.FULL
 def run(name,a,out,worst,**k):
     F.WORST=worst; t=T; r=t.case(a,out,ta=25,**k)
     B=t.BB; ma=80; d={}
     for n,v in C0.items():
         if n[0]=='Q' or n=='U6': continue
-        w=v['w']*(ma/240 if n[0]=='D' and len(n)==4 else {'U1':.3+.7*ma/240,'L1':.5+.5*ma/240}.get(n,1)); d['LEDs' if n[0]=='D' and len(n)==4 else n]=d.get('LEDs' if n[0]=='D' and len(n)==4 else n,0)+w
+        w=v['w']*(ma/FULL if n[0]=='D' and len(n)==4 else {'U1':.3+.7*ma/FULL,'L1':.5+.5*ma/FULL}.get(n,1)); d['LEDs' if n[0]=='D' and len(n)==4 else n]=d.get('LEDs' if n[0]=='D' and len(n)==4 else n,0)+w
     print('\n',name,'worst' if worst else 'typical','free sides',k.get('free',0)); print({x:round(y,3) for x,y in d.items()}, 'own A',round(r['own'],4),'copper',round(r['cu'],3),'fets+U6',round(r['fet'],3),'contacts',round(r['con'],4),'TOTAL W',round(r['P'],3))
     print('copper split',{x:round(sum(v.values()),3) for x,v in r['r'].items()}); I=r['own']+sum(out.values())
     if a=='USB': print('Q6',round(.165*I if worst else I*max(.09,.065*I),3),'U6',.24 if worst else .07,'I in',round(I,3))

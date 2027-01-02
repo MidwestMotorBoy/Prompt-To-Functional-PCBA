@@ -8,7 +8,8 @@ For every BOM line (one per LCSC code, or per value+footprint when there is none
         another MPN).
   WARN  stock under 10x the need; sold out at JLC in the last 120 days (from the daily history); extended part
         (Economic loading fee); the code left JLC's basic/preferred list; catalogue MPN is not the design's MPN
-        though the value fits (one of the two is wrong).
+        though the value fits (one of the two is wrong); part that JLC only fits in the dearer Standard assembly,
+        or an extended part whose class nobody has read yet (assembly_class.json).
   For failed and extended resistors, capacitors and LEDs it lists in-stock replacements, basic parts first.
 Also estimates the assembly fees for Economic and Standard PCBA (JLC's published fee sheet; an estimate, not a quote).
 
@@ -63,6 +64,7 @@ def main():
     db = pl.open_db(a.db); m = pl.meta(db)
     live = json.load(open(a.live)) if a.live and os.path.exists(a.live) else {}
     live = {k: v for k, v in live.items() if not k.startswith("_")}
+    classes = json.load(open(os.path.join(HERE, "assembly_class.json")))
     snap = m.get("scraped_at", "")[:10] or datetime.date.today().isoformat()
     since = (datetime.date.fromisoformat(snap) - datetime.timedelta(days=RECENT_DAYS)).isoformat()
     comps, pins = load(a.input)
@@ -123,6 +125,9 @@ def main():
             tag = "" if len(refs) == 1 or v == (L["value"], c.get("footprint", ""), L["mpn"]) else r + ": "
             L["fail"] += [tag + x for x in bad]; L["warn"] += [tag + x for x in odd]
         if typ == "e": L["warn"].append("extended part ($%.2f loading fee on Economic)" % FEES["economic"]["loading_extended"])
+        k = classes.get(lcsc, {}).get("class"); L["standard_only"] = k == "standard"
+        if k == "standard": L["warn"].append("STANDARD ONLY: this part moves the whole order to the dearer Standard assembly" + ("; " + classes[lcsc]["note"] if classes[lcsc].get("note") else ""))
+        elif typ == "e" and not k: L["warn"].append("assembly class not read: look for 'PCBA Type' on its JLC page and add it to assembly_class.json")
         if basic and basic["last_seen"] and basic["last_seen"] < m.get("basic_list_date", "") and typ == "e":
             L["warn"].append("left JLC's basic/preferred list on %s" % basic["last_seen"])
         if want and not a.no_suggest and (L["fail"] or typ == "e"):
@@ -133,7 +138,7 @@ def main():
         if L["status"] != "no part": L["status"] = "FAIL" if L["fail"] else ("warn" if L["warn"] else "ok")
     cost = estimate(lines, a.boards)
     res = {"board": name, "input": a.input, "boards": a.boards, "snapshot": m, "lines": lines, "cost": cost,
-           "fail": sum(L["status"] == "FAIL" for L in lines), "warn": sum(L["status"] == "warn" for L in lines)}
+           "standard_only": [L["lcsc"] for L in lines if L.get("standard_only")], "fail": sum(L["status"] == "FAIL" for L in lines), "warn": sum(L["status"] == "warn" for L in lines)}
     os.makedirs(out, exist_ok=True)
     for s in res["lines"]:
         for x in s["suggest"]: x.pop("attrs", None); x.pop("desc", None)
@@ -142,6 +147,7 @@ def main():
     print("sourcing gate %s: %s, %d lines, %d FAIL, %d warn; est. assembly for %d boards: Economic $%.2f, Standard $%.2f -> %s"
           % (name, "FAIL" if res["fail"] else "pass", len(lines), res["fail"], res["warn"], a.boards,
              cost["economic"]["total"], cost["standard"]["total"], os.path.join(out, "sourcing.md")))
+    if res["standard_only"]: print("  Economic is NOT possible with %s: count the Standard price" % ", ".join(res["standard_only"]))
     return 1 if res["fail"] else 0
 
 
@@ -184,6 +190,7 @@ def report(res):
                          pl.TYPE_NAME.get(s["type"], "?"), s["stock"], s["price"] or 0))
         L.append("")
     L += ["## Assembly estimate (%d boards, parts at the snapshot's unit price)" % c["boards"], "",
+          *(["**Economic is not possible with this list** (%s): the Standard column counts." % ", ".join(res["standard_only"]), ""] if res["standard_only"] else []),
           "| | Economic | Standard |", "|---|---|---|"]
     for k in ("setup", "stencil", "loading", "joints", "hand_solder", "parts", "total", "per_board"):
         L.append("| %s | $%.2f | $%.2f |" % (k.replace("_", " "), c["economic"][k], c["standard"][k]))
