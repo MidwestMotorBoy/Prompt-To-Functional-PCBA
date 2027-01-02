@@ -25,7 +25,9 @@ section before you draw it. Part choice in general: `.claude/skills/component-so
 | `sim.json` | which operating points and tolerances to simulate | `skills/circuit-sim`, `designs/usbdev` |
 | `spacing.json` | creepage domains; for any board with a net above 30 V | `designs/hvboost`, `tools/spacing/README.md` |
 | `symbols/`, `footprints/` | parts KiCad lacks, and supply-pin fixes | `designs/usbhub/symbols/make_symbols.py` |
-| `build.sh`, `make_start_board.sh` | the gates; the first board | `designs/usbhub` |
+| `sheets/` | the drawing: every page placed by hand so that a person can read it | `skills/schematic-drawing`, `designs/pdtap/sheets` |
+| `build.sh` | the gates | `designs/pdtap` (its last step is `sheets.sh`) |
+| `make_start_board.sh` | the first board | `designs/usbhub` |
 | `README.md` | choices, waivers and open items, each with a reason | |
 
 `python3 tools/requirements/req.py emit designs/<b>/requirements.yaml designs/<b>` writes the keys of `budgets.json`
@@ -62,8 +64,8 @@ volts(0, gnd)
 declare(vbus, kind="power", current_a=0.5, max_v=5.5, normal_v=5.25)   # max_v: worst state, faults included
 declare(v3v3, kind="power", current_a=0.12, max_v=3.6, normal_v=3.37)
 def supply():
-    with block("Supply"):                       # one sheet, one placement group
-        section("3.3 V LDO")                    # one drawn group on the sheet
+    with block("Supply"):                       # one placement group
+        section("3.3 V LDO")                    # one group inside it
         u = part("Regulator_Linear", "AP7361C-33E", "U101", "AP7361C-33E", "Package_TO_SOT_SMD:SOT-223-3_TabPin2", LCSC="...", MPN="...")
         u["VI"] += vbus; u["VO"] += v3v3; u["GND"] += gnd
         C("C101", "10u 16V", "0805", vbus, gnd, serves="U101.VI", LCSC="...", MPN="...")
@@ -91,7 +93,7 @@ Pass `Net` objects between functions: a name created twice is an error. Number b
 | `kelvin(name, "R207", pos, neg)` | sense routing | taps share the power copper |
 | `heat("U201", 1.2, "why")` | thermal, via count | take the loss from the maker's efficiency curve, not a guess. A converter that loses about 1 W needs a thermal pad: on PD Tap a SOT-23-6 came to 74 K rise and an HSOIC-8 with pad to 46 K at the same loss, and the change cost a second layout |
 | `expect(name, expr, target, tol, unit, at="U1.FB", VFB="PART.VFB", Rtop="R1", ...)` | intent gate, tolerance sim | nobody recomputes the divider after a swap |
-| `draw_as("buck", "U201", ...)` | the drawn sheet only | an ugly sheet |
+| `draw_as("buck", "U201", ...)` | the machine draft only | nothing: people get the hand-placed pages |
 
 - `max_v` is the highest voltage in **any** state: the TVS clamp level on the input, the open-loop level on an FB
   fault, a plugged-in cable on a connector pin. `normal_v` is the highest in normal use.
@@ -133,7 +135,7 @@ apt-get update && apt-get install -y ngspice      # the sim gate needs it
 | 1 | Build | `bash designs/<b>/build.sh` (20 to 35 s) runs 1a to 1d | see below |
 | 1a | Kernel | `python3 top.py out` | forgotten pin, one-pin net, `serves` that shares no net, broken hot loop. Fix the code; mark `NC` only if the datasheet allows it open |
 | 1b | Intent | `intent_check.py check` | see the next table |
-| 1c | Sheets = netlist | `spikes/01-blocks-as-code/tools/check.sh` | the drawn sheet joins or splits a net. Never fix the sheet: fix the symbol or the code, or report the drawer |
+| 1c | Readable sheets = netlist | `tools/schematic/sheets.sh designs/<b>` (pages placed by hand: `skills/schematic-drawing`) | a page joins or splits a net, has overlaps, or is scattered pieces. Fix the page in `sheets/`. Then look at every page |
 | 1d | ERC | `kicad-cli sch erc` in Docker | **read `out/sheets/erc.json`**: only hvboost's build stops on ERC errors |
 | 2 | schcheck rules | below | levels, enables, buses, pull-ups, pin use |
 | 3 | Order codes | `python3 tools/sourcing/gate.py designs/<b>/out/netlist.json --boards 5 --out /tmp/src_<b>` | missing code, no stock, or a code whose package or value differs |
@@ -201,11 +203,14 @@ clear each other. Then:
 ## 6. Changing a finished circuit
 
 Requirement first, then `top.py`, limits, `expect`, build, gates 2 to 7, README, board. Swapping one part touches: LCSC,
-MPN, value, footprint, limits file, `limitsmap.json`, `expect`, `sim.json`, bring-up plan. By default `build.sh` redraws
-the sheets; in designs whose `build.sh` has it, `DRAW_KEEP=1` keeps KiCad edits.
+MPN, value, footprint, limits file, `limitsmap.json`, `expect`, `sim.json`, bring-up plan. A new part must also be
+placed on its page in `sheets/`. Older boards without a `sheets/` folder still build a machine draft: give them pages
+before anyone is shown their schematic.
 
 ## Hard rules
 
+- **A person only ever gets a schematic made by `skills/schematic-drawing`.** The owner should never have to ask for a
+  readable one. The machine draft (`draw.py`) is not to be delivered, attached or shown.
 - Never order anything, and never put a key or a personal detail in a design file.
 - A number is from a datasheet page, a named web source, or a computation shown in the README. From memory means
   `UNVERIFIED`, and an open item.

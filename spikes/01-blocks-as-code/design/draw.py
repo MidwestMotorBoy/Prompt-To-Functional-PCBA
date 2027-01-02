@@ -156,7 +156,7 @@ class Sheet:
         w = max(297, math.ceil((self.maxx + 25) / 10) * 10)
         h = max(210, math.ceil((self.maxy + 25) / 10) * 10)
         out = [f'(kicad_sch (version {VERSION}) (generator "p2p_draw") (generator_version "10.0") (uuid {q(self.uuid)}) '
-               f'(paper "User" {w} {h}) (title_block (title {q(self.title)}) (comment 1 "Generated from code. Do not edit: change the block source and rebuild."))',
+               f'(paper "User" {w} {h}) (title_block (title {q(self.title)}) (comment 1 "MACHINE DRAFT for the netlist check, not for people. Readable pages: skills/schematic-drawing"))',
                "(lib_symbols " + "\n".join(self.libs.values()) + ")"]
         out += self.items
         out.append("(embedded_fonts no))")
@@ -1071,7 +1071,7 @@ def main(build, out, project):
         b = comps[r]["block"]
         if b not in blocks: blocks.append(b)
     root = [f'(kicad_sch (version {VERSION}) (generator "p2p_draw") (generator_version "10.0") (uuid {q(root_uuid)}) (paper {q("A3" if cons.get("overview") else "A4")}) '
-            f'(title_block (title {q(project)}) (comment 1 "Generated from code. Do not edit: change the source and rebuild.")) (lib_symbols)']
+            f'(title_block (title {q(project)}) (comment 1 "MACHINE DRAFT for the netlist check, not for people. Readable pages: skills/schematic-drawing")) (lib_symbols)']
     keep = os.environ.get("DRAW_KEEP")            # keep a person's edits: "1" = the sheets already in <out dir>, or a folder
     prev = (out if keep == "1" else keep) if keep else None
     ov = cons.get("overview"); files, su = {}, {}
