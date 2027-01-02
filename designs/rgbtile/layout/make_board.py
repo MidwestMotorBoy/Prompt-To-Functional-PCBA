@@ -17,6 +17,7 @@ pin = {(r, str(p)): n for n, nodes in nl["nets"].items() for r, p in nodes}; nc 
 SHOW = G.get("show", [])
 for ref, c in nl["comps"].items():
     lib, name = c["footprint"].split(":"); f = pcbnew.FootprintLoad(("./" if lib == "rgbset" else FP) + lib + ".pretty", name); f.SetFPID(pcbnew.LIB_ID(lib, name)); f.SetReference(ref); f.SetValue(c["value"])
+    if c["value"].startswith("DNP"): f.Models().clear()                        # not fitted: bare holes in the 3D view too
     for key in ("LCSC", "MPN"):
         v = c.get("fields", {}).get(key)
         if v:

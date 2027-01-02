@@ -1,0 +1,33 @@
+"""models.py: 3D models (STEP, in color) of our own footprints, for KiCad's 3D viewer and its STEP export. Needs cadquery. Writes rgbedge/3d/*.step and points the footprints at them.
+KiCad's model axes: x right, y UP (a footprint's +y is the model's -y), z = 0 on the board's top face. Main sizes are from the makers' drawings; the shape of the springs and the inside of the socket are simplified."""
+import cadquery as cq, math, os, re
+from shapely.geometry import LineString
+H = os.path.dirname(os.path.abspath(__file__)); D = H + "/../3d/"; os.makedirs(D, exist_ok=True); W = lambda p="XY", **k: cq.Workplane(p, **k)
+steel, gold, black, tin = cq.Color(.72, .74, .76), cq.Color(.9, .7, .25), cq.Color(.1, .1, .11), cq.Color(.62, .64, .67)
+box = lambda x1, x2, y1, y2, z1, z2: W().box(x2 - x1, y2 - y1, z2 - z1, centered=False).translate((x1, y1, z1))
+def save(name, parts):
+    A = cq.Assembly(name=name)
+    for n, (s, c) in parts.items(): A.add(s, name=n, color=c)
+    A.export(D + name + ".step"); b = A.toCompound().BoundingBox(); print(name, [round(v, 2) for v in (b.xmin, b.xmax, b.ymin, b.ymax, b.zmin, b.zmax)])
+    p = f"{H}/../rgbset.pretty/{name}.kicad_mod"; s = open(p).read().rstrip(); s = re.sub(r"\n\t\(model .*?\n\t\)", "", s, flags=re.S).rstrip(); assert s.endswith(")")
+    open(p, "w").write(s[:-1].rstrip() + f'\n\t(model "${{KIPRJMOD}}/3d/{name}.step"\n\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0))\n\t)\n)\n')
+# post: 4.35 x 6.0 mm, stub 2.8 x 1.4 mm
+save("SidePost_SMTWE2060MTJ", {"post": (W().circle(2.175).extrude(6).faces(">Z").edges().chamfer(.2).union(W().circle(1.4).extrude(-1.4)), tin)})
+# spring connector: housing 9.0 x 3.5 x 5.4, front at model y = -2.3, springs free 1.92 out with the nose 3.8 up, 0.7 wide, 3 mm apart
+h = box(-4.5, 4.5, -2.3, 1.2, 0, 5.4).edges("|Z").fillet(.25); pegs = W().pushPoints([(-1.5, .6), (1.5, .6)]).circle(.35).extrude(-.9); P = {}
+arc = [(-3.995 + 1.7 * (1 - math.cos(math.radians(a))), 3.8 + 1.15 * math.sin(math.radians(a))) for a in range(-70, 91, 10)]      # nose at 3.8, 4.145 + half the sheet out: 1.92 from the front
+band = LineString([(-1.5, 1.5), (-2.2, 2.1)] + [(y - .15, z) for y, z in arc] + [(-1.5, 4.95)]).buffer(.075, cap_style=2)
+for i, x in enumerate((-3, 0, 3), 1):
+    h = h.cut(box(x - .6, x + .6, -2.31, -1.2, .9, 5.1))
+    P[f"spring{i}"] = (W("YZ").polyline(list(band.exterior.coords)[:-1]).close().extrude(.7).translate((x - .35, 0, 0)), gold); P[f"tail{i}"] = (box(x - .35, x + .35, 1.2, 2.3, 0, .15), gold)
+P = {"housing": (h.union(pegs), black), "clip": (box(-1.7, 1.7, -1.9, -.4, 0, .05), tin), **P}; save("SideSpring_BAT-03P30H54Y", P)
+# USB-C socket: shell 8.94 x 3.26 x 6.8, opening 8.34 x 2.56, mouth at model y = -3.4, four legs 0.95 down
+zc = 1.63; tube = lambda w, t, y1, y2: W("XZ", origin=(0, y1, 0)).center(0, zc).rect(w, t).extrude(-(y2 - y1)).edges("|Y").fillet(t / 2 - .01)
+s = tube(8.94, 3.26, -3.4, 3.4).cut(tube(8.34, 2.56, -3.41, 2.4))
+for x in (-4.32, 4.32):
+    for y in (3.0, -.8): s = s.union(box(x - .15, x + .15, y - .4, y + .4, -.95, zc))
+t = box(-3.35, 3.35, -2.7, 2.5, zc - .35, zc + .35); c = W()
+L = None
+for x in (-2.7, -1.5, -.5, .5, 1.5, 2.7):
+    for q in (box(x - .13, x + .13, -2.4, 1, zc - .38, zc + .38), box(x - .2, x + .2, 2.9, 3.9, 0, .2)): L = q if L is None else L.union(q)
+save("USB_C_6P_HH-Y026X", {"shell": (s, steel), "tongue": (t, black), "contacts": (L, gold)})

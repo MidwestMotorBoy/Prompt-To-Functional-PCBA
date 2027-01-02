@@ -14,4 +14,8 @@
 	(pad "SH" thru_hole oval (at -4.32 -3) (size 1.1 1.8) (drill oval 0.6 1.4) (layers "*.Cu" "*.Mask"))
 	(pad "SH" thru_hole oval (at -4.32 0.8) (size 1.1 1.8) (drill oval 0.6 1.4) (layers "*.Cu" "*.Mask"))
 	(pad "SH" thru_hole oval (at 4.32 -3) (size 1.1 1.8) (drill oval 0.6 1.4) (layers "*.Cu" "*.Mask"))
-	(pad "SH" thru_hole oval (at 4.32 0.8) (size 1.1 1.8) (drill oval 0.6 1.4) (layers "*.Cu" "*.Mask")))
+	(pad "SH" thru_hole oval (at 4.32 0.8) (size 1.1 1.8) (drill oval 0.6 1.4) (layers "*.Cu" "*.Mask"))
+	(model "${KIPRJMOD}/3d/USB_C_6P_HH-Y026X.step"
+		(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0))
+	)
+)
