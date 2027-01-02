@@ -6,11 +6,11 @@ WLED 16.0.1 plus three add-ons, for board **rev T and rev U** (same circuit); th
 - **Setup page** (`setup_page.h`, rev 4): opens by itself on a phone that joins the setup network; asks for Wi-Fi and PIN together, also after a wrong password or for a new router.
 - **Only the park with the charger opens a setup network** (rev 5). What is set up there counts for the whole set: it goes out for half an hour and replaces the Wi-Fi and PIN of all joined parks (`Spread` in `park_map.h`), also after a factory reset of that park, which is the way out of a forgotten PIN. In simulation 20 parks have it after 4 to 6 minutes.
 - **Web guard** (`HomeOnly` in `park_map.cpp`): requests with a foreign Origin or Host are refused. The setup network opens only by button after the first connection.
-- `load_parks.py`: loads many boards one after the other.
-- `park_reset`: button held 10 s erases all settings.
+- `load_parks.py`: loads many boards one after the other, each with its name. The name lies at 0x3FB000, outside settings and firmware, and survives resets (`park_reset/park_name.h`).
+- `park_reset`: button held 10 s erases all settings but the original name.
 - `platformio_override.ini`: every new park opens its own setup network, `WLED-` and six digits.
 
-- `build/park-wled-16.0.1-rev5.bin`: load at address 0 (`../setup-guide.md`).
+- `build/park-wled-16.0.1-rev6.bin`: load at address 0 (`../setup-guide.md`).
 - `park_heat/park_heat.h`: the rules, no hardware in it. Test: `g++ -std=c++17 -o /tmp/t test/test_park_heat.cpp && /tmp/t`.
 - `park_heat/park_heat.cpp`: the part that talks to WLED.
 - Build: get the [WLED 16.0.1 source](https://github.com/wled/WLED/releases/tag/v16.0.1), copy `park_heat`, `park_map` and `park_reset` into `usermods/` and `platformio_override.ini` beside `platformio.ini`, then `npm ci`, `pio run -e park`. The result is in `build_output/release/`. Check that the build lists all three add-ons under Dependency Graph: a missing one does not stop it.

@@ -19,6 +19,7 @@ extern volatile bool parkUnplug, parkSetHot;
 extern volatile uint8_t parkDim, parkBadSides;
 extern volatile uint32_t parkFindUntil;
 extern volatile uint8_t parkHeard; extern volatile bool parkCharger;
+void parkMakerName(char* out);            // in park_reset.cpp
 extern const char PARK_NEWEST[];           // in park_reset.cpp: this file says that the setup of this park is the one that counts
 extern const uint8_t parkRev;
 static constexpr uint8_t CAP_MA = 160, CAP_BAD_JOINT_MA = 40, CAP_HOT_MA = 20;
@@ -202,8 +203,9 @@ public:
       want = w; request->send(200);
     });
     server.on(F("/map/name"), HTTP_POST, [this](AsyncWebServerRequest* request) {      // not through /json/cfg: a part of a config sent there erases other settings
-      if (strlen(settingsPIN) && !correctPIN) { request->send(401); return; }
+      if (strlen(settingsPIN) && !correctPIN && ((wrongMs && millis() - wrongMs < 3000) || request->arg("c") != settingsPIN)) { if (request->hasArg("c")) wrongMs = millis() | 1; request->send(401); return; }      // the page sends the PIN along
       String v = request->arg("n"); v.trim(); v.replace("\"", ""); v.replace("\\", ""); v.replace("<", "");
+      if (!v.length()) { char n[24]; parkMakerName(n); v = n; }      // empty: back to the maker's name
       if (!v.length() || v.length() > 23) { request->send(400); return; }
       strlcpy(serverDescription, v.c_str(), sizeof(serverDescription)); configNeedsWrite = true; sendSoon = true; request->send(200);
     });
