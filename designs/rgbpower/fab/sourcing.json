@@ -13,41 +13,21 @@
  "lines": [
   {
    "refs": [
-    "B11",
-    "B12"
+    "B1"
    ],
-   "qty": 2,
-   "value": "block 20V",
-   "footprint": "SideBlock_10x3x2mm",
-   "lcsc": "C53311270",
-   "mpn": "BTC-1032-BN02",
-   "joints": 2,
+   "qty": 1,
+   "value": "gold card",
+   "footprint": "SideCard_15x6.4mm",
+   "lcsc": "",
+   "mpn": "rgbcard",
+   "joints": 3,
    "tht": false,
    "status": "warn",
    "fail": [],
    "warn": [
-    "sold out at JLC 1 time(s) since 2026-09-02, last on 2026-11-11",
-    "extended part ($3.07 loading fee on Economic)"
+    "no LCSC code, fitted by hand: our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge"
    ],
-   "suggest": [],
-   "stock": 14480,
-   "type": "e",
-   "price": 0.068,
-   "source": "snapshot 2026-12-31",
-   "cat_mpn": "BTC-1032-BN02",
-   "maker": "BZXC",
-   "need": 12,
-   "history": {
-    "gone_dates": [
-     "2026-04-02",
-     "2026-11-11"
-    ],
-    "gone_recent": [
-     "2026-11-11"
-    ],
-    "min_stock_seen": 0,
-    "events": 4
-   }
+   "suggest": []
   },
   {
    "refs": [
@@ -357,6 +337,35 @@
   },
   {
    "refs": [
+    "R419"
+   ],
+   "qty": 1,
+   "value": "22k 1%",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C31850",
+   "mpn": "0603WAF2202T5E",
+   "joints": 2,
+   "tht": false,
+   "status": "ok",
+   "fail": [],
+   "warn": [],
+   "suggest": [],
+   "stock": 2546888,
+   "type": "b",
+   "price": 0.0019,
+   "source": "snapshot 2026-12-31",
+   "cat_mpn": "0603WAF2202T5E",
+   "maker": "UNI-ROYAL(Uniroyal Elec)",
+   "need": 15,
+   "history": {
+    "gone_dates": [],
+    "gone_recent": [],
+    "min_stock_seen": null,
+    "events": 0
+   }
+  },
+  {
+   "refs": [
     "TP2"
    ],
    "qty": 1,
@@ -425,22 +434,22 @@
  ],
  "cost": {
   "boards": 5,
-  "parts": 6.87,
+  "parts": 6.08,
   "unpriced_lines": [],
   "smt_joints": 195,
   "tht_joints": 0,
-  "extended_lines": 4,
+  "extended_lines": 3,
   "smt_lines": 12,
   "tht_lines": 0,
   "economic": {
    "setup": 8.18,
    "stencil": 1.53,
-   "loading": 12.28,
+   "loading": 9.21,
    "joints": 0.31,
    "hand_solder": 0.0,
-   "parts": 6.87,
-   "total": 29.17,
-   "per_board": 5.83
+   "parts": 6.08,
+   "total": 25.31,
+   "per_board": 5.06
   },
   "standard": {
    "setup": 25.56,
@@ -448,9 +457,9 @@
    "loading": 18.36,
    "joints": 0.31,
    "hand_solder": 0.0,
-   "parts": 6.87,
-   "total": 59.31,
-   "per_board": 11.86
+   "parts": 6.08,
+   "total": 58.52,
+   "per_board": 11.7
   }
  },
  "fail": 0,

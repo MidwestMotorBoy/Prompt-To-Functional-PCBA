@@ -17,7 +17,7 @@ def draw(s):
     s.w("U1.CFG1", (58, 53)); s.v("R2", 58, 53, 60, text="r"); gnd(58, 60); s.lab("PD_CFG", (53, 53), "r"); s.w("U1.GND", (53, 57), (53, 58)); gnd(53, 58)
     s.pwr("20V", (68, 51)); s.v("C3", 68, 51, 58, text="r"); gnd(68, 58)
     live(s, 84, 28, 1, "Contacts to the first park")
-    s.para("These contacts are live as long as the charger is plugged in. R415 tells the park that a neighbor is here, so its own switch turns fully on.", 82, 54.5, 28)
+    s.para("These contacts are live as long as the charger is plugged in. R415 tells the park that a neighbor is here, so its own switch turns fully on. R419 lets the park feel a neighbor that never says a number: the map shows that as the power board.", 82, 54.5, 28)
     s.title("Test points", 6, 52)
     for i, n in enumerate(("20V", "GND")):
         x = 9 + 8 * i; s.add(f"TP{i + 2}", x, 57.5, text="t"); s.w((x, 57.5), (x, 58.5)); s.gnd(n, (x, 58.5)) if n == "GND" else s.lab(n, (x, 58.5), "d")

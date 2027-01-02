@@ -63,7 +63,7 @@
   {
    "id": "MAKEBREAK",
    "kind": "text",
-   "what": "BEFORE boards are ordered, same loose pin and block, a P-FET side switch or the real circuit, 6 uF per park behind it: 200 pulls and 200 joins at 20 V with 1.3 A, then the same at 23 V, half of them slow and half fast; then 20 joins onto a contact that is already live with empty capacitors behind it",
+   "what": "BEFORE boards are ordered, same loose pin and gold card, a P-FET side switch or the real circuit, 6 uF per park behind it: 200 pulls and 200 joins at 20 V with 1.3 A, then the same at 23 V, half of them slow and half fast; then 20 joins onto a contact that is already live with empty capacitors behind it",
    "measure": "scope on contact voltage and current; millivolts at 1.5 A before and after",
    "expect": {
     "ok": "no arc longer than 0.1 ms, no welding, still under 75 mV at 1.5 A afterwards"
@@ -74,7 +74,7 @@
   {
    "id": "PIN",
    "kind": "text",
-   "what": "BEFORE boards are ordered, on loose parts: one spring pin pressed on one block to 5.35 mm and again to 5.75 mm length (6.5 mm free), 1.5 A through it for an hour, closed in a small box",
+   "what": "BEFORE boards are ordered, on loose parts: one spring pin pressed on one gold card to 5.35 mm and again to 5.75 mm length (6.5 mm free), 1.5 A through it for an hour, closed in a small box",
    "measure": "millivolts across the contact, thermocouple on the pin",
    "expect": {
     "ok": "it still springs at 5.35 mm, under 75 mV (50 milliohm) at both lengths, and under 20 C above the room"
@@ -121,7 +121,7 @@
    "what": "every joint of the finished group, all parks lit for 10 minutes: voltage from one board to the next, once between the 20V IN test pads, once between the GND test pads",
    "measure": "DMM, millivolts",
    "expect": {
-    "ok": "20 V: up to about 250 mV beside the power board with 19 parks, less farther out, above 350 mV bad. GND: up to about 60 mV. One lost contact of a pair hardly shows: with the charger unplugged, tape over one 20 V block, then the other, then the same for GND; the next park must light each time"
+    "ok": "20 V: up to about 250 mV beside the power board with 19 parks, less farther out, above 350 mV bad. GND: up to about 60 mV. One lost contact of a pair hardly shows: with the charger unplugged, tape over one 20 V card pad, then the other, then the same for GND; the next park must light each time"
    },
    "basis": "two contacts of 50 milliohm at most, the copper and, in 20 V, two side transistors of about 60 milliohm, at 1.3 A",
    "feeds": "finds a contact that heats up; nothing in the electronics can"
@@ -151,7 +151,7 @@
   {
    "id": "SIDE.dead",
    "kind": "v",
-   "what": "each of the 8 spring pins and blocks marked 20 V with no neighbor, board powered, one second after power comes on (they jump to about 17 V for some 0.2 s, harmless)",
+   "what": "each of the 8 spring pins and card pads marked 20 V with no neighbor, board powered, one second after power comes on (they jump to about 17 V for some 0.2 s, harmless)",
    "measure": "DMM, 20 V contact to GND on every side",
    "expect": {
     "min": 0,
@@ -227,7 +227,7 @@
    "expect": {
     "ok": "no contact at any place but the right one. Bare boards: the second stays dark and nothing warms; the live board's 20 V contact MAY come on, known"
    },
-   "basis": "10 mm out of line (about 8 to 12) a 20 V pin sits on a ground block. Only the printed bumps prevent it",
+   "basis": "10 mm out of line (about 8 to 12) a 20 V pin sits on a ground pad. Only the printed bumps prevent it",
    "feeds": "bump size in the print"
   },
   {
@@ -240,6 +240,28 @@
    },
    "basis": "what a slide by 10 mm can do to the dark tile",
    "feeds": "D1"
+  },
+  {
+   "id": "MAP",
+   "kind": "text",
+   "what": "BEFORE boards are ordered, on a breadboard: two ESP8266 boards with our firmware, each with one side circuit, the listener and the sender, joined through loose contacts on a 20 V supply limited to 0.2 A, WLED playing an effect and a phone on both pages",
+   "measure": "/map.json on both, scope on one DETECT and one GATE",
+   "expect": {
+    "ok": "over an hour: both parks on the map within 30 s, never a wrong number. Gate to source stays above 4.5 V during dips. Side off within 20 ms of pulling the HERE wire"
+   },
+   "basis": "sim/map_link.py and firmware/test/test_park_map.cpp; generic transistor models",
+   "feeds": "whether the parks map themselves"
+  },
+  {
+   "id": "RESET",
+   "kind": "text",
+   "what": "set a name and the Wi-Fi, then hold the button on the underside for 8 s and let go; then hold it for 10 s",
+   "measure": "LEDs, phone",
+   "expect": {
+    "ok": "8 s: red blinking from 7 s, settings still there. 10 s: steady red, restart, setup network WLED-AP open, name gone"
+   },
+   "basis": "firmware/park_reset",
+   "feeds": "factory reset"
   }
  ],
  "hazards": [

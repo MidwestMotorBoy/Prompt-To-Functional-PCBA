@@ -5,7 +5,7 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 ## Removed
 | Spec | Now | Who |
 |---|---|---|
-| Board B, the dog-bone link | None. Tiles touch directly through spring pins and brass blocks | Logan |
+| Board B, the dog-bone link | None. Tiles touch directly through spring pins and gold cards | Logan |
 | 1x5 sockets and headers, shared 12V / GND / DIM / GND / 12V | Three circuits per side: ground, a "neighbor is here" signal, 20 V. Park sides are dead until joined; the power board's contacts are always live | Logan |
 | TLC555 dimmer, 100k knob, DIM wire | Brightness and color over Wi-Fi, from Home Assistant | Logan |
 | 5.5 x 2.1 mm barrel jack | USB-C | Logan |
@@ -15,7 +15,7 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 ## Changed
 | Spec | Now | Who |
 |---|---|---|
-| Tile: 150 mm circle | 4 inch (101.6 mm) square tile, board 97.6 mm across | Logan |
+| Tile: 150 mm circle | 4 inch (101.6 mm) square tile, board 98 mm across | Logan |
 | 36 white LEDs, 12 strings, one MOSFET | 16 RGB LEDs, each controlled on its own. White is mixed from the colors | Logan chose RGB, no separate white, and addressable; 16 in an even grid: Logan |
 | No microcontrollers | A Wi-Fi module (ESP8266) running WLED in every park | Logan |
 | 12 V, up to 3 A | 20 V, up to about 1.5 A. USB-C chargers of 45 W or more offer 20 V, but 12 V is optional | Logan, for more parks |
@@ -35,6 +35,6 @@ Two layers, 1.6 mm, 1 oz copper; no fuse in the tiles (the spec had a 0.5 A rese
 ## Not done, or not possible here
 - **White solder mask:** not set yet. The files work with any color. JLCPCB's cheaper assembly may allow white only with leaded solder, so it is Logan's choice when ordering.
 - **Not measured:** heat, Wi-Fi range, colors through the print, contact force. All are calculated or simulated.
-- **JLCPCB has not seen the files:** no upload, quote or order was made. They must agree to place the brass blocks, which hang over the edge.
+- **JLCPCB has not seen the files:** no upload, quote or order was made. Nothing hangs over the edge when it leaves them: pins, gold cards, module and button are soldered by hand afterwards.
 - **Wi-Fi approval:** the chosen module's maker shows no certificate that we found. The Ai-Thinker module fits the same pads for about $0.74 more.
 - **Tiles out of line:** a side can switch on when two tiles are pushed together 3 to 7 mm out of line. In simulation nothing is harmed. The printed bumps keep the faces apart there, as long as the printed cover is on.

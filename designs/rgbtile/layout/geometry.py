@@ -1,10 +1,10 @@
-"""geometry.py <out.json>: every coordinate of the rgbtile board for the 4 inch square tile: an 85 mm square with a 40 mm tab on each side, 97.6 mm across.
+"""geometry.py <out.json>: every coordinate of the rgbtile board for the 4 inch square tile: an 85 mm square with a 40 mm tab on each side, 98 mm across.
 Plain python + shapely. Origin: board centre, y down, mm. Top copper: LEDs in four rows, a 20 V ring at 31.6 to 33.6 mm (open at the antenna corner), then the four side
 switches, then the side contacts on the tabs. The Wi-Fi module lies on the underside, diagonally in the top left corner with its antenna outwards; that corner has no copper on either side.
 5 V and 3.3 V live in the free strip between LED rows 2 and 3, module helpers between rows 1 and 2. Bottom copper: ground with a few crossings."""
 import sys, json, math, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbedge"))
-from side import side
+from side import side, EDGE
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 def rot(p, th, o=(0, 0)):                 # a footprint's local point on the board, KiCad angle th
@@ -17,7 +17,7 @@ def via(net, *pts, d=0.6):
 def gnd(a, *pts, w=.4, d=.5):             # a pad to its ground vias
     for p in pts: via("GND", p, d=d); tr("GND", w, a, p)
 B, F = "B.Cu", "F.Cu"
-H, TAB, FACE, RI, RO = 42.5, 20.0, 48.8, 31.6, 33.6
+H, TAB, FACE, RI, RO = 42.5, 20.0, EDGE, 31.6, 33.6
 HOLES = {f"H{i + 1}": p for i, p in enumerate(((-37, -37), (37, -37), (37, 37), (-37, 37)))}
 
 # ---- LEDs in chain order: rows there and back again. Supply pads of rows 1 and 2 face each other, so do those of rows 3 and 4
@@ -36,7 +36,7 @@ for k in led:
 for a, b in ((104, 201), (204, 301), (304, 401)): p, q = D_(a), I_(b); x = math.copysign(28.5, p[0]); tr(f"DO{a}", .25, p, (x, p[1] - 1.17), (x, q[1] + 1.17), q)
 
 
-# ---- four sides, clockwise from the top. Frame S: t along the edge, to the right seen from outside; r outwards. Pins on the +t half, blocks on the -t half
+# ---- four sides, clockwise from the top. Frame S: t along the edge, to the right seen from outside; r outwards. Pins on the +t half, the gold card on the -t half
 for k, a in enumerate((180, 90, 0, -90), 1):
     S = lambda t, r: (r * round(math.sin(math.radians(a)), 9) + t * round(math.cos(math.radians(a)), 9), r * round(math.cos(math.radians(a)), 9) - t * round(math.sin(math.radians(a)), 9))
     side(k, a, S, globals())
@@ -46,7 +46,7 @@ ant = Polygon([M(-15, -5.4), M(15, -5.4), M(15, -40), M(-15, -40)]).union(Polygo
 field = out.buffer(-.6) - ant
 for l in (F, B): Z("GND", 0, field, layer=l)
 Z("20V", 5, box(-6, -RO, RO, -RI), box(RI, -RO, RO, RO), box(-RO, RI, RO, RO), box(-RO, -6, -RI, RO))
-via("GND", *[(x, y) for x, y in ((24.5, -37), (37, -24.5), (24.5, 37), (37, 24.5), (-24.5, 37), (-37, 24.5), (40.5, -30), (30, -40.5), (40.5, 30), (30, 40.5), (-40.5, 30), (-30, 40.5))], (-38.4, -9.9), (-38.4, -8.7))
+via("GND", *[(x, y) for x, y in ((24.5, -38.8), (38.8, -24.5), (24.5, 38.8), (38.8, 24.5), (-24.5, 37), (-37, 24.5), (40.5, -30), (30, -40.5), (40.5, 30), (30, 40.5), (-40.5, 30), (-30, 40.5))], (-38.4, -9.9), (-38.4, -8.7))
 
 
 # ---- wider 20 V corners on both layers, open at the antenna corner. 5.2 mm away from the screws, whose heads may be metal
@@ -95,7 +95,7 @@ pt("R5", -17.5, -20.7, 180); pt("C13", -17.5, -22.2); tr("EN", .25, e3, (-18.33,
 a0, a1, a2 = M(5.6, 8.5), M(5.6, 6.5), M(5.6, 4.5); via("BOOT_LOW", a0, d=.5); via("BOOT_HIGH", a1, d=.5); via("BUTTON", a2, d=.5); tr("BOOT_LOW", .25, pad(16), a0, layer=B); tr("BOOT_HIGH", .25, pad(17), a1, layer=B); tr("BUTTON", .25, pad(18), a2, layer=B)
 pt("R11", -22.7, -13.4, -90); tr("BOOT_LOW", .25, a0, (-22.7, -14.23)); gnd((-22.7, -12.58), (-21.2, -12.3))
 pt("R16", -22.6, -16.2, 180); tr("BOOT_HIGH", .25, a1, (-23.11, -16.2)); tr("3V3", .3, (-22.09, -16.2), (-21.7, -15.85), (-14.3, -15.85))
-pt("SW1", -18.5, -17.9); pt("R8", -23.4, -19.4, 180); tr("BUTTON", .25, a2, (-25.2, -17.9), (-20.73, -17.9)); tr("BUTTON", .25, (-24.23, -17.9), (-24.23, -19.4)); tr("GND", .5, (-16.27, -17.9), (-15.6, -18.9), (-15.2, -19.9)); tr("3V3", .3, (-18.5, -15.85), (-18.5, -19.5), (-22.57, -19.5)); tr("3V3", .3, (-18.5, -19.5), (-17.2, -19.9), (-16.68, -20.7))
+place["SW1"] = (-26.0, -2.0, 180, 1); pt("R8", -23.4, -19.4, 180); tr("BUTTON", .25, a2, (-25.2, -17.9), (-20.73, -17.9)); tr("BUTTON", .25, (-24.23, -17.9), (-24.23, -19.4)); tr("3V3", .3, (-18.5, -15.85), (-18.5, -19.5), (-22.57, -19.5)); tr("3V3", .3, (-18.5, -19.5), (-17.2, -19.9), (-16.68, -20.7))
 # serial lines and LED data. R6 taps the data line close to the module
 x0 = M(4, 13.4); via("LED_DATA_3V3", x0, d=.5); tr("LED_DATA_3V3", .25, pad(21), M(4, yp(21)), x0, layer=B); pt("R6", -16.6, -12.45, 180); tr("LED_DATA_3V3", .25, x0, (-17.43, -12.45))
 tr("LED_DATA_3V3", .25, x0, (-18.3, -11.0), (-18.3, 18.0), (-17.1, 19.15), (11.0, 19.15), layer=B)
@@ -113,8 +113,18 @@ pt("R10", 22.2, 16.4); tr("LED_DATA_5V", .25, (17.95, 15.36), (20.3, 15.36), (21
 # thermistor between two LEDs at the right, as far from the module as it gets; its divider sits beside the module's input, the line between them on the bottom under ground
 q0, s0, s1 = (20.0, -19.9), (-16.2, -30.4), (20.6, -16.6); pt("RT1", 22.0, -16.6, 180); tr("3V3", .4, v8, (-10.2, -19.9), q0); tr("3V3", .3, q0, (22.51, -17.39), (22.51, -16.6)); tr("TEMP", .25, (21.49, -16.6), s1); via("TEMP", s0, s1, d=.5)
 tr("TEMP", .25, pad(2), (-18.71, -32.91), s0, (-7.7, -21.9), (15.3, -21.9), s1, layer=B); pt("R13", -14.2, -30.0); pt("C14", -14.2, -28.4); tr("TEMP", .25, s0, (-15.8, -30.0), (-15.03, -30.0), (-15.03, -28.4)); gnd((-13.37, -30.0), (-12.3, -29.2)); tr("GND", .4, (-13.37, -28.4), (-12.3, -29.2))
-texts += [("RGBTILE REV M", 3.6, 16.5, 1.3), ("TEMP", 22.0, -18.0, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("BUTTON", -18.5, -14.9, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
-  ("PARK BOARD", 0, 13, 1.8, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 17, 1.2, 0, 1), ("PLASTIC SCREW HERE", -33.5, -40.9, .9, 0, 1), ("NAME ____________", 0, 21, 1.5, 0, 1)]
+# PING: one line past all four sides. Underneath in the corners, between the 20 V copper and the screws
+pp = lambda *q: tr("PING", .25, *q, layer=B)
+via("PING", (13.6, -42.65), (42.65, -9.7), (42.65, 13.6), (9.7, 42.65), d=.5)
+pp((13.6, -42.65), (17.4, -42.65), (23.15, -36.9), (30.9, -36.9), (36.9, -30.9), (36.9, -23.15), (42.65, -17.4), (42.65, -9.7)); tr("PING", .25, (11.9, -42.65), (13.6, -42.65)); tr("PING", .25, (42.65, 11.9), (42.65, 13.6))
+pp((42.65, 13.6), (42.65, 17.4), (36.9, 23.15), (36.9, 30.9), (30.9, 36.9), (23.15, 36.9), (17.4, 42.65), (9.7, 42.65))
+# the sender, right of the LED nearest the antenna
+pt("C15", -18.7, -28.0); pt("R14", -18.7, -29.5, 180); pt("R15", -18.7, -31.0); pt("Q5", -18.7, -33.7, 90)
+tr("SAY_EDGE", .25, (-17.93, -28.0), (-17.93, -29.5)); tr("SAY_BASE", .25, (-19.47, -29.5), (-19.47, -31.0), (-19.65, -32.76)); gnd((-17.93, -31.0), (-16.7, -32.1)); tr("GND", .4, (-17.75, -32.76), (-16.7, -32.1))
+p0 = (-18.7, -35.9); via("PING", p0, (-9.7, -42.65), d=.5); tr("PING", .25, (-18.7, -34.64), p0); pp(p0, (-18.7, -40.4), (-16.45, -42.65), (-9.7, -42.65))
+for n_, l_, q_ in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbtile/layout/maplines.json"))): tr(n_, .2, *map(tuple, q_), layer=l_) if l_ else via(n_, tuple(q_), d=.5)          # found by layout/maproute.py
+texts += [("RGBTILE REV N", 3.6, 16.5, 1.3), ("TEMP", 22.0, -18.0, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
+  ("BUTTON", -26.0, -4.8, .9, 0, 1), ("HOLD 10 S: FACTORY RESET", -9.9, -2.0, 1.1, 0, 1), ("PARK BOARD", 0, 13, 1.8, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 17, 1.2, 0, 1), ("PLASTIC SCREW HERE", -33.5, -40.9, .9, 0, 1), ("NAME ____________", 0, 21, 1.5, 0, 1)]
 show = ["U1", "L1"]; refs = {"U1": (-2.2, -2.6), "L1": (5.4, 2.95)}
 def ring(p): return [[round(x, 4), round(y, 4)] for x, y in p.simplify(0.003).exterior.coords[:-1]]
 Zo = []

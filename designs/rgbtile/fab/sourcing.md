@@ -3,11 +3,11 @@
 Order size 5 boards. Catalogue snapshot 2026-12-31T11:58 (pcbparts-mcp 5d705b1, basic list 2026-12-31). Live checks override the snapshot when newer.
 Nothing here was ordered or quoted; the fee lines are an estimate from JLC's published fee sheet.
 
-36 lines: 0 FAIL, 8 warn.
+39 lines: 0 FAIL, 8 warn.
 
 ## Warnings
 
-- **B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43** block 20V, SideBlock_10x3x2mm, C53311270 (extended, 14480 in stock): sold out at JLC 1 time(s) since 2026-09-02, last on 2026-11-11; extended part ($3.07 loading fee on Economic)
+- **B1,B2,B3,B4** gold card, SideCard_15x6.4mm, no code: no LCSC code, fitted by hand: our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge
 - **D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404** XL-5050RGBC, LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793 (extended, 659155 in stock): extended part ($3.07 loading fee on Economic)
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
 - **P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43** pin 20V, SidePin_BWCD-L6.5, C2826552 (extended, 6022 in stock): extended part ($3.07 loading fee on Economic)
@@ -22,38 +22,41 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 |---|---|---|
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
-| loading | $24.56 | $47.43 |
-| joints | $2.62 | $2.62 |
+| loading | $21.49 | $50.49 |
+| joints | $2.82 | $2.82 |
 | hand solder | $0.00 | $0.00 |
-| parts | $39.20 | $39.20 |
-| total | $76.10 | $123.03 |
-| per board | $15.22 | $24.61 |
+| parts | $35.51 | $35.51 |
+| total | $69.53 | $122.59 |
+| per board | $13.91 | $24.52 |
 
-31 SMT lines (8 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1640 SMT joints, 0 through-hole lines.
+33 SMT lines (7 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1765 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
 
 | Refs | Value | Code | Type | Stock | Need | Status |
 |---|---|---|---|---|---|---|
-| B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43 | block 20V | C53311270 | extended | 14480 | 63 | warn |
+| B1,B2,B3,B4 | gold card | - | - | - | - | warn |
 | C1 | 10u 50V | C13585 | basic | 3758120 | 9 | ok |
 | C10,C12,C4,C5,C6 | 22u 25V | C45783 | basic | 3932771 | 29 | ok |
 | C101,C102,C103,C104,C14,C2,C201,C202,C203,C204,C3,C301,C302,C303,C304,C401,C402,C403,C404,C412,C422,C432,C442,C7,C9 | 100n 50V | C14663 | basic | 49866409 | 140 | ok |
 | C11,C13 | 1u 50V | C15849 | basic | 10763508 | 20 | ok |
+| C15 | 10n 50V | C57112 | basic | 4816232 | 15 | ok |
 | C411,C421,C431,C441 | 10u 25V | C15850 | basic | 8913389 | 30 | ok |
 | D1 | B5819W | C8598 | basic | 1310061 | 13 | ok |
 | D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404 | XL-5050RGBC | C22461793 | extended | 659155 | 84 | warn |
-| D41,D42,D43,D44 | 1N4148WS | C2128 | basic | 3217371 | 32 | ok |
+| D41,D42,D43,D44,D51,D52,D53,D54 | 1N4148WS | C2128 | basic | 3217371 | 52 | ok |
 | L1 | 4.7u 2.8A | C167208 | extended | 195795 | 7 | warn |
 | P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43 | pin 20V | C2826552 | extended | 6022 | 63 | warn |
 | Q1,Q2,Q3,Q4 | HL3407A | C28646269 | preferred | 35431 | 24 | ok |
-| Q41,Q42,Q43,Q44 | MMBT3904 | C20526 | basic | 2907616 | 25 | ok |
+| Q41,Q42,Q43,Q44,Q5,Q61,Q62,Q63,Q64 | MMBT3904 | C20526 | basic | 2907616 | 50 | ok |
 | Q51,Q52,Q53,Q54 | MMBT3906 | C7420354 | preferred | 372858 | 25 | ok |
 | R1,R414,R424,R434,R444,R9 | 100k 1% | C25803 | basic | 13844111 | 40 | ok |
 | R10 | 100R 1% | C22775 | basic | 12635992 | 15 | ok |
 | R11,R2,R412,R422,R432,R442,R5,R8 | 10k 1% | C25804 | basic | 46853454 | 50 | ok |
-| R13 | 4.7k 1% | C23162 | basic | 19321178 | 15 | ok |
+| R13,R418,R428,R438,R448 | 4.7k 1% | C23162 | basic | 19321178 | 35 | ok |
+| R14 | 1k 1% | C21190 | basic | 29062547 | 15 | ok |
+| R15 | 1M 1% | C22935 | basic | 4978705 | 15 | ok |
 | R16 | 10k 1% | C25744 | basic | 33557068 | 20 | ok |
 | R411,R421,R431,R441 | 33k 1% | C4216 | basic | 1618237 | 30 | ok |
 | R413,R423,R433,R443 | 470k 1% | C23178 | basic | 982895 | 30 | ok |

@@ -1,41 +1,22 @@
 {
  "comps": {
-  "B11": {
-   "value": "block 20V",
-   "footprint": "rgbset:SideBlock_10x3x2mm",
-   "lib": "Connector:Conn_01x01_Pin",
+  "B1": {
+   "value": "gold card",
+   "footprint": "rgbset:SideCard_15x6.4mm",
+   "lib": "Connector:Conn_01x03_Pin",
    "sheet": "/",
    "fields": {
-    "LCSC": "C53311270",
-    "MPN": "BTC-1032-BN02",
-    "Footprint": "rgbset:SideBlock_10x3x2mm",
+    "ByHand": "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge",
+    "LCSC": "",
+    "MPN": "rgbcard",
+    "Footprint": "rgbset:SideCard_15x6.4mm",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C53311270",
-    "MPN": "BTC-1032-BN02",
-    "Sheetname": "rgbpower",
-    "Sheetfile": "rgbpower.kicad_sch",
-    "ki_keywords": "connector",
-    "ki_fp_filters": "Connector*:*_1x??_*"
-   }
-  },
-  "B12": {
-   "value": "block GND",
-   "footprint": "rgbset:SideBlock_10x3x2mm",
-   "lib": "Connector:Conn_01x01_Pin",
-   "sheet": "/",
-   "fields": {
-    "LCSC": "C53311270",
-    "MPN": "BTC-1032-BN02",
-    "Footprint": "rgbset:SideBlock_10x3x2mm",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C53311270",
-    "MPN": "BTC-1032-BN02",
+    "ByHand": "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge",
+    "LCSC": "",
+    "MPN": "rgbcard",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "connector",
@@ -304,6 +285,27 @@
     "ki_fp_filters": "R_*"
    }
   },
+  "R419": {
+   "value": "22k 1%",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lib": "Device:R",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
+    "Footprint": "Resistor_SMD:R_0603_1608Metric",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C31850",
+    "MPN": "0603WAF2202T5E",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "R res resistor",
+    "ki_fp_filters": "R_*"
+   }
+  },
   "TP2": {
    "value": "20V",
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
@@ -431,9 +433,21 @@
     "DM_5"
    ]
   ],
+  "/SILENT1": [
+   [
+    "B1",
+    "2",
+    "Pin_2_2"
+   ],
+   [
+    "R419",
+    "2",
+    ""
+   ]
+  ],
   "20V": [
    [
-    "B11",
+    "B1",
     "1",
     "Pin_1_1"
    ],
@@ -478,6 +492,11 @@
     ""
    ],
    [
+    "R419",
+    "1",
+    ""
+   ],
+   [
     "TP2",
     "1",
     "1_1"
@@ -495,9 +514,9 @@
   ],
   "GND": [
    [
-    "B12",
-    "1",
-    "Pin_1_1"
+    "B1",
+    "3",
+    "Pin_3_3"
    ],
    [
     "C1",

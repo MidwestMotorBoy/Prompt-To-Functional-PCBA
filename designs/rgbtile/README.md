@@ -5,12 +5,34 @@ all four sides. One USB-C board feeds the group with 20 V (Logan, 2026-12-31, fo
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev M | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
-| `rgbpower` rev I | one per group, 50 x 47.8 mm | the same |
-| `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files) | its own contact board is no longer used |
+| `rgbtile` rev N | one per park, 98 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbpower` rev J | one per group, 50 x 48 mm | the same |
+| `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files), `card/` (the gold contact card) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev N, power board rev J: gold cards, self-mapping, a reset button you can reach
+Logan, 2027-01-01: chose "Snap together: pins on a gold card", then "I want the parks to be self mapping", then "add some way to hard reset that restores the park back to factory default".
+
+**Gold card** (`rgbedge/card`). One upright card, 15 x 6.4 x 1.6 mm, replaces three brass blocks on each side. Both faces and both ends are equal, so there is no wrong way to solder it. Its face is where the blocks' ends were (50.6 mm from the middle), so pin depth, sideways room and misfit behavior are as before; the height room grows from a 2 mm block to 4.4 mm of bare gold, which keeps a pin on the contact with +/-0.95 mm of height error. It needs gold (ENIG), because the pins are gold and gold on tin wears badly ([Molex](https://www.molex.com/en-us/blog/gold-or-tin-vs-gold-and-tin)).
+- Board edge now at 49.0 mm (was 48.8). `PIN` in `rgbedge/side.py` is the one number that moves the contact depth once a loose pin has been measured: free travel must be 1.6 mm or more.
+- Print: the wall needs an opening for the card, about 16.5 mm wide from 11.2 to 18.2 mm above the table (card 11.4 to 17.8).
+- Price: [OSH Park](https://docs.oshpark.com/services/two-layer/) asks $5 per square inch for three copies, gold included: about $0.25 a card, $11 for 10 parks with the power board, shipping not included.
+
+**Self-mapping.** 16 more parts per park, all without a loading fee, about $2.60 for 10 parks.
+- Listening: the 27k on each HERE pin now ends at a transistor (Q6x) instead of ground. HEARDx is low while a live neighbor is there.
+- Talking: GPIO16 dips all four DETECT lines for about 20 us (Q5 and one diode a side). The rhythm of the dips spells the last three bytes of the park's Wi-Fi address, checked and heard twice before it is believed. Every side hears only its own neighbor.
+- Over Wi-Fi the parks tell each other what they hear, and each one works out the same map: `http://<any park>/map`.
+- The power board's card has 22k to 20 V on the middle pad: a neighbor that never says a number. So the map knows where the power comes in.
+- `sim/map_link.py`, 96 worst-case corners: every dip arrives (17 to 23 us), gate drive stays at 4.76 V or more, a side still opens 5 ms after the neighbor leaves while talking, 20 V on a HERE pin puts 0.7 V on the transistor. Generic models.
+- `firmware/test/test_park_map.cpp`: 272 maps of random sets of 1 to 19 parks, moved parks included, with late timers and a fifth of the Wi-Fi packets lost: all right.
+- **Not tried on hardware.** Breadboard first: two ESP8266 boards and two of these circuits, 10,000 numbers sent with WLED busy. Pass: over 99 % heard, none wrong, gate drive above 4.5 V, side off within 20 ms.
+- The long lines are drawn by `layout/maproute.py` after every layout change.
+
+**Hard reset.** The button moved to the underside, where a finger reaches it under a finished park. Holding it for 10 s erases everything (`firmware/park_reset`): red blinking from 7 s, red at 10 s, restart as new. It reads the pin itself, so no setting can turn it off.
+
+**Cost**, park boards with assembly, the extra module and duty, cards included: $80 / $98 / $138 / $238 for 3 / 5 / 10 / 19 parks, $4 to $1.50 less than rev M, the map included.
 
 ## Park rev M: no fuse
 Logan, 2027-01-01: "I'd much rather us just rely on upstream USB protection." F1 is gone; its place is a 20 V test pad (TP2). About $4.50 less for 5 to 19 parks.
@@ -50,13 +72,12 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - Kept then, removed in rev M: each park's 0.16 A fuse F1.
 
 ## Contacts
-- Seen from outside: spring pins right of the middle, GND 6, HERE 11, 20 V 16 mm; blocks left of it, GND 6, DETECT 11, 20 V 16 mm. Pin axis 15.40 mm above the table.
+- Seen from outside: spring pins right of the middle, GND 6, HERE 11, 20 V 16 mm; the gold card left of it, GND 6, DETECT 11, 20 V 16 mm. Pin axis 15.40 mm above the table.
 - A side is made for the neighbor's 27k resistor. A ground pin or a live 20 V pin on DETECT leaves it off (`sim/detect_window.py`), but anything from about 12k to 150k to ground can wake it: damp or a fingertip may do. Keep the contacts dry and clean, indoors, away from metal dust.
 - Known gap, found in review: tiles pushed together one contact over (3 to 7 mm) CAN switch a live side on, because DETECT then sits on the dark tile's 20 V pin, whose empty capacitors look much like the 27k. The dark tile stays dark. If the live contact also touches the neighbor's ground block it drops to about 0 V and at most 3 mA flows, since that ground returns only through 27k (`sim/shift_block.py`). A real short needs a second fault too, and then the charger cuts off the group.
   What closes it is the print: 2.5 mm bumps and pockets on every side (3D Print Slop, in their model) keep the faces apart when out of place. That needs the printed cover under the tile: without it a bump can drop into the open slot about 20 mm out of line. So the cover is required on every powered tile. Circuit options, not used: a second transistor per side (about $0.20 to $0.40 a park and a new layout; better, but not proven off in the worst corner), HERE and GND swapped (worse, can feed a dark tile backwards), other spacing (moves the gap to another offset).
 - When the neighbor leaves, the side stops carrying current within 20 ms, before the pins can reach a wrong block if the tile moves slower than about 0.3 m/s (`sim/seam_lean.py`, `sim/slide_cases.py`). From a position 5 mm out of line, where a side can wake, only 1.4 mm is left and an ordinary push (0.12 to 0.2 m/s) is faster than the switch-off. The short that follows stays inside the transistor's ratings (`sim/slide_short.py`).
 - The one case found that can break a part: a tile yanked about 10 mm sideways, faster than 0.3 to 0.5 m/s, with the faces still pressed together and no other ground between the two. The neighbor's supply is then reversed for a moment (44 to 52 A, about 0.1 J) and its U1 may fail (`sim/ungrounded_neighbor.py`, from before D1 was added; D1 now clamps it and F1 opens, not simulated). The bumps and the cover prevent it.
-- Pours of another net stay 0.5 mm away from the brass, which is wider than its pad and has only solder mask under it.
 - The power board's own joint has none of this protection. About 10 mm out of line its live 20 V pin would meet a park's ground block, and only the charger would stop it. Fit and remove it with the charger unplugged.
 
 ## Changed from the written request
@@ -65,7 +86,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - No DIM or DATA wire between tiles: the parks talk over Wi-Fi. A side has three circuits: ground, DETECT/HERE, 20 V.
 - Square 4 inch tile and one board per tile (Logan, 2026-12-31) instead of a round 150 mm board; 16 LEDs in an even 4 x 4 grid.
 - The Wi-Fi module lies on the underside (Logan, 2027-01-01), the only part there, so that the grid has no gap. It is 3.5 mm tall, 9.5 mm above the table. 3D Print Slop checked it against their model: no printed part changes.
-- No sockets, link boards or wires: spring pins and brass blocks at the board's edge, dead on a park until a neighbor is there.
+- No sockets, link boards or wires: spring pins and gold cards at the board's edge, dead on a park until a neighbor is there.
 - On the power board: no fuse and no switch. The charger is the limit, and pulling its plug is the off switch. 17 parts, all large enough to solder by hand.
 - RGB LEDs without a separate white (Logan, 2026-12-31, for cost). White is mixed from the three colors and has no fixed color temperature.
 
@@ -132,7 +153,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - To go back to factory-placed pins: footprint `SidePin_YZ137915075F`, C54930008, no `ByHand` field.
 - `fab/` holds the factory files and `fab/ORDER-NOTES.md` the options to set. Nothing has been uploaded; JLCPCB's own check and the turn of every part in its preview are still to do.
 - `bringup/plan.md`: the first power-up, step by step. Same for the power board.
-- Blocks hang 1.8 mm over the edge. If JLCPCB asks for Standard assembly, the board also needs rails.
+- If JLCPCB asks for Standard assembly, the board also needs rails.
 - One screw, at the antenna corner, has to be plastic. The others may be metal (M3 x 16): ground copper starts 3.5 mm from the hole's center and 20 V copper 5.2 mm, both under the solder mask, so use heads or washers up to 6.5 mm across.
 - The cover's posts press on the underside, 8.4 mm across, at all four holes. No part, via, track or bare copper is there (nearest via 7.5 mm from the center). Three holes have masked ground copper from 3.5 mm out; the antenna corner has none within 12 mm. There the module ends 47 mm from the board's middle, 1.1 mm from the post: keep the post at 8.4 mm.
 

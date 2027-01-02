@@ -65,10 +65,10 @@ class Sol:
         r['20V'],info['20V']=s.solve('20V',{f'Q{a}':I,'C1':-own,**{f'Q{k}':-i for k,i in out.items()}},acc)
         for k,i in {a:I,**out}.items():
             sg=1 if k==a else -1
-            r[f'EDGE{k}'],info[f'EDGE{k}']=s.solve(f'EDGE{k}',{f'Q{k}':-sg*i,f'P{k}1':sg*i*split[0],f'B{k}1':sg*i*split[1]},acc)
+            r[f'EDGE{k}'],info[f'EDGE{k}']=s.solve(f'EDGE{k}',{f'Q{k}':-sg*i,f'P{k}1':sg*i*split[0],f'B{k}.1':sg*i*split[1]},acc)
         leds=[x for x in s.D.fp if x[0]=='D' and len(x)==4]
-        g={f'P{a}2':-I*split[0],f'B{a}2':-I*split[1]}
-        for k,i in out.items(): g[f'P{k}2']=i*split[0]; g[f'B{k}2']=i*split[1]
+        g={f'P{a}2':-I*split[0],f'B{a}.3':-I*split[1]}
+        for k,i in out.items(): g[f'P{k}2']=i*split[0]; g[f'B{k}.3']=i*split[1]
         for l in leds: g[l]=own*.45/len(leds)
         g['U4']=own*.35; g['U1']=own*.2
         r['GND'],info['GND']=s.solve('GND',g,acc); return r,info
@@ -92,7 +92,8 @@ class T:
         for k,c in {a:I,**out}.items():
             H[f'Q{k}']=dict(w=c*c*s.rq); qf+=c*c*s.rq
             for j in (1,2):
-                for l,sh in (('P',split[0]),('B',split[1])): w=.5*s.rc*(c*sh)**2; H[f'{l}{k}{j}']=dict(w=max(w,1e-9)); con+=w
+                w=.5*s.rc*(c*split[0])**2; H[f'P{k}{j}']=dict(w=max(w,1e-9)); con+=w
+            w=s.rc*(c*split[1])**2; H[f'B{k}']=dict(w=max(w,1e-9),pads=['1','3']); con+=w
         C=dict(heat=H)
         if s.BB is None: s.BB=thermal.Board(s.pcb,s.D,C,acc,s.sol.x0,s.sol.y0,.5)
         B=s.BB; B.loss=acc; B.heat=thermal.heat_masks(s.D,C,B.x0,B.y0,B.st,*B.shape)

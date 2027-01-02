@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbpower.kicad_sch")
-		(date "2027-01-01T04:36:27")
+		(date "2027-01-02T01:04:05")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -55,16 +55,19 @@
 	)
 	(components
 		(comp
-			(ref "B11")
-			(value "block 20V")
-			(footprint "rgbset:SideBlock_10x3x2mm")
+			(ref "B1")
+			(value "gold card")
+			(footprint "rgbset:SideCard_15x6.4mm")
 			(fields
 				(field
-					(name "LCSC") "C53311270")
+					(name "ByHand") "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 				(field
-					(name "MPN") "BTC-1032-BN02")
+					(name "LCSC")
+				)
 				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
+					(name "MPN") "rgbcard")
+				(field
+					(name "Footprint") "rgbset:SideCard_15x6.4mm")
 				(field
 					(name "Datasheet")
 				)
@@ -74,16 +77,20 @@
 			)
 			(libsource
 				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
+				(part "Conn_01x03_Pin")
+				(description "Generic connector, single row, 01x03, script generated")
+			)
+			(property
+				(name "ByHand")
+				(value "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 			)
 			(property
 				(name "LCSC")
-				(value "C53311270")
+				(value "")
 			)
 			(property
 				(name "MPN")
-				(value "BTC-1032-BN02")
+				(value "rgbcard")
 			)
 			(property
 				(name "Sheetname")
@@ -105,7 +112,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "591a050c-cc97-5310-9fdf-414b50417f4e")
+			(tstamps "782da3bf-a943-5f2f-8400-d87a95a6573e")
 			(units
 				(unit
 					(name "A")
@@ -113,68 +120,11 @@
 						(pin
 							(num "1")
 						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "B12")
-			(value "block GND")
-			(footprint "rgbset:SideBlock_10x3x2mm")
-			(fields
-				(field
-					(name "LCSC") "C53311270")
-				(field
-					(name "MPN") "BTC-1032-BN02")
-				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "LCSC")
-				(value "C53311270")
-			)
-			(property
-				(name "MPN")
-				(value "BTC-1032-BN02")
-			)
-			(property
-				(name "Sheetname")
-				(value "rgbpower")
-			)
-			(property
-				(name "Sheetfile")
-				(value "rgbpower.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "6ab31ac5-ed57-55e3-bab7-f79ba411ce21")
-			(units
-				(unit
-					(name "A")
-					(pins
 						(pin
-							(num "1")
+							(num "2")
+						)
+						(pin
+							(num "3")
 						)
 					)
 				)
@@ -1009,6 +959,72 @@
 			)
 		)
 		(comp
+			(ref "R419")
+			(value "22k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C31850")
+				(field
+					(name "MPN") "0603WAF2202T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C31850")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF2202T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "rgbpower")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rgbpower.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ffacc149-0beb-52ce-bbbc-5f7db61d50fd")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "TP2")
 			(value "20V")
 			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
@@ -1224,6 +1240,45 @@
 				(pin
 					(num "1")
 					(name "Pin_1")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Connector")
+			(part "Conn_01x03_Pin")
+			(description "Generic connector, single row, 01x03, script generated")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x03_Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x03, script generated")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "Pin_3")
 					(type "passive")
 				)
 			)
@@ -1639,10 +1694,26 @@
 		)
 		(net
 			(code "7")
+			(name "/SILENT1")
+			(class "Default")
+			(node
+				(ref "B1")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R419")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "8")
 			(name "20V")
 			(class "Default")
 			(node
-				(ref "B11")
+				(ref "B1")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -1692,6 +1763,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R419")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "TP2")
 				(pin "1")
 				(pinfunction "1_1")
@@ -1711,13 +1787,13 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "9")
 			(name "GND")
 			(class "Default")
 			(node
-				(ref "B12")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "B1")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
@@ -1795,7 +1871,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "10")
 			(name "unconnected-(U1-CFG2-Pad2)")
 			(class "Default")
 			(node
@@ -1806,7 +1882,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "11")
 			(name "unconnected-(U1-CFG3-Pad3)")
 			(class "Default")
 			(node
@@ -1817,7 +1893,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "12")
 			(name "unconnected-(U1-PG-Pad10)")
 			(class "Default")
 			(node

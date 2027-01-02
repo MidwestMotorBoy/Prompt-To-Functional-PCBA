@@ -88,7 +88,7 @@ def main():
             if L["tht"]:
                 L["warn"].append("no LCSC code: through-hole part to source, hand-fit or consign")
             else:
-                L["fail"].append("no LCSC code")
+                L["warn" if f.get("ByHand") else "fail"].append("no LCSC code" + (", fitted by hand: " + f["ByHand"] if f.get("ByHand") else ""))
             if want and not a.no_suggest:
                 L["suggest"] = [dict(r) for r in pl.candidates(db, want, qty * a.boards)]
             continue

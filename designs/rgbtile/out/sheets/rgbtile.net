@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2027-01-02T00:39:31")
+		(date "2027-01-02T01:13:35")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -247,16 +247,19 @@
 	)
 	(components
 		(comp
-			(ref "B11")
-			(value "block 20V")
-			(footprint "rgbset:SideBlock_10x3x2mm")
+			(ref "B1")
+			(value "gold card")
+			(footprint "rgbset:SideCard_15x6.4mm")
 			(fields
 				(field
-					(name "LCSC") "C53311270")
+					(name "ByHand") "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 				(field
-					(name "MPN") "BTC-1032-BN02")
+					(name "LCSC")
+				)
 				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
+					(name "MPN") "rgbcard")
+				(field
+					(name "Footprint") "rgbset:SideCard_15x6.4mm")
 				(field
 					(name "Datasheet")
 				)
@@ -266,16 +269,20 @@
 			)
 			(libsource
 				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
+				(part "Conn_01x03_Pin")
+				(description "Generic connector, single row, 01x03, script generated")
+			)
+			(property
+				(name "ByHand")
+				(value "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 			)
 			(property
 				(name "LCSC")
-				(value "C53311270")
+				(value "")
 			)
 			(property
 				(name "MPN")
-				(value "BTC-1032-BN02")
+				(value "rgbcard")
 			)
 			(property
 				(name "Sheetname")
@@ -297,7 +304,7 @@
 				(names "/Four sides/")
 				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
 			)
-			(tstamps "f6350f77-3a23-5daa-a0af-b635b3fd4479")
+			(tstamps "fae5cc73-8564-59fb-8df5-b285ad05a8d5")
 			(units
 				(unit
 					(name "A")
@@ -305,21 +312,30 @@
 						(pin
 							(num "1")
 						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
 					)
 				)
 			)
 		)
 		(comp
-			(ref "B12")
-			(value "block GND")
-			(footprint "rgbset:SideBlock_10x3x2mm")
+			(ref "B2")
+			(value "gold card")
+			(footprint "rgbset:SideCard_15x6.4mm")
 			(fields
 				(field
-					(name "LCSC") "C53311270")
+					(name "ByHand") "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 				(field
-					(name "MPN") "BTC-1032-BN02")
+					(name "LCSC")
+				)
 				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
+					(name "MPN") "rgbcard")
+				(field
+					(name "Footprint") "rgbset:SideCard_15x6.4mm")
 				(field
 					(name "Datasheet")
 				)
@@ -329,16 +345,20 @@
 			)
 			(libsource
 				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
+				(part "Conn_01x03_Pin")
+				(description "Generic connector, single row, 01x03, script generated")
+			)
+			(property
+				(name "ByHand")
+				(value "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 			)
 			(property
 				(name "LCSC")
-				(value "C53311270")
+				(value "")
 			)
 			(property
 				(name "MPN")
-				(value "BTC-1032-BN02")
+				(value "rgbcard")
 			)
 			(property
 				(name "Sheetname")
@@ -360,7 +380,7 @@
 				(names "/Four sides/")
 				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
 			)
-			(tstamps "0317d73d-486a-5271-970a-ea16f7bf7da0")
+			(tstamps "db77940b-406d-57ae-bdcc-a694f29328ac")
 			(units
 				(unit
 					(name "A")
@@ -368,21 +388,30 @@
 						(pin
 							(num "1")
 						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
 					)
 				)
 			)
 		)
 		(comp
-			(ref "B13")
-			(value "block DETECT")
-			(footprint "rgbset:SideBlock_10x3x2mm")
+			(ref "B3")
+			(value "gold card")
+			(footprint "rgbset:SideCard_15x6.4mm")
 			(fields
 				(field
-					(name "LCSC") "C53311270")
+					(name "ByHand") "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 				(field
-					(name "MPN") "BTC-1032-BN02")
+					(name "LCSC")
+				)
 				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
+					(name "MPN") "rgbcard")
+				(field
+					(name "Footprint") "rgbset:SideCard_15x6.4mm")
 				(field
 					(name "Datasheet")
 				)
@@ -392,16 +421,20 @@
 			)
 			(libsource
 				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
+				(part "Conn_01x03_Pin")
+				(description "Generic connector, single row, 01x03, script generated")
+			)
+			(property
+				(name "ByHand")
+				(value "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 			)
 			(property
 				(name "LCSC")
-				(value "C53311270")
+				(value "")
 			)
 			(property
 				(name "MPN")
-				(value "BTC-1032-BN02")
+				(value "rgbcard")
 			)
 			(property
 				(name "Sheetname")
@@ -423,7 +456,7 @@
 				(names "/Four sides/")
 				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
 			)
-			(tstamps "1d52b907-ebfb-55d2-b174-c74f3ec64da9")
+			(tstamps "02e97c36-f1e6-5ab0-8f4a-59e2dc19cbb1")
 			(units
 				(unit
 					(name "A")
@@ -431,21 +464,30 @@
 						(pin
 							(num "1")
 						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
 					)
 				)
 			)
 		)
 		(comp
-			(ref "B21")
-			(value "block 20V")
-			(footprint "rgbset:SideBlock_10x3x2mm")
+			(ref "B4")
+			(value "gold card")
+			(footprint "rgbset:SideCard_15x6.4mm")
 			(fields
 				(field
-					(name "LCSC") "C53311270")
+					(name "ByHand") "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 				(field
-					(name "MPN") "BTC-1032-BN02")
+					(name "LCSC")
+				)
 				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
+					(name "MPN") "rgbcard")
+				(field
+					(name "Footprint") "rgbset:SideCard_15x6.4mm")
 				(field
 					(name "Datasheet")
 				)
@@ -455,16 +497,20 @@
 			)
 			(libsource
 				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
+				(part "Conn_01x03_Pin")
+				(description "Generic connector, single row, 01x03, script generated")
+			)
+			(property
+				(name "ByHand")
+				(value "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
 			)
 			(property
 				(name "LCSC")
-				(value "C53311270")
+				(value "")
 			)
 			(property
 				(name "MPN")
-				(value "BTC-1032-BN02")
+				(value "rgbcard")
 			)
 			(property
 				(name "Sheetname")
@@ -486,7 +532,7 @@
 				(names "/Four sides/")
 				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
 			)
-			(tstamps "9455b380-82ed-50f8-b5b1-993580379d75")
+			(tstamps "b754b119-d43a-5520-bc07-1302f65077a2")
 			(units
 				(unit
 					(name "A")
@@ -494,509 +540,11 @@
 						(pin
 							(num "1")
 						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "B22")
-			(value "block GND")
-			(footprint "rgbset:SideBlock_10x3x2mm")
-			(fields
-				(field
-					(name "LCSC") "C53311270")
-				(field
-					(name "MPN") "BTC-1032-BN02")
-				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "LCSC")
-				(value "C53311270")
-			)
-			(property
-				(name "MPN")
-				(value "BTC-1032-BN02")
-			)
-			(property
-				(name "Sheetname")
-				(value "Four sides")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sides.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/Four sides/")
-				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
-			)
-			(tstamps "22a3829e-817b-5d06-a2c7-e0bce7b66426")
-			(units
-				(unit
-					(name "A")
-					(pins
 						(pin
-							(num "1")
+							(num "2")
 						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "B23")
-			(value "block DETECT")
-			(footprint "rgbset:SideBlock_10x3x2mm")
-			(fields
-				(field
-					(name "LCSC") "C53311270")
-				(field
-					(name "MPN") "BTC-1032-BN02")
-				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "LCSC")
-				(value "C53311270")
-			)
-			(property
-				(name "MPN")
-				(value "BTC-1032-BN02")
-			)
-			(property
-				(name "Sheetname")
-				(value "Four sides")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sides.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/Four sides/")
-				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
-			)
-			(tstamps "474a5146-2d9a-5c2c-86fb-6eb00c05b7b5")
-			(units
-				(unit
-					(name "A")
-					(pins
 						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "B31")
-			(value "block 20V")
-			(footprint "rgbset:SideBlock_10x3x2mm")
-			(fields
-				(field
-					(name "LCSC") "C53311270")
-				(field
-					(name "MPN") "BTC-1032-BN02")
-				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "LCSC")
-				(value "C53311270")
-			)
-			(property
-				(name "MPN")
-				(value "BTC-1032-BN02")
-			)
-			(property
-				(name "Sheetname")
-				(value "Four sides")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sides.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/Four sides/")
-				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
-			)
-			(tstamps "361d5bb3-1f54-5bd6-be8e-71e786a5d6a0")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "B32")
-			(value "block GND")
-			(footprint "rgbset:SideBlock_10x3x2mm")
-			(fields
-				(field
-					(name "LCSC") "C53311270")
-				(field
-					(name "MPN") "BTC-1032-BN02")
-				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "LCSC")
-				(value "C53311270")
-			)
-			(property
-				(name "MPN")
-				(value "BTC-1032-BN02")
-			)
-			(property
-				(name "Sheetname")
-				(value "Four sides")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sides.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/Four sides/")
-				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
-			)
-			(tstamps "b113024b-0e03-5f12-9789-0f44491f8fd6")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "B33")
-			(value "block DETECT")
-			(footprint "rgbset:SideBlock_10x3x2mm")
-			(fields
-				(field
-					(name "LCSC") "C53311270")
-				(field
-					(name "MPN") "BTC-1032-BN02")
-				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "LCSC")
-				(value "C53311270")
-			)
-			(property
-				(name "MPN")
-				(value "BTC-1032-BN02")
-			)
-			(property
-				(name "Sheetname")
-				(value "Four sides")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sides.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/Four sides/")
-				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
-			)
-			(tstamps "0c67cee6-3ebd-5ca1-bcff-fdf70f699962")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "B41")
-			(value "block 20V")
-			(footprint "rgbset:SideBlock_10x3x2mm")
-			(fields
-				(field
-					(name "LCSC") "C53311270")
-				(field
-					(name "MPN") "BTC-1032-BN02")
-				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "LCSC")
-				(value "C53311270")
-			)
-			(property
-				(name "MPN")
-				(value "BTC-1032-BN02")
-			)
-			(property
-				(name "Sheetname")
-				(value "Four sides")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sides.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/Four sides/")
-				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
-			)
-			(tstamps "fdc96a72-f9a9-5bf3-a15d-5f8681ad5fa4")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "B42")
-			(value "block GND")
-			(footprint "rgbset:SideBlock_10x3x2mm")
-			(fields
-				(field
-					(name "LCSC") "C53311270")
-				(field
-					(name "MPN") "BTC-1032-BN02")
-				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "LCSC")
-				(value "C53311270")
-			)
-			(property
-				(name "MPN")
-				(value "BTC-1032-BN02")
-			)
-			(property
-				(name "Sheetname")
-				(value "Four sides")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sides.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/Four sides/")
-				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
-			)
-			(tstamps "efd5a68e-64d6-55ae-bb83-e4f81ce74507")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "B43")
-			(value "block DETECT")
-			(footprint "rgbset:SideBlock_10x3x2mm")
-			(fields
-				(field
-					(name "LCSC") "C53311270")
-				(field
-					(name "MPN") "BTC-1032-BN02")
-				(field
-					(name "Footprint") "rgbset:SideBlock_10x3x2mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "LCSC")
-				(value "C53311270")
-			)
-			(property
-				(name "MPN")
-				(value "BTC-1032-BN02")
-			)
-			(property
-				(name "Sheetname")
-				(value "Four sides")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sides.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/Four sides/")
-				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
-			)
-			(tstamps "f62dfa83-f6a1-5e2d-81b4-30494268cfe0")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
+							(num "3")
 						)
 					)
 				)
@@ -1780,6 +1328,270 @@
 				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
 			)
 			(tstamps "000545fa-75cc-5320-9f7f-2349b5d278e2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D51")
+			(value "1N4148WS")
+			(footprint "Diode_SMD:D_SOD-323")
+			(fields
+				(field
+					(name "LCSC") "C2128")
+				(field
+					(name "MPN") "1N4148WS")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-323")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D")
+				(description "Diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C2128")
+			)
+			(property
+				(name "MPN")
+				(value "1N4148WS")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "4532e006-f686-5b09-a744-c3ae00a197e9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D52")
+			(value "1N4148WS")
+			(footprint "Diode_SMD:D_SOD-323")
+			(fields
+				(field
+					(name "LCSC") "C2128")
+				(field
+					(name "MPN") "1N4148WS")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-323")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D")
+				(description "Diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C2128")
+			)
+			(property
+				(name "MPN")
+				(value "1N4148WS")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "5da4f018-359e-5339-8abf-d4f650784244")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D53")
+			(value "1N4148WS")
+			(footprint "Diode_SMD:D_SOD-323")
+			(fields
+				(field
+					(name "LCSC") "C2128")
+				(field
+					(name "MPN") "1N4148WS")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-323")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D")
+				(description "Diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C2128")
+			)
+			(property
+				(name "MPN")
+				(value "1N4148WS")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "c126e759-8714-5dfe-becb-92c4b7dd5325")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D54")
+			(value "1N4148WS")
+			(footprint "Diode_SMD:D_SOD-323")
+			(fields
+				(field
+					(name "LCSC") "C2128")
+				(field
+					(name "MPN") "1N4148WS")
+				(field
+					(name "Footprint") "Diode_SMD:D_SOD-323")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "D")
+				(description "Diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C2128")
+			)
+			(property
+				(name "MPN")
+				(value "1N4148WS")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "9b4c26f6-32be-5a1c-bf29-b52bf1c88f63")
 			(units
 				(unit
 					(name "A")
@@ -3475,6 +3287,282 @@
 			)
 		)
 		(comp
+			(ref "Q61")
+			(value "MMBT3904")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C20526")
+				(field
+					(name "MPN") "MMBT3904(RANGE:100-300)")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_BJT")
+				(part "MMBT3904")
+				(description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C20526")
+			)
+			(property
+				(name "MPN")
+				(value "MMBT3904(RANGE:100-300)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN Transistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "2e4b510b-9ae4-5803-b4ae-74f36c08e2ca")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q62")
+			(value "MMBT3904")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C20526")
+				(field
+					(name "MPN") "MMBT3904(RANGE:100-300)")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_BJT")
+				(part "MMBT3904")
+				(description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C20526")
+			)
+			(property
+				(name "MPN")
+				(value "MMBT3904(RANGE:100-300)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN Transistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "a6a8ff12-b1d9-502b-9e23-6a412127cfbf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q63")
+			(value "MMBT3904")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C20526")
+				(field
+					(name "MPN") "MMBT3904(RANGE:100-300)")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_BJT")
+				(part "MMBT3904")
+				(description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C20526")
+			)
+			(property
+				(name "MPN")
+				(value "MMBT3904(RANGE:100-300)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN Transistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "65366f53-550d-5b78-aef1-b6343779f262")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q64")
+			(value "MMBT3904")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C20526")
+				(field
+					(name "MPN") "MMBT3904(RANGE:100-300)")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_BJT")
+				(part "MMBT3904")
+				(description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C20526")
+			)
+			(property
+				(name "MPN")
+				(value "MMBT3904(RANGE:100-300)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN Transistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "bfa3ecbf-3175-5ed3-908c-6799d1111d2f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R411")
 			(value "33k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
@@ -3922,6 +4010,72 @@
 				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
 			)
 			(tstamps "cde94915-28ca-5124-94c4-6c679053a81d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R418")
+			(value "4.7k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23162")
+				(field
+					(name "MPN") "0603WAF4701T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23162")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF4701T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "4ec489e8-a0be-53c5-923c-bda36f0293fa")
 			(units
 				(unit
 					(name "A")
@@ -4399,6 +4553,72 @@
 			)
 		)
 		(comp
+			(ref "R428")
+			(value "4.7k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23162")
+				(field
+					(name "MPN") "0603WAF4701T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23162")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF4701T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "a778a68d-1fde-543e-beae-c282bfbed6e9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R431")
 			(value "33k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
@@ -4861,6 +5081,72 @@
 			)
 		)
 		(comp
+			(ref "R438")
+			(value "4.7k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23162")
+				(field
+					(name "MPN") "0603WAF4701T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23162")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF4701T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "8ac8a6d1-ee55-5a85-a4cc-3788989f3e38")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R441")
 			(value "33k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
@@ -5308,6 +5594,72 @@
 				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
 			)
 			(tstamps "3231c085-e0c3-5c1e-8676-20747e859829")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R448")
+			(value "4.7k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C23162")
+				(field
+					(name "MPN") "0603WAF4701T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C23162")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF4701T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Four sides")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sides.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Four sides/")
+				(tstamps "/8bae0ff3-f8fd-55d8-a8e3-7ead65cccfed/")
+			)
+			(tstamps "afb61c58-6c77-5300-8efd-6e62b4aba515")
 			(units
 				(unit
 					(name "A")
@@ -6940,6 +7292,72 @@
 			)
 		)
 		(comp
+			(ref "C15")
+			(value "10n 50V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C57112")
+				(field
+					(name "MPN") "0603B103K500NT")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C57112")
+			)
+			(property
+				(name "MPN")
+				(value "0603B103K500NT")
+			)
+			(property
+				(name "Sheetname")
+				(value "Wi-Fi control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Wi-Fi control/")
+				(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
+			)
+			(tstamps "2fa425f9-5863-5f43-b05b-fee18f1df453")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "J7")
 			(value "DNP SETUP")
 			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
@@ -7100,6 +7518,75 @@
 						)
 						(pin
 							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q5")
+			(value "MMBT3904")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "LCSC") "C20526")
+				(field
+					(name "MPN") "MMBT3904(RANGE:100-300)")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_BJT")
+				(part "MMBT3904")
+				(description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, SOT-23")
+			)
+			(property
+				(name "LCSC")
+				(value "C20526")
+			)
+			(property
+				(name "MPN")
+				(value "MMBT3904(RANGE:100-300)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Wi-Fi control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NPN Transistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Wi-Fi control/")
+				(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
+			)
+			(tstamps "7c94b945-77d7-56fa-8fa7-9254a308819b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -7568,6 +8055,138 @@
 			)
 		)
 		(comp
+			(ref "R14")
+			(value "1k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C21190")
+				(field
+					(name "MPN") "0603WAF1001T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1001T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Wi-Fi control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Wi-Fi control/")
+				(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
+			)
+			(tstamps "9e13c499-36ee-5702-bcf9-cd286f02de9f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R15")
+			(value "1M 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C22935")
+				(field
+					(name "MPN") "0603WAF1004T5E")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C22935")
+			)
+			(property
+				(name "MPN")
+				(value "0603WAF1004T5E")
+			)
+			(property
+				(name "Sheetname")
+				(value "Wi-Fi control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Wi-Fi control/")
+				(tstamps "/2282a62c-7329-540c-b413-74294d770561/")
+			)
+			(tstamps "9f8b855e-a62e-527e-926c-721805505513")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R16")
 			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
@@ -7639,6 +8258,8 @@
 			(footprint "Button_Switch_SMD:SW_SPST_TS-1088-xR020")
 			(fields
 				(field
+					(name "ByHand") "on the underside, so that a finger reaches it in a finished park")
+				(field
 					(name "LCSC") "C720477")
 				(field
 					(name "MPN") "TS-1088-AR02016")
@@ -7655,6 +8276,10 @@
 				(lib "Switch")
 				(part "SW_Push")
 				(description "Push button switch, generic, two pins")
+			)
+			(property
+				(name "ByHand")
+				(value "on the underside, so that a finger reaches it in a finished park")
 			)
 			(property
 				(name "LCSC")
@@ -10348,6 +10973,45 @@
 		)
 		(libpart
 			(lib "Connector")
+			(part "Conn_01x03_Pin")
+			(description "Generic connector, single row, 01x03, script generated")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x03_Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x03, script generated")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "Pin_3")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Connector")
 			(part "TC2030")
 			(description "Tag-Connect’s 6-pins connector")
 			(docs "https://www.tag-connect.com/wp-content/uploads/bsk-pdf-manager/2019/12/TC2030-IDC-NL-Datasheet-Rev-B.pdf")
@@ -11170,9 +11834,15 @@
 			(name "/Four sides/DETECT1")
 			(class "Default")
 			(node
-				(ref "B13")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "B1")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D51")
+				(pin "2")
+				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
@@ -11191,9 +11861,15 @@
 			(name "/Four sides/DETECT2")
 			(class "Default")
 			(node
-				(ref "B23")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "B2")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D52")
+				(pin "2")
+				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
@@ -11212,9 +11888,15 @@
 			(name "/Four sides/DETECT3")
 			(class "Default")
 			(node
-				(ref "B33")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "B3")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D53")
+				(pin "2")
+				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
@@ -11233,9 +11915,15 @@
 			(name "/Four sides/DETECT4")
 			(class "Default")
 			(node
-				(ref "B43")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "B4")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D54")
+				(pin "2")
+				(pinfunction "A_2")
 				(pintype "passive")
 			)
 			(node
@@ -11254,7 +11942,7 @@
 			(name "/Four sides/EDGE1")
 			(class "Default")
 			(node
-				(ref "B11")
+				(ref "B1")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -11287,7 +11975,7 @@
 			(name "/Four sides/EDGE2")
 			(class "Default")
 			(node
-				(ref "B21")
+				(ref "B2")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -11320,7 +12008,7 @@
 			(name "/Four sides/EDGE3")
 			(class "Default")
 			(node
-				(ref "B31")
+				(ref "B3")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -11353,7 +12041,7 @@
 			(name "/Four sides/EDGE4")
 			(class "Default")
 			(node
-				(ref "B41")
+				(ref "B4")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -11623,6 +12311,90 @@
 		)
 		(net
 			(code "20")
+			(name "/Four sides/LISTEN1")
+			(class "Default")
+			(node
+				(ref "Q61")
+				(pin "1")
+				(pinfunction "B_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R415")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R418")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "21")
+			(name "/Four sides/LISTEN2")
+			(class "Default")
+			(node
+				(ref "Q62")
+				(pin "1")
+				(pinfunction "B_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R425")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R428")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "22")
+			(name "/Four sides/LISTEN3")
+			(class "Default")
+			(node
+				(ref "Q63")
+				(pin "1")
+				(pinfunction "B_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R435")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R438")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "23")
+			(name "/Four sides/LISTEN4")
+			(class "Default")
+			(node
+				(ref "Q64")
+				(pin "1")
+				(pinfunction "B_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R445")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R448")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "24")
 			(name "/Four sides/LOCK1")
 			(class "Default")
 			(node
@@ -11643,7 +12415,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "25")
 			(name "/Four sides/LOCK2")
 			(class "Default")
 			(node
@@ -11664,7 +12436,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "26")
 			(name "/Four sides/LOCK3")
 			(class "Default")
 			(node
@@ -11685,7 +12457,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "27")
 			(name "/Four sides/LOCK4")
 			(class "Default")
 			(node
@@ -11706,7 +12478,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "28")
 			(name "/Four sides/OFF1")
 			(class "Default")
 			(node
@@ -11733,7 +12505,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "29")
 			(name "/Four sides/OFF2")
 			(class "Default")
 			(node
@@ -11760,7 +12532,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "30")
 			(name "/Four sides/OFF3")
 			(class "Default")
 			(node
@@ -11787,7 +12559,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "31")
 			(name "/Four sides/OFF4")
 			(class "Default")
 			(node
@@ -11814,7 +12586,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "32")
 			(name "/Power/BOOT")
 			(class "Default")
 			(node
@@ -11830,7 +12602,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "33")
 			(name "/Power/START")
 			(class "Default")
 			(node
@@ -11851,7 +12623,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "34")
 			(name "/Power/SW")
 			(class "Default")
 			(node
@@ -11873,7 +12645,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "35")
 			(name "/Wi-Fi control/BOOT_HIGH")
 			(class "Default")
 			(node
@@ -11889,7 +12661,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "36")
 			(name "/Wi-Fi control/BOOT_LOW")
 			(class "Default")
 			(node
@@ -11905,7 +12677,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "37")
 			(name "/Wi-Fi control/BUTTON")
 			(class "Default")
 			(node
@@ -11932,7 +12704,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "38")
 			(name "/Wi-Fi control/EN")
 			(class "Default")
 			(node
@@ -11964,7 +12736,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "39")
 			(name "/Wi-Fi control/LED_DATA_3V3")
 			(class "Default")
 			(node
@@ -11990,7 +12762,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "40")
 			(name "/Wi-Fi control/LED_DATA_5V")
 			(class "Default")
 			(node
@@ -12005,7 +12777,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "41")
 			(name "/Wi-Fi control/MCU_TX")
 			(class "Default")
 			(node
@@ -12021,7 +12793,59 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "42")
+			(name "/Wi-Fi control/SAY")
+			(class "Default")
+			(node
+				(ref "C15")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "4")
+				(pinfunction "GPIO16_4")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "43")
+			(name "/Wi-Fi control/SAY_BASE")
+			(class "Default")
+			(node
+				(ref "Q5")
+				(pin "1")
+				(pinfunction "B_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R14")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R15")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "44")
+			(name "/Wi-Fi control/SAY_EDGE")
+			(class "Default")
+			(node
+				(ref "C15")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R14")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "45")
 			(name "/Wi-Fi control/SET_RX")
 			(class "Default")
 			(node
@@ -12042,7 +12866,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "46")
 			(name "/Wi-Fi control/SET_TX")
 			(class "Default")
 			(node
@@ -12063,7 +12887,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "47")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -12126,7 +12950,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "48")
 			(name "5V")
 			(class "Default")
 			(node
@@ -12368,7 +13192,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "49")
 			(name "20V")
 			(class "Default")
 			(node
@@ -12558,31 +13382,31 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "50")
 			(name "GND")
 			(class "Default")
 			(node
-				(ref "B12")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "B1")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
-				(ref "B22")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "B2")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
-				(ref "B32")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "B3")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
-				(ref "B42")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "B4")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
@@ -12863,12 +13687,47 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "Q5")
+				(pin "2")
+				(pinfunction "E_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q61")
+				(pin "2")
+				(pinfunction "E_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q62")
+				(pin "2")
+				(pinfunction "E_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q63")
+				(pin "2")
+				(pinfunction "E_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q64")
+				(pin "2")
+				(pinfunction "E_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R11")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
 				(ref "R13")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R15")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -12883,7 +13742,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R415")
+				(ref "R418")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -12893,7 +13752,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R425")
+				(ref "R428")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -12903,7 +13762,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R435")
+				(ref "R438")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -12913,7 +13772,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R445")
+				(ref "R448")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -12965,7 +13824,75 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "51")
+			(name "HEARD1")
+			(class "Default")
+			(node
+				(ref "Q61")
+				(pin "3")
+				(pinfunction "C_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "5")
+				(pinfunction "GPIO14_5")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "52")
+			(name "HEARD2")
+			(class "Default")
+			(node
+				(ref "Q62")
+				(pin "3")
+				(pinfunction "C_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "6")
+				(pinfunction "GPIO12_6")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "53")
+			(name "HEARD3")
+			(class "Default")
+			(node
+				(ref "Q63")
+				(pin "3")
+				(pinfunction "C_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "19")
+				(pinfunction "GPIO4_19")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "54")
+			(name "HEARD4")
+			(class "Default")
+			(node
+				(ref "Q64")
+				(pin "3")
+				(pinfunction "C_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "20")
+				(pinfunction "GPIO5_20")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "55")
 			(name "LED_DATA")
 			(class "Default")
 			(node
@@ -12987,7 +13914,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "56")
 			(name "Net-(D101-DOUT)")
 			(class "Default")
 			(node
@@ -13004,7 +13931,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "57")
 			(name "Net-(D102-DOUT)")
 			(class "Default")
 			(node
@@ -13021,7 +13948,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "58")
 			(name "Net-(D103-DOUT)")
 			(class "Default")
 			(node
@@ -13038,7 +13965,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "59")
 			(name "Net-(D201-DOUT)")
 			(class "Default")
 			(node
@@ -13055,7 +13982,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "60")
 			(name "Net-(D202-DOUT)")
 			(class "Default")
 			(node
@@ -13072,7 +13999,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "61")
 			(name "Net-(D203-DOUT)")
 			(class "Default")
 			(node
@@ -13089,7 +14016,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "62")
 			(name "Net-(D301-DOUT)")
 			(class "Default")
 			(node
@@ -13106,7 +14033,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "63")
 			(name "Net-(D302-DOUT)")
 			(class "Default")
 			(node
@@ -13123,7 +14050,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "64")
 			(name "Net-(D303-DOUT)")
 			(class "Default")
 			(node
@@ -13140,7 +14067,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "65")
 			(name "Net-(D401-DOUT)")
 			(class "Default")
 			(node
@@ -13157,7 +14084,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "66")
 			(name "Net-(D402-DOUT)")
 			(class "Default")
 			(node
@@ -13174,7 +14101,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "67")
 			(name "Net-(D403-DOUT)")
 			(class "Default")
 			(node
@@ -13191,7 +14118,42 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "68")
+			(name "PING")
+			(class "Default")
+			(node
+				(ref "D51")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D52")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D53")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D54")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q5")
+				(pin "3")
+				(pinfunction "C_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "69")
 			(name "TEMP")
 			(class "Default")
 			(node
@@ -13217,7 +14179,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "70")
 			(name "unconnected-(D404-DOUT-Pad2)")
 			(class "Default")
 			(node
@@ -13228,7 +14190,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "71")
 			(name "unconnected-(U4-CS0-Pad9)")
 			(class "Default")
 			(node
@@ -13239,29 +14201,7 @@
 			)
 		)
 		(net
-			(code "60")
-			(name "unconnected-(U4-GPIO4-Pad19)")
-			(class "Default")
-			(node
-				(ref "U4")
-				(pin "19")
-				(pinfunction "GPIO4_19")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "61")
-			(name "unconnected-(U4-GPIO5-Pad20)")
-			(class "Default")
-			(node
-				(ref "U4")
-				(pin "20")
-				(pinfunction "GPIO5_20")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "62")
+			(code "72")
 			(name "unconnected-(U4-GPIO9-Pad11)")
 			(class "Default")
 			(node
@@ -13272,7 +14212,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "73")
 			(name "unconnected-(U4-GPIO10-Pad12)")
 			(class "Default")
 			(node
@@ -13283,18 +14223,7 @@
 			)
 		)
 		(net
-			(code "64")
-			(name "unconnected-(U4-GPIO12-Pad6)")
-			(class "Default")
-			(node
-				(ref "U4")
-				(pin "6")
-				(pinfunction "GPIO12_6")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "65")
+			(code "74")
 			(name "unconnected-(U4-GPIO13-Pad7)")
 			(class "Default")
 			(node
@@ -13305,29 +14234,7 @@
 			)
 		)
 		(net
-			(code "66")
-			(name "unconnected-(U4-GPIO14-Pad5)")
-			(class "Default")
-			(node
-				(ref "U4")
-				(pin "5")
-				(pinfunction "GPIO14_5")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "67")
-			(name "unconnected-(U4-GPIO16-Pad4)")
-			(class "Default")
-			(node
-				(ref "U4")
-				(pin "4")
-				(pinfunction "GPIO16_4")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "68")
+			(code "75")
 			(name "unconnected-(U4-MISO-Pad10)")
 			(class "Default")
 			(node
@@ -13338,7 +14245,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "76")
 			(name "unconnected-(U4-MOSI-Pad13)")
 			(class "Default")
 			(node
@@ -13349,7 +14256,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "77")
 			(name "unconnected-(U4-SCLK-Pad14)")
 			(class "Default")
 			(node

@@ -1,5 +1,5 @@
 """rgbtile: the one board in every 4 inch square park tile. 97.6 mm across its four side tabs, 16 addressable red-green-blue LEDs, an ESP-12F (ESP8266) module
-that runs WLED (Wi-Fi, updates over the air, its own device in Home Assistant). Each of the four sides has three flat spring pins and three metal blocks at the board's edge,
+that runs WLED (Wi-Fi, updates over the air, its own device in Home Assistant). Each of the four sides has three flat spring pins and one gold card with three pads at the board's edge,
 and a switch that keeps it dead until a neighbour is there (Logan, 2026-12-31: detect on the light boards, not on the power board). RT1 measures the board, and our own add-on to WLED (firmware/) dims the LEDs and then turns them off when it
 gets too warm, at a limit set over Wi-Fi. There is no switch in the LED supply: watchdogs restart a frozen module, and a restart turns the LEDs off first (Logan, 2027-01-01: tunable limit, custom software, watchdog, then "look holistically" at the parts).
 Asked for by Logan 2026-12-31. README.md has the choices and their reasons."""
@@ -20,10 +20,11 @@ declare(din3, kind="switching", swing_v=3.3, edge_ns=5); declare(data, kind="swi
 R10K, R100, R470 = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C22775", MPN="0603WAF1000T5E"), dict(LCSC="C23179", MPN="0603WAF4700T5E")
 R100K, R75K = dict(LCSC="C25803", MPN="0603WAF1003T5E"), dict(LCSC="C23242", MPN="0603WAF7502T5E")
 C100N, C1U, C10U, C22U = dict(LCSC="C14663", MPN="CC0603KRX7R9BB104"), dict(LCSC="C15849", MPN="CL10A105KB8NNNC"), dict(LCSC="C15850", MPN="CL21A106KAYNNNE"), dict(LCSC="C45783", MPN="CL21A226MAQNNNE")
+ping, heard = Net("PING"), [Net(f"HEARD{k}") for k in range(1, 5)]; volts(23.7, ping); volts(3.4, *heard)
 def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "TestPoint:TestPoint_Pad_D1.5mm")[1] += net
 
 with block("Sides"):
-    for k in range(1, 5): section(f"Side {k}"); side(k, bus, gnd)
+    for k in range(1, 5): section(f"Side {k}"); side(k, bus, gnd, ping, heard[k - 1])
 
 with block("Power"):
     section("20 V to 5 V")
@@ -51,6 +52,8 @@ with block("Controller"):
     m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads", ByHand="It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart")
     en, boot, io15, io2 = Net("EN"), Net("BUTTON"), Net("BOOT_LOW"), Net("BOOT_HIGH"); volts(3.4, en, boot, io15, io2)
     m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["ADC"] += temp; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15; m["~{RST}"] += en; m["GPIO2"] += io2      # DOIT sheet p.9: RST and GPIO2 need pull-ups. RST shares R5; R16 also keeps the module's blue light off
+    say = Net("SAY"); volts(3.4, say); m["GPIO16"] += say
+    for p, n in zip(("GPIO14", "GPIO12", "GPIO4", "GPIO5"), heard): m[p] += n
     for p in m.pins:
         if ("U4", p["num"]) not in CIRCUIT["pinnet"]: m[int(p["num"])] += NC
     C("C6", "22u 25V", "0805", v3, gnd, serves="U4.VCC", **C22U); C("C7", "100n 50V", "0603", v3, gnd, serves="U4.VCC", **C100N)
@@ -63,12 +66,17 @@ with block("Controller"):
     t[1] += v3; t[2] += boot; t[3] += tx_h; t[4] += rx_h; t[5] += gnd; t[6] += en          # named from the adapter: 3 is its RXD, 4 its TXD, 6 its RTS, which resets the module. 2 is CTS, an input, on Tag-Connect's own USB cable (hold BUTTON then); a plain TC2030 cable on an adapter with DTR there needs no button
     heat("U4", 0.26, "3.3 V x 0.08 A on average")
 
+    section("Says its number to the neighbors")      # one dip on all four DETECT lines for each rising edge of GPIO16. C15 passes edges only, so a pin that stays high cannot hold the sides off
+    b1, b2 = Net("SAY_EDGE"), Net("SAY_BASE"); volts(3.4, b1, b2)
+    C("C15", "10n 50V", "0603", say, b1, LCSC="C57112", MPN="0603B103K500NT"); R("R14", "1k 1%", "0603", b1, b2, LCSC="C21190", MPN="0603WAF1001T5E"); R("R15", "1M 1%", "0603", b2, gnd, LCSC="C22935", MPN="0603WAF1004T5E")
+    w = part("Transistor_BJT", "MMBT3904", "Q5", "MMBT3904", "Package_TO_SOT_SMD:SOT-23", LCSC="C20526", MPN="MMBT3904(RANGE:100-300)"); w["B"] += b2; w["E"] += gnd; w["C"] += ping
+
     section("Temperature")                       # RT1 to 3.3 V, R13 to ground: 0.14 V at 25 C, 0.41 V at 50 C, 0.60 V at 60 C. The module's input reads 0 to 1 V, so above 78 C it only says "very hot". An open RT1 or a broken track reads 0 V, which the firmware takes as a fault
     t = part("Device", "Thermistor_NTC", "RT1", "100k NTC B4250", "Resistor_SMD:R_0402_1005Metric", LCSC="C95942", MPN="SDNT1005X104F4250FTF"); t[1] += v3; t[2] += temp
     R("R13", "4.7k 1%", "0603", temp, gnd, serves="U4.ADC", LCSC="C23162", MPN="0603WAF4701T5E"); C("C14", "100n 50V", "0603", temp, gnd, serves="U4.ADC", **C100N)
 
     section("Button")
-    b = part("Switch", "SW_Push", "SW1", "BUTTON", "Button_Switch_SMD:SW_SPST_TS-1088-xR020", LCSC="C720477", MPN="TS-1088-AR02016"); b[1] += boot; b[2] += gnd
+    b = part("Switch", "SW_Push", "SW1", "BUTTON", "Button_Switch_SMD:SW_SPST_TS-1088-xR020", LCSC="C720477", MPN="TS-1088-AR02016", ByHand="on the underside, so that a finger reaches it in a finished park"); b[1] += boot; b[2] += gnd
     R("R8", "10k 1%", "0603", v3, boot, **R10K)
 
     section("LED data, 3.3 V to 5 V")

@@ -4,13 +4,14 @@ Draft. Written from the WLED documentation and forum, not yet tried on a built b
 
 You need a USB-C charger with a 20 V output (45 W at most), and once per board a USB serial adapter with 3.3 V signals and a 5 V pin.
 
-## 0. Solder the spring pins and the Wi-Fi module
+## 0. Solder the gold cards, the spring pins, the Wi-Fi module and the button
 Not tried yet. First check one loose pin: free it is 6.5 mm long, and it must still spring when pushed down to 5.35 mm.
 
-1. Pins first, 12 on a park board and 3 on the power board. Lay a pin flat on its pad at the board's edge, tip pointing out, and drop its wider foot into the slot.
+1. Gold cards first, 4 on a park board and 1 on the power board. A card stands upright against the board's edge, over the three pads marked 20V, DET and GND. Every way round is right. Lay the board face down on 3.2 mm spacers on a flat table, so that the card standing on the table is at the right height (its middle line level with the board's top face). Push it flat against the edge, tack one pad from the underside, check that it is square, solder the other pads on both faces. Keep solder off the card's outer face.
+   Then the pins, 12 on a park board and 3 on the power board. Lay a pin flat on its pad at the board's edge, tip pointing out, and drop its wider foot into the slot.
 2. Hold it level and straight. Put a little flux on the pad, solder the foot in the slot, check that it still lies straight, then solder along both sides of the barrel.
 3. Keep solder and flux away from the moving tip. Push the tip afterwards: it must move freely.
-4. Turn the board over and solder the Wi-Fi module to the underside, antenna towards the empty corner.
+4. Turn the board over and solder the Wi-Fi module to the underside, antenna towards the empty corner, and the button SW1 (either way round).
 5. With no power connected, check with a meter that 20V and GND are not shorted, on every side.
 
 ### The USB-C power board
@@ -19,14 +20,14 @@ It is soldered by hand from a bare board. Print `rgbpower-assembly.pdf` and have
 1. U1 first, the smallest pitch (1 mm). Its dot goes next to the dot printed on the board. Tack one corner, check, solder the legs. Then turn the board over and fill the large hole under it with solder: that is its only ground connection.
 2. The USB-C connector J1: shell tabs first, then the six pads.
 3. The small parts, then D1. Check the stripe on D1 and the mark on D2.
-4. Brass blocks B11 and B12, flat and hanging 1.8 mm over the edge. They need a hot iron or hot air. Spring pins last, as above.
+4. The gold card B1, then the spring pins, as above.
 5. Before plugging in: no short between 20V and GND. Then plug in the charger with no park attached. The yellow light comes on and 20V reads 19 to 21 V. The same voltage is on the contacts at the edge, so let nothing metal touch them.
 
 Use only a charger with a 20 V output. With a weaker one the yellow light still comes on, and at 15 V the parks may even light, but below about 14 V a side can switch on when it should not. If 20V reads under 19 V, unplug it.
 
 ## 1. First firmware, once per board
 1. Do one park at a time, not joined to any other. Leave the 20 V supply off. Connect the adapter to the four holes, which are marked: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
-2. Hold BUTTON, plug the adapter into the computer, let go.
+2. Hold BUTTON (on the underside), plug the adapter into the computer, let go.
 3. Load our own firmware, the file `park-wled-16.0.1.bin`, at address 0 with a full erase. In Chrome or Edge, https://web.esphome.io does it: Connect, Install, choose the file. Or: `esptool.py --port <port> write_flash --erase-all 0x0 park-wled-16.0.1.bin`.
 4. Unplug the adapter.
 
@@ -90,3 +91,12 @@ rest:
         unit_of_measurement: "°C"
         device_class: temperature
 ```
+
+## The map
+Nothing to set up. Once the parks are joined and on your Wi-Fi, open `http://<any park>/map` in a browser, or "Park map" on a park's Info page. It shows which park sits where and how it is turned, with the power board at the back. A new or moved park shows up within about half a minute; a removed one after 45 seconds. With MQTT on, Home Assistant also gets each park's place ("row 1, column 2"), and any program can read `http://<any park>/map.json`.
+
+- Green dots are working joints. A park under "Not placed yet" is on the Wi-Fi, but its contacts are not heard from both sides.
+- "USB" marks a live neighbor that never says a number: the power board, or a park whose Wi-Fi module is dead.
+
+## Hard reset to factory settings
+Hold the button on the underside for 10 seconds while the park has power. After 7 seconds the LEDs blink red: let go now and nothing is erased. At 10 seconds they stay red, and the park restarts as new: no Wi-Fi, name, presets, schedules, passwords or heat limit, and its own setup network is open again. It works whatever is set in the app. The firmware version stays; to replace that too, load it again through the Tag-Connect pads (part 1).

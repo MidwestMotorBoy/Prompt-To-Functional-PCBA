@@ -1,5 +1,5 @@
 """square.py <out folder>: 3D files (STEP) of the LED board and the power board for the 4 inch square tile. Boxes at data sheet sizes, parts under 1.1 mm left out except the contacts. Needs cadquery; run both layouts first.
-Frame: millimeters, seen from above, X right, Y up, Z = 0 is the table. Tile frame: origin at the tile's middle. Power board: origin so that its front edge is at Y = -48.8, as if it were a tile's lower side."""
+Frame: millimeters, seen from above, X right, Y up, Z = 0 is the table. Tile frame: origin at the tile's middle. Power board: origin so that its front edge is at Y = -49.0, as if it were a tile's lower side."""
 import cadquery as cq, json, os, sys, zipfile
 H = os.path.dirname(os.path.abspath(__file__)); out = sys.argv[1]; os.makedirs(out, exist_ok=True); Z0, T = 13.0, 1.6; TOP = Z0 + T
 SIZE = {"LED_WS2812B": (5, 5, 1.6), "ESP-12E": None, "TSOT-23-6": (2.9, 1.6, 1.0), "SOT-23": (2.9, 1.3, 1.1), "SOT-23-5": (2.9, 1.6, 1.3), "SOT-23-6": (2.9, 1.6, 1.3), "L_Changjiang_FXL0420": (4.2, 4.2, 2.0), "C_1206": (3.2, 1.6, 1.6), "CH224A_HandSolder": (4.9, 3.9, 1.6), "SOT-223-3": (6.5, 3.5, 1.7), "D_SOD-123": (2.7, 1.6, 1.2), "SOIC-8": (4.9, 3.9, 1.7), "Fuse_1812": (4.5, 3.2, 1.5), "C_0805": (2, 1.25, 1.35), "Fuse_1206": (3.2, 1.6, 1.0),
@@ -20,11 +20,12 @@ def make(b, name, dy):
         f = C[r]["footprint"].split(":")[1]
         if back:                                          # on the underside: turned over about its own long axis, the antenna end keeps its direction; bare pads are left out
             if f.startswith("ESP-12"): A.add(box(16, 24, .8).union(box(12.2, 15, 3.5).translate((0, -3.5, 0))).rotate((0, 0, 0), (0, 1, 0), 180).rotate((0, 0, 0), (0, 0, 1), a - 180).translate((*P((x, y)), Z0)), name="wifi_module", color=black)
+            elif f.startswith("SW_SPST"): A.add(box(3.9, 3.0, 2.0).translate((0, 0, -2)).rotate((0, 0, 0), (0, 0, 1), a).translate((*P((x, y)), Z0)), name="button_underneath", color=black)
             continue
-        if f.startswith("SidePin"):                       # BWCD-L6.5W2.0H2.0, drawn free: barrel 1.50, foot disc 2.00 x 0.50 in the board slot, axis 0.80 up, tip 3.35 past the board edge; outward is the footprint's +y (down); its origin is 0.40 inside the edge
+        if f.startswith("SidePin"):                       # BWCD-L6.5W2.0H2.0, drawn free: barrel 1.50, foot disc 2.00 x 0.50 in the board slot, axis 0.80 up, tip 3.15 past the board edge; outward is the footprint's +y (down); its origin is 0.60 inside the edge
             cy = lambda rr, a0, a1: cq.Workplane("XZ").circle(rr).extrude(a1 - a0).translate((0, -a0, .80))
-            put(cy(1.0, -3.15, -2.65).union(cy(.75, -2.65, 1.35)).union(cy(.45, 1.35, 3.35)).translate((0, -.4, 0)), x, y, a, "spring_pin_" + r, gold)
-        elif f.startswith("SideBlock"): put(box(3, 10, 2), x, y, a, "block_" + r, gold)
+            put(cy(1.0, -3.35, -2.85).union(cy(.75, -2.85, 1.15)).union(cy(.45, 1.15, 3.15)).translate((0, -.6, 0)), x, y, a, "spring_pin_" + r, gold)
+        elif f.startswith("SideCard"): put(box(15, 1.6, 6.4).translate((0, -.8, -3.2)), x, y, a, "gold_card_" + r, gold)          # upright against the board edge, its middle line level with the board's top
         elif f.startswith("ESP-12"): put(box(16, 24, .8).union(box(12.2, 15, 3.5).translate((0, -3.5, 0))), x, y, a, "wifi_module", black)
         elif f.startswith("USB_C"): put(box(8.94, 7.3, 3.2).cut(box(8.3, 6.2, 2.5).translate((0, -.55, .35))).union(box(6.7, 4.5, .7).translate((0, -.4, 1.25))), x, y, a, "usb_c_mouth_open", cq.Color(.7, .7, .7))     # mouth on the footprint's +y side, pads behind
         elif f.startswith("SW_SPDT"): put(box(6.7, 2.8, 1.4).union(box(1.3, 1.45, 1.0).translate((-.8, -2.125, .2))).union(box(1.3, 1.45, 1.0).translate((.8, -2.125, .2))), x, y, a, "slide_switch_lever_in_both_positions", black)     # lever on the footprint's +y side, opposite the signal pads

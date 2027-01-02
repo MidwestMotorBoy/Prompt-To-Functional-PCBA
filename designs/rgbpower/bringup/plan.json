@@ -1,12 +1,12 @@
 {
  "board": "rgbpower",
- "generated": "2027-01-01T23:29:49Z",
+ "generated": "2027-01-02T01:12:55Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "62d592f09cf7",
-  "constraints": "9d0b80527739",
+  "netlist": "aa28b218c801",
+  "constraints": "05de0dd504df",
   "hints": "8d5bbc43cccb",
-  "limits": "cf06fd107eab"
+  "limits": "2eec12fa432c"
  },
  "grade": null,
  "sources": [
@@ -26,7 +26,8 @@
    "unverified_limits": [],
    "nets_touched": [
     "20V",
-    "LED_USB"
+    "LED_USB",
+    "SILENT1"
    ],
    "waived": [],
    "i_full_a": 1.98
@@ -47,7 +48,8 @@
    "unverified_limits": [],
    "nets_touched": [
     "20V",
-    "LED_USB"
+    "LED_USB",
+    "SILENT1"
    ],
    "waived": [],
    "i_full_a": 1.98
@@ -191,6 +193,7 @@
    "checks": [
     "S2BENCH5.I.low",
     "S2BENCH5.I.idle",
+    "S2BENCH5.V.SILENT1",
     "S2BENCH5.LED.D2"
    ],
    "stop_if": [
@@ -209,6 +212,7 @@
    "checks": [
     "S2BENCH19.I.low",
     "S2BENCH19.I.idle",
+    "S2BENCH19.V.SILENT1",
     "S2BENCH19.LED.D2"
    ],
    "stop_if": [
@@ -343,6 +347,24 @@
    }
   },
   {
+   "id": "S2BENCH5.V.SILENT1",
+   "stage": "S2BENCH5",
+   "kind": "v",
+   "what": "SILENT1",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 5.0,
+    "min": 4.74,
+    "max": 5.26,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SILENT1",
+   "hazardous": false
+  },
+  {
    "id": "S2BENCH5.LED.D2",
    "stage": "S2BENCH5",
    "kind": "visual",
@@ -392,6 +414,24 @@
     "v": 19.0,
     "i_limit_a": 0.1
    }
+  },
+  {
+   "id": "S2BENCH19.V.SILENT1",
+   "stage": "S2BENCH19",
+   "kind": "v",
+   "what": "SILENT1",
+   "measure": "DMM DC volts",
+   "expect": {
+    "value": 19.0,
+    "min": 18.04,
+    "max": 19.96,
+    "unit": "V"
+   },
+   "basis": "resistor network with the live rails fixed",
+   "feeds": "pull-up / divider values",
+   "model": "netlist",
+   "net": "SILENT1",
+   "hazardous": false
   },
   {
    "id": "S2BENCH19.LED.D2",
@@ -499,6 +539,7 @@
   "charger size",
   "firmware power states; quiescent budget",
   "heat at the first joint",
+  "pull-up / divider values",
   "status LED resistor value",
   "stop and find the short if it does",
   "thermal derating and copper area; calibrates the thermal model",
