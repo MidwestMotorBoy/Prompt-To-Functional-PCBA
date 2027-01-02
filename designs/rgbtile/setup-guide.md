@@ -147,7 +147,9 @@ If only the park with the charger goes dark and comes back, it is the warmest be
 If one park alone stays dark, unplug the set, take that park out and check its contacts.
 If the whole set goes dark, see part 2.
 
-## 4. Home Assistant
+## 4. Home Assistant (optional)
+The parks need nothing but your Wi-Fi: setup, map, names, colors, effects, schedules, the heat guard and the warning lights all work without it. Home Assistant adds messages on your phone, control together with your other devices, and the smart plug below. Skip this part if you do not use it.
+
 Needs Home Assistant 2026.11 or newer. Name the parks before you add them: the name becomes the name of the light.
 1. Home Assistant finds each park by itself: Settings, Devices and services, WLED, Add. Each park is its own light and has its board temperature.
 2. Copy `homeassistant/parks.yaml` into Home Assistant as its first lines say, and change the lines marked CHANGE. You get one light "Parks" for the whole set, a message on the phone when a park reports trouble or stops answering, and "start with this look" and "restart the others" as scripts. Do not leave the warning out: it is the only thing that reaches you when you are not looking at the set.
