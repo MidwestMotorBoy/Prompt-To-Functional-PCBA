@@ -1,5 +1,5 @@
 # Park firmware
-WLED 16.0.1 plus three add-ons, for board **rev T**; the files of earlier revs read its sensor too cold, and WLED refuses to mix them over Wi-Fi. Compiled, never run on a board. Never load normal WLED into a closed tile: it has no heat guard.
+WLED 16.0.1 plus three add-ons, for board **rev T and rev U** (same circuit); the files of earlier revs read its sensor too cold, and WLED refuses to mix them over Wi-Fi. Compiled, never run on a board. Never load normal WLED into a closed tile: it has no heat guard.
 - `park_heat`: temperature limit with dimming, its own LED current limit worked out from every frame (36 mA an LED, 80 mA a park to start, 20 to 160; nothing on WLED's LED page changes it), a fault when the board heats with its LEDs off, a watchdog for a hung main loop, and the trouble lights.
 - `park_map`: the set finds its own map, warns about a bad contact, two chargers and a park that heats with its LEDs off, dims the set to 40 mA while a contact is bad and 20 mA while a park is hot, runs the whole set from `/map`, and lets the park with the charger switch off all others (`park_map.h` has the rules, no hardware in it; test: `g++ -std=c++17 -o /tmp/m test/test_park_map.cpp && /tmp/m`). Uses GPIO16, 14, 12, 4, 5, GPIO13 for "the charger is here" (rev Q) and UDP port 21326.
 - `park_reset`: button held 10 s erases all settings.

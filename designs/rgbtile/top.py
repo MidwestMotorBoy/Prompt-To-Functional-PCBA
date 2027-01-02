@@ -74,7 +74,7 @@ with block("Power"):
 
 with block("Controller"):
     section("Wi-Fi module")
-    m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads", ByHand="It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart")
+    m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "rgbset:ESP-12F_NarrowLands", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads")
     en, boot, io15, io2 = Net("EN"), Net("BUTTON"), Net("BOOT_LOW"), Net("BOOT_HIGH"); volts(3.4, en, boot, io15, io2)
     m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["ADC"] += adc; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15; m["~{RST}"] += en; m["GPIO2"] += io2      # DOIT sheet p.9: RST and GPIO2 need pull-ups. RST shares R5; R16 also keeps the module's blue light off
     say = Net("SAY"); volts(3.4, say); m["GPIO16"] += say; m["GPIO13"] += chg

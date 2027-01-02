@@ -13,7 +13,7 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
 - **RT1** 100k NTC B4250, R_0402_1005Metric, C95942 (extended, 20186 in stock): extended part ($3.07 loading fee on Economic)
 - **U1** AP63205, TSOT-23-6, C2071056 (extended, 31606 in stock): extended part ($3.07 loading fee on Economic)
-- **U4** ESP-12F, ESP-12E, C19949064 (extended, 2741 in stock): extended part ($3.07 loading fee on Economic)
+- **U4** ESP-12F, ESP-12F_NarrowLands, C19949064 (extended, 2741 in stock): extended part ($3.07 loading fee on Economic)
 - **U5** SN74AHCT1G125, SOT-23-5, C7484 (extended, 47075 in stock): extended part ($3.07 loading fee on Economic)
 - **U6** CH224A, SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm, C42459160 (extended, 41846 in stock): extended part ($3.07 loading fee on Economic)
 

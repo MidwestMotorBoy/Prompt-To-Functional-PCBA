@@ -1,6 +1,6 @@
 # Set up a park board
 
-Draft for board rev T. Written from the WLED documentation and forum, not yet tried on a built board.
+Draft for board rev U. Written from the WLED documentation and forum, not yet tried on a built board.
 
 You need:
 - a USB-C charger with **one port**, made by a known brand, that lists a **20 V** output and is rated **45 W at most** (details below);
@@ -31,11 +31,10 @@ Not tried yet. Do one board completely before the others.
 If a plug does not drop into the guide, change `POCKET_SLIP` (sideways) or `POCKET_TOP` (height) in `plug_jig.py` by 0.05 and print again. `TAB_SLIP` is the fit on the board.
 
 **Then the underside.**
-1. Lay the Wi-Fi module on its 16 side pads, antenna towards the empty corner. Tack one corner, check that it sits straight, solder the rest. Half a millimeter out of place does no harm.
-2. Solder the button SW1 beside it, either way round.
-3. Look at the USB-C socket: its four metal legs sit in slots. If a slot is not filled with solder, fill it from the underside. They hold the socket when someone pulls the cable.
-4. Repeat the three measurements from the start, then 20V to GND on every side plug.
-5. If you soldered test wires into 20V IN (TP2) or GND (TP4) for the first power-up, take them out again and leave nothing sticking out underneath. 20V IN is about 3 mm from the button's metal end, where your finger goes. 20 V does not hurt dry skin, but a tool or a ring that joins it to the button can destroy the Wi-Fi module.
+1. Solder the button SW1, either way round. It is the only part there. The Wi-Fi module comes already soldered, on top.
+2. Look at the USB-C socket: its four metal legs sit in slots. If a slot is not filled with solder, fill it from the underside. They hold the socket when someone pulls the cable.
+3. Repeat the three measurements from the start, then 20V to GND on every side plug.
+4. If you soldered test wires into 20V IN (TP2) or GND (TP4) for the first power-up, take them out again and leave nothing sticking out underneath. 20V IN is about 3 mm from the button's metal end, where your finger goes. 20 V does not hurt dry skin, but a tool or a ring that joins it to the button can destroy the Wi-Fi module.
 
 **Joining two parks:** unplug the charger. Set one base on the table, hold the next one right above its place and lower it straight down until it sits flat. Do not slide parks together along the table. To take one out, lift it straight up. Press it down firmly beside each plug, one side after the other: a plug can take 30 N (3 kg). A small bar of wood or print laid across the two plug bodies spreads your thumb's force. The plugs are made for 10 joins, 20 at most, so plan the layout first. Put the printed end caps on sides that stay open.
 
@@ -75,7 +74,7 @@ Two minutes per park, before it meets another one or goes into its print.
 The tester cannot see whether both legs of a pair (1 and 6, 2 and 5) are soldered: look at those.
 
 ## 1c. Build it into the print
-Draft, until the print has been tried. No wires left in TP2 or TP4. Lower the board over its four pins with side 1 at the USB opening. It must move a little every way and spring back: do not screw or glue it down. The button must be reachable from below. Join the bases first, press beside each plug, charger in, look at the map. Only when it shows no warning put on the covers and the parks.
+Draft, until the print has been tried. No wires left in TP2 or TP4. Lower the board over its three pins and the support in the corner of the Wi-Fi module, with side 1 at the USB opening. It must move a little every way and spring back: do not screw or glue it down. The button must be reachable from below. Join the bases first, press beside each plug, charger in, look at the map. Only when it shows no warning put on the covers and the parks.
 
 ## 2. Join the parks and switch on
 **There is no switch and no fuse. The charger is the only thing that stops a short, so unplug it before you touch anything.**

@@ -1,6 +1,6 @@
 # Order notes: rgbtile
 
-Made 2027-01-02 by tools/fab/make_fab.sh from board file rgbtile.kicad_pcb, sha256 1c5eae6ad65b2961.
+Made 2027-01-02 by tools/fab/make_fab.sh from board file rgbtile.kicad_pcb, sha256 beafb36d5250a5ff.
 These files belong to that one board file. If the board changes, make the whole set again.
 
 **Nothing here has been ordered. The owner places every order.**
@@ -10,9 +10,10 @@ These files belong to that one board file. If the board changes, make the whole 
 - **Do not order anything until** two loose side plugs have been tried on the printed dummy tabs, and the contact link and the "others off" train have worked on a breadboard (`bringup/plan.md`, the checks marked FIRST).
 - **The files as they stand: green or any color, lead-free HASL.** For a white board choose one of two pairs, and set both lines of the form together: white with leaded HASL (the cheaper Economic assembly), or white with lead-free HASL (Standard assembly, about $76 more with duty). White reflects the most light.
 - **LEDs (C22461793): ask for baking before soldering, 60 C for 24 h**, and the mildest reflow profile. They take up moisture, and their maker recommends 240 C at most.
-- **Soldered by the owner:** the four side plugs (from Digi-Key, 10120045-600LF, buy 4 a board and about 10 % spare), the Wi-Fi module U4 and the button SW1. The plugs' pads have no paste on purpose: paste would leave bumps under them.
+- **Soldered by the owner:** the four side plugs (from Digi-Key, 10120045-600LF, buy 4 a board and about 10 % spare) and the button SW1 on the underside. The plugs' pads have no paste on purpose: paste would leave bumps under them.
+- **Wi-Fi module U4 (C19949064) is fitted by the factory since rev U.** In the placement preview its antenna must point to the board's corner (up, in the top left corner), with the module's 16 side contacts on the 16 pads. Its last 1 mm stands out past the step in the board's edge: that is meant. The six contacts at its other end have no pads on purpose.
 - **USB-C socket J1:** the files put no paste in the slots of its four shell legs. Ask for them to be filled, or fill them by hand.
-- Nothing the factory fits reaches over the board's edge, except that the mouth of J1 is close to it. If rails are wanted, put them on sides 1 and 3 and hold them at the straight edges beside the tabs.
+- The Wi-Fi module stands out 1 mm past a step in the outline (top left), and the mouth of J1 is close to the edge. Nothing else the factory fits reaches over it. If rails are wanted, put them on sides 1 and 3 and hold them at the straight edges beside the tabs.
 - Board bow: 0.10 mm at most across the board, so that the plugs of neighbors stand at one height.
 - `rgbtile-assembly.pdf`: part names and outlines from the top, made by `tools/fab/assembly_drawing.sh`.
 
@@ -21,7 +22,7 @@ These files belong to that one board file. If the board changes, make the whole 
 | Gate | Result | Note |
 |---|---|---|
 | Board: DRC on refilled copper, pads against the netlist | pass | next section |
-| Gerber DFM on the zip | pass, 35 warnings | rule set `jlc_2l_1oz`, chosen from the board file (2 copper layers, 1 oz outer copper) |
+| Gerber DFM on the zip | pass, 36 warnings | rule set `jlc_2l_1oz`, chosen from the board file (2 copper layers, 1 oz outer copper) |
 | Sourcing: order codes, stock, values | pass, 9 warnings | `sourcing.md`, catalogue of 2026-12-31 |
 
 ## Board options to set on the order form
@@ -41,14 +42,14 @@ Read from the board file. The form's defaults are not this board: set every line
 ## Pre-fab gate: pass
 
 - DRC on the refilled board: 0 errors, 0 unconnected.
-- Warnings, by kind: lib_footprint_issues 169.
+- Warnings, by kind: lib_footprint_issues 168, silk_over_copper 6.
 - Board pads against the code netlist: 0 differences.
 - Parts on the bottom side for the assembly house (project rule: top only): none.
 
 ## Files
 
 - `rgbtile-gerbers.zip`: copper, mask, paste, silkscreen, outline and drill files.
-- `rgbtile-bom.csv`: 36 lines, 149 parts fitted.
+- `rgbtile-bom.csv`: 37 lines, 150 parts fitted.
 - `rgbtile-cpl.csv`: placement, top side. Rotations are KiCad's except where `tools/fab/cpl_corrections.csv` holds a confirmed fix for that LCSC part. Check every part in JLC's preview anyway, the flagged ones below first. `rgbtile-cpl-check.png` marks them.
 
 ## Rotations to check in JLC's placement preview
@@ -114,7 +115,6 @@ Flag = this footprint family is often shown turned in JLC's preview; the usual f
 - J31: side plug 6P,  10120045-600LF, top side. Owner's choice 2027-01-01: saves about 20 % of the set and needs no yes from JLCPCB for parts over the edge. Buy from Digi-Key. The printed guide rgbedge/mech/plug_jig.py sets its place
 - J41: side plug 6P,  10120045-600LF, top side. Owner's choice 2027-01-01: saves about 20 % of the set and needs no yes from JLCPCB for parts over the edge. Buy from Digi-Key. The printed guide rgbedge/mech/plug_jig.py sets its place
 - SW1: BUTTON, C720477 TS-1088-AR02016, bottom side. on the underside, so that a finger reaches it in a finished park
-- U4: ESP-12F, C19949064 ESP-12F, bottom side. It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart
 
 ## Not fitted
 
@@ -141,20 +141,11 @@ Rules: `tools/fab/jlc_rules.json` stack-up `jlc_2l_1oz`. Positions are KiCad boa
 | drill | pass |
 | ring | pass |
 | paste | warn |
-| silk | pass |
+| silk | warn |
 
-Board 96.80 x 97.50 mm, 2 copper layers, 399 holes, smallest drill 0.30 mm.
-Large pads, paste cover: D4.1, net 5V 4.5 mm2 100 %; D4.2, net GND 4.5 mm2 100 %; U3.2, net 3V3 7.4 mm2 100 %; J31.1, net EDGE3 6.4 mm2 0 %; J31.2, net GND 6.4 mm2 0 %; J31.3, net DETECT3 6.4 mm2 0 %; J31.4, net HERE3 6.4 mm2 0 %; J31.5, net GND 6.4 mm2 0 %; J31.6, net EDGE3 6.4 mm2 0 %; J31.MP, net GND 5.2 mm2 0 %; J31.MP, net GND 5.2 mm2 0 %; J21.1, net EDGE2 6.4 mm2 0 %; J21.2, net GND 6.4 mm2 0 %; J21.3, net DETECT2 6.4 mm2 0 %; J21.4, net HERE2 6.4 mm2 0 %; J21.5, net GND 6.4 mm2 0 %; J21.6, net EDGE2 6.4 mm2 0 %; J21.MP, net GND 5.2 mm2 0 %; J21.MP, net GND 5.2 mm2 0 %; J11.1, net EDGE1 6.4 mm2 0 %; J11.2, net GND 6.4 mm2 0 %; J11.3, net DETECT1 6.4 mm2 0 %; J11.4, net HERE1 6.4 mm2 0 %; J11.5, net GND 6.4 mm2 0 %; J11.6, net EDGE1 6.4 mm2 0 %; J11.MP, net GND 5.2 mm2 0 %; J11.MP, net GND 5.2 mm2 0 %; D2.1, net VBUS 4.5 mm2 100 %; D2.2, net GND 4.5 mm2 100 %; J41.1, net EDGE4 6.4 mm2 0 %; J41.2, net GND 6.4 mm2 0 %; J41.3, net DETECT4 6.4 mm2 0 %; J41.4, net HERE4 6.4 mm2 0 %; J41.5, net GND 6.4 mm2 0 %; J41.6, net EDGE4 6.4 mm2 0 %; J41.MP, net GND 5.2 mm2 0 %; J41.MP, net GND 5.2 mm2 0 %.
+Board 96.80 x 97.50 mm, 2 copper layers, 457 holes, smallest drill 0.30 mm.
+Large pads, paste cover: J21.1, net EDGE2 6.4 mm2 0 %; J21.2, net GND 6.4 mm2 0 %; J21.3, net DETECT2 6.4 mm2 0 %; J21.4, net HERE2 6.4 mm2 0 %; J21.5, net GND 6.4 mm2 0 %; J21.6, net EDGE2 6.4 mm2 0 %; J21.MP, net GND 5.2 mm2 0 %; J21.MP, net GND 5.2 mm2 0 %; U3.2, net 3V3 7.4 mm2 100 %; J11.1, net EDGE1 6.4 mm2 0 %; J11.2, net GND 6.4 mm2 0 %; J11.3, net DETECT1 6.4 mm2 0 %; J11.4, net HERE1 6.4 mm2 0 %; J11.5, net GND 6.4 mm2 0 %; J11.6, net EDGE1 6.4 mm2 0 %; J11.MP, net GND 5.2 mm2 0 %; J11.MP, net GND 5.2 mm2 0 %; J41.1, net EDGE4 6.4 mm2 0 %; J41.2, net GND 6.4 mm2 0 %; J41.3, net DETECT4 6.4 mm2 0 %; J41.4, net HERE4 6.4 mm2 0 %; J41.5, net GND 6.4 mm2 0 %; J41.6, net EDGE4 6.4 mm2 0 %; J41.MP, net GND 5.2 mm2 0 %; J41.MP, net GND 5.2 mm2 0 %; J31.1, net EDGE3 6.4 mm2 0 %; J31.2, net GND 6.4 mm2 0 %; J31.3, net DETECT3 6.4 mm2 0 %; J31.4, net HERE3 6.4 mm2 0 %; J31.5, net GND 6.4 mm2 0 %; J31.6, net EDGE3 6.4 mm2 0 %; J31.MP, net GND 5.2 mm2 0 %; J31.MP, net GND 5.2 mm2 0 %; D2.1, net VBUS 4.5 mm2 100 %; D2.2, net GND 4.5 mm2 100 %; D4.1, net 5V 4.5 mm2 100 %; D4.2, net GND 4.5 mm2 100 %.
 
-- warn paste (top paste): SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare at (160.40, 100.00)
-- warn paste (top paste): SMD pad with no paste (J31.1, net EDGE3, 6.40 mm2): check it is a test pad or meant to be bare at (142.50, 142.10)
-- warn paste (top paste): SMD pad with no paste (J31.2, net GND, 6.40 mm2): check it is a test pad or meant to be bare at (145.50, 142.10)
-- warn paste (top paste): SMD pad with no paste (J31.3, net DETECT3, 6.40 mm2): check it is a test pad or meant to be bare at (148.50, 142.10)
-- warn paste (top paste): SMD pad with no paste (J31.4, net HERE3, 6.40 mm2): check it is a test pad or meant to be bare at (151.50, 142.10)
-- warn paste (top paste): SMD pad with no paste (J31.5, net GND, 6.40 mm2): check it is a test pad or meant to be bare at (154.50, 142.10)
-- warn paste (top paste): SMD pad with no paste (J31.6, net EDGE3, 6.40 mm2): check it is a test pad or meant to be bare at (157.50, 142.10)
-- warn paste (top paste): SMD pad with no paste (J31.MP, net GND, 5.20 mm2): check it is a test pad or meant to be bare at (138.50, 146.45)
-- warn paste (top paste): SMD pad with no paste (J31.MP, net GND, 5.20 mm2): check it is a test pad or meant to be bare at (161.50, 146.45)
 - warn paste (top paste): SMD pad with no paste (J21.1, net EDGE2, 6.40 mm2): check it is a test pad or meant to be bare at (192.10, 107.50)
 - warn paste (top paste): SMD pad with no paste (J21.2, net GND, 6.40 mm2): check it is a test pad or meant to be bare at (192.10, 104.50)
 - warn paste (top paste): SMD pad with no paste (J21.3, net DETECT2, 6.40 mm2): check it is a test pad or meant to be bare at (192.10, 101.50)
@@ -171,7 +162,6 @@ Large pads, paste cover: D4.1, net 5V 4.5 mm2 100 %; D4.2, net GND 4.5 mm2 100 %
 - warn paste (top paste): SMD pad with no paste (J11.6, net EDGE1, 6.40 mm2): check it is a test pad or meant to be bare at (142.50, 57.90)
 - warn paste (top paste): SMD pad with no paste (J11.MP, net GND, 5.20 mm2): check it is a test pad or meant to be bare at (161.50, 53.55)
 - warn paste (top paste): SMD pad with no paste (J11.MP, net GND, 5.20 mm2): check it is a test pad or meant to be bare at (138.50, 53.55)
-- warn paste (top paste): SMD pad with no paste (TP5.1, net LED_DATA, 1.76 mm2): check it is a test pad or meant to be bare at (175.40, 116.40)
 - warn paste (top paste): SMD pad with no paste (J41.1, net EDGE4, 6.40 mm2): check it is a test pad or meant to be bare at (107.90, 92.50)
 - warn paste (top paste): SMD pad with no paste (J41.2, net GND, 6.40 mm2): check it is a test pad or meant to be bare at (107.90, 95.50)
 - warn paste (top paste): SMD pad with no paste (J41.3, net DETECT4, 6.40 mm2): check it is a test pad or meant to be bare at (107.90, 98.50)
@@ -180,4 +170,15 @@ Large pads, paste cover: D4.1, net 5V 4.5 mm2 100 %; D4.2, net GND 4.5 mm2 100 %
 - warn paste (top paste): SMD pad with no paste (J41.6, net EDGE4, 6.40 mm2): check it is a test pad or meant to be bare at (107.90, 107.50)
 - warn paste (top paste): SMD pad with no paste (J41.MP, net GND, 5.20 mm2): check it is a test pad or meant to be bare at (103.55, 88.50)
 - warn paste (top paste): SMD pad with no paste (J41.MP, net GND, 5.20 mm2): check it is a test pad or meant to be bare at (103.55, 111.50)
+- warn paste (top paste): SMD pad with no paste (J31.1, net EDGE3, 6.40 mm2): check it is a test pad or meant to be bare at (142.50, 142.10)
+- warn paste (top paste): SMD pad with no paste (J31.2, net GND, 6.40 mm2): check it is a test pad or meant to be bare at (145.50, 142.10)
+- warn paste (top paste): SMD pad with no paste (J31.3, net DETECT3, 6.40 mm2): check it is a test pad or meant to be bare at (148.50, 142.10)
+- warn paste (top paste): SMD pad with no paste (J31.4, net HERE3, 6.40 mm2): check it is a test pad or meant to be bare at (151.50, 142.10)
+- warn paste (top paste): SMD pad with no paste (J31.5, net GND, 6.40 mm2): check it is a test pad or meant to be bare at (154.50, 142.10)
+- warn paste (top paste): SMD pad with no paste (J31.6, net EDGE3, 6.40 mm2): check it is a test pad or meant to be bare at (157.50, 142.10)
+- warn paste (top paste): SMD pad with no paste (J31.MP, net GND, 5.20 mm2): check it is a test pad or meant to be bare at (138.50, 146.45)
+- warn paste (top paste): SMD pad with no paste (J31.MP, net GND, 5.20 mm2): check it is a test pad or meant to be bare at (161.50, 146.45)
+- warn paste (top paste): SMD pad with no paste (TP5.1, net LED_DATA, 1.76 mm2): check it is a test pad or meant to be bare at (175.40, 116.40)
 - warn paste (top paste): SMD pad with no paste (TP3.1, net 3V3, 1.76 mm2): check it is a test pad or meant to be bare at (127.10, 95.80)
+- warn paste (top paste): SMD pad with no paste (TP1.1, net 5V, 1.76 mm2): check it is a test pad or meant to be bare at (160.40, 100.00)
+- warn silk (top silk): 3 top silk strokes run onto mask openings (0.13 mm2 in all); JLC clips silk off pads, so check refs and polarity marks are still readable at (121.72, 75.37)

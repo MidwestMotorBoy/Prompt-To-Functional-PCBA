@@ -8,6 +8,9 @@ pair=a.val().fuse(b.val()) if False else None
 inner=13.30; W=18.0; z0=1.5; lip=1.2; roof=1.6; ztop=3.85
 c=cq.Workplane('XY').box(W,inner+2*lip,roof,centered=(True,True,False)).translate((0,-6.55,ztop))
 for s in(1,-1): c=c.union(cq.Workplane('XY').box(W,lip,ztop-z0,centered=(True,True,False)).translate((0,-6.55+s*(inner+lip)/2,z0)))
+# to lift it off: a thread loop through two 2 mm holes, lying in a 0.8 deep groove under the roof, so nothing stands out
+for x in(3,-3): c=c.cut(cq.Workplane('XY').circle(1).extrude(9).translate((x,-6.55,0)))
+c=c.cut(cq.Workplane('XY').box(6,1.6,.8,centered=(True,True,False)).translate((0,-6.55,ztop)))
 def ov(x,y):
     r=x.intersect(y); return round(sum(s.Volume() for s in r.solids().vals()),3)
 print('clip vs plug A',ov(c,a),' B',ov(c,b),'A-B',ov(a,b))

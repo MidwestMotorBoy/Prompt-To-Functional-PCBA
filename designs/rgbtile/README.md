@@ -5,12 +5,22 @@ all four sides and its own USB-C socket. One charger in any park feeds the group
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev T | one per park, 96.8 mm across the sides | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbtile` rev U | one per park, 96.8 mm across the sides | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
 | `rgbpower` rev K | the separate USB-C board | not used any more, since park rev Q |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files), `card/` (the gold contact card of rev N, no longer used) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev U: the Wi-Fi module on top, one mounting hole less
+Logan, 2027-01-02: "any way to get the ESP12F on the top of the PCB without messing with the LEDs?" (09:54 Chicago), "could you get rid of a mounting hole instead?" (09:58), then chose "Yes, move it to the top" (10:00). The circuit, the LEDs, the plugs, the USB-C socket and the firmware are those of rev T.
+- **U4** stands on top at the left edge above side 4, antenna in the top left corner (board x -44.75 to -28.75, y up 15.95 to 39.95, 3.5 mm tall). JLCPCB fits it in the same pass: one more loading fee, about $4 per order with duty. Only the button is left on the underside.
+- **Outline:** 3.15 mm more board at x -45.65, y 16.05 to 39. Its last 1 mm stands out past the step. A 2 mm slot beside the tab stays open for the plug guide; the guide is 2 mm narrower on that side and fits all four sides.
+- **Holes:** the one at (-37, +37) is gone. The other three stay. That corner needs a support without a pin.
+- **Footprint `ESP-12F_NarrowLands`:** KiCad's, lands 0.35 mm shorter outside (0.5 mm of toe left), no pads for the six flash contacts. 0.3 mm from its lands to those of LED 13: looked at, not tried. Reworking that LED or the module is tight.
+- **No copper** within 7 mm beside the antenna on the right and in the whole corner. The ground under the module is whole.
+- **Light:** the module is 1.9 mm taller than LEDs 12 and 13 next to it and blocks only light below about 27 degrees there (estimate).
+- **`layout/maproute.py`** now finds all lines of the module, tries many orders, and prefers results that cut off no ground. Needs gcc.
 
 ## Park rev T: what the 20 agent review asked for, and the first features
 Logan, 2027-01-02: asked for a review of faults "but what are things that we can make better", "a holistic standpoint", then chose "Fixes, 3 board changes, first features" (08:53 Chicago); LEDs stay RGB. Report: `docs/design-reviews/2027-01-02-rgbtile/REPORT.md`. Outline, mounting holes and plug places are those of rev S.
