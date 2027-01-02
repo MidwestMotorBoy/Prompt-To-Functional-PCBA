@@ -96,11 +96,12 @@ def label(attrs):
     return ", ".join(s)
 
 def board_shape(outline):
-    segs = []
+    # segment ends are rounded to 1 um: KiCad writes the ends of touching arcs up to 1 nm apart, which would read as an open outline
+    segs = []; ends = lambda c: [(round(c[0][0], 3), round(c[0][1], 3))] + list(c[1:-1]) + [(round(c[-1][0], 3), round(c[-1][1], 3))]
     for o in outline.objects:
         for p in o.to_primitives(MM):
-            if isinstance(p, gp.Line): segs.append(LineString([(p.x1, p.y1), (p.x2, p.y2)]))
-            elif isinstance(p, gp.Arc): segs.append(LineString(arc_pts(p.x1, p.y1, p.x2, p.y2, p.cx, p.cy, p.clockwise)))
+            if isinstance(p, gp.Line): segs.append(LineString(ends([(p.x1, p.y1), (p.x2, p.y2)])))
+            elif isinstance(p, gp.Arc): segs.append(LineString(ends(list(arc_pts(p.x1, p.y1, p.x2, p.y2, p.cx, p.cy, p.clockwise)))))
             elif isinstance(p, gp.Circle): segs.append(Point(p.x, p.y).buffer(p.r, 64).exterior)
     polys = sorted(polygonize(unary_union(segs)), key=lambda g: -g.area)
     if not polys: return None, 0
