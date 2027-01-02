@@ -27,7 +27,7 @@ for k, ns in padnet.items():
 for r in comps:
     if not any(k[0] == r for k in padnet): diff.append("%s: in the netlist, not on the board" % r)
 pos = {r["Ref"]: r for r in csv.DictReader(open(os.path.join(W, "pos.csv")))}
-dnp = sorted(r for r, c in comps.items() if c["value"].upper().startswith("DNP"))
+dnp = sorted(r for r, c in comps.items() if c["value"].upper().startswith("DNP") or ("TestPoint" in c.get("footprint", "") and not c.get("fields", {}).get("LCSC")))      # a test point is only copper: not a part to buy or place
 byhand = {r: c["fields"]["ByHand"] for r, c in comps.items() if c.get("fields", {}).get("ByHand") and r not in dnp}    # field ByHand = who solders it and why: left out of the assembly house's BOM and CPL
 fitted = [r for r in comps if r not in dnp and r not in byhand]
 nopos = sorted(r for r in fitted if r not in pos)
