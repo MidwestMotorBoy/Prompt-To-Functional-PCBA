@@ -46,3 +46,16 @@ Chance per contact; net (both parallel contacts); joint; 19-tile set (29 joints)
 **Weakest points:** bump play, base warp and soldering errors are guesses, and set figures rest on 60 random grids. Measure ten printed tiles first.
 
 Scripts: `/tmp/con/tolerance/mc.py`, `/tmp/con/tolerance/extras.py` (26 s, 12 s).
+
+## Better alignment, rev N contacts (2027-01-01, `scripts/tolerance/align.py`)
+One joint, 99.7 %, good / poor print. Cone bumps and how well they hold height are guesses.
+
+| | Sideways | Height | Depth |
+|---|---|---|---|
+| Now | 0.69 / 0.91 | 0.62 / 0.93 | 0.53 / 0.74 |
+| Cone-shaped bumps that also hold height | 0.54 / 0.80 | 0.52 / 0.62 | same |
+| Board on close pegs near the contacts | 0.59 / 0.75 | same | 0.45 / 0.65 |
+| Ribs holding the board edge at the contacts | same | 0.50 / 0.85 | same |
+| All three | 0.43 / 0.62 | 0.37 / 0.49 | 0.45 / 0.65 |
+
+Contacts lost with gold cards are already 0.005 % or less on a poor print. Bumps with almost no play push tiles apart in a large poorly printed set (extra gap 0.6 mm), so size-match the prints first.
