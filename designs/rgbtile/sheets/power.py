@@ -19,6 +19,6 @@ def draw(s):
     s.title("Test points", 112, y - 7)
     for i, (k, n) in enumerate(((1, "5V"), (2, "20V"), (3, "3V3"), (4, "GND"))):
         x = 112 + 8 * i; s.add(f"TP{k}", x, y, text="t"); s.w((x, y), (x, y + 1)); s.gnd(n, (x, y + 1)) if n == "GND" else s.lab(n, (x, y + 1), "d")
-    s.title("Board temperature", 8, 76); s.pwr("3V3", (14, 84)); s.v("RT1", 14, 84, 91, text="r"); s.v("R13", 14, 91, 98, text="r"); gnd(14, 98); s.lab("TEMP", (15, 91), "r"); s.w((14, 91), (23, 91)); s.h("R24", 91, 23, 30, text="b"); s.w((30, 91), (36, 91)); s.v("C14", 33, 91, 98, text="r"); gnd(33, 98); s.lab("TEMP_ADC", (36, 91), "r")
-    s.para("RT1 sits between two LEDs. TEMP rises as the board warms: 0.14 V at 25 °C, 0.41 V at 50 °C, 0.60 V at 60 °C.", 48, 84, 40)
+    s.title("Board temperature", 8, 75); s.pwr("3V3", (14, 81)); s.v("RT1", 14, 81, 88, text="r"); s.v("R24", 14, 88, 95, text="r"); s.v("R13", 14, 95, 102, text="r"); gnd(14, 102); s.lab("TEMP", (14, 88), "r"); s.w((14, 95), (34, 95)); s.v("C14", 29, 95, 102, text="r"); gnd(29, 102); s.lab("TEMP_ADC", (34, 95), "r")
+    s.para("RT1 sits between two LEDs. TEMP_ADC rises as the board warms: 0.13 V at 25 °C, 0.32 V at 50 °C, 0.42 V at 60 °C. A broken part or joint turns the LEDs off.", 48, 84, 40)
     s.para("The firmware dims the LEDs as the board nears the limit and turns them off at the limit. The limit is a setting, changed over Wi-Fi.", 48, 93, 40)

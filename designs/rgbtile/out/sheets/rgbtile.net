@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2027-01-02T04:05:18")
+		(date "2027-01-02T15:13:45")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -7028,7 +7028,7 @@
 				(field
 					(name "MPN") "0603WAF1002T5E")
 				(field
-					(name "Notes") "a shorted RT1 puts 3.3 V on TEMP; R24 keeps the current into the 1 V input under 0.4 mA")
+					(name "Notes") "part of the divider: a shorted RT1 gives 1.06 V at the module and not 3.3 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -7053,7 +7053,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "a shorted RT1 puts 3.3 V on TEMP; R24 keeps the current into the 1 V input under 0.4 mA")
+				(value "part of the divider: a shorted RT1 gives 1.06 V at the module and not 3.3 V")
 			)
 			(property
 				(name "Sheetname")
@@ -8608,13 +8608,15 @@
 		)
 		(comp
 			(ref "R15")
-			(value "1M 1%")
+			(value "10k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C22935")
+					(name "LCSC") "C25804")
 				(field
-					(name "MPN") "0603WAF1004T5E")
+					(name "MPN") "0603WAF1002T5E")
+				(field
+					(name "Notes") "resets C15 within 0.1 ms, so a fast train of edges can hold the sides off; with 1M it could not")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -8631,11 +8633,15 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22935")
+				(value "C25804")
 			)
 			(property
 				(name "MPN")
-				(value "0603WAF1004T5E")
+				(value "0603WAF1002T5E")
+			)
+			(property
+				(name "Notes")
+				(value "resets C15 within 0.1 ms, so a fast train of edges can hold the sides off; with 1M it could not")
 			)
 			(property
 				(name "Sheetname")
@@ -11506,6 +11512,159 @@
 				)
 			)
 		)
+		(comp
+			(ref "TP6")
+			(value "5V OUT")
+			(footprint "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm")
+			(fields
+				(field
+					(name "Footprint") "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "16 LEDs in one data chain")
+			)
+			(property
+				(name "Sheetfile")
+				(value "leds.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/16 LEDs in one data chain/")
+				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
+			)
+			(tstamps "f9bcddfe-fee7-5ad4-96e8-666d348cff13")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP7")
+			(value "LED OUT")
+			(footprint "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm")
+			(fields
+				(field
+					(name "Footprint") "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "16 LEDs in one data chain")
+			)
+			(property
+				(name "Sheetfile")
+				(value "leds.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/16 LEDs in one data chain/")
+				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
+			)
+			(tstamps "60deb714-ea8c-5788-a1f4-533b940e6f97")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP8")
+			(value "GND OUT")
+			(footprint "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm")
+			(fields
+				(field
+					(name "Footprint") "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "16 LEDs in one data chain")
+			)
+			(property
+				(name "Sheetfile")
+				(value "leds.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/16 LEDs in one data chain/")
+				(tstamps "/f70d8fbd-2d0b-57c6-b9f8-dd21907b83f1/")
+			)
+			(tstamps "6938ce27-09f8-5c85-aefa-6de5f5253cbe")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
 	)
 	(groups)
 	(variants)
@@ -12611,6 +12770,23 @@
 		)
 		(net
 			(code "4")
+			(name "/16 LEDs in one data chain/DO404")
+			(class "Default")
+			(node
+				(ref "D404")
+				(pin "2")
+				(pinfunction "DOUT_2")
+				(pintype "output")
+			)
+			(node
+				(ref "TP7")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "5")
 			(name "/Four sides/DETECT1")
 			(class "Default")
 			(node
@@ -12637,7 +12813,7 @@
 			)
 		)
 		(net
-			(code "5")
+			(code "6")
 			(name "/Four sides/DETECT2")
 			(class "Default")
 			(node
@@ -12664,7 +12840,7 @@
 			)
 		)
 		(net
-			(code "6")
+			(code "7")
 			(name "/Four sides/DETECT3")
 			(class "Default")
 			(node
@@ -12691,7 +12867,7 @@
 			)
 		)
 		(net
-			(code "7")
+			(code "8")
 			(name "/Four sides/DETECT4")
 			(class "Default")
 			(node
@@ -12718,7 +12894,7 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "9")
 			(name "/Four sides/EDGE1")
 			(class "Default")
 			(node
@@ -12751,7 +12927,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "10")
 			(name "/Four sides/EDGE2")
 			(class "Default")
 			(node
@@ -12784,7 +12960,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "11")
 			(name "/Four sides/EDGE3")
 			(class "Default")
 			(node
@@ -12817,7 +12993,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "12")
 			(name "/Four sides/EDGE4")
 			(class "Default")
 			(node
@@ -12850,7 +13026,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "13")
 			(name "/Four sides/GATE1")
 			(class "Default")
 			(node
@@ -12894,7 +13070,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "14")
 			(name "/Four sides/GATE2")
 			(class "Default")
 			(node
@@ -12938,7 +13114,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "15")
 			(name "/Four sides/GATE3")
 			(class "Default")
 			(node
@@ -12982,7 +13158,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "16")
 			(name "/Four sides/GATE4")
 			(class "Default")
 			(node
@@ -13026,7 +13202,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "17")
 			(name "/Four sides/HERE1")
 			(class "Default")
 			(node
@@ -13042,7 +13218,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "18")
 			(name "/Four sides/HERE2")
 			(class "Default")
 			(node
@@ -13058,7 +13234,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "19")
 			(name "/Four sides/HERE3")
 			(class "Default")
 			(node
@@ -13074,7 +13250,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "20")
 			(name "/Four sides/HERE4")
 			(class "Default")
 			(node
@@ -13090,7 +13266,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "21")
 			(name "/Four sides/LISTEN1")
 			(class "Default")
 			(node
@@ -13111,7 +13287,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "22")
 			(name "/Four sides/LISTEN2")
 			(class "Default")
 			(node
@@ -13132,7 +13308,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "23")
 			(name "/Four sides/LISTEN3")
 			(class "Default")
 			(node
@@ -13153,7 +13329,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "24")
 			(name "/Four sides/LISTEN4")
 			(class "Default")
 			(node
@@ -13174,7 +13350,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "25")
 			(name "/Four sides/LOCK1")
 			(class "Default")
 			(node
@@ -13195,7 +13371,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "26")
 			(name "/Four sides/LOCK2")
 			(class "Default")
 			(node
@@ -13216,7 +13392,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "27")
 			(name "/Four sides/LOCK3")
 			(class "Default")
 			(node
@@ -13237,7 +13413,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "28")
 			(name "/Four sides/LOCK4")
 			(class "Default")
 			(node
@@ -13258,7 +13434,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "29")
 			(name "/Four sides/OFF1")
 			(class "Default")
 			(node
@@ -13285,7 +13461,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "30")
 			(name "/Four sides/OFF2")
 			(class "Default")
 			(node
@@ -13312,7 +13488,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "31")
 			(name "/Four sides/OFF3")
 			(class "Default")
 			(node
@@ -13339,7 +13515,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "32")
 			(name "/Four sides/OFF4")
 			(class "Default")
 			(node
@@ -13366,7 +13542,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "33")
 			(name "/Power/BOOT")
 			(class "Default")
 			(node
@@ -13382,7 +13558,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "34")
 			(name "/Power/START")
 			(class "Default")
 			(node
@@ -13403,7 +13579,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "35")
 			(name "/Power/SW")
 			(class "Default")
 			(node
@@ -13425,14 +13601,9 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "/Power/TEMP")
 			(class "Default")
-			(node
-				(ref "R13")
-				(pin "1")
-				(pintype "passive")
-			)
 			(node
 				(ref "R24")
 				(pin "1")
@@ -13445,7 +13616,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
 			(name "/USB-C input/CC1")
 			(class "Default")
 			(node
@@ -13462,7 +13633,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "38")
 			(name "/USB-C input/CC2")
 			(class "Default")
 			(node
@@ -13479,7 +13650,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "39")
 			(name "/USB-C input/PD_CFG")
 			(class "Default")
 			(node
@@ -13495,7 +13666,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "40")
 			(name "/USB-C input/PD_DPDM")
 			(class "Default")
 			(node
@@ -13512,7 +13683,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "41")
 			(name "/USB-C input/USB_GATE")
 			(class "Default")
 			(node
@@ -13539,7 +13710,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "42")
 			(name "/USB-C input/USB_NODE")
 			(class "Default")
 			(node
@@ -13561,7 +13732,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "43")
 			(name "/USB-C input/USB_SENSE")
 			(class "Default")
 			(node
@@ -13577,7 +13748,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "44")
 			(name "/USB-C input/VBUS")
 			(class "Default")
 			(node
@@ -13638,7 +13809,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "45")
 			(name "/Wi-Fi control/BOOT_HIGH")
 			(class "Default")
 			(node
@@ -13654,7 +13825,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "46")
 			(name "/Wi-Fi control/BOOT_LOW")
 			(class "Default")
 			(node
@@ -13670,7 +13841,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "47")
 			(name "/Wi-Fi control/BUTTON")
 			(class "Default")
 			(node
@@ -13697,7 +13868,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "48")
 			(name "/Wi-Fi control/EN")
 			(class "Default")
 			(node
@@ -13729,7 +13900,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "49")
 			(name "/Wi-Fi control/LED_DATA_3V3")
 			(class "Default")
 			(node
@@ -13755,7 +13926,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "50")
 			(name "/Wi-Fi control/LED_DATA_5V")
 			(class "Default")
 			(node
@@ -13770,7 +13941,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "51")
 			(name "/Wi-Fi control/MCU_TX")
 			(class "Default")
 			(node
@@ -13786,7 +13957,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "52")
 			(name "/Wi-Fi control/SAY")
 			(class "Default")
 			(node
@@ -13802,7 +13973,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "53")
 			(name "/Wi-Fi control/SAY_BASE")
 			(class "Default")
 			(node
@@ -13823,7 +13994,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "54")
 			(name "/Wi-Fi control/SAY_EDGE")
 			(class "Default")
 			(node
@@ -13838,7 +14009,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "55")
 			(name "/Wi-Fi control/SET_RX")
 			(class "Default")
 			(node
@@ -13859,7 +14030,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "56")
 			(name "/Wi-Fi control/SET_TX")
 			(class "Default")
 			(node
@@ -13880,7 +14051,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "57")
 			(name "/Wi-Fi control/TAG_CTS")
 			(class "Default")
 			(node
@@ -13895,7 +14066,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "58")
 			(name "/Wi-Fi control/TAG_RTS")
 			(class "Default")
 			(node
@@ -13910,7 +14081,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "59")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -13968,7 +14139,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "60")
 			(name "5V")
 			(class "Default")
 			(node
@@ -14202,6 +14373,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "TP6")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U1")
 				(pin "1")
 				(pinfunction "FB_1")
@@ -14221,7 +14398,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "61")
 			(name "20V")
 			(class "Default")
 			(node
@@ -14428,7 +14605,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "62")
 			(name "CHARGER")
 			(class "Default")
 			(node
@@ -14449,7 +14626,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "63")
 			(name "GND")
 			(class "Default")
 			(node
@@ -14945,6 +15122,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "TP8")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "U1")
 				(pin "4")
 				(pinfunction "GND_4")
@@ -14981,7 +15164,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "64")
 			(name "HEARD1")
 			(class "Default")
 			(node
@@ -14998,7 +15181,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "65")
 			(name "HEARD2")
 			(class "Default")
 			(node
@@ -15015,7 +15198,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "66")
 			(name "HEARD3")
 			(class "Default")
 			(node
@@ -15032,7 +15215,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "67")
 			(name "HEARD4")
 			(class "Default")
 			(node
@@ -15049,7 +15232,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "68")
 			(name "LED_DATA")
 			(class "Default")
 			(node
@@ -15071,7 +15254,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "69")
 			(name "Net-(D101-DOUT)")
 			(class "Default")
 			(node
@@ -15088,7 +15271,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "70")
 			(name "Net-(D102-DOUT)")
 			(class "Default")
 			(node
@@ -15105,7 +15288,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "71")
 			(name "Net-(D103-DOUT)")
 			(class "Default")
 			(node
@@ -15122,7 +15305,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "72")
 			(name "Net-(D201-DOUT)")
 			(class "Default")
 			(node
@@ -15139,7 +15322,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "73")
 			(name "Net-(D202-DOUT)")
 			(class "Default")
 			(node
@@ -15156,7 +15339,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "74")
 			(name "Net-(D203-DOUT)")
 			(class "Default")
 			(node
@@ -15173,7 +15356,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "75")
 			(name "Net-(D301-DOUT)")
 			(class "Default")
 			(node
@@ -15190,7 +15373,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "76")
 			(name "Net-(D302-DOUT)")
 			(class "Default")
 			(node
@@ -15207,7 +15390,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "77")
 			(name "Net-(D303-DOUT)")
 			(class "Default")
 			(node
@@ -15224,7 +15407,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "78")
 			(name "Net-(D401-DOUT)")
 			(class "Default")
 			(node
@@ -15241,7 +15424,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "79")
 			(name "Net-(D402-DOUT)")
 			(class "Default")
 			(node
@@ -15258,7 +15441,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "80")
 			(name "Net-(D403-DOUT)")
 			(class "Default")
 			(node
@@ -15275,7 +15458,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "81")
 			(name "PING")
 			(class "Default")
 			(node
@@ -15310,11 +15493,16 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "82")
 			(name "TEMP_ADC")
 			(class "Default")
 			(node
 				(ref "C14")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R13")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -15328,17 +15516,6 @@
 				(pin "2")
 				(pinfunction "ADC_2")
 				(pintype "input")
-			)
-		)
-		(net
-			(code "82")
-			(name "unconnected-(D404-DOUT-Pad2)")
-			(class "Default")
-			(node
-				(ref "D404")
-				(pin "2")
-				(pinfunction "DOUT_2")
-				(pintype "output+no_connect")
 			)
 		)
 		(net

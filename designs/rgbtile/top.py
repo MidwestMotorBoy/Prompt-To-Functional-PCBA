@@ -14,14 +14,14 @@ declare(bus, kind="power", current_a=1.65, max_v=21, normal_v=20)        # 21 V:
 declare(v5, kind="power", current_a=1.0, max_v=5.2, normal_v=5.05)
 declare(v3, kind="power", current_a=0.5, max_v=3.4, normal_v=3.35)       # AP2112K 3.3 V + 1.5 %; 0.5 A peak in the module's data sheet, about 0.08 A on average
 tx_h, rx_h, txd = Net("SET_TX"), Net("SET_RX"), Net("MCU_TX"); volts(3.6, tx_h, rx_h, txd)
-temp, adc, din3, data = Net("TEMP"), Net("TEMP_ADC"), Net("LED_DATA_3V3"), Net("LED_DATA"); volts(3.4, din3); volts(3.4, temp, normal=0.2); volts(1.0, adc, normal=0.2); volts(5.2, data, normal=5.05)
+temp, adc, din3, data = Net("TEMP"), Net("TEMP_ADC"), Net("LED_DATA_3V3"), Net("LED_DATA"); volts(3.4, din3); volts(3.4, temp, normal=0.6); volts(1.07, adc, normal=0.2); volts(5.2, data, normal=5.05)
 declare(din3, kind="switching", swing_v=3.3, edge_ns=5); declare(data, kind="switching", swing_v=5, edge_ns=5)
 
 R10K, R100, R470 = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C22775", MPN="0603WAF1000T5E"), dict(LCSC="C23179", MPN="0603WAF4700T5E")
 R100K, R75K = dict(LCSC="C25803", MPN="0603WAF1003T5E"), dict(LCSC="C23242", MPN="0603WAF7502T5E")
 C100N, C1U, C10U, C22U = dict(LCSC="C14663", MPN="CC0603KRX7R9BB104"), dict(LCSC="C15849", MPN="CL10A105KB8NNNC"), dict(LCSC="C15850", MPN="CL21A106KAYNNNE"), dict(LCSC="C45783", MPN="CL21A226MAQNNNE")
 ping, heard = Net("PING"), [Net(f"HEARD{k}") for k in range(1, 5)]; volts(23.7, ping); volts(3.4, *heard)
-def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm" if k in (2, 4) else "TestPoint:TestPoint_Pad_D1.5mm")[1] += net       # 20 V and ground are plated holes: a wire for the first power-up can be soldered in
+def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm" if k in (2, 4, 6, 7, 8) else "TestPoint:TestPoint_Pad_D1.5mm")[1] += net       # 20 V and ground are plated holes: a wire for the first power-up can be soldered in
 
 with block("Sides"):
     for k in range(1, 5): section(f"Side {k}"); side(k, bus, gnd, ping, heard[k - 1])
@@ -92,14 +92,14 @@ with block("Controller"):
     R("R25", "1k 1%", "0603", cts, boot, LCSC="C21190", MPN="0603WAF1001T5E"); R("R26", "1k 1%", "0603", rts, en, LCSC="C21190", MPN="0603WAF1001T5E")       # a cable that drives its CTS or RTS line hard cannot hurt the module
     heat("U4", 0.26, "3.3 V x 0.08 A on average")
 
-    section("Says its number to the neighbors")      # one dip on all four DETECT lines for each rising edge of GPIO16. C15 passes edges only, so a pin that stays high cannot hold the sides off
+    section("Says its number to the neighbors")      # one dip on all four DETECT lines for each rising edge of GPIO16. C15 passes edges only, so a pin that stays high cannot hold the sides off. A train of 40 us every 200 us can (sim/hold_off.py): the park with the charger uses it to restart or switch off all others, and when its module stops, the train stops and the sides come back
     b1, b2 = Net("SAY_EDGE"), Net("SAY_BASE"); volts(3.4, b1, b2)
-    C("C15", "10n 50V", "0603", say, b1, LCSC="C57112", MPN="0603B103K500NT"); R("R14", "1k 1%", "0603", b1, b2, LCSC="C21190", MPN="0603WAF1001T5E"); R("R15", "1M 1%", "0603", b2, gnd, LCSC="C22935", MPN="0603WAF1004T5E")
+    C("C15", "10n 50V", "0603", say, b1, LCSC="C57112", MPN="0603B103K500NT"); R("R14", "1k 1%", "0603", b1, b2, LCSC="C21190", MPN="0603WAF1001T5E"); R("R15", "10k 1%", "0603", b2, gnd, Notes="resets C15 within 0.1 ms, so a fast train of edges can hold the sides off; with 1M it could not", **R10K)
     w = part("Transistor_BJT", "MMBT3904", "Q5", "MMBT3904", "Package_TO_SOT_SMD:SOT-23", LCSC="C20526", MPN="MMBT3904(RANGE:100-300)"); w["B"] += b2; w["E"] += gnd; w["C"] += ping
 
-    section("Temperature")                       # RT1 to 3.3 V, R13 to ground: 0.14 V at 25 C, 0.41 V at 50 C, 0.60 V at 60 C. The module's input reads 0 to 1 V, so above 78 C it only says "very hot". An open RT1 or a broken track reads 0 V, which the firmware takes as a fault
+    section("Temperature")                       # RT1 and R24 to 3.3 V, R13 to ground: 0.13 V at 25 C, 0.32 V at 50 C, 0.42 V at 60 C at the module, whose input reads 0 to 1 V. An open RT1, R24 or track reads 0 V, which the firmware takes as a fault; an open R13 reads as very hot. Both turn the LEDs off
     t = part("Device", "Thermistor_NTC", "RT1", "100k NTC B4250", "Resistor_SMD:R_0402_1005Metric", LCSC="C95942", MPN="SDNT1005X104F4250FTF"); t[1] += v3; t[2] += temp
-    R("R13", "4.7k 1%", "0603", temp, gnd, LCSC="C23162", MPN="0603WAF4701T5E"); R("R24", "10k 1%", "0603", temp, adc, Notes="a shorted RT1 puts 3.3 V on TEMP; R24 keeps the current into the 1 V input under 0.4 mA", **R10K); C("C14", "100n 50V", "0603", adc, gnd, serves="U4.ADC", **C100N)
+    R("R24", "10k 1%", "0603", temp, adc, Notes="part of the divider: a shorted RT1 gives 1.06 V at the module and not 3.3 V", **R10K); R("R13", "4.7k 1%", "0603", adc, gnd, LCSC="C23162", MPN="0603WAF4701T5E"); C("C14", "100n 50V", "0603", adc, gnd, serves="U4.ADC", **C100N)
 
     section("Button")
     b = part("Switch", "SW_Push", "SW1", "BUTTON", "Button_Switch_SMD:SW_SPST_TS-1088-xR020", LCSC="C720477", MPN="TS-1088-AR02016", ByHand="on the underside, so that a finger reaches it in a finished park"); b[1] += boot; b[2] += gnd
@@ -122,10 +122,13 @@ for row, count in enumerate((4, 4, 4, 4), 1):
             if i == 1: section(f"LEDs, row {row}")
             n = 100 * row + i; led = part("LED", "WS2812B", f"D{n}", "XL-5050RGBC", "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm", LCSC="C22461793", MPN="XL-5050RGBC-2812B-S", Notes="C5181320 (SKC6812RGBW-BW, with a real white) fits the same pads, turned by half a turn")
             led["VDD"] += v5; led["VSS"] += gnd; led["DIN"] += chain
-            if n == 404: led["DOUT"] += NC
-            else: chain = Net(f"DO{n}"); declare(chain, kind="switching", swing_v=5, edge_ns=20, max_v=5.2, normal_v=5.05); led["DOUT"] += chain
+            chain = Net(f"DO{n}"); declare(chain, kind="switching", swing_v=5, edge_ns=20, max_v=5.2, normal_v=5.05); led["DOUT"] += chain
             C(f"C{n}", "100n 50V", "0603", v5, gnd, serves=f"D{n}.VDD", **C100N)
             heat(f"D{n}", 0.08, "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted", pads=["1", "3"])
+
+with block("Light in the model"):                 # Logan, 2027-01-02: three holes for later. More LEDs of the same kind, lit by the same chain and counted by the same current limit
+    section("More LEDs, later")
+    for k, n, v in ((6, v5, "5V OUT"), (7, chain, "LED OUT"), (8, gnd, "GND OUT")): tp(k, n, v)
 
 if __name__ == "__main__":
     comps, nets = build(sys.argv[1] if len(sys.argv) > 1 else "out"); print(len(comps), "parts,", len(nets), "nets")

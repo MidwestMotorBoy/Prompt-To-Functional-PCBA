@@ -15,3 +15,6 @@ def draw(s):
         s.pwr("5V", (X[0], y + 7)); s.gnd("GND", (X[-1], y + 13))
     s.lab("LED_DATA", "D101.DIN", "l")
     for r, q in (("D104", "D201"), ("D204", "D301"), ("D304", "D401")): s.lab("DO" + r[1:], r + ".DOUT", "r"); s.lab("DO" + r[1:], q + ".DIN", "l")
+    s.title("More LEDs, later", 143, 76); s.add("TP7", 146, 81, text="t"); s.w("D404.DOUT", (146, 84.5)); s.w((146, 84.5), (146, 81)); s.lab("DO404", (140.3, 84.5), "r")
+    for x, k, n in ((152, 6, "5V"), (158, 8, "GND")): s.add(f"TP{k}", x, 81, text="t"); s.w((x, 81), (x, 82)); s.gnd(n, (x, 82)) if n == "GND" else s.lab(n, (x, 82), "d")
+    s.para("Three bare holes, data, 5 V and ground, for a few more LEDs of this kind inside the model.", 143, 90, 16)

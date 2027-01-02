@@ -59,26 +59,43 @@ struct Listener {
 
 enum : uint8_t { NOBODY = 0, WAITING = 1, PARK = 2, SILENT = 3 };
 struct Side { uint8_t state; uint8_t id[3]; uint32_t num() const { return ((uint32_t)id[0] << 16) | ((uint32_t)id[1] << 8) | id[2]; } void set(uint32_t n) { id[0] = n >> 16; id[1] = n >> 8; id[2] = n; } };
-struct Packet { char magic[4]; uint8_t id[3]; uint8_t charger; Side side[4]; char name[24]; };                  // what every park broadcasts. charger: bit 0 while a charger gives this park 20 V, bit 1 while it heats with its LEDs off
-static_assert(sizeof(Packet) == 48, "packet size");
+// What every park broadcasts. charger: bit 0 while a charger gives this park 20 V, bit 1 while it heats with its LEDs off; the other bits are free and must be ignored.
+// The first 48 bytes never change. New fields go to the end, and a receiver takes any length from 48 up, so old and new firmware keep seeing each other.
+struct Packet { char magic[4]; uint8_t id[3]; uint8_t charger; Side side[4]; char name[24]; uint8_t version, dim; int8_t rssi; uint8_t spare; uint32_t ms; };      // dim: 255 full light, 0 off for heat. ms: since start
+static constexpr int PACKET_MIN = 48;
+static_assert(sizeof(Packet) == 56, "packet size");
 
-struct Entry { uint32_t id, ip, seen; Side side[4]; char name[24]; int8_t x, y; uint8_t turn, charger, bad; bool placed, mine; uint32_t badMs[4]; };      // mine: joined to this park, not another set on the same Wi-Fi. bad: bit k for a bad contact on side k
+struct Entry { uint32_t id, ip, seen; Side side[4]; char name[24]; int8_t x, y; uint8_t turn, charger, bad, version, dim; int8_t rssi; bool placed, mine; uint32_t badMs[4], quietMs; };      // mine: joined to this park, not another set on the same Wi-Fi. bad: bit k for a bad contact on side k
 struct Table {
-  static constexpr int MAX = 24; static constexpr uint32_t EXPIRE_MS = 45000, FRESH_MS = 30000, BAD_MS = 60000;
-  enum : uint8_t { CHARGER = 1, HOT = 2 };
+  static constexpr int MAX = 24; static constexpr uint32_t GONE_MS = 45000, EXPIRE_MS = 90000, HOT_KEEP_MS = 600000, FRESH_MS = 30000, BAD_MS = 60000, QUIET_MS = 120000;
+  enum : uint8_t { CHARGER = 1, HOT = 2, KNOWN = 3 };
   Entry e[MAX]; int n = 0; bool odd = false;       // odd: the sides contradict each other
   int find(uint32_t id) const { for (int i = 0; i < n; i++) if (e[i].id == id) return i; return -1; }
+  bool take(const uint8_t* data, int len, uint32_t ip, uint32_t now) {      // as it came over Wi-Fi: short ones from older firmware are filled with zeros, longer ones from newer firmware cut
+    if (len < PACKET_MIN) return false;
+    Packet p; memset(&p, 0, sizeof(p)); memcpy(&p, data, len < (int)sizeof(p) ? len : (int)sizeof(p)); return take(p, ip, now);
+  }
   bool take(const Packet& p, uint32_t ip, uint32_t now) {       // true: something changed
     if (memcmp(p.magic, "PKM1", 4)) return false;
     uint32_t id = ((uint32_t)p.id[0] << 16) | ((uint32_t)p.id[1] << 8) | p.id[2]; int i = find(id); bool fresh = i < 0;
     if (!id) return false;
     if (fresh && n == MAX) { int k = -1; for (int j = 0; j < n; j++) if (!e[j].mine && (k < 0 || e[j].seen - now > e[k].seen - now)) k = j; if (k < 0) return false; e[k] = e[--n]; }      // full: a park of another set makes room
     if (fresh) { i = n++; memset(&e[i], 0, sizeof(Entry)); e[i].id = id; }
-    bool ch = fresh || memcmp(e[i].side, p.side, sizeof(p.side)) || strncmp(e[i].name, p.name, 23) || e[i].ip != ip || e[i].charger != p.charger;
-    e[i].charger = p.charger; e[i].ip = ip; e[i].seen = now; memcpy(e[i].side, p.side, sizeof(p.side)); memcpy(e[i].name, p.name, 24); e[i].name[23] = 0;
+    bool ch = fresh || memcmp(e[i].side, p.side, sizeof(p.side)) || strncmp(e[i].name, p.name, 23) || e[i].ip != ip || ((e[i].charger ^ p.charger) & KNOWN);
+    e[i].charger = p.charger & KNOWN; e[i].version = p.version; e[i].dim = p.dim; e[i].rssi = p.rssi; e[i].ip = ip; e[i].seen = now; memcpy(e[i].side, p.side, sizeof(p.side)); memcpy(e[i].name, p.name, 24); e[i].name[23] = 0;
     return ch;
   }
-  bool drop(uint32_t now) { bool ch = false; for (int i = 0; i < n;) if (now - e[i].seen > EXPIRE_MS) { e[i] = e[--n]; ch = true; } else i++; return ch; }
+  void only(uint32_t id) { int i = find(id); if (i >= 0) { e[0] = e[i]; n = 1; } else n = 0; }
+  // A park that went quiet leaves the map after 45 s when no neighbor feels it any more, and after 90 s otherwise: lost packets alone must not take it away. A park that was heating stays listed for 10 minutes.
+  bool drop(uint32_t now) {
+    bool ch = false;
+    for (int i = 0; i < n;) {
+      uint32_t age = now - e[i].seen; bool felt = false;
+      if (age > GONE_MS) for (int j = 0; j < n; j++) if (j != i && now - e[j].seen < FRESH_MS) for (const Side& s : e[j].side) felt |= s.state == PARK && s.num() == e[i].id;
+      if (age > (e[i].charger & HOT ? HOT_KEEP_MS : felt ? EXPIRE_MS : GONE_MS)) { e[i] = e[--n]; ch = true; } else i++;
+    }
+    return ch;
+  }
   // Sides 0 to 3 run clockwise from the top, seen from above. turn: quarter turns clockwise. x to the right, y to the front.
   // The park with the charger comes first, turned so that its USB-C side, side 0, is at the back. Without one, or with two, the lowest number comes first.
   // Only parks joined to park me count, so two sets on one Wi-Fi do not mix.
@@ -117,7 +134,9 @@ struct Table {
     for (int i = 0; i < n; i++) {
       uint8_t was = e[i].bad; e[i].bad = 0;
       for (int s = 0; s < 4; s++) {
-        int b = e[i].side[s].state == PARK && now - e[i].seen < FRESH_MS ? find(e[i].side[s].num()) : -1; bool open = b >= 0 && now - e[b].seen < FRESH_MS, nobody = false;
+        int b = e[i].side[s].state == PARK ? find(e[i].side[s].num()) : -1; bool open = b >= 0, nobody = false;
+        if (open && (now - e[i].seen >= FRESH_MS || now - e[b].seen >= FRESH_MS)) { e[i].bad |= was & (1 << s); continue; }      // old news: neither starts an alarm nor ends one
+        if (open && !e[i].mine && !e[b].mine) open = false;                     // another set on the same Wi-Fi looks after itself
         for (int k = 0; open && k < 4; k++) { const Side& o = e[b].side[k]; if (o.state == NOBODY) nobody = true; else if (o.state != PARK || o.num() == e[i].id) open = false; }      // WAITING or SILENT could be us
         if (!open || !nobody) { e[i].badMs[s] = 0; continue; }
         if (!e[i].badMs[s]) e[i].badMs[s] = now | 1;
@@ -129,7 +148,20 @@ struct Table {
   }
   bool anyBad() const { for (int i = 0; i < n; i++) if (e[i].bad) return true; return false; }
   int chargers() const { int c = 0; for (int i = 0; i < n; i++) c += e[i].mine && (e[i].charger & CHARGER); return c; }
-  bool anyHot() const { for (int i = 0; i < n; i++) if (e[i].charger & HOT) return true; return false; }
+  int hot() const { for (int i = 0; i < n; i++) if (e[i].charger & HOT) return i; return -1; }              // any set: a safety message
+  bool ours(int i) const { if (e[i].mine) return true; for (const Side& s : e[i].side) { int b = s.state == PARK ? find(s.num()) : -1; if (b >= 0 && e[b].mine) return true; } return false; }      // also over a joint that works one way only
+  int ourHot(uint32_t not_id = 0) const { for (int i = 0; i < n; i++) if ((e[i].charger & HOT) && e[i].id != not_id && ours(i)) return i; return -1; }
+  // A side with power behind it but no number for two minutes more: a park whose module is dead, and with it its heat guard. Not in the first five minutes, when parks are still being set up. Returns the park that feels it
+  int quiet(uint32_t now) {
+    int r = -1;
+    for (int i = 0; i < n; i++) {
+      bool q = false; for (const Side& s : e[i].side) q |= s.state == SILENT;
+      if (!q || !e[i].mine) { e[i].quietMs = 0; continue; }
+      if (!e[i].quietMs) e[i].quietMs = now | 1;
+      if (now - e[i].quietMs + 1 > QUIET_MS && now > 300000) r = i;
+    }
+    return r;
+  }
 };
 
 }  // namespace parkmap

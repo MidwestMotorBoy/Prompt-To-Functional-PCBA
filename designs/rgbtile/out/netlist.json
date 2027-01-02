@@ -1218,7 +1218,7 @@
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 115,
+   "order": 116,
    "section": "Temperature",
    "value": "4.7k 1%"
   },
@@ -1237,14 +1237,15 @@
   "R15": {
    "block": "Controller",
    "fields": {
-    "LCSC": "C22935",
-    "MPN": "0603WAF1004T5E"
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "resets C15 within 0.1 ms, so a fast train of edges can hold the sides off; with 1M it could not"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "order": 112,
    "section": "Says its number to the neighbors",
-   "value": "1M 1%"
+   "value": "10k 1%"
   },
   "R16": {
    "block": "Controller",
@@ -1361,11 +1362,11 @@
    "fields": {
     "LCSC": "C25804",
     "MPN": "0603WAF1002T5E",
-    "Notes": "a shorted RT1 puts 3.3 V on TEMP; R24 keeps the current into the 1 V input under 0.4 mA"
+    "Notes": "part of the divider: a shorted RT1 gives 1.06 V at the module and not 3.3 V"
    },
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
-   "order": 116,
+   "order": 115,
    "section": "Temperature",
    "value": "10k 1%"
   },
@@ -1907,6 +1908,33 @@
    "section": "Test points",
    "value": "LED DATA"
   },
+  "TP6": {
+   "block": "Light in the model",
+   "fields": {},
+   "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 162,
+   "section": "More LEDs, later",
+   "value": "5V OUT"
+  },
+  "TP7": {
+   "block": "Light in the model",
+   "fields": {},
+   "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 163,
+   "section": "More LEDs, later",
+   "value": "LED OUT"
+  },
+  "TP8": {
+   "block": "Light in the model",
+   "fields": {},
+   "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+   "lib": "Connector:TestPoint",
+   "order": 164,
+   "section": "More LEDs, later",
+   "value": "GND OUT"
+  },
   "U1": {
    "block": "Power",
    "fields": {
@@ -1972,10 +2000,6 @@
   }
  },
  "nc": [
-  [
-   "D404",
-   "2"
-  ],
   [
    "U4",
    "10"
@@ -2376,6 +2400,10 @@
     "1"
    ],
    [
+    "TP6",
+    "1"
+   ],
+   [
     "U1",
     "1"
    ],
@@ -2690,6 +2718,16 @@
    [
     "D404",
     "4"
+   ]
+  ],
+  "DO404": [
+   [
+    "D404",
+    "2"
+   ],
+   [
+    "TP7",
+    "1"
    ]
   ],
   "EDGE1": [
@@ -3284,6 +3322,10 @@
     "1"
    ],
    [
+    "TP8",
+    "1"
+   ],
+   [
     "U1",
     "4"
    ],
@@ -3778,10 +3820,6 @@
   ],
   "TEMP": [
    [
-    "R13",
-    "1"
-   ],
-   [
     "R24",
     "1"
    ],
@@ -3793,6 +3831,10 @@
   "TEMP_ADC": [
    [
     "C14",
+    "1"
+   ],
+   [
+    "R13",
     "1"
    ],
    [

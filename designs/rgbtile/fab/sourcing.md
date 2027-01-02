@@ -3,7 +3,7 @@
 Order size 5 boards. Catalogue snapshot 2026-12-31T11:58 (pcbparts-mcp 5d705b1, basic list 2026-12-31). Live checks override the snapshot when newer.
 Nothing here was ordered or quoted; the fee lines are an estimate from JLC's published fee sheet.
 
-45 lines: 0 FAIL, 9 warn.
+47 lines: 0 FAIL, 9 warn.
 
 ## Warnings
 
@@ -23,14 +23,14 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 |---|---|---|
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
-| loading | $24.56 | $59.67 |
+| loading | $24.56 | $58.14 |
 | joints | $3.16 | $3.16 |
 | hand solder | $0.00 | $0.00 |
-| parts | $35.22 | $35.22 |
-| total | $72.65 | $131.82 |
-| per board | $14.53 | $26.36 |
+| parts | $35.21 | $35.21 |
+| total | $72.64 | $130.28 |
+| per board | $14.53 | $26.06 |
 
-39 SMT lines (8 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1975 SMT joints, 0 through-hole lines.
+38 SMT lines (8 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1975 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
@@ -56,10 +56,9 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | Q51,Q52,Q53,Q54,Q7 | MMBT3906 | C7420354 | preferred | 372858 | 30 | ok |
 | R1,R18,R22,R414,R424,R434,R444,R9 | 100k 1% | C25803 | basic | 13844111 | 50 | ok |
 | R10,R23 | 100R 1% | C22775 | basic | 12635992 | 20 | ok |
-| R11,R2,R24,R412,R422,R432,R442,R5,R8 | 10k 1% | C25804 | basic | 46853454 | 55 | ok |
+| R11,R15,R2,R24,R412,R422,R432,R442,R5,R8 | 10k 1% | C25804 | basic | 46853454 | 60 | ok |
 | R13,R418,R428,R438,R448 | 4.7k 1% | C23162 | basic | 19321178 | 35 | ok |
 | R14,R25,R26 | 1k 1% | C21190 | basic | 29062547 | 25 | ok |
-| R15 | 1M 1% | C22935 | basic | 4978705 | 15 | ok |
 | R16 | 10k 1% | C25744 | basic | 33557068 | 20 | ok |
 | R17 | 120k 1% | C25808 | basic | 996318 | 15 | ok |
 | R19 | 18k 1% | C25810 | basic | 742142 | 15 | ok |
@@ -77,6 +76,9 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | TP3 | 3V3 | - | - | - | - | no part |
 | TP4 | GND | - | - | - | - | no part |
 | TP5 | LED DATA | - | - | - | - | no part |
+| TP6 | 5V OUT | - | - | - | - | no part |
+| TP7 | LED OUT | - | - | - | - | no part |
+| TP8 | GND OUT | - | - | - | - | no part |
 | U1 | AP63205 | C2071056 | extended | 31606 | 7 | warn |
 | U3 | AMS1117-3.3 | C6186 | basic | 700046 | 5 | ok |
 | U4 | ESP-12F | C19949064 | extended | 2741 | 7 | warn |

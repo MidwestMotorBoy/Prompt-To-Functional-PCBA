@@ -113,7 +113,11 @@ pt("U5", 17.0, 16.5, 90); pt("C9", 14.5, 16.3, -90); tr("5V", .4, (16.05, 15.36)
 pt("R10", 22.2, 16.4); tr("LED_DATA_5V", .25, (17.95, 15.36), (20.3, 15.36), (21.38, 16.4)); pt("TP5", 25.4, 16.4); tr("LED_DATA", .25, (23.03, 16.4), (25.4, 16.4), (28.5, 19.5), (28.5, 21.9), I_(101))
 # thermistor between two LEDs at the right, as far from the module as it gets; its divider sits beside the module's input, the line between them on the bottom under ground
 q0, s0, s1 = (20.0, -19.9), (-16.2, -30.4), (20.6, -16.6); pt("RT1", 22.0, -16.6, 180); tr("3V3", .4, v8, (-10.2, -19.9), q0); tr("3V3", .3, q0, (22.51, -17.39), (22.51, -16.6)); tr("TEMP", .25, (21.49, -16.6), s1); via("TEMP_ADC", s0, d=.5); via("TEMP", tv := (-12.5, -26.7), s1, d=.5)
-tr("TEMP_ADC", .25, pad(2), (-18.71, -32.91), s0, layer=B); tr("TEMP", .25, tv, (-7.7, -21.9), (15.3, -21.9), s1, layer=B); pt("C14", -14.2, -30.0); pt("R24", -14.2, -28.4, 180); pt("R13", -14.2, -26.9, 180); tr("TEMP_ADC", .25, s0, (-15.8, -30.0), (-15.03, -30.0), (-15.03, -28.4)); gnd((-13.37, -30.0), (-12.3, -29.2)); tr("TEMP", .25, (-13.37, -28.4), (-13.37, -26.9), tv);
+tr("TEMP_ADC", .25, pad(2), (-18.71, -32.91), s0, layer=B); tr("TEMP", .25, tv, (-7.7, -21.9), (15.3, -21.9), s1, layer=B); pt("C14", -14.2, -30.0); pt("R24", -14.2, -28.4, 180); pt("R13", -14.2, -26.9); tr("TEMP_ADC", .25, s0, (-15.8, -30.0), (-15.03, -30.0), (-15.03, -26.9)); gnd((-13.37, -30.0), (-12.3, -29.2)); tr("TEMP", .25, (-13.37, -28.4), (-12.5, -27.55), tv)
+# three holes for a light inside the model, above the last LED: 5 V, the chain's next data, ground
+h6, h7, h8 = (29.9, -29.3), (27.4, -29.3), (24.9, -29.3); pt("TP6", *h6); pt("TP7", *h7); pt("TP8", *h8)
+tr("5V", .8, h6, (29.6, -28.9), (29.6, -23.3)); tr("DO404", .25, D_(404), (D_(404)[0], -28.6), h7); gnd(h8, (23.4, -29.3), w=.6)
+texts += [("5V", 30.2, -30.95, .8), ("OUT", 27.5, -30.95, .8), ("GND", 24.4, -30.95, .8)]
 # ---- USB-C input, beside side 1 in the top right corner: socket, switch Q6 to the 20 V ring, clamp. The chip that asks for 20 V sits beyond the screw
 US = (26.6, -45.9); place["J1"] = (*US, 180)                         # mouth at y = -49.3, 1.5 mm behind the tile's face, out of reach of a neighbor's springs
 Z("VBUS", 27, box(20.2, -41.1, 31.0, -39.95), box(23.4, -41.1, 29.2, -38.5), box(26.4, -41.1, 29.2, -36.7), box(27.7, -43.3, 28.5, -41), box(24.7, -43.3, 25.5, -41))
@@ -143,7 +147,7 @@ pt("C15", -18.7, -28.0); pt("R14", -18.7, -29.5, 180); pt("R15", -18.7, -31.0); 
 tr("SAY_EDGE", .25, (-17.93, -28.0), (-17.93, -29.5)); tr("SAY_BASE", .25, (-19.47, -29.5), (-19.47, -31.0), (-19.65, -32.76)); gnd((-17.93, -31.0), (-16.7, -32.1)); tr("GND", .4, (-17.75, -32.76), (-16.7, -32.1))
 p0 = (-18.7, -35.9); via("PING", p0, d=.5); tr("PING", .25, (-18.7, -34.64), p0); pp(p0, (-18.7, -40.4), (-17.5, -41.6), (-14.5, -41.6), (-12.7, -43.4))
 for n_, l_, q_ in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbtile/layout/maplines.json"))): tr(n_, .2, *map(tuple, q_), layer=l_) if l_ else via(n_, tuple(q_), d=.5)          # found by layout/maproute.py
-texts += [("RGBTILE REV S", 3.6, 16.5, 1.3), ("USB-C 20V", 36.3, -41.9, .8), ("TEMP", 22.0, -18.0, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -28.0, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT: 5V POWER, 3.3V SIGNALS", 7.5, -20.9, 1.0, 0, 1),
+texts += [("RGBTILE REV T", 3.6, 16.5, 1.3), ("USB-C 20V", 36.3, -41.9, .8), ("TEMP", 22.0, -18.0, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -28.0, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT: 5V POWER, 3.3V SIGNALS", 7.5, -20.9, 1.0, 0, 1),
   ("BUTTON", -26.0, -4.8, .9, 0, 1), ("HOLD 10 S: FACTORY RESET", -9.9, -2.0, 1.1, 0, 1), ("PARK BOARD", 0, 13, 1.8, 0, 1), ("USB-C CHARGER WITH 20 V, 45 W AT MOST", 0, 18.7, 1.2, 0, 1), ("PLASTIC PINS, NO SCREWS", -30.9, -40.9, 1.0, 0, 1), ("NAME ____________", 0, 21.6, 1.5, 0, 1)]
 show = ["U1", "L1"]; refs = {"U1": (-2.2, -2.6), "L1": (5.4, 2.95)}
 def ring(p): return [[round(x, 4), round(y, 4)] for x, y in p.simplify(0.003).exterior.coords[:-1]]

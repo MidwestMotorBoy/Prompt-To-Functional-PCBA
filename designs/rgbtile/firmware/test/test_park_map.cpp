@@ -70,7 +70,7 @@ int main() {
   { // contacts that fail on one line only: park 1 hears park 0, park 0 does not hear park 1
     auto pk = [](uint32_t id, std::array<std::pair<int, uint32_t>, 4> sd, int ch = 0) { Packet k{}; memcpy(k.magic, "PKM1", 4); k.id[0] = id >> 16; k.id[1] = id >> 8; k.id[2] = id; k.charger = ch; for (int i = 0; i < 4; i++) { k.side[i].state = sd[i].first; k.side[i].set(sd[i].second); } return k; };
     std::pair<int, uint32_t> no{NOBODY, 0}, wait{WAITING, 0}; auto pa = [](uint32_t i) { return std::pair<int, uint32_t>{PARK, i}; };
-    Table t; uint32_t now = 5000; auto go = [&](Packet a, Packet b, int sec) { for (int i = 0; i < sec; i++, now += 1000) { if (i % 11 == 0) { t.take(a, 1, now); t.take(b, 2, now); } t.joints(now); } };
+    Table t; uint32_t now = 5000; auto go = [&](Packet a, Packet b, int sec) { for (int i = 0; i < sec; i++, now += 1000) { if (i % 11 == 0) { t.take(a, 1, now); t.take(b, 2, now); t.solve(1); } t.joints(now); } };
     go(pk(1, {no, pa(2), no, no}, 1), pk(2, {no, no, no, pa(1)}), 90); CHECK(!t.anyBad());                       // a good joint
     go(pk(1, {no, no, no, no}, 1), pk(2, {no, no, no, pa(1)}), 50); CHECK(!t.anyBad());
     go(pk(1, {no, no, no, no}, 1), pk(2, {no, no, no, pa(1)}), 20); CHECK(t.anyBad() && t.e[t.find(2)].bad == 8 && !t.e[t.find(1)].bad);
@@ -78,10 +78,18 @@ int main() {
     go(pk(1, {no, wait, no, no}, 1), pk(2, {no, no, no, pa(1)}), 90); CHECK(!t.anyBad());                       // it feels someone, number not heard yet
     go(pk(1, {pa(7), pa(8), pa(9), pa(5)}), pk(2, {no, no, no, pa(1)}), 90); CHECK(!t.anyBad());                // no free side: old news, not a contact
     t.take(pk(1, {no, no, no, no}), 1, now); for (int i = 0; i < 90; i++, now += 1000) { if (i % 11 == 0) t.take(pk(2, {no, no, no, pa(1)}), 2, now); t.joints(now); } CHECK(!t.anyBad());   // its Wi-Fi is gone: cannot tell
-    Table u; for (uint32_t i : {10u, 11u}) u.take(pk(i, {no, pa(21 - i), no, no}, 1), i, now); u.solve(10); CHECK(u.chargers() == 2); CHECK(!u.anyHot()); u.take(pk(10, {no, pa(11), no, no}, 3), 1, now); CHECK(u.anyHot());
+    Table u; for (uint32_t i : {10u, 11u}) u.take(pk(i, {no, pa(21 - i), no, no}, 1), i, now); u.solve(10); CHECK(u.chargers() == 2); CHECK(u.hot() < 0); u.take(pk(10, {no, pa(11), no, no}, 3), 1, now); CHECK(u.hot() == u.find(10) && u.ourHot() >= 0 && u.ourHot(10) < 0);
     u.take(pk(3, {no, no, pa(4), no}, 1), 3, now); u.take(pk(4, {pa(3), no, no, no}), 4, now); u.solve(4); CHECK(u.chargers() == 1 && u.e[u.find(3)].placed && !u.e[u.find(10)].placed);      // another set on the same Wi-Fi
     for (uint32_t i = 100; i < 160; i++) u.take(pk(i, {no, no, no, no}), i, now + i);
-    CHECK(u.n == Table::MAX && u.find(3) >= 0 && u.find(4) >= 0 && u.find(159) >= 0); }
+    CHECK(u.n == Table::MAX && u.find(3) >= 0 && u.find(4) >= 0 && u.find(159) >= 0);
+    { Table a, b; uint32_t m = 400000; auto bad1 = [&](Table& q) { q.take(pk(1, {no, no, no, no}, 1), 1, m); q.take(pk(2, {no, no, no, pa(1)}), 2, m); q.take(pk(50, {no, no, no, no}), 50, m); };      // another set's bad contact is not ours, unless we are part of it
+      for (int i = 0; i < 90; i++, m += 1000) { if (i % 11 == 0) { bad1(a); a.solve(50); bad1(b); b.solve(2); } a.joints(m); b.joints(m); } CHECK(!a.anyBad() && b.anyBad());
+      for (int i = 0; i < 45; i++, m += 1000) b.joints(m); CHECK(b.anyBad());                                          // three lost packets do not end the alarm
+      a.take(pk(7, {no, no, no, no}, 2), 7, m); a.solve(50); CHECK(a.hot() >= 0 && a.ourHot() < 0); a.drop(m + 200000); CHECK(a.hot() >= 0); a.drop(m + 700000); CHECK(a.hot() < 0); }
+    { Table q; uint32_t m = 400000; q.take(pk(1, {no, pa(2), no, no}, 1), 1, m); q.take(pk(2, {no, no, no, pa(1)}), 2, m); q.take(pk(1, {no, pa(2), no, no}, 1), 1, m + 60000); q.drop(m + 60000); CHECK(q.n == 2); q.take(pk(1, {no, no, no, no}, 1), 1, m + 61000); q.drop(m + 61000); CHECK(q.n == 1); }   // felt by a neighbor: stays; lifted out: gone
+    { Table q; uint32_t m = 400000; std::pair<int, uint32_t> dead{SILENT, 0}; int r = -1; for (int i = 0; i < 130; i++, m += 1000) { if (i % 11 == 0) { q.take(pk(1, {no, dead, no, no}, 1), 1, m); q.solve(1); } r = q.quiet(m); if (i == 100) CHECK(r < 0); } CHECK(r == q.find(1)); CHECK(q.quiet(200000) < 0); }
+    { Table q; Packet k = pk(9, {no, no, no, no}, 1 | 4 | 128); k.version = 7; k.rssi = -61; uint8_t raw[72] = {0}; memcpy(raw, &k, sizeof(k)); CHECK(!q.take(raw, 47, 9, 1) && !q.n); CHECK(q.take(raw, 48, 9, 1) && q.e[0].charger == 1 && q.e[0].version == 0);      // old, present and future lengths
+      CHECK(!q.take(raw, 56, 9, 2) && q.e[0].version == 7 && q.e[0].rssi == -61); CHECK(!q.take(raw, 64, 9, 3) && q.e[0].version == 7); } }
   printf("%d of %d maps right; %ld frames, %ld heard, %ld wrong\n", good, maps, f, h, wr); CHECK(good == maps && wr == 0);
   puts(bad ? "FAILED" : "park_map: all checks pass"); return bad;
 }

@@ -5,12 +5,30 @@ all four sides and its own USB-C socket. One charger in any park feeds the group
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev S | one per park, 96.8 mm across the sides | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbtile` rev T | one per park, 96.8 mm across the sides | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
 | `rgbpower` rev K | the separate USB-C board | not used any more, since park rev Q |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files), `card/` (the gold contact card of rev N, no longer used) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev T: what the 20 agent review asked for, and the first features
+Logan, 2027-01-02: asked for a review of faults "but what are things that we can make better", "a holistic standpoint", then chose "Fixes, 3 board changes, first features" (08:53 Chicago); LEDs stay RGB. Report: `docs/design-reviews/2027-01-02-rgbtile/REPORT.md`. Outline, mounting holes and plug places are those of rev S.
+- **R15 1M to 10k** (same line as the other 10k): C15 now empties between pulses, so a fast train of dips holds all four sides of a park off. `sim/hold_off.py`: gate held at 0.07 to 0.09 V in three corners, 5.2 V (useless) with 1M. Only the park with the charger uses it: "Restart the others" and "Others off" on the map page, and by itself when another park heats with its LEDs off. A hung module lets go after 1.5 s. It cannot cut off the charger park itself or a hard short.
+- **R13 below R24** (was above): 3.3 V, RT1, TEMP, R24, TEMP_ADC, R13. Three joints that used to fail as "cold" (LEDs stay on) now read 0 V, a fault. Shorted RT1: 1.06 V. 0.13 / 0.32 / 0.42 V at 25 / 50 / 60 C. **Needs the new firmware, `park-wled-16.0.1-rev2.bin`; the old file would switch off at about 60 C instead of 50.** Updates refuse to mix them (release name PARK2).
+- **TP6, TP7, TP8:** 5 V, data and ground after the last LED, for a few more LEDs of this kind inside the model. Board coordinates 29.9 / 27.4 / 24.9, 29.3 mm toward side 1. Count them in on WLED's LED page; the same current limit then covers them.
+- **Firmware:** brightness slider works all the way on white (the limit is now the top of the slider and comes back slowly, so effects do not pump); steadier dimming near the heat limit; the heat guard survives WLED's low-memory rescue; 15 s instead of 2 min for "still heating" above 60 C; lost Wi-Fi packets no longer clear an alarm or a park; another set's trouble does not dim this one; warns about a neighbor whose module is dead; LED signal well inside the data sheet; map message can grow without splitting old and new parks; 1 ms pause for the radio (what it saves is not measured).
+- **Trouble lights:** blue = no Wi-Fi yet; two red blinking LEDs = bad contact on that side; all red, slow = unplug; white blinking = "Find it".
+- **Map page** runs the set: all on, off, brightness, keep this look, find, rename, restart or switch off the others. Parks joined but missing on Wi-Fi are drawn dashed.
+- **`homeassistant/`:** one light for the set, warning to the phone, charger off at a heat alarm, map card. Ran in Home Assistant 2026.12.4 against made-up parks.
+- **The side plug, checked against Amphenol's own 6 way drawing (10120045-600 rev B), 3D model and specification GS-12-1079 rev D**, which Logan sent on 2027-01-02:
+  - Footprint: all eight pads, sizes and distances, are those of the drawing. Our tab ends 0.2 mm behind the body's front on purpose (drawing: flush), so that neighbors' boards cannot touch.
+  - Two of the maker's models joined back to back at 13.10 mm: only blades and forks meet, nothing else collides. The real plug fits the printed guide in the model.
+  - **Depth is less than read before:** blade and fork touch for boards 0 to 0.6 mm too far apart, not 0.8. The blade has a shallow waist that the fork sits in up to about 0.45 mm. This replaces the 0.8 mm in "Park rev R" below.
+  - Sideways lead-in 1.0 mm, as read before.
+  - Current: 3.5 A a contact with all six loaded (5 A is for 2 contacts). The set takes 1.3 A over two. Contact resistance at most 18 milliohm new, 23 aged; we had assumed 50.
+  - 10 joins, up to 30 N to join and at least 7.5 N to part: confirmed.
+- Tested on a computer only. Nothing has run on a board.
 
 ## Park rev S: what the 16 agent review asked for, and plugs you solder in a guide
 Logan, 2027-01-01: chose "Fix all, with a board update" (21:42 Chicago), and for the plugs: "If it's a significant cost reduction, I'm willing to do that. Before my issue was that it seemed like there was no really guide to making sure things were well aligned" (21:47). Outline, holes and plug places are those of rev R, so the print does not change.
@@ -51,7 +69,7 @@ Logan, 2027-01-01, 20:49 Chicago, chose "Real plug, same part on every side" ove
 - **Life: 10 joins promised (GS-12-1079), 20 at most (brochure).** Fine for a set that stays put, not for rearranging it weekly.
 - **Heat** (`sim/first_park.py`, as below, one side open; typical / worst): 10 parks 46 / 50 C at the thermistor, 53 / 67 C at the hottest spot; 19 parks 48 / 54 C, 55 / 72 C. One to four degrees more than rev Q, because the board is smaller. In the worst case the charger park now switches its LEDs off at the 50 C setting with 10 parks too.
 - **Cost:** about $111 / $138 / $200 / $330 for 3 / 5 / 10 / 19 parks, plus shipping the plugs to JLCPCB.
-- **Before any order:** read Amphenol's 6 way drawing (the footprint is stretched from the 4 way one, 10120045-400C); join two loose plugs from above, out of line, 50 times (`S6.PIN`, `S6.KNOCK`, `S6.MAKEBREAK` in the power-up plan).
+- **Before any order:** join two loose plugs from above, out of line, 50 times (`S6.PIN`, `S6.KNOCK`, `S6.MAKEBREAK` in the power-up plan).
 
 ## Park rev Q: USB-C on every park, no power board
 Logan, 2027-01-01, picked "USB-C on every park" over a separate power board. `rgbpower` is no longer part of the set.
@@ -216,15 +234,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - Raise the limit toward 60 C ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base. With solid rock 60 C would let PLA reach about 51 to 53 C. Logan has confirmed neither yet.
 
 ## Before an order
-- Spring pin C2826552 (BWCD-L6.5W2.0H2.0, BAT WIRELESS), since rev H, for cost: $0.05 each at 150, against $0.34 for C54930008. 1.5 A, under 30 milliohm, 30 V on the drawing (36 V in the table), 5,804 in stock on 2026-12-31. Soldered by hand, 12 per park and 3 on the power board: the pin lies flat on its pad and its 2.00 x 0.50 mm foot drops into a plated slot, which sets its position and takes the spring force. Hold all three of a side in a small jig.
-- Its data sheet does not give the full travel. The joint needs 1.15 mm of the 2.0 mm plunger with the faces touching. A pin of the same size from another maker (YTC1P-4520-01) works at 1.4 mm. Measure one before ordering boards, then do PIN, MAKEBREAK and KNOCK in `bringup/plan.md`. The drawing gives no rating for switching under load. Simulated, 1.2 to 1.4 A is broken and the gap sees about 9 V; joining is harder on the pin than pulling.
-- Tip 1.35 mm past the tile's face when free and axis 15.40 mm above the table, both as before. Made for 0 to 0.4 mm between faces; 0.3 mm or less is better. The barrel is 1.50 mm across (it was 1.53) and ends 1.35 mm outside the board edge (it was 0.85), still 0.65 mm inside the tile's face. The slot of 1.7 to 1.8 mm in the print stays right.
-- To go back to factory-placed pins: footprint `SidePin_YZ137915075F`, C54930008, no `ByHand` field.
-- `fab/` holds the factory files and `fab/ORDER-NOTES.md` the options to set. Nothing has been uploaded; JLCPCB's own check and the turn of every part in its preview are still to do.
-- `bringup/plan.md`: the first power-up, step by step. Same for the power board.
-- If JLCPCB asks for Standard assembly, the board also needs rails.
-- One screw, at the antenna corner, has to be plastic. The others may be metal (M3 x 16): ground copper starts 3.5 mm from the hole's center and 20 V copper 5.2 mm, both under the solder mask, so use heads or washers up to 6.5 mm across.
-- The cover's posts press on the underside, 8.4 mm across, at all four holes. No part, via, track or bare copper is there (nearest via 7.5 mm from the center). Three holes have masked ground copper from 3.5 mm out; the antenna corner has none within 12 mm. There the module ends 47 mm from the board's middle, 1.1 mm from the post: keep the post at 8.4 mm.
+Read `order-hold.md` (printed on top of `fab/ORDER-NOTES.md`) and the checks marked FIRST in `bringup/plan.md`. Nothing has been uploaded; JLCPCB's own check and the turn of every part in its preview are still to do. If JLCPCB asks for Standard assembly, the board also needs rails.
 
 ## Wi-Fi module
 - On the underside and left out of the factory's parts list: JLCPCB charges about $70 more per order of five to place parts on both sides, so Logan solders it by hand (2026-12-31): 22 pads, 2 mm apart. Solder it after the factory has placed the top side. For factory placement, delete the field `ByHand` at U4 in `top.py` and make `fab/` again; the top-only rule then needs Logan's word, because the gate fails on a bottom part.

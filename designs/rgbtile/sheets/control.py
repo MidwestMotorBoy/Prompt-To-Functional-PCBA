@@ -27,4 +27,4 @@ def draw(s):
     for k, p in ((3, "GPIO4"), (4, "GPIO5"), (2, "GPIO12"), (1, "GPIO14")): s.lab(f"HEARD{k}", "U4." + p, "r")
     y = 86; s.title("Says its number to the neighbors", 72, y - 7.5); s.w("U4.GPIO16", (71, s.at("U4.GPIO16")[1]), (71, y)); s.w((71, y), (75, y)); s.lab("SAY", (71.5, y), "r"); s.h("C15", y, 75, 81, text="t"); s.h("R14", y, 83, 89, text="t"); s.w((81, y), (83, y)); s.lab("SAY_EDGE", (82, y), "d")
     s.w((89, y), (93, y)); s.v("R15", 93, y, y + 6, text="l"); gnd(93, y + 6); s.add("Q5", 102, y, text=(105, y + 1, "l")); s.w((93, y), "Q5.B"); s.lab("SAY_BASE", (93, y), "r"); gnd(*s.at("Q5.E")); c = s.at("Q5.C"); s.w(c, (c[0], y - 4)); s.lab("PING", (c[0], y - 4), "r")
-    s.para("Each rising edge on SAY pulls PING down for some 20 µs. C15 lets only edges through, so a hung module cannot hold the sides off.", 72, y + 11, 34)
+    s.para("Each rising edge on SAY pulls PING down for some 20 µs. C15 lets only edges through, so a hung module cannot hold the sides off. A fast train of edges can: the park with the charger uses it to switch the others off.", 72, y + 11, 34)

@@ -2100,7 +2100,7 @@
    "fields": {
     "LCSC": "C25804",
     "MPN": "0603WAF1002T5E",
-    "Notes": "a shorted RT1 puts 3.3 V on TEMP; R24 keeps the current into the 1 V input under 0.4 mA",
+    "Notes": "part of the divider: a shorted RT1 gives 1.06 V at the module and not 3.3 V",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
@@ -2108,7 +2108,7 @@
    "props": {
     "LCSC": "C25804",
     "MPN": "0603WAF1002T5E",
-    "Notes": "a shorted RT1 puts 3.3 V on TEMP; R24 keeps the current into the 1 V input under 0.4 mA",
+    "Notes": "part of the divider: a shorted RT1 gives 1.06 V at the module and not 3.3 V",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -2589,20 +2589,22 @@
    }
   },
   "R15": {
-   "value": "1M 1%",
+   "value": "10k 1%",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lib": "Device:R",
    "sheet": "/Wi-Fi control/",
    "fields": {
-    "LCSC": "C22935",
-    "MPN": "0603WAF1004T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "resets C15 within 0.1 ms, so a fast train of edges can hold the sides off; with 1M it could not",
     "Footprint": "Resistor_SMD:R_0603_1608Metric",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "LCSC": "C22935",
-    "MPN": "0603WAF1004T5E",
+    "LCSC": "C25804",
+    "MPN": "0603WAF1002T5E",
+    "Notes": "resets C15 within 0.1 ms, so a fast train of edges can hold the sides off; with 1M it could not",
     "Sheetname": "Wi-Fi control",
     "Sheetfile": "control.kicad_sch",
     "ki_keywords": "R res resistor",
@@ -3460,6 +3462,57 @@
     "ki_keywords": "RGB LED NeoPixel addressable",
     "ki_fp_filters": "LED*WS2812*PLCC*5.0x5.0mm*P3.2mm*"
    }
+  },
+  "TP6": {
+   "value": "5V OUT",
+   "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/16 LEDs in one data chain/",
+   "fields": {
+    "Footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "16 LEDs in one data chain",
+    "Sheetfile": "leds.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP7": {
+   "value": "LED OUT",
+   "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/16 LEDs in one data chain/",
+   "fields": {
+    "Footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "16 LEDs in one data chain",
+    "Sheetfile": "leds.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP8": {
+   "value": "GND OUT",
+   "footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/16 LEDs in one data chain/",
+   "fields": {
+    "Footprint": "rgbset:TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "16 LEDs in one data chain",
+    "Sheetfile": "leds.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
   }
  },
  "nets": {
@@ -3497,6 +3550,18 @@
     "D401",
     "4",
     "DIN_4"
+   ]
+  ],
+  "/16 LEDs in one data chain/DO404": [
+   [
+    "D404",
+    "2",
+    "DOUT_2"
+   ],
+   [
+    "TP7",
+    "1",
+    "1_1"
    ]
   ],
   "/Four sides/DETECT1": [
@@ -4163,11 +4228,6 @@
   ],
   "/Power/TEMP": [
    [
-    "R13",
-    "1",
-    ""
-   ],
-   [
     "R24",
     "1",
     ""
@@ -4807,6 +4867,11 @@
    ],
    [
     "TP1",
+    "1",
+    "1_1"
+   ],
+   [
+    "TP6",
     "1",
     "1_1"
    ],
@@ -5482,6 +5547,11 @@
     "1_1"
    ],
    [
+    "TP8",
+    "1",
+    "1_1"
+   ],
+   [
     "U1",
     "4",
     "GND_4"
@@ -5755,6 +5825,11 @@
     ""
    ],
    [
+    "R13",
+    "1",
+    ""
+   ],
+   [
     "R24",
     "2",
     ""
@@ -5763,13 +5838,6 @@
     "U4",
     "2",
     "ADC_2"
-   ]
-  ],
-  "unconnected-(D404-DOUT-Pad2)": [
-   [
-    "D404",
-    "2",
-    "DOUT_2"
    ]
   ],
   "unconnected-(U4-CS0-Pad9)": [

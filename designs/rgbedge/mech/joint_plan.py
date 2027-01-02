@@ -1,4 +1,4 @@
-"""joint_plan.py <png>: two joined side plugs seen from above and from the side, to scale, from the sizes of Amphenol's 4 way drawing. Also checks on the plan that nothing of one board or plug lies above the other, so that a park can be lowered straight down."""
+"""joint_plan.py <png>: two joined side plugs seen from above and from the side, to scale, from the sizes of Amphenol's drawing 10120045-600. Also checks on the plan that nothing of one board or plug lies above the other, so that a park can be lowered straight down."""
 import sys, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MP
 from shapely.geometry import box, Polygon

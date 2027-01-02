@@ -644,6 +644,7 @@
   {
    "refs": [
     "R11",
+    "R15",
     "R2",
     "R24",
     "R412",
@@ -653,12 +654,12 @@
     "R5",
     "R8"
    ],
-   "qty": 9,
+   "qty": 10,
    "value": "10k 1%",
    "footprint": "R_0603_1608Metric",
    "lcsc": "C25804",
    "mpn": "0603WAF1002T5E",
-   "joints": 18,
+   "joints": 20,
    "tht": false,
    "status": "ok",
    "fail": [],
@@ -670,7 +671,7 @@
    "source": "snapshot 2026-12-31",
    "cat_mpn": "0603WAF1002T5E",
    "maker": "UNI-ROYAL(Uniroyal Elec)",
-   "need": 55,
+   "need": 60,
    "history": {
     "gone_dates": [
      "2026-06-17",
@@ -750,35 +751,6 @@
     "gone_recent": [],
     "min_stock_seen": 0,
     "events": 1
-   }
-  },
-  {
-   "refs": [
-    "R15"
-   ],
-   "qty": 1,
-   "value": "1M 1%",
-   "footprint": "R_0603_1608Metric",
-   "lcsc": "C22935",
-   "mpn": "0603WAF1004T5E",
-   "joints": 2,
-   "tht": false,
-   "status": "ok",
-   "fail": [],
-   "warn": [],
-   "suggest": [],
-   "stock": 4978705,
-   "type": "b",
-   "price": 0.0016,
-   "source": "snapshot 2026-12-31",
-   "cat_mpn": "0603WAF1004T5E",
-   "maker": "UNI-ROYAL(Uniroyal Elec)",
-   "need": 15,
-   "history": {
-    "gone_dates": [],
-    "gone_recent": [],
-    "min_stock_seen": null,
-    "events": 0
    }
   },
   {
@@ -1238,6 +1210,54 @@
   },
   {
    "refs": [
+    "TP6"
+   ],
+   "qty": 1,
+   "value": "5V OUT",
+   "footprint": "TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+   "lcsc": "",
+   "mpn": "",
+   "joints": 1,
+   "tht": false,
+   "status": "no part",
+   "fail": [],
+   "warn": [],
+   "suggest": []
+  },
+  {
+   "refs": [
+    "TP7"
+   ],
+   "qty": 1,
+   "value": "LED OUT",
+   "footprint": "TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+   "lcsc": "",
+   "mpn": "",
+   "joints": 1,
+   "tht": false,
+   "status": "no part",
+   "fail": [],
+   "warn": [],
+   "suggest": []
+  },
+  {
+   "refs": [
+    "TP8"
+   ],
+   "qty": 1,
+   "value": "GND OUT",
+   "footprint": "TestPoint_Hole_TopMask_D2.0mm_Drill1.0mm",
+   "lcsc": "",
+   "mpn": "",
+   "joints": 1,
+   "tht": false,
+   "status": "no part",
+   "fail": [],
+   "warn": [],
+   "suggest": []
+  },
+  {
+   "refs": [
     "U1"
    ],
    "qty": 1,
@@ -1398,12 +1418,12 @@
  ],
  "cost": {
   "boards": 5,
-  "parts": 35.22,
+  "parts": 35.21,
   "unpriced_lines": [],
   "smt_joints": 1975,
   "tht_joints": 0,
   "extended_lines": 8,
-  "smt_lines": 39,
+  "smt_lines": 38,
   "tht_lines": 0,
   "economic": {
    "setup": 8.18,
@@ -1411,19 +1431,19 @@
    "loading": 24.56,
    "joints": 3.16,
    "hand_solder": 0.0,
-   "parts": 35.22,
-   "total": 72.65,
+   "parts": 35.21,
+   "total": 72.64,
    "per_board": 14.53
   },
   "standard": {
    "setup": 25.56,
    "stencil": 8.21,
-   "loading": 59.67,
+   "loading": 58.14,
    "joints": 3.16,
    "hand_solder": 0.0,
-   "parts": 35.22,
-   "total": 131.82,
-   "per_board": 26.36
+   "parts": 35.21,
+   "total": 130.28,
+   "per_board": 26.06
   }
  },
  "fail": 0,

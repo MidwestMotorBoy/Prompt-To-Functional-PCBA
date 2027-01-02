@@ -23,7 +23,7 @@ for i, x in enumerate((-3, 0, 3), 1):
 P = {"housing": (h.union(pegs), black), "clip": (box(-1.7, 1.7, -1.9, -.4, 0, .05), tin), **P}; save("SideSpring_BAT-03P30H54Y", P)
 # genderless plug: body 21.0 x 4.35 x 3.7, fingers 4.4 long with a full round nose, blades and forks that meet 2.2 behind the tips. Front of the body at model y = -4.325
 yf = -4.325; nose = lambda x1, x2: (W("YZ").moveTo(yf + .1, .2).lineTo(yf - 2.65, .2).threePointArc((yf - 4.4, 1.95), (yf - 2.65, 3.7)).lineTo(yf + .1, 3.7).close().extrude(x2 - x1).translate((x1, 0, 0)))
-# every finger has 0.5 mm 45 degree corners on top and underneath (front view of Amphenol's 4 way drawing), the lead-in when a park is lowered
+# every finger has 0.5 mm 45 degree corners on top and underneath (front view of Amphenol's drawing 10120045-600), the lead-in when a park is lowered
 octa = lambda x1, x2, c1, c2: W("XZ", origin=(0, yf + 1, 0)).polyline([(x1 + c1, .2), (x2 - c2, .2), (x2, .2 + c2), (x2, 3.7 - c2), (x2 - c2, 3.7), (x1 + c1, 3.7), (x1, 3.7 - c1), (x1, .2 + c1)][0:8]).close().extrude(6)
 h = box(-10.5, 10.5, yf, .025, .2, 3.7).edges("|Y and >Z").fillet(.5).union(nose(-10.5, -9.05).intersect(octa(-10.5, -9.05, .001, .5))); b = f = None
 for x in (-4.5, 1.5, 7.5): h = h.union(nose(x - 1.45, x - .25).intersect(octa(x - 1.45, x - .25, .5, .5))).union(nose(x + .25, x + 1.45).intersect(octa(x + .25, x + 1.45, .5, .5))); q = box(x - .2, x - .08, yf - 3.0, yf + .1, 1, 2.8).union(box(x + .08, x + .2, yf - 3.0, yf + .1, 1, 2.8)); f = q if f is None else f.union(q)

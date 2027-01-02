@@ -1,17 +1,23 @@
-// park_map: WLED add-on for the park board, rgbtile rev Q or newer. The set finds its own map (rules in park_map.h):
+// park_map: WLED add-on for the park board, rgbtile rev T or newer. The set finds its own map (rules in park_map.h):
 // GPIO16 speaks this park's number to all four neighbors; GPIO14, 12, 4, 5 listen on sides 1 to 4; GPIO13 is high while a charger gives this park 20 V; UDP port 21326 shares what each park hears.
-// http://<any park>/map shows the map, /map.json gives it to other programs, and Home Assistant gets each park's place through MQTT.
+// http://<any park>/map shows the map and runs the set, /map.json gives it to other programs (../homeassistant reads it). With MQTT, Home Assistant also gets each park's place and a trouble sensor.
+// The park with the charger can switch off all others: a fast train of dips holds its four side switches off (board rev T: R15 10k; sim/hold_off.py). It is fed for 1.5 s at a time, so a hung module lets go by itself.
+// It does this when asked on the map page, and by itself when another park of the set heats with its LEDs off.
 #include "wled.h"
 #include "park_map.h"
 #include "map_page.h"
+#include <core_esp8266_waveform.h>
 extern "C" {
 #include "osapi.h"
 #include "os_type.h"
 }
 using namespace parkmap;
 extern volatile uint8_t parkCapMa;      // both in park_heat.cpp
-extern volatile bool parkUnplug;
-static constexpr uint8_t CAP_MA = 160, CAP_BAD_JOINT_MA = 40;
+extern volatile bool parkUnplug, parkSetHot;
+extern volatile uint8_t parkDim, parkBadSides;
+extern volatile uint32_t parkFindUntil;
+extern const uint8_t parkRev;
+static constexpr uint8_t CAP_MA = 160, CAP_BAD_JOINT_MA = 40, CAP_HOT_MA = 20;
 
 static constexpr uint8_t SAY_PIN = 16, HEAR_PIN[4] = {14, 12, 4, 5}, CHARGER_PIN = 13;
 static constexpr uint16_t MAP_PORT = 21326;
@@ -33,38 +39,63 @@ class ParkMapUsermod : public Usermod {
   Listener ear[4]; uint8_t readTo[4] = {0, 0, 0, 0};
   Table table; WiFiUDP udp;
   uint32_t me = 0, lastLook = 0, lastSay = 0, lastSend = 0, changed = 0, lastDrop = 0;
-  uint8_t charger = 0, chargerFor = 0; bool pinsOk = false, udpOn = false, sendSoon = false, hotSent = false; Side told[4] = {}; int8_t sentX = -2, sentY = -2;
+  uint8_t charger = 0, chargerFor = 0; bool pinsOk = false, udpOn = false, sendSoon = false, hotSent = false; Side told[4] = {}; int8_t sentX = -2, sentY = -2, sentFault = -1;
+  enum : uint8_t { NO = 0, RESTART = 1, OFF = 2, HEAT = 3, LET_GO = 4 };                                      // why the others are held off
+  volatile uint8_t want = NO; uint8_t held = NO; bool train = false; uint32_t heldMs = 0, fedMs = 0; char hotName[24] = ""; int quietAt = -1;
 
   Side sideNow(int k, uint32_t now) const { Side s{}; const Listener& l = ear[k]; s.state = !l.here ? NOBODY : l.id ? PARK : l.silent(now) ? SILENT : WAITING; s.set(l.id); return s; }
   const Entry* mine() const { int i = table.find(me); return i < 0 ? nullptr : &table.e[i]; }
+
+  void holdOthers(uint32_t now) {
+    uint8_t w = want; want = NO;
+    if (w == LET_GO) held = NO; else if (w) { held = w; heldMs = now; }
+    if (held == RESTART && now - heldMs > 2000) held = NO;
+    if (!charger) held = NO;                       // any other park would only cut itself off
+    else if (!held) { int h = table.ourHot(me); if (h >= 0) { held = HEAT; strlcpy(hotName, table.e[h].name, sizeof(hotName)); } }
+    if (held) {
+      if (!train) { os_timer_disarm(&sayTimer); speaker.at = -1; }
+      if (!train || now - fedMs > 500) { startWaveform(SAY_PIN, 40, 160, 1500000); fedMs = now; train = true; }
+    } else if (train) {
+      stopWaveform(SAY_PIN); digitalWrite(SAY_PIN, LOW); train = false; changed = lastSay = now;
+      table.only(me); table.solve(me);             // the others start anew, what they said before is over
+    }
+  }
 
   void send(uint32_t now) {
     Packet p{}; memcpy(p.magic, "PKM1", 4); p.id[0] = me >> 16; p.id[1] = me >> 8; p.id[2] = me;
     p.charger = charger | (parkUnplug ? Table::HOT : 0); for (int k = 0; k < 4; k++) p.side[k] = told[k];
     strlcpy(p.name, serverDescription, sizeof(p.name));
+    if (strlen(serverDescription) > 23) { int k = 23; while (k && (serverDescription[k] & 0xC0) == 0x80) k--; p.name[k] = 0; }      // never half a letter
+    p.version = parkRev; p.dim = parkDim; p.rssi = WiFi.RSSI(); p.ms = now;
     IPAddress all = WiFi.localIP(); for (int i = 0; i < 4; i++) all[i] |= ~WiFi.subnetMask()[i];
     udp.beginPacket(all, MAP_PORT); udp.write((const uint8_t*)&p, sizeof(p)); udp.endPacket();
     if (table.take(p, WiFi.localIP(), now)) table.solve(me);
     lastSend = now; sendSoon = false;
   }
 
-  const char* warning() const {                    // the worst thing first
-    if (table.anyHot()) return "A park heats up with its LEDs off. Unplug the charger now.";
-    if (table.anyBad()) return "Bad contact at the park that is marked red, or listed below the map. Unplug the charger, lift that park out and seat it again. The lights are dimmed until then.";
-    if (table.chargers() > 1) return "Two parks say they have a charger. Use one charger. If there is only one, the other park's USB socket is live: plug nothing into it, and replace that park.";
-    return "";
+  // The worst thing first
+  void warning(char* out, size_t n) const {
+    int h; out[0] = 0;
+    if (held == HEAT) snprintf_P(out, n, PSTR("Park %s kept heating with its LEDs off, so this park switched all others off. Take that park out, then press Others on."), hotName);
+    else if ((h = table.hot()) >= 0) snprintf_P(out, n, PSTR("Park %s heats up with its LEDs off. Unplug the charger now."), table.e[h].name);
+    else if (table.anyBad()) snprintf_P(out, n, PSTR("Bad contact at the park that is marked red, or listed below the map. Unplug the charger, lift that park out and seat it again. The lights are dimmed until then."));
+    else if (quietAt >= 0 && quietAt < table.n) snprintf_P(out, n, PSTR("A park beside %s, marked ?, no longer answers and has no heat guard. Press Restart the others. If that does not help, unplug the charger and take it out."), table.e[quietAt].name);
+    else if (table.chargers() > 1) snprintf_P(out, n, PSTR("Two parks say they have a charger. Use one charger. If there is only one, the other park's USB socket is live: plug nothing into it, and replace that park."));
   }
 
+  static void quoted(Print* r, const char* c) { r->print('"'); for (; *c; c++) { if (*c == '"' || *c == '\\') r->print('\\'); r->print((uint8_t)*c >= 32 ? *c : ' '); } r->print('"'); }
+  static const char* yes(bool b) { return b ? "true" : "false"; }
+
   void sendJson(AsyncWebServerRequest* request) {
-    AsyncResponseStream* r = request->beginResponseStream(F("application/json")); r->addHeader(F("Access-Control-Allow-Origin"), "*");
-    r->printf_P(PSTR("{\"me\":\"%06x\",\"odd\":%s,\"warning\":\"%s\",\"parks\":["), me, table.odd ? "true" : "false", warning());
+    char w[240]; warning(w, sizeof(w));
+    AsyncResponseStream* r = request->beginResponseStream(F("application/json"));
+    r->printf_P(PSTR("{\"me\":\"%06x\",\"up\":%u,\"held\":%d,\"odd\":%s,\"warning\":"), me, millis() / 1000, held, yes(table.odd)); quoted(r, w); r->print(F(",\"parks\":["));
     for (int i = 0; i < table.n; i++) {
-      const Entry& e = table.e[i]; char name[50]; int m = 0;
-      for (const char* c = e.name; *c; c++) { if (*c == '"' || *c == '\\') name[m++] = '\\'; if ((uint8_t)*c >= 32) name[m++] = *c; else name[m++] = ' '; }
-      name[m] = 0;
-      r->printf_P(PSTR("%s{\"id\":\"%06x\",\"name\":\"%s\",\"ip\":\"%s\","), i ? "," : "", e.id, name, IPAddress(e.ip).toString().c_str());
+      const Entry& e = table.e[i];
+      r->printf_P(PSTR("%s{\"id\":\"%06x\",\"name\":"), i ? "," : "", e.id); quoted(r, e.name);
+      r->printf_P(PSTR(",\"ip\":\"%s\",\"version\":%d,\"rssi\":%d,\"dim\":%d,"), IPAddress(e.ip).toString().c_str(), e.version, e.rssi, e.dim);
       if (e.placed) r->printf_P(PSTR("\"x\":%d,\"y\":%d,\"turn\":%d,"), e.x, e.y, e.turn);
-      r->printf_P(PSTR("\"charger\":%s,\"hot\":%s,\"bad\":%d,"), e.charger & Table::CHARGER ? "true" : "false", e.charger & Table::HOT ? "true" : "false", e.bad); r->print(F("\"sides\":[")); for (int k = 0; k < 4; k++) r->printf_P(PSTR("%s%d"), k ? "," : "", e.side[k].state);
+      r->printf_P(PSTR("\"charger\":%s,\"hot\":%s,\"bad\":%d,"), yes(e.charger & Table::CHARGER), yes(e.charger & Table::HOT), e.bad); r->print(F("\"sides\":[")); for (int k = 0; k < 4; k++) r->printf_P(PSTR("%s%d"), k ? "," : "", e.side[k].state);
       r->print(F("],\"next\":[")); for (int k = 0; k < 4; k++) { if (e.side[k].state == PARK) r->printf_P(PSTR("%s\"%06x\""), k ? "," : "", e.side[k].num()); else r->printf_P(PSTR("%snull"), k ? "," : ""); }
       r->print(F("]}"));
     }
@@ -82,6 +113,19 @@ public:
       for (int k = 0; k < 4; k++) { pinMode(HEAR_PIN[k], INPUT_PULLUP); attachInterruptArg(digitalPinToInterrupt(HEAR_PIN[k]), edgeSeen, &edges[k], CHANGE); }
     }
     server.on(F("/map.json"), HTTP_GET, [this](AsyncWebServerRequest* request) { sendJson(request); });
+    // Answers run beside the main loop: they only leave a note for it
+    server.on(F("/map/find"), HTTP_POST, [](AsyncWebServerRequest* request) { parkFindUntil = (millis() + 5000) | 1; request->send(200); });
+    server.on(F("/map/others"), HTTP_POST, [this](AsyncWebServerRequest* request) {
+      const String& d = request->arg(F("do")); uint8_t w = d == F("restart") ? RESTART : d == F("off") ? OFF : d == F("on") ? LET_GO : NO;
+      if (!w || !charger) { request->send(409); return; }
+      want = w; request->send(200);
+    });
+    server.on(F("/map/name"), HTTP_POST, [this](AsyncWebServerRequest* request) {      // not through /json/cfg: a part of a config sent there erases other settings
+      if (strlen(settingsPIN) && !correctPIN) { request->send(401); return; }
+      String v = request->arg("n"); v.trim(); v.replace("\"", ""); v.replace("\\", ""); v.replace("<", "");
+      if (!v.length() || v.length() > 23) { request->send(400); return; }
+      strlcpy(serverDescription, v.c_str(), sizeof(serverDescription)); configNeedsWrite = true; sendSoon = true; request->send(200);
+    });
     server.on(F("/map"), HTTP_GET, [](AsyncWebServerRequest* request) { request->send_P(200, PSTR("text/html"), MAP_PAGE); });
   }
 
@@ -104,14 +148,17 @@ public:
         if (presence) { changed = now; lastSay = now - 19000; }        // someone came or went: speak in a second
         if (any) sendSoon = true;
       }
-      if (!speaker.talking() && now - lastSay > (now - changed < 60000 ? 8000U : 20000U)) { lastSay = now; speaker.start(me, now); os_timer_arm(&sayTimer, 1, false); }
+      holdOthers(now);
+      if (!held && !speaker.talking() && now - lastSay > (now - changed < 60000 ? 8000U : 20000U)) { lastSay = now; speaker.start(me, now); os_timer_arm(&sayTimer, 1, false); }
     }
     if (!udpOn || !WLED_CONNECTED) return;
-    for (int i = 0, len; i < 8 && (len = udp.parsePacket()) > 0; i++) { Packet p; if (len == sizeof(p) && udp.read((uint8_t*)&p, sizeof(p)) == sizeof(p)) { if (table.take(p, udp.remoteIP(), now)) table.solve(me); } else udp.flush(); }
+    for (int i = 0, len; i < 8 && (len = udp.parsePacket()) > 0; i++) { uint8_t b[sizeof(Packet)]; int got = len >= PACKET_MIN ? udp.read(b, sizeof(b)) : 0; if (table.take(b, got, udp.remoteIP(), now)) table.solve(me); udp.flush(); }
     if (now - lastSend > 10000 + (me & 1023) || (sendSoon && now - lastSend > 300)) send(now);
     if (now - lastDrop > 1000) {
       lastDrop = now; if (table.drop(now)) table.solve(me);
-      table.joints(now); parkCapMa = table.anyBad() ? CAP_BAD_JOINT_MA : CAP_MA; if (parkUnplug != hotSent) { hotSent = parkUnplug; sendSoon = true; }
+      table.joints(now); quietAt = table.quiet(now); const Entry* m = mine(); parkBadSides = m ? m->bad : 0;
+      parkSetHot = parkUnplug || held == HEAT || table.ourHot() >= 0;
+      parkCapMa = parkSetHot ? CAP_HOT_MA : table.anyBad() || quietAt >= 0 ? CAP_BAD_JOINT_MA : CAP_MA; if (parkUnplug != hotSent) { hotSent = parkUnplug; sendSoon = true; }
 #ifndef WLED_DISABLE_MQTT
       const Entry* e = mine(); int8_t x = e && e->placed ? e->x : -1, y = e && e->placed ? e->y : -1;
       if (WLED_MQTT_CONNECTED && (x != sentX || y != sentY)) {
@@ -119,6 +166,8 @@ public:
         if (x < 0) strcpy_P(val, PSTR("unknown")); else snprintf_P(val, sizeof(val), PSTR("row %d, column %d"), y + 1, x + 1);
         mqtt->publish(topic, 0, true, val); sentX = x; sentY = y;
       }
+      int8_t f = parkUnplug || held == HEAT || parkBadSides || (quietAt >= 0 && table.e[quietAt].id == me);      // only the park it is about, not all of them
+      if (WLED_MQTT_CONNECTED && f != sentFault) { char topic[64]; snprintf_P(topic, sizeof(topic), PSTR("%s/trouble"), mqttDeviceTopic); mqtt->publish(topic, 0, true, f ? "ON" : "OFF"); sentFault = f; }
 #endif
     }
   }
@@ -130,15 +179,18 @@ public:
     const Entry* e = mine(); char s[40];
     if (e && e->placed) snprintf_P(s, sizeof(s), PSTR("row %d, column %d of %d parks"), e->y + 1, e->x + 1, table.n); else strcpy_P(s, PSTR("looking"));
     a.add(s);
-    if (*warning()) user.createNestedArray(F("Warning")).add(warning());
+    char w[240]; warning(w, sizeof(w)); if (*w) user.createNestedArray(F("Warning")).add(w);
   }
 
 #ifndef WLED_DISABLE_MQTT
   void onMqttConnect(bool) override {
-    char topic[80], msg[352];
+    char topic[80], msg[448];
     snprintf_P(topic, sizeof(topic), PSTR("homeassistant/sensor/%s_place/config"), escapedMac.c_str());
-    snprintf_P(msg, sizeof(msg), PSTR("{\"name\":\"Place in the set\",\"uniq_id\":\"%s_place\",\"stat_t\":\"%s/place\",\"ic\":\"mdi:map-marker\",\"dev\":{\"cns\":[[\"mac\",\"%s\"]]}}"), escapedMac.c_str(), mqttDeviceTopic, WiFi.macAddress().c_str());
+    snprintf_P(msg, sizeof(msg), PSTR("{\"name\":\"Place in the set\",\"uniq_id\":\"%s_place\",\"stat_t\":\"%s/place\",\"avty_t\":\"%s/status\",\"ic\":\"mdi:map-marker\",\"dev\":{\"cns\":[[\"mac\",\"%s\"]]}}"), escapedMac.c_str(), mqttDeviceTopic, mqttDeviceTopic, WiFi.macAddress().c_str());
     mqtt->publish(topic, 0, true, msg); sentX = -2;
+    snprintf_P(topic, sizeof(topic), PSTR("homeassistant/binary_sensor/%s_trouble/config"), escapedMac.c_str());
+    snprintf_P(msg, sizeof(msg), PSTR("{\"name\":\"Trouble\",\"uniq_id\":\"%s_trouble\",\"stat_t\":\"%s/trouble\",\"avty_t\":\"%s/status\",\"dev_cla\":\"problem\",\"dev\":{\"cns\":[[\"mac\",\"%s\"]]}}"), escapedMac.c_str(), mqttDeviceTopic, mqttDeviceTopic, WiFi.macAddress().c_str());
+    mqtt->publish(topic, 0, true, msg); sentFault = -1;
   }
 #endif
 };
