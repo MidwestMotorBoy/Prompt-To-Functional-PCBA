@@ -92,6 +92,20 @@ int main() {
     for (const char* y : {"192.168.1.20", "http://192.168.1.20", "http://10.0.0.4:8123", "wled-a1b2c3.local", "WLED-A1B2C3", "172.20.1.1", "park.lan", "4.3.2.1", "wled.home.arpa"}) CHECK(homeName(y));
     for (const char* y : {"https://evil.com", "evil.com", "null", "", "http://8.8.8.8", "192.168.1.20.evil.com", "http://local.evil.com", "172.32.0.1", "https://evillocal.com:80"}) CHECK(!homeName(y));
   }
+  { // for later versions: texts behind the PIN are taken and ignored, also behind the longest name and password
+    for (auto [ss, pw] : {std::pair<std::string, std::string>{"Home", "correct horse battery"}, {std::string(32, 'x'), std::string(64, 'f')}}) for (int more : {0, 1, 15}) {
+      Gift o, g; CHECK(o.pack(ss.c_str(), pw.c_str(), "4821", 7)); int n = o.d[0]; if (more) { memset(o.d + 3 + n, 'k', more - 1); o.d[2 + n + more] = 0; n += more; o.d[0] = n; } uint16_t k = crc16(o.d, n + 3); o.d[n + 3] = k >> 8; o.d[n + 4] = k; int np = Gift::parts(n); bool ok = false; CHECK(np <= Gift::PARTS);
+      for (int i = 0; i < np; i++) { uint8_t q[5] = {(uint8_t)i}; memcpy(q + 1, o.d + 4 * i, 4); ok = g.take(q); } CHECK(ok && ss == g.ssid() && pw == g.pass() && !strcmp(g.pin(), "4821") && g.no() == 7); } }
+  { // an alarm reaches the far end of a row of 20 and ends everywhere within three minutes of its cause. Each park may speak every 8 s, a message takes 4 s
+    Alarm a[20]; struct Air { uint32_t at; int from; uint8_t q[4]; }; std::vector<Air> air; uint32_t all = 0, end = 0;
+    for (uint32_t now = 1000; now < 1200000 && !end; now += 250) { if (now < 300000) a[0].mine(0x123456, now);
+      for (int i = 0; i < 20; i++) if (a[i].due(now, 8000)) { Air x{now + 4000, i, {0}}; memcpy(x.q, a[i].q, 4); air.push_back(x); }
+      for (size_t k = 0; k < air.size();) if (air[k].at <= now) { for (int j : {air[k].from - 1, air[k].from + 1}) if (j >= 0 && j < 20) a[j].hear(air[k].q, now); air.erase(air.begin() + k); } else k++;
+      int on = 0; for (auto& x : a) { on += x.on(now); CHECK(!x.on(now) || x.id() == 0x123456); } if (on == 20 && !all) all = now; if (now > 300000 && !on) end = now; }
+    printf("An alarm is in all 20 parks after %u s and over %u s after its cause\n", all / 1000, (end - 300000) / 1000); CHECK(all && all < 150000 && end && end < 480000); }
+  { // whom the neighbor hears: 0 nobody, 1 no number yet. Alarm only if it hears nobody somewhere and me nowhere, for 45 s
+    const uint32_t me = 0xA1B2C3; const uint8_t i = Ears::mark(me), x = Ears::mark(0x111111); auto go = [&](std::initializer_list<uint8_t> q, int times) { Ears e; uint8_t b[4]; int k = 0; for (uint8_t y : q) b[k++] = y; for (int n = 0; n < times; n++) e.heard(2, b, me, 1000 + 30000 * n); return e.deaf; };
+    CHECK(!go({0, i, 0, 0}, 9) && !go({0, 1, 0, 0}, 9) && !go({x, x, x, x}, 9) && !go({0, x, 0, 0}, 2) && go({0, x, 0, 0}, 3) == 4 && i > 1 && x != i); }
   long f = 0, h = 0, wr = 0; int maps = 0, good = 0;
   for (int k = 0; k < 24; k++) {
     int n = k < 3 ? 1 + k : 2 + rnd(18); Set s(n, k % 2 ? 60 : 8); s.run(75000); for (int i = 0; i < n; i++) { maps++; good += s.right(i); } f += s.frames; h += s.heard; wr += s.wrong;

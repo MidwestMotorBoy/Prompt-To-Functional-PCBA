@@ -7,6 +7,8 @@
 // - draws the trouble lights, before the current is worked out, so that they are held under the limit too.
 #include "wled.h"
 #include "park_heat.h"
+#include "park_test.h"
+volatile int16_t parkRaw = 0; volatile float parkTempC = NAN; volatile uint8_t parkHeatState = 0;      // for park_test
 extern "C" {
 #include "osapi.h"
 #include "os_type.h"
@@ -29,7 +31,7 @@ extern const uint8_t parkRev; const uint8_t parkRev = PARK_REV;
 // The two LEDs at each side, counted from 0
 static constexpr uint8_t SIDE_LED[4][2] = {{13, 14}, {7, 8}, {1, 2}, {4, 11}};
 
-static volatile uint32_t loopsSeen = 0;
+extern volatile uint32_t loopsSeen; volatile uint32_t loopsSeen = 0;      // park_reset counts on while it erases
 static os_timer_t stallTimer;
 static void IRAM_ATTR stallCheck(void*) {      // every 2 s, from the system's timer, so it runs while the main loop waits
   static uint32_t last = 0; static uint8_t still = 0;
@@ -41,16 +43,17 @@ class ParkHeatUsermod : public Usermod {
   ParkHeat heat;
   bool known = false;
   static constexpr uint16_t WLED_MA = 250;            // WLED's own maximum current, module included: the least its page accepts. A second limit only, ours is lower
-  uint32_t lastRead = 0, lastPush = 0, lastBlink = 0;
+  uint32_t firstLoop = 0, lastRead = 0, lastPush = 0, lastBlink = 0;
   uint8_t shown = 0, pushedState = 255; float pushedC = NAN;
-  bool woke = false;                                  // the light was off and trouble lights turned it on
+  bool woke = false; uint8_t wasLast = 0;             // the light was off and trouble lights turned it on; the brightness it is to come back with
 
-  enum Show : uint8_t { NOTHING, NEW_PARK, BAD_SIDE, FIND, HOT, RESET };
+  enum Show : uint8_t { NOTHING, TEST, NEW_PARK, BAD_SIDE, FIND, HOT, RESET };
   Show show(uint32_t now) const {
     if (parkResetLight) return RESET;
     if (parkSetHot) return HOT;
     if (parkFindUntil) return FIND;
     if (parkBadSides) return BAD_SIDE;
+    if (loopsSeen && !WLED_WIFI_CONFIGURED && now - firstLoop < 7500) return parkTestColor(now - firstLoop) ? TEST : NOTHING;      // red, green, blue once, so that whoever builds it sees every LED
     if (now > 5000 && !WLED_CONNECTED && (!WLED_WIFI_CONFIGURED || apActive) && !WiFi.softAPgetStationNum()) return NEW_PARK;      // until a phone joins its setup network, and again after a wrong password
     return NOTHING;
   }
@@ -62,6 +65,7 @@ class ParkHeatUsermod : public Usermod {
       case HOT: all((now / 1000) % 2 ? RGBW32(255, 0, 0, 0) : 0); break;
       case FIND: all((now / 300) % 2 ? RGBW32(255, 255, 255, 0) : 0); break;
       case BAD_SIDE: for (int k = 0; k < 4; k++) if (parkBadSides >> k & 1) for (uint8_t i : SIDE_LED[k]) if (i < n) strip.setPixelColor(i, (now / 500) % 2 ? RGBW32(255, 0, 0, 0) : 0); break;
+      case TEST: all(parkTestColor(now - firstLoop)); break;
       case NEW_PARK: { uint8_t v = parkCharger ? (now / 8) & 255 : 0;      // breathes in the park to set up, steady in those that wait for it
         all(RGBW32(0, 0, 40 + (v < 128 ? v : 255 - v), 0)); for (int k = 0; k < 4; k++) if (parkHeard >> k & 1) for (uint8_t i : SIDE_LED[k]) if (i < n) strip.setPixelColor(i, RGBW32(0, 160, 0, 0)); break; }
       default: break;
@@ -88,16 +92,16 @@ public:
 
   void loop() override {
     uint32_t now = millis();
-    if (!loopsSeen++) os_timer_arm(&stallTimer, 2000, true);      // from the first loop on: the very first start formats the storage, which takes long
-    if (now - lastRead >= 250) { lastRead = now; heat.reading(analogRead(A0), now); parkUnplug = heat.unplug; }
+    if (!loopsSeen++) { firstLoop = now; os_timer_arm(&stallTimer, 2000, true); }      // from the first loop on: the very first start formats the storage, which takes long
+    if (now - lastRead >= 250) { lastRead = now; parkRaw = analogRead(A0); heat.reading(parkRaw, now); parkUnplug = heat.unplug; parkTempC = heat.tempC; parkHeatState = heat.state; }
     // When memory runs out WLED builds its light engine anew and forgets this hook, and with it the heat guard. Hang it in again, and restart if the engine came back empty.
     strip.setShowCallback(::handleOverlayDraw);
     if (loopsSeen > 1 && !strip.getSegmentsNum() && !Update.isRunning() && !doInitBusses) ESP.reset();
     if (doInitBusses) { for (unsigned i = 0; i < strip.getLengthTotal(); i++) BusManager::setPixelColor(i, 0); BusManager::show(); }       // the LED settings change and the old data pin may go quiet: usually leaves its LEDs dark
     if (parkFindUntil && (int32_t)(now - parkFindUntil) >= 0) parkFindUntil = 0;
     Show what = show(now);
-    if (what == HOT || what == FIND) { if (!bri) { woke = true; bri = 128; stateUpdated(CALL_MODE_NO_NOTIFY); } }        // these show also when the light is off
-    else if (woke) { woke = false; bri = 0; stateUpdated(CALL_MODE_NO_NOTIFY); }
+    if (what == HOT || what == FIND) { if (!bri) { woke = true; wasLast = briLast; bri = 128; stateUpdated(CALL_MODE_NO_NOTIFY); } }        // these show also when the light is off
+    else if (woke) { woke = false; bri = 0; stateUpdated(CALL_MODE_NO_NOTIFY); briLast = wasLast; }
     if (what != NOTHING && now - lastBlink >= 50) { lastBlink = now; strip.trigger(); }
     // Home Assistant hears of a new temperature at once instead of showing an old one as if it were live. WS_SEND goes to open connections only, not to MQTT or other parks
     if (!isnan(heat.tempC) ? heat.state != pushedState || (fabsf(heat.tempC - pushedC) >= 1 && now - lastPush >= 30000) : heat.state != pushedState) {

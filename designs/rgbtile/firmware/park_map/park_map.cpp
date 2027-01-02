@@ -22,6 +22,7 @@ extern volatile uint8_t parkHeard; extern volatile bool parkCharger;
 void parkMakerName(char* out);            // in park_reset.cpp
 extern const char PARK_NEWEST[];           // in park_reset.cpp: this file says that the setup of this park is the one that counts
 extern const uint8_t parkRev;
+volatile uint8_t parkSide[4] = {0, 0, 0, 0};      // for park_test
 static constexpr uint8_t CAP_MA = 160, CAP_BAD_JOINT_MA = 40, CAP_HOT_MA = 20;
 
 static constexpr uint8_t SAY_PIN = 16, HEAR_PIN[4] = {14, 12, 4, 5}, CHARGER_PIN = 13;
@@ -44,54 +45,94 @@ static void sayNext(void*) {
 class HomeOnly : public AsyncWebHandler {
 public:
   bool canHandle(AsyncWebServerRequest* request) override {
-    if (apActive) return false;                    // the setup network answers to every name, so that phones open its page
+    if (apActive && ON_AP_FILTER(request)) return false;      // the setup network answers to every name, so that phones open its page
+    const bool link = request->url().indexOf(F("win")) >= 0 || request->url().startsWith(F("/reset"));      // commands that a link or a picture in a foreign page can send: browsers add no Origin to those. WLED obeys "win" anywhere in the address
+    if (link && request->hasHeader(F("User-Agent")) && request->getHeader(F("User-Agent"))->value().startsWith(F("Mozilla")) && !(request->hasHeader(F("Referer")) && homeName(request->getHeader(F("Referer"))->value().c_str()))) return true;      // only browsers: the WLED app and scripts name neither
     return !homeName(request->host().c_str()) || (request->hasHeader(F("Origin")) && !homeName(request->getHeader(F("Origin"))->value().c_str()));
   }
-  void handleRequest(AsyncWebServerRequest* request) override { request->send(403, F("text/plain"), F("Open this park by its number (IP address) or its .local name.")); }
+  void handleRequest(AsyncWebServerRequest* request) override { request->send(403, F("text/plain"), F("Open this park by its number (IP address) or its .local name, and use the buttons on its own pages.")); }
 };
 
 class ParkMapUsermod : public Usermod {
   static constexpr uint32_t LOST_MS = 600000;
-  Gift out, in; uint8_t outParts = 0, outAt = 0, inSide = 255; uint32_t inMs = 0, onlineMs = 0, askMs = 0; Spread spread; bool newest = false; bool share = true; char newPin[5] = "", newSsid[33] = "", newPass[65] = ""; volatile bool pinAsked = false, wifiAsked = false; uint32_t wrongMs = 0, wifiMs = 0;
+  Gift out, in; uint8_t outParts = 0, outAt = 0, inSide = 255, dull = 255; uint32_t inMs = 0, dullMs = 0, onlineMs = 0, askMs = 0; Spread spread; bool newest = false, withSet = false; bool share = true; char newPin[5] = "", knownPin[5] = "", newSsid[33] = "", newPass[65] = ""; volatile bool pinAsked = false, wifiAsked = false; uint32_t wrongMs = 0, wifiMs = 0, apMs = 0;
   static const char _name[], _share[];
+  Alarm hot, bad; Ears ears; uint32_t earsMs = 0;      // need no Wi-Fi
+
+  // The switched-off others must stay off when this module restarts: three words of the memory that survives a restart but not a power cut. Words 0 to 31 belong to updates, 32 to 34 to WLED
+  static constexpr uint32_t HOLD_AT = 40, HOLD = 0x504B0000;
+  uint8_t kept = NO; uint32_t hotId = 0;
+  void keepHeld() { if (held == kept) return; kept = held; uint32_t w[3] = {HOLD | held, ~(HOLD | held), hotId}; ESP.rtcUserMemoryWrite(HOLD_AT, w, sizeof(w)); }
+  void heldBefore() {
+    const uint32_t why = ESP.getResetInfoPtr()->reason; uint32_t w[3] = {0}; if (why < REASON_WDT_RST || why > REASON_SOFT_RESTART || digitalRead(CHARGER_PIN) != HIGH || !ESP.rtcUserMemoryRead(HOLD_AT, w, sizeof(w)) || w[0] != ~w[1]) return;
+    if (w[0] == (HOLD | OFF) || w[0] == (HOLD | HEAT)) { charger = 1; held = kept = w[0] & 7; hotId = w[2]; nameHot(); holdOthers(millis()); startWaveform(SAY_PIN, 40, 160, 10000000); }      // long enough until the first loop
+  }
+  void nameHot() { int i = table.find(hotId); if (i >= 0) strlcpy(hotName, table.e[i].name, sizeof(hotName)); else snprintf_P(hotName, sizeof(hotName), PSTR("WLED-%06x"), hotId); }
+  // Alarms first, and every 30 s whom this park hears, every 2 minutes while Wi-Fi is being passed on. true: a message is on its way
+  bool shortMessage(uint32_t now) {
+    if (parkUnplug) hot.mine(me, now); if (ears.deaf || (quietAt >= 0 && quietAt < table.n && table.e[quietAt].id == me)) bad.mine(me, now);
+    if (hot.due(now, 8000)) speaker.part(HOT, hot.q, now); else if (bad.due(now, 20000)) speaker.part(BAD, bad.q, now);
+    else if (now - earsMs > (now - inMs < 40000 || (giving() && (spread.on || asked())) ? 120000U : 30000U)) { earsMs = now; uint8_t e[4]; for (int k = 0; k < 4; k++) e[k] = !ear[k].here ? 0 : ear[k].id ? Ears::mark(ear[k].id) : 1; speaker.part(EARS, e, now); }
+    else return false;
+    return true;
+  }
 
   // This park needs the Wi-Fi: it has none, or has been off it for 10 minutes. Not while a phone is setting it up
   // Nor in a park with the charger that was just reset or set up: its neighbors would hand back what it is to replace
-  bool needy(uint32_t now) const { return !(newest && charger) && !WiFi.softAPgetStationNum() && (!WLED_WIFI_CONFIGURED || (!WLED_CONNECTED && now - onlineMs > LOST_MS)); }
+  bool needy(uint32_t now) const { return !(newest && charger) && !WiFi.softAPgetStationNum() && (!WLED_WIFI_CONFIGURED || (newest && !withSet && now > 10000) || (!WLED_CONNECTED && now - onlineMs > LOST_MS)); }      // was set up alone and now sits in a set as a guest: takes what the set has
   bool asked() const { for (const Listener& l : ear) if (l.here && l.id && l.need) return true; return false; }
   bool giving() const { return (share || spread.on) && WLED_CONNECTED && strlen(settingsPIN) == 4; }
-  void mark(bool on) { newest = on; if (!on) WLED_FS.remove(FPSTR(PARK_NEWEST)); else { File f = WLED_FS.open(FPSTR(PARK_NEWEST), "w"); if (f) f.close(); } }
+  void mark(bool on) {                             // the file is empty if no other park was joined at that time
+    newest = on; withSet = false; for (const Listener& l : ear) withSet |= on && l.here;
+    if (!on) WLED_FS.remove(FPSTR(PARK_NEWEST)); else { File f = WLED_FS.open(FPSTR(PARK_NEWEST), "w"); if (f) { if (withSet) f.write('s'); f.close(); } }
+  }
   // Only the park with the charger opens a setup network, and by itself only as long as it was never on a Wi-Fi
-  void setupNetwork() {
-    if (charger) { if (!WLED_WIFI_CONFIGURED) apBehavior = AP_BEHAVIOR_BOOT_NO_CONN; return; }
-    apBehavior = AP_BEHAVIOR_BUTTON_ONLY;
+  // A park that has power and no neighbor must have the charger itself, even if its sensing is broken
+  void setupNetwork(uint32_t now) {
+    bool door = charger; if (!door) { door = now > 3000; for (const Listener& l : ear) door = door && !l.here; }
+    if (!apActive || !WLED_CONNECTED || WiFi.softAPgetStationNum()) apMs = now;
+    if (door && !WLED_WIFI_CONFIGURED) apBehavior = AP_BEHAVIOR_BOOT_NO_CONN;
+    if (door && now - apMs < 600000) return;    // opened by the button while the Wi-Fi works: closes after ten minutes without a phone
+    if (!door) apBehavior = AP_BEHAVIOR_BUTTON_ONLY;
     if (apActive) { dnsServer.stop(); WiFi.softAPdisconnect(true); apActive = false; }
   }
   void useWifi(const char* ssid, const char* pass, const char* pin) {
-    forceReconnect = strcmp(multiWiFi[0].clientSSID, ssid) || strcmp(multiWiFi[0].clientPass, pass) || !WLED_CONNECTED;      // a new PIN alone does not interrupt anything
+    strlcpy(settingsPIN, pin, 5); strlcpy(knownPin, pin, 5); correctPIN = false; configNeedsWrite = true;
+    const bool same = !strcmp(multiWiFi[0].clientSSID, ssid) && !strcmp(multiWiFi[0].clientPass, pass);
+    forceReconnect = !same || !WLED_CONNECTED; if (same) return;      // a new PIN alone does not interrupt anything, and a fixed address stays
     if (multiWiFi.size() > 1) multiWiFi.resize(1);
     strlcpy(multiWiFi[0].clientSSID, ssid, 33); strlcpy(multiWiFi[0].clientPass, pass, 65); multiWiFi[0].staticIP = multiWiFi[0].staticGW = (uint32_t)0; memset(multiWiFi[0].bssid, 0, sizeof(multiWiFi[0].bssid));
-    strlcpy(settingsPIN, pin, 5); correctPIN = false; selectedWiFi = 0; configNeedsWrite = true;
+    selectedWiFi = 0;
   }
   static bool goodPin(const String& v) { bool ok = v.length() == 4 && v != F("0000"); for (unsigned i = 0; ok && i < 4; i++) ok = isdigit(v[i]); return ok; }
   void takeGift(uint32_t now) {
     for (int k = 0; k < 4; k++) {
       if (!ear[k].gotPart) continue;
-      ear[k].gotPart = false; const bool must = ear[k].part[0] & TAKE; if (!(must ? !(newest && charger) : needy(now))) continue;
+      ear[k].gotPart = false; const uint8_t kind = ear[k].part[0], *four = ear[k].part + 1;
+      if (kind == HOT) hot.hear(four, now); else if (kind == BAD) bad.hear(four, now); else if (kind == EARS && ear[k].here && ear[k].id) ears.heard(k, four, me, now);
+      if ((kind & ~TAKE) >= Gift::PARTS) continue;                       // not Wi-Fi, or from a later version: must not disturb the giver of the Wi-Fi
+      const bool must = kind & TAKE, boss = newest && charger; if (!must && !needy(now)) continue;
+      if (k == dull && now - dullMs < 20000) continue;                    // it just said something old: the other sides get a turn
       if (k != inSide && inSide < 4 && now - inMs < 30000) continue;      // one giver at a time
       if (k != inSide || now - inMs >= 30000) { inSide = k; in.have = 0; }
       inMs = now; if (!in.take(ear[k].part)) continue;
-      inSide = 255; onlineMs = now;                // ten minutes to get in before it asks again
-      if (!strcmp(multiWiFi[0].clientSSID, in.ssid()) && !strcmp(multiWiFi[0].clientPass, in.pass()) && !strcmp(settingsPIN, in.pin())) { if (must) spread.heard(false); continue; }
-      if (must) spread.heard(true);
+      inSide = 255; dull = k; dullMs = now; const uint16_t no = in.no();
+      const bool same = !strcmp(multiWiFi[0].clientSSID, in.ssid()) && !strcmp(multiWiFi[0].clientPass, in.pass()) && !strcmp(settingsPIN, in.pin());
+      if (boss) { if (!same && (int16_t)(no - spread.no) >= 0) spread.no = no + 1; continue; }      // others still pass on an older setup: outbid it
+      if (must && !same && !spread.newer(no)) continue;
+      onlineMs = now;                              // ten minutes to get in before it asks again
+      if (spread.newer(no)) spread.no = no;
       if (newest) mark(false);
+      if (same) { if (must) spread.heard(false); continue; }
+      if (must) spread.heard(true);
       useWifi(in.ssid(), in.pass(), in.pin()); memset(in.d, 0, sizeof(in.d));
     }
   }
   void speak(uint32_t now) {                       // own number every 8 or 20 s, parts of the Wi-Fi message in between while a neighbor asks
     if (now - lastSay > (now - changed < 60000 ? 8000U : 20000U)) { lastSay = now; speaker.start(me, now, needy(now)); os_timer_arm(&sayTimer, 1, false); return; }
+    if (now - askMs > QUIET_MS && shortMessage(now)) { os_timer_arm(&sayTimer, 1, false); return; }
     const bool must = spread.talk(WLED_CONNECTED, now); if (!giving() || !(must || asked())) { outParts = 0; return; }
-    if (!outParts) { outAt = 0; outParts = out.pack(multiWiFi[selectedWiFi].clientSSID, multiWiFi[selectedWiFi].clientPass, settingsPIN); if (!outParts) return; askMs = now; }
+    if (!outParts) { outAt = 0; outParts = out.pack(multiWiFi[selectedWiFi].clientSSID, multiWiFi[selectedWiFi].clientPass, settingsPIN, spread.no); if (!outParts) return; askMs = now; }
     if (now - askMs < QUIET_MS) return;            // a pause between two parts
     speaker.part(outAt | (must ? TAKE : 0), out.d + 4 * outAt, now); outAt = (outAt + 1) % outParts; if (!outAt) outParts = 0;      // packed anew each round, in case it was changed
     os_timer_arm(&sayTimer, 1, false);
@@ -109,10 +150,11 @@ class ParkMapUsermod : public Usermod {
 
   void holdOthers(uint32_t now) {
     uint8_t w = want; want = NO;
-    if (w == LET_GO) held = NO; else if (w) { held = w; heldMs = now; }
+    if (w == LET_GO) held = NO, hot.ms = 0; else if (w) { held = w; heldMs = now; }
     if (held == RESTART && now - heldMs > 2000) held = NO;
     if (!charger) held = NO;                       // any other park would only cut itself off
-    else if (!held) { int h = table.ourHot(me); if (h >= 0) { held = HEAT; strlcpy(hotName, table.e[h].name, sizeof(hotName)); } }
+    else if (!held) { int h = table.ourHot(me); if (h >= 0 || (hot.on(now) && hot.q[3])) { held = HEAT; hotId = h >= 0 ? table.e[h].id : hot.id(); nameHot(); } }
+    keepHeld();
     if (held) {
       if (!train) { os_timer_disarm(&sayTimer); speaker.at = -1; }
       if (!train || now - fedMs > 500) { startWaveform(SAY_PIN, 40, 160, 1500000); fedMs = now; train = true; }
@@ -128,16 +170,15 @@ class ParkMapUsermod : public Usermod {
     strlcpy(p.name, serverDescription, sizeof(p.name));
     if (strlen(serverDescription) > 23) { int k = 23; while (k && (serverDescription[k] & 0xC0) == 0x80) k--; p.name[k] = 0; }      // never half a letter
     p.version = parkRev; p.dim = parkDim; p.rssi = WiFi.RSSI(); p.ms = now;
-    IPAddress all = WiFi.localIP(); for (int i = 0; i < 4; i++) all[i] |= ~WiFi.subnetMask()[i];
-    udp.beginPacket(all, MAP_PORT); udp.write((const uint8_t*)&p, sizeof(p)); udp.endPacket();
+    if (udpOn && WLED_CONNECTED) { IPAddress all = WiFi.localIP(); for (int i = 0; i < 4; i++) all[i] |= ~WiFi.subnetMask()[i]; udp.beginPacket(all, MAP_PORT); udp.write((const uint8_t*)&p, sizeof(p)); udp.endPacket(); }
     if (table.take(p, WiFi.localIP(), now)) table.solve(me);
     lastSend = now; sendSoon = false;
   }
 
-  // The worst thing first
+  // The worst thing first. Home Assistant (../homeassistant/parks.yaml) looks for the words 'kept heating' and 'heats up' to switch the charger off: keep them. 239 letters at most, with a name of 23
   void warning(char* out, size_t n) const {
     int h; out[0] = 0;
-    if (held == HEAT) snprintf_P(out, n, PSTR("Park %s kept heating with its LEDs off, so this park switched all others off. Take that park out, then press Others on."), hotName);
+    if (held == HEAT) snprintf_P(out, n, PSTR("Park %s kept heating with its LEDs off, so this park switched all others off. Sun, a heater or something on top? Move the set, let it cool, press Others on. If it heats in the shade too, take that park out."), hotName);
     else if ((h = table.hot()) >= 0) snprintf_P(out, n, PSTR("Park %s heats up with its LEDs off. Unplug the charger now."), table.e[h].name);
     else if (table.anyBad()) snprintf_P(out, n, PSTR("Bad contact at the park that is marked red, or listed below the map. Unplug the charger, lift that park out and seat it again. The lights are dimmed until then."));
     else if (quietAt >= 0 && quietAt < table.n) snprintf_P(out, n, PSTR("A park beside %s, marked ?, no longer answers and has no heat guard. Press Restart the others. If that does not help, unplug the charger and take it out."), table.e[quietAt].name);
@@ -164,9 +205,11 @@ class ParkMapUsermod : public Usermod {
   }
 
 public:
+  ParkMapUsermod() { syncGroups = receiveGroups = 0x80; }      // group 8: other WLED lamps use 1. Before the settings are read, so a saved choice wins
   void setup() override {
-    newest = WLED_FS.exists(FPSTR(PARK_NEWEST)); if (newest && WLED_WIFI_CONFIGURED) spread.begin();
+    if (WLED_FS.exists(FPSTR(PARK_NEWEST))) { File f = WLED_FS.open(FPSTR(PARK_NEWEST), "r"); newest = true; withSet = f && f.size(); if (f) f.close(); if (withSet && WLED_WIFI_CONFIGURED) spread.begin(); }
     if (!WLED_WIFI_CONFIGURED) apBehavior = AP_BEHAVIOR_BUTTON_ONLY;        // until the charger is felt, a second after the start
+    strlcpy(knownPin, settingsPIN, 5);
     me = ESP.getChipId() & 0xFFFFFF;               // the last three bytes of the Wi-Fi address
     pinsOk = PinManager::allocatePin(SAY_PIN, true, PinOwner::UM_Unspecified);
     for (uint8_t p : HEAR_PIN) pinsOk = PinManager::allocatePin(p, false, PinOwner::UM_Unspecified) && pinsOk;
@@ -174,13 +217,14 @@ public:
     if (pinsOk) {
       pinMode(CHARGER_PIN, INPUT); digitalWrite(SAY_PIN, LOW); pinMode(SAY_PIN, OUTPUT); os_timer_setfn(&sayTimer, sayNext, nullptr);
       for (int k = 0; k < 4; k++) { pinMode(HEAR_PIN[k], INPUT_PULLUP); attachInterruptArg(digitalPinToInterrupt(HEAR_PIN[k]), edgeSeen, &edges[k], CHANGE); }
+      heldBefore();
     }
     server.addHandler(new HomeOnly());
     // The setup page opens by itself: a phone that joins the setup network asks for some address, WLED sends it to 4.3.2.1, and there this page takes the place of WLED's own. Also after a wrong password or for a new router
-    auto setup = [](AsyncWebServerRequest*) { return apActive && !WLED_CONNECTED; };
-    server.on("/", HTTP_GET, [](AsyncWebServerRequest* request) { request->send_P(200, PSTR("text/html"), SETUP_PAGE); }).setFilter([](AsyncWebServerRequest* request) { return apActive && !WLED_CONNECTED && request->host() == F("4.3.2.1") && !request->hasArg(F("sliders")); });
+    auto setup = [](AsyncWebServerRequest* request) { return apActive && ON_AP_FILTER(request); };
+    server.on("/", HTTP_GET, [](AsyncWebServerRequest* request) { request->send_P(200, PSTR("text/html"), SETUP_PAGE); }).setFilter([](AsyncWebServerRequest* request) { return apActive && ON_AP_FILTER(request) && request->host() == F("4.3.2.1") && !request->hasArg(F("sliders")); });
     server.on(F("/setup.json"), HTTP_GET, [this](AsyncWebServerRequest* request) {
-      char b[72]; snprintf_P(b, sizeof(b), PSTR("{\"id\":\"%06x\",\"pin\":%s,\"failed\":%s}"), me, yes(strlen(settingsPIN)), yes(WLED_WIFI_CONFIGURED)); request->send(200, F("application/json"), b);
+      char b[72]; snprintf_P(b, sizeof(b), PSTR("{\"id\":\"%06x\",\"pin\":%s,\"failed\":%s}"), me, yes(strlen(settingsPIN)), yes(WLED_WIFI_CONFIGURED && !WLED_CONNECTED)); request->send(200, F("application/json"), b);
     }).setFilter(setup);
     server.on(F("/setup"), HTTP_POST, [this](AsyncWebServerRequest* request) {
       const String &n = request->arg("n"), &p = request->arg("p"), &c = request->arg("c");
@@ -218,9 +262,14 @@ public:
   void loop() override {
     uint32_t now = millis();
     if (WLED_CONNECTED) onlineMs = now;
-    if (wifiAsked && now - wifiMs > 1500) { useWifi(newSsid, newPass, newPin); mark(true); spread.begin(); memset(newPass, 0, sizeof(newPass)); onlineMs = now; wifiAsked = false; }        // first let the answer reach the phone
+    if (wifiAsked && now - wifiMs > 1500) { useWifi(newSsid, newPass, newPin); mark(true); spread.no++; spread.begin(); memset(newPass, 0, sizeof(newPass)); onlineMs = now; wifiAsked = false; }        // first let the answer reach the phone
     if (spread.over(now) && newest) mark(false);
+    if (newest && charger && WLED_WIFI_CONFIGURED && !spread.done) spread.begin();      // after a restart
     if (pinAsked) { strlcpy(settingsPIN, newPin, 5); correctPIN = false; configNeedsWrite = true; pinAsked = false; }
+    if (strcmp(knownPin, settingsPIN)) {           // changed on WLED's Security page, which asked for the old one: goes to the whole set like a new setup
+      if (*knownPin && strlen(settingsPIN) == 4) { mark(true); spread.no++; spread.begin(); }
+      strlcpy(knownPin, settingsPIN, 5);
+    }
     if (pinsOk) {
       for (int k = 0; k < 4; k++) {
         uint8_t n = edges[k].n; if ((uint8_t)(n - readTo[k]) > 16) readTo[k] = n - 16;
@@ -230,25 +279,25 @@ public:
         lastLook = now; bool presence = false, any = false; uint8_t c = digitalRead(CHARGER_PIN) == HIGH;
         if (c == charger) chargerFor = 0; else if (++chargerFor >= 20) { charger = c; chargerFor = 0; any = true; }        // believed after a second
         for (int k = 0; k < 4; k++) {
-          ear[k].level(digitalRead(HEAR_PIN[k]) == LOW, now); Side s = sideNow(k, now);
+          ear[k].level(digitalRead(HEAR_PIN[k]) == LOW, now); Side s = sideNow(k, now); parkSide[k] = s.state == PARK && s.num() == me ? 4 : s.state;
           if (memcmp(&s, &told[k], sizeof(s))) { any = true; if ((s.state == NOBODY) != (told[k].state == NOBODY)) presence = true; told[k] = s; }
         }
         if (presence) { changed = now; lastSay = now - 19000; }        // someone came or went: speak in a second
         if (any) sendSoon = true;
       }
+      for (int k = 0; k < 4; k++) if (!ear[k].here) ears.end(k);
       takeGift(now); uint8_t h = 0; for (int k = 0; k < 4; k++) if (ear[k].here && ear[k].id) h |= 1 << k; parkHeard = h;
-      parkCharger = charger; setupNetwork();
+      parkCharger = charger; setupNetwork(now);
       holdOthers(now);
       if (speaker.talking()) askMs = now; else if (!held) speak(now);
     }
-    if (!udpOn || !WLED_CONNECTED) return;
-    for (int i = 0, len; i < 8 && (len = udp.parsePacket()) > 0; i++) { uint8_t b[sizeof(Packet)]; int got = len >= PACKET_MIN ? udp.read(b, sizeof(b)) : 0; if (table.take(b, got, udp.remoteIP(), now)) table.solve(me); udp.flush(); }
-    if (now - lastSend > 10000 + (me & 1023) || (sendSoon && now - lastSend > 300)) send(now);
+    if (udpOn && WLED_CONNECTED) for (int i = 0, len; i < 8 && (len = udp.parsePacket()) > 0; i++) { uint8_t b[sizeof(Packet)]; int got = len >= PACKET_MIN ? udp.read(b, sizeof(b)) : 0; if (table.take(b, got, udp.remoteIP(), now)) table.solve(me); udp.flush(); }
+    if (now - lastSend > 10000 + (me & 1023) || (sendSoon && now - lastSend > 300)) send(now);      // without Wi-Fi only into the own table
     if (now - lastDrop > 1000) {
       lastDrop = now; if (table.drop(now)) table.solve(me);
-      table.joints(now); quietAt = table.quiet(now); const Entry* m = mine(); parkBadSides = m ? m->bad : 0;
-      parkSetHot = parkUnplug || held == HEAT || table.ourHot() >= 0;
-      parkCapMa = parkSetHot ? CAP_HOT_MA : table.anyBad() || quietAt >= 0 ? CAP_BAD_JOINT_MA : CAP_MA; if (parkUnplug != hotSent) { hotSent = parkUnplug; sendSoon = true; }
+      table.joints(now); quietAt = table.quiet(now); const Entry* m = mine(); parkBadSides = (m ? m->bad : 0) | ears.deaf;
+      parkSetHot = parkUnplug || held == HEAT || hot.on(now) || table.ourHot() >= 0;
+      parkCapMa = parkSetHot ? CAP_HOT_MA : table.anyBad() || bad.on(now) || quietAt >= 0 ? CAP_BAD_JOINT_MA : CAP_MA; if (parkUnplug != hotSent) { hotSent = parkUnplug; sendSoon = true; }
 #ifndef WLED_DISABLE_MQTT
       const Entry* e = mine(); int8_t x = e && e->placed ? e->x : -1, y = e && e->placed ? e->y : -1;
       if (WLED_MQTT_CONNECTED && (x != sentX || y != sentY)) {

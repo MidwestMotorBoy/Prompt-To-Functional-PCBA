@@ -22,7 +22,9 @@ inline uint8_t check8(uint32_t id) {
 // A park without Wi-Fi sends its number with the check turned over (NEED). A neighbor that is on the Wi-Fi and has a settings PIN then passes on name, password and PIN of the Wi-Fi in parts:
 // After a setup on the phone the same parts go out with the top bit of their number set (TAKE): parks that have a Wi-Fi take them too, and pass them on. That is how a new PIN or Wi-Fi reaches a whole set.
 // a first dip, a pause of 200 ms that nothing else uses, then 48 bits: which part, 4 bytes, check. It goes through the contacts only, never through the air.
-static constexpr uint32_t MARK_MS = 200; static constexpr uint8_t NEED = 0x5A, TAKE = 0x80;
+static constexpr uint32_t MARK_MS = 200; static constexpr uint8_t NEED = 0x5A, TAKE = 0x80, HOT = 0x41, BAD = 0x42, EARS = 0x43;
+// Parts with the numbers 0x40 to 0x7F are not Wi-Fi but short messages of 4 bytes: HOT, a park heats with its LEDs off, and BAD, a contact works one way only: number of that park, steps to it. EARS: whom this park hears on its four sides, one byte each (0 nobody, 1 no number yet).
+// RULE FOR EVER: a park ignores numbers it does not know, and texts behind the PIN. So parks with old and new firmware understand each other.
 inline uint8_t crc8(const uint8_t* d, int n) { uint8_t c = 0x3C; while (n--) { c ^= *d++; for (int k = 0; k < 8; k++) c = (c & 0x80) ? (uint8_t)((c << 1) ^ 0x2F) : (uint8_t)(c << 1); } return c; }
 inline uint16_t crc16(const uint8_t* d, int n) { uint16_t c = 0xFFFF; while (n--) { c ^= (uint16_t)(*d++ << 8); for (int k = 0; k < 8; k++) c = (c & 0x8000) ? (uint16_t)((c << 1) ^ 0x1021) : (uint16_t)(c << 1); } return c; }
 
@@ -63,7 +65,7 @@ struct Listener {
     uint32_t n = (uint32_t)(word >> 8) & 0xFFFFFF; uint8_t c = (uint8_t)word ^ check8(n); bits = 0; word = 0;
     if (!n || (c && c != NEED)) return false;
     if (n != last) { last = n; return false; }
-    id = n; idMs = nowMs; need = c != 0; return true;
+    id = n; idMs = nowMs; need = c == NEED; return true;
   }
   void level(bool pinLow, uint32_t now) {          // low: a live neighbor
     if (pinLow) { if (!here) { here = true; hereMs = now; } high = false; }
@@ -73,15 +75,15 @@ struct Listener {
   bool silent(uint32_t now) const { return here && !id && now - hereMs > SILENT_MS; }       // power but no number: a park whose module is dead
 };
 
-// What is passed on: length, Wi-Fi name, 0, password, 0, PIN, 0, check over all of it, padded to whole parts of 4 bytes.
+// What is passed on: length, number of this setup (2 bytes), Wi-Fi name, 0, password, 0, PIN, 0, check over all of it, padded to whole parts of 4 bytes.
 struct Gift {
-  static constexpr int PARTS = 27;                 // 1 + 33 + 65 + 5 + 2 = 106 bytes at most
+  static constexpr int PARTS = 31;                 // 1 + 2 + 33 + 65 + 5 + 2 = 108 bytes at most today, 16 more for texts of later versions. 32 would not fit the 32 bits of have
   uint8_t d[PARTS * 4] = {0}; uint32_t have = 0;
-  static int parts(int len) { return (len + 6) / 4; }      // len bytes of text, one for the length, two for the check
-  int pack(const char* ssid, const char* pass, const char* pin) {       // returns how many parts, 0: cannot be sent
+  static int parts(int len) { return (len + 8) / 4; }      // len bytes of text, one for the length, two for the number, two for the check
+  int pack(const char* ssid, const char* pass, const char* pin, uint16_t no = 0) {       // returns how many parts, 0: cannot be sent
     size_t a = strlen(ssid), b = strlen(pass), c = strlen(pin); if (!a || a > 32 || b > 64 || c != 4) return 0;
-    memset(d, 0, sizeof(d)); int n = (int)(a + b + c) + 3; d[0] = n; memcpy(d + 1, ssid, a); memcpy(d + 2 + a, pass, b); memcpy(d + 3 + a + b, pin, c);
-    uint16_t k = crc16(d, n + 1); d[n + 1] = k >> 8; d[n + 2] = k; return parts(n);
+    memset(d, 0, sizeof(d)); int n = (int)(a + b + c) + 3; d[0] = n; d[1] = no >> 8; d[2] = no; memcpy(d + 3, ssid, a); memcpy(d + 4 + a, pass, b); memcpy(d + 5 + a + b, pin, c);
+    uint16_t k = crc16(d, n + 3); d[n + 3] = k >> 8; d[n + 4] = k; return parts(n);
   }
   bool take(const uint8_t* part) {                 // true: complete and right
     const int at = part[0] & ~TAKE; if (at >= PARTS) return false;
@@ -89,19 +91,41 @@ struct Gift {
     int n = d[0], p = parts(n); if (!(have & 1)) return false;
     if (n < 8 || p > PARTS) { have = 0; return false; }
     if ((have & ((1u << p) - 1)) != (1u << p) - 1) return false;
-    have = 0; if (crc16(d, n + 1) != ((d[n + 1] << 8) | d[n + 2])) return false;      // a wrong part slipped in, or the sender changed: start over
-    int z = 0; for (int i = 1; i <= n; i++) z += !d[i];
-    return z == 3 && !d[n] && d[1] && strlen(ssid()) <= 32 && strlen(pass()) <= 64 && strlen(pin()) == 4;
+    have = 0; if (crc16(d, n + 3) != ((d[n + 3] << 8) | d[n + 4])) return false;      // a wrong part slipped in, or the sender changed: start over
+    int z = 0; for (int i = 3; i < n + 3; i++) z += !d[i];
+    return z >= 3 && !d[n + 2] && d[3] && strlen(ssid()) <= 32 && strlen(pass()) <= 64 && strlen(pin()) == 4;
   }
-  const char* ssid() const { return (const char*)d + 1; }
+  uint16_t no() const { return (d[1] << 8) | d[2]; }
+  const char* ssid() const { return (const char*)d + 3; }
   const char* pass() const { return ssid() + strlen(ssid()) + 1; }
   const char* pin() const { return pass() + strlen(pass()) + 1; }
+};
+
+// An alarm that needs no router: it goes from plug to plug. Only a park nearer to its cause renews it, and each renewal is passed on once: so it reaches all parks and ends in all of them one to three minutes after its cause.
+struct Alarm {
+  uint8_t q[4] = {0}; uint32_t ms = 0, said = 0; bool news = false;      // number of the park, steps to it
+  bool on(uint32_t now) const { return ms && now - ms + 1 < 60000; }      // + 1: ms may be one ahead of now
+  uint32_t id() const { return ((uint32_t)q[0] << 16) | ((uint32_t)q[1] << 8) | q[2]; }
+  void hear(const uint8_t* p, uint32_t now) { if (p[3] > 30 || (on(now) && p[3] >= q[3])) return; memcpy(q, p, 3); q[3] = p[3] + 1; ms = now | 1; news = true; }
+  void mine(uint32_t id, uint32_t now) { q[0] = id >> 16; q[1] = id >> 8; q[2] = id; q[3] = 0; ms = now | 1; news = true; }
+  bool due(uint32_t now, uint32_t gap) { if (!news || !on(now) || now - said < gap) return false; said = now; news = false; return true; }
+};
+// The rule of Table::joints without Wi-Fi: this park hears the one at side k, but that one says it hears nobody on some side and this park nowhere. deaf: bit k
+struct Ears {
+  uint32_t ms[4] = {0}; uint8_t deaf = 0;
+  static uint8_t mark(uint32_t id) { const uint8_t c = check8(id); return c < 2 ? c + 2 : c; }
+  void end(int k) { ms[k] = 0; deaf &= ~(1 << k); }
+  void heard(int k, const uint8_t* q, uint32_t me, uint32_t now) {
+    bool nobody = false, open = true; for (int i = 0; i < 4; i++) { if (!q[i]) nobody = true; else if (q[i] == 1 || q[i] == mark(me)) open = false; }
+    if (!open || !nobody) end(k); else if (!ms[k]) ms[k] = now | 1; else if (now - ms[k] > 45000) deaf |= 1 << k;
+  }
 };
 
 // How long and how often a setup is passed on: half an hour after this park is on the Wi-Fi. A park that gets one it knows already does so once after each start, a new one always: so the message reaches all and then ends.
 struct Spread {
   static constexpr uint32_t LAST_MS = 1800000;
-  bool on = false, done = false; uint32_t since = 0;
+  bool on = false, done = false; uint32_t since = 0; uint16_t no = 0;      // no: each setup on a phone counts one up. While a park still passes one on, only a higher number replaces it, so an old and a new one cannot chase each other
+  bool newer(uint16_t n) const { return !on || (int16_t)(n - no) > 0; }
   void begin() { on = done = true; since = 0; }
   void heard(bool isNew) { if (isNew || !done) begin(); }
   bool talk(bool online, uint32_t now) { if (on && online && !since) since = now | 1; return on && online; }
@@ -113,9 +137,9 @@ struct Spread {
 inline bool homeName(const char* h) {
   const char* p = strstr(h, "://"); if (p) h = p + 3;
   char b[64]; size_t n = 0; for (; h[n] && h[n] != ':' && h[n] != '/' ; n++) { if (n >= sizeof(b) - 1) return false; b[n] = h[n] >= 'A' && h[n] <= 'Z' ? h[n] + 32 : h[n]; } b[n] = 0;
-  if (!n || !strcmp(b, "null")) return false;
+  if (!n || b[0] == '[' || !strcmp(b, "null")) return false;      // [: an IPv6 number, which no park has
   bool dot = false, num = true; for (size_t i = 0; i < n; i++) { if (b[i] == '.') dot = true; else if (b[i] < '0' || b[i] > '9') num = false; }
-  if (num && dot) { unsigned q[4]; char x; if (sscanf(b, "%u.%u.%u.%u%c", q, q + 1, q + 2, q + 3, &x) != 4) return false; return q[0] == 10 || q[0] == 4 || (q[0] == 192 && q[1] == 168) || (q[0] == 172 && q[1] >= 16 && q[1] < 32) || (q[0] == 169 && q[1] == 254); }      // 4.3.2.1: the setup network
+  if (num && dot) { unsigned q[4]; char x; if (sscanf(b, "%u.%u.%u.%u%c", q, q + 1, q + 2, q + 3, &x) != 4) return false; return q[0] == 10 || (q[0] == 4 && q[1] == 3 && q[2] == 2 && q[3] == 1) || (q[0] == 192 && q[1] == 168) || (q[0] == 172 && q[1] >= 16 && q[1] < 32) || (q[0] == 169 && q[1] == 254); }      // 4.3.2.1: the setup network
   if (!dot) return true;
   for (const char* e : {".local", ".lan", ".home", ".internal", ".home.arpa", ".localdomain"}) { size_t k = strlen(e); if (n > k && !strcmp(b + n - k, e)) return true; }
   return false;
