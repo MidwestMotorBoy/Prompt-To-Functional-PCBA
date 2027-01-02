@@ -12,6 +12,7 @@ commands. New board: start at the top. Layout only: start with `layout-flow`.
 |---|---|
 | `requirements-dialogue` | the first stage, before any layout: prompt to a signed `requirements.yaml` by one multiple-choice question at a time, budgets checked in code (`tools/requirements`) |
 | `circuit-as-code` | parts, `top.py`, limits and budgets files, the circuit gates in order, block recipes with numbers, the first start board |
+| `schematic-drawing` | the drawing people see: pages placed by hand, wires in place of names, checks that stop an unreadable page (`tools/schematic`), looking at every page. **Before any schematic is delivered** |
 | `circuit-sim` | simulation of the circuit's power and control parts with `tools/sim`, tolerances, reading a failure |
 | `design-review` | fresh reviewers, a sceptic, questions list and `tools/review/usecheck.py`: the circuit before layout, the routed board before the fab package |
 | `layout-flow` | reading a board you have not seen, the stages, the gate after each, budget by board size, hand-over |
