@@ -48,7 +48,7 @@ Signs of a wrong charger: the set stays dark (it gives only 5, 9 or 12 V), or th
 ## 1. Load the firmware, once per board
 **Not joined to any other park, and with the 20 V charger unplugged.** The adapter's 5 V is enough. About a minute per board, and no phone or Wi-Fi yet.
 
-1. Once: install [Python](https://www.python.org/downloads/), then `pip install esptool`. Put `load_parks.py` and `park-wled-16.0.1-rev3.bin` in one folder.
+1. Once: install [Python](https://www.python.org/downloads/), then `pip install esptool`. Put `load_parks.py` and `park-wled-16.0.1-rev4.bin` in one folder.
 2. Connect the clip's wires to the adapter: 5V to 5V (the square hole), RX to TX, TX to RX, GND to GND. The signals must be 3.3 V, not 5 V. Plug the adapter into the computer and leave it there.
 3. Run `python load_parks.py <port>`, such as `python load_parks.py COM3`.
 4. For each board: press Enter, hold BUTTON (on the underside), press the clip into the four marked holes, let go of BUTTON when the numbers start to run. The LEDs may flash bright white. If loading breaks off, the computer's port is too weak: use a powered hub or a 1 A port.
@@ -80,8 +80,8 @@ Draft, until the print has been tried. No wires left in TP2 or TP4. Lower the bo
 
 1. Charger out of the wall. Join the parks.
 2. Plug the USB-C cable into one park whose side 1 is free, then the charger into the wall. Switch on and off at the wall, not at the park: pulling on the cable pulls on the joints. Hold the cable in the printed cable holder.
-3. **First time only, in one park.** The LEDs of all parks breathe blue, with green at every joint. Pick any park, and on your phone join its Wi-Fi network **WLED-** and its six digits, password wled1234. Open http://4.3.2.1, then Config, WiFi Setup: your home Wi-Fi (2.4 GHz, WPA2), Save.
-4. Phone back on your home Wi-Fi. Open `http://wled-` + the six digits + `.local/map`, such as `http://wled-a1b2c3.local/map` (if `.local` does not open, look up the address in the router). Choose a 4 digit **PIN** there. Only now does this park pass the Wi-Fi and the PIN to the parks that touch it, and they pass it on. Each step takes about a minute, a set of 20 about ten minutes. Each park stops breathing blue when it has it. Leave the charger in until all are done.
+3. **First time only, in one park.** The LEDs of all parks breathe blue, with green at every joint. Pick any park, and on your phone join its Wi-Fi network **WLED-** and its six digits, password wled1234. A setup page opens by itself. If it does not, open http://4.3.2.1. Choose your home Wi-Fi (2.4 GHz, WPA2), enter its password, choose a 4 digit **PIN**, Save. Write the PIN down.
+4. Phone back on your home Wi-Fi. Open the address the page showed, such as `http://wled-a1b2c3.local/map` (if `.local` does not open, look up the address in the router). The park passes the Wi-Fi and the PIN to the parks that touch it, and they pass it on. Each step takes about a minute, a set of 20 about ten minutes. Each park stops breathing blue when it has it. Leave the charger in until all are done. If the first park's network comes back, the password was wrong: join it again, enter the same PIN.
 5. All parks on the map, no red mark and no warning? Tap each one and name it, up to 23 letters. "Find it" shows which one it is.
 
 **Later,** a new park needs nothing but joining. The same goes for one that was reset.
@@ -170,7 +170,7 @@ Nothing to set up. Once the parks are joined and on your Wi-Fi, open `http://<an
 - Only parks joined to the one you opened are drawn. Another set on the same Wi-Fi is listed below the map.
 
 ## New router or password
-Easiest: give the new router the old network name and password, then nothing has to be done. Otherwise enter it in **one** park: hold its button for 6 seconds and let go, before the LEDs blink red at 7. Join its WLED-###### network, open http://4.3.2.1, enter the PIN and the new Wi-Fi. The others take it over through the plugs, once they have been without Wi-Fi for 10 minutes. Names and looks stay. Do not use the factory reset for this.
+Easiest: give the new router the old network name and password, then nothing has to be done. Otherwise enter it in **one** park: hold its button for 6 seconds and let go, before the LEDs blink red at 7. Join its WLED-###### network: the same setup page opens. Choose the new Wi-Fi and enter your PIN. The others take it over through the plugs, once they have been without Wi-Fi for 10 minutes. Names and looks stay. Do not use the factory reset for this.
 
 ## Keeping strangers out
 **What the parks do by themselves:**

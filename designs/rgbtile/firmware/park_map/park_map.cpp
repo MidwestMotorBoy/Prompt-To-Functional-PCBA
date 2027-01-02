@@ -7,6 +7,7 @@
 #include "wled.h"
 #include "park_map.h"
 #include "map_page.h"
+#include "setup_page.h"
 #include <core_esp8266_waveform.h>
 extern "C" {
 #include "osapi.h"
@@ -49,13 +50,19 @@ public:
 
 class ParkMapUsermod : public Usermod {
   static constexpr uint32_t LOST_MS = 600000;
-  Gift out, in; uint8_t outParts = 0, outAt = 0, inSide = 255; uint32_t inMs = 0, onlineMs = 0, askMs = 0; bool share = true; char newPin[5] = ""; volatile bool pinAsked = false;
+  Gift out, in; uint8_t outParts = 0, outAt = 0, inSide = 255; uint32_t inMs = 0, onlineMs = 0, askMs = 0; bool share = true; char newPin[5] = "", newSsid[33] = "", newPass[65] = ""; volatile bool pinAsked = false, wifiAsked = false; uint32_t wrongMs = 0, wifiMs = 0;
   static const char _name[], _share[];
 
   // This park needs the Wi-Fi: it has none, or has been off it for 10 minutes. Not while a phone is setting it up
   bool needy(uint32_t now) const { return !WiFi.softAPgetStationNum() && (!WLED_WIFI_CONFIGURED || (!WLED_CONNECTED && now - onlineMs > LOST_MS)); }
   bool asked() const { for (const Listener& l : ear) if (l.here && l.id && l.need) return true; return false; }
   bool giving() const { return share && WLED_CONNECTED && strlen(settingsPIN) == 4; }
+  void useWifi(const char* ssid, const char* pass, const char* pin) {
+    if (multiWiFi.size() > 1) multiWiFi.resize(1);
+    strlcpy(multiWiFi[0].clientSSID, ssid, 33); strlcpy(multiWiFi[0].clientPass, pass, 65); multiWiFi[0].staticIP = multiWiFi[0].staticGW = (uint32_t)0; memset(multiWiFi[0].bssid, 0, sizeof(multiWiFi[0].bssid));
+    strlcpy(settingsPIN, pin, 5); correctPIN = false; selectedWiFi = 0; configNeedsWrite = true; forceReconnect = true;
+  }
+  static bool goodPin(const String& v) { bool ok = v.length() == 4 && v != F("0000"); for (unsigned i = 0; ok && i < 4; i++) ok = isdigit(v[i]); return ok; }
   void takeGift(uint32_t now) {
     for (int k = 0; k < 4; k++) {
       if (!ear[k].gotPart) continue;
@@ -65,10 +72,7 @@ class ParkMapUsermod : public Usermod {
       inMs = now; if (!in.take(ear[k].part)) continue;
       inSide = 255; onlineMs = now;                // ten minutes to get in before it asks again
       if (!strcmp(multiWiFi[0].clientSSID, in.ssid()) && !strcmp(multiWiFi[0].clientPass, in.pass()) && !strcmp(settingsPIN, in.pin())) continue;
-      if (multiWiFi.size() > 1) multiWiFi.resize(1);
-      strlcpy(multiWiFi[0].clientSSID, in.ssid(), 33); strlcpy(multiWiFi[0].clientPass, in.pass(), 65); multiWiFi[0].staticIP = multiWiFi[0].staticGW = (uint32_t)0; memset(multiWiFi[0].bssid, 0, sizeof(multiWiFi[0].bssid));
-      strlcpy(settingsPIN, in.pin(), 5); correctPIN = false; memset(in.d, 0, sizeof(in.d));
-      configNeedsWrite = true; forceReconnect = true;
+      useWifi(in.ssid(), in.pass(), in.pin()); memset(in.d, 0, sizeof(in.d));
     }
   }
   void speak(uint32_t now) {                       // own number every 8 or 20 s, parts of the Wi-Fi message in between while a neighbor asks
@@ -157,10 +161,22 @@ public:
       for (int k = 0; k < 4; k++) { pinMode(HEAR_PIN[k], INPUT_PULLUP); attachInterruptArg(digitalPinToInterrupt(HEAR_PIN[k]), edgeSeen, &edges[k], CHANGE); }
     }
     server.addHandler(new HomeOnly());
+    // The setup page opens by itself: a phone that joins the setup network asks for some address, WLED sends it to 4.3.2.1, and there this page takes the place of WLED's own. Also after a wrong password or for a new router
+    auto setup = [](AsyncWebServerRequest*) { return apActive && !WLED_CONNECTED; };
+    server.on("/", HTTP_GET, [](AsyncWebServerRequest* request) { request->send_P(200, PSTR("text/html"), SETUP_PAGE); }).setFilter([](AsyncWebServerRequest* request) { return apActive && !WLED_CONNECTED && request->host() == F("4.3.2.1") && !request->hasArg(F("sliders")); });
+    server.on(F("/setup.json"), HTTP_GET, [this](AsyncWebServerRequest* request) {
+      char b[72]; snprintf_P(b, sizeof(b), PSTR("{\"id\":\"%06x\",\"pin\":%s,\"failed\":%s}"), me, yes(strlen(settingsPIN)), yes(WLED_WIFI_CONFIGURED)); request->send(200, F("application/json"), b);
+    }).setFilter(setup);
+    server.on(F("/setup"), HTTP_POST, [this](AsyncWebServerRequest* request) {
+      const String &n = request->arg("n"), &p = request->arg("p"), &c = request->arg("c");
+      if (wifiAsked || !n.length() || n.length() > 32 || p.length() > 64 || (p.length() && p.length() < 8) || !goodPin(c)) { request->send(400); return; }
+      if (strlen(settingsPIN) && ((wrongMs && millis() - wrongMs < 3000) || c != settingsPIN)) { wrongMs = millis() | 1; request->send(401); return; }      // a park that has a PIN takes a new Wi-Fi only with it
+      strlcpy(newSsid, n.c_str(), 33); strlcpy(newPass, p.c_str(), 65); strlcpy(newPin, c.c_str(), 5); wifiMs = millis(); wifiAsked = true; request->send(200);
+    }).setFilter(setup);
     server.on(F("/map/pin"), HTTP_POST, [this](AsyncWebServerRequest* request) {      // the first PIN only. Changing it is done on WLED's Security page, which asks for the old one
-      const String& v = request->arg("n"); bool ok = v.length() == 4; for (unsigned i = 0; ok && i < 4; i++) ok = isdigit(v[i]);
+      const String& v = request->arg("n");
       if (strlen(settingsPIN) || pinAsked) { request->send(409); return; }
-      if (!ok || v == F("0000")) { request->send(400); return; }
+      if (!goodPin(v)) { request->send(400); return; }
       strlcpy(newPin, v.c_str(), 5); pinAsked = true; request->send(200);
     });
     server.on(F("/map.json"), HTTP_GET, [this](AsyncWebServerRequest* request) { sendJson(request); });
@@ -186,6 +202,7 @@ public:
   void loop() override {
     uint32_t now = millis();
     if (WLED_CONNECTED) onlineMs = now;
+    if (wifiAsked && now - wifiMs > 1500) { useWifi(newSsid, newPass, newPin); memset(newPass, 0, sizeof(newPass)); onlineMs = now; wifiAsked = false; }        // first let the answer reach the phone
     if (pinAsked) { strlcpy(settingsPIN, newPin, 5); correctPIN = false; configNeedsWrite = true; pinAsked = false; }
     if (pinsOk) {
       for (int k = 0; k < 4; k++) {

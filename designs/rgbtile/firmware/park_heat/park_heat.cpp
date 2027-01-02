@@ -50,7 +50,7 @@ class ParkHeatUsermod : public Usermod {
     if (parkSetHot) return HOT;
     if (parkFindUntil) return FIND;
     if (parkBadSides) return BAD_SIDE;
-    if (now > 5000 && !WLED_WIFI_CONFIGURED && !WiFi.softAPgetStationNum()) return NEW_PARK;      // until a phone joins its setup network
+    if (now > 5000 && !WLED_CONNECTED && (!WLED_WIFI_CONFIGURED || apActive) && !WiFi.softAPgetStationNum()) return NEW_PARK;      // until a phone joins its setup network, and again after a wrong password
     return NOTHING;
   }
   // Trouble lights. Only colors change here; brightness and the current limit follow in handleOverlayDraw
