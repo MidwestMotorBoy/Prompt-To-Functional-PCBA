@@ -5,7 +5,7 @@ Draft. Written from the WLED documentation and forum, not yet tried on a built b
 You need a USB-C charger with a 20 V output (45 W at most), and once per board a USB serial adapter with 3.3 V signals and a 5 V pin.
 
 ## 0. Solder the gold cards, the spring pins, the Wi-Fi module and the button
-Not tried yet. First check one loose pin: free it is 6.5 mm long, and it must still spring when pushed down to 5.35 mm.
+Not tried yet. First check one loose pin: free it is 6.5 mm long, and it must still spring when pushed down to 4.9 mm.
 
 1. Gold cards first, 4 on a park board and 1 on the power board. A card stands upright against the board's edge, over the three pads marked 20V, DET and GND. Every way round is right. Lay the board face down on 3.2 mm spacers on a flat table, so that the card standing on the table is at the right height (its middle line level with the board's top face). Push it flat against the edge, tack one pad from the underside, check that it is square, solder the other pads on both faces. Keep solder off the card's outer face.
    Then the pins, 12 on a park board and 3 on the power board. Lay a pin flat on its pad at the board's edge, tip pointing out, and drop its wider foot into the slot.
