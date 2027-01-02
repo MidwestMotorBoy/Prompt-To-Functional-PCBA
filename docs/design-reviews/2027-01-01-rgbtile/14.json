@@ -1,0 +1,265 @@
+{
+ "verdicts": [
+  {
+   "id": "1-1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "6-2",
+   "what_i_checked": "Netlist/pads: Qk.3 drain = EDGEk, Qk.2 source = 20V; DETECT and HERE have one contact each. Re-ran role 6's line model with that contact open: 1.12 A (19 parks) and 0.53 A (10) through the body diode. Read Table::solve(): 'if (m < 0) continue;' drops the case silently.",
+   "correction": "Junction stays below the 150 C limit in the estimate (about 130 to 142 C at 19 parks in one line, about 95 C at 10), so a hidden hot spot, not a certain failure. In a block the current goes round.",
+   "best_fix": "See 6-2.",
+   "needs_new_board": false
+  },
+  {
+   "id": "1-2",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Pin i meets pin 7-i+s, so at s=+2 DETECT (3) meets pin 6 (20 V) and at s=-2 pin 2 (GND). Re-ran scratch-1/shift.py: without a shared ground the open 20 V contact reaches 20 V at s=+2, -2, -3 in all three corners (17.6 V average in one); with a shared ground s=-2 stays at 0 V and s=-1 is a short through Qk.",
+   "correction": "Wider than the known 'one contact over'. Role 5 reports the same as 5-5. Supply current stayed about 0.07 A, so no damage without a shared ground.",
+   "best_fix": "Correct the README line; S6.SHIFT at 3, 6 and 9 mm both ways, 0.2 A limit, no common ground (no second serial adapter).",
+   "needs_new_board": false
+  },
+  {
+   "id": "1-3",
+   "verdict": "UNPROVEN",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Board data: DETECTk, D5k, PING, Q5.3, no clamp. D5k pad 1 (cathode) = PING on all four sides.",
+   "correction": "No proof that Q5 dies. The fix covers only half: one diode at PING catches positive strikes; a negative strike on DETECT reverse biases D5k and never reaches it.",
+   "best_fix": "Accept with end caps. If the layout is reopened, one bidirectional 24 V ESD part per DETECT contact rather than one on PING.",
+   "needs_new_board": true
+  },
+  {
+   "id": "2-1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Regex in tools/bringup/design.py line 103 lacks HL3407 and SI2319. HL3407A sheet p.1: P-channel. Plan tables read: S2BENCH19 wants EDGE1-4 and VBUS 18.3 V, S2USB19 wants 20V/5V/3V3 under 0.3 V; a good board does the opposite. Applied the proposed fix in a scratch copy and regenerated the plan.",
+   "correction": "THE PROPOSED FIX IS NOT ENOUGH. After it, EDGE1-4 and S2USB19 are right, but S2BENCH19 then expects VBUS = 19 V and CHARGER = 2.9 V 'through Q6 (channel on)': the tool sees only R21/R22 (VGS -5.94 V) and ignores Q7, which holds Q6 off. A good board reads about 0 V on both. So a good board would still be stopped, and a live unused USB socket would pass.",
+   "best_fix": "Add both names to the regex AND force Q6 off in the bench19 state (through hints if the tool has a per-state field, otherwise by teaching it Q7). Regenerate, then check by eye: bench19 EDGE1-4, VBUS, CHARGER about 0 V; usb19 20V about 19 V, 5 V and 3.3 V up; usb5 20V about 4.3 V and START about 0.39 V. Also reported as 4-1 and 13-1.",
+   "needs_new_board": false
+  },
+  {
+   "id": "2-2",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Web search: two charger makers' support pages (Satechi, Nothing) describe the interruption when a second device is plugged in. Hold-up arithmetic redone: about 1.3 ms.",
+   "correction": "Behavior depends on the charger model.",
+   "best_fix": "One line in the guide: single-port charger, or leave the other ports empty.",
+   "needs_new_board": false
+  },
+  {
+   "id": "2-3",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Start voltage from AP63205 EN limits 1.15/1.18/1.23 V (sheet through a page reader): 12.5/12.8/13.4 V. 15 x 18/118 = 2.29 V at GPIO13. Guide's troubleshooting read.",
+   "correction": "None.",
+   "best_fix": "Text in the guide only; leave R18/R19.",
+   "needs_new_board": false
+  },
+  {
+   "id": "3-1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "2-1",
+   "what_i_checked": "As 2-1. Its usb5 numbers hold: 5 V back through U1's upper switch gives about 4.3 V on 20V and 0.39 V on START.",
+   "correction": "Same gap in the fix: bench19 VBUS becomes 19 V after the regex change, not under 0.5 V.",
+   "best_fix": "See 2-1; take this finding's usb5 values.",
+   "needs_new_board": false
+  },
+  {
+   "id": "3-2",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Netlist: J7.3/J8.4, R6, LED_DATA_3V3, U5 always enabled. Longest low at 115200 is 9 x 8.68 = 78 us. xl.pdf: reset 80 us in the table, 100 us in the note, pauses over 35 us 'may' count as reset.",
+   "correction": "By the sheet's own limits nothing latches; only LEDs with a real latch time under 78 us light up. Highs over 1.2 us are also outside the sheet. Possible, not shown.",
+   "best_fix": "Guide: LEDs may flash white while loading; use a 5 V source good for 1 A, or 460800 baud. Role 4 reports the same as 4-3.",
+   "needs_new_board": false
+  },
+  {
+   "id": "3-3",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "ams.pdf Stability paragraph: 22 uF solid tantalum 'will ensure stability'. Netlist: only ceramics on 3V3.",
+   "correction": "The sheet is silent on ceramics, it does not forbid them. Ringing is unproven.",
+   "best_fix": "One scope check on TP3 with the radio sending. No part change before that.",
+   "needs_new_board": false
+  },
+  {
+   "id": "3-4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "CHANGES-FROM-SPEC.md line 32 says 'power light' under Kept; netlist has no such LED.",
+   "correction": "Document error only. Also 13-9.",
+   "best_fix": "Correct the document. Do not change the board for it.",
+   "needs_new_board": false
+  },
+  {
+   "id": "6-1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Re-ran tj.py and g2.py; then by hand: gate drive 8.6 V behind 110 ms, so the current takes 9 to 11 ms from threshold to 2.5 A. HL3407A p.4 fig. 9 read again: about 0.08 x 105 = 8.4 K/W from 2 to 100 ms. 28 to 45 W gives 235 to 378 K; model gives 229 to 364 K, 178 K with a 30 W charger. Fig. 7 allows about 0.7 A at 20 V for 10 ms.",
+   "correction": "Needs an existing dead short in a neighbor, so a second-step failure. The FET model is generic. The offered fix has a catch: a charger plugged into the shorted park itself feeds the short at 5 V through Q6's body diode (gate at 0 V, Q6 cannot turn on), about 0.8 V x up to 3 A = 2.4 W against 1.2 W, if that charger limits current instead of cutting off.",
+   "best_fix": "Guide: after a cut-off, unplug, take ALL parks apart, measure 20V to GND on each with a meter; only then plug the charger into each good one alone. Then check that open sides read under 0.5 V. In S6.SHORT add plugging in with the short present, on sacrificial boards, then S6.SIDE.dead.",
+   "needs_new_board": false
+  },
+  {
+   "id": "6-2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Re-ran the open-contact cases: 1.12 A x about 0.74 V = 0.83 W (19 parks), 0.53 A = 0.38 W (10). 105 C/W from sheet p.1. Map code and page read: no warning, green dot stays.",
+   "correction": "Canonical entry for 1-1 and 7-5. Body diode voltage at 1 A is from a generic model; the sheet gives only 1.2 V at most at 4.1 A.",
+   "best_fix": "Firmware only: B hears A, A's fresh packets show NOBODY on every side that could be B, for 60 s: 'bad joint, unplug and reseat', and lower the LED limit. Test case in test_park_map.cpp; line in the guide.",
+   "needs_new_board": false
+  },
+  {
+   "id": "6-3",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Re-ran g2.py: 19 in line 4.36/3.87/3.05 A from the charger for threshold 1.0/1.5/2.4 V, 20 to 22 W in the last switch; 14 in line 5.07 A.",
+   "correction": "Only with a charger above the 45 W the guide and board already allow, and a long line fed from one end.",
+   "best_fix": "State the reason beside the 45 W rule; feed long lines in the middle.",
+   "needs_new_board": false
+  },
+  {
+   "id": "6-4",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Re-ran v15.py: at 15 V, 19 in line fall to 12.6 V, 10 in line to 14.3 V. Start and stop for other R2 values calculated from the EN limits.",
+   "correction": "Symptom right, the R2 fix is not. With 8.2k the start level is 15.0 / 15.4 / 16.1 V (min/typ/max), before resistor tolerance: above the 16.0 V the finding itself calls the lowest good bus, and not clear of a 15 V charger at +5 %. It trades a wrong-charger symptom for a possible failure with the right one.",
+   "best_fix": "Leave R2 at 10k. Guide text: charger must list 20 V, single port (with 2-2, 2-3).",
+   "needs_new_board": false
+  },
+  {
+   "id": "7-1",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Arithmetic right. park_heat.h: TOO_HOT has no second stage. README rev M already states that a partial fault can take up to 45 W unseen and advises 30 W for 10 parks.",
+   "correction": "Mostly known and the owner's decision (no fuse, no cut-off chip, rely on the charger); severity lowered. New and useful: the firmware cannot tell 'warm' from 'still heating with LEDs off'. A dead module or a fault away from RT1 is not caught. 27 K per W is a straight-line guess.",
+   "best_fix": "Firmware fault state when RT1 stays over 60 C or rises 2 minutes after LEDs off, shown on the map and in Home Assistant; recommend 30 W up to 10 parks. Flex-termination C1 is a same-pad part swap.",
+   "needs_new_board": false
+  },
+  {
+   "id": "7-2",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Netlist: nothing clamps 5V. Limits of LEDs 5.5 V, AMS1117 15 V. U1 sees 23.7 V at most against 32 V recommended, 35 V absolute.",
+   "correction": "Path is real, but it takes a spontaneous failure of a chip used well inside its rating; severity lowered. The clamp does not draw 'tens of amperes' for long: after the capacitors are empty the charger limits at 2 to 3 A, so 5V sits near 6.5 to 7 V, still over the LEDs' 5.5 V, until the clamp shorts. It limits the damage, it does not save the LEDs.",
+   "best_fix": "Optional SMAJ5.0A on 5V if the layout is opened for another reason.",
+   "needs_new_board": true
+  },
+  {
+   "id": "7-3",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "ams.pdf: limit 900/1100/1500 mA, 15 C/W to case, overheat protection. 5 V x 1 A = 5 W, so it must cycle on its thermal limit; charger sees well under 0.5 A.",
+   "correction": "Mechanism right, severity lowered: needs a hard 3V3 short, which shows at first power or as a dead park. 165 C is from memory. AP2112K has a 6.5 V input limit, so the swap needs 7-2's clamp too, costs the loading fee the owner removed, and has another footprint.",
+   "best_fix": "S1/S2 tests find assembly shorts. Keep print 10 mm from U3. Guide: a park that stays dark must be taken out, not left in.",
+   "needs_new_board": true
+  },
+  {
+   "id": "7-4",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "JSCJ B5819W sheet (page reader): 1 mA at 40 V 25 C, 200 C/W, 500 mW, 9 A surge. Redid the runaway sum. Another maker's sheet of the same type (EIC 1N5819W): 1 mA at 25 C and 10 mA at 100 C, both maximum.",
+   "correction": "The 42 C result couples the worst 25 C leakage with a doubling every 11 K. That gives about 110 mA at 100 C, ten times what the sheet of that class allows. With the published pair (doubling every 22.6 K) the critical board temperature is about 83 C at half leakage for 20 V, 106 C with 100 C/W; README's worst spot is 72 C. A 20 uA part: 93 C. So no demonstrated runaway. The 9 A surge against 44 to 52 A is right, but README already expects D1 to fail short there. SMAJ20A needs a bigger footprint.",
+   "best_fix": "Keep D1. Measure its leakage hot on the first boards (20 V, 80 C, under 2 mA). README: say D1 is sacrificial in the reversed case.",
+   "needs_new_board": false
+  },
+  {
+   "id": "7-5",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "6-2",
+   "what_i_checked": "As 6-2.",
+   "correction": "Same fault as 1-1 and 6-2; raised to match, because it is silent and one contact is enough.",
+   "best_fix": "See 6-2.",
+   "needs_new_board": false
+  },
+  {
+   "id": "7-6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Gate with Q7 open: 20 x 220/320 = 13.75 V, 6.25 V below source: on. R20 open: Q7 gets no base current, same result. solve() picks a root and gives no warning.",
+   "correction": "Two parks with charger:true is also true with two real chargers, so the text must name both causes.",
+   "best_fix": "Firmware warning: 'two chargers, or the socket of park X is live: do not plug anything in'.",
+   "needs_new_board": false
+  },
+  {
+   "id": "7-7",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": "3-2",
+   "what_i_checked": "As 3-2.",
+   "correction": "'Latch in the pauses' is wrong: an idle serial line is high, and a latch needs a long low. The longest low is 78 us, under the sheet's 80 us.",
+   "best_fix": "See 3-2.",
+   "needs_new_board": false
+  },
+  {
+   "id": "7-8",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Guide read: no end cap is named. README Contacts already says 12k to 150k, damp or a fingertip, wakes a side, and rev R says an end cap prevents the bridge.",
+   "correction": "The electrical part is known; only the missing line in the guide is new.",
+   "best_fix": "End caps in the printed set and in the guide; 'unplug if wet'.",
+   "needs_new_board": false
+  }
+ ],
+ "missed": [
+  {
+   "severity": "should_fix",
+   "title": "Adding the two transistor names to the bring-up tool, as four reviewers advise, still leaves a wrong expected voltage at the USB socket",
+   "evidence": "Scratch copy, regex patched, plan regenerated: S2BENCH19.V.VBUS expects 19 V [18.1..19.9] and CHARGER 2.9 V because Q6 is taken as on at VGS -5.94 V; Q7 (PNP) is not modelled. The real board and S6.USB.dead want under 0.5 V.",
+   "fix": "See 2-1: also hold Q6 off in the bench19 state, and read the regenerated tables by eye before use."
+  },
+  {
+   "severity": "improve",
+   "title": "A short on a park's own 20 V ring heats that park's USB transistor through its body diode while the charger is still at 5 V",
+   "evidence": "Q6 drain = VBUS, source = 20V. Ring at 0 V: the gate cannot go below the source, so only the body diode conducts, about 0.8 V x the charger's 5 V current (up to 3 A) = 2.4 W against 1.2 W (HL3407A p.1). By reasoning, not simulated; depends on whether the charger cuts off or limits.",
+   "fix": "Meter first, then charger: same guide line as 6-1. Watch Q6 in S6.SHORT."
+  }
+ ],
+ "settled": [
+  "MMBT3904 JSCJ: 1 base, 2 emitter, 3 collector, 40 V, VEBO 6 V (JSCJ sheet through a page reader). Matches pads of Q5, Q41-44, Q61-64.",
+  "MMBT3906 Hongjiacheng, the maker of C7420354: 1 base, 2 emitter, 3 collector, -40 V (maker's sheet, another copy than the C7420354 link). Matches Q7, Q51-54.",
+  "HL3407A: 1 gate, 2 source, 3 drain (ds/3407.pdf p.1). Matches Q1-4, Q6.",
+  "B5819W JSCJ: bar marks the cathode, code SL (sheet through a page reader). D1 pad 1 = 20V = cathode.",
+  "1N4148WS: JSCJ sheet not readable here. Vishay's 1N4148WS sheet: bar = cathode, 75 V. Two-lead part, pad 1 = cathode on D3, D41-44, D51-54. Part ratings for C2128: 100 V (shop page).",
+  "AP63205: 32 V recommended, 35 V DC, 40 V for 400 ms; pins 1 FB 2 EN 3 VIN 4 GND 5 SW 6 BST match the board; EN 1.15/1.18/1.23 V rising; limit 2.5/2.8/3.1 A (SparkFun's copy, page reader). Bus at most 23.7 V: fine.",
+  "Not settled: part rotation in the placement file against the factory's reels (pinout right does not prove rotation)."
+ ],
+ "new_layout": [
+  "1-3",
+  "7-2",
+  "7-3"
+ ],
+ "before_first_order": [],
+ "before_first_power": [
+  "2-1"
+ ],
+ "guide_or_firmware_before_use": [
+  "6-1",
+  "6-2",
+  "2-2",
+  "2-3",
+  "7-6",
+  "7-8",
+  "3-2"
+ ]
+}

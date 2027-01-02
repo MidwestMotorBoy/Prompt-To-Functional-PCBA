@@ -1,0 +1,126 @@
+{
+ "role": "safety and single faults in a home",
+ "findings": [
+  {
+   "id": "7-1",
+   "severity": "should_fix",
+   "title": "Worst single fault: a partial short from 20 V to ground burns up to the charger's whole power in one spot, and the heat guard neither stops it nor reports it as a fault",
+   "where": "20V net: C1, C2, D1, U1.3, the 20 V/GND neighbors 1-2 and 5-6 of J11/J21/J31/J41; VBUS: C16, C17; firmware/park_heat/park_heat.h reading(), park_heat.cpp stateText(); setup-guide.md 'The charger'",
+   "evidence": "The missing fuse is the owner's decision; the finding is that nothing free was put in its place. Nothing on 20V or VBUS limits current (netlist). 20 V across 20 ohm = 1 A = 20 W: inside the contract of a 30 W (1.5 A), 45 W (2.25 A) or 100 W charger (3 A = 60 W with a normal cable, 5 A = 100 W with a 5 A cable), so no charger trips. Shorts behind U1 are also unseen: high-side limit 2.5 to 3.1 A peak (AP63205), ripple 0.73 A, so 2.1 to 2.7 A x 5 V = 11 to 14 W, only 0.6 to 0.8 A at the charger. Board heating from the README's own hollow-park rows (80 mA 45 C, 240 mA 67 C; 0.8 W apart) is about 27 K per W, so 3 W more is about +80 K (straight-line estimate, high at large rises) and 20 to 45 W is far past PLA/PETG softening and can char or ignite plastic that is not flame rated. At TOO_HOT the guard only makes the LEDs black: same text 'LEDs off, too hot' as for normal warmth, no message that heat continues. With LEDs off (about 0.4 W less, about 34 C) RT1 at 60 C would already mean roughly 1 W too much, so the sensor can recognize the fault.",
+   "evidence_source": "computed",
+   "consequence": "Likely triggers: C1 (1206 ceramic in the board's middle) cracked by joining force, metal or wet dirt at a 20 V/GND contact pair. Glowing spot inside a printed tile for hours; worst result of all single faults.",
+   "fix": "No fuse, no cut-off chip, no board change: (1) use a 30 W charger for up to 10 parks (README: 0.69 A peak) and make 45 W the most, printed on the base beside the USB opening, because the board's label is hidden underneath; (2) firmware: RT1 over 60 C, or still rising, 2 minutes after LEDs off = separate state 'FAULT: unplug', shown on every park through the map's broadcast and sent to Home Assistant; (3) a mains smart plug under the charger that Home Assistant turns off on that state, or when a park that was on stops reporting for 2 minutes; (4) base and cover in a UL94 V-0 grade filament, no PLA within 10 mm of the board. If the board is changed anyway: C1 with soft (flex) terminations. Limits: a fault at a far corner warms RT1 later, and the plug needs working Wi-Fi.",
+   "affects_board": true,
+   "affects_printed_base": true,
+   "confidence": 0.8
+  },
+  {
+   "id": "7-2",
+   "severity": "should_fix",
+   "title": "If the 5 V converter's upper switch fails short, 20 V goes straight onto the 5 V rail and into all 16 LEDs, the buffer and the 3.3 V regulator",
+   "where": "U1 (AP63205), L1, net 5V: every part listed on 5V in out/netlist.json, no clamp among them",
+   "evidence": "Path 20V - U1.3 - U1.5 - L1 (0.1 ohm) - 5V. Nothing clamps 5V. Limits: XL-5050RGBC VDD 3.5 to 5.5 V (absolute maximum table, p.4), AMS1117 input 15 V, SN74AHCT1G125 7 V (memory). U1's own protections all act by turning off the switch that has failed. L1's direct resistance leaves about 20 V on the rail until something else breaks.",
+   "evidence_source": "datasheet",
+   "consequence": "Every chip in the park dies. Chips rarely die as clean shorts; any in-between resistance takes up to the charger's full power at several places, with the module (heat guard) dead. The 3.3 V regulator sits above its 15 V limit, so the module can get it too.",
+   "fix": "Add one SMBJ5.0A or SMAJ5.0A (unidirectional) from 5V to GND beside L1/TP1, where the 5V pour has room. Stands off 5.0 V (rail 4.95 to 5.05), breaks down from 6.4 V (memory, check its sheet). With 20 V behind about 0.3 ohm it forces tens of amperes, fails short if the charger has not stopped, and so turns this fault into the hard short the owner already relies on the charger for. Normal leakage under 1 mA (memory), a few mW. A few cents; does not act in normal use.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.7
+  },
+  {
+   "id": "7-3",
+   "severity": "should_fix",
+   "title": "A short on the 3.3 V rail is held for good by the AMS1117 at its overheat limit, while the heat guard is without power",
+   "where": "U3 (AMS1117-3.3); 3V3: C6, C7, C12, U4.8",
+   "evidence": "AMS1117 current limit 900/1100/1500 mA (ams.pdf, electrical table). Shorted output: 5.05 V x about 1 A = 5 W. At 55 to 80 C/W (table 1) it cannot shed that, so it cycles at thermal shutdown, about 165 C (memory): (165 - 45)/65 = about 1.8 W average with the junction near 165 C and the tab (15 C/W) near 140 C. U1 delivers this below its 2.5 A limit, the charger sees 0.1 to 0.3 A. 3V3 also feeds U4 and RT1, so firmware is off and LEDs keep their last color.",
+   "evidence_source": "datasheet",
+   "consequence": "A spot of about 140 C inside the tile for as long as it is plugged in, plus about 50 K on the whole board; PLA or PETG near it softens. One cracked ceramic, a bridge at the hand-soldered module or a dead module chip is enough.",
+   "fix": "Use AP2112K-3.3 (SOT-23-5, EN to 5V): at least 600 mA in use, folds back to 50 mA typical into a short (Diodes sheet, web) = 0.25 W instead of about 2 W at 165 C. Input maximum 6.5 V, so it wants the 5 V clamp of 7-2. Normal 0.17 W x 184 C/W = 31 K rise. Costs the loading fee that removed it before (owner can weigh it). Without the change: keep plastic 10 mm or more from U3.",
+   "affects_board": true,
+   "affects_printed_base": true,
+   "confidence": 0.7
+  },
+  {
+   "id": "7-4",
+   "severity": "should_fix",
+   "title": "D1 is a leaky Schottky always across 20 V in the warmest part of the board; a part at its data sheet limit can heat itself up without end",
+   "where": "D1 B5819W (C8598) at (139.4, 100.6), between U3 (133.0, 98.25) and U1 (150, 100), 20V to GND",
+   "evidence": "Limit 1 mA at 40 V, 25 C; 500 mW package; peak surge 9 A (LCSC page for C8598; another maker 200 C/W). Leakage doubles about every 11 K (rule of thumb). Runaway starts when P x Rth x ln2/11 = 1: at 200 C/W P = 79 mW, 4 mA at 20 V. Taking half the 40 V limit at 20 V, the board spot where that happens is 42 C (200 C/W) or 53 C (100 C/W, good copper). README puts the hottest board spot at 53 to 55 C typical, 67 to 72 C worst. A typical 20 uA part is safe to about 93 C, so this is a tail risk times 1 part per park. Also: README says D1 takes the 44 to 52 A reverse event; its surge rating is 9 A.",
+   "evidence_source": "web",
+   "consequence": "A hot diode draws from milliamperes to amperes before it shorts cleanly: the partial fault of 7-1, caused by the protection part itself. README's 'if it fails it fails short and the charger cuts off' only covers the end.",
+   "fix": "Replace by a low-leakage 60 to 100 V Schottky in SMA (SS16/SS110 class, 30 A surge or more; check leakage at 100 C on its sheet), or by a second SMAJ20A already in the parts list (D2): microampere leakage, conducts backwards like a silicon diode, also clamps the 20 V ring. The silicon one clamps deeper below 0 V, so rerun sim/ungrounded_neighbor.py.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.5
+  },
+  {
+   "id": "7-5",
+   "severity": "improve",
+   "title": "One bad DETECT contact makes a joint run through the side transistor's body diode: 6 to 10 times the heat, and the map does not say so",
+   "where": "J*1 pin 3 (single contact, while 20 V and GND have two), R4k2, Q4k, Q5k; Qk; firmware/park_map/park_map.h Table::solve()",
+   "evidence": "A feeds B. If B's own DETECT contact is open, B's Qk stays off and current enters through its body diode (drain EDGE to source 20V). About 0.75 V (sheet: 1.2 V at most at 4.1 A): 0.5 A = 0.38 W, 1.0 A = 0.75 W, against 0.015 / 0.06 W when on. At 105 C/W: +40 K / +79 K over a board of about 50 C, so up to about 130 C at 19 parks (limit 150). solve() skips a joint heard from one side only ('continue'); if the park is placed through another neighbor nothing is shown. S6.JOINT finds it only on the day of the test.",
+   "evidence_source": "computed",
+   "consequence": "Silent hot spot right behind the plug, next to the base's wall. Does not stop the set.",
+   "fix": "Firmware only: when one park hears a neighbor that does not hear it back for over a minute, show 'bad contact, side n: unplug and rejoin' on the map and Info page.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.65
+  },
+  {
+   "id": "7-6",
+   "severity": "improve",
+   "title": "If Q6 shorts, or Q7 or R20 opens, the unused USB-C socket carries 20 V, and the firmware knows it but says nothing",
+   "where": "Q6, Q7, R20; GPIO13 (CHARGER); firmware/park_map/park_map.h solve()",
+   "evidence": "Q7 is what holds Q6 off: without Q7, or without its base current through R20 (27k), R21/R22 set Q6's gate to 20 x 220/320 = 13.8 V, 6.2 V below its source: fully on. VBUS on J1 is then the set's 20 V without any USB-C handshake. GPIO13 then reads high, so /map.json shows two parks with charger:true; solve() just takes the lower number as root.",
+   "evidence_source": "computed",
+   "consequence": "Someone plugs a phone, earbuds or a USB-C lamp into a spare socket: 20 V at once; a 5 V gadget is destroyed and may overheat. S6.USB.dead checks only the new board.",
+   "fix": "Firmware only: two or more parks with charger:true = warning 'USB socket of park X is live: do not use'. Plus a printed plug or flap in unused sockets.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.7
+  },
+  {
+   "id": "7-7",
+   "severity": "improve",
+   "title": "While firmware is loaded through the serial pins, the LED chain reads the serial data and can go to full white, more than a USB port's 5 V pin may give",
+   "where": "Net SET_RX - R6 - LED_DATA_3V3 (GPIO3/RXD) - U5 - LED_DATA; setup-guide.md section 1",
+   "evidence": "The LEDs take every rising edge with a long high as a 1 (T1H 0.55 to 1.2 us, xl.pdf timing table). At 115200 baud a high bit is 8.7 us or more, lows up to 78 us, reset at 80 to 100 us: runs of bytes load ones and latch in the pauses. All ones: 16 x (3 x 12 + 0.6) mA = 586 mA (xl.pdf), 2.9 W, plus the module; park_heat and the current limit are not running. USB 2 gives 500 mA. How the chips treat highs longer than 1.2 us is not specified. The same 2.9 W is the 'garbage at death' case: README's rows extended in a straight line give RT1's spot about 115 C and PLA about 60 C hollow, 95 C solid.",
+   "evidence_source": "datasheet",
+   "consequence": "Voltage sags and loading fails or browns out; bright white LEDs at the first step look like a fault. In a closed tile full white for hours would soften PLA.",
+   "fix": "Load firmware on a bare board, with 5 V from a supply or adapter good for 1 A, and say in the guide that the LEDs may flash white. On a next layout: pull U5's enable (pin 1, now GND) up to 3V3 when a serial adapter is fitted, or a jumper in LED_DATA.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.55
+  },
+  {
+   "id": "7-8",
+   "severity": "improve",
+   "title": "Damp on an open side switches on exactly the 20 V contact that the damp then lies across; end caps are not in the setup guide",
+   "where": "J*1: pin 3 DETECT beside pin 2 GND beside pin 1 20 V, 3.0 mm pitch, 1.4 mm between pads; setup-guide.md",
+   "evidence": "README 'Contacts': about 12k to 150k from DETECT to ground wakes a side, 'damp or a fingertip may do'. Known list names only metal from DETECT to HERE. Rev R puts GND, DETECT and 20 V within 6 mm. The charger park's side 1 is always open. setup-guide.md says 'Open sides are dead' and 'indoors, dry', and names no cap; README mentions one only as an answer to the print's designer.",
+   "evidence_source": "computed",
+   "consequence": "A spilled drink near the tile: side on, 20 V across wet contacts 3 mm apart, corrosion and a growing leakage path the charger cannot see. No shock danger at 20 V.",
+   "fix": "Make a plastic end cap over every open side, side 1 of the charger park included, part of the printed set, and add it and 'unplug if wet, dry for a day' to setup-guide.md.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.65
+  }
+ ],
+ "checked_ok": [
+  "RT1 open: input reads 0 V, SENSOR_FAULT, LEDs off. RT1 short or R13 open: reads full scale, TOO_HOT, LEDs off (3.3 V then sits on a 1 V input; may damage it, still safe). C14 short: 0 V, LEDs off. All by adcToC()/reading().",
+  "Side transistor: 10 uF gate capacitor short, Q4k or Q5k shorted collector to emitter: gate goes to source, side off.",
+  "20 V on a HERE pin: 27k limits to 0.7 mA. R19 open: 100k limits GPIO13 to 0.17 mA. Neither lifts 3V3.",
+  "Copper: nothing on 20V, VBUS, EDGE or SW lies within 0.4 mm of 5V, 3V3 or logic copper (own check of board.e.json); only GATE1 to CHARGER at 0.22 mm.",
+  "Hard short of D1, D2, C1, C2, C16 or C17: charger sees a dead short. CC pins of CH224A stand 32 V, so VBUS bridged to CC does not burn it.",
+  "Frozen main loop: own timer restarts after about 10 s. Dead module: last color, inside the limit, as known."
+ ],
+ "not_checked": [
+  "What a given charger does into a partial or hard short (S6.SHORT): latch or retry.",
+  "Whether the chosen PLA/PETG ignites, and at what power: no data, no test.",
+  "What CH224A asks for if R17 is open or reads 210k (28 V on chargers over 100 W): open case not in the sheet.",
+  "U1 with its FB track (one 0.25 mm trace) broken: sheet names over-voltage protection without detail.",
+  "Real leakage curve of C8598 and the SMAJ5.0A numbers (fetches blocked).",
+  "Board bending at C1 under joining force.",
+  "WLED's own current limit when a user changes mA per LED."
+ ]
+}

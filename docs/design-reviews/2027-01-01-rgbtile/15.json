@@ -1,0 +1,356 @@
+{
+ "verdicts": [
+  {
+   "id": "5-1",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Read as pictures: GS-20-0379 rev A pages '4 of 4' and '5 of 4' (farnell 2562273.pdf): 'Floating allowance of 0.1mm maximum possible from center', figure 'Y+Z', 13.1 mm back to back. Drawing 10120045-400C sheet 1, scaled from 4.35 mm: contact line 2.2 mm, blade tip 3.0 mm in front of the body, fingertips 4.40.",
+   "correction": "The 0.1 mm is the float of a JOINED pair, not the error allowed before joining, so '8 times over the limit' compares two different things. What stands: at 0.8 mm too far apart the contact is at the blade's tip and only a seated contact has an 18 milliohm limit. Nothing pulls two boards together from far apart. Too close is self-correcting: the noses are round (R about 1.75 mm). How far the dent catches is not published.",
+   "best_fix": "No board change. Let the plugs set the final place (soft springs, free +/-0.9 mm), base pitch as installed 101.6 +0/-0.15 mm, and S6.KNOCK must pass on millivolts in the seated place.",
+   "needs_new_board": false
+  },
+  {
+   "id": "5-2",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Same figure: the 0.1 mm also holds for height. tolerance.md height row: +/-0.41 (95 %), 0.63 (99.7 %) good, 0.93 poor.",
+   "correction": "The gap is real: README's 0.3 mm total play lets two boards correct 0.3 mm, plus 0.1 float = 0.4 mm against 0.63. But the proposed fix is unsafe. Seen from the side the plug is open at the bottom (joint_plan.py: no overlap in plan), so the plug itself has no downward stop. A soft pusher strong enough to seat 30 N, with 0.7 mm of room below, can push the plug through its dent, which is only promised to hold 7.5 N a side.",
+   "best_fix": "Firm support 0.3 mm below the nominal height and a stop 0.3 mm above it (0.6 mm in all: covers 0.6 + 0.1 = 0.7 mm between neighbors). Seat the board by pressing right beside each plug BEFORE the top goes on; the top then only keeps it in, with under 2 N a side.",
+   "needs_new_board": false
+  },
+  {
+   "id": "5-3",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Read as pictures: GS-12-1079 rev B page 4, table 8.1: 2 contacts 10 N max / 2.5 N min; 4 contacts 20 N max / 5 N min, free floating fixtures.",
+   "correction": "Numbers right: 5 N a contact, so 30 N a side, 120 N for four. It is a maximum and scaled to 6 contacts; direction not stated. The 7 N a side for camming is a guess; 150 N is a proof load, not an expected force.",
+   "best_fix": "30 N a side and 120 N in all for the supports UNDER the board close to the plugs; press one side after the other. Measure in S6.PIN.",
+   "needs_new_board": false
+  },
+  {
+   "id": "5-4",
+   "verdict": "REFUTED",
+   "severity": "none",
+   "duplicate_of": "known.md (missing drawing)",
+   "what_i_checked": "Web: Amphenol's own RotaConnect data sheet (cdn.amphenol-cs.com .../bwb_rotaconnect_rotatable_btb.pdf) and product presentation list 10120045-600LF, 6 positions, 3 male and 3 female, SMT. Digi-Key page 25928806 (.hk and .com.br): Number of Positions 6, 885 in stock, active. TTI: 2, 4 and 6 positions.",
+   "correction": "'2 Position' was an old search title; the page itself says 6. The word 'crimp' there is a catalogue error. Left over: no dimensioned 6 way drawing, which is already in known.md.",
+   "best_fix": "Keep the existing gate: read the 6 way drawing or lay a loose plug on a 1:1 print before ordering boards.",
+   "needs_new_board": false
+  },
+  {
+   "id": "5-5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "1-2",
+   "what_i_checked": "Pin map redone: shift +2 makes p meet 9-p: 3-6, 4-5, 5-4, 6-3, so DETECT meets the 20 V contact; shift -2 gives 2-3, 3-2, 1-4, 4-1, DETECT on ground. Guard fingers repeat every 6 mm, so it can join. Loop resistance by hand: 110k + about 32k = 142k, inside README's own 12k to 150k wake range.",
+   "correction": "Gate voltages not re-simulated by me. README's sentence is half true. Printed bases prevent it.",
+   "best_fix": "Correct the README sentence, add the 6 mm shift both ways to the bench plan; loose boards only with the charger out.",
+   "needs_new_board": false
+  },
+  {
+   "id": "5-6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Lever arms from the drawing: contact 6.55 mm, hold-down 2.2 mm from the body's back: 3.0 F about the back edge. Searched both copper layers for via places.",
+   "correction": "Worst case 30 N all at one plug; real force probably lower. Maker's own pattern has no vias.",
+   "best_fix": "If the board is made again anyway: 0.6/0.3 GND vias outside the pads, e.g. J11 (163.06,52.65) and (136.77,52.55), J21 (197.35,113.06) and (197.45,86.77), J31 (136.62,147.13) and (163.23,147.45), J41 (102.65,113.06) and (102.26,86.97). All inside ground on both layers, 2.9 mm or more from any other net.",
+   "needs_new_board": true
+  },
+  {
+   "id": "5-7",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "GS-20-0379 pages 2 and 3: bow 0.10 mm over the plug, stencil 0.13 mm min, openings 90 %, mask 0.05 mm max above the pad.",
+   "correction": "None. 0.10 mm over 21 mm is 0.48 %.",
+   "best_fix": "Put the three numbers in ORDER-NOTES and inspect the plug joints of the first board.",
+   "needs_new_board": false
+  },
+  {
+   "id": "8-1",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Rebuilt ground connections from board.e.json: without vias (163.2,59.5) and (159.7,58.0) 9 pads (J1, D2, C16, U6.11, R17, R19, R20) split from the other 86. Each proposed via alone joins all 95 again.",
+   "correction": "Resistance and heating not recomputed. (164.8,59.9) has 1.07 mm to PING, the other two 0.47 mm. Works as drawn.",
+   "best_fix": "Vias as proposed: all three lie in GND on both layers, 1.5 mm or more from the edge, no keep-out hit.",
+   "needs_new_board": true
+  },
+  {
+   "id": "8-2",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Via (191.2,79.5): GND on both layers, 0.73 mm to U6.5 on top, 0.74 mm to PING below, 1.0 mm to the edge; it alone also repairs the split of 8-1.",
+   "correction": "None found; resistance figures not rerun.",
+   "best_fix": "Add this one via first: it fixes 8-2 and gives 8-1 a third way out.",
+   "needs_new_board": true
+  },
+  {
+   "id": "9-1",
+   "verdict": "UNPROVEN",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "README rev Q still says 'Magnets start at 33'; doit.pdf asks for no metal around the antenna. Rev R does not mention magnets.",
+   "correction": "Nobody showed that the present base has magnets or how much signal is lost; 15 mm is a rule from memory.",
+   "best_fix": "Keep metal away from the antenna corner and run S6.WIFI once in a joined set.",
+   "needs_new_board": false
+  },
+  {
+   "id": "9-2",
+   "verdict": "REFUTED",
+   "severity": "none",
+   "duplicate_of": null,
+   "what_i_checked": "doit.pdf: three ways listed, the board uses the third, allowed one; copper is kept out on both layers.",
+   "correction": "True as a fact, not a defect; the finding says so itself. A window weakens a corner that carries a peg.",
+   "best_fix": "None. S6.WIFI decides.",
+   "needs_new_board": false
+  },
+  {
+   "id": "9-3",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Text sizes read from the board: 0.8 mm names, TAG-CONNECT 0.8, PLASTIC PINS 0.9. The repo's two notes disagree (1.0 and 0.8).",
+   "correction": "The limit itself is not settled; 0.8 mm usually prints readable (memory).",
+   "best_fix": "If the board is made again, set the Tag-Connect warning to 1.0 mm. Leave the side names.",
+   "needs_new_board": true
+  },
+  {
+   "id": "9-4",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "CC1 and CC2 have only J1 and U6 on them; no ESD rating found by text search in ch224.pdf.",
+   "correction": "Missing rating is not proof of weakness; no failure shown. Adds a part and cost against the owner's wish.",
+   "best_fix": "Leave it for a later revision.",
+   "needs_new_board": true
+  },
+  {
+   "id": "10-1",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "xl.pdf page 1 MSL 5; storage page 24 h or 60 C for 24 h; page 14 text 240 +/-5 C. Ratings table: 'Tsol 260 C for 6 seconds'. JLCPCB terms (web): ask for LED baking.",
+   "correction": "The finding missed the 260 C / 6 s limit in the ratings table: Economic's 255 +/-5 C is above the advice but not above the rating. Moisture is the real point, peak heat is not proven harmful. Three figures in one sheet disagree.",
+   "best_fix": "Ask for baking of C22461793 (60 C, 24 h) in the order. Standard assembly is a preference, not a must.",
+   "needs_new_board": false
+  },
+  {
+   "id": "10-2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Paste Gerber: only the six contact pads at J1 are flashed; the SH pads are 1.1 x 1.8 mm plated slots without paste. hh.pdf: legs 0.95 mm, mating force 5 to 20 N. No word in ORDER-NOTES or the setup guide.",
+   "correction": "JLCPCB may solder them unasked; not known. Legs do not come through a 1.6 mm board.",
+   "best_fix": "One line in ORDER-NOTES, and a step in the guide: look, and fill the four slots from the underside if empty.",
+   "needs_new_board": false
+  },
+  {
+   "id": "10-3",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "JLCPCB capability page (web summary): Red/White, 1.6 mm, leaded HASL only, 5-30 pcs; Economic 255, Standard 240 C; Standard needs rails. Fee sum 87.46 rechecked; sourcing.md's own table already shows 72.20 against 129.84.",
+   "correction": "White with leaded solder is already in known.md. New: 30 boards at most and the price gap of about $88 before duty.",
+   "best_fix": "Owner picks: Economic, white, leaded HASL (cheapest that is offered), if JLCPCB agrees to the overhanging plugs in writing; else Standard. Show both prices.",
+   "needs_new_board": false
+  },
+  {
+   "id": "10-4",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": "known.md (rails)",
+   "what_i_checked": "Edges y 51.6 and 50.9, fingertips y 47.0; a 5 mm rail put at 50.9 to 45.9 does lie under the fingers.",
+   "correction": "known.md has 'fingers overhang all four edges (rails)' and ORDER-NOTES already asks for rails that leave them room; JLCPCB's page says Economic needs none. An unasked rail is a production question, not a broken board.",
+   "best_fix": "Put numbers in the note: rails only at sides 1 and 3, beginning at y <= 46 and y >= 154, held at the straight edges y 57.5 and 142.5.",
+   "needs_new_board": false
+  },
+  {
+   "id": "10-5",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "ORDER-NOTES: 'order 4 a board'.",
+   "correction": "Fees read by the other agent from web summaries; not rechecked. The footprint risk is known.",
+   "best_fix": "Buy 5 to 10 loose plugs first, add spares to the count.",
+   "needs_new_board": false
+  },
+  {
+   "id": "13-1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "same as 2-1, 3-1, 4-1",
+   "what_i_checked": "top.py and side_circuit.py: S to the ring, D to EDGE/VBUS, HL3407A P-channel (3407.pdf). Body diode leads into the ring. design.py's pattern has AO3407 but neither HL3407A nor Si2319, so it returns fet_n. Plan expects 18.3 V at EDGE and VBUS; its own S6.SIDE.dead wants under 0.5 V.",
+   "correction": "None. Nothing is damaged, but the plan passes a reversed or shorted side transistor.",
+   "best_fix": "Add HL3407 and SI2319 to the pattern, regenerate the plan, check other boards made with the tool.",
+   "needs_new_board": false
+  },
+  {
+   "id": "13-2",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "hh.pdf 6 to 20 N to unplug; spring 4.4 N/mm x 0.9 = 4 N; setup guide makes unplugging the off switch.",
+   "correction": "Shown: the board moves to its stop. Not shown: that side 3 opens, because its neighbor is loose too and follows, and sides 2 and 4, when joined, hold the board sideways. A base that grips the plug body rigidly would fight the float.",
+   "best_fix": "Guide: switch off at the wall. Print: hold the CABLE a few cm from the plug with a little slack, not the plug. Add a 20 N pull to S6.KNOCK.",
+   "needs_new_board": false
+  },
+  {
+   "id": "13-3",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Board data: shelf x 169 to 183 = 19 to 33, edge y 50.9 = 49.1 mm from the middle, J1 at 176.6 = 26.6. Plug 12.35 mm: 20.43 to 32.78, with +/-0.9 float 19.5 to 33.7.",
+   "correction": "The wall's inner face is not known; if it lies outside 50.0 mm the shelf is no problem, but the plug still is.",
+   "best_fix": "Opening x 18 to 34 mm, 12.4 to 20 mm above the table, through wall and cap. Anything magnetic starts after 34.",
+   "needs_new_board": false
+  },
+  {
+   "id": "13-4",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Tips 48.6 + 4.4 = 53.0 mm; 2.2 past the face; +0.9 float +0.2 print = 3.3.",
+   "correction": "At spring rest it is 2.5 mm, exactly no room, so it can bind on a good print too. Supports must stay out of the channel's 24 mm.",
+   "best_fix": "Channel 3.5 mm deep, 24 mm wide, same notch in the cover, 45 degree start at the top.",
+   "needs_new_board": false
+  },
+  {
+   "id": "13-5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "TP2 and TP4 are bare 1.5 mm pads. Under TP2 on the back: ground pour only, next other net 2.25 mm from a 1.7 mm pad.",
+   "correction": "Plan trouble, not a board fault.",
+   "best_fix": "Solder two wires. Plated holes at the same places fit both layers after a refill, if the board is made again.",
+   "needs_new_board": true
+  },
+  {
+   "id": "13-6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "setup-guide part 0 step 3 and U4/SW1 nets.",
+   "correction": "None.",
+   "best_fix": "Measure TP3, TP1 and TP2 to TP4.",
+   "needs_new_board": false
+  },
+  {
+   "id": "13-7",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Plan goes S2USB19 to S5; hints.json line 72 names WLED 16.0.1.",
+   "correction": "The setup guide does name the right file.",
+   "best_fix": "Add the programming step, correct the hint.",
+   "needs_new_board": false
+  },
+  {
+   "id": "13-8",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "4-4",
+   "what_i_checked": "Plan S6.CUTOFF 'RT1 open or shorted'; ESP-12F tables 0 to 1 V. 100k||15k = 13.04k: 0.874 V, 74.7 C.",
+   "correction": "Damage is possible, not shown.",
+   "best_fix": "Bridge with 15k as proposed.",
+   "needs_new_board": false
+  },
+  {
+   "id": "13-9",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "3-4",
+   "what_i_checked": "CHANGES-FROM-SPEC line 32 says 'power light'; no indicator in the parts list.",
+   "correction": "Document error only.",
+   "best_fix": "Correct the line.",
+   "needs_new_board": false
+  },
+  {
+   "id": "13-10",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Module end 47.0 mm, hole 52.33 mm, post radius 4.2: gap 1.13 mm against 0.9 float + 0.5 hand placement.",
+   "correction": "The 6 mm post is a poor fix: with a 4.3 mm hole only a 0.85 mm ring bears, none on one side at full float, while this support may have to carry the joining force.",
+   "best_fix": "Keep 8.4 mm and cut a flat toward the module, 2 mm or more from it.",
+   "needs_new_board": false
+  }
+ ],
+ "missed": [
+  {
+   "severity": "should_fix",
+   "title": "The plug has no stop below, and nothing in the print notes says what stops the board when it is pressed down",
+   "evidence": "Drawing sheet 1 side view and joint_plan.py: no part of one side lies under the other. Joining may take 30 N a side, holding is only promised at 7.5 N (5 N for 4 contacts). README gives only a play of 0.3 mm and a top ring that pushes.",
+   "fix": "Supports under the board on both sides of each plug, 0.3 mm below the nominal height, able to take 30 N each side. Press first, close the top after."
+  },
+  {
+   "severity": "should_fix",
+   "title": "The centering springs may be strong enough to hold two joined boards off their seated place",
+   "evidence": "4.4 N/mm x 0.8 mm = 3.5 N per board, against 7.5 N minimum parting force a side (upward; the force along the blade is not published). Friction of a 60 g board is only about 0.2 N, so far softer springs still center it.",
+   "fix": "1 to 2 N/mm in each direction, total over the board."
+  },
+  {
+   "severity": "improve",
+   "title": "Four parks in a square close a ring of four plugs that each give only 0.1 mm",
+   "evidence": "GS-20-0379: 0.1 mm float. Plug placement and plug tolerances of +/-0.1 mm, eight plugs: about 0.28 mm root-sum-square against 4 x 0.1 mm. Fits on paper, not at all limits; no test joins four boards.",
+   "fix": "Add one 2 x 2 set of bare boards to the tests before a large order; measure every joint."
+  }
+ ],
+ "printed_base_numbers": [
+  {
+   "item": "Force to join",
+   "value": "30 N a side, 120 N with four neighbors; proof load 150 N",
+   "basis": "GS-12-1079 p. 4 table: 5 N a contact maximum, scaled to 6 contacts; 150 N is margin"
+  },
+  {
+   "item": "What takes it",
+   "value": "firm support under the board on both sides of each plug, outside the 24 mm channel",
+   "basis": "the plug has no stop of its own below"
+  },
+  {
+   "item": "Force that keeps the board in after joining",
+   "value": "under 2 N a side from the top; the top must hold at least the same as a stop",
+   "basis": "minimum parting force 7.5 N a side (2.5 N per 2 contacts, scaled)"
+  },
+  {
+   "item": "Channel for the neighbor's fingers",
+   "value": "3.5 mm deep, 24 mm wide, top to bottom of the wall, same notch in the cover",
+   "basis": "2.2 past the face + 0.9 float + 0.2 print = 3.3; width 21 + 2 x 1.1 = 23.2"
+  },
+  {
+   "item": "USB opening, side 1",
+   "value": "x 18 to 34 mm right of the middle, 12.4 to 20 mm above the table, through wall and cap",
+   "basis": "shelf 19 to 33 and plug 20.4 to 32.8, +/-0.9 and 0.1 to 0.2; height 12.95 to 19.45 +/-0.3 and 0.2"
+  },
+  {
+   "item": "Height play",
+   "value": "0.3 mm up and 0.3 mm down from nominal (0.6 in all)",
+   "basis": "neighbors can differ 0.63 mm on a good print (99.7 %); 0.6 + 0.1 float = 0.7. A poor print (0.93) does not fit"
+  },
+  {
+   "item": "Sideways play",
+   "value": "+/-0.9 mm free each way, resting within 0.3 mm of the middle",
+   "basis": "two boards 0.3 each + 0.2 between bases = 0.8 against about 1.0 mm of lead-in; final place +/-0.1"
+  },
+  {
+   "item": "Depth",
+   "value": "same +/-0.9 mm; aim slightly close, never more than 0.3 mm too far apart (my margin, to be tested)",
+   "basis": "contact is 0.8 mm from the blade's tip; seated float 0.1; round noses push boards apart, nothing pulls them together"
+  },
+  {
+   "item": "Springs",
+   "value": "1 to 2 N/mm in all per direction, instead of 4.4",
+   "basis": "at 0.8 mm under 2 N, well below the 7.5 N hold; estimate"
+  },
+  {
+   "item": "Pitch of installed bases",
+   "value": "101.6 +0/-0.15 mm average, gaps included",
+   "basis": "joined plugs fix 101.6; the 9th board from the middle then is 1.35 mm off, less 0.9 mm of float in the plugs (9 x 0.1), inside 0.9 mm play less 0.3 rest"
+  }
+ ]
+}

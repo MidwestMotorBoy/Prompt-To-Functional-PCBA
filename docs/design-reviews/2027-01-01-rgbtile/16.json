@@ -1,0 +1,219 @@
+{
+ "verdicts": [
+  {
+   "id": "4-1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": "2-1",
+   "what_i_checked": "Netlist: Q1-Q4, Q6 pin 2 = 20V, pin 3 = EDGE/VBUS, HL3407A P channel; plan.md S2USB5, S2BENCH19, S2USB19 rows read.",
+   "correction": "Right symptom, wrong cause: power.py:211 already handles a P-FET correctly. design.py picks the role from names and falls back to fet_n for symbol Si2319CDS / value HL3407A. Also 3-1, 13-1.",
+   "best_fix": "Make the role check know these parts as P channel (or an override), regenerate the plan, check that open sides and VBUS read under 0.5 V, S2USB19 rails on. Do not touch the body diode line.",
+   "needs_new_board": false
+  },
+  {
+   "id": "4-2",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Netlist J8.1 = 3V3, J8.6 = EN. An FTDI data sheet (web) gives 50 or 250 mA on VCC for two 3.3 V cables. Tag-Connect's site is blocked.",
+   "correction": "The weak supply is unproven for the recommended cable. The 5 V danger is already printed on the board and in the guide. J7 works without either risk. After the swap a 3.3 V cable no longer powers the module properly.",
+   "best_fix": "Make J7 the normal way. If the layout is opened anyway: J8.1 to 5V, 1k in J8.2 and J8.6, new silk text.",
+   "needs_new_board": true
+  },
+  {
+   "id": "4-3",
+   "verdict": "UNPROVEN",
+   "severity": "improve",
+   "duplicate_of": "3-2",
+   "what_i_checked": "Netlist J7.3/J8.4-R6-U5-R10-D101. xl.pdf: 12 mA a channel, reset 80 us minimum, pauses under 35 us advised. 9 low bits at 115200 = 78 us.",
+   "correction": "Depends on the real latch time. The baud fix is incomplete: esptool syncs and loads its stub at 115200 before it changes speed (from memory). Also 7-7.",
+   "best_fix": "Power the 5 V pin from a 1 A source while loading; measure the current on the first board.",
+   "needs_new_board": false
+  },
+  {
+   "id": "4-4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Netlist: RT1 3V3-TEMP, TEMP straight to U4.2. DOIT table: 0-1 V. 10k across RT1 gives 1.12 V, above the trip at raw 1000.",
+   "correction": "13-8 says the same.",
+   "best_fix": "Test with 10k across RT1, never a short. Series 10k at the next layout change.",
+   "needs_new_board": false
+  },
+  {
+   "id": "11-1",
+   "verdict": "PARTLY",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Re-ran first_park.py's model on the same board with other cases (scratch-16/ph/t.py), LEDs off, one side open. U6 12 mA, 1.0 A: RT1/PEG2 45.5/53.7 C at 25 C, 51.9/60.1 at 32 C. At about 3 mA: 39.7/42.3 and 46.3/48.8.",
+   "correction": "True only with U6 near 12 mA in a warm room, or if the model is a third low. The printed 1.8/12 columns look shifted, so 12 is probably the maximum. Dimming the set over UDP lowers the corner by about 6 C (1.0 to 0.5 A); U6's 0.24 W stays.",
+   "best_fix": "PETG for everything that touches the board; measure U6's current and the PEG2 corner on the first board, stop above about 5 mA.",
+   "needs_new_board": false
+  },
+  {
+   "id": "11-2",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": "11-1",
+   "what_i_checked": "Same runs, LEDs 80 mA, 1.0 A, 25 C: RT1 53.9, PEG2 60.5, U6 69 (12 mA); 48.3, 49.2, 52 (3 mA). Offset part recomputed, see 12-6.",
+   "correction": "The gap is 6.6 C only at 12 mA and about 1 C at 3 mA. A standing +8 C would hold a normal charger park (48 C) dark in a 25 C room.",
+   "best_fix": "Keep the correction at 0 until the first board is measured, then set it for the charger park only. Moving RT1 is not worth a new layout.",
+   "needs_new_board": false
+  },
+  {
+   "id": "11-3",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "8-2",
+   "what_i_checked": "Own read of the filled areas: B.Cu GND 195 mm2 (x 17.8..41.9, y -48.5..-18.8) apart from the 2297 mm2 one; F.Cu GND at U6 17 mm2.",
+   "correction": "Not worth a change by itself if U6 draws about 2 to 3 mA.",
+   "best_fix": "Join the island when the layout is opened for 8-1/8-2.",
+   "needs_new_board": true
+  },
+  {
+   "id": "11-4",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "README: the rev R print list names no material; the PETG base stands only in the heat tables and the limit row, with 'confirmed neither yet'. Corner temperatures as in 11-1.",
+   "correction": "",
+   "best_fix": "Put in the print request: base, pins, springs, cover, caps in PETG or ASA; PLA only for the hollow park, never touching the board. Get a yes before printing.",
+   "needs_new_board": false
+  },
+  {
+   "id": "11-5",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "plan.md S6.FIRST against my runs: 48.3 to 53.9 C at RT1 for 1.0 A, 25 C, one side open.",
+   "correction": "",
+   "best_fix": "Expect 48 to 54 C, add probes at U6, PEG2 and its pin; repeat with LEDs off.",
+   "needs_new_board": false
+  },
+  {
+   "id": "11-6",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Model: mid park, 80 mA, 0.5 A, 25 C: RT1 45.5 C. WLED limiter arithmetic for the light that results.",
+   "correction": "Not visible today: because of 12-2 a white tile at 46 to 48 C still gets 75 to 79 of 80 mA. It becomes real once 12-2 is fixed, and in rooms near 30 C.",
+   "best_fix": "Together with the 12-2 fix: start dimming at 47 C, or share the lowest level between parks.",
+   "needs_new_board": false
+  },
+  {
+   "id": "11-7",
+   "verdict": "PARTLY",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Rendered page 15 of ch224.pdf.",
+   "correction": "As printed 1.8 stands under Min. and 12 under Typ., so the quoted evidence is wrong and README did not misread the page. But every row of the table is one column left of its heading (VHV 3.3/5/30, VVHVX 32/33/34, Max. empty), so 1.8 typical, 12 maximum is the likely meaning.",
+   "best_fix": "Write 'columns shifted in the data sheet, probably 1.8 typical, 12 maximum' and measure it.",
+   "needs_new_board": false
+  },
+  {
+   "id": "12-1",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Fresh clone of WLED tag v16.0.1 (29b389d), same as the finder's. settings_leds.htm:164, set.cpp:184, FX_fcn.cpp:1292, bus_manager.cpp:1447-1525, cfg.cpp:173, loop order in wled.cpp.",
+   "correction": "Whether the first save loses the limit depends on timing (likely); once 0 is saved, every restart loses it. Worse than written: with the limiter ON, the page's own LED choices '15' and '255' also break the limit: 181 and 224 mA of LEDs at 160, 361 and 445 mA at 240. In this state the heat guard does dim properly.",
+   "best_fix": "Own current limit in handleOverlayDraw() at a fixed 36 mA a LED, after gamma. Calling initializeABL() alone does not cover a wrong LED mA.",
+   "needs_new_board": false
+  },
+  {
+   "id": "12-2",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "Followed setBrightness, setPixelColor (_colorSum after brightness), estimateCurrent, applyABL; re-ran the numbers: white 255 at 160 mA gives 79/77/72/66 mA at 44/47/49/49.9 C.",
+   "correction": "The cut-off at 50 C works, so this is comfort, not safety.",
+   "best_fix": "Scale the allowed current, in the same code as 12-1. Then handle 11-6.",
+   "needs_new_board": false
+  },
+  {
+   "id": "12-3",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "settings_leds.htm:191 sets MA.min = 250 with the limiter on, per-output minimum also 250, checkValidity at 165; park_heat.cpp clamps above 240.",
+   "correction": "A way round exists: maxpwr through WLED's JSON config. The bring-up test S6.HEAT (180 mA) cannot be entered on the page either.",
+   "best_fix": "LED current as a setting of the heat guard (20 to 160 mA, start 80).",
+   "needs_new_board": false
+  },
+  {
+   "id": "12-4",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "update.htm, ota_update.cpp, set_metadata.py; strings in the shipped .bin: PARK and unknown; Home Assistant's update.py removes the entity without a repo.",
+   "correction": "Lowered: every automatic way fails safe; only ticking 'ignore' by hand loads stock WLED, and the saved 160 mA limit, pin and LED mA should survive that.",
+   "best_fix": "Correct the sentence in the guide: own .bin only, at /update, never ignore the validation.",
+   "needs_new_board": false
+  },
+  {
+   "id": "12-5",
+   "verdict": "CONFIRMED",
+   "severity": "should_fix",
+   "duplicate_of": null,
+   "what_i_checked": "wled.h:1028-1040, wled.cpp:471-475 (MAC is known before the name is made), platformio_override.ini, guide part 2.",
+   "correction": "",
+   "best_fix": "Add WLED_AP_SSID_UNIQUE, set up and name each park alone on the adapter's 5 V, then join.",
+   "needs_new_board": false
+  },
+  {
+   "id": "12-6",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": "11-2",
+   "what_i_checked": "Ran park_heat.h: limit 60, offset -5 trips at a true 65.0 C. ADC gain error of 10 % moves the 50 C trip to 47.4 or 53.1 C.",
+   "correction": "",
+   "best_fix": "Also cut off at an uncorrected 60 C.",
+   "needs_new_board": false
+  },
+  {
+   "id": "12-7",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Board file: J7 drill 1.0 mm; top.py 'nothing fitted'; guide parts 0 and 1.",
+   "correction": "",
+   "best_fix": "Name a 4 pin, 2.54 mm pogo clip in the guide.",
+   "needs_new_board": false
+  },
+  {
+   "id": "12-8",
+   "verdict": "CONFIRMED",
+   "severity": "improve",
+   "duplicate_of": null,
+   "what_i_checked": "Ran park_map.h with two separate pairs: the second pair stays unplaced; the table stops at 24.",
+   "correction": "",
+   "best_fix": "Map only the parks reached from this one; say the limit in the guide.",
+   "needs_new_board": false
+  }
+ ],
+ "missed": [
+  {
+   "severity": "should_fix",
+   "title": "Stock WLED freshly loaded and set up can heat a closed tile far past PLA's and PETG's limits, yet the guide says it runs on the board and the bring-up hints tell the tester to load it",
+   "evidence": "setup-guide.md part 1 'Normal WLED also runs on the board'; bringup/hints.json program.U4 'install WLED 16.0.1'. const.h: default limit 850 mA, 55 mA a LED, LED pin GPIO2. Once set to GPIO3 and 16 LEDs, white is limited to about 495 mA real (770 x 255/896 + 1 = 220/255 of 576). Model, 25 C room, 576 mA: park alone RT1 77, hottest 100 C; mid park RT1 98, hottest 122 C. 320 mA: 58/73 and 72/88 C. Extrapolated from a model with a third of error. An over-the-air swap should keep the saved 160 mA and loses only the guard.",
+   "fix": "Remove the sentence, point hints.json to park-wled-16.0.1.bin, say 'never stock WLED in a closed tile'. 13-7 names the hints part. No hardware backstop exists, by the owner's decision."
+  },
+  {
+   "severity": "improve",
+   "title": "The fixes of 12-2 and 11-6 depend on each other, and the +8 C of 11-2 can turn a healthy charger park dark",
+   "evidence": "Mid park 45.5 C, charger park 48.3 C at RT1 in a 25 C room in the typical case, against dimming from 45 and off at 50 C.",
+   "fix": "Change limiter, dim start and correction together, with one test on resulting mA."
+  }
+ ],
+ "settled": [
+  "Heat guard: holds every park without the charger. LEDs off, RT1 is 36 to 39 C in a 25 C room and 42 to 45 C at 32 C. It does not hold the charger corner if U6 draws near 12 mA.",
+  "Stock WLED: see missed 1.",
+  "PLA with LEDs off: not in the typical case (corner 42 C, 49 C in a 32 C room). Possible at 12 mA: 54 C at 25 C, 60 C at 32 C, 1.0 A, one side open; 63 C with all sides closed. Model error a third of the rise. PETG (softens near 80 C, from memory) has margin."
+ ],
+ "not_checked": [
+  "Nothing ran on hardware",
+  "The heat results reuse the project's own model, not an independent one",
+  "Tag-Connect cable rating",
+  "LED latch time"
+ ]
+}

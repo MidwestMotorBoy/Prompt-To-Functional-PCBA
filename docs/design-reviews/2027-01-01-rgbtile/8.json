@@ -1,0 +1,50 @@
+{
+ "role": "routed board, power side",
+ "findings": [
+  {
+   "id": "8-1",
+   "severity": "improve",
+   "title": "All ground current of the USB-C socket, for the whole set, leaves its corner through only two 0.3 mm vias.",
+   "where": "GND vias (163.2, 59.5) and (159.7, 58.0), between the top GND pour around J1 (x 156.7-191.9, y 51.5-69.9) and the big bottom GND pour",
+   "evidence": "The top and bottom GND copper around J1 is cut off from the rest by 20V, VBUS, CC and PING copper. Connectivity rebuilt from board.e.json pours, tracks, pads and vias: with just these two vias taken out, J1 GND still reaches D2, U6 and nothing else; U1, J11, J21, J31 and C17 are all disconnected. Two-layer resistance grid (0.15 mm, 35 um copper, 18 um via wall), 1.65 A J1 to J11: 0.96 A and 0.69 A in the two vias. With a 45 W charger (2.25 A) 1.31 A and 0.94 A. IPC-2221 on the via wall (0.017 mm2): about 4 C rise at 0.96 A and 8 C at 1.31 A (outer-layer formula), 20 and 41 C (inner-layer formula). If one via is open, the other carries everything: 14 to 69 C at 1.65 A, 29 to 139 C at 2.25 A. The 20 V side by comparison uses several vias at each change.",
+   "evidence_source": "computed",
+   "consequence": "Works as drawn, with margin. But one bad via plating makes the other the only ground path for up to 19 parks, with no fuse, and an electrical test will not show it because the two are in parallel.",
+   "fix": "Add three GND vias (0.6/0.3) where both pours overlap and no other net is near: (165.5, 59.3), (167.0, 59.3), (164.8, 59.9). Nearest other net from the via ring: 0.47 mm (PING on the bottom); board edge 1.5 mm. Also do 8-2. Refill, DRC.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  },
+  {
+   "id": "8-2",
+   "severity": "improve",
+   "title": "The ground beside the USB-C socket is not joined to side 2 right next to it, so that return current, and U6's capacitor C17, go the long way around the board.",
+   "where": "PING track on the bottom from (186.9, 76.9) to (191.6, 81.5), U6 pins 1-5 on top; missing via near (191.2, 79.5); nets GND, C17.2 (188.97, 79.8), U6.11 (189.4, 75.0)",
+   "evidence": "On the bottom the PING track (to the edge at x 192) and the 20 V pour separate the U6/J1 ground from side 2's ground; on top U6's pin row and the VBUS track do the same. Resistance grid at 1.65 A: J1 GND to J21 GND 41 mV (24.9 mOhm) although they are some 50 mm apart, against 7 mV to J11 and 20 mV to J41 on the far side; the current is seen in vias at (125.25, 75.25) and (167.0, 137.6), that is, past the antenna corner and along the bottom edge, while the 20 V goes straight down the right edge. C17.2 to U6.11, 5 mm apart: 35 mOhm by the same route. ds/ch224.pdf pin 1 VHV: external 1 uF to ground; C17 is that part, and only C16 (180, 60), about 30 mm of 0.3 mm track away, has a short ground to U6. With one via added at (191.2, 79.5) the grid gives 9.4 mOhm J1 to J21 and 3.5 mOhm C17 to U6.",
+   "evidence_source": "computed",
+   "consequence": "No DC problem. Side 2's supply current forms a loop almost as large as the board, including past the Wi-Fi antenna (more noise and inductance at hot joining), and U6's supply capacitor does little.",
+   "fix": "One GND via 0.6/0.3 at (191.2, 79.5). Both pours are already there (top: the C17 pour, bottom: the U6/J1 pour). Nearest other net 0.73 mm, board edge 1.0 mm from the ring. No track moves. It also gives the J1 ground a third exit for 8-1.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.9
+  }
+ ],
+ "checked_ok": [
+  "20 V path, 1.65 A, pad to pad, own two-layer grid: VBUS J1 to Q6 0.7 mOhm; 20V Q6 to Q1 6.8, Q2 5.9, Q3 14.2, Q4 24 mOhm (65 mW worst); Q6 to U1 31 mOhm; Q1 to Q3 18.6 mOhm. Hottest 20 V via 0.63 A.",
+  "EDGE copper 2.6 mOhm with both contacts, 9.4 with the far contact alone (0.6 mm strip, 2.9 A/mm, about 10 C by IPC-2221).",
+  "Ground side to side: J11-J31 13.0, J21-J41 12.7 mOhm; each plug GND pad has three vias. Peak 0.65 A in a via.",
+  "Buck: U1 IN/GND, C2 and C1 on one layer, C2 within 2 mm of the pins, unbroken ground below, six vias beside C1. Switch node 10.8 mm2. Boot loop short. FB track runs over ground, away from SW, taps the 5 V track near L1; at most about 2.5 mV error from the 3.3 V load.",
+  "Heat paths: U1 GND solid into the pour; U3 tab on 30 mm2 of 3V3; U6 pad on 17 mm2 with five vias to the bottom; side transistor drains solid on 46 mm2 each. Copper joins are solid, no starved thermal spokes on power pads.",
+  "5 V to the LEDs: two 22 mm2 bottom bridges with four vias at each end; 1.65 A spread over 16 LEDs drops under 6 mV.",
+  "No copper without a net connection: every GND piece has at least one via; 20V, 5V, 3V3 pieces are all joined.",
+  "Spacing: smallest to 20 V is 0.15 mm (20V to OFFx), otherwise 0.2 mm; enough for 24 V by IPC-2221 from memory (0.1 mm uncoated outer layer, 16-30 V).",
+  "Copper to board edge 0.50 mm or more, pads included; copper to the four 4.3 mm holes 1.6 mm or more; the Tag-Connect holes 0.2 mm.",
+  "Under the plugs: PING and GND run below solder mask under the plastic body. The 4 contact drawing shows the contact tails leave the body above the board and come down behind it, so no live metal lies on PING.",
+  "Surge clamp D2 sits on the VBUS pour between socket and Q6, 3.2 mOhm ground back to J1."
+ ],
+ "not_checked": [
+  "Amphenol 6 contact drawing (missing); underside taken from the 4 contact one",
+  "AP63205 maker's layout drawing (no PDF, network blocked)",
+  "Junction temperatures: only copper areas and resistances, no thermal simulation",
+  "Loop inductance was judged from geometry, not solved"
+ ]
+}

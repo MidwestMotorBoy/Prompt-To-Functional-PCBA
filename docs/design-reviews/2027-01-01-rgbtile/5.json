@@ -1,0 +1,114 @@
+{
+ "role": "5 side plug (Amphenol 10120045-600LF)",
+ "findings": [
+  {
+   "id": "5-1",
+   "severity": "should_fix",
+   "title": "The maker allows 0.1 mm of depth error at the plug, the design counts on 0 to 0.8 mm.",
+   "where": "J11, J21, J31, J41; README rev R 'Depth'; bring-up test S6.KNOCK",
+   "evidence": "Amphenol application spec GS-20-0379 rev A, pages 4 and 5 (https://www.farnell.com/datasheets/2562273.pdf, not in ds/): 'receptacle contact will guide itself to the center of the [coined] hole', 'Floating allowance of 0.1mm maximum possible from center', figure 'Y+Z floating allowance, 0.1 mm in all directions from center' (along the blade and up/down). README allows boards 0 to 0.8 mm too far apart. Boards rest up to 0.3 mm off in each tile and bases are 0.2 mm off: 0.2 + 0.3 + 0.3 = 0.8 mm, eight times the maker's figure. Off the 4 way drawing the blade ends 2.95 mm in front of the body and the contact point is 2.2 mm in front, so at 0.8 mm the contact point is already past the blade's tip, before the plug's own 0.1 to 0.2 mm tolerances. Nominal is right: 2 x (50.8 - 48.6 + 4.35) = 13.10 mm, the same as the 13.1 in the maker's figure.",
+   "evidence_source": "web",
+   "consequence": "Joints far apart when lowered may miss the dent and sit on the blade's tip, or not touch: a side stays dark or runs on a poor contact. 18 milliohm is promised only at the seated position. Joined plugs also lock the boards to a 101.6 mm pitch, so a base pitch error adds up along a row. With 0.3 mm error a tile, 0.2 after float, each board is 0.2 mm further off than the one before: after 4 to 5 tiles from the middle the 0.9 mm hole play is used up.",
+   "fix": "Keep BODY = 48.6. Make the boards free enough that the plugs, not the springs, set the final place: softer centering springs, full +/-0.9 mm play in a joined state, print pitch scaled to 101.6 +/-0.1 mm. Aim to rest the boards slightly close, never far apart, because the round noses can push them apart but nothing pulls them together. In S6.KNOCK pass on 'seated in the dent and under 18 milliohm a contact', not on mere contact to 0.6 mm.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.75
+  },
+  {
+   "id": "5-2",
+   "severity": "should_fix",
+   "title": "Height difference between two joined boards has no budget, and the maker allows 0.1 mm.",
+   "where": "README rev R 'For the print': up and down play 0.3 mm at most; study/joints-and-map-2027-01/tolerance.md",
+   "evidence": "GS-20-0379 page 5 (https://www.farnell.com/datasheets/2562273.pdf) gives the same 0.1 mm float for height as for depth. The project's own tolerance study expects +/-0.41 mm (95 %) and +/-0.63 mm (99.7 %) between mating contacts in height on a good print, +/-0.93 on a poor one. Two boards with 0.3 mm play each can move at most 0.3 mm from their mid-places relative to each other, so up to about 0.2 mm beyond the plug's float stays unsolved on a good print and 0.5 mm on a poor one (0.63 or 0.93 - 0.3 - 0.1). README gives depth and sideways figures for the plug but none for height.",
+   "evidence_source": "web",
+   "consequence": "The contact is held out of its dent for good and the left-over goes into the plug's solder joints and the board. A hard top ring that is a little high leaves the plug partly down; nobody can see that from outside.",
+   "fix": "Ask the print side to seat the park with something that gives, such as foam or printed leaves over each plug, about 1 mm of stroke, instead of a hard stop. Give the board about 0.7 mm of height play against the bottom supports after seating. Add 0.3, 0.6 and 0.9 mm of height error to S6.KNOCK. Setting down stays possible because the soft ring still pushes the plug in.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.6
+  },
+  {
+   "id": "5-3",
+   "severity": "should_fix",
+   "title": "Seating a park can take 30 N a side and 120 N in the middle of four, twice what the README gives the print designer.",
+   "where": "README rev R 'Force' and 'Centering springs' (15 N a side, 60 N in the middle)",
+   "evidence": "Amphenol GS-12-1079 rev B, page 4, section 8.1, table (a picture, so pdftotext misses it; render the page): 2 contacts 10 N maximum, 4 contacts 20 N maximum to join; 2.5 and 5 N minimum to part. That is 5 N a contact: 6 contacts 30 N, four sides 120 N, plus about 7 N a side the README adds for camming in, about 150 N. README scales a shop's 10 N for 4 contacts. Parting: at least 7.5 N a side, 30 N for four sides. The maker measured with free-floating fixtures; direction not stated.",
+   "evidence_source": "datasheet",
+   "consequence": "A top ring, clips or supports sized for 60 N may bend or crack, or a middle park stays partly down with no sign of it. 12 to 15 kg on one 4 inch tile is also a hard push on a table, and the neighbor's board has to carry the same force at its edge.",
+   "fix": "Give the print designer 30 N a side, 120 N for four, 150 N with camming. Need: ring bears on the board beside each plug, and the base holds the board from below on both sides of each plug, close to the edge (the channel leaves nothing under the plug itself). Measure the real force in S6.PIN and then relax the figure. Seat one side first, slightly tilted, if the print allows it.",
+   "affects_board": false,
+   "affects_printed_base": true,
+   "confidence": 0.85
+  },
+  {
+   "id": "5-4",
+   "severity": "should_fix",
+   "title": "Public listings do not confirm that 10120045-600LF is the 6 way version of the drawn part.",
+   "where": "BOM line 'side plug 6P', footprint SidePlug_10120045-600LF",
+   "evidence": "GS-12-1079 section 4.1 names only drawings 10120045-200C and -400C. Mouser's RotaConnect page (web): 'Available in 2 and 4 positions'. Digi-Key's own title for 10120045-600LF (web search result, product 25928806): 'SSL Connector 2 Position Blade and Receptacle, Hermaphroditic Board to Board 0.118 (3.00mm) Crimp'. Against that, GS-12-1079 section 1 says 2 to 14 positions and the number pattern -200/-400 points to 6. No 6 way drawing was found on the web.",
+   "evidence_source": "web",
+   "consequence": "This is more than a missing drawing: the stock the design counts on (885 pieces) is listed as a 2 position crimp part. If the listing is right, the boards get plugs that do not fit, four a board.",
+   "fix": "Before boards are ordered have Amphenol or the seller confirm in writing positions, body width (21.0 mm), blade on the left end seen from above, and hold-downs (23.0 mm between pad centers). Or buy five pieces first, which S6 needs anyway, and lay them on a 1:1 print of the footprint.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.55
+  },
+  {
+   "id": "5-5",
+   "severity": "improve",
+   "title": "Two contacts out of line the other way DETECT lands on the neighbor's 20 V, not on ground, and the lock-out does not hold the side off.",
+   "where": "README rev R 'Contacts': 'Two contacts off (6 mm) a ground lands on DETECT: the lock-out keeps the side dead'; J*1 pins 3 and 6",
+   "evidence": "Shifted by k contacts, pin p meets pin 7 + k - p. k = -2: 3 meets 2 (DETECT on GND, off). k = +2: 3-6, 4-5, 5-4, 6-3, so DETECT of both tiles lands on the other's 20 V contact, HERE on GND, and no ground meets ground. Blade meets fork in all four, so the plugs do join. Own run of sim/detect_window.py with that network (470k, body diode into the dark tile's empty 20 V ring, return through both 27k + 4.7k): gate drive 1.1 to 7.2 V at the first moment, 1.7 to 2.8 V settled; 0.8 V or less is off, 4.5 V is fully on. One contact over, as known.md has it, cannot join: every pair is fork on fork or blade on blade.",
+   "evidence_source": "computed",
+   "consequence": "A live side can switch on, part way or fully, into a wrongly placed dark tile. Current stays in the milliamps because the other tile's 20 V contact ends on DETECT behind 10k. Only possible with loose boards on a table; joined bases prevent it.",
+   "fix": "Correct the README. Put the 6 mm shift both ways into the bench plan with loose boards, and write in the setup guide: join loose boards only with the charger unplugged.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.8
+  },
+  {
+   "id": "5-6",
+   "severity": "improve",
+   "title": "The plug's two hold-down pads carry two to three times the joining force and have no via near them.",
+   "where": "Pads MP of J11 (161.5, 53.55) and (138.5, 53.55), and the same on J21, J31, J41",
+   "evidence": "Contacts meet 2.2 mm in front of the body: footprint y = 6.53. Hold-downs at y = 2.18, tails at y = 0 to -2.5. A plug pressed down onto its neighbor gets the force upward at the contacts, so the hold-downs pull up with F x (6.53 + 2.53) / (2.18 + 2.53) = 1.9 F if it turns about the tails' ends, 3 F if about the body's back edge. With F = 30 N: 58 to 90 N, 29 to 45 N on each 2.0 x 2.6 mm pad, 6 to 9 MPa on copper that only glue holds. Board data: the nearest via to every MP pad is 2.5 mm from its center. The maker's land pattern has no vias either and survived its 10 joins, so this is margin.",
+   "evidence_source": "computed",
+   "consequence": "Repeated or crooked joining can lift a hold-down pad; after that the six tails bend at every move and the contacts fail one by one.",
+   "fix": "Put two or three 0.3 mm ground vias just outside each MP pad, under solder mask, on copper joined solidly to the pad, and check the back side for 20 V, PING and HERE. Same copper, no cost, no paste lost.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.5
+  },
+  {
+   "id": "5-7",
+   "severity": "improve",
+   "title": "The order notes leave out the maker's soldering conditions for this plug.",
+   "where": "designs/rgbtile/fab/ORDER-NOTES.md",
+   "evidence": "GS-20-0379 pages 2 and 3 (https://www.farnell.com/datasheets/2562273.pdf): stencil at least 0.13 mm thick, openings at least 90 % of the pad, board bow at most 0.10 mm over the plug's length, mask no more than 0.05 mm above the pad, trial run advised. The footprint's paste is 100 % of the pad, fine. Bow: IPC's 0.75 %, which the project's tolerance.md names for JLCPCB, is 0.16 mm over 21 mm. The drawing lets tails stand only 0 to 0.15 mm below the body.",
+   "evidence_source": "web",
+   "consequence": "Open or thin joints on a tail or hold-down, hidden until a side fails under load.",
+   "fix": "Add to the order notes: stencil 0.13 to 0.15 mm (the smallest parts are 0402, which print well at 0.13 mm), ask for bow of 0.5 % or less, and inspect all 32 plug joints on the first board.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.5
+  }
+ ],
+ "checked_ok": [
+  "Footprint against drawing 10120045-400C sheet 2, stretched by 6 mm: pads 1.6 x 4.0 and 2.0 x 2.6, rows 4.35 apart, hold-down 4.00 from the last contact, all exact",
+  "Pin 1 side: blade and single guard finger on the left seen from above, tails up, in drawing sheets 1 and 3, in the footprint and in side.py",
+  "Board edge 2.0 mm from hold-down center instead of 2.15 (body 0.2 mm past the edge): pad still 0.65 mm inside",
+  "Half turn: 1-6, 2-5, 3-4, always blade to fork; 20 V to 20 V, GND to GND, DETECT to HERE",
+  "One contact over (3 mm): plastic lands on plastic, cannot join",
+  "Joined depth 13.10 mm equals the maker's 13.1 mm; boards then 4.8 mm apart, room for lowering",
+  "Sideways: 0.2 + 0.3 + 0.3 = 0.8 mm against about 1.0 mm of taper: fits, little left",
+  "Current: 1.5 to 1.65 A, even through one contact, against 5 A; 18 milliohm x 1.5 A = 27 mV, 40 mW",
+  "Partly lowered or tilted about an axis square to the edge: a 20 V and a GND contact at the low end meet before DETECT; the far pair may follow later, one pair carries the load",
+  "Joining in several directions: both maker's specs say 'multiple mating/un-mating directions'; neither says 'from above' in words"
+ ],
+ "not_checked": [
+  "6 way drawing: not found on the web. The RS data sheet and the TTI brochure could not be opened from here",
+  "Joining from above: no words, force or test by Amphenol found; contact entry shape from above not dimensioned",
+  "Hot pull, wear beyond 10 joins, real joining force: need the bench tests",
+  "How high above the seated place first contact happens: not on the drawing"
+ ]
+}

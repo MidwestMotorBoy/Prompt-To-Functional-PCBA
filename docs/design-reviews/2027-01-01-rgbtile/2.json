@@ -1,0 +1,64 @@
+{
+ "role": "USB-C input",
+ "findings": [
+  {
+   "id": "2-1",
+   "severity": "should_fix",
+   "title": "The bring-up plan treats all five P-channel switches (Q1 to Q4, Q6) as N-channel, so its stage 2 tables condemn a good board and accept a live open side",
+   "where": "designs/rgbtile/bringup/plan.md, S2BENCH19 and S2USB19; cause in tools/bringup/design.py, regex in the Transistor_FET branch of the role function (near line 103)",
+   "evidence": "S2USB19 (19 V into J1, CC open) expects 20V, 5V and 3V3 at <= 300 mV and U1.EN at 0 V. HL3407A is a P-FET (data sheet p.1); in out/netlist.json Q6.3 drain = VBUS, Q6.2 source = 20V, so body diode and channel feed VBUS to 20V: a good board shows about 18.9 V, 5 V and 3.3 V. The plan's own S6.USB.in expects that (20 to 170 mV drop). S2BENCH19 expects EDGE1 to EDGE4 = 18.3 V [16.8 .. 19.8] and VBUS = 18.3 V 'through the body diode'. On a good board all five are about 0 V: the P-FET body diode conducts from drain (EDGE, VBUS) to source (20V), not outward. S6.SIDE.dead and S6.USB.dead expect under 0.5 V. Cause: the regex that recognises P-FETs lists AO3407, SI2301, SI2305 and so on but not HL3407A or Si2319; the part's name, value and MPN are only those two, so it returns fet_n, and power.py then turns the body diode round.",
+   "evidence_source": "computed",
+   "consequence": "Whoever follows the plan stops on 'any rail outside its window' with every good board at both first power steps. Worse, a board with a side transistor shorted or fitted wrong (about 19 V on an open side, against the owner's dead-until-joined rule) passes stage 2.",
+   "fix": "Add HL3407 and SI2319 to the P-channel regex in tools/bringup/design.py, regenerate the plan, and check that S2BENCH19 then expects EDGE1 to EDGE4 and VBUS <= 0.5 V, and S2USB19 expects 20V about 18.9 V, 5V 5 V, 3V3 3.3 V. No board change.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.97
+  },
+  {
+   "id": "2-2",
+   "severity": "improve",
+   "title": "The setup guide does not say to use a single-port charger: on many multi-port chargers, plugging in a phone interrupts or lowers the 20 V and the whole set restarts or goes dark",
+   "where": "designs/rgbtile/setup-guide.md, 'The charger' and the troubleshooting list",
+   "evidence": "The whole set hangs on one contract and has no hold-up: C1 is 10 uF a park at about 1 W, so from 20 V to the U1 stop at about 11.6 V (1.10 V x 11 - 5.5 uA x 100k) it lasts at most 0.5 x 10 uF x (20^2 - 11.6^2) / 1 W = 1.3 ms. A charger maker states that plugging in another device causes 'a momentary pause in charging on existing devices', typically a few seconds (Satechi support article 52979023113755, web). If the new share offers no 20 V, U1 stays off below 12.5 to 13.4 V ((1.15 to 1.23 V) x 11 - 0.15 V; AP63205 EN limits, web). The guide asks only for a known brand, 20 V and 45 W at most.",
+   "evidence_source": "web",
+   "consequence": "All parks go dark and restart when somebody charges a phone on the same charger. The guide's troubleshooting then sends the user hunting for a short or too many parks.",
+   "fix": "In the guide: 'use a charger with one port, or leave its other ports empty', and add this cause to 'the whole set goes dark'. No board change.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.7
+  },
+  {
+   "id": "2-3",
+   "severity": "improve",
+   "title": "A charger without 20 V gives no sign of itself: at 5, 9 or 12 V the set is simply dark, at 15 V it lights and the 'charger here' input sits between the chip's low and high limits",
+   "where": "U1.EN divider R1/R2, divider R18/R19 to U4.GPIO13, setup-guide.md troubleshooting",
+   "evidence": "U1 starts at (1.15 to 1.23 V) x 11 - 1.5 uA x 100k = 12.5 to 13.4 V (EN limits: web), so 5, 9 and nominal 12 V leave every LED and module off. At 15 V it runs, and GPIO13 gets 15 x 18/118 = 2.29 V. The ESP8266 wants 0.75 x 3.3 = 2.48 V for a sure high and under 0.83 V for a sure low (0.75 and 0.25 x VIO, ds/doit.pdf). 20 V gives 3.05 V, 19 V gives 2.90 V: fine. The guide warns to use only a 20 V charger, but its troubleshooting names only a short or too many parks for a dark set. Which lower voltage the CH224A takes when 20 V is missing is not in its data sheet V2.0.",
+   "evidence_source": "computed",
+   "consequence": "With a common 20 W phone charger the user sees a dead product and looks for a fault. At 15 V the map may place or omit the USB park wrongly. Nothing is damaged by this.",
+   "fix": "Add to troubleshooting: 'nothing lights at all: the charger has no 20 V output; its label must list 20V'. Do not change R18/R19: a ratio that reads a sure high at 15 V exceeds 3.3 V at 21 V.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.7
+  }
+ ],
+ "checked_ok": [
+  "J1 against the HH Y026X drawing: pad order B12 B9 A5 B5 A9 A12, spacing 5.40/3.00/1.00, shell pegs 8.64 x 3.80, mouth 2.60 in front of the front pegs (0.2 mm past the board edge at y 50.9). Rotated correctly on the board; VBUS, GND, CC1, CC2 all on the right contacts. Socket rated 3 A, 20 V.",
+  "CH224A pins against data sheet V2.0 table 4-1 and the board pads: VHV and VBUS tied as required, CC1 on 7, CC2 on 6, CFG1 on 9, CFG2/CFG3 open (allowed in resistor mode), 120k = 20 V (table 5-1), 1 uF at VHV, pad 11 to ground with vias. No extra 5.1k on CC in its reference drawing.",
+  "CH224A limits: VHV, VBUS, CC 32 V. CC survives a short to VBUS. 12 mA x 21 V = 252 mW against 300 mW.",
+  "D2: 22.2 V breakdown against 21 V highest contract. Full clamp 32.4 V only at its 12 A class pulse; U6 32 V, U1 35 V, C16/C17/C1 50 V. Plug-in starts at 5 V under USB-C rules, so no 20 V hot-plug ringing; pulling the cable drops current upstream of the board.",
+  "Q6 circuit, usb_in.py rerun: drop 16 to 169 mV at 0.06 to 1.5 A, gate drive within 20 V, unused socket 0.0135 V, under 1 mA into a lower second charger, no latch. Transistor leakage added by hand: 1 uA x 118k = 0.12 V, still under 0.5 V.",
+  "Q6, own transient run (generic models): VBUS shorted from 20 V in 1 us with 50 nH and 60 uF on the ring: about 30 A for about a microsecond, then Q6 off and the ring holds 19 V. Needs a hard short at the socket; not reported.",
+  "Q7 base-emitter reverse voltage and D3 reverse voltage (about 20 V against 75 V) are held by Q6's body diode.",
+  "No load before the contract: U1 is off below 12.5 V, so only the chip and resistors draw at 5 V.",
+  "Capacitance at plug-in: 1 + 1 + 10 + 0.1 = 12.1 uF nominal for one park, slightly over the 10 uF the comment in top.py quotes, and more with parks joined. No practical failure could be shown, so not reported.",
+  "Sense divider: 3.05 V at 20 V, 3.20 V at 21 V; 15k source impedance keeps pin current under 0.1 mA at 32 V. Firmware uses INPUT without pull-up.",
+  "Side lock-out with detect_window.py at lower supply: ground on DETECT stays locked out at 14.25 V and up, fails at 5, 9 and in some corners at 12 V. Matches the 14 V warning in the setup guide."
+ ],
+ "not_checked": [
+  "Which voltage the CH224A requests when 20 V is not offered, and its behaviour with CFG1 open: not in the data sheet, no source found.",
+  "Real HL3407A, MMBT3906, 1N4148WS models; all Q6 figures are from generic models.",
+  "SMAJ20A data sheet of the chosen maker (C41376408) not available; series values used.",
+  "Charger over-current behaviour with 10 to 19 joined parks: depends on the charger, not simulated.",
+  "AP63205 EN limits come from a page summary."
+ ]
+}

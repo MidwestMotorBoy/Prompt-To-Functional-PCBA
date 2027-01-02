@@ -1,0 +1,77 @@
+{
+ "role": "system: 1 to 19 parks on one charger",
+ "findings": [
+  {
+   "id": "6-1",
+   "severity": "should_fix",
+   "title": "Powering up into a dead short overheats the HL3407A side switch that feeds the shorted park even if the charger cuts off instantly, and the setup guide tells the user to do exactly that, repeatedly.",
+   "where": "Q1 to Q4 with C4k1 (10u) and R4k1/R4k2 in every park; setup-guide.md part 3 'join the parks again one at a time ... to find the faulty one'; bringup S6.SHORT",
+   "evidence": "A short that appears while the set is lit is fine: C4k1 holds the gate and the charger trips. But on the charger's retry, or at the next plug-in, the gate starts at 0 and C4k1 turns the FET on slowly while the short holds its drain near ground. Two parks, short 20V-GND in the second, charger limit 2.5 A (45 W + 11 %), C4k1 taken as 6 uF, VGSth 1.5 V: the FET sees up to 37 W at almost 20 V before the charger even reaches its limit, 0.21 J. Through the single pulse curve of the HL3407A (Rev 1.1 p.4 fig. 9, about 0.08 x 105 C/W from 2 to 100 ms) that is a junction rise of about 300 K at the moment the limit is reached (230 K at VGSth 1.0 V, 360 K at 2.4 V; 180 K with a 30 W charger; 240 K with 10 parks in line). Allowed: 105 K from a 45 C board. Cross-check, fig. 7: about 0.7 A for 10 ms at 20 V; here it reaches 2.5 A. A faster charger does not help, because the heat comes before the overload. Redo: /tmp/review/rgbtile/scratch-6/tj.py (own ngspice model, generic FET, gfs matched to 8 S).",
+   "evidence_source": "computed",
+   "consequence": "One short in one park (known: turns the set off) also destroys the side switch of its healthy neighbor, most likely shorted. That side is then live with nothing joined, and nothing reports it. The guide's search by trial can kill one more switch at every wrong try, as can each automatic retry of the charger.",
+   "fix": "No board change: in setup-guide.md, replace the search by 'take all parks apart and plug the charger into each park alone; the one that does not light is the faulty one'. Each park has its own USB-C and no side switch is then in the path. Measure 20V to GND with a meter first. After any charger cut-off, check that open sides of the neighbor read under 0.5 V. Change S6.SHORT: also plug in with the short already present, 5 times, then repeat S6.SIDE.dead. A smaller C4k1 does not cure it (the thermal curve is flat from 2 to 100 ms); the SO-8 AO4407A option in side() would need its own check.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.8
+  },
+  {
+   "id": "6-2",
+   "severity": "should_fix",
+   "title": "One open DETECT contact in the receiving park leaves its side switch off while it still carries the whole current through its body diode, about 0.8 W in a SOT-23, and the lights look normal.",
+   "where": "J k1 pin 3 (DETECTk) of the park farther from the charger against pin 4 (HEREk) of the nearer one; Qk of the farther park; firmware/park_map",
+   "evidence": "Netlist: Qk drain = EDGEk, source = 20V, so its body diode conducts from the plug to the ring. Each side is switched by its own DETECT (R4k2 to Jk1.3) alone. If that one contact is open, the nearer park still turns on (the other middle contact) and the farther one is fed through the diode. Own ngspice run, line of 19 at 1.1 W a park, contact open at the first joint: 1.12 A x 0.74 V = 0.83 W in that FET against 0.06 W normal; with 10 parks 0.53 A, 0.38 W. HL3407A p.1: 105 C/W on a 1 inch board, 1.2 W at 25 C: about 87 K above the board, 130 C junction. VSD at most 1.2 V at 4.1 A (p.2). The LED limit does not help, because the current is that of the parks behind it. Only for lines or a bridge park; in a block the current goes round. Redo: /tmp/review/rgbtile/scratch-6/go.py 'opendet'.",
+   "evidence_source": "computed",
+   "consequence": "A hidden hot spot at a plug in a closed PLA/PETG tile, from the loss of one signal contact on a plug promised for 10 joins. All parks stay lit. The map does not warn: in a line the parks behind are only 'Not placed yet'; if they are placed by another way round, the joint still gets a green dot, because one side hearing is enough (map_page.h, s==2).",
+   "fix": "Firmware only: the packets already carry it. If park B hears A on a side, but A's packet shows no neighbor (state 0) where B should be, for more than about 60 s, draw the joint red, say 'joint half open, unplug and reseat' on the Info page and dim the parks behind it. In a line, where B is not placed, go by B hearing A while no side of A hears B. Add a case to test_park_map.cpp. In the guide, call 'Not placed yet' a reason to reseat, and add the 350 mV check of S6.JOINT for larger sets.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.75
+  },
+  {
+   "id": "6-3",
+   "severity": "improve",
+   "title": "A dead short at the far end of a long line draws only about 3 to 4.4 A, so a 65 W charger may not cut off and a 100 W one does not, until a side switch has burned.",
+   "where": "last side switch before the short, 14 to 19 parks in a line; README 'A hard short is ended by the charger alone'",
+   "evidence": "The bus of the park before the short sags, its FET loses gate drive (about 0.43 x bus voltage) and limits the current by itself. Own model, 19 in line, contacts 50 mOhm each, a 20 V source that does not trip: 4.36 / 3.87 / 3.05 A from the charger for VGSth 1.0 / 1.5 / 2.4 V, of which 2.1 to 3.7 A is in the last switch at 5.7 to 9.7 V, 20 to 22 W. Ratings at 20 V: 45 W 2.25 A, 65 W 3.25 A, 100 W 5 A. 14 parks with VGSth 1.5 V: 5.07 A. 45 W is overloaded in all cases run with contacts of up to 50 mOhm. Redo: /tmp/review/rgbtile/scratch-6/g2.py.",
+   "evidence_source": "computed",
+   "consequence": "Above 45 W the only protection of the set does not see this dead short; the SOT-23 takes 20 W or more, far above 1.2 W, and then decides how it fails. At 45 W and below the charger is overloaded. The guide and the print on the underside already say 45 W at most, but only as text; most household chargers are now 65 to 100 W.",
+   "fix": "State the reason next to the 45 W rule in the guide (above it, a short may not switch the set off). The board already prints the limit. For long lines feed the middle. Run S6.SHORT once at the far end of the longest line with the real charger.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.65
+  },
+  {
+   "id": "6-4",
+   "severity": "improve",
+   "title": "With a charger that falls back to 15 V a long line half works: the last parks never start and the line sits below the 14 V under which the guide says sides can wake wrongly.",
+   "where": "R1/R2 at U1.EN (start 12.8 V); setup-guide.md 'With a weaker one the parks may still light at 15 V'",
+   "evidence": "Own model at 15 V, 19 in line, 1.1 W each: 1.33 A, bus falls from 14.9 to 12.6 V, and the last three parks stay under the 12.8 V start level (1.18 x 11 - 0.15). From park 6 on the bus is under 14 V. With 10 parks the end is at 14.3 V. The firmware cannot tell: GPIO13 gets 15 x 18/118 = 2.29 V, neither a safe high nor low at 3.3 V. Redo: /tmp/review/rgbtile/scratch-6/v15.py.",
+   "evidence_source": "computed",
+   "consequence": "A charger without 20 V, or a shared multi-port charger that lowers its offer when a phone is plugged in (from memory), gives a confusing half-dark set instead of a clear 'wrong charger'.",
+   "fix": "R2 from 10k to 8.2k at the next revision: start 1.18 x (1 + 100/8.2) - 0.15 = 15.4 V, so at a nominal 15 V all parks stay dark; 15 V + 5 % may still start the nearest ones. It still starts at 16.0 V, the lowest end voltage found at 20 V (19 in line, random 0.12 to 0.45 ohm joints, 1.1 W). EN stays at 1.6 V at 21 V. The expect() line in top.py and the plan's start voltage change with it. Until then: tell the user to use a single-port charger or keep its other ports empty.",
+   "affects_board": true,
+   "affects_printed_base": false,
+   "confidence": 0.6
+  }
+ ],
+ "checked_ok": [
+  "Number of parks holds electrically at 80 mA of LEDs: 19 in line from one end 1.06 to 1.16 A from the charger, last park 17.9 V with 0.2 ohm joints, 16.0 V in the worst of 200 random sets (0.12 to 0.45 ohm), start level 12.8 V; copper, contact and switch loss 1.5 W in total. 15 parks at 1.5 W: 1.12 A, 18.5 V.",
+  "19 parks at 1.6 W each (240 mA setting, more than promised) in a line from one end: 1.7 A, 16.9 V, worst random 13.4 V, so the promise of 15 at that setting is right.",
+  "Blocks and loops: 5x4 less one from a corner, no joint above 0.51 A with equal joints, 0.68 A with random 0.12 to 0.45 ohm; ring of 16 0.42 / 0.49 A. Unequal sharing never exceeds the plug (5 A) or the switch.",
+  "Feeding the middle of a line halves the worst joint current (1.07 to 0.50 A) and the end drop (2.1 to 0.5 V).",
+  "Cold start with 5 V for 0.3 s and then 20 V in 50 ms: parks start one after another, 19 in about 0.4 s, peak at the first joint 1.12 A, charger never in its limit at 1.5 or 2.5 A; no side switch above 0.7 W (load after start only, radio peaks not in this run).",
+  "All radios at a 0.35 A peak together (from memory): about 2.06 W a park, 19 parks 2.0 A, under 2.25 A of a 45 W charger; 10 parks 1.0 A, under 1.5 A of a 30 W one.",
+  "Dark parks joined live behind a closed contact, 1, 9, 10 or 18 of them: charger peak 0.16 to 1.18 A, first bus stays above 19.9 V, no trip. First-touch contact spark not modelled (known, S6.MAKEBREAK).",
+  "Park pulled from the middle of a live line of 19: the cut-off part goes to 0 V, the rest stays at 19.9 V or more; in a block the parks stay fed by the other way round.",
+  "Charger removed and refitted: Q6 turns off at 17 to 20 V in all 16 corners of sim/usb_in.py, also with only 118k on VBUS, so the socket falls to 0 V and a charger can start again. At a 15 V supply 2 of 16 corners keep VBUS tied to the ring until it decays.",
+  "Ground drop: two contacts in parallel plus copper, about 30 mOhm a joint, 34 mV at 1.1 A, about 0.35 V over a line of 19; no signal crosses more than one joint, so DETECT, HERE and the map link are not disturbed.",
+  "A hard short that appears while lit: gates are held by C4k1 and a 30 or 45 W charger is overloaded at once."
+ ],
+ "not_checked": [
+  "Real chargers: trip level, delay, retry and behavior of a 30, 45, 65 or 100 W model during the voltage step; taken as a current limit.",
+  "Ring and ground copper resistance was taken from the README (9 to 26 mOhm) and estimates, not solved again from the board.",
+  "Transistor models are generic and matched only to gfs, threshold and RDS(on); the thermal curve was read by eye.",
+  "Contact bounce and arcs, and the plug's real resistance after 10 joins.",
+  "Two chargers in one set beyond the steady state of sim/usb_in.py."
+ ]
+}

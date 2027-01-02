@@ -1,0 +1,91 @@
+{
+ "role": "10",
+ "findings": [
+  {
+   "id": "10-1",
+   "severity": "should_fix",
+   "title": "The LEDs are moisture sensitive and recommended for 240 C, but the order notes ask for neither baking nor the cooler Standard reflow.",
+   "where": "D101-D404 (C22461793), fab/ORDER-NOTES.md",
+   "evidence": "ds/xl.pdf p.1: MSL 5. p.14 text: recommended maximum 240 +/-5 C for 6 s (the lead-free graph on the same page allows 255 C for 10 s at most, so the sheet contradicts itself). Storage page: solder within 24 h of opening, otherwise bake 60 C for 24 h. Web, https://jlcpcb.com/capabilities/pcb-assembly-capabilities: Economic reflow 255 +/-5 C, not adjustable; Standard 240 +/-5 C. Economic's band (250-260 C) is above the 240 C text and its top is above the 255 C graph. Web, https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service: 'For moisture-sensitive LEDs, we strongly suggest customers contact us to bake the parts after placing orders.' A search for bake, MSL and moist finds nothing in designs/rgbtile.",
+   "evidence_source": "datasheet",
+   "consequence": "A moist or overheated LED can crack inside or lose a bond wire, at once or after weeks. 16 in one data chain per park: one dead data path darkens every LED after it.",
+   "fix": "Add to ORDER-NOTES: select Component Baking for C22461793 (the LED sheet says 60 C, 24 h), or ask for it in the remarks. Prefer Standard assembly (240 C); if Economic is kept, ask JLCPCB for its measured peak and accept the LED risk in writing. Bake price for stock parts was not found; the global-sourcing page lists $8 for 48 h.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.75
+  },
+  {
+   "id": "10-2",
+   "severity": "should_fix",
+   "title": "The USB-C socket's four shell legs get no solder from the factory files, and nobody is told to solder them.",
+   "where": "J1 (C52711237) pads SH at board (172.28/180.92, 53.3/57.1); rgbtile-F_Paste.gtp; setup-guide.md step 0",
+   "evidence": "Board file: the four SH pads are thru_hole on *.Cu and *.Mask only, no F.Paste. In the paste Gerber the only flashes at J1 are the six contact pads at y=-57.6. ds/hh.pdf: legs 0.95 mm long, board 1.6 mm, so a leg ends 0.65 mm inside the hole. fab/sourcing.md prices '0 through-hole lines'. ORDER-NOTES' hand-solder list names only SW1 and U4, and setup-guide step 0 only the module and the button. Web, https://jlcpcb.com/help/article/pcb-assembly-price: hand soldering is a separate $3.58 per order plus $0.0164 a joint.",
+   "evidence_source": "computed",
+   "consequence": "If JLCPCB treats J1 as a plain SMD part, six small pads alone take the plug's 5 to 20 N (ds/hh.pdf) and every sideways knock; the socket can tear off with its copper. Every park carries one. JLCPCB may solder the legs anyway, but nothing in the order asks for it.",
+   "fix": "Add to ORDER-NOTES: 'J1: solder the 4 shell legs', and budget $3.58 per order plus 4 joints a board; inspect on arrival. Or add a step to setup-guide: fill the four slots from the underside while soldering the module. Paste on these pads alone is not enough: 1.1 x 1.8 mm at 0.12 mm gives about 0.12 mm3 of metal for a slot needing about 1 mm3.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.65
+  },
+  {
+   "id": "10-3",
+   "severity": "should_fix",
+   "title": "The order notes describe a board that JLCPCB's Economic table does not offer, and moving to Standard adds about $88 per order before duty.",
+   "where": "fab/ORDER-NOTES.md: 'Finish: HAL lead-free' and 'Solder mask: white'; README cost line",
+   "evidence": "Web, https://jlcpcb.com/capabilities/pcb-assembly-capabilities, white row of the Economic options: 1.6 mm, Red/White, 'Leaded:HASL', 5-30 pcs. So white with lead-free HAL is not listed (known.md says only 'may'), and 31 or more boards are out. https://www.lcsc.com/pcba/capabilities gives the same group as 'HASL', 5-30. https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service also requires part bodies 2.5 mm or more inside the edge; the plugs go 4.6 mm beyond it. Standard instead of Economic, fees from https://jlcpcb.com/help/article/pcb-assembly-price: setup 25.56-8.18 = 17.38; stencil 8.21-1.53 = 6.68; loading 37 lines x 1.53 = 56.61 against 8 extended x 3.07 = 24.56, so 32.05; handling 14.93; two fixtures 16.42. Sum 87.46, with the project's 35 % duty about $118, nearly the same for 5, 10 or 19 parks.",
+   "evidence_source": "web",
+   "consequence": "The form will refuse the combination or force another choice while ordering. If Standard is needed, README's $111 / 138 / 200 / 330 are each about $118 too low, if they assume Economic as fab/sourcing.md does.",
+   "fix": "Have the owner choose one: (a) Economic, white, leaded HASL, 5-30 boards, after JLCPCB confirms in writing that it accepts the overhanging plugs; (b) Standard, white, lead-free, with baking and rails. Put both prices in the cost table and correct the finish line. For the first trial (b) is the safer choice because of finding 10-1.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.7
+  },
+  {
+   "id": "10-4",
+   "severity": "should_fix",
+   "title": "There is no panel drawing, and the 5 mm rail JLCPCB adds by itself would sit under the plugs' fingers.",
+   "where": "Edge.Cuts tabs at y=51.6 (J11), y=50.9 (J1), y=148.4 (J31), x=101.6 and 198.4; fingertips 53.0 mm from the middle",
+   "evidence": "Side 1: outermost edge y=50.9, fingertips y=47.0. A 5 mm rail there spans y=50.9 to 45.9, so the plug leaves only 1.1 mm of it free for the conveyor. Web, https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service: if the file has no rails or fiducials, JLCPCB adds or changes them by default. https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order: rails at least 5 mm, required for Standard. The note 'ask for edge rails that leave them room' gives no size or attachment point.",
+   "evidence_source": "computed",
+   "consequence": "The fingers can hit the conveyor guide, or the rail has to be broken off right at the plug tabs, under the fingers, which loads the plug's solder joints. At best the order is put on hold for questions.",
+   "fix": "Draw the panel: rails on two opposite sides (1 and 3) only, 8 mm or wider, starting beyond the fingertips (y<=46 and y>=154), held by mouse bites on the straight edges at y=57.5 and y=142.5 (x 109-134 and 185-191), never on a plug or USB tab; 1 mm fiducials 3.85 mm from the panel edge. The panel is then about 124 mm high, past the 100 mm price step (study/options-2027-01/fab.md: about $9 instead of $4 for five). Ask JLCPCB to remove the rails. The park's own outline does not change.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.65
+  },
+  {
+   "id": "10-5",
+   "severity": "improve",
+   "title": "The plug purchase cannot be undone and carries fees and spares that the order notes do not list.",
+   "where": "J11,J21,J31,J41; ORDER-NOTES 'order 4 a board'",
+   "evidence": "Web, https://jlcpcb.com/help/article/global-sourcing-parts-order-terms-conditions: orders 'cannot be cancelled or returned once it's been paid'; unassembled parts cannot be shipped with the boards; commodity inspection $20 per kind of part; connectors are among the parts that need inspection and 3C certification fees; loose parts with more than 5 pins up to $0.078 each; allow for attrition. ORDER-NOTES says exactly 4 a board.",
+   "evidence_source": "web",
+   "consequence": "One plug lost in the machine leaves a park incomplete. A wrong footprint (the 6 way drawing is still missing) strands all the plugs at JLCPCB. About $20 or more may be missing from the budget.",
+   "fix": "Write '4 a board plus the attrition JLCPCB quotes' and a $20 inspection allowance into ORDER-NOTES. Buy a few loose plugs for yourself first, for the joining test and to check the footprint on a 1:1 print.",
+   "affects_board": false,
+   "affects_printed_base": false,
+   "confidence": 0.6
+  }
+ ],
+ "checked_ok": [
+  "The fab set belongs to the board: kicad_pcb sha256 8afc74c3cf40b756 matches ORDER-NOTES; all 149 CPL rows match position, side and rotation; BOM codes and footprints match the board; U4 and SW1 (underside) are correctly left out.",
+  "The BOM's '154 parts fitted' includes 5 test pads with no order code: 149 real parts. JLCPCB will show those rows as unmatched; skip them.",
+  "Gerber, drill and CPL use the same coordinate origin.",
+  "LED C22461793: pins 1 VDD, 2 DO, 3 GND (corner mark), 4 DI in ds/xl.pdf p.11 agree with the footprint and nets; the pads cover the 1.0 x 1.0 mm terminals.",
+  "Diodes: pad 1 (KiCad's cathode) is 20V on D1 and VBUS on D2, both the right way round.",
+  "CH224A pins 0, 1, 4-9 in ds/ch224.pdf agree with the footprint, 1.0 mm pitch ESSOP10; its heat pad has paste.",
+  "USB-C pad order, pitch and slot positions agree with ds/hh.pdf.",
+  "Plug: pads 1.6 x 4.0 and 2.0 x 2.6 mm, 3.0 mm pitch and 4.35 mm row spacing agree with the 4 way drawing, widened by two contacts.",
+  "Plug heat and pick-up: LCP housing rated 260 C for 10 s (drawing note 3a, GS-12-1079 8.3); supplied on 32 mm tape for vacuum pick-up; flat top about 21 x 4.35 mm.",
+  "Paste at 100 % on the plug's pads follows the maker's pad size; no open vias under paste were reported by the DFM gate.",
+  "Size 96.8 x 97.5 mm, 1.6 mm, 2 layers, single-sided, 0402 smallest: inside both the Economic and Standard limits (web)."
+ ],
+ "not_checked": [
+  "Real part rotations: only JLCPCB's placement preview shows them; nothing was uploaded.",
+  "JLCPCB pages were read through a page-summary tool (direct download was blocked), so quotes need one look at the live page.",
+  "Whether JLCPCB applies the 2.5 mm edge rule to Economic orders, and whether it solders J1's shell legs without being asked.",
+  "The pins of U1, U3, U5, Q1-Q7 and the 3904/3906 were compared with my memory of the usual pinouts, not with each datasheet; no datasheet was checked for L1, RT1 or D2.",
+  "The 6 way plug drawing, its tape and its center of gravity.",
+  "Price of white boards and today's duty rate."
+ ]
+}
