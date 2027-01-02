@@ -1,17 +1,40 @@
 {
  "comps": {
-  "B1": {
+  "B11": {
    "block": "Side",
    "fields": {
-    "ByHand": "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge",
-    "LCSC": "",
-    "MPN": "rgbcard"
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ"
    },
-   "footprint": "rgbset:SideCard_15x6.4mm",
-   "lib": "Connector:Conn_01x03_Pin",
+   "footprint": "rgbset:SidePost_SMTWE2060MTJ",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 15,
+   "section": "Contacts, always live",
+   "value": "post 20V"
+  },
+  "B12": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ"
+   },
+   "footprint": "rgbset:SidePost_SMTWE2060MTJ",
+   "lib": "Connector:Conn_01x01_Pin",
    "order": 16,
    "section": "Contacts, always live",
-   "value": "gold card"
+   "value": "post SILENT"
+  },
+  "B13": {
+   "block": "Side",
+   "fields": {
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ"
+   },
+   "footprint": "rgbset:SidePost_SMTWE2060MTJ",
+   "lib": "Connector:Conn_01x01_Pin",
+   "order": 17,
+   "section": "Contacts, always live",
+   "value": "post GND"
   },
   "C1": {
    "block": "Power",
@@ -86,44 +109,31 @@
    "section": "USB-C input",
    "value": "USB-C 6P"
   },
-  "P11": {
+  "J11": {
    "block": "Side",
    "fields": {
-    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
-    "LCSC": "C2826552",
-    "MPN": "BWCD-L6.5W2.0H2.0"
+    "LCSC": "C56124464",
+    "MPN": "BAT-03P30H54Y",
+    "Notes": "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads"
    },
-   "footprint": "rgbset:SidePin_BWCD-L6.5",
-   "lib": "Connector:Conn_01x01_Pin",
+   "footprint": "rgbset:SideSpring_BAT-03P30H54Y",
+   "lib": "Connector_Generic_MountingPin:Conn_01x03_MountingPin",
    "order": 13,
    "section": "Contacts, always live",
-   "value": "pin 20V"
+   "value": "battery springs"
   },
-  "P12": {
+  "J12": {
    "block": "Side",
    "fields": {
-    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
-    "LCSC": "C2826552",
-    "MPN": "BWCD-L6.5W2.0H2.0"
+    "LCSC": "C56124464",
+    "MPN": "BAT-03P30H54Y",
+    "Notes": "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads"
    },
-   "footprint": "rgbset:SidePin_BWCD-L6.5",
-   "lib": "Connector:Conn_01x01_Pin",
+   "footprint": "rgbset:SideSpring_BAT-03P30H54Y",
+   "lib": "Connector_Generic_MountingPin:Conn_01x03_MountingPin",
    "order": 14,
    "section": "Contacts, always live",
-   "value": "pin GND"
-  },
-  "P13": {
-   "block": "Side",
-   "fields": {
-    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
-    "LCSC": "C2826552",
-    "MPN": "BWCD-L6.5W2.0H2.0"
-   },
-   "footprint": "rgbset:SidePin_BWCD-L6.5",
-   "lib": "Connector:Conn_01x01_Pin",
-   "order": 15,
-   "section": "Contacts, always live",
-   "value": "pin HERE"
+   "value": "battery springs"
   },
   "R1": {
    "block": "Power",
@@ -207,6 +217,26 @@
  },
  "nc": [
   [
+   "J11",
+   "2"
+  ],
+  [
+   "J11",
+   "MP"
+  ],
+  [
+   "J12",
+   "1"
+  ],
+  [
+   "J12",
+   "3"
+  ],
+  [
+   "J12",
+   "MP"
+  ],
+  [
    "U1",
    "10"
   ],
@@ -222,7 +252,7 @@
  "nets": {
   "20V": [
    [
-    "B1",
+    "B11",
     "1"
    ],
    [
@@ -250,8 +280,8 @@
     "B9"
    ],
    [
-    "P11",
-    "1"
+    "J12",
+    "2"
    ],
    [
     "R1",
@@ -296,8 +326,8 @@
   ],
   "GND": [
    [
-    "B1",
-    "3"
+    "B13",
+    "1"
    ],
    [
     "C1",
@@ -332,7 +362,7 @@
     "SH"
    ],
    [
-    "P12",
+    "J11",
     "1"
    ],
    [
@@ -354,8 +384,8 @@
   ],
   "HERE1": [
    [
-    "P13",
-    "1"
+    "J11",
+    "3"
    ],
    [
     "R415",
@@ -394,8 +424,8 @@
   ],
   "SILENT1": [
    [
-    "B1",
-    "2"
+    "B12",
+    "1"
    ],
    [
     "R419",

@@ -4,24 +4,17 @@ Draft. Written from the WLED documentation and forum, not yet tried on a built b
 
 You need a USB-C charger with a 20 V output (45 W at most), and once per board a USB serial adapter with 3.3 V signals and a 5 V pin.
 
-## 0. Solder the gold cards, the spring pins, the Wi-Fi module and the button
-Not tried yet. First check one loose pin: free it is 6.5 mm long, and it must still spring when pushed down to 4.9 mm.
+## 0. Solder the Wi-Fi module and the button
+The factory places everything else, springs and posts included. Not tried yet.
 
-1. Gold cards first, 4 on a park board and 1 on the power board. A card stands upright against the board's edge, over the three pads marked 20V, DET and GND. Every way round is right. Lay the board face down on 3.2 mm spacers on a flat table, so that the card standing on the table is at the right height (its middle line level with the board's top face). Push it flat against the edge, tack one pad from the underside, check that it is square, solder the other pads on both faces. Keep solder off the card's outer face.
-   Then the pins, 12 on a park board and 3 on the power board. Lay a pin flat on its pad at the board's edge, tip pointing out, and drop its wider foot into the slot.
-2. Hold it level and straight. Put a little flux on the pad, solder the foot in the slot, check that it still lies straight, then solder along both sides of the barrel.
-3. Keep solder and flux away from the moving tip. Push the tip afterwards: it must move freely.
-4. Turn the board over and solder the Wi-Fi module to the underside, antenna towards the empty corner, and the button SW1 (either way round).
-5. With no power connected, check with a meter that 20V and GND are not shorted, on every side.
+1. Park board, underside: lay the Wi-Fi module on its 16 side pads, antenna towards the empty corner. Tack one corner, check that it sits straight, solder the rest. Half a millimeter out of place does no harm.
+2. Solder the button SW1 beside it, either way round.
+3. With no power connected, check with a meter that 20V and GND are not shorted, on every side.
+
+Do not push or drag the gold springs sideways: they can bend. Push two tiles straight together.
 
 ### The USB-C power board
-It is soldered by hand from a bare board. Print `rgbpower-assembly.pdf` and have `rgbpower-bom.csv` beside you.
-
-1. U1 first, the smallest pitch (1 mm). Its dot goes next to the dot printed on the board. Tack one corner, check, solder the legs. Then turn the board over and fill the large hole under it with solder: that is its only ground connection.
-2. The USB-C connector J1: shell tabs first, then the six pads.
-3. The small parts, then D1. Check the stripe on D1 and the mark on D2.
-4. The gold card B1, then the spring pins, as above.
-5. Before plugging in: no short between 20V and GND. Then plug in the charger with no park attached. The yellow light comes on and 20V reads 19 to 21 V. The same voltage is on the contacts at the edge, so let nothing metal touch them.
+It comes finished. Before the first use, check that 20V and GND are not shorted, then plug in the charger with no park attached. The yellow light comes on and 20V reads 19 to 21 V. The same voltage is on the contacts at the edge, so let nothing metal touch them.
 
 Use only a charger with a 20 V output. With a weaker one the yellow light still comes on, and at 15 V the parks may even light, but below about 14 V a side can switch on when it should not. If 20V reads under 19 V, unplug it.
 

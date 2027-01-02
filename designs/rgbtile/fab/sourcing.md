@@ -7,10 +7,10 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 
 ## Warnings
 
-- **B1,B2,B3,B4** gold card, SideCard_15x6.4mm, no code: no LCSC code, fitted by hand: our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge
+- **B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43** post 20V, SidePost_SMTWE2060MTJ, C2928185 (extended, 5493 in stock): extended part ($3.07 loading fee on Economic)
 - **D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404** XL-5050RGBC, LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793 (extended, 659155 in stock): extended part ($3.07 loading fee on Economic)
+- **J11,J12,J21,J22,J31,J32,J41,J42** battery springs, SideSpring_BAT-03P30H54Y, C56124464 (extended, 800 in stock): extended part ($3.07 loading fee on Economic)
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
-- **P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43** pin 20V, SidePin_BWCD-L6.5, C2826552 (extended, 6022 in stock): extended part ($3.07 loading fee on Economic)
 - **RT1** 100k NTC B4250, R_0402_1005Metric, C95942 (extended, 20186 in stock): extended part ($3.07 loading fee on Economic)
 - **U1** AP63205, TSOT-23-6, C2071056 (extended, 31606 in stock): extended part ($3.07 loading fee on Economic)
 - **U4** ESP-12F, ESP-12E, C19949064 (extended, 2741 in stock): extended part ($3.07 loading fee on Economic)
@@ -22,21 +22,21 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 |---|---|---|
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
-| loading | $21.49 | $50.49 |
-| joints | $2.82 | $2.82 |
+| loading | $24.56 | $52.02 |
+| joints | $3.08 | $3.08 |
 | hand solder | $0.00 | $0.00 |
-| parts | $35.51 | $35.51 |
-| total | $69.53 | $122.59 |
-| per board | $13.91 | $24.52 |
+| parts | $40.35 | $40.35 |
+| total | $77.70 | $129.22 |
+| per board | $15.54 | $25.84 |
 
-33 SMT lines (7 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1765 SMT joints, 0 through-hole lines.
+34 SMT lines (8 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1925 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
 
 | Refs | Value | Code | Type | Stock | Need | Status |
 |---|---|---|---|---|---|---|
-| B1,B2,B3,B4 | gold card | - | - | - | - | warn |
+| B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43 | post 20V | C2928185 | extended | 5493 | 63 | warn |
 | C1 | 10u 50V | C13585 | basic | 3758120 | 9 | ok |
 | C10,C12,C4,C5,C6 | 22u 25V | C45783 | basic | 3932771 | 29 | ok |
 | C101,C102,C103,C104,C14,C2,C201,C202,C203,C204,C3,C301,C302,C303,C304,C401,C402,C403,C404,C412,C422,C432,C442,C7,C9 | 100n 50V | C14663 | basic | 49866409 | 140 | ok |
@@ -46,8 +46,8 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | D1 | B5819W | C8598 | basic | 1310061 | 13 | ok |
 | D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404 | XL-5050RGBC | C22461793 | extended | 659155 | 84 | warn |
 | D41,D42,D43,D44,D51,D52,D53,D54 | 1N4148WS | C2128 | basic | 3217371 | 52 | ok |
+| J11,J12,J21,J22,J31,J32,J41,J42 | battery springs | C56124464 | extended | 800 | 42 | warn |
 | L1 | 4.7u 2.8A | C167208 | extended | 195795 | 7 | warn |
-| P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43 | pin 20V | C2826552 | extended | 6022 | 63 | warn |
 | Q1,Q2,Q3,Q4 | HL3407A | C28646269 | preferred | 35431 | 24 | ok |
 | Q41,Q42,Q43,Q44,Q5,Q61,Q62,Q63,Q64 | MMBT3904 | C20526 | basic | 2907616 | 50 | ok |
 | Q51,Q52,Q53,Q54 | MMBT3906 | C7420354 | preferred | 372858 | 25 | ok |

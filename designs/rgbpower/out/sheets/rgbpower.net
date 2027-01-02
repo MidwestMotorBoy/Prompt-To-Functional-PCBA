@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbpower.kicad_sch")
-		(date "2027-01-02T01:04:05")
+		(date "2027-01-02T01:45:50")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -55,19 +55,16 @@
 	)
 	(components
 		(comp
-			(ref "B1")
-			(value "gold card")
-			(footprint "rgbset:SideCard_15x6.4mm")
+			(ref "B11")
+			(value "post 20V")
+			(footprint "rgbset:SidePost_SMTWE2060MTJ")
 			(fields
 				(field
-					(name "ByHand") "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
+					(name "LCSC") "C2928185")
 				(field
-					(name "LCSC")
-				)
+					(name "MPN") "SMTWE2060MTJ")
 				(field
-					(name "MPN") "rgbcard")
-				(field
-					(name "Footprint") "rgbset:SideCard_15x6.4mm")
+					(name "Footprint") "rgbset:SidePost_SMTWE2060MTJ")
 				(field
 					(name "Datasheet")
 				)
@@ -77,20 +74,16 @@
 			)
 			(libsource
 				(lib "Connector")
-				(part "Conn_01x03_Pin")
-				(description "Generic connector, single row, 01x03, script generated")
-			)
-			(property
-				(name "ByHand")
-				(value "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
+				(part "Conn_01x01_Pin")
+				(description "Generic connector, single row, 01x01, script generated")
 			)
 			(property
 				(name "LCSC")
-				(value "")
+				(value "C2928185")
 			)
 			(property
 				(name "MPN")
-				(value "rgbcard")
+				(value "SMTWE2060MTJ")
 			)
 			(property
 				(name "Sheetname")
@@ -112,7 +105,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "782da3bf-a943-5f2f-8400-d87a95a6573e")
+			(tstamps "591a050c-cc97-5310-9fdf-414b50417f4e")
 			(units
 				(unit
 					(name "A")
@@ -120,11 +113,131 @@
 						(pin
 							(num "1")
 						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "B12")
+			(value "post SILENT")
+			(footprint "rgbset:SidePost_SMTWE2060MTJ")
+			(fields
+				(field
+					(name "LCSC") "C2928185")
+				(field
+					(name "MPN") "SMTWE2060MTJ")
+				(field
+					(name "Footprint") "rgbset:SidePost_SMTWE2060MTJ")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "Conn_01x01_Pin")
+				(description "Generic connector, single row, 01x01, script generated")
+			)
+			(property
+				(name "LCSC")
+				(value "C2928185")
+			)
+			(property
+				(name "MPN")
+				(value "SMTWE2060MTJ")
+			)
+			(property
+				(name "Sheetname")
+				(value "rgbpower")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rgbpower.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6ab31ac5-ed57-55e3-bab7-f79ba411ce21")
+			(units
+				(unit
+					(name "A")
+					(pins
 						(pin
-							(num "2")
+							(num "1")
 						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "B13")
+			(value "post GND")
+			(footprint "rgbset:SidePost_SMTWE2060MTJ")
+			(fields
+				(field
+					(name "LCSC") "C2928185")
+				(field
+					(name "MPN") "SMTWE2060MTJ")
+				(field
+					(name "Footprint") "rgbset:SidePost_SMTWE2060MTJ")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "Conn_01x01_Pin")
+				(description "Generic connector, single row, 01x01, script generated")
+			)
+			(property
+				(name "LCSC")
+				(value "C2928185")
+			)
+			(property
+				(name "MPN")
+				(value "SMTWE2060MTJ")
+			)
+			(property
+				(name "Sheetname")
+				(value "rgbpower")
+			)
+			(property
+				(name "Sheetfile")
+				(value "rgbpower.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "1dcc723e-4e97-57e2-ad33-27439196854e")
+			(units
+				(unit
+					(name "A")
+					(pins
 						(pin
-							(num "3")
+							(num "1")
 						)
 					)
 				)
@@ -548,18 +661,18 @@
 			)
 		)
 		(comp
-			(ref "P11")
-			(value "pin 20V")
-			(footprint "rgbset:SidePin_BWCD-L6.5")
+			(ref "J11")
+			(value "battery springs")
+			(footprint "rgbset:SideSpring_BAT-03P30H54Y")
 			(fields
 				(field
-					(name "ByHand") "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
+					(name "LCSC") "C56124464")
 				(field
-					(name "LCSC") "C2826552")
+					(name "MPN") "BAT-03P30H54Y")
 				(field
-					(name "MPN") "BWCD-L6.5W2.0H2.0")
+					(name "Notes") "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads")
 				(field
-					(name "Footprint") "rgbset:SidePin_BWCD-L6.5")
+					(name "Footprint") "rgbset:SideSpring_BAT-03P30H54Y")
 				(field
 					(name "Datasheet")
 				)
@@ -568,21 +681,21 @@
 				)
 			)
 			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "ByHand")
-				(value "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
+				(lib "Connector_Generic_MountingPin")
+				(part "Conn_01x03_MountingPin")
+				(description "Generic connectable mounting pin connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			)
 			(property
 				(name "LCSC")
-				(value "C2826552")
+				(value "C56124464")
 			)
 			(property
 				(name "MPN")
-				(value "BWCD-L6.5W2.0H2.0")
+				(value "BAT-03P30H54Y")
+			)
+			(property
+				(name "Notes")
+				(value "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads")
 			)
 			(property
 				(name "Sheetname")
@@ -598,13 +711,13 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??-1MP*")
 			)
 			(sheetpath
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3d86bae1-ef87-53b9-b234-0449c3f98bc8")
+			(tstamps "3ebb3420-5137-504b-83bc-cdccd230f317")
 			(units
 				(unit
 					(name "A")
@@ -612,23 +725,32 @@
 						(pin
 							(num "1")
 						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "MP")
+						)
 					)
 				)
 			)
 		)
 		(comp
-			(ref "P12")
-			(value "pin GND")
-			(footprint "rgbset:SidePin_BWCD-L6.5")
+			(ref "J12")
+			(value "battery springs")
+			(footprint "rgbset:SideSpring_BAT-03P30H54Y")
 			(fields
 				(field
-					(name "ByHand") "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
+					(name "LCSC") "C56124464")
 				(field
-					(name "LCSC") "C2826552")
+					(name "MPN") "BAT-03P30H54Y")
 				(field
-					(name "MPN") "BWCD-L6.5W2.0H2.0")
+					(name "Notes") "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads")
 				(field
-					(name "Footprint") "rgbset:SidePin_BWCD-L6.5")
+					(name "Footprint") "rgbset:SideSpring_BAT-03P30H54Y")
 				(field
 					(name "Datasheet")
 				)
@@ -637,21 +759,21 @@
 				)
 			)
 			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "ByHand")
-				(value "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
+				(lib "Connector_Generic_MountingPin")
+				(part "Conn_01x03_MountingPin")
+				(description "Generic connectable mounting pin connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			)
 			(property
 				(name "LCSC")
-				(value "C2826552")
+				(value "C56124464")
 			)
 			(property
 				(name "MPN")
-				(value "BWCD-L6.5W2.0H2.0")
+				(value "BAT-03P30H54Y")
+			)
+			(property
+				(name "Notes")
+				(value "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads")
 			)
 			(property
 				(name "Sheetname")
@@ -667,13 +789,13 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??-1MP*")
 			)
 			(sheetpath
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "801bb9ce-e8d6-5337-8c5e-f25980bc5472")
+			(tstamps "109c0c57-9090-5d89-9d93-7e6c35e37d79")
 			(units
 				(unit
 					(name "A")
@@ -681,74 +803,14 @@
 						(pin
 							(num "1")
 						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "P13")
-			(value "pin HERE")
-			(footprint "rgbset:SidePin_BWCD-L6.5")
-			(fields
-				(field
-					(name "ByHand") "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
-				(field
-					(name "LCSC") "C2826552")
-				(field
-					(name "MPN") "BWCD-L6.5W2.0H2.0")
-				(field
-					(name "Footprint") "rgbset:SidePin_BWCD-L6.5")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x01_Pin")
-				(description "Generic connector, single row, 01x01, script generated")
-			)
-			(property
-				(name "ByHand")
-				(value "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")
-			)
-			(property
-				(name "LCSC")
-				(value "C2826552")
-			)
-			(property
-				(name "MPN")
-				(value "BWCD-L6.5W2.0H2.0")
-			)
-			(property
-				(name "Sheetname")
-				(value "rgbpower")
-			)
-			(property
-				(name "Sheetfile")
-				(value "rgbpower.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "6079c12c-d0bb-5678-b69a-168bb678bf26")
-			(units
-				(unit
-					(name "A")
-					(pins
 						(pin
-							(num "1")
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "MP")
 						)
 					)
 				)
@@ -1246,45 +1308,6 @@
 		)
 		(libpart
 			(lib "Connector")
-			(part "Conn_01x03_Pin")
-			(description "Generic connector, single row, 01x03, script generated")
-			(footprints
-				(fp "Connector*:*_1x??_*")
-			)
-			(fields
-				(field
-					(name "Reference") "J")
-				(field
-					(name "Value") "Conn_01x03_Pin")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Generic connector, single row, 01x03, script generated")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "Pin_1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "Pin_2")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "Pin_3")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Connector")
 			(part "TestPoint")
 			(description "test point")
 			(footprints
@@ -1368,6 +1391,50 @@
 				(pin
 					(num "SH")
 					(name "SHIELD")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Connector_Generic_MountingPin")
+			(part "Conn_01x03_MountingPin")
+			(description "Generic connectable mounting pin connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			(footprints
+				(fp "Connector*:*_1x??-1MP*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x03_MountingPin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connectable mounting pin connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "Pin_3")
+					(type "passive")
+				)
+				(pin
+					(num "MP")
+					(name "MountPin")
 					(type "passive")
 				)
 			)
@@ -1632,9 +1699,9 @@
 			(name "/HERE1")
 			(class "Default")
 			(node
-				(ref "P13")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "J11")
+				(pin "3")
+				(pinfunction "Pin_3_3")
 				(pintype "passive")
 			)
 			(node
@@ -1697,9 +1764,9 @@
 			(name "/SILENT1")
 			(class "Default")
 			(node
-				(ref "B1")
-				(pin "2")
-				(pinfunction "Pin_2_2")
+				(ref "B12")
+				(pin "1")
+				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node
@@ -1713,7 +1780,7 @@
 			(name "20V")
 			(class "Default")
 			(node
-				(ref "B1")
+				(ref "B11")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -1752,9 +1819,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "P11")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "J12")
+				(pin "2")
+				(pinfunction "Pin_2_2")
 				(pintype "passive")
 			)
 			(node
@@ -1791,9 +1858,9 @@
 			(name "GND")
 			(class "Default")
 			(node
-				(ref "B1")
-				(pin "3")
-				(pinfunction "Pin_3_3")
+				(ref "B13")
+				(pin "1")
+				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node
@@ -1842,7 +1909,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "P12")
+				(ref "J11")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -1872,6 +1939,61 @@
 		)
 		(net
 			(code "10")
+			(name "unconnected-(J11-MountPin-PadMP)")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "MP")
+				(pinfunction "MountPin_MP")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "11")
+			(name "unconnected-(J11-Pin_2-Pad2)")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "12")
+			(name "unconnected-(J12-MountPin-PadMP)")
+			(class "Default")
+			(node
+				(ref "J12")
+				(pin "MP")
+				(pinfunction "MountPin_MP")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "13")
+			(name "unconnected-(J12-Pin_1-Pad1)")
+			(class "Default")
+			(node
+				(ref "J12")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "14")
+			(name "unconnected-(J12-Pin_3-Pad3)")
+			(class "Default")
+			(node
+				(ref "J12")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "15")
 			(name "unconnected-(U1-CFG2-Pad2)")
 			(class "Default")
 			(node
@@ -1882,7 +2004,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "16")
 			(name "unconnected-(U1-CFG3-Pad3)")
 			(class "Default")
 			(node
@@ -1893,7 +2015,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "17")
 			(name "unconnected-(U1-PG-Pad10)")
 			(class "Default")
 			(node

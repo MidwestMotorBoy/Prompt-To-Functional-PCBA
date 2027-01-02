@@ -1,10 +1,10 @@
-"""geometry.py <out.json>: every coordinate of the rgbtile board for the 4 inch square tile: an 85 mm square with a 40 mm tab on each side, 98 mm across.
+"""geometry.py <out.json>: every coordinate of the rgbtile board for the 4 inch square tile: an 85 mm square with a 42.6 mm tab on each side, 100 mm across.
 Plain python + shapely. Origin: board centre, y down, mm. Top copper: LEDs in four rows, a 20 V ring at 31.6 to 33.6 mm (open at the antenna corner), then the four side
 switches, then the side contacts on the tabs. The Wi-Fi module lies on the underside, diagonally in the top left corner with its antenna outwards; that corner has no copper on either side.
 5 V and 3.3 V live in the free strip between LED rows 2 and 3, module helpers between rows 1 and 2. Bottom copper: ground with a few crossings."""
 import sys, json, math, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbedge"))
-from side import side, EDGE
+from side import side, EDGE, TABW, NOTCHES, POST
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 def rot(p, th, o=(0, 0)):                 # a footprint's local point on the board, KiCad angle th
@@ -17,7 +17,7 @@ def via(net, *pts, d=0.6):
 def gnd(a, *pts, w=.4, d=.5):             # a pad to its ground vias
     for p in pts: via("GND", p, d=d); tr("GND", w, a, p)
 B, F = "B.Cu", "F.Cu"
-H, TAB, FACE, RI, RO = 42.5, 20.0, EDGE, 31.6, 33.6
+H, TAB, FACE, RI, RO = 42.5, TABW, EDGE, 31.6, 33.6
 HOLES = {f"H{i + 1}": p for i, p in enumerate(((-37, -37), (37, -37), (37, 37), (-37, 37)))}
 
 # ---- LEDs in chain order: rows there and back again. Supply pads of rows 1 and 2 face each other, so do those of rows 3 and 4
@@ -41,6 +41,8 @@ for k, a in enumerate((180, 90, 0, -90), 1):
     S = lambda t, r: (r * round(math.sin(math.radians(a)), 9) + t * round(math.cos(math.radians(a)), 9), r * round(math.cos(math.radians(a)), 9) - t * round(math.sin(math.radians(a)), 9))
     side(k, a, S, globals())
 out = unary_union([box(-H, -H, H, H), box(-TAB, -FACE, TAB, FACE), box(-FACE, -TAB, FACE, TAB)])
+for a in (180, 90, 0, -90):                                         # a 3 mm notch for the stub of each post
+    for t in NOTCHES: out -= Polygon([(round(x, 6), round(y, 6)) for x, y in (rot(q, a) for q in ((t - 1.5, POST - 1.5), (t + 1.5, POST - 1.5), (t + 1.5, FACE + 1), (t - 1.5, FACE + 1)))])
 U4, TH = (-24.75, -24.75), 45; M = lambda x, y: rot((-x, y), TH, U4)          # the module lies on the underside, so its own x is mirrored
 ant = Polygon([M(-15, -5.4), M(15, -5.4), M(15, -40), M(-15, -40)]).union(Polygon([(-60, -60), (-22, -60), (-22, -36), (-36, -22), (-60, -22)]))        # nothing around or in front of the antenna
 field = out.buffer(-.6) - ant
@@ -123,7 +125,7 @@ pt("C15", -18.7, -28.0); pt("R14", -18.7, -29.5, 180); pt("R15", -18.7, -31.0); 
 tr("SAY_EDGE", .25, (-17.93, -28.0), (-17.93, -29.5)); tr("SAY_BASE", .25, (-19.47, -29.5), (-19.47, -31.0), (-19.65, -32.76)); gnd((-17.93, -31.0), (-16.7, -32.1)); tr("GND", .4, (-17.75, -32.76), (-16.7, -32.1))
 p0 = (-18.7, -35.9); via("PING", p0, (-9.7, -42.65), d=.5); tr("PING", .25, (-18.7, -34.64), p0); pp(p0, (-18.7, -40.4), (-16.45, -42.65), (-9.7, -42.65))
 for n_, l_, q_ in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbtile/layout/maplines.json"))): tr(n_, .2, *map(tuple, q_), layer=l_) if l_ else via(n_, tuple(q_), d=.5)          # found by layout/maproute.py
-texts += [("RGBTILE REV N", 3.6, 16.5, 1.3), ("TEMP", 22.0, -18.0, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
+texts += [("RGBTILE REV P", 3.6, 16.5, 1.3), ("TEMP", 22.0, -18.0, .8), ("GND", 3.0, -15.8, .8), ("RX", 5.54, -15.8, .8), ("TX", 8.08, -15.8, .8), ("5V", 10.62, -15.8, .8), ("GND", -14.0, 14.8, .8), ("20V IN", -27.2, 3.1, .8), ("3V3", -25.0, -4.0, .8), ("5V", 10.4, 2.0, .8), ("DATA", 25.4, 14.8, .8), ("TAG-CONNECT 3.3V ONLY", -2.5, -20.9, .8, 0, 1),
   ("BUTTON", -26.0, -4.8, .9, 0, 1), ("HOLD 10 S: FACTORY RESET", -9.9, -2.0, 1.1, 0, 1), ("PARK BOARD", 0, 13, 1.8, 0, 1), ("USE ONLY WITH THE USB-C POWER BOARD", 0, 17, 1.2, 0, 1), ("PLASTIC SCREW HERE", -33.5, -40.9, .9, 0, 1), ("NAME ____________", 0, 21, 1.5, 0, 1)]
 show = ["U1", "L1"]; refs = {"U1": (-2.2, -2.6), "L1": (5.4, 2.95)}
 def ring(p): return [[round(x, 4), round(y, 4)] for x, y in p.simplify(0.003).exterior.coords[:-1]]
@@ -131,10 +133,10 @@ Zo = []
 for z in zones:
     q = z["poly"]; q = list(q.geoms) if q.geom_type == "MultiPolygon" else [q]
     for p in q: assert not p.interiors, z["net"]; Zo.append(dict(net=z["net"], layer=z["layer"], pri=z["pri"], pts=ring(p)))
-# outline with 1 mm rounded corners, inside and out
+# outline with 1 mm rounded corners, inside and out; 1.45 mm at the bottom of a post's notch, 0.3 mm at its mouth
 C, seg = list(out.simplify(.001).exterior.coords)[:-1], []
 for i, c in enumerate(C):
     p, q = C[i - 1], C[(i + 1) % len(C)]; u = lambda a, b: ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)); d, e = u(c, p), u(c, q)
-    s0, s1 = (c[0] + d[0], c[1] + d[1]), (c[0] + e[0], c[1] + e[1]); m = tuple(c[j] + (d[j] + e[j]) * (1 - math.sqrt(.5)) for j in (0, 1)); seg.append((s0, m, s1))
+    w_ = max(abs(c[0]), abs(c[1])); l_ = min(abs(c[0]), abs(c[1])); R = 1 if l_ > 18.5 else .3 if w_ > 49.9 else 1.45; s0, s1 = (c[0] + R * d[0], c[1] + R * d[1]), (c[0] + R * e[0], c[1] + R * e[1]); m = tuple(c[j] + R * (d[j] + e[j]) * (1 - math.sqrt(.5)) for j in (0, 1)); seg.append((s0, m, s1))
 outline = [[*map(list, s)] for s in seg] + [[list(seg[i][2]), list(seg[(i + 1) % len(seg)][0])] for i in range(len(seg))]
 json.dump(dict(place=place, zones=Zo, vias=vias, tracks=T_, texts=texts, refs=refs, show=show, holes=HOLES, outline=outline), open(sys.argv[1], "w"))

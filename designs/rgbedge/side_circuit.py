@@ -1,11 +1,15 @@
-"""side_circuit.py: the switch, the contacts and the map link of one side of a park, and the plain side of the power board. Contacts: three spring pins, and one upright gold card with three pads (rgbedge/card)."""
+"""side_circuit.py: the switch, the contacts and the map link of one side of a park, and the plain side of the power board. Contacts: battery spring connectors pressing on the next park's solder posts."""
 from kernel import *
 R10K, R100K, R27K = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C25803", MPN="0603WAF1003T5E"), dict(LCSC="C22967", MPN="0603WAF2702T5E")
 R33K, R470K = dict(LCSC="C4216", MPN="0603WAF3302T5E"), dict(LCSC="C23178", MPN="0603WAF4703T5E")
 C100N, C10U = dict(LCSC="C14663", MPN="CC0603KRX7R9BB104"), dict(LCSC="C15850", MPN="CL21A106KAYNNNE")
-def card(k, edge, det, gnd):
-    b = part("Connector", "Conn_01x03_Pin", f"B{k}", "gold card", "rgbset:SideCard_15x6.4mm", LCSC="", MPN="rgbcard", ByHand="our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge")
-    b[1] += edge; b[2] += det; b[3] += gnd
+def contacts(k, edge, det, here, gnd):
+    """two phone-battery spring connectors on the right half, three solder posts on the left half, all placed by the factory's machine. Posts are 6 mm apart, so only these springs are used: ground and HERE on J1k's outer two, 20 V on J2k's middle one"""
+    for j, use in ((1, {1: gnd, 3: here}), (2, {2: edge})):
+        c = part("Connector_Generic_MountingPin", "Conn_01x03_MountingPin", f"J{k}{j}", "battery springs", "rgbset:SideSpring_BAT-03P30H54Y", LCSC="C56124464", MPN="BAT-03P30H54Y", Notes="Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads")
+        for q in (1, 2, 3): c[q] += use.get(q, NC)
+        c["MP"] += NC
+    for j, n, v in ((1, edge, "20V"), (2, det, "DETECT" if det.name.startswith("DET") else "SILENT"), (3, gnd, "GND")): part("Connector", "Conn_01x01_Pin", f"B{k}{j}", f"post {v}", "rgbset:SidePost_SMTWE2060MTJ", LCSC="C2928185", MPN="SMTWE2060MTJ")[1] += n
 
 def side(k, bus, gnd, ping, heard, so8=False):
     """20 V goes out only while the neighbour's HERE pin, and no other, is on the DETECT pad (sim/seam_lean.py, sim/detect_window.py in designs/rgbtile)"""
@@ -26,8 +30,7 @@ def side(k, bus, gnd, ping, heard, so8=False):
     # lock-out: only the neighbour's 27k may switch the side on. A ground pin on the DETECT pad pulls harder, Q5k conducts and holds the gate off (sim/detect_window.py)
     x = part("Transistor_BJT", "MMBT3906", f"Q5{k}", "MMBT3906", "Package_TO_SOT_SMD:SOT-23", LCSC="C7420354", MPN="MMBT3906"); x["E"] += bus; x["B"] += lock; x["C"] += gate; across(1.3, f"Q5{k}.E", f"Q5{k}.B")
     R(f"R4{k}6", "3.9k 1%", "0603", bus, lock, LCSC="C23018", MPN="0603WAF3901T5E"); R(f"R4{k}7", "62k 1%", "0603", lock, det, LCSC="C23221", MPN="0603WAF6202T5E")
-    for j, n, v in ((1, edge, "20V"), (2, gnd, "GND"), (3, here, "HERE")): part("Connector", "Conn_01x01_Pin", f"P{k}{j}", f"pin {v}", "rgbset:SidePin_BWCD-L6.5", LCSC="C2826552", MPN="BWCD-L6.5W2.0H2.0", ByHand="The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")[1] += n
-    card(k, edge, det, gnd)
+    contacts(k, edge, det, here, gnd)
     heat(f"Q{k}", 0.04 if so8 else 0.17, "1.5 A squared x 0.06 ohm at 6 V drive x 1.25 hot")
     return base
 
@@ -36,6 +39,4 @@ def side_live(k, bus, gnd):
     because the park's own side switch opens only when it finds one; without it the whole set would run through that transistor's body diode."""
     here, det = Net(f"HERE{k}"), Net(f"SILENT{k}"); volts(23.7, here, det); R(f"R4{k}9", "22k 1%", "0603", bus, det, LCSC="C31850", MPN="0603WAF2202T5E")      # the park's HERE pin finds 20 V here, but no number ever comes: that is how the map knows the power board
     R(f"R4{k}5", "27k 1%", "0603", here, gnd, **R27K)
-    for j, n, v in ((1, bus, "20V"), (2, gnd, "GND"), (3, here, "HERE")):
-        part("Connector", "Conn_01x01_Pin", f"P{k}{j}", f"pin {v}", "rgbset:SidePin_BWCD-L6.5", LCSC="C2826552", MPN="BWCD-L6.5W2.0H2.0", ByHand="The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do")[1] += n
-    card(k, bus, det, gnd)
+    contacts(k, bus, det, here, gnd)

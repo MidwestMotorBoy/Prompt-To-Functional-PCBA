@@ -13,24 +13,47 @@
  "lines": [
   {
    "refs": [
-    "B1",
-    "B2",
-    "B3",
-    "B4"
+    "B11",
+    "B12",
+    "B13",
+    "B21",
+    "B22",
+    "B23",
+    "B31",
+    "B32",
+    "B33",
+    "B41",
+    "B42",
+    "B43"
    ],
-   "qty": 4,
-   "value": "gold card",
-   "footprint": "SideCard_15x6.4mm",
-   "lcsc": "",
-   "mpn": "rgbcard",
+   "qty": 12,
+   "value": "post 20V",
+   "footprint": "SidePost_SMTWE2060MTJ",
+   "lcsc": "C2928185",
+   "mpn": "SMTWE2060MTJ",
    "joints": 12,
    "tht": false,
    "status": "warn",
    "fail": [],
    "warn": [
-    "no LCSC code, fitted by hand: our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge"
+    "extended part ($3.07 loading fee on Economic)"
    ],
-   "suggest": []
+   "suggest": [],
+   "stock": 5493,
+   "type": "e",
+   "price": 0.1074,
+   "source": "snapshot 2026-12-31",
+   "cat_mpn": "SMTWE2060MTJ",
+   "maker": "Sinhoo",
+   "need": 63,
+   "history": {
+    "gone_dates": [
+     "2026-08-27"
+    ],
+    "gone_recent": [],
+    "min_stock_seen": 0,
+    "events": 12
+   }
   },
   {
    "refs": [
@@ -351,6 +374,44 @@
   },
   {
    "refs": [
+    "J11",
+    "J12",
+    "J21",
+    "J22",
+    "J31",
+    "J32",
+    "J41",
+    "J42"
+   ],
+   "qty": 8,
+   "value": "battery springs",
+   "footprint": "SideSpring_BAT-03P30H54Y",
+   "lcsc": "C56124464",
+   "mpn": "BAT-03P30H54Y",
+   "joints": 32,
+   "tht": false,
+   "status": "warn",
+   "fail": [],
+   "warn": [
+    "extended part ($3.07 loading fee on Economic)"
+   ],
+   "suggest": [],
+   "stock": 800,
+   "type": "e",
+   "price": 0.0698,
+   "source": "snapshot 2026-12-31",
+   "cat_mpn": "BAT-03P30H54Y",
+   "maker": "Hanbo Electronic",
+   "need": 42,
+   "history": {
+    "gone_dates": [],
+    "gone_recent": [],
+    "min_stock_seen": 800,
+    "events": 1
+   }
+  },
+  {
+   "refs": [
     "L1"
    ],
    "qty": 1,
@@ -373,48 +434,6 @@
    "cat_mpn": "FXL0420-4R7-M",
    "maker": "cjiang (Changjiang Microelectronics Tech)",
    "need": 7,
-   "history": {
-    "gone_dates": [],
-    "gone_recent": [],
-    "min_stock_seen": null,
-    "events": 0
-   }
-  },
-  {
-   "refs": [
-    "P11",
-    "P12",
-    "P13",
-    "P21",
-    "P22",
-    "P23",
-    "P31",
-    "P32",
-    "P33",
-    "P41",
-    "P42",
-    "P43"
-   ],
-   "qty": 12,
-   "value": "pin 20V",
-   "footprint": "SidePin_BWCD-L6.5",
-   "lcsc": "C2826552",
-   "mpn": "BWCD-L6.5W2.0H2.0",
-   "joints": 12,
-   "tht": false,
-   "status": "warn",
-   "fail": [],
-   "warn": [
-    "extended part ($3.07 loading fee on Economic)"
-   ],
-   "suggest": [],
-   "stock": 6022,
-   "type": "e",
-   "price": 0.0771,
-   "source": "snapshot 2026-12-31",
-   "cat_mpn": "BWCD-L6.5W2.0H2.0",
-   "maker": "BAT WIRELESS",
-   "need": 63,
    "history": {
     "gone_dates": [],
     "gone_recent": [],
@@ -1217,32 +1236,32 @@
  ],
  "cost": {
   "boards": 5,
-  "parts": 35.51,
+  "parts": 40.35,
   "unpriced_lines": [],
-  "smt_joints": 1765,
+  "smt_joints": 1925,
   "tht_joints": 0,
-  "extended_lines": 7,
-  "smt_lines": 33,
+  "extended_lines": 8,
+  "smt_lines": 34,
   "tht_lines": 0,
   "economic": {
    "setup": 8.18,
    "stencil": 1.53,
-   "loading": 21.49,
-   "joints": 2.82,
+   "loading": 24.56,
+   "joints": 3.08,
    "hand_solder": 0.0,
-   "parts": 35.51,
-   "total": 69.53,
-   "per_board": 13.91
+   "parts": 40.35,
+   "total": 77.7,
+   "per_board": 15.54
   },
   "standard": {
    "setup": 25.56,
    "stencil": 8.21,
-   "loading": 50.49,
-   "joints": 2.82,
+   "loading": 52.02,
+   "joints": 3.08,
    "hand_solder": 0.0,
-   "parts": 35.51,
-   "total": 122.59,
-   "per_board": 24.52
+   "parts": 40.35,
+   "total": 129.22,
+   "per_board": 25.84
   }
  },
  "fail": 0,

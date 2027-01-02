@@ -1,9 +1,9 @@
-"""geometry.py <out.json>: every coordinate of the rgbpower board. 50 mm wide, 48.0 mm deep with the 40 mm wide front tab, y down, mm. USB-C sits on the
-top edge, power runs down the middle and leaves through the spring pins at the bottom edge,. Top copper: 20 V. Bottom: ground.
+"""geometry.py <out.json>: every coordinate of the rgbpower board. 50 mm wide, 49.0 mm deep with the 42.6 mm wide front tab, y down, mm. USB-C sits on the
+top edge, power runs down the middle and leaves through the springs and posts at the bottom edge. Top copper: 20 V. Bottom: ground.
 """
 import sys, json, math, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rgbedge"))
-from side import side_live
+from side import side_live, EDGE, TABW, NOTCHES, POST
 place, zones, vias, texts, T_ = {}, [], [], [], []
 B = lambda x0, y0, x1, y1: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 def Z(net, pri, pts, layer="F.Cu", **k): zones.append(dict(net=net, layer=layer, pri=pri, pts=pts, **k))
@@ -12,8 +12,8 @@ def via(net, *pts, d=0.6):
     for p in pts: vias.append((net, p[0], p[1], d))
 def gv(a, *pts, w=.6):                    # pad to ground vias
     for p in pts: via("GND", p); tr("GND", w, a, p)
-Z("GND", 0, [[-24.4, -19.4], [24.4, -19.4], [24.4, 20.9], [19.4, 20.9], [19.4, 27.4], [-19.4, 27.4], [-19.4, 20.9], [-24.4, 20.9]], layer="B.Cu")
-Z("GND", 0, [[-24.4, -19.4], [24.4, -19.4], [24.4, 20.9], [19.4, 20.9], [19.4, 27.4], [-19.4, 27.4], [-19.4, 20.9], [-24.4, 20.9]])                                      # ground also fills what is left on top
+Z("GND", 0, [[-24.4, -19.4], [24.4, -19.4], [24.4, 20.9], [20.7, 20.9], [20.7, 28.4], [-20.7, 28.4], [-20.7, 20.9], [-24.4, 20.9]], layer="B.Cu")
+Z("GND", 0, [[-24.4, -19.4], [24.4, -19.4], [24.4, 20.9], [20.7, 20.9], [20.7, 28.4], [-20.7, 28.4], [-20.7, 20.9], [-24.4, 20.9]])                                      # ground also fills what is left on top
 via("GND", *[(x, y) for x in (-23, 23) for y in (-9, -3, 3, 9)], (-19, 3), (20, -1), (13, -4), (13, -10))
 
 # ---- USB-C: mouth 0.5 mm past the top edge
@@ -40,7 +40,7 @@ place["C1"] = (4.6, -5.7, 0); gv((6.08, -5.7), (7.5, -5.2), (7.5, -6.1)); place[
 Z("20V", 11, [[-2, -6.5], [3.2, -6.5], [3.2, 4.3], [17.6, 4.3], [17.6, 13], [-17.6, 13], [-17.6, 4.3], [-2, 4.3]])
 place["TP2"] = (-8.0, 7.0, 0); place["TP3"] = (20.5, 8.0, 0); gv((20.5, 8.0), (20.5, 6.2))
 
-# ---- the contacts, as on a park: r = 49.0 is the front edge, at y = 28.0
+# ---- the contacts, as on a park: r = 50.0 is the front edge, at y = 29.0
 DY = -21.0; ZL = Z
 def Z(net, pri, *polys, layer="F.Cu"):
     for q in polys: ZL(net, pri + zones_n(net), [[x, y] for x, y in q.exterior.coords[:-1]], layer)
@@ -49,8 +49,12 @@ def gnd(a, *pts, w=.4, d=.5):
     for p in pts: via("GND", p, d=d); tr("GND", w, a, p)
 side_live(1, 0, lambda t, r: (t, r + DY), globals())
 texts[:] = [("PARK", *q[1:]) if q[0] == "SIDE 1" else q for q in texts]
-texts += [("RGBPOWER REV J", -14, 5.0, 1.2), ("NO FUSE: 45 W CHARGER AT MOST", -11.0, 1.6, .8), ("USB", -18.1, -8.4, .9), ("USB-C 20V", -12.9, -15.9, .9, 90), ("20V", -5.6, 7.0, .9), ("GND", 20.5, 9.9, .9),
+texts += [("RGBPOWER REV K", -14, 5.0, 1.2), ("NO FUSE: 45 W CHARGER AT MOST", -11.0, 1.6, .8), ("USB", -18.1, -8.4, .9), ("USB-C 20V", -12.9, -15.9, .9, 90), ("20V", -5.6, 7.0, .9), ("GND", 20.5, 9.9, .9),
   ("USB-C CHARGER WITH 20 V, 45 W AT MOST", 0, -3, 1.2, 0, 1), ("FOR PARK BOARDS ONLY", 0, 0, 1.2, 0, 1)]
-P = [(-25, -20), (25, -20), (25, 21.5), (20, 21.5), (20, 28.0), (-20, 28.0), (-20, 21.5), (-25, 21.5)]
+F_, N0 = EDGE + DY, POST + DY
+P = [(-25, -20), (25, -20), (25, 21.5), (TABW, 21.5), (TABW, F_)]; O_ = [[P[i], P[i + 1]] for i in range(4)]; at = (TABW, F_)
+for t in sorted(NOTCHES, reverse=True):                             # a 3 mm notch for the stub of each post
+    O_ += [[at, (t + 1.5, F_)], [(t + 1.5, F_), (t + 1.5, N0)], [(t + 1.5, N0), (t, N0 - 1.5), (t - 1.5, N0)], [(t - 1.5, N0), (t - 1.5, F_)]]; at = (t - 1.5, F_)
+Q_ = [at, (-TABW, F_), (-TABW, 21.5), (-25, 21.5), (-25, -20)]; O_ += [[Q_[i], Q_[i + 1]] for i in range(4)]
 json.dump(dict(place=place, zones=zones, vias=vias, tracks=T_, texts=texts, refs={"U1": (3.5, -18.4)}, show=["U1"], holes={f"H{i + 1}": (x, y) for i, (x, y) in enumerate(((-21, -16), (21, -16), (-21, 16), (21, 16)))},
-  silk_y={"J1": [-19.6, 99]}, outline=[[P[i], P[(i + 1) % len(P)]] for i in range(len(P))]), open(sys.argv[1], "w"))
+  silk_y={"J1": [-19.6, 99]}, outline=O_), open(sys.argv[1], "w"))

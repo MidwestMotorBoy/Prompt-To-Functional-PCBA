@@ -5,12 +5,24 @@ all four sides. One USB-C board feeds the group with 20 V (Logan, 2026-12-31, fo
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev N | one per park, 98 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
-| `rgbpower` rev J | one per group, 50 x 48 mm | the same |
-| `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files), `card/` (the gold contact card) | its own contact board is no longer used |
+| `rgbtile` rev P | one per park, 100 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbpower` rev K | one per group, 50 x 49 mm | the same |
+| `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files), `card/` (the gold contact card of rev N, no longer used) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev P, power board rev K: factory-built springs and posts
+Logan, 2027-01-01: "it needs to be factory built. I want the things to all snap together cleanly", cheaper than $280 for 10, and nothing that depends on hand alignment; soldering the Wi-Fi module is fine.
+- **Springs:** two Hanbo BAT-03P30H54Y a side (C56124464, a phone-battery connector, locating pegs). Seen from outside: GND +4, HERE +10, 20 V +16.3 mm; the other fingers are not connected.
+- **Posts:** three Sinhoo SMTWE2060MTJ a side (C2928185, 4.35 x 6 mm steel, tinned) at -4 GND, -10 DETECT, -16.3 20 V. Each stub sits in a 3 mm notch of the edge.
+- **Depth:** `POST` and `SPRING` in `rgbedge/side.py`. Housing front 50.15, post front 50.75, free nose 52.07 mm from the middle, tile face 50.8: pressed 1.02 mm of 1.27. Nose 3.8 mm above the board, 18.4 mm above the table.
+- **Board:** 100.0 mm across, tabs 42.6 mm wide. It reaches to 0.8 mm behind the tile's face.
+- **Print:** opening per side about 43.5 mm wide, 12.7 to 21 mm above the table. Not yet agreed with 3D Print Slop.
+- **Out of line** (`sim/slide_cases.py`): a side can switch on only within 2.5 mm of its place, and a 20 V spring meets a ground post first at 9.9 mm.
+- **Joint study, prices, rejected parts:** `study/joints-and-map-2027-01/factory-built.md`.
+- **Open:** the spring's drawing has no current, voltage or life rating; gold springs on tinned posts wear worse than gold on gold; free springs stand 1.3 mm past the tile's face and can bend; only 800 in stock (8 a park, 2 for the power board).
+- **Waits for Logan:** a USB-C input on every park instead of the power board.
 
 ## Park rev N, power board rev J: gold cards, self-mapping, a reset button you can reach
 Logan, 2027-01-01: chose "Snap together: pins on a gold card", then "I want the parks to be self mapping", then "add some way to hard reset that restores the park back to factory default".

@@ -1,22 +1,62 @@
 {
  "comps": {
-  "B1": {
-   "value": "gold card",
-   "footprint": "rgbset:SideCard_15x6.4mm",
-   "lib": "Connector:Conn_01x03_Pin",
+  "B11": {
+   "value": "post 20V",
+   "footprint": "rgbset:SidePost_SMTWE2060MTJ",
+   "lib": "Connector:Conn_01x01_Pin",
    "sheet": "/",
    "fields": {
-    "ByHand": "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge",
-    "LCSC": "",
-    "MPN": "rgbcard",
-    "Footprint": "rgbset:SideCard_15x6.4mm",
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ",
+    "Footprint": "rgbset:SidePost_SMTWE2060MTJ",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "ByHand": "our own 15 x 6.4 x 1.6 mm gold-plated card (rgbedge/card), soldered upright against the board's edge",
-    "LCSC": "",
-    "MPN": "rgbcard",
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "B12": {
+   "value": "post SILENT",
+   "footprint": "rgbset:SidePost_SMTWE2060MTJ",
+   "lib": "Connector:Conn_01x01_Pin",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ",
+    "Footprint": "rgbset:SidePost_SMTWE2060MTJ",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ",
+    "Sheetname": "rgbpower",
+    "Sheetfile": "rgbpower.kicad_sch",
+    "ki_keywords": "connector",
+    "ki_fp_filters": "Connector*:*_1x??_*"
+   }
+  },
+  "B13": {
+   "value": "post GND",
+   "footprint": "rgbset:SidePost_SMTWE2060MTJ",
+   "lib": "Connector:Conn_01x01_Pin",
+   "sheet": "/",
+   "fields": {
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ",
+    "Footprint": "rgbset:SidePost_SMTWE2060MTJ",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "LCSC": "C2928185",
+    "MPN": "SMTWE2060MTJ",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "connector",
@@ -151,73 +191,50 @@
     "ki_fp_filters": "USB*C*Receptacle*"
    }
   },
-  "P11": {
-   "value": "pin 20V",
-   "footprint": "rgbset:SidePin_BWCD-L6.5",
-   "lib": "Connector:Conn_01x01_Pin",
+  "J11": {
+   "value": "battery springs",
+   "footprint": "rgbset:SideSpring_BAT-03P30H54Y",
+   "lib": "Connector_Generic_MountingPin:Conn_01x03_MountingPin",
    "sheet": "/",
    "fields": {
-    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
-    "LCSC": "C2826552",
-    "MPN": "BWCD-L6.5W2.0H2.0",
-    "Footprint": "rgbset:SidePin_BWCD-L6.5",
+    "LCSC": "C56124464",
+    "MPN": "BAT-03P30H54Y",
+    "Notes": "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads",
+    "Footprint": "rgbset:SideSpring_BAT-03P30H54Y",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
-    "LCSC": "C2826552",
-    "MPN": "BWCD-L6.5W2.0H2.0",
+    "LCSC": "C56124464",
+    "MPN": "BAT-03P30H54Y",
+    "Notes": "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "connector",
-    "ki_fp_filters": "Connector*:*_1x??_*"
+    "ki_fp_filters": "Connector*:*_1x??-1MP*"
    }
   },
-  "P12": {
-   "value": "pin GND",
-   "footprint": "rgbset:SidePin_BWCD-L6.5",
-   "lib": "Connector:Conn_01x01_Pin",
+  "J12": {
+   "value": "battery springs",
+   "footprint": "rgbset:SideSpring_BAT-03P30H54Y",
+   "lib": "Connector_Generic_MountingPin:Conn_01x03_MountingPin",
    "sheet": "/",
    "fields": {
-    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
-    "LCSC": "C2826552",
-    "MPN": "BWCD-L6.5W2.0H2.0",
-    "Footprint": "rgbset:SidePin_BWCD-L6.5",
+    "LCSC": "C56124464",
+    "MPN": "BAT-03P30H54Y",
+    "Notes": "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads",
+    "Footprint": "rgbset:SideSpring_BAT-03P30H54Y",
     "Datasheet": "",
     "Description": ""
    },
    "props": {
-    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
-    "LCSC": "C2826552",
-    "MPN": "BWCD-L6.5W2.0H2.0",
+    "LCSC": "C56124464",
+    "MPN": "BAT-03P30H54Y",
+    "Notes": "Hanbo's drawing gives no current rating: bench test one at 1.5 A and 20 V before any order. C22464779 (G-Switch) is rated 2 A but has other pads",
     "Sheetname": "rgbpower",
     "Sheetfile": "rgbpower.kicad_sch",
     "ki_keywords": "connector",
-    "ki_fp_filters": "Connector*:*_1x??_*"
-   }
-  },
-  "P13": {
-   "value": "pin HERE",
-   "footprint": "rgbset:SidePin_BWCD-L6.5",
-   "lib": "Connector:Conn_01x01_Pin",
-   "sheet": "/",
-   "fields": {
-    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
-    "LCSC": "C2826552",
-    "MPN": "BWCD-L6.5W2.0H2.0",
-    "Footprint": "rgbset:SidePin_BWCD-L6.5",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "ByHand": "The 5 cent pin comes standing up in its tape; it has to lie flat with its foot in the slot, which a machine cannot do",
-    "LCSC": "C2826552",
-    "MPN": "BWCD-L6.5W2.0H2.0",
-    "Sheetname": "rgbpower",
-    "Sheetfile": "rgbpower.kicad_sch",
-    "ki_keywords": "connector",
-    "ki_fp_filters": "Connector*:*_1x??_*"
+    "ki_fp_filters": "Connector*:*_1x??-1MP*"
    }
   },
   "R1": {
@@ -387,9 +404,9 @@
   ],
   "/HERE1": [
    [
-    "P13",
-    "1",
-    "Pin_1_1"
+    "J11",
+    "3",
+    "Pin_3_3"
    ],
    [
     "R415",
@@ -435,9 +452,9 @@
   ],
   "/SILENT1": [
    [
-    "B1",
-    "2",
-    "Pin_2_2"
+    "B12",
+    "1",
+    "Pin_1_1"
    ],
    [
     "R419",
@@ -447,7 +464,7 @@
   ],
   "20V": [
    [
-    "B1",
+    "B11",
     "1",
     "Pin_1_1"
    ],
@@ -482,9 +499,9 @@
     "VBUS_B9"
    ],
    [
-    "P11",
-    "1",
-    "Pin_1_1"
+    "J12",
+    "2",
+    "Pin_2_2"
    ],
    [
     "R1",
@@ -514,9 +531,9 @@
   ],
   "GND": [
    [
-    "B1",
-    "3",
-    "Pin_3_3"
+    "B13",
+    "1",
+    "Pin_1_1"
    ],
    [
     "C1",
@@ -559,7 +576,7 @@
     "SHIELD_SH"
    ],
    [
-    "P12",
+    "J11",
     "1",
     "Pin_1_1"
    ],
@@ -582,6 +599,41 @@
     "U1",
     "11",
     "GND_11"
+   ]
+  ],
+  "unconnected-(J11-MountPin-PadMP)": [
+   [
+    "J11",
+    "MP",
+    "MountPin_MP"
+   ]
+  ],
+  "unconnected-(J11-Pin_2-Pad2)": [
+   [
+    "J11",
+    "2",
+    "Pin_2_2"
+   ]
+  ],
+  "unconnected-(J12-MountPin-PadMP)": [
+   [
+    "J12",
+    "MP",
+    "MountPin_MP"
+   ]
+  ],
+  "unconnected-(J12-Pin_1-Pad1)": [
+   [
+    "J12",
+    "1",
+    "Pin_1_1"
+   ]
+  ],
+  "unconnected-(J12-Pin_3-Pad3)": [
+   [
+    "J12",
+    "3",
+    "Pin_3_3"
    ]
   ],
   "unconnected-(U1-CFG2-Pad2)": [

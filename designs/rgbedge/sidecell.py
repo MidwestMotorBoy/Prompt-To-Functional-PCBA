@@ -10,21 +10,20 @@ def cell(s, x, y, k, title):
     s.v(r("R", 4), x + 38, y, y + 7, text="r"); s.v(n("D4"), x + 38, y + 7, y + 14, text="r"); s.w(*X((38, 7), (45, 7))); s.v(r("R", 2), x + 45, y + 7, y + 22, c=y + 18, text="r")
     s.w(*X((12, 14), (55.5, 14))); s.w(n("Q") + ".G", pt(49, 14)); s.lab(n("GATE"), pt(22, 14), "d")
     s.w(n("Q") + ".D", pt(66, 0), bold=True); s.v(r("C", 2), x + 55.5, y, y + 14, c=y + 10, flip=True, text="r"); s.v(r("R", 3), x + 59, y, y + 7, text="r"); s.gnd("GND", pt(59, 7)); s.lab(n("EDGE"), pt(51.5, 0), "r")
-    # contacts: pin 20V, the card (20V, DETECT, GND), pin GND, pin HERE
-    s.w(*X((66, 0), (66, 5)), bold=True); s.add(f"P{k}1", *pt(68, 0), mirror=True, text=(x + 70, y, "l")); s.add(f"B{k}", *pt(68, 6), mirror=True, text=(x + 70, y + 6, "l")); s.w(f"B{k}.2", pt(64.5, 6)); s.gnd("GND", f"B{k}.3")
-    s.add(f"P{k}2", *pt(68, 13), mirror=True, text=(x + 70, y + 13, "l")); s.gnd("GND", pt(66, 13))
-    s.w(*X((4, 22), (64.5, 22), (64.5, 6))); s.lab(n("DETECT"), pt(52, 22), "r")
+    # contacts. Springs: 20 V on J2's middle one, ground and HERE on J1's outer ones. Posts: 20 V, DETECT, ground
+    def one(j, yy): s.add(f"B{k}{j}", *pt(68, yy), mirror=True, text=(x + 70, y + yy, "l"))
+    s.w(*X((65, 0), (65, 5), (66, 5)), bold=True); one(1, 0); s.add(f"J{k}2", *pt(68, 5), text=(x + 70, y + 5, "l")); one(2, 12.5); s.w(f"B{k}2.1", pt(64.5, 12.5)); one(3, 17); s.w(*X((66, 17), (65, 17), (65, 25), (66, 25))); s.w(*X((65, 20), (67.5, 20))); s.gnd("GND", pt(67.5, 20))
+    s.w(*X((4, 22), (62, 22), (62, 12.5), (64.5, 12.5))); s.lab(n("DETECT"), pt(50, 22), "r")
     # map link: the talking diode, and the listener on the HERE pin
     s.v(n("D5"), x + 27, y + 22, y + 28, flip=True, text="r"); s.lab("PING", pt(27, 28), "d")
-    s.add(f"P{k}3", *pt(68, 27), mirror=True, text=(x + 70, y + 27, "l")); s.h(r("R", 5), y + 27, x + 57, x + 63, flip=True, text="t"); s.w(*X((63, 27), (66, 27))); s.lab(n("HERE"), pt(64, 27), "d")
+    s.add(f"J{k}1", *pt(68, 26), text=(x + 70, y + 26, "l")); s.h(r("R", 5), y + 27, x + 57, x + 63, flip=True, text="t"); s.w(*X((63, 27), (66, 27))); s.lab(n("HERE"), pt(63.5, 27), "d")
     s.w(*X((57, 27), (54, 27))); s.v(r("R", 8), x + 54, y + 27, y + 33, text="r"); s.gnd("GND", pt(54, 33)); s.add(n("Q6"), *pt(49, 27), mirror=True, text=(x + 46.8, y + 27, "r")); s.w(n("Q6") + ".B", pt(54, 27)); s.gnd("GND", n("Q6") + ".E"); s.lab(n("LISTEN"), pt(51.5, 27), "d")
     c = s.at(n("Q6") + ".C"); s.w(c, (c[0], y + 24.5), (x + 43, y + 24.5)); s.lab(n("HEARD"), (x + 43, y + 24.5), "l")
 
 
 def live(s, x, y, k, title):
-    """a side without a switch: 20 V and ground straight on two pins and the card, the HERE resistor on the third pin, 22k to 20 V on the card's middle pad. 26 wide, 26 high"""
-    s.title(title, x, y - 6); s.pwr("20V", (x + 2, y)); s.w((x + 2, y), (x + 14, y), bold=True); s.w((x + 14, y), (x + 14, y + 6), bold=True)
-    s.add(f"P{k}1", x + 16, y, mirror=True, text=(x + 18, y, "l")); s.add(f"B{k}", x + 16, y + 7, mirror=True, text=(x + 18, y + 7, "l")); s.gnd("GND", f"B{k}.3")
-    s.pwr("20V", (x + 2, y + 7)); s.h(f"R4{k}9", y + 7, x + 2, x + 9, text="b"); s.w((x + 9, y + 7), f"B{k}.2"); s.lab(f"SILENT{k}", (x + 9, y + 7), "r")
-    s.add(f"P{k}2", x + 16, y + 14, mirror=True, text=(x + 18, y + 14, "l")); s.gnd("GND", (x + 14, y + 14))
-    s.h(f"R4{k}5", y + 22, x + 2, x + 10, flip=True, text="t"); s.w((x + 10, y + 22), (x + 14, y + 22)); s.gnd("GND", (x + 2, y + 22)); s.lab(f"HERE{k}", (x + 10.5, y + 22), "d"); s.add(f"P{k}3", x + 16, y + 22, mirror=True, text=(x + 18, y + 22, "l"))
+    """a side without a switch: 20 V and ground straight on springs and posts, the HERE resistor on a spring, 22k to 20 V on the middle post. 30 wide, 30 high"""
+    def one(j, yy): s.add(f"B{k}{j}", x + 16, y + yy, mirror=True, text=(x + 18, y + yy, "l"))
+    s.title(title, x, y - 6); s.pwr("20V", (x + 2, y)); s.w((x + 2, y), (x + 14, y), bold=True); s.w((x + 12, y), (x + 12, y + 5), (x + 14, y + 5), bold=True); one(1, 0); s.add(f"J{k}2", x + 16, y + 5, text=(x + 18, y + 5, "l"))
+    s.pwr("20V", (x + 1, y + 12.5)); s.h(f"R4{k}9", y + 12.5, x + 1, x + 8, text="b"); one(2, 12.5); s.w((x + 8, y + 12.5), f"B{k}2.1"); s.lab(f"SILENT{k}", (x + 9, y + 12.5), "r"); one(3, 17.5); s.w((x + 14, y + 17.5), (x + 13, y + 17.5), (x + 13, y + 25), (x + 14, y + 25)); s.w((x + 13, y + 20.5), (x + 15.5, y + 20.5)); s.gnd("GND", (x + 15.5, y + 20.5))
+    s.add(f"J{k}1", x + 16, y + 26, text=(x + 18, y + 26, "l")); s.h(f"R4{k}5", y + 27, x + 1, x + 8, flip=True, text="t"); s.w((x + 8, y + 27), (x + 14, y + 27)); s.gnd("GND", (x + 1, y + 27)); s.lab(f"HERE{k}", (x + 9, y + 27), "d")
