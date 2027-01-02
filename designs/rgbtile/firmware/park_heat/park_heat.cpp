@@ -18,6 +18,7 @@ volatile uint8_t parkDim = 0;                       // park_map tells the other 
 volatile uint8_t parkBadSides = 0;                  // from park_map: bit k, this park's side k has a bad contact
 volatile bool parkSetHot = false;                   // from park_map: a park of this set heats with its LEDs off
 volatile uint32_t parkFindUntil = 0;                // from park_map: blink white until then, 0 = no
+volatile uint8_t parkHeard = 0;                     // from park_map: bit k, a neighbor's number is heard on side k
 volatile uint8_t parkResetLight = 0;                // from park_reset: 1 blink, 2 steady red
 #ifndef PARK_REV
 #define PARK_REV 0
@@ -60,7 +61,7 @@ class ParkHeatUsermod : public Usermod {
       case HOT: all((now / 1000) % 2 ? RGBW32(255, 0, 0, 0) : 0); break;
       case FIND: all((now / 300) % 2 ? RGBW32(255, 255, 255, 0) : 0); break;
       case BAD_SIDE: for (int k = 0; k < 4; k++) if (parkBadSides >> k & 1) for (uint8_t i : SIDE_LED[k]) if (i < n) strip.setPixelColor(i, (now / 500) % 2 ? RGBW32(255, 0, 0, 0) : 0); break;
-      case NEW_PARK: { uint8_t v = (now / 8) & 255; all(RGBW32(0, 0, 40 + (v < 128 ? v : 255 - v), 0)); break; }
+      case NEW_PARK: { uint8_t v = (now / 8) & 255; all(RGBW32(0, 0, 40 + (v < 128 ? v : 255 - v), 0)); for (int k = 0; k < 4; k++) if (parkHeard >> k & 1) for (uint8_t i : SIDE_LED[k]) if (i < n) strip.setPixelColor(i, RGBW32(0, 160, 0, 0)); break; }
       default: break;
     }
   }

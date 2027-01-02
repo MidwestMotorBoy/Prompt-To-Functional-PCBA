@@ -10,7 +10,7 @@ You need:
 - for the very first board: a bench supply set to 19 V and 0.1 A (`bringup/plan.md`);
 - a tester plug: one spare side plug with a wire from leg 3 to leg 4, and a normal LED with a 10k resistor in series from leg 1 (20V, the long LED leg) to leg 2 (GND). Cover its bare legs with tape.
 
-The order that saves work: solder one board, load its firmware, test it alone on the charger (part 1b), then go on. Join the parks only when each one works alone.
+The order that saves work: solder one board, load its firmware, test it alone on the charger (part 1b), then go on. Join the parks only when each one works alone. **You enter your Wi-Fi once, in one park:** the others get it through their plugs (part 2).
 
 **Before you order boards:** print one guide and the two dummy tabs, buy four loose plugs, and rehearse part 0 without solder. Lower one tab onto the other ten times. If a plug does not fit, nothing is lost yet.
 
@@ -45,18 +45,17 @@ The small print on the charger must list 20 V. Use one with a single port, or le
 
 Signs of a wrong charger: the set stays dark (it gives only 5, 9 or 12 V), or the near parks light and the far ones do not (15 V). Check the first time, on one park alone: 20V IN (TP2) to GND (TP4) reads 19 to 21 V.
 
-## 1. First firmware and name, once per board, one park at a time
-**Not joined to any other park, and with the 20 V charger unplugged.** The adapter's 5 V is enough for all of this part.
+## 1. Load the firmware, once per board
+**Not joined to any other park, and with the 20 V charger unplugged.** The adapter's 5 V is enough. About a minute per board, and no phone or Wi-Fi yet.
 
-1. Connect the adapter to the four holes, which are marked, with the clip: its 5V to 5V (the square hole), its RX to TX, its TX to RX, its GND to GND. The signals must be 3.3 V, not 5 V.
-2. Hold BUTTON (on the underside), plug the adapter into the computer, let go.
-3. Load our own firmware, the file `park-wled-16.0.1-rev2.bin`, at address 0 with a full erase. In Chrome or Edge, https://web.esphome.io does it: Connect, Install, choose the file. Or: `esptool.py --port <port> write_flash --erase-all 0x0 park-wled-16.0.1-rev2.bin`. The LEDs may flash bright white while it loads, because they see the same data. That takes more than some computer ports give: if loading breaks off, use a powered hub or a 1 A port.
-4. Unplug the adapter and plug it in again, without the button. All LEDs breathe blue: a new park without Wi-Fi.
-5. On your phone, join the Wi-Fi network named **WLED-** and six digits, password wled1234. Every park has its own digits: write them on the NAME line on the underside. The blue stops as soon as the phone has joined.
-6. Open http://4.3.2.1. **Name first:** Config, User Interface, for example "Yosemite", up to 23 letters, Save. Write it beside the digits.
-7. Then Config, WiFi Setup: your home Wi-Fi (2.4 GHz), Save. The setup network disappears now.
-8. Put the phone back on your home Wi-Fi and open `http://wled-` + the six digits + `.local`, such as `http://wled-a1b2c3.local`. If that does not open, look up the address in the WLED app or the router. This guide calls it `<park>`.
-9. On the Info page, "Board temperature" should be within 3 °C of the room and "Park firmware" should say 2. Look at all 16 LEDs in red, green and blue. Then unplug the adapter.
+1. Once: install [Python](https://www.python.org/downloads/), then `pip install esptool`. Put `load_parks.py` and `park-wled-16.0.1-rev3.bin` in one folder.
+2. Connect the clip's wires to the adapter: 5V to 5V (the square hole), RX to TX, TX to RX, GND to GND. The signals must be 3.3 V, not 5 V. Plug the adapter into the computer and leave it there.
+3. Run `python load_parks.py <port>`, such as `python load_parks.py COM3`.
+4. For each board: press Enter, hold BUTTON (on the underside), press the clip into the four marked holes, let go of BUTTON when the numbers start to run. The LEDs may flash bright white. If loading breaks off, the computer's port is too weak: use a powered hub or a 1 A port.
+5. It tells you six digits. Write them on the NAME line on the underside. They are also kept in `parks.csv`. Lift the clip, take the next board.
+6. Press the clip on once more without the button: all LEDs breathe blue, a new park without Wi-Fi. Then clip off.
+
+Without Python: https://web.esphome.io in Chrome or Edge loads one board at a time: Connect, Install, choose the file. Never load a file with your Wi-Fi built in onto a board you give away.
 
 **Only ever use our file, never normal WLED.** Normal WLED has no heat guard and no LED limit that holds, and a closed tile could get hot enough to soften the print. Our build calls itself PARK2, so WLED refuses a normal WLED file, and the older park file too: that one reads this board's sensor too cold. Never tick "Ignore firmware validation".
 
@@ -68,7 +67,7 @@ Signs of a wrong charger: the set stays dark (it gives only 5, 9 or 12 V), or th
 Two minutes per park, before it meets another one or goes into its print.
 1. Adapter off and away. Nothing on the side plugs. Charger into this park's USB-C socket.
 2. The lights come on. 20V IN (TP2) to GND (TP4) reads 19 to 21 V. On every side, 20V to GND reads under 0.5 V one second after power comes on.
-3. Charger out. Lower the tester plug onto side 1, charger in: its LED lights, and `http://<park>/map` shows this side live within half a minute ("disagree" on the page is normal here, the park hears itself). Charger out, next side.
+3. Charger out. Lower the tester plug onto side 1, charger in: its LED lights, and within half a minute the two LEDs at this side turn from blue to green, because the park hears itself. Charger out, next side.
 4. All four sides good: tick the board. A side that stays dark has a bad joint at DETECT or HERE, the two middle legs.
 
 The tester cannot see whether both legs of a pair (1 and 6, 2 and 5) are soldered: look at those.
@@ -81,7 +80,13 @@ Draft, until the print has been tried. No wires left in TP2 or TP4. Lower the bo
 
 1. Charger out of the wall. Join the parks.
 2. Plug the USB-C cable into one park whose side 1 is free, then the charger into the wall. Switch on and off at the wall, not at the park: pulling on the cable pulls on the joints. Hold the cable in the printed cable holder.
-3. Open `http://<any park>/map`. Within half a minute every park should be there, with no red mark and no warning.
+3. **First time only, in one park.** The LEDs of all parks breathe blue, with green at every joint. Pick any park, and on your phone join its Wi-Fi network **WLED-** and its six digits, password wled1234. Open http://4.3.2.1, then Config, WiFi Setup: your home Wi-Fi (2.4 GHz, WPA2), Save.
+4. Phone back on your home Wi-Fi. Open `http://wled-` + the six digits + `.local/map`, such as `http://wled-a1b2c3.local/map` (if `.local` does not open, look up the address in the router). Choose a 4 digit **PIN** there. Only now does this park pass the Wi-Fi and the PIN to the parks that touch it, and they pass it on. Each step takes about a minute, a set of 20 about ten minutes. Each park stops breathing blue when it has it. Leave the charger in until all are done.
+5. All parks on the map, no red mark and no warning? Tap each one and name it, up to 23 letters. "Find it" shows which one it is.
+
+**Later,** a new park needs nothing but joining. The same goes for one that was reset.
+
+After the first time, the map is there within half a minute of switching on.
 
 **Rules**
 - Open sides of a park are dead until another tile is joined. Put the end caps on them: damp or a bit of metal across the two middle contacts can wake a side.
@@ -126,7 +131,7 @@ Rows, in WLED's numbering: 0 to 3, 4 to 7 (back again), 8 to 11, 12 to 15 (back 
 **What the lights say by themselves** (they stay under the same current limit):
 | Lights | Meaning |
 |---|---|
-| all breathe blue | new park, no Wi-Fi saved, nobody on its setup network |
+| all breathe blue | new park, no Wi-Fi yet, nobody on its setup network. Green LEDs at a side: it hears a neighbor there |
 | two LEDs at one side blink red | bad contact at that side: unplug, lift, seat again |
 | all red, slow | a park of this set is heating with its LEDs off: **unplug the charger** |
 | all white, blinking 5 s | you pressed "Find it" on the map page |
@@ -160,12 +165,29 @@ Nothing to set up. Once the parks are joined and on your Wi-Fi, open `http://<an
 - Green dots are working joints. A park under "Not placed yet" is on the Wi-Fi, but its contacts are not heard from both sides.
 - "USB" marks the park with the charger, on the side with the plug. "?" marks a live neighbor that never says a number: a park whose Wi-Fi module is dead.
 - **A red mark, or "bad contact" in the list below the map:** the parks light, but the contact that switches a side on does not touch, and a small transistor gets hot instead. The whole set goes down to 40 mA until it is fixed. Unplug, lift that park out, look at its plug, seat it again.
-- **A dashed square:** that park is joined but not on the Wi-Fi. Set up its Wi-Fi. If every park shows its neighbors dashed, the router keeps devices apart: turn off "client isolation", and do not use a guest network.
+- **A dashed square:** that park is joined but not on the Wi-Fi. Give it a few minutes; no park passes the Wi-Fi on before a PIN is set. If every park shows its neighbors dashed, the router keeps devices apart: turn off "client isolation", or use another network than the guest one.
 - **"Kept heating with its LEDs off, so this park switched all others off":** the park with the charger cut the power by itself. Take the named park out, then press Others on.
 - Only parks joined to the one you opened are drawn. Another set on the same Wi-Fi is listed below the map.
 
 ## New router or password
-Easiest: give the new router the old network name and password, then nothing has to be done. Otherwise switch the set off and on at the wall, wait 30 seconds, join each WLED-###### network in turn and enter the new Wi-Fi at http://4.3.2.1. Names and looks stay. Do not use the factory reset for this.
+Easiest: give the new router the old network name and password, then nothing has to be done. Otherwise enter it in **one** park: hold its button for 6 seconds and let go, before the LEDs blink red at 7. Join its WLED-###### network, open http://4.3.2.1, enter the PIN and the new Wi-Fi. The others take it over through the plugs, once they have been without Wi-Fi for 10 minutes. Names and looks stay. Do not use the factory reset for this.
+
+## Keeping strangers out
+**What the parks do by themselves:**
+- The Wi-Fi password goes from park to park through the contacts, never through the air.
+- The PIN locks settings, firmware updates and files. Turning lights on and off, colors and "Others off" need no PIN.
+- The setup network, whose password anyone can look up, no longer opens by itself once a park has been on your Wi-Fi. Only the button opens it.
+- A website open in your browser cannot send commands to the parks. Open them by number or `.local` name.
+- Alexa, Hue, infrared, Loxone and ESP-NOW remotes are not in the firmware at all.
+- No command can switch off the heat guard: whatever is sent, the LEDs go off at 60 °C and stay under 160 mA.
+
+**What you do:**
+- **Put the parks on their own Wi-Fi network** with its own long password, WPA2, if your router can do that (often called IoT network). Devices on it must be able to talk to each other, and Home Assistant must reach them. Many guest networks block both: then the map stays empty.
+- Never forward a port of your router to a park. From outside, go through Home Assistant.
+- Before you give a park away: take it out of the set, then reset it to factory settings **alone**. Joined to the set it would get the Wi-Fi back.
+- If strangers can get at the set, switch off "pass on Wi-Fi" in every park when all have it (Config, Usermods, Park map).
+
+**What stays open:** these modules speak WPA2, not WPA3. Anyone on the same Wi-Fi can change the lights, and could read the PIN while you type it, because the pages are not encrypted. Four digits stop a visitor, not someone with time. Anyone with a park in their hands can read the Wi-Fi password out of it with a cable. That is why the separate network matters most.
 
 ## Hard reset to factory settings
 Hold the button on the underside for 10 seconds while the park has power. After 7 seconds the LEDs blink red: let go now and nothing is erased. At 10 seconds they stay red, and the park restarts as new: no Wi-Fi, name, presets, schedules, passwords or heat limit, and its own setup network is open again. It works whatever is set in the app. The firmware version stays; to replace that too, load it again through the Tag-Connect pads (part 1).

@@ -2,7 +2,9 @@
 // 1. Through the contacts: each park spells its number (the last three bytes of its Wi-Fi address) in short dips of its DETECT lines. Every side hears only the park that touches it, so parks may talk at the same time.
 // 2. Over Wi-Fi: each park tells all others which number it hears on which side. 3. Every park puts the same map together from that.
 #pragma once
+#include <initializer_list>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 namespace parkmap {
@@ -17,45 +19,96 @@ inline uint8_t check8(uint32_t id) {
   return c;
 }
 
+// A park without Wi-Fi sends its number with the check turned over (NEED). A neighbor that is on the Wi-Fi and has a settings PIN then passes on name, password and PIN of the Wi-Fi in parts:
+// a first dip, a pause of 200 ms that nothing else uses, then 48 bits: which part, 4 bytes, check. It goes through the contacts only, never through the air.
+static constexpr uint32_t MARK_MS = 200; static constexpr uint8_t NEED = 0x5A;
+inline uint8_t crc8(const uint8_t* d, int n) { uint8_t c = 0x3C; while (n--) { c ^= *d++; for (int k = 0; k < 8; k++) c = (c & 0x80) ? (uint8_t)((c << 1) ^ 0x2F) : (uint8_t)(c << 1); } return c; }
+inline uint16_t crc16(const uint8_t* d, int n) { uint16_t c = 0xFFFF; while (n--) { c ^= (uint16_t)(*d++ << 8); for (int k = 0; k < 8; k++) c = (c & 0x8000) ? (uint16_t)((c << 1) ^ 0x1021) : (uint16_t)(c << 1); } return c; }
+
 // The speaking side. Call next() when a dip is due: it says whether to dip now, and sets how long to wait until the next call.
 struct Speaker {
-  uint32_t word = 0; int8_t at = -1; uint8_t left = 0;               // at: -1 idle, 0 the first dip, 1 to 32 the others
+  uint8_t buf[6] = {0}, bits = 32; bool mark = false; int8_t at = -1; uint8_t left = 0;               // at: -1 idle, 0 the first dip, then one for the mark if there is one and one a bit
   uint32_t due = 0;
-  void start(uint32_t id, uint32_t now) { word = (id << 8) | check8(id); at = 0; left = 2; due = now; }
+  void start(uint32_t id, uint32_t now, bool need = false) { buf[0] = id >> 16; buf[1] = id >> 8; buf[2] = id; buf[3] = check8(id) ^ (need ? NEED : 0); bits = 32; mark = false; at = 0; left = 2; due = now; }
+  void part(uint8_t k, const uint8_t* four, uint32_t now) { buf[0] = k; memcpy(buf + 1, four, 4); buf[5] = crc8(buf, 5); bits = 48; mark = true; at = 0; left = 1; due = now; }
   bool talking() const { return at >= 0; }
   bool next(uint32_t now, uint32_t& waitMs) {
     waitMs = 0;
     if (at < 0) return false;
     if (at > 0 && now - due > SLACK_MS) { at = 0; waitMs = QUIET_MS; due = now + QUIET_MS; return false; }      // came too late, the listener would misread it: start over
-    if (at == 32) { if (--left) { at = 0; waitMs = QUIET_MS; due = now + QUIET_MS; } else at = -1; return true; }                                                            // the last dip ends the last bit
-    waitMs = (word >> (31 - at)) & 1 ? BIT1_MS : BIT0_MS; at++; due = now + waitMs; return true;
+    if (at == bits + mark) { if (--left) { at = 0; waitMs = QUIET_MS; due = now + QUIET_MS; } else at = -1; return true; }                                                            // the last dip ends the last bit
+    int b = at - mark; waitMs = b < 0 ? MARK_MS : buf[b >> 3] >> (7 - (b & 7)) & 1 ? BIT1_MS : BIT0_MS; at++; due = now + waitMs; return true;
   }
 };
 
 // One listening side. dip(): a dip was seen at this time in microseconds. level(): the pin, looked at every 50 ms or so.
 struct Listener {
   static constexpr uint32_t GONE_MS = 300, FORGET_MS = 60000, SILENT_MS = 45000;
-  uint32_t word = 0, lastUs = 0, id = 0, last = 0, idMs = 0, hereMs = 0, highMs = 0; uint8_t bits = 0; bool started = false, here = false, high = true;
-  bool dip(uint32_t us, uint32_t nowMs) {          // true: a whole number was heard
+  uint64_t word = 0; uint32_t lastUs = 0, id = 0, last = 0, idMs = 0, hereMs = 0, highMs = 0; uint8_t bits = 0, part[5] = {0}; bool started = false, here = false, high = true, marked = false, need = false, gotPart = false;
+  bool dip(uint32_t us, uint32_t nowMs) {          // true: a whole number was heard. gotPart: a part of the Wi-Fi message was, and waits in part[] until it is taken
     uint32_t d = us - lastUs;
     if (started && d < 5000) return false;         // the same dip, seen twice
     lastUs = us;
-    bool b0 = d > 1000 * (BIT0_MS - 12) && d < 1000 * (BIT0_MS + 36), b1 = d > 1000 * (BIT1_MS - 12) && d < 1000 * (BIT1_MS + 40);
-    if (!started || !(b0 || b1)) { started = true; bits = 0; word = 0; return false; }
-    word = (word << 1) | (b1 ? 1u : 0u);
-    if (++bits < 32) return false;
-    uint32_t n = word >> 8; uint8_t c = (uint8_t)word; bits = 0; word = 0;
-    if (!n || check8(n) != c) return false;
+    bool b0 = d > 1000 * (BIT0_MS - 12) && d < 1000 * (BIT0_MS + 36), b1 = d > 1000 * (BIT1_MS - 12) && d < 1000 * (BIT1_MS + 40), m = started && d > 1000 * (MARK_MS - 12) && d < 1000 * (MARK_MS + 40);
+    if (!started || !(b0 || b1)) { started = true; bits = 0; word = 0; marked = m; return false; }
+    word = (word << 1) | (b1 ? 1u : 0u); bits++;
+    if (marked) {
+      if (bits < 48) return false;
+      uint8_t q[6]; for (int i = 0; i < 6; i++) q[i] = (uint8_t)(word >> (40 - 8 * i)); bits = 0; word = 0; marked = false;
+      if (crc8(q, 5) == q[5]) { memcpy(part, q, 5); gotPart = true; }
+      return false;
+    }
+    if (bits < 32) return false;
+    uint32_t n = (uint32_t)(word >> 8) & 0xFFFFFF; uint8_t c = (uint8_t)word ^ check8(n); bits = 0; word = 0;
+    if (!n || (c && c != NEED)) return false;
     if (n != last) { last = n; return false; }
-    id = n; idMs = nowMs; return true;
+    id = n; idMs = nowMs; need = c != 0; return true;
   }
   void level(bool pinLow, uint32_t now) {          // low: a live neighbor
     if (pinLow) { if (!here) { here = true; hereMs = now; } high = false; }
-    else { if (!high) { high = true; highMs = now; } if (here && now - highMs > GONE_MS) { here = false; id = last = 0; } }
-    if (id && now - idMs > FORGET_MS) { id = 0; hereMs = now; }
+    else { if (!high) { high = true; highMs = now; } if (here && now - highMs > GONE_MS) { here = need = gotPart = false; id = last = 0; } }
+    if (id && now - idMs > FORGET_MS) { id = 0; need = false; hereMs = now; }
   }
   bool silent(uint32_t now) const { return here && !id && now - hereMs > SILENT_MS; }       // power but no number: a park whose module is dead
 };
+
+// What is passed on: length, Wi-Fi name, 0, password, 0, PIN, 0, check over all of it, padded to whole parts of 4 bytes.
+struct Gift {
+  static constexpr int PARTS = 27;                 // 1 + 33 + 65 + 5 + 2 = 106 bytes at most
+  uint8_t d[PARTS * 4] = {0}; uint32_t have = 0;
+  static int parts(int len) { return (len + 6) / 4; }      // len bytes of text, one for the length, two for the check
+  int pack(const char* ssid, const char* pass, const char* pin) {       // returns how many parts, 0: cannot be sent
+    size_t a = strlen(ssid), b = strlen(pass), c = strlen(pin); if (!a || a > 32 || b > 64 || c != 4) return 0;
+    memset(d, 0, sizeof(d)); int n = (int)(a + b + c) + 3; d[0] = n; memcpy(d + 1, ssid, a); memcpy(d + 2 + a, pass, b); memcpy(d + 3 + a + b, pin, c);
+    uint16_t k = crc16(d, n + 1); d[n + 1] = k >> 8; d[n + 2] = k; return parts(n);
+  }
+  bool take(const uint8_t* part) {                 // true: complete and right
+    if (part[0] >= PARTS) return false;
+    memcpy(d + part[0] * 4, part + 1, 4); have |= 1u << part[0];
+    int n = d[0], p = parts(n); if (!(have & 1)) return false;
+    if (n < 8 || p > PARTS) { have = 0; return false; }
+    if ((have & ((1u << p) - 1)) != (1u << p) - 1) return false;
+    have = 0; if (crc16(d, n + 1) != ((d[n + 1] << 8) | d[n + 2])) return false;      // a wrong part slipped in, or the sender changed: start over
+    int z = 0; for (int i = 1; i <= n; i++) z += !d[i];
+    return z == 3 && !d[n] && d[1] && strlen(ssid()) <= 32 && strlen(pass()) <= 64 && strlen(pin()) == 4;
+  }
+  const char* ssid() const { return (const char*)d + 1; }
+  const char* pass() const { return ssid() + strlen(ssid()) + 1; }
+  const char* pin() const { return pass() + strlen(pass()) + 1; }
+};
+
+// Whether a web request may come in. Web pages from the internet that are open in a browser at home can send requests to any device there. They name their own site as Origin,
+// or, with a trick, their own name as Host: both are refused. Allowed: numbers, names without a dot, and names that only exist at home.
+inline bool homeName(const char* h) {
+  const char* p = strstr(h, "://"); if (p) h = p + 3;
+  char b[64]; size_t n = 0; for (; h[n] && h[n] != ':' && h[n] != '/' ; n++) { if (n >= sizeof(b) - 1) return false; b[n] = h[n] >= 'A' && h[n] <= 'Z' ? h[n] + 32 : h[n]; } b[n] = 0;
+  if (!n || !strcmp(b, "null")) return false;
+  bool dot = false, num = true; for (size_t i = 0; i < n; i++) { if (b[i] == '.') dot = true; else if (b[i] < '0' || b[i] > '9') num = false; }
+  if (num && dot) { unsigned q[4]; char x; if (sscanf(b, "%u.%u.%u.%u%c", q, q + 1, q + 2, q + 3, &x) != 4) return false; return q[0] == 10 || q[0] == 4 || (q[0] == 192 && q[1] == 168) || (q[0] == 172 && q[1] >= 16 && q[1] < 32) || (q[0] == 169 && q[1] == 254); }      // 4.3.2.1: the setup network
+  if (!dot) return true;
+  for (const char* e : {".local", ".lan", ".home", ".internal", ".home.arpa", ".localdomain"}) { size_t k = strlen(e); if (n > k && !strcmp(b + n - k, e)) return true; }
+  return false;
+}
 
 enum : uint8_t { NOBODY = 0, WAITING = 1, PARK = 2, SILENT = 3 };
 struct Side { uint8_t state; uint8_t id[3]; uint32_t num() const { return ((uint32_t)id[0] << 16) | ((uint32_t)id[1] << 8) | id[2]; } void set(uint32_t n) { id[0] = n >> 16; id[1] = n >> 8; id[2] = n; } };

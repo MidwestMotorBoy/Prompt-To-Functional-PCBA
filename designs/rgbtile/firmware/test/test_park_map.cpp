@@ -7,6 +7,7 @@
 #include <map>
 #include <random>
 #include <set>
+#include <string>
 #include <vector>
 using namespace parkmap;
 static int bad = 0;
@@ -60,6 +61,25 @@ int main() {
       for (auto u : d) if (l.dip(u, u / 1000)) wrong++;
       if (l.last && l.last != id) near++; }
     printf("20000 damaged frames: %d believed, %d would have been without the second hearing\n", wrong, near); CHECK(wrong == 0); }
+  { // the Wi-Fi goes from one park to all others, also over late timers, and never arrives wrong
+    for (auto [ss, pw] : {std::pair<std::string, std::string>{"Home", "correct horse battery"}, {std::string(32, 'x'), std::string(64, 'f')}, {"caf\xc3\xa9", ""}}) for (int late : {8, 60}) for (int n : {2, 20}) {
+      Set s(n, late); std::vector<int> has(n), at(n), sd(n, -1); std::vector<Gift> g(n); std::vector<uint32_t> say(n), rest(n); Gift o; int np = o.pack(ss.c_str(), pw.c_str(), "4821"); CHECK(np > 0); has[s.power] = 1; int wrong = 0, left = n - 1, dist = 0;
+      for (int i = 0; i < n; i++) say[i] = rnd(8000);
+      for (; left && s.now < 3600000; s.now++) for (int i = 0; i < n; i++) { P& a = s.p[i]; uint32_t now = s.now;
+        if (a.sp.talking()) rest[i] = now; else if (now >= say[i]) { a.sp.start(a.id, now, !has[i]); a.dueMs = now; say[i] = now + 8000; }
+        else if (has[i] && now - rest[i] > QUIET_MS && std::any_of(a.in, a.in + 4, [](Listener& l) { return l.here && l.id && l.need; })) { a.sp.part(at[i], o.d + 4 * at[i], now); at[i] = (at[i] + 1) % np; a.dueMs = now; }
+        if (a.sp.talking() && now >= a.dueMs) { uint32_t w; if (a.sp.next(now, w)) for (int k = 0; k < 4; k++) { auto [j, m] = s.nb(i, k); if (j < 0) continue; s.p[j].in[m].dip(now * 1000 + rnd(900), now);
+              if (s.p[j].in[m].gotPart) { s.p[j].in[m].gotPart = false; if (has[j] || (sd[j] >= 0 && sd[j] != m)) continue; sd[j] = m; if (g[j].take(s.p[j].in[m].part)) { if (ss != g[j].ssid() || pw != g[j].pass() || strcmp(g[j].pin(), "4821")) wrong++; has[j] = has[i] + 1; dist = std::max(dist, has[i]); left--; } } }
+          a.dueMs = now + w + (rnd(late > 30 ? 100 : 10) ? rnd(3) : rnd(late + 1)); }          // the 60 ms ones one in a hundred: nothing in the firmware should block that long
+        if (now % 50 == 0) for (int k = 0; k < 4; k++) a.in[k].level(s.nb(i, k).first >= 0, now); }
+      printf("Wi-Fi to %d parks, %d parts, timers up to %d ms late: %u s, %d steps\n", n - 1, np, late, s.now / 1000, dist); CHECK(!left && !wrong);
+    }
+    Gift o; CHECK(!o.pack("", "x", "1234") && !o.pack("a", "x", "") && !o.pack(std::string(33, 'a').c_str(), "", "1234")); int ok = 0;      // random and damaged parts
+    for (int k = 0; k < 200000; k++) { Gift g; int np = o.pack("Home", "password1", "4821"), b = rnd(np); for (int i = 0; i < np; i++) { uint8_t q[5] = {(uint8_t)i}; memcpy(q + 1, o.d + 4 * i, 4); if (i == b) q[1 + rnd(4)] ^= 1 << rnd(8); if (g.take(q) && (strcmp(g.ssid(), "Home") || strcmp(g.pass(), "password1") || strcmp(g.pin(), "4821"))) ok++; } uint8_t q[5]; for (int i = 0; i < 20; i++) { for (auto& x : q) x = rng(); g.take(q); } }
+    CHECK(ok == 0);
+    for (const char* y : {"192.168.1.20", "http://192.168.1.20", "http://10.0.0.4:8123", "wled-a1b2c3.local", "WLED-A1B2C3", "172.20.1.1", "park.lan", "4.3.2.1", "wled.home.arpa"}) CHECK(homeName(y));
+    for (const char* y : {"https://evil.com", "evil.com", "null", "", "http://8.8.8.8", "192.168.1.20.evil.com", "http://local.evil.com", "172.32.0.1", "https://evillocal.com:80"}) CHECK(!homeName(y));
+  }
   long f = 0, h = 0, wr = 0; int maps = 0, good = 0;
   for (int k = 0; k < 24; k++) {
     int n = k < 3 ? 1 + k : 2 + rnd(18); Set s(n, k % 2 ? 60 : 8); s.run(75000); for (int i = 0; i < n; i++) { maps++; good += s.right(i); } f += s.frames; h += s.heard; wr += s.wrong;

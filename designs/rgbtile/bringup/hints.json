@@ -129,7 +129,7 @@
    "what": "FIRST, before any order: on a breadboard: two ESP8266 boards with our firmware, each with one side circuit, the listener and the sender, joined through loose contacts on a 20 V supply limited to 0.2 A, WLED playing an effect and a phone on both pages",
    "measure": "/map.json on both, scope on one DETECT and one GATE",
    "expect": {
-    "ok": "over an hour: both parks on the map within 30 s, never a wrong number. Gate to source stays above 4.5 V during dips. Side off within 20 ms of pulling the HERE wire"
+    "ok": "over an hour: both parks on the map within 30 s, never a wrong number. Then reset one board: it gets Wi-Fi and PIN from the other within 3 min, through the contact alone. Gate to source stays above 4.5 V during dips. Side off within 20 ms of pulling the HERE wire"
    },
    "basis": "sim/map_link.py and firmware/test/test_park_map.cpp; generic transistor models",
    "feeds": "whether the parks map themselves"

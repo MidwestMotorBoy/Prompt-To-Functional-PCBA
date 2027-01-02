@@ -2,6 +2,7 @@
 // GPIO16 speaks this park's number to all four neighbors; GPIO14, 12, 4, 5 listen on sides 1 to 4; GPIO13 is high while a charger gives this park 20 V; UDP port 21326 shares what each park hears.
 // http://<any park>/map shows the map and runs the set, /map.json gives it to other programs (../homeassistant reads it). With MQTT, Home Assistant also gets each park's place and a trouble sensor.
 // The park with the charger can switch off all others: a fast train of dips holds its four side switches off (board rev T: R15 10k; sim/hold_off.py). It is fed for 1.5 s at a time, so a hung module lets go by itself.
+// A park without Wi-Fi gets it, with the settings PIN, through the contacts from a neighbor that has both; a park that has been off the Wi-Fi for 10 minutes while its neighbor is on it, too.
 // It does this when asked on the map page, and by itself when another park of the set heats with its LEDs off.
 #include "wled.h"
 #include "park_map.h"
@@ -16,6 +17,7 @@ extern volatile uint8_t parkCapMa;      // both in park_heat.cpp
 extern volatile bool parkUnplug, parkSetHot;
 extern volatile uint8_t parkDim, parkBadSides;
 extern volatile uint32_t parkFindUntil;
+extern volatile uint8_t parkHeard;
 extern const uint8_t parkRev;
 static constexpr uint8_t CAP_MA = 160, CAP_BAD_JOINT_MA = 40, CAP_HOT_MA = 20;
 
@@ -35,7 +37,49 @@ static void sayNext(void*) {
   if (speaker.talking()) os_timer_arm(&sayTimer, wait, false);
 }
 
+// First in line for every web request: turns away what a web page from the internet sends through a browser at home
+class HomeOnly : public AsyncWebHandler {
+public:
+  bool canHandle(AsyncWebServerRequest* request) override {
+    if (apActive) return false;                    // the setup network answers to every name, so that phones open its page
+    return !homeName(request->host().c_str()) || (request->hasHeader(F("Origin")) && !homeName(request->getHeader(F("Origin"))->value().c_str()));
+  }
+  void handleRequest(AsyncWebServerRequest* request) override { request->send(403, F("text/plain"), F("Open this park by its number (IP address) or its .local name.")); }
+};
+
 class ParkMapUsermod : public Usermod {
+  static constexpr uint32_t LOST_MS = 600000;
+  Gift out, in; uint8_t outParts = 0, outAt = 0, inSide = 255; uint32_t inMs = 0, onlineMs = 0, askMs = 0; bool share = true; char newPin[5] = ""; volatile bool pinAsked = false;
+  static const char _name[], _share[];
+
+  // This park needs the Wi-Fi: it has none, or has been off it for 10 minutes. Not while a phone is setting it up
+  bool needy(uint32_t now) const { return !WiFi.softAPgetStationNum() && (!WLED_WIFI_CONFIGURED || (!WLED_CONNECTED && now - onlineMs > LOST_MS)); }
+  bool asked() const { for (const Listener& l : ear) if (l.here && l.id && l.need) return true; return false; }
+  bool giving() const { return share && WLED_CONNECTED && strlen(settingsPIN) == 4; }
+  void takeGift(uint32_t now) {
+    for (int k = 0; k < 4; k++) {
+      if (!ear[k].gotPart) continue;
+      ear[k].gotPart = false; if (!needy(now)) continue;
+      if (k != inSide && inSide < 4 && now - inMs < 30000) continue;      // one giver at a time
+      if (k != inSide || now - inMs >= 30000) { inSide = k; in.have = 0; }
+      inMs = now; if (!in.take(ear[k].part)) continue;
+      inSide = 255; onlineMs = now;                // ten minutes to get in before it asks again
+      if (!strcmp(multiWiFi[0].clientSSID, in.ssid()) && !strcmp(multiWiFi[0].clientPass, in.pass()) && !strcmp(settingsPIN, in.pin())) continue;
+      if (multiWiFi.size() > 1) multiWiFi.resize(1);
+      strlcpy(multiWiFi[0].clientSSID, in.ssid(), 33); strlcpy(multiWiFi[0].clientPass, in.pass(), 65); multiWiFi[0].staticIP = multiWiFi[0].staticGW = (uint32_t)0; memset(multiWiFi[0].bssid, 0, sizeof(multiWiFi[0].bssid));
+      strlcpy(settingsPIN, in.pin(), 5); correctPIN = false; memset(in.d, 0, sizeof(in.d));
+      configNeedsWrite = true; forceReconnect = true;
+    }
+  }
+  void speak(uint32_t now) {                       // own number every 8 or 20 s, parts of the Wi-Fi message in between while a neighbor asks
+    if (now - lastSay > (now - changed < 60000 ? 8000U : 20000U)) { lastSay = now; speaker.start(me, now, needy(now)); os_timer_arm(&sayTimer, 1, false); return; }
+    if (!giving() || !asked()) { outParts = 0; return; }
+    if (!outParts) { outAt = 0; outParts = out.pack(multiWiFi[selectedWiFi].clientSSID, multiWiFi[selectedWiFi].clientPass, settingsPIN); if (!outParts) return; askMs = now; }
+    if (now - askMs < QUIET_MS) return;            // a pause between two parts
+    speaker.part(outAt, out.d + 4 * outAt, now); outAt = (outAt + 1) % outParts; if (!outAt) outParts = 0;      // packed anew each round, in case it was changed
+    os_timer_arm(&sayTimer, 1, false);
+  }
+
   Listener ear[4]; uint8_t readTo[4] = {0, 0, 0, 0};
   Table table; WiFiUDP udp;
   uint32_t me = 0, lastLook = 0, lastSay = 0, lastSend = 0, changed = 0, lastDrop = 0;
@@ -89,7 +133,7 @@ class ParkMapUsermod : public Usermod {
   void sendJson(AsyncWebServerRequest* request) {
     char w[240]; warning(w, sizeof(w));
     AsyncResponseStream* r = request->beginResponseStream(F("application/json"));
-    r->printf_P(PSTR("{\"me\":\"%06x\",\"up\":%u,\"held\":%d,\"odd\":%s,\"warning\":"), me, millis() / 1000, held, yes(table.odd)); quoted(r, w); r->print(F(",\"parks\":["));
+    r->printf_P(PSTR("{\"me\":\"%06x\",\"pin\":%s,\"asks\":%s,\"up\":%u,\"held\":%d,\"odd\":%s,\"warning\":"), me, yes(strlen(settingsPIN)), yes(asked()), millis() / 1000, held, yes(table.odd)); quoted(r, w); r->print(F(",\"parks\":["));
     for (int i = 0; i < table.n; i++) {
       const Entry& e = table.e[i];
       r->printf_P(PSTR("%s{\"id\":\"%06x\",\"name\":"), i ? "," : "", e.id); quoted(r, e.name);
@@ -112,6 +156,13 @@ public:
       pinMode(CHARGER_PIN, INPUT); digitalWrite(SAY_PIN, LOW); pinMode(SAY_PIN, OUTPUT); os_timer_setfn(&sayTimer, sayNext, nullptr);
       for (int k = 0; k < 4; k++) { pinMode(HEAR_PIN[k], INPUT_PULLUP); attachInterruptArg(digitalPinToInterrupt(HEAR_PIN[k]), edgeSeen, &edges[k], CHANGE); }
     }
+    server.addHandler(new HomeOnly());
+    server.on(F("/map/pin"), HTTP_POST, [this](AsyncWebServerRequest* request) {      // the first PIN only. Changing it is done on WLED's Security page, which asks for the old one
+      const String& v = request->arg("n"); bool ok = v.length() == 4; for (unsigned i = 0; ok && i < 4; i++) ok = isdigit(v[i]);
+      if (strlen(settingsPIN) || pinAsked) { request->send(409); return; }
+      if (!ok || v == F("0000")) { request->send(400); return; }
+      strlcpy(newPin, v.c_str(), 5); pinAsked = true; request->send(200);
+    });
     server.on(F("/map.json"), HTTP_GET, [this](AsyncWebServerRequest* request) { sendJson(request); });
     // Answers run beside the main loop: they only leave a note for it
     server.on(F("/map/find"), HTTP_POST, [](AsyncWebServerRequest* request) { parkFindUntil = (millis() + 5000) | 1; request->send(200); });
@@ -129,10 +180,13 @@ public:
     server.on(F("/map"), HTTP_GET, [](AsyncWebServerRequest* request) { request->send_P(200, PSTR("text/html"), MAP_PAGE); });
   }
 
-  void connected() override { udp.stop(); udpOn = udp.begin(MAP_PORT); sendSoon = true; }
+  // Once the Wi-Fi works, the setup network with its well-known password opens only for the button (6 s), no longer by itself when the router is off
+  void connected() override { onlineMs = millis(); if (apBehavior != AP_BEHAVIOR_BUTTON_ONLY) { apBehavior = AP_BEHAVIOR_BUTTON_ONLY; configNeedsWrite = true; } udp.stop(); udpOn = udp.begin(MAP_PORT); sendSoon = true; }
 
   void loop() override {
     uint32_t now = millis();
+    if (WLED_CONNECTED) onlineMs = now;
+    if (pinAsked) { strlcpy(settingsPIN, newPin, 5); correctPIN = false; configNeedsWrite = true; pinAsked = false; }
     if (pinsOk) {
       for (int k = 0; k < 4; k++) {
         uint8_t n = edges[k].n; if ((uint8_t)(n - readTo[k]) > 16) readTo[k] = n - 16;
@@ -148,8 +202,9 @@ public:
         if (presence) { changed = now; lastSay = now - 19000; }        // someone came or went: speak in a second
         if (any) sendSoon = true;
       }
+      takeGift(now); uint8_t h = 0; for (int k = 0; k < 4; k++) if (ear[k].here && ear[k].id) h |= 1 << k; parkHeard = h;
       holdOthers(now);
-      if (!held && !speaker.talking() && now - lastSay > (now - changed < 60000 ? 8000U : 20000U)) { lastSay = now; speaker.start(me, now); os_timer_arm(&sayTimer, 1, false); }
+      if (speaker.talking()) askMs = now; else if (!held) speak(now);
     }
     if (!udpOn || !WLED_CONNECTED) return;
     for (int i = 0, len; i < 8 && (len = udp.parsePacket()) > 0; i++) { uint8_t b[sizeof(Packet)]; int got = len >= PACKET_MIN ? udp.read(b, sizeof(b)) : 0; if (table.take(b, got, udp.remoteIP(), now)) table.solve(me); udp.flush(); }
@@ -182,6 +237,10 @@ public:
     char w[240]; warning(w, sizeof(w)); if (*w) user.createNestedArray(F("Warning")).add(w);
   }
 
+  void addToConfig(JsonObject& root) override { root.createNestedObject(FPSTR(_name))[FPSTR(_share)] = share; }
+  bool readFromConfig(JsonObject& root) override { JsonObject top = root[FPSTR(_name)]; return !top.isNull() && getJsonValue(top[FPSTR(_share)], share); }
+  void appendConfigData(Print& out) override { out.print(F("addInfo('Park map:pass on Wi-Fi',1,'to new parks that touch this one, together with the PIN');")); }
+
 #ifndef WLED_DISABLE_MQTT
   void onMqttConnect(bool) override {
     char topic[80], msg[448];
@@ -195,5 +254,6 @@ public:
 #endif
 };
 
+const char ParkMapUsermod::_name[] PROGMEM = "Park map"; const char ParkMapUsermod::_share[] PROGMEM = "pass on Wi-Fi";
 static ParkMapUsermod park_map;
 REGISTER_USERMOD(park_map);
