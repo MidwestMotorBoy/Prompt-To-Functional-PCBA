@@ -9,16 +9,29 @@ struct Rig { ParkHeat h; uint32_t t = 0; void hold(float c, int k = 5) { while (
 int main() {
   for (float c : {0.f, 25.f, 45.f, 50.f, 60.f, 75.f}) CHECK(fabsf(ParkHeat::adcToC(rawAt(c)) - c) < (c < 20 ? .7f : .25f));
   { Rig r; CHECK(!r.h.lit(r.t)); r.hold(25, 4); CHECK(!r.h.lit(r.t)); r.hold(25, 1); CHECK(r.h.lit(r.t)); CHECK(r.h.dim(r.t) == 255); }      // dark until five readings are in
-  { Rig r; r.hold(44); CHECK(r.h.dim(r.t) == 255); r.hold(47.5); CHECK(r.h.state == ParkHeat::DIMMED && r.h.dim(r.t) > 120 && r.h.dim(r.t) < 160 && r.h.lit(r.t));
+  { Rig r; r.h.load(50, 5, 0); r.hold(44); CHECK(r.h.dim(r.t) == 255); r.hold(47.5); CHECK(r.h.state == ParkHeat::DIMMED && r.h.dim(r.t) > 120 && r.h.dim(r.t) < 160 && r.h.lit(r.t));
     r.hold(50.3); CHECK(r.h.state == ParkHeat::TOO_HOT && !r.h.lit(r.t) && r.h.dim(r.t) == 0);
     r.hold(46); CHECK(!r.h.lit(r.t)); r.hold(44.5); CHECK(r.h.lit(r.t)); }                                   // off at the limit, back only 5 C below
   { Rig r; r.hold(30); r.raw(1023); r.raw(0); CHECK(r.h.lit(r.t)); }                                              // two wild readings do nothing
   { Rig r; r.hold(30); for (int i = 0; i < 3; i++) r.raw(0); CHECK(r.h.state == ParkHeat::SENSOR_FAULT && !r.h.lit(r.t)); }       // RT1 open
   { Rig r; r.hold(30); for (int i = 0; i < 3; i++) r.raw(1023); CHECK(r.h.state == ParkHeat::TOO_HOT && !r.h.lit(r.t)); }         // RT1 shorted
   { Rig r; r.hold(30); CHECK(r.h.lit(r.t + 999)); CHECK(!r.h.lit(r.t + 1000)); }                             // readings stopped
-  { Rig r; r.h.load(200, -3, 99); CHECK(r.h.limitC == 60 && r.h.dimSpanC == 1 && r.h.offsetC == 5); r.h.load(NAN, NAN, NAN); CHECK(r.h.limitC == 50 && r.h.dimSpanC == 5 && r.h.offsetC == 0);
+  { Rig r; r.h.load(200, -3, 99); CHECK(r.h.limitC == 60 && r.h.dimSpanC == 1 && r.h.offsetC == 5); r.h.load(NAN, NAN, NAN); CHECK(r.h.limitC == 50 && r.h.dimSpanC == 3 && r.h.offsetC == 0 && r.h.ledMa == 80);
     r.h.load(200, 5, 0); r.hold(60.5); CHECK(!r.h.lit(r.t)); }                                                     // no setting passes 60 C
   { Rig r; r.t = 0xFFFFFF00u; r.hold(30); CHECK(r.h.lit(r.t)); }                                                  // millis() wraps after 49 days
   { Rig r; r.hold(30, 100000); CHECK(r.h.lit(r.t)); for (int i = 0; i < 3; i++) r.raw(rawAt(55)); CHECK(!r.h.lit(r.t)); }    // long runs
+  // the mA that reach the LEDs, with WLED's own rounding (color_fade with video scaling), for many frames and settings
+  auto mA = [](ParkHeat& h, uint32_t t, int bri, const int* rgb, float cap = 160) { uint32_t s = 0; for (int i = 0; i < 48; i++) s += rgb[i]; int b = h.brightness(bri, s, 16, t, cap); float m = 16;
+    for (int i = 0; i < 48; i++) m += 12.f * (rgb[i] && b ? ((rgb[i] * (b + 1)) >> 8) + (((rgb[i] * (b + 1)) >> 8) ? 0 : 1) : 0) / 255;
+    return m; };
+  { float worst = 0, white[8]; int w[48], k = 0; for (int& v : w) v = 255;
+    for (float ma : {20.f, 40.f, 80.f, 160.f}) for (int bri : {1, 30, 128, 255}) for (int kind = 0; kind < 40; kind++) { Rig r; r.h.load(50, 3, 0, ma); r.hold(30); int f[48]; for (int i = 0; i < 48; i++) f[i] = kind == 0 ? 255 : (i * 7919 + kind * 104729) % 256 * (kind % 3 == 0 && i % 3 ? 0 : 1); worst = fmaxf(worst, mA(r.h, r.t, bri, f) - ma); }
+    printf("LED current over the setting, worst of 640 cases: %.1f mA\n", worst); CHECK(worst < 1.6f);                       // the 20 mA setting leaves 2 mA of color at least
+    for (float c : {44.f, 47.5f, 48.f, 49.f, 49.8f, 50.3f}) { Rig r; r.hold(30); r.hold(c); white[k] = mA(r.h, r.t, 255, w); printf("white at %.1f C: %.0f mA\n", c, white[k]); if (k) CHECK(white[k] < white[k - 1]); k++; }
+    CHECK(white[0] > 74 && white[3] < 45 && white[5] == 16);                                                            // really dims, then off
+    Rig r; r.hold(30); CHECK(mA(r.h, r.t, 255, w, 40) <= 40); CHECK(r.h.brightness(20, 48 * 40, 16, r.t) == 20); CHECK(r.h.brightness(77, 0, 16, r.t) == 77); }
+  { Rig r; r.h.load(60, 3, -5); r.hold(60.4); CHECK(!r.h.lit(r.t)); r.hold(56); CHECK(!r.h.lit(r.t)); r.hold(54); CHECK(r.h.lit(r.t)); }      // the offset cannot move the 60 C end stop
+  { Rig r; r.hold(30); r.hold(51, 470); CHECK(!r.h.unplug); r.hold(51, 100); CHECK(!r.h.unplug); r.hold(54, 10); CHECK(r.h.unplug); r.hold(47); CHECK(r.h.unplug); r.hold(44); CHECK(!r.h.unplug && r.h.lit(r.t)); }
+  { Rig r; r.hold(30); r.hold(61, 500); CHECK(r.h.unplug); } { Rig r; r.hold(30); r.hold(51); r.hold(54, 100); r.hold(50, 500); CHECK(!r.h.unplug); }      // over 60 C for two minutes; and a harmless overshoot
   puts(bad ? "FAILED" : "park_heat: all checks pass"); return bad;
 }

@@ -59,7 +59,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D102": {
    "pads": [
@@ -67,7 +67,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D103": {
    "pads": [
@@ -75,7 +75,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D104": {
    "pads": [
@@ -83,7 +83,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D201": {
    "pads": [
@@ -91,7 +91,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D202": {
    "pads": [
@@ -99,7 +99,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D203": {
    "pads": [
@@ -107,7 +107,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D204": {
    "pads": [
@@ -115,7 +115,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D301": {
    "pads": [
@@ -123,7 +123,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D302": {
    "pads": [
@@ -131,7 +131,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D303": {
    "pads": [
@@ -139,7 +139,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D304": {
    "pads": [
@@ -147,7 +147,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D401": {
    "pads": [
@@ -155,7 +155,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D402": {
    "pads": [
@@ -163,7 +163,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D403": {
    "pads": [
@@ -171,7 +171,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "D404": {
    "pads": [
@@ -179,7 +179,7 @@
     "3"
    ],
    "w": 0.08,
-   "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
+   "why": "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted"
   },
   "L1": {
    "w": 0.04,
@@ -556,7 +556,19 @@
    "normal_v": 20,
    "swing_v": 21
   },
+  "TAG_CTS": {
+   "max_v": 5.2,
+   "normal_v": 3.3
+  },
+  "TAG_RTS": {
+   "max_v": 5.2,
+   "normal_v": 3.3
+  },
   "TEMP": {
+   "max_v": 3.4,
+   "normal_v": 0.2
+  },
+  "TEMP_ADC": {
    "max_v": 1.0,
    "normal_v": 0.2
   },
@@ -706,7 +718,6 @@
   "C9": "U5.VCC",
   "R10": "U5.4",
   "R11": "U4.GPIO15",
-  "R13": "U4.ADC",
   "R16": "U4.GPIO2",
   "R17": "U6.CFG1",
   "R5": "U4.EN",

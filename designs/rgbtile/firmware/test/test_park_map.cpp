@@ -45,7 +45,7 @@ struct Set {
   Packet say(int i) { Packet k{}; memcpy(k.magic, "PKM1", 4); k.id[0] = p[i].id >> 16; k.id[1] = p[i].id >> 8; k.id[2] = p[i].id; k.charger = i == power; snprintf(k.name, 24, "Park %d", i);
     for (int s = 0; s < 4; s++) { auto& l = p[i].in[s]; k.side[s].state = !l.here ? NOBODY : l.id ? PARK : l.silent(now) ? SILENT : WAITING; k.side[s].set(l.id); } return k; }
   bool right(int who) {                            // the map of one park against the truth, turned so that the charger is at the back
-    Table& t = p[who].t; t.solve(); if (t.odd) return false; int r = (4 - ((pside + p[power].turn) & 3)) & 3; std::map<uint32_t, std::array<int, 3>> w; int mx = 999, my = 999;
+    Table& t = p[who].t; t.solve(p[who].id); if (t.odd) return false; int r = (4 - ((pside + p[power].turn) & 3)) & 3; std::map<uint32_t, std::array<int, 3>> w; int mx = 999, my = 999;
     for (auto& a : p) if (at.count({a.x, a.y}) && at[{a.x, a.y}] == &a - &p[0]) { int x = a.x, y = a.y; for (int k = 0; k < r; k++) { int z = x; x = -y; y = z; } w[a.id] = {x, y, (a.turn + r) & 3}; mx = std::min(mx, x); my = std::min(my, y); }
     if ((int)w.size() != t.n) return false;
     for (int i = 0; i < t.n; i++) { auto f = w.find(t.e[i].id); if (f == w.end() || !t.e[i].placed || t.e[i].x != f->second[0] - mx || t.e[i].y != f->second[1] - my || t.e[i].turn != f->second[2]) return false; }
@@ -67,6 +67,21 @@ int main() {
       int i = n - 1; if (i == s.power) continue; s.at.erase({s.p[i].x, s.p[i].y}); std::pair<int, int> q; do { int b = rnd(n - 1), d = rnd(4); q = {s.p[b].x + DX[d], s.p[b].y + DY[d]}; } while (s.at.count(q) || [&] { int d = (s.pside + s.p[s.power].turn) & 3; return q == std::pair<int, int>{s.p[s.power].x + DX[d], s.p[s.power].y + DY[d]}; }());
       s.p[i].x = q.first; s.p[i].y = q.second; s.p[i].turn = rnd(4); s.at[q] = i; for (auto& a : s.p) a.nextFrame = s.now + 1000; s.run(s.late > 20 ? 60000 : 25000); int g = 0; for (int j = 0; j < n; j++) g += s.right(j); maps += n; good += g; }
   }
+  { // contacts that fail on one line only: park 1 hears park 0, park 0 does not hear park 1
+    auto pk = [](uint32_t id, std::array<std::pair<int, uint32_t>, 4> sd, int ch = 0) { Packet k{}; memcpy(k.magic, "PKM1", 4); k.id[0] = id >> 16; k.id[1] = id >> 8; k.id[2] = id; k.charger = ch; for (int i = 0; i < 4; i++) { k.side[i].state = sd[i].first; k.side[i].set(sd[i].second); } return k; };
+    std::pair<int, uint32_t> no{NOBODY, 0}, wait{WAITING, 0}; auto pa = [](uint32_t i) { return std::pair<int, uint32_t>{PARK, i}; };
+    Table t; uint32_t now = 5000; auto go = [&](Packet a, Packet b, int sec) { for (int i = 0; i < sec; i++, now += 1000) { if (i % 11 == 0) { t.take(a, 1, now); t.take(b, 2, now); } t.joints(now); } };
+    go(pk(1, {no, pa(2), no, no}, 1), pk(2, {no, no, no, pa(1)}), 90); CHECK(!t.anyBad());                       // a good joint
+    go(pk(1, {no, no, no, no}, 1), pk(2, {no, no, no, pa(1)}), 50); CHECK(!t.anyBad());
+    go(pk(1, {no, no, no, no}, 1), pk(2, {no, no, no, pa(1)}), 20); CHECK(t.anyBad() && t.e[t.find(2)].bad == 8 && !t.e[t.find(1)].bad);
+    go(pk(1, {no, pa(2), no, no}, 1), pk(2, {no, no, no, pa(1)}), 12); CHECK(!t.anyBad());                       // seated again
+    go(pk(1, {no, wait, no, no}, 1), pk(2, {no, no, no, pa(1)}), 90); CHECK(!t.anyBad());                       // it feels someone, number not heard yet
+    go(pk(1, {pa(7), pa(8), pa(9), pa(5)}), pk(2, {no, no, no, pa(1)}), 90); CHECK(!t.anyBad());                // no free side: old news, not a contact
+    t.take(pk(1, {no, no, no, no}), 1, now); for (int i = 0; i < 90; i++, now += 1000) { if (i % 11 == 0) t.take(pk(2, {no, no, no, pa(1)}), 2, now); t.joints(now); } CHECK(!t.anyBad());   // its Wi-Fi is gone: cannot tell
+    Table u; for (uint32_t i : {10u, 11u}) u.take(pk(i, {no, pa(21 - i), no, no}, 1), i, now); u.solve(10); CHECK(u.chargers() == 2); CHECK(!u.anyHot()); u.take(pk(10, {no, pa(11), no, no}, 3), 1, now); CHECK(u.anyHot());
+    u.take(pk(3, {no, no, pa(4), no}, 1), 3, now); u.take(pk(4, {pa(3), no, no, no}), 4, now); u.solve(4); CHECK(u.chargers() == 1 && u.e[u.find(3)].placed && !u.e[u.find(10)].placed);      // another set on the same Wi-Fi
+    for (uint32_t i = 100; i < 160; i++) u.take(pk(i, {no, no, no, no}), i, now + i);
+    CHECK(u.n == Table::MAX && u.find(3) >= 0 && u.find(4) >= 0 && u.find(159) >= 0); }
   printf("%d of %d maps right; %ld frames, %ld heard, %ld wrong\n", good, maps, f, h, wr); CHECK(good == maps && wr == 0);
   puts(bad ? "FAILED" : "park_map: all checks pass"); return bad;
 }

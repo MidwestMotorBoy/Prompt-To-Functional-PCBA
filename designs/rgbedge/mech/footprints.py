@@ -31,6 +31,9 @@ open(P + "SideSpring_BAT-03P30H54Y.kicad_mod", "w").write(s + ")\n")
 # Origin: middle of the pad group, 4.325 mm behind the body's front (the drawing's board edge). The fingers reach 4.4 mm further out. Pin 1 at -x: the left end seen from outside the board.
 Y = 4.325; s = head("SidePlug_10120045-600LF", "Amphenol RotaConnect 10120045-600LF, genderless 6 way right-angle board-to-board connector, 3 mm pitch, 3.7 mm high. Land pattern stretched from the 4 way drawing", -5)
 s += rect("F.Fab", .1, -10.5, -.025, 10.5, Y) + "".join(rect("F.Fab", .1, round(x - 1.45, 3), Y, round(x + 1.45, 3), 8.725) for x in (-4.5, 1.5, 7.5)) + rect("F.Fab", .1, -10.5, Y, -9.05, 8.725) + "\t(fp_poly (pts " + " ".join(f"(xy {x} {y})" for x, y in ((-8.55, -4.4), (8.55, -4.4), (8.55, -.1), (10.6, -.1), (10.6, .75), (12.65, .75), (12.65, 4.35), (-12.65, 4.35), (-12.65, .75), (-10.6, .75), (-10.6, -.1), (-8.55, -.1))) + ') (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))\n'
-for i in range(6): s += f'\t(pad "{i + 1}" smd rect (at {3 * i - 7.5} {Y - 6.5:.3f}) (size 1.6 4.0) (layers "F.Cu" "F.Mask" "F.Paste"))\n'
-for x in (-11.5, 11.5): s += f'\t(pad "MP" smd rect (at {x} {Y - 2.15:.3f}) (size 2.0 2.6) (layers "F.Cu" "F.Mask" "F.Paste"))\n'
+for i in range(6): s += f'\t(pad "{i + 1}" smd rect (at {3 * i - 7.5} {Y - 6.5:.3f}) (size 1.6 4.0) (layers "F.Cu" "F.Mask"))\n'
+for x in (-11.5, 11.5): s += f'\t(pad "MP" smd rect (at {x} {Y - 2.15:.3f}) (size 2.0 2.6) (layers "F.Cu" "F.Mask"))\n'
+# No paste: the plug is soldered by hand after the factory's oven, and paste would leave bumps under it. Add F.Paste back if the factory fits it.
+# Corner marks around the body, so that a plug that sits wrong shows before it is soldered.
+for g in (-1, 1): s += "".join(f'\t(fp_line (start {g * x1} {y1}) (end {g * x2} {y2}) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))\n' for x1, y1, x2, y2 in ((8.7, -.13, 10.62, -.13), (10.62, -.13, 10.62, .7), (10.62, 3.65, 10.62, 4.0)))
 open(P + "SidePlug_10120045-600LF.kicad_mod", "w").write(s + ")\n")

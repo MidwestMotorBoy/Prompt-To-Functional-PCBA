@@ -50,6 +50,8 @@ design without hints.
 
 ## `bringup/hints.json`
 
+`sources[].assume` `{"Q6": false}` fixes a switch in that state when a transistor the analysis does not follow (a bipolar holding a gate) decides it. `regulators.<ref>.back_diode: true` lets a synchronous buck that is fed from its output leak to its input. Any part named in `program` gets a programming step.
+
 Facts from datasheets and the design intent that a netlist cannot carry. Every entry should say why, with the
 datasheet page or "UNVERIFIED from memory". All keys are optional.
 

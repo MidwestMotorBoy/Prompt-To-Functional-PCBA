@@ -362,6 +362,35 @@
   },
   {
    "refs": [
+    "D4"
+   ],
+   "qty": 1,
+   "value": "SMAJ5.0A",
+   "footprint": "D_SMA",
+   "lcsc": "C19077523",
+   "mpn": "SMAJ5.0A",
+   "joints": 2,
+   "tht": false,
+   "status": "ok",
+   "fail": [],
+   "warn": [],
+   "suggest": [],
+   "stock": 65989,
+   "type": "p",
+   "price": 0.0407,
+   "source": "snapshot 2026-12-31",
+   "cat_mpn": "SMAJ5.0A",
+   "maker": "hongjiacheng",
+   "need": 9,
+   "history": {
+    "gone_dates": [],
+    "gone_recent": [],
+    "min_stock_seen": null,
+    "events": 0
+   }
+  },
+  {
+   "refs": [
     "J1"
    ],
    "qty": 1,
@@ -408,7 +437,7 @@
    "status": "warn",
    "fail": [],
    "warn": [
-    "no LCSC code, to source: JLCPCB global sourcing (Digi-Key 10120045-600LF, 885 in stock on 2027-01-01)"
+    "no LCSC code, fitted by hand: Owner's choice 2027-01-01: saves about 20 % of the set and needs no yes from JLCPCB for parts over the edge. Buy from Digi-Key. The printed guide rgbedge/mech/plug_jig.py sets its place"
    ],
    "suggest": []
   },
@@ -616,6 +645,7 @@
    "refs": [
     "R11",
     "R2",
+    "R24",
     "R412",
     "R422",
     "R432",
@@ -623,12 +653,12 @@
     "R5",
     "R8"
    ],
-   "qty": 8,
+   "qty": 9,
    "value": "10k 1%",
    "footprint": "R_0603_1608Metric",
    "lcsc": "C25804",
    "mpn": "0603WAF1002T5E",
-   "joints": 16,
+   "joints": 18,
    "tht": false,
    "status": "ok",
    "fail": [],
@@ -640,7 +670,7 @@
    "source": "snapshot 2026-12-31",
    "cat_mpn": "0603WAF1002T5E",
    "maker": "UNI-ROYAL(Uniroyal Elec)",
-   "need": 50,
+   "need": 55,
    "history": {
     "gone_dates": [
      "2026-06-17",
@@ -691,14 +721,16 @@
   },
   {
    "refs": [
-    "R14"
+    "R14",
+    "R25",
+    "R26"
    ],
-   "qty": 1,
+   "qty": 3,
    "value": "1k 1%",
    "footprint": "R_0603_1608Metric",
    "lcsc": "C21190",
    "mpn": "0603WAF1001T5E",
-   "joints": 2,
+   "joints": 6,
    "tht": false,
    "status": "ok",
    "fail": [],
@@ -710,7 +742,7 @@
    "source": "snapshot 2026-12-31",
    "cat_mpn": "0603WAF1001T5E",
    "maker": "UNI-ROYAL(Uniroyal Elec)",
-   "need": 15,
+   "need": 25,
    "history": {
     "gone_dates": [
      "2026-07-17"
@@ -1146,11 +1178,11 @@
    ],
    "qty": 1,
    "value": "20V IN",
-   "footprint": "TestPoint_Pad_D1.5mm",
+   "footprint": "TestPoint_THTPad_D2.0mm_Drill1.0mm",
    "lcsc": "",
    "mpn": "",
    "joints": 1,
-   "tht": false,
+   "tht": true,
    "status": "no part",
    "fail": [],
    "warn": [],
@@ -1178,11 +1210,11 @@
    ],
    "qty": 1,
    "value": "GND",
-   "footprint": "TestPoint_Pad_D1.5mm",
+   "footprint": "TestPoint_THTPad_D2.0mm_Drill1.0mm",
    "lcsc": "",
    "mpn": "",
    "joints": 1,
-   "tht": false,
+   "tht": true,
    "status": "no part",
    "fail": [],
    "warn": [],
@@ -1366,32 +1398,32 @@
  ],
  "cost": {
   "boards": 5,
-  "parts": 34.83,
+  "parts": 35.22,
   "unpriced_lines": [],
-  "smt_joints": 1935,
+  "smt_joints": 1975,
   "tht_joints": 0,
   "extended_lines": 8,
-  "smt_lines": 38,
+  "smt_lines": 39,
   "tht_lines": 0,
   "economic": {
    "setup": 8.18,
    "stencil": 1.53,
    "loading": 24.56,
-   "joints": 3.1,
+   "joints": 3.16,
    "hand_solder": 0.0,
-   "parts": 34.83,
-   "total": 72.2,
-   "per_board": 14.44
+   "parts": 35.22,
+   "total": 72.65,
+   "per_board": 14.53
   },
   "standard": {
    "setup": 25.56,
    "stencil": 8.21,
-   "loading": 58.14,
-   "joints": 3.1,
+   "loading": 59.67,
+   "joints": 3.16,
    "hand_solder": 0.0,
-   "parts": 34.83,
-   "total": 129.84,
-   "per_board": 25.97
+   "parts": 35.22,
+   "total": 131.82,
+   "per_board": 26.36
   }
  },
  "fail": 0,

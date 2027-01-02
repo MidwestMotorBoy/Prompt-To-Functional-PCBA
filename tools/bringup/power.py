@@ -193,6 +193,10 @@ def _passive(d, sources, decided, regs, edges):
                 for x, y in ((a, b), (b, a)):
                     if V.get(x) is not None and parent.get(x, (None,))[0] != ref:
                         ch |= setv(y, V[x], f"from {x} through {ref}", (ref, "conductor"))
+        for ref, R in regs.items():              # hint back_diode: a synchronous buck fed from its output leaks backwards through its upper switch
+            if d.hints.get("regulators", {}).get(ref, {}).get("back_diode") and R["out"] in sources:
+                for n in R["in"]:
+                    ch |= setv(n, V[R["out"]] - 0.7, f"from {R['out']} backwards through {ref} (-0.7 V, its upper switch's body diode)", (ref, "body diode"))
         for ref, role in d.role.items():
             if role == "diode":
                 a, k = d.net_at(ref, "A"), d.net_at(ref, "K")

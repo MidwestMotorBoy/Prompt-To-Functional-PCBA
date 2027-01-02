@@ -5,12 +5,26 @@ all four sides and its own USB-C socket. One charger in any park feeds the group
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev R | one per park, 96.8 mm across the sides | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbtile` rev S | one per park, 96.8 mm across the sides | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
 | `rgbpower` rev K | the separate USB-C board | not used any more, since park rev Q |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files), `card/` (the gold contact card of rev N, no longer used) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev S: what the 16 agent review asked for, and plugs you solder in a guide
+Logan, 2027-01-01: chose "Fix all, with a board update" (21:42 Chicago), and for the plugs: "If it's a significant cost reduction, I'm willing to do that. Before my issue was that it seemed like there was no really guide to making sure things were well aligned" (21:47). Outline, holes and plug places are those of rev R, so the print does not change.
+- **Plugs by hand, in a printed guide** (`../rgbedge/mech/plug_jig.py`): a clip on the board's 28 mm tab, stops against the edge; the plug's fingers sit in its pocket, 0.1 mm of play a side. Checked on the 3D models only: it touches neither board nor plug, and a plug 0.3 mm off does not fit. The footprint has no solder paste (bumps would tilt the plug) and has corner marks. Saves about $38 / $41 / $47 / $59 for 3 / 5 / 10 / 19 parks and the question whether JLCPCB accepts parts over the edge. To go back: paste on the footprint, take `ByHand` off in `side_circuit.py`.
+- **D4, SMAJ5.0A on 5 V:** if U1 fails short, D4 shorts the line and the charger cuts off. Limits the damage only. 2.3 mm tall, on top, 24 mm right of the middle.
+- **Tag-Connect takes 5 V on pin 1** (was 3.3 V, and a 5 V cable killed the module); 1k in CTS and RTS (R25, R26).
+- **R24, 10k between thermistor and module:** a shorted thermistor no longer puts 3.3 V on a 1 V input.
+- **TP2 and TP4 are holes now**, for soldered test wires. Ground vias beside the USB-C socket and at each plug's tabs. Labels at least 1 mm high.
+- **Firmware:** own LED current limit, real dimming near the heat limit, warnings for a bad contact, for two chargers and for heat with the LEDs off, one setup network per park. Tested on a computer only.
+- **Power-up plan:** the tool now knows the P-channel switches; the tables were read by eye: open sides and the unused USB-C socket 0 V, 20V about 4.3 V while only the adapter feeds the board.
+- **Not done on purpose:** surge parts on the DETECT contacts (1-3, unproven), moving the thermistor (11-2), a resistor for the 3.3 V chip's capacitor before it has been measured (3-3).
+- **Cost:** about $107 / $132 / $188 / $291 for 3 / 5 / 10 / 19 parks with duty, before shipping.
+- **CH224A's own current:** the data sheet's table has shifted columns; most likely 1.8 mA typical, 12 mA at most. Measure it (`S6.USB.in`).
+- **D1 is sacrificial:** if a park is ever fed backwards, it takes the current until the charger cuts off, and may not survive.
 
 ## Park rev R: a real plug on every side
 Logan, 2027-01-01, 20:49 Chicago, chose "Real plug, same part on every side" over springs on round posts. Those (rev Q, commit d0671c9) stay as the backup: `contacts()` in `rgbedge/side_circuit.py` and both footprints are kept.
@@ -33,7 +47,7 @@ Logan, 2027-01-01, 20:49 Chicago, chose "Real plug, same part on every side" ove
   - Charger side: USB-C plug bodies go up to 12.35 x 6.5 mm and must come through the wall almost to the socket, so the opening at x 20.1 to 33.1 mm must span 12.5 to 20 mm above the table (19 was too low), through wall and cap.
   - Centering springs of 4.4 N per mm are fine (estimate): 4 N bends one finger at roughly 20 MPa, little for LCP; cams in with about 7 N extra push. **Corrected by the review below:** use 1 to 2 N per mm, and 30 N a side, 120 N between four neighbors.
 - **Force:** about 10 N at most to join and 6.7 N at least to part a 4 contact pair ([RS data](https://assets.rs-online.com/v1699047958/Datasheets/17d5183a4569cb39873240931bfd9110.pdf)); 6 contacts more.
-- **Design review, 2027-01-01** (`docs/design-reviews/2027-01-01-rgbtile/REPORT.md`, 16 agents, nothing blocks) replaces these print numbers: joining force up to 30 N a side and 120 N between four neighbors (GS-12-1079 page 4: 20 N for 4 contacts); firm stops under the board beside each plug, 0.3 mm below and 0.3 mm above its normal height; finger channel 3.5 mm deep; USB opening x 18 to 34 mm, 12.4 to 20 mm above the table; centering springs 1 to 2 N per mm; PETG or ASA for everything that touches the board; base pitch 101.53 mm on average, not below 101.50 (the finger tips touch the other plug at 101.60, so each joint pushes the boards on by the difference: 0.3 mm at the ends of 10 in a straight row, 0.6 of the free 0.9 at 19), so at most about 10 in one straight row until measured. Its firmware, guide and power-up plan fixes are NOT done yet: **do not use `bringup/plan.md` before that, its first voltage tables are wrong** (HL3407A read as N-channel).
+- **Design review, 2027-01-01** (`docs/design-reviews/2027-01-01-rgbtile/REPORT.md`, 16 agents, nothing blocks) replaces these print numbers: joining force up to 30 N a side and 120 N between four neighbors (GS-12-1079 page 4: 20 N for 4 contacts); firm stops under the board beside each plug, 0.3 mm below and 0.3 mm above its normal height; finger channel 3.5 mm deep; USB opening x 18 to 34 mm, 12.4 to 20 mm above the table; centering springs 1 to 2 N per mm; PETG or ASA for everything that touches the board; base pitch 101.53 mm on average, not below 101.50 (the finger tips touch the other plug at 101.60, so each joint pushes the boards on by the difference: 0.3 mm at the ends of 10 in a straight row, 0.6 of the free 0.9 at 19), so at most about 10 in one straight row until measured. Its firmware, guide and power-up plan fixes are in rev S.
 - **Life: 10 joins promised (GS-12-1079), 20 at most (brochure).** Fine for a set that stays put, not for rearranging it weekly.
 - **Heat** (`sim/first_park.py`, as below, one side open; typical / worst): 10 parks 46 / 50 C at the thermistor, 53 / 67 C at the hottest spot; 19 parks 48 / 54 C, 55 / 72 C. One to four degrees more than rev Q, because the board is smaller. In the worst case the charger park now switches its LEDs off at the 50 C setting with 10 parks too.
 - **Cost:** about $111 / $138 / $200 / $330 for 3 / 5 / 10 / 19 parks, plus shipping the plugs to JLCPCB.
@@ -214,7 +228,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 
 ## Wi-Fi module
 - On the underside and left out of the factory's parts list: JLCPCB charges about $70 more per order of five to place parts on both sides, so Logan solders it by hand (2026-12-31): 22 pads, 2 mm apart. Solder it after the factory has placed the top side. For factory placement, delete the field `ByHand` at U4 in `top.py` and make `fab/` again; the top-only rule then needs Logan's word, because the gate fails on a bottom part.
-- First firmware through four holes (J7) or the Tag-Connect pads on the underside (J8, TC2030-NL, no part to buy per board). J8: 1 3.3 V, 2 GPIO0 (BUTTON), 3 module TX, 4 module RX, 5 GND, 6 reset. This matches Tag-Connect's USB serial cables, but only one with **3.3 V on pin 1**, such as [TC2030-NL-CIC-FT232H-3V3](https://www.tag-connect.com/?p=302605). Their common TTL-232R-3V3 cable has 5 V there and would destroy the module. A plain TC2030 cable on any 3.3 V adapter with DTR on pin 2 and RTS on pin 6 should load firmware without the button (the usual esptool wiring; not tried).
+- First firmware through four holes (J7) or the Tag-Connect pads on the underside (J8, TC2030-NL, no part to buy per board). J8, since rev S: 1 5 V, 2 GPIO0 (BUTTON) through 1k, 3 module TX, 4 module RX, 5 GND, 6 reset through 1k. This matches Tag-Connect's USB serial cable with 5 V power and 3.3 V signals, [TC2030-NL-FTDI-TTL-232R-3V3](https://www.tag-connect.com/?p=112535). A plain TC2030 cable on any such adapter with DTR on pin 2 and RTS on pin 6 should load firmware without the button (the usual esptool wiring; not tried).
 - LED data is on GPIO3. WLED's usual GPIO2 also drives the module's own blue light, which would shine inside the tile.
 - C19949064 (DOIT) is in the parts list. C82891 (Ai-Thinker) has the same pads and costs about 0.74 dollars more. DOIT's data sheet lists no radio certification.
 

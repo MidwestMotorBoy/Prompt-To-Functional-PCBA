@@ -6,21 +6,25 @@
 
 struct ParkHeat {
   // Settings. load() keeps them inside limits that no setting can pass.
-  float limitC = 50, dimSpanC = 5, offsetC = 0;
+  float limitC = 50, dimSpanC = 3, offsetC = 0, ledMa = 80;
   static constexpr float LIMIT_MIN = 35, LIMIT_MAX = 60;   // 60 C: PLA starts to soften there. Only a new firmware raises this
   static constexpr float BACK_ON_C = 5;                    // after a cut-off the board must cool this far below the limit
   static constexpr uint32_t STALE_MS = 1000;               // no new reading for this long: LEDs off
+  static constexpr float MA_MIN = 20, MA_MAX = 160;        // what all LEDs of the park may take together
+  static constexpr uint32_t STILL_MS = 120000;             // LEDs off this long and the board still warms: something else makes the heat
   static constexpr float COLDEST_C = -20;                  // colder than this means RT1 is missing or its track is broken
   enum State : uint8_t { STARTING, OK, DIMMED, TOO_HOT, SENSOR_FAULT };
 
   float tempC = NAN;
   State state = STARTING;
+  bool unplug = false;                                     // still heating with the LEDs off
 
   static float clampf(float v, float lo, float hi, float bad) { return v != v ? bad : v < lo ? lo : v > hi ? hi : v; }
-  void load(float limit, float span, float offset) {
+  void load(float limit, float span, float offset, float ma = 80) {
     limitC = clampf(limit, LIMIT_MIN, LIMIT_MAX, 50);
-    dimSpanC = clampf(span, 1, 15, 5);
+    dimSpanC = clampf(span, 1, 15, 3);
     offsetC = clampf(offset, -5, 5, 0);
+    ledMa = clampf(ma, MA_MIN, MA_MAX, 80);
   }
 
   static float adcToC(int raw) {
@@ -39,22 +43,39 @@ struct ParkHeat {
     float t = adcToC(s[2]);
     if (t < COLDEST_C) { tempC = NAN; state = SENSOR_FAULT; return; }
     tempC = t + offsetC;
-    if (s[2] >= 1000 || tempC >= limitC) state = TOO_HOT;                      // 1000: the top of the range, hotter than it can measure
-    else if ((state == TOO_HOT || state == SENSOR_FAULT) && tempC > limitC - BACK_ON_C) state = TOO_HOT;
+    const State was = state; const float hottest = t > tempC ? t : tempC;     // no offset moves the 60 C end stop
+    if (s[2] >= 1000 || tempC >= limitC || t >= LIMIT_MAX) state = TOO_HOT;                      // 1000: the top of the range, hotter than it can measure
+    else if ((state == TOO_HOT || state == SENSOR_FAULT) && (tempC > limitC - BACK_ON_C || hottest > LIMIT_MAX - BACK_ON_C)) state = TOO_HOT;
     else state = tempC > limitC - dimSpanC ? DIMMED : OK;
+    if (state != TOO_HOT) { unplug = false; return; }
+    if (was != TOO_HOT) { offMs = now; offC = t; }
+    if (now - offMs >= STILL_MS && (t >= LIMIT_MAX || t > offC + 2)) unplug = true;      // stays until the board has cooled
   }
 
   bool lit(uint32_t now) const { return (state == OK || state == DIMMED) && now - lastMs < STALE_MS; }
 
-  // 255 = as set, falling to 26 (a tenth) just under the limit, 0 = LEDs off
+  // 255 = the full LED current, falling to 26 (a tenth) just under the limit, 0 = LEDs off
   uint8_t dim(uint32_t now) const {
     if (!lit(now)) return 0;
     if (state == OK) return 255;
     return 26 + (uint8_t)(229 * clampf((limitC - tempC) / dimSpanC, 0, 1, 0));
   }
 
+  // The brightness to send, so that the LEDs stay under ledMa whatever WLED's own LED page says, and under less when warm.
+  // sum: all red, green and blue values of the frame after gamma, before brightness. An LED takes 1 mA dark and 12 mA more per color at 255.
+  // cap: a lower limit from park_map while a joint is bad, in mA
+  uint8_t brightness(uint8_t wanted, uint32_t sum, unsigned leds, uint32_t now, float cap = MA_MAX) const {
+    uint8_t d = dim(now); if (!d || !wanted) return 0;
+    if (!sum) return wanted;
+    float room = (ledMa < cap ? ledMa : cap) - 1.0f * leds - 2;                            // 2: WLED rounds each color up
+    if (room < 2) room = 2;
+    float most = room * d / 255 * 255 * 255 / (12.0f * sum);
+    return most >= wanted ? wanted : most < 1 ? 1 : (uint8_t)most;
+  }
+
 private:
   int ring[5] = {0, 0, 0, 0, 0};
   uint8_t n = 0;
-  uint32_t lastMs = 0;
+  uint32_t lastMs = 0, offMs = 0;
+  float offC = 0;
 };

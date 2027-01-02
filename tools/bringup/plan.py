@@ -237,7 +237,7 @@ class Plan:
         self.state("off", "Unpowered", {})
         for s in prim:
             st = self.state(f"{s['id']}_blank", f"{s.get('name', s['id'])} at {s['v']:g} V, blank firmware", {s["net"]: s["v"]},
-                            assume=self.assume_from_hints("blank"))
+                            assume={**self.assume_from_hints("blank"), **s.get("assume", {})})        # a switch held by a transistor the analysis does not follow
             for n, r in st["rails"].items():
                 hz = d.netcons.get(n, {}).get("max_v", 0) > SELV_V
                 if r["v"] and r["v"] > SELV_V or (hz and r["v"]):

@@ -3,13 +3,13 @@
 Order size 5 boards. Catalogue snapshot 2026-12-31T11:58 (pcbparts-mcp 5d705b1, basic list 2026-12-31). Live checks override the snapshot when newer.
 Nothing here was ordered or quoted; the fee lines are an estimate from JLC's published fee sheet.
 
-44 lines: 0 FAIL, 9 warn.
+45 lines: 0 FAIL, 9 warn.
 
 ## Warnings
 
 - **D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404** XL-5050RGBC, LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793 (extended, 659155 in stock): extended part ($3.07 loading fee on Economic)
 - **J1** USB-C 6P, USB_C_6P_HH-Y026X, C52711237 (extended, 15107 in stock): extended part ($3.07 loading fee on Economic)
-- **J11,J21,J31,J41** side plug 6P, SidePlug_10120045-600LF, no code: no LCSC code, to source: JLCPCB global sourcing (Digi-Key 10120045-600LF, 885 in stock on 2027-01-01)
+- **J11,J21,J31,J41** side plug 6P, SidePlug_10120045-600LF, no code: no LCSC code, fitted by hand: Owner's choice 2027-01-01: saves about 20 % of the set and needs no yes from JLCPCB for parts over the edge. Buy from Digi-Key. The printed guide rgbedge/mech/plug_jig.py sets its place
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
 - **RT1** 100k NTC B4250, R_0402_1005Metric, C95942 (extended, 20186 in stock): extended part ($3.07 loading fee on Economic)
 - **U1** AP63205, TSOT-23-6, C2071056 (extended, 31606 in stock): extended part ($3.07 loading fee on Economic)
@@ -23,14 +23,14 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 |---|---|---|
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
-| loading | $24.56 | $58.14 |
-| joints | $3.10 | $3.10 |
+| loading | $24.56 | $59.67 |
+| joints | $3.16 | $3.16 |
 | hand solder | $0.00 | $0.00 |
-| parts | $34.83 | $34.83 |
-| total | $72.20 | $129.84 |
-| per board | $14.44 | $25.97 |
+| parts | $35.22 | $35.22 |
+| total | $72.65 | $131.82 |
+| per board | $14.53 | $26.36 |
 
-38 SMT lines (8 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1935 SMT joints, 0 through-hole lines.
+39 SMT lines (8 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1975 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
@@ -47,6 +47,7 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404 | XL-5050RGBC | C22461793 | extended | 659155 | 84 | warn |
 | D2 | SMAJ20A | C41376408 | preferred | 2283 | 7 | ok |
 | D3,D41,D42,D43,D44,D51,D52,D53,D54 | 1N4148WS | C2128 | basic | 3217371 | 57 | ok |
+| D4 | SMAJ5.0A | C19077523 | preferred | 65989 | 9 | ok |
 | J1 | USB-C 6P | C52711237 | extended | 15107 | 7 | warn |
 | J11,J21,J31,J41 | side plug 6P | - | - | - | - | warn |
 | L1 | 4.7u 2.8A | C167208 | extended | 195795 | 7 | warn |
@@ -55,9 +56,9 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | Q51,Q52,Q53,Q54,Q7 | MMBT3906 | C7420354 | preferred | 372858 | 30 | ok |
 | R1,R18,R22,R414,R424,R434,R444,R9 | 100k 1% | C25803 | basic | 13844111 | 50 | ok |
 | R10,R23 | 100R 1% | C22775 | basic | 12635992 | 20 | ok |
-| R11,R2,R412,R422,R432,R442,R5,R8 | 10k 1% | C25804 | basic | 46853454 | 50 | ok |
+| R11,R2,R24,R412,R422,R432,R442,R5,R8 | 10k 1% | C25804 | basic | 46853454 | 55 | ok |
 | R13,R418,R428,R438,R448 | 4.7k 1% | C23162 | basic | 19321178 | 35 | ok |
-| R14 | 1k 1% | C21190 | basic | 29062547 | 15 | ok |
+| R14,R25,R26 | 1k 1% | C21190 | basic | 29062547 | 25 | ok |
 | R15 | 1M 1% | C22935 | basic | 4978705 | 15 | ok |
 | R16 | 10k 1% | C25744 | basic | 33557068 | 20 | ok |
 | R17 | 120k 1% | C25808 | basic | 996318 | 15 | ok |

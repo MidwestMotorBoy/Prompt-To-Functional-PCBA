@@ -22,18 +22,19 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | Sockets on the bottom | Contacts at the board edge. All parts on top except the Wi-Fi module, which lies underneath so that the LED grid is even | Logan |
 | Ten tiles on one supply | About 19 with 80 mA for the LEDs of each. The side plug is rated 5 A a contact; heat in the park with the charger is the limit | Logan chose 24 before asking for a lower price |
 | Three 3.2 mm holes at 71 mm | Four 4.3 mm holes near the corners, for 2.5 mm printed pins: the board must move a little so that the plugs can line up | design |
+| Power light | None: the LEDs themselves show it, and every light leaks into the print | design |
 | 3 A slide switch | None. Pull the plug | design |
-| SMBJ13A | SMAJ20A, for 20 V | design |
+| SMBJ13A | SMAJ20A, for 20 V, and SMAJ5.0A on the 5 V line in case the converter fails | design |
 | 100 uF at the supply | 2 uF at the socket, 10 uF in each park. USB allows 10 uF at plug-in | design |
-| Temperature rise under 15 C | About 11 C average for the bare board in open air, 23 C at the hottest part. A closed tile runs warmer, so the LEDs start at 80 mA a park (about 14 % of what the LEDs could draw at full white), and the firmware dims them from 45 C and turns them off at 50 C on the board | not met at the hottest part |
+| Temperature rise under 15 C | About 11 C average for the bare board in open air, 23 C at the hottest part. A closed tile runs warmer, so the LEDs start at 80 mA a park (about 14 % of what the LEDs could draw at full white), and the firmware dims them from 47 C and turns them off at 50 C on the board | not met at the hottest part |
 | Parts at most 3 mm tall | The Wi-Fi module and contacts are taller. The print was drawn around the 3D file | not met |
 
 ## Kept
-Two layers, 1.6 mm, 1 oz copper; no fuse in the tiles (the spec had a 0.5 A resettable one each; Logan, 2027-01-01: rely on the USB charger's protection); power light; ERC, DRC, schematic, PCB, gerbers, drill, parts list with order codes in stock, placement file.
+Two layers, 1.6 mm, 1 oz copper; no fuse in the tiles (the spec had a 0.5 A resettable one each; Logan, 2027-01-01: rely on the USB charger's protection); ERC, DRC, schematic, PCB, gerbers, drill, parts list with order codes in stock, placement file.
 
 ## Not done, or not possible here
 - **White solder mask:** not set yet. The files work with any color. JLCPCB's cheaper assembly may allow white only with leaded solder, so it is Logan's choice when ordering.
 - **Not measured:** heat, Wi-Fi range, colors through the print, contact force. All are calculated or simulated.
-- **JLCPCB has not seen the files:** no upload, quote or order was made. The side plugs are not in JLCPCB's catalogue and must be bought through its global sourcing. Their fingers reach 4.6 mm over the board's edge, so the factory needs edge rails. Module and button are soldered by hand afterwards.
+- **JLCPCB has not seen the files:** no upload, quote or order was made. Side plugs, Wi-Fi module and button are soldered by hand, the plugs in a printed guide (Logan, 2027-01-01, to save about 20 %).
 - **Wi-Fi approval:** the chosen module's maker shows no certificate that we found. The Ai-Thinker module fits the same pads for about $0.74 more.
 - **Few joins:** Amphenol promises 10 joins of the side plug and names 20 as the most. The set is meant to stay put.

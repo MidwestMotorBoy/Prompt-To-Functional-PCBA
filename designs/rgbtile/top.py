@@ -14,14 +14,14 @@ declare(bus, kind="power", current_a=1.65, max_v=21, normal_v=20)        # 21 V:
 declare(v5, kind="power", current_a=1.0, max_v=5.2, normal_v=5.05)
 declare(v3, kind="power", current_a=0.5, max_v=3.4, normal_v=3.35)       # AP2112K 3.3 V + 1.5 %; 0.5 A peak in the module's data sheet, about 0.08 A on average
 tx_h, rx_h, txd = Net("SET_TX"), Net("SET_RX"), Net("MCU_TX"); volts(3.6, tx_h, rx_h, txd)
-temp, din3, data = Net("TEMP"), Net("LED_DATA_3V3"), Net("LED_DATA"); volts(3.4, din3); volts(1.0, temp, normal=0.2); volts(5.2, data, normal=5.05)
+temp, adc, din3, data = Net("TEMP"), Net("TEMP_ADC"), Net("LED_DATA_3V3"), Net("LED_DATA"); volts(3.4, din3); volts(3.4, temp, normal=0.2); volts(1.0, adc, normal=0.2); volts(5.2, data, normal=5.05)
 declare(din3, kind="switching", swing_v=3.3, edge_ns=5); declare(data, kind="switching", swing_v=5, edge_ns=5)
 
 R10K, R100, R470 = dict(LCSC="C25804", MPN="0603WAF1002T5E"), dict(LCSC="C22775", MPN="0603WAF1000T5E"), dict(LCSC="C23179", MPN="0603WAF4700T5E")
 R100K, R75K = dict(LCSC="C25803", MPN="0603WAF1003T5E"), dict(LCSC="C23242", MPN="0603WAF7502T5E")
 C100N, C1U, C10U, C22U = dict(LCSC="C14663", MPN="CC0603KRX7R9BB104"), dict(LCSC="C15849", MPN="CL10A105KB8NNNC"), dict(LCSC="C15850", MPN="CL21A106KAYNNNE"), dict(LCSC="C45783", MPN="CL21A226MAQNNNE")
 ping, heard = Net("PING"), [Net(f"HEARD{k}") for k in range(1, 5)]; volts(23.7, ping); volts(3.4, *heard)
-def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "TestPoint:TestPoint_Pad_D1.5mm")[1] += net
+def tp(k, net, val): part("Connector", "TestPoint", f"TP{k}", val, "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" if k in (2, 4) else "TestPoint:TestPoint_Pad_D1.5mm")[1] += net       # 20 V and ground are plated holes: a wire for the first power-up can be soldered in
 
 with block("Sides"):
     for k in range(1, 5): section(f"Side {k}"); side(k, bus, gnd, ping, heard[k - 1])
@@ -62,6 +62,7 @@ with block("Power"):
     C("C3", "100n 50V", "0603", bst, sw, serves="U1.BST", **C100N); across(5.5, "C3")
     l = part("Device", "L", "L1", "4.7u 2.8A", "Inductor_SMD:L_Changjiang_FXL0420", LCSC="C167208", MPN="FXL0420-4R7-M"); l[1] += sw; l[2] += v5
     C("C4", "22u 25V", "0805", v5, gnd, serves="L1.2", **C22U); C("C5", "22u 25V", "0805", v5, gnd, serves="L1.2", **C22U)
+    d = part("Device", "D_Zener", "D4", "SMAJ5.0A", "Diode_SMD:D_SMA", LCSC="C19077523", MPN="SMAJ5.0A", Notes="only for the case that U1 fails and lets 20 V through: D4 then shorts the 5 V line and the charger cuts off. It limits the damage, it does not save the LEDs"); d["K"] += v5; d["A"] += gnd
     hot_loop("HL_BUCK", vin, gnd, ["U1.IN", "U1.GND"], ["C2", "C1"])
     heat("U1", 0.18, "1.7 W out at about 88 % (AP63205 figure 4, 12 V in): 0.23 W, less the inductor"); heat("L1", 0.04, "0.34 A squared x 0.105 ohm, and twice that for the core")
 
@@ -75,7 +76,7 @@ with block("Controller"):
     section("Wi-Fi module")
     m = part("RF_Module", "ESP-12E", "U4", "ESP-12F", "RF_Module:ESP-12E", LCSC="C19949064", MPN="ESP-12F", Notes="DOIT. C82891 (Ai-Thinker) has the same pads", ByHand="It sits alone on the underside; a second assembly side costs about $70 more per order of five. 22 large pads, 2 mm apart")
     en, boot, io15, io2 = Net("EN"), Net("BUTTON"), Net("BOOT_LOW"), Net("BOOT_HIGH"); volts(3.4, en, boot, io15, io2)
-    m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["ADC"] += temp; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15; m["~{RST}"] += en; m["GPIO2"] += io2      # DOIT sheet p.9: RST and GPIO2 need pull-ups. RST shares R5; R16 also keeps the module's blue light off
+    m["VCC"] += v3; m["GND"] += gnd; m["EN"] += en; m["GPIO0"] += boot; m["ADC"] += adc; m["GPIO3/RXD"] += din3; m["GPIO1/TXD"] += txd; m["GPIO15"] += io15; m["~{RST}"] += en; m["GPIO2"] += io2      # DOIT sheet p.9: RST and GPIO2 need pull-ups. RST shares R5; R16 also keeps the module's blue light off
     say = Net("SAY"); volts(3.4, say); m["GPIO16"] += say; m["GPIO13"] += chg
     for p, n in zip(("GPIO14", "GPIO12", "GPIO4", "GPIO5"), heard): m[p] += n
     for p in m.pins:
@@ -86,8 +87,9 @@ with block("Controller"):
     R("R6", "470R 1%", "0603", rx_h, din3, **R470); R("R7", "470R 1%", "0603", tx_h, txd, **R470)
     j = part("Connector_Generic", "Conn_01x04", "J7", "DNP SETUP", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", LCSC="", MPN="", Notes="four holes, nothing fitted: a USB serial adapter with 3.3 V signals goes in for the first firmware")
     j[1] += v5; j[2] += tx_h; j[3] += rx_h; j[4] += gnd
-    t = part("Connector", "TC2030", "J8", "DNP TAG-CONNECT", "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", LCSC="", MPN="", Notes="bare pads on the underside, same pinout as Tag-Connect's USB serial cables with 3.3 V on pin 1")
-    t[1] += v3; t[2] += boot; t[3] += tx_h; t[4] += rx_h; t[5] += gnd; t[6] += en          # named from the adapter: 3 is its RXD, 4 its TXD, 6 its RTS, which resets the module. 2 is CTS, an input, on Tag-Connect's own USB cable (hold BUTTON then); a plain TC2030 cable on an adapter with DTR there needs no button
+    t = part("Connector", "TC2030", "J8", "DNP TAG-CONNECT", "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", LCSC="", MPN="", Notes="bare pads on the underside, same pinout as Tag-Connect's USB serial cables with 5 V on pin 1")
+    cts, rts = Net("TAG_CTS"), Net("TAG_RTS"); volts(5.2, cts, rts, normal=3.3); t[1] += v5; t[2] += cts; t[3] += tx_h; t[4] += rx_h; t[5] += gnd; t[6] += rts          # named from the adapter: 3 is its RXD, 4 its TXD, 6 its RTS, which resets the module. 2 is CTS, an input, on Tag-Connect's own USB cable (hold BUTTON then); a plain TC2030 cable on an adapter with DTR there needs no button
+    R("R25", "1k 1%", "0603", cts, boot, LCSC="C21190", MPN="0603WAF1001T5E"); R("R26", "1k 1%", "0603", rts, en, LCSC="C21190", MPN="0603WAF1001T5E")       # a cable that drives its CTS or RTS line hard cannot hurt the module
     heat("U4", 0.26, "3.3 V x 0.08 A on average")
 
     section("Says its number to the neighbors")      # one dip on all four DETECT lines for each rising edge of GPIO16. C15 passes edges only, so a pin that stays high cannot hold the sides off
@@ -97,7 +99,7 @@ with block("Controller"):
 
     section("Temperature")                       # RT1 to 3.3 V, R13 to ground: 0.14 V at 25 C, 0.41 V at 50 C, 0.60 V at 60 C. The module's input reads 0 to 1 V, so above 78 C it only says "very hot". An open RT1 or a broken track reads 0 V, which the firmware takes as a fault
     t = part("Device", "Thermistor_NTC", "RT1", "100k NTC B4250", "Resistor_SMD:R_0402_1005Metric", LCSC="C95942", MPN="SDNT1005X104F4250FTF"); t[1] += v3; t[2] += temp
-    R("R13", "4.7k 1%", "0603", temp, gnd, serves="U4.ADC", LCSC="C23162", MPN="0603WAF4701T5E"); C("C14", "100n 50V", "0603", temp, gnd, serves="U4.ADC", **C100N)
+    R("R13", "4.7k 1%", "0603", temp, gnd, LCSC="C23162", MPN="0603WAF4701T5E"); R("R24", "10k 1%", "0603", temp, adc, Notes="a shorted RT1 puts 3.3 V on TEMP; R24 keeps the current into the 1 V input under 0.4 mA", **R10K); C("C14", "100n 50V", "0603", adc, gnd, serves="U4.ADC", **C100N)
 
     section("Button")
     b = part("Switch", "SW_Push", "SW1", "BUTTON", "Button_Switch_SMD:SW_SPST_TS-1088-xR020", LCSC="C720477", MPN="TS-1088-AR02016", ByHand="on the underside, so that a finger reaches it in a finished park"); b[1] += boot; b[2] += gnd
@@ -123,7 +125,7 @@ for row, count in enumerate((4, 4, 4, 4), 1):
             if n == 404: led["DOUT"] += NC
             else: chain = Net(f"DO{n}"); declare(chain, kind="switching", swing_v=5, edge_ns=20, max_v=5.2, normal_v=5.05); led["DOUT"] += chain
             C(f"C{n}", "100n 50V", "0603", v5, gnd, serves=f"D{n}.VDD", **C100N)
-            heat(f"D{n}", 0.08, "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted", pads=["1", "3"])
+            heat(f"D{n}", 0.08, "160 mA of LEDs, the most the firmware allows, shared by 16, x 5 V; light output not subtracted", pads=["1", "3"])
 
 if __name__ == "__main__":
     comps, nets = build(sys.argv[1] if len(sys.argv) > 1 else "out"); print(len(comps), "parts,", len(nets), "nets")

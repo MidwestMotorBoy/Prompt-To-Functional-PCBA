@@ -13,7 +13,7 @@ def contacts(k, edge, det, here, gnd):
 
 def plug(k, edge, det, here, gnd):
     """one genderless plug, the same part on every side: turned half round, pin 1 meets pin 6, 2 meets 5, 3 meets 4. So 20 V meets 20 V, ground meets ground, and DETECT meets the neighbour's HERE"""
-    c = part("Connector_Generic_MountingPin", "Conn_01x06_MountingPin", f"J{k}1", "side plug 6P", "rgbset:SidePlug_10120045-600LF", MPN="10120045-600LF", DigiKey="10120045-600LF", Source="JLCPCB global sourcing (Digi-Key 10120045-600LF, 885 in stock on 2027-01-01)", Notes="Amphenol RotaConnect, gold, 5 A a contact, 125 V, 10 to 20 joins. Not stocked at JLCPCB: buy through its global sourcing. Get Amphenol's drawing of the 6 way part before any order, the footprint is stretched from the 4 way one")
+    c = part("Connector_Generic_MountingPin", "Conn_01x06_MountingPin", f"J{k}1", "side plug 6P", "rgbset:SidePlug_10120045-600LF", MPN="10120045-600LF", DigiKey="10120045-600LF", ByHand="Owner's choice 2027-01-01: saves about 20 % of the set and needs no yes from JLCPCB for parts over the edge. Buy from Digi-Key. The printed guide rgbedge/mech/plug_jig.py sets its place", Notes="Amphenol RotaConnect, gold, 5 A a contact, 125 V, 10 to 20 joins. Get Amphenol's drawing of the 6 way part before any order, the footprint is stretched from the 4 way one")
     for q, n in zip(range(1, 7), (edge, gnd, det, here, gnd, edge)): c[q] += n
     c["MP"] += gnd
 

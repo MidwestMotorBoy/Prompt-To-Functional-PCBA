@@ -9,6 +9,9 @@ extern "C" {
 #include "os_type.h"
 }
 using namespace parkmap;
+extern volatile uint8_t parkCapMa;      // both in park_heat.cpp
+extern volatile bool parkUnplug;
+static constexpr uint8_t CAP_MA = 160, CAP_BAD_JOINT_MA = 40;
 
 static constexpr uint8_t SAY_PIN = 16, HEAR_PIN[4] = {14, 12, 4, 5}, CHARGER_PIN = 13;
 static constexpr uint16_t MAP_PORT = 21326;
@@ -30,31 +33,38 @@ class ParkMapUsermod : public Usermod {
   Listener ear[4]; uint8_t readTo[4] = {0, 0, 0, 0};
   Table table; WiFiUDP udp;
   uint32_t me = 0, lastLook = 0, lastSay = 0, lastSend = 0, changed = 0, lastDrop = 0;
-  uint8_t charger = 0, chargerFor = 0; bool pinsOk = false, udpOn = false, sendSoon = false; Side told[4] = {}; int8_t sentX = -2, sentY = -2;
+  uint8_t charger = 0, chargerFor = 0; bool pinsOk = false, udpOn = false, sendSoon = false, hotSent = false; Side told[4] = {}; int8_t sentX = -2, sentY = -2;
 
   Side sideNow(int k, uint32_t now) const { Side s{}; const Listener& l = ear[k]; s.state = !l.here ? NOBODY : l.id ? PARK : l.silent(now) ? SILENT : WAITING; s.set(l.id); return s; }
   const Entry* mine() const { int i = table.find(me); return i < 0 ? nullptr : &table.e[i]; }
 
   void send(uint32_t now) {
     Packet p{}; memcpy(p.magic, "PKM1", 4); p.id[0] = me >> 16; p.id[1] = me >> 8; p.id[2] = me;
-    p.charger = charger; for (int k = 0; k < 4; k++) p.side[k] = told[k];
+    p.charger = charger | (parkUnplug ? Table::HOT : 0); for (int k = 0; k < 4; k++) p.side[k] = told[k];
     strlcpy(p.name, serverDescription, sizeof(p.name));
     IPAddress all = WiFi.localIP(); for (int i = 0; i < 4; i++) all[i] |= ~WiFi.subnetMask()[i];
     udp.beginPacket(all, MAP_PORT); udp.write((const uint8_t*)&p, sizeof(p)); udp.endPacket();
-    if (table.take(p, WiFi.localIP(), now)) table.solve();
+    if (table.take(p, WiFi.localIP(), now)) table.solve(me);
     lastSend = now; sendSoon = false;
+  }
+
+  const char* warning() const {                    // the worst thing first
+    if (table.anyHot()) return "A park heats up with its LEDs off. Unplug the charger now.";
+    if (table.anyBad()) return "Bad contact at the park that is marked red, or listed below the map. Unplug the charger, lift that park out and seat it again. The lights are dimmed until then.";
+    if (table.chargers() > 1) return "Two parks say they have a charger. Use one charger. If there is only one, the other park's USB socket is live: plug nothing into it, and replace that park.";
+    return "";
   }
 
   void sendJson(AsyncWebServerRequest* request) {
     AsyncResponseStream* r = request->beginResponseStream(F("application/json")); r->addHeader(F("Access-Control-Allow-Origin"), "*");
-    r->printf_P(PSTR("{\"me\":\"%06x\",\"odd\":%s,\"parks\":["), me, table.odd ? "true" : "false");
+    r->printf_P(PSTR("{\"me\":\"%06x\",\"odd\":%s,\"warning\":\"%s\",\"parks\":["), me, table.odd ? "true" : "false", warning());
     for (int i = 0; i < table.n; i++) {
       const Entry& e = table.e[i]; char name[50]; int m = 0;
       for (const char* c = e.name; *c; c++) { if (*c == '"' || *c == '\\') name[m++] = '\\'; if ((uint8_t)*c >= 32) name[m++] = *c; else name[m++] = ' '; }
       name[m] = 0;
       r->printf_P(PSTR("%s{\"id\":\"%06x\",\"name\":\"%s\",\"ip\":\"%s\","), i ? "," : "", e.id, name, IPAddress(e.ip).toString().c_str());
       if (e.placed) r->printf_P(PSTR("\"x\":%d,\"y\":%d,\"turn\":%d,"), e.x, e.y, e.turn);
-      r->printf_P(PSTR("\"charger\":%s,"), e.charger ? "true" : "false"); r->print(F("\"sides\":[")); for (int k = 0; k < 4; k++) r->printf_P(PSTR("%s%d"), k ? "," : "", e.side[k].state);
+      r->printf_P(PSTR("\"charger\":%s,\"hot\":%s,\"bad\":%d,"), e.charger & Table::CHARGER ? "true" : "false", e.charger & Table::HOT ? "true" : "false", e.bad); r->print(F("\"sides\":[")); for (int k = 0; k < 4; k++) r->printf_P(PSTR("%s%d"), k ? "," : "", e.side[k].state);
       r->print(F("],\"next\":[")); for (int k = 0; k < 4; k++) { if (e.side[k].state == PARK) r->printf_P(PSTR("%s\"%06x\""), k ? "," : "", e.side[k].num()); else r->printf_P(PSTR("%snull"), k ? "," : ""); }
       r->print(F("]}"));
     }
@@ -97,10 +107,11 @@ public:
       if (!speaker.talking() && now - lastSay > (now - changed < 60000 ? 8000U : 20000U)) { lastSay = now; speaker.start(me, now); os_timer_arm(&sayTimer, 1, false); }
     }
     if (!udpOn || !WLED_CONNECTED) return;
-    for (int i = 0, len; i < 8 && (len = udp.parsePacket()) > 0; i++) { Packet p; if (len == sizeof(p) && udp.read((uint8_t*)&p, sizeof(p)) == sizeof(p)) { if (table.take(p, udp.remoteIP(), now)) table.solve(); } else udp.flush(); }
+    for (int i = 0, len; i < 8 && (len = udp.parsePacket()) > 0; i++) { Packet p; if (len == sizeof(p) && udp.read((uint8_t*)&p, sizeof(p)) == sizeof(p)) { if (table.take(p, udp.remoteIP(), now)) table.solve(me); } else udp.flush(); }
     if (now - lastSend > 10000 + (me & 1023) || (sendSoon && now - lastSend > 300)) send(now);
     if (now - lastDrop > 1000) {
-      lastDrop = now; if (table.drop(now)) table.solve();
+      lastDrop = now; if (table.drop(now)) table.solve(me);
+      table.joints(now); parkCapMa = table.anyBad() ? CAP_BAD_JOINT_MA : CAP_MA; if (parkUnplug != hotSent) { hotSent = parkUnplug; sendSoon = true; }
 #ifndef WLED_DISABLE_MQTT
       const Entry* e = mine(); int8_t x = e && e->placed ? e->x : -1, y = e && e->placed ? e->y : -1;
       if (WLED_MQTT_CONNECTED && (x != sentX || y != sentY)) {
@@ -119,6 +130,7 @@ public:
     const Entry* e = mine(); char s[40];
     if (e && e->placed) snprintf_P(s, sizeof(s), PSTR("row %d, column %d of %d parks"), e->y + 1, e->x + 1, table.n); else strcpy_P(s, PSTR("looking"));
     a.add(s);
+    if (*warning()) user.createNestedArray(F("Warning")).add(warning());
   }
 
 #ifndef WLED_DISABLE_MQTT

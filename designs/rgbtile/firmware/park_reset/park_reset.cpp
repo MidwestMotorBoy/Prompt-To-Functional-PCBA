@@ -20,7 +20,7 @@ public:
       WLED_FS.format(); ESP.eraseConfig(); delay(100); ESP.reset();      // the settings, then what the chip itself remembers of the Wi-Fi
     }
   }
-  void handleOverlayDraw() override { if (!warn) return; uint32_t c = sure || (millis() / 200) % 2 ? RGBW32(255, 0, 0, 0) : 0; for (unsigned i = 0; i < strip.getLengthTotal(); i++) strip.setPixelColor(i, c); }
+  void handleOverlayDraw() override { if (!warn) return; uint32_t c = sure || (millis() / 200) % 2 ? RGBW32(160, 0, 0, 0) : 0; for (unsigned i = 0; i < strip.getLengthTotal(); i++) strip.setPixelColor(i, c); }
 };
 
 static ParkResetUsermod park_reset;
