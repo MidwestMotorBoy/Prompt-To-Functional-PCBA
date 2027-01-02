@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/w/rgbtile.kicad_sch")
-		(date "2027-01-01T21:04:02")
+		(date "2027-01-02T00:39:31")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -5926,7 +5926,7 @@
 				(field
 					(name "MPN") "B5819W SL")
 				(field
-					(name "Notes") "a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it and F1 opens")
+					(name "Notes") "a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it. If D1 fails it fails short, and the charger cuts off")
 				(field
 					(name "Footprint") "Diode_SMD:D_SOD-123")
 				(field
@@ -5951,7 +5951,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it and F1 opens")
+				(value "a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it. If D1 fails it fails short, and the charger cuts off")
 			)
 			(property
 				(name "Sheetname")
@@ -5974,78 +5974,6 @@
 				(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
 			)
 			(tstamps "9ba90900-7c98-52b7-bdbc-4bb6983cd656")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "F1")
-			(value "0.16A 33V PTC")
-			(footprint "Fuse:Fuse_1206_3216Metric")
-			(fields
-				(field
-					(name "LCSC") "C5373978")
-				(field
-					(name "MPN") "BSMD1206-016-33V")
-				(field
-					(name "Notes") "holds 0.16 A, trips at 0.37 A: a fault inside one park stays under about 7 W. C22435905 is a second source")
-				(field
-					(name "Footprint") "Fuse:Fuse_1206_3216Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "Polyfuse")
-				(description "Resettable fuse, polymeric positive temperature coefficient")
-			)
-			(property
-				(name "LCSC")
-				(value "C5373978")
-			)
-			(property
-				(name "MPN")
-				(value "BSMD1206-016-33V")
-			)
-			(property
-				(name "Notes")
-				(value "holds 0.16 A, trips at 0.37 A: a fault inside one park stays under about 7 W. C22435905 is a second source")
-			)
-			(property
-				(name "Sheetname")
-				(value "Power")
-			)
-			(property
-				(name "Sheetfile")
-				(value "power.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "resettable fuse PTC PPTC polyfuse polyswitch")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "*polyfuse* *PTC*")
-			)
-			(sheetpath
-				(names "/Power/")
-				(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
-			)
-			(tstamps "e32c92c2-5dde-5c53-831a-75b9c44cc43e")
 			(units
 				(unit
 					(name "A")
@@ -6430,6 +6358,57 @@
 				(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
 			)
 			(tstamps "4e0e62a0-31e8-504e-9571-7fd4514982a9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP2")
+			(value "20V IN")
+			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
+			(fields
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/Power/")
+				(tstamps "/da04dcbd-87e3-57df-8e61-5d1955d2b778/")
+			)
+			(tstamps "a4812d6d-549c-5231-8c70-2627c766d47f")
 			(units
 				(unit
 					(name "A")
@@ -10645,41 +10624,6 @@
 		)
 		(libpart
 			(lib "Device")
-			(part "Polyfuse")
-			(description "Resettable fuse, polymeric positive temperature coefficient")
-			(footprints
-				(fp "*polyfuse*")
-				(fp "*PTC*")
-			)
-			(fields
-				(field
-					(name "Reference") "F")
-				(field
-					(name "Value") "Polyfuse")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Resettable fuse, polymeric positive temperature coefficient")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Device")
 			(part "R")
 			(description "Resistor")
 			(footprints
@@ -11871,43 +11815,6 @@
 		)
 		(net
 			(code "28")
-			(name "/Power/20V_TILE")
-			(class "Default")
-			(node
-				(ref "C1")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C2")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D1")
-				(pin "1")
-				(pinfunction "K_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "F1")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R1")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U1")
-				(pin "3")
-				(pinfunction "IN_3")
-				(pintype "power_in")
-			)
-		)
-		(net
-			(code "29")
 			(name "/Power/BOOT")
 			(class "Default")
 			(node
@@ -11923,7 +11830,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "29")
 			(name "/Power/START")
 			(class "Default")
 			(node
@@ -11944,7 +11851,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "30")
 			(name "/Power/SW")
 			(class "Default")
 			(node
@@ -11966,7 +11873,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "31")
 			(name "/Wi-Fi control/BOOT_HIGH")
 			(class "Default")
 			(node
@@ -11982,7 +11889,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "32")
 			(name "/Wi-Fi control/BOOT_LOW")
 			(class "Default")
 			(node
@@ -11998,7 +11905,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "33")
 			(name "/Wi-Fi control/BUTTON")
 			(class "Default")
 			(node
@@ -12025,7 +11932,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "34")
 			(name "/Wi-Fi control/EN")
 			(class "Default")
 			(node
@@ -12057,7 +11964,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "35")
 			(name "/Wi-Fi control/LED_DATA_3V3")
 			(class "Default")
 			(node
@@ -12083,7 +11990,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "36")
 			(name "/Wi-Fi control/LED_DATA_5V")
 			(class "Default")
 			(node
@@ -12098,7 +12005,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "37")
 			(name "/Wi-Fi control/MCU_TX")
 			(class "Default")
 			(node
@@ -12114,7 +12021,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "38")
 			(name "/Wi-Fi control/SET_RX")
 			(class "Default")
 			(node
@@ -12135,7 +12042,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "39")
 			(name "/Wi-Fi control/SET_TX")
 			(class "Default")
 			(node
@@ -12156,7 +12063,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "40")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -12219,7 +12126,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "41")
 			(name "5V")
 			(class "Default")
 			(node
@@ -12461,9 +12368,19 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "42")
 			(name "20V")
 			(class "Default")
+			(node
+				(ref "C1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "1")
+				(pintype "passive")
+			)
 			(node
 				(ref "C411")
 				(pin "1")
@@ -12485,8 +12402,9 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "F1")
+				(ref "D1")
 				(pin "1")
+				(pinfunction "K_1")
 				(pintype "passive")
 			)
 			(node
@@ -12562,6 +12480,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R411")
 				(pin "1")
 				(pintype "passive")
@@ -12621,9 +12544,21 @@
 				(pin "1")
 				(pintype "passive")
 			)
+			(node
+				(ref "TP2")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "3")
+				(pinfunction "IN_3")
+				(pintype "power_in")
+			)
 		)
 		(net
-			(code "44")
+			(code "43")
 			(name "GND")
 			(class "Default")
 			(node
@@ -13030,7 +12965,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "44")
 			(name "LED_DATA")
 			(class "Default")
 			(node
@@ -13052,7 +12987,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "45")
 			(name "Net-(D101-DOUT)")
 			(class "Default")
 			(node
@@ -13069,7 +13004,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "46")
 			(name "Net-(D102-DOUT)")
 			(class "Default")
 			(node
@@ -13086,7 +13021,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "47")
 			(name "Net-(D103-DOUT)")
 			(class "Default")
 			(node
@@ -13103,7 +13038,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "48")
 			(name "Net-(D201-DOUT)")
 			(class "Default")
 			(node
@@ -13120,7 +13055,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "49")
 			(name "Net-(D202-DOUT)")
 			(class "Default")
 			(node
@@ -13137,7 +13072,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "50")
 			(name "Net-(D203-DOUT)")
 			(class "Default")
 			(node
@@ -13154,7 +13089,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "51")
 			(name "Net-(D301-DOUT)")
 			(class "Default")
 			(node
@@ -13171,7 +13106,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "52")
 			(name "Net-(D302-DOUT)")
 			(class "Default")
 			(node
@@ -13188,7 +13123,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "53")
 			(name "Net-(D303-DOUT)")
 			(class "Default")
 			(node
@@ -13205,7 +13140,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "54")
 			(name "Net-(D401-DOUT)")
 			(class "Default")
 			(node
@@ -13222,7 +13157,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "55")
 			(name "Net-(D402-DOUT)")
 			(class "Default")
 			(node
@@ -13239,7 +13174,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "56")
 			(name "Net-(D403-DOUT)")
 			(class "Default")
 			(node
@@ -13256,7 +13191,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "57")
 			(name "TEMP")
 			(class "Default")
 			(node
@@ -13282,7 +13217,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "58")
 			(name "unconnected-(D404-DOUT-Pad2)")
 			(class "Default")
 			(node
@@ -13293,7 +13228,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "59")
 			(name "unconnected-(U4-CS0-Pad9)")
 			(class "Default")
 			(node
@@ -13304,7 +13239,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "60")
 			(name "unconnected-(U4-GPIO4-Pad19)")
 			(class "Default")
 			(node
@@ -13315,7 +13250,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "61")
 			(name "unconnected-(U4-GPIO5-Pad20)")
 			(class "Default")
 			(node
@@ -13326,7 +13261,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "62")
 			(name "unconnected-(U4-GPIO9-Pad11)")
 			(class "Default")
 			(node
@@ -13337,7 +13272,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "63")
 			(name "unconnected-(U4-GPIO10-Pad12)")
 			(class "Default")
 			(node
@@ -13348,7 +13283,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "64")
 			(name "unconnected-(U4-GPIO12-Pad6)")
 			(class "Default")
 			(node
@@ -13359,7 +13294,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "65")
 			(name "unconnected-(U4-GPIO13-Pad7)")
 			(class "Default")
 			(node
@@ -13370,7 +13305,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "66")
 			(name "unconnected-(U4-GPIO14-Pad5)")
 			(class "Default")
 			(node
@@ -13381,7 +13316,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "67")
 			(name "unconnected-(U4-GPIO16-Pad4)")
 			(class "Default")
 			(node
@@ -13392,7 +13327,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "68")
 			(name "unconnected-(U4-MISO-Pad10)")
 			(class "Default")
 			(node
@@ -13403,7 +13338,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "69")
 			(name "unconnected-(U4-MOSI-Pad13)")
 			(class "Default")
 			(node
@@ -13414,7 +13349,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "70")
 			(name "unconnected-(U4-SCLK-Pad14)")
 			(class "Default")
 			(node

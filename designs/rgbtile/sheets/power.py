@@ -2,23 +2,23 @@
 from board import *
 TITLE_TEXT = "Power"
 def draw(s):
-    s.head(purpose="Top: this park takes 20 V through its own small fuse, makes 5 V, and feeds the LEDs. Middle: 3.3 V for the Wi-Fi module. Bottom: the temperature sensor. The 20 V passes on to the four sides without going through this fuse.")
+    s.head(purpose="Top: this park takes 20 V straight from its sides, makes 5 V, and feeds the LEDs. Middle: 3.3 V for the Wi-Fi module. Bottom: the temperature sensor. There is no fuse: the USB charger's own limit is the only protection.")
     gnd = lambda x, y: s.gnd("GND", (x, y))
-    s.title("This park's fuse", 8, 17); s.pwr("20V", (10, 24)); s.h("F1", 24, 10, 20, bold=True, text="t"); s.w((20, 24), (44, 24), bold=True); s.lab("20V_TILE", (21, 24), "r")
+    s.title("20 V from the sides", 8, 17); s.pwr("20V", (10, 24)); s.w((10, 24), (44, 24), bold=True)
     s.v("C1", 21, 24, 31, text="l"); gnd(21, 31); s.v("C2", 26, 24, 31, text="r"); gnd(26, 31); s.v("D1", 33, 24, 31, text=(33, 35.5, "c")); gnd(33, 31)
-    s.para("If a tile is ever yanked sideways and gets 20 V backwards, D1 takes the current and F1 opens.", 8, 39.5, 26)
+    s.para("If a tile is ever yanked sideways and gets 20 V backwards, D1 takes the current until the charger cuts off.", 8, 39.5, 26)
     s.title("20 V to 5 V, 2 A converter", 36, 17); s.chain(["R1", "R2"], 40, 24, 38); gnd(40, 38);
     s.add("U1", 48, 25, text="t"); s.w((40, 31), (42.5, 31), (42.5, 26), "U1.EN"); s.lab("START", (42.5, 31), "r"); s.gnd("GND", "U1.GND"); s.w("U1.SW", (62, 24), bold=True); s.h("L1", 24, 62, 70, bold=True, text="t"); s.lab("SW", (55, 24), "r")
     s.w("U1.BST", (55, 25), (55, 32), (60, 32)); s.v("C3", 60, 24, 32, flip=True, text="r"); s.lab("BOOT", (56, 32), "d"); s.w("U1.FB", (53, 26), (53, 36), (72, 36), (72, 24))
     s.w((70, 24), (95.5, 24), bold=True); s.pwr("5V", (78, 24)); s.v("C4", 78, 24, 31, text="l"); gnd(78, 31); s.v("C5", 84, 24, 31, text="r"); gnd(84, 31)
     s.para("R1 and R2 keep the converter off below about 12.8 V, so a park never drags down a weak or wrong supply.", 38, 42, 40)
     s.title("LED supply", 96, 17); s.w((95.5, 24), (112, 24), bold=True); s.pwr("5V", (112, 24)); s.v("C10", 104, 24, 31, text="r"); gnd(104, 31)
-    s.para("The LEDs hang straight on the 5 V. The firmware turns them off by sending black, and a restart does the same. This park's fuse is the last limit.", 92, 38, 44)
+    s.para("The LEDs hang straight on the 5 V. The firmware turns them off by sending black, and a restart does the same. The converter and the charger are the last limits.", 92, 38, 44)
     y = 56; s.title("3.3 V supply", 8, y - 7); s.pwr("5V", (20, y)); s.w((20, y), (34, y)); s.v("C11", 26, y, y + 7, text="l"); gnd(26, y + 7); s.add("U3", 40, y, text="t"); s.w((34, y), "U3.VI"); s.gnd("GND", "U3.GND"); s.w("U3.VO", (54, y)); s.pwr("3V3", (52, y)); s.v("C12", 54, y, y + 7, text="r"); gnd(54, y + 7)
     s.para("While the first firmware is loaded, the USB adapter feeds the 5 V line itself. The side contacts stay dead.", 64, 56, 24)
     s.title("Test points", 112, y - 7)
-    for i, (k, n) in enumerate(((1, "5V"), (3, "3V3"), (4, "GND"))):
-        x = 115 + 8 * i; s.add(f"TP{k}", x, y, text="t"); s.w((x, y), (x, y + 1)); s.gnd(n, (x, y + 1)) if n == "GND" else s.lab(n, (x, y + 1), "d")
+    for i, (k, n) in enumerate(((1, "5V"), (2, "20V"), (3, "3V3"), (4, "GND"))):
+        x = 112 + 8 * i; s.add(f"TP{k}", x, y, text="t"); s.w((x, y), (x, y + 1)); s.gnd(n, (x, y + 1)) if n == "GND" else s.lab(n, (x, y + 1), "d")
     s.title("Board temperature", 8, 76); s.pwr("3V3", (14, 84)); s.v("RT1", 14, 84, 91, text="r"); s.v("R13", 14, 91, 98, text="r"); gnd(14, 98); s.w((14, 91), (26, 91)); s.v("C14", 26, 91, 98, text="r"); gnd(26, 98); s.w((26, 91), (30, 91)); s.lab("TEMP", (30, 91), "r")
     s.para("RT1 sits between two LEDs. TEMP rises as the board warms: 0.14 V at 25 °C, 0.41 V at 50 °C, 0.60 V at 60 °C.", 38, 84, 40)
     s.para("The firmware dims the LEDs as the board nears the limit and turns them off at the limit. The limit is a setting, changed over Wi-Fi.", 38, 93, 40)

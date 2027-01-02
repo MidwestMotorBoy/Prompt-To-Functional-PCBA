@@ -30,7 +30,7 @@ Logan's spec of 2026-12-31 asked for three boards at 12 V: a round LED tile, a l
 | Parts at most 3 mm tall | The Wi-Fi module and contacts are taller. The print was drawn around the 3D file | not met |
 
 ## Kept
-Two layers, 1.6 mm, 1 oz copper; a resettable fuse in every tile (0.16 A, where the spec said 0.5 A, so that a fault inside one park stays small); power light; ERC, DRC, schematic, PCB, gerbers, drill, parts list with order codes in stock, placement file.
+Two layers, 1.6 mm, 1 oz copper; no fuse in the tiles (the spec had a 0.5 A resettable one each; Logan, 2027-01-01: rely on the USB charger's protection); power light; ERC, DRC, schematic, PCB, gerbers, drill, parts list with order codes in stock, placement file.
 
 ## Not done, or not possible here
 - **White solder mask:** not set yet. The files work with any color. JLCPCB's cheaper assembly may allow white only with leaded solder, so it is Logan's choice when ordering.

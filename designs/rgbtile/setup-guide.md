@@ -56,7 +56,7 @@ Every later update goes over Wi-Fi from the WLED app or Home Assistant.
 ## 3. LED settings
 Already set in our firmware: 16 LEDs on GPIO 3, color order GRB, button on GPIO 0, 36 mA per LED, maximum current 160 mA.
 
-WLED keeps 80 mA of the maximum current for the Wi-Fi module, so 160 gives the LEDs 80 mA. Raise it only after a closed tile has been measured. Our firmware never goes above 240: each park's own fuse is chosen for that.
+WLED keeps 80 mA of the maximum current for the Wi-Fi module, so 160 gives the LEDs 80 mA. Raise it only after a closed tile has been measured. Our firmware never goes above 240, because of heat.
 
 **Heat guard (Config, Usermods, Park heat guard):**
 | Setting | Start value | Meaning |
@@ -72,7 +72,7 @@ White: the LEDs mix it from red, green and blue, and all three at full look a li
 Rows, in WLED's numbering: 0 to 3, 4 to 7 (back again), 8 to 11, 12 to 15 (back again).
 If a park dims or goes dark by itself, look at its Info page: "dimmed, warm" or "LEDs off, too hot" is the heat guard, "sensor fault" means the thermistor is not connected.
 If only the park beside the power board goes dark and comes back, it is the warmest because it passes on everyone's power. Leave one of its sides open, or set it dimmer.
-If one park alone stays dark, its own fuse may have acted. Take it away from the group; if it is dark again after a few minutes of cooling, it has a fault.
+If one park alone stays dark, take it out and check its contacts. If the whole set goes dark or keeps switching on and off, the charger is cutting off a short: unplug it, then join the parks again one at a time, with the charger unplugged each time, to find the faulty one. The parks have no fuses of their own.
 If the whole group goes dark, the charger has cut off: too many parks, a fault, or something touching the contacts. Unplug it, look for metal at the contacts, take parks away one at a time, and plug it in again.
 
 ## 4. Home Assistant

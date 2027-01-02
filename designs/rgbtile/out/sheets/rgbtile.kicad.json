@@ -1825,7 +1825,7 @@
    "fields": {
     "LCSC": "C8598",
     "MPN": "B5819W SL",
-    "Notes": "a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it and F1 opens",
+    "Notes": "a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it. If D1 fails it fails short, and the charger cuts off",
     "Footprint": "Diode_SMD:D_SOD-123",
     "Datasheet": "",
     "Description": ""
@@ -1833,34 +1833,11 @@
    "props": {
     "LCSC": "C8598",
     "MPN": "B5819W SL",
-    "Notes": "a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it and F1 opens",
+    "Notes": "a tile yanked 10 mm sideways can get 20 V backwards (sim/ungrounded_neighbor.py): D1 takes it. If D1 fails it fails short, and the charger cuts off",
     "Sheetname": "Power",
     "Sheetfile": "power.kicad_sch",
     "ki_keywords": "diode Schottky",
     "ki_fp_filters": "TO-???* *_Diode_* *SingleDiode* D_*"
-   }
-  },
-  "F1": {
-   "value": "0.16A 33V PTC",
-   "footprint": "Fuse:Fuse_1206_3216Metric",
-   "lib": "Device:Polyfuse",
-   "sheet": "/Power/",
-   "fields": {
-    "LCSC": "C5373978",
-    "MPN": "BSMD1206-016-33V",
-    "Notes": "holds 0.16 A, trips at 0.37 A: a fault inside one park stays under about 7 W. C22435905 is a second source",
-    "Footprint": "Fuse:Fuse_1206_3216Metric",
-    "Datasheet": "",
-    "Description": ""
-   },
-   "props": {
-    "LCSC": "C5373978",
-    "MPN": "BSMD1206-016-33V",
-    "Notes": "holds 0.16 A, trips at 0.37 A: a fault inside one park stays under about 7 W. C22435905 is a second source",
-    "Sheetname": "Power",
-    "Sheetfile": "power.kicad_sch",
-    "ki_keywords": "resettable fuse PTC PPTC polyfuse polyswitch",
-    "ki_fp_filters": "*polyfuse* *PTC*"
    }
   },
   "L1": {
@@ -1970,6 +1947,23 @@
   },
   "TP1": {
    "value": "5V",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "lib": "Connector:TestPoint",
+   "sheet": "/Power/",
+   "fields": {
+    "Footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+    "Datasheet": "",
+    "Description": ""
+   },
+   "props": {
+    "Sheetname": "Power",
+    "Sheetfile": "power.kicad_sch",
+    "ki_keywords": "test point tp",
+    "ki_fp_filters": "Pin* Test*"
+   }
+  },
+  "TP2": {
+   "value": "20V IN",
    "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
    "lib": "Connector:TestPoint",
    "sheet": "/Power/",
@@ -3714,38 +3708,6 @@
     ""
    ]
   ],
-  "/Power/20V_TILE": [
-   [
-    "C1",
-    "1",
-    ""
-   ],
-   [
-    "C2",
-    "1",
-    ""
-   ],
-   [
-    "D1",
-    "1",
-    "K_1"
-   ],
-   [
-    "F1",
-    "2",
-    ""
-   ],
-   [
-    "R1",
-    "1",
-    ""
-   ],
-   [
-    "U1",
-    "3",
-    "IN_3"
-   ]
-  ],
   "/Power/BOOT": [
    [
     "C3",
@@ -4221,6 +4183,16 @@
   ],
   "20V": [
    [
+    "C1",
+    "1",
+    ""
+   ],
+   [
+    "C2",
+    "1",
+    ""
+   ],
+   [
     "C411",
     "1",
     ""
@@ -4241,9 +4213,9 @@
     ""
    ],
    [
-    "F1",
+    "D1",
     "1",
-    ""
+    "K_1"
    ],
    [
     "Q1",
@@ -4306,6 +4278,11 @@
     "E_2"
    ],
    [
+    "R1",
+    "1",
+    ""
+   ],
+   [
     "R411",
     "1",
     ""
@@ -4364,6 +4341,16 @@
     "R446",
     "1",
     ""
+   ],
+   [
+    "TP2",
+    "1",
+    "1_1"
+   ],
+   [
+    "U1",
+    "3",
+    "IN_3"
    ]
   ],
   "GND": [

@@ -2,7 +2,7 @@
 // - reads the thermistor on the analog input, dims the LEDs as the board nears the limit, turns them off at the limit;
 // - restarts the module when the main loop has stood still for 10 s. The chip's own two watchdogs only see code that never gives way; a loop that waits
 //   forever while still letting Wi-Fi run looks healthy to them. A restart sends black to the LEDs first;
-// - keeps WLED's maximum current between 1 and 240 mA, which is what the park's fuse is chosen for;
+// - keeps WLED's maximum current between 1 and 240 mA, a limit for heat;
 // - shows the temperature on WLED's Info page, in /json/info, and through MQTT as a Home Assistant sensor.
 #include "wled.h"
 #include "park_heat.h"
@@ -22,7 +22,7 @@ static void IRAM_ATTR stallCheck(void*) {      // every 2 s, from the system's t
 class ParkHeatUsermod : public Usermod {
   ParkHeat heat;
   bool known = false;
-  // WLED's maximum current. WLED 16 keeps 80 mA of it for the module. 160: 80 mA of LEDs, where every park starts. 240: what the park's fuse is chosen for
+  // WLED's maximum current. WLED 16 keeps 80 mA of it for the module. 160: 80 mA of LEDs, where every park starts. 240: the most, for heat
   static constexpr uint16_t MA_START = 160, MA_MAX = 240;
   uint32_t lastRead = 0, lastSent = 0;
   uint8_t shown = 0;

@@ -5,12 +5,18 @@ all four sides. One USB-C board feeds the group with 20 V (Logan, 2026-12-31, fo
 
 | Folder | What | State |
 |---|---|---|
-| `rgbtile` rev L | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
+| `rgbtile` rev M | one per park, 97.6 mm across | circuit check, readable pages, KiCad's schematic check and board rule check: 0 errors, 0 open |
 | `rgbpower` rev I | one per group, 50 x 47.8 mm | the same |
 | `rgbedge` | what both share: contact footprints, `side_circuit.py`, `side.py` (copper), `sidecell.py` (drawing), `mech/square.py` (3D files) | its own contact board is no longer used |
 | `rgblink` | link board | not used any more |
 
 Build one: `bash build.sh`, then `bash ../rgbtile/layout/make_board.sh <name>`, then `bash layout/heat.sh`.
+
+## Park rev M: no fuse
+Logan, 2027-01-01: "I'd much rather us just rely on upstream USB protection." F1 is gone; its place is a 20 V test pad (TP2). About $4.50 less for 5 to 19 parks.
+- **What is given up.** A short in one park now makes the charger shut off the whole set, instead of that park alone. A partial fault in a park is no longer stopped at 3 to 7 W: it can take whatever the charger gives, up to 45 W, and a charger does not see it as a fault. Use the smallest charger that carries the set (30 W for about 10 parks).
+- D1 stays (2 cents): with a tile yanked sideways onto reversed 20 V it conducts until the charger cuts off; if it dies it fails short, which also trips the charger.
+- Older paragraphs below that mention F1 describe rev L and earlier. Studies of other joints and of a map of the set: `study/joints-and-map-2027-01/`.
 
 ## Park rev L: a cheaper transistor in the side switches
 Logan, 2027-01-01: the "home-made PFET driver" meant the detect switch of the sides; is a ready-made chip cheaper once JLCPCB's assembly is counted?
@@ -41,7 +47,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - Park boards keep the side switch with HERE and DETECT on all four sides: open sides are dead.
 - **The power board has no switch, no fuse and no detect circuit. Its contacts are live whenever the charger is plugged in.** It keeps the HERE pin with its 27k resistor (R415), because a park's switch only turns on when it finds that resistor. Without it the whole set would run through the first park's body diode, about 1 W. It has no DETECT block.
 - TPS2553 is gone: the LED supply has no current cut-off of its own. A short there is limited by U1 and ended by F1. AP2112K is now AMS1117-3.3, straight from 5 V. JLCPCB adds no fee for these.
-- Kept: each park's 0.16 A fuse F1.
+- Kept then, removed in rev M: each park's 0.16 A fuse F1.
 
 ## Contacts
 - Seen from outside: spring pins right of the middle, GND 6, HERE 11, 20 V 16 mm; blocks left of it, GND 6, DETECT 11, 20 V 16 mm. Pin axis 15.40 mm above the table.
@@ -67,8 +73,8 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 - LED milliamps in this file are what the LEDs draw. WLED 16.0.1 (ESP8266) subtracts 80 mA for the module from its "maximum current" setting (`MA_FOR_ESP` in bus_manager.cpp), so set 80 mA more than the LED figure: 160 for 80 mA. A setting of 80 or less leaves the LEDs almost dark. Other versions differ: 0.14.4 subtracts 100 and turns the limit off below 150.
 - Parks per power board, rev I: about 19 at WLED 160 mA (LEDs 80 mA), about 15 at 240 mA, set by the 1.5 A spring pin. Simulated (`rgbpower/sim/start.py`): plugged in, 10 parks peak at 0.69 A and 19 at 1.29 A, because the side switches start the parks one after another. So a 30 W charger that offers 20 V (1.5 A) is enough for about 10.
 - Ten dark parks pushed onto the live power board at once: a 12 A spark for microseconds at that contact, from the first park's own capacitor, and no time in the charger's limit. Another reason to join with the plug out.
-- Tile: about 1.0 W from 20 V on average at 80 mA of LEDs, 1.2 W with the radio at its peak. Its own fuse F1 holds 0.16 A (0.12 A at 60 C) and trips at 0.37 A, so a fault inside one park ends at about 3 to 7 W, where the earlier 0.5 A fuse let through 7 to 14 W. WLED's maximum current must stay at 240 mA (160 mA of LEDs) or less, or F1 can trip in a warm tile.
-- **What is given up.** A hard short is ended by the charger alone. A partial short between tiles can take up to the charger's full 45 W for good (rev G's fuse: 20 W for good; rev F's chip: 18 W). Nothing electronic sees it. Each park's own fuse still ends a fault inside that park at about 3 to 7 W. Never two power boards on one group.
+- Tile: about 1.0 W from 20 V on average at 80 mA of LEDs, 1.2 W with the radio at its peak. No fuse since rev M. WLED's maximum current stays at 240 mA (160 mA of LEDs) or less because of heat.
+- **What is given up.** A hard short is ended by the charger alone. A partial short between tiles can take up to the charger's full 45 W for good (rev G's fuse: 20 W for good; rev F's chip: 18 W). Nothing electronic sees it. Since rev M this also holds for a fault inside a park. Never two power boards on one group.
 - A poor contact in series is not seen either: 1.6 W for 1 ohm at 19 to 24 parks. Measure every joint once with all parks lit (check JOINT in `bringup/plan.md`; a single lost contact needs its tape test).
 - Side switch (HL3407A), generic transistor models: on 20 to 65 ms after contact, at most 4 W for a few ms with one dark park, 15 W with ten dark parks wired straight to one side. That last case also pulls about 2 A for a moment, so join parks a few at a time, or with the switch off.
 - A tile yanked sideways onto a live ground pin: up to about 160 A and 11 mJ in 0.1 ms from the capacitors, then what the charger gives until it cuts off (figures for the rev K transistor, `sim/slide_short.py`; the same with 5 A and the 10 uF of power board rev G: 163 A, 11 mJ in 3 ms). Rev K's part was rated for 200 A pulses and 80 mJ. HL3407A is not: 38 to 45 A and up to 29 mJ against a 15 A pulse rating, so it may fail shorted.
@@ -116,7 +122,7 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
   | four neighbors | 80 mA | 40 / 45 C | 45 / 50 C |
   | four neighbors | 100 mA | 42 / 46 C | 48 / 52 C |
 
-  One number for all of them: 80 mA (the 240 mA rows above are for comparison only, F1 no longer allows them). With the limit at 50 C a park with four neighbors in a 30 C room dims itself.
+  One number for all of them: 80 mA (the 240 mA rows above are for comparison only, too hot). With the limit at 50 C a park with four neighbors in a 30 C room dims itself.
 - Raise the limit toward 60 C ONLY with a hollow PLA park (5 mm shell, 20 mm or more above the board) AND a PETG base. With solid rock 60 C would let PLA reach about 51 to 53 C. Logan has confirmed neither yet.
 
 ## Before an order
@@ -139,5 +145,5 @@ Logan, 2026-12-31: "any other parts we can trim to cut cost", "get rid of the fu
 ## LEDs
 - XL-5050RGBC-2812B-S, C22461793, about 3 cents. At a set current it gives less white light than an LED with its own white.
 - SKC6812RGBW-BW (C5181320, about 16 cents, real white) fits the same pads turned by half a turn: a parts list, placement and WLED setting change, no new layout.
-- Kept on purpose: U5 (a transistor level shifter leaves too little timing margin), F1 in every park.
+- Kept on purpose: U5 (a transistor level shifter leaves too little timing margin).
 - First firmware needs a USB serial adapter with 3.3 V signals, once per board.

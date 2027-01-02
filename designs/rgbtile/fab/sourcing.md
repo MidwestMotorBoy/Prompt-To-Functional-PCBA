@@ -3,13 +3,12 @@
 Order size 5 boards. Catalogue snapshot 2026-12-31T11:58 (pcbparts-mcp 5d705b1, basic list 2026-12-31). Live checks override the snapshot when newer.
 Nothing here was ordered or quoted; the fee lines are an estimate from JLC's published fee sheet.
 
-36 lines: 0 FAIL, 9 warn.
+36 lines: 0 FAIL, 8 warn.
 
 ## Warnings
 
 - **B11,B12,B13,B21,B22,B23,B31,B32,B33,B41,B42,B43** block 20V, SideBlock_10x3x2mm, C53311270 (extended, 14480 in stock): sold out at JLC 1 time(s) since 2026-09-02, last on 2026-11-11; extended part ($3.07 loading fee on Economic)
 - **D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404** XL-5050RGBC, LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm, C22461793 (extended, 659155 in stock): extended part ($3.07 loading fee on Economic)
-- **F1** 0.16A 33V PTC, Fuse_1206_3216Metric, C5373978 (extended, 2463 in stock): extended part ($3.07 loading fee on Economic)
 - **L1** 4.7u 2.8A, L_Changjiang_FXL0420, C167208 (extended, 195795 in stock): extended part ($3.07 loading fee on Economic)
 - **P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43** pin 20V, SidePin_BWCD-L6.5, C2826552 (extended, 6022 in stock): extended part ($3.07 loading fee on Economic)
 - **RT1** 100k NTC B4250, R_0402_1005Metric, C95942 (extended, 20186 in stock): extended part ($3.07 loading fee on Economic)
@@ -23,14 +22,14 @@ Nothing here was ordered or quoted; the fee lines are an estimate from JLC's pub
 |---|---|---|
 | setup | $8.18 | $25.56 |
 | stencil | $1.53 | $8.21 |
-| loading | $27.63 | $48.96 |
-| joints | $2.64 | $2.64 |
+| loading | $24.56 | $47.43 |
+| joints | $2.62 | $2.62 |
 | hand solder | $0.00 | $0.00 |
-| parts | $39.50 | $39.50 |
-| total | $79.48 | $124.87 |
-| per board | $15.90 | $24.97 |
+| parts | $39.20 | $39.20 |
+| total | $76.10 | $123.03 |
+| per board | $15.22 | $24.61 |
 
-32 SMT lines (9 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1650 SMT joints, 0 through-hole lines.
+31 SMT lines (8 extended, each $3.07 on Economic; Standard loads every line at $1.53), 1640 SMT joints, 0 through-hole lines.
 Not counted: PCB fab, shipping, lines without a code or price (none), Standard's extra handling and fixture fees.
 
 ## All lines
@@ -46,7 +45,6 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | D1 | B5819W | C8598 | basic | 1310061 | 13 | ok |
 | D101,D102,D103,D104,D201,D202,D203,D204,D301,D302,D303,D304,D401,D402,D403,D404 | XL-5050RGBC | C22461793 | extended | 659155 | 84 | warn |
 | D41,D42,D43,D44 | 1N4148WS | C2128 | basic | 3217371 | 32 | ok |
-| F1 | 0.16A 33V PTC | C5373978 | extended | 2463 | 7 | warn |
 | L1 | 4.7u 2.8A | C167208 | extended | 195795 | 7 | warn |
 | P11,P12,P13,P21,P22,P23,P31,P32,P33,P41,P42,P43 | pin 20V | C2826552 | extended | 6022 | 63 | warn |
 | Q1,Q2,Q3,Q4 | HL3407A | C28646269 | preferred | 35431 | 24 | ok |
@@ -66,6 +64,7 @@ Not counted: PCB fab, shipping, lines without a code or price (none), Standard's
 | RT1 | 100k NTC B4250 | C95942 | extended | 20186 | 7 | warn |
 | SW1 | BUTTON | C720477 | basic | 1089656 | 9 | ok |
 | TP1 | 5V | - | - | - | - | no part |
+| TP2 | 20V IN | - | - | - | - | no part |
 | TP3 | 3V3 | - | - | - | - | no part |
 | TP4 | GND | - | - | - | - | no part |
 | TP5 | LED DATA | - | - | - | - | no part |

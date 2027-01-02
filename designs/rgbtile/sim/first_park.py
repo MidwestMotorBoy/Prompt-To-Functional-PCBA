@@ -59,10 +59,10 @@ class Sol:
         """a: in side 1-4; out {side: A}. split: share on (pin, block). Returns copper loss per group"""
         It=sum(out.values()); I=It+own; r={}; info={}
         S_,D_=q
-        inj={f'Q{a}.S':I,'F1':-own}; 
+        inj={f'Q{a}.S':I,'C1':-own}; 
         key=lambda net,k: k
         def srcpads(k,net): return f'Q{k}'
-        r['20V'],info['20V']=s.solve('20V',{f'Q{a}':I,'F1':-own,**{f'Q{k}':-i for k,i in out.items()}},acc)
+        r['20V'],info['20V']=s.solve('20V',{f'Q{a}':I,'C1':-own,**{f'Q{k}':-i for k,i in out.items()}},acc)
         for k,i in {a:I,**out}.items():
             sg=1 if k==a else -1
             r[f'EDGE{k}'],info[f'EDGE{k}']=s.solve(f'EDGE{k}',{f'Q{k}':-sg*i,f'P{k}1':sg*i*split[0],f'B{k}1':sg*i*split[1]},acc)

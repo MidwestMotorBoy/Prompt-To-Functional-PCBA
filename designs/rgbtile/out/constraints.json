@@ -169,10 +169,6 @@
    "w": 0.08,
    "why": "240 mA set in WLED, shared by 16, x 5 V; light output not subtracted"
   },
-  "F1": {
-   "w": 0.03,
-   "why": "0.07 A squared x 6 ohm, its highest resistance"
-  },
   "L1": {
    "w": 0.04,
    "why": "0.34 A squared x 0.105 ohm, and twice that for the core"
@@ -213,7 +209,7 @@
     "C1"
    ],
    "ret": "GND",
-   "supply": "20V_TILE",
+   "supply": "20V",
    "switch_pins": [
     "U1.IN",
     "U1.GND"
@@ -225,12 +221,6 @@
  "nets": {
   "20V": {
    "current_a": 1.65,
-   "kind": "power",
-   "max_v": 21,
-   "normal_v": 20
-  },
-  "20V_TILE": {
-   "current_a": 0.35,
    "kind": "power",
    "max_v": 21,
    "normal_v": 20

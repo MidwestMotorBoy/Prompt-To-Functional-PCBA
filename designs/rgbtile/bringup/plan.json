@@ -1,11 +1,11 @@
 {
  "board": "rgbtile",
- "generated": "2027-01-01T23:30:11Z",
+ "generated": "2027-01-02T00:38:41Z",
  "status": "paper plan: worked out from the design files, not yet tried on hardware",
  "inputs": {
-  "netlist": "574a670f445e",
-  "constraints": "742aee19545c",
-  "hints": "84b21151ad60",
+  "netlist": "3ab06f1ee26f",
+  "constraints": "23e4b4f6c5e6",
+  "hints": "b4bf66ef64b6",
   "limits": "35841f971c84"
  },
  "grade": null,
@@ -23,7 +23,7 @@
     0.3
    ],
    "ovp_v": 5.2,
-   "why": "The adapter feeds the 5 V line itself: the 3.3 V supply, the module and the dark LEDs. About 4 V also leaks backwards through U1 and F1 to the 20 V ring; the side contacts stay dead. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V.",
+   "why": "The adapter feeds the 5 V line itself: the 3.3 V supply, the module and the dark LEDs. About 4 V also leaks backwards through U1 to the 20 V ring; the side contacts stay dead. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V.",
    "ceiling_v": 5.2,
    "never_v": 5.5,
    "limited_by": "constraints max_v of 5V on 5V (declared 5.2 V)",
@@ -41,7 +41,7 @@
    "net": "20V",
    "kind": "bench",
    "v": 20.0,
-   "connector": "clip leads on F1's end marked 20V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen",
+   "connector": "a clip lead on TP2 (20V IN) and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen",
    "i_first_a": 0.1,
    "ovp_v": 21.0,
    "i_idle_a": [
@@ -51,11 +51,10 @@
    "why": "First full voltage from a limited supply. About 0.25 W idle for the module is 15 to 25 mA at 20 V, with short peaks near 70 mA.",
    "ceiling_v": 21.0,
    "never_v": 35.0,
-   "limited_by": "constraints max_v of 20V_TILE on 20V_TILE (declared 21 V)",
+   "limited_by": "constraints max_v of 20V on 20V (declared 21 V)",
    "unverified_limits": [],
    "nets_touched": [
     "20V",
-    "20V_TILE",
     "DETECT1",
     "DETECT2",
     "DETECT3",
@@ -85,7 +84,7 @@
  "regulators": {
   "U1": {
    "in": [
-    "20V_TILE"
+    "20V"
    ],
    "out": "5V",
    "sw": "SW",
@@ -122,10 +121,6 @@
    "sources": {},
    "rails": {
     "20V": {
-     "v": null,
-     "how": "not powered"
-    },
-    "20V_TILE": {
      "v": null,
      "how": "not powered"
     },
@@ -178,10 +173,6 @@
    },
    "rails": {
     "20V": {
-     "v": null,
-     "how": "not powered"
-    },
-    "20V_TILE": {
      "v": null,
      "how": "not powered"
     },
@@ -239,10 +230,6 @@
      "v": 20.0,
      "how": "applied source"
     },
-    "20V_TILE": {
-     "v": 20.0,
-     "how": "from 20V through F1"
-    },
     "3V3": {
      "v": 3.3,
      "how": "regulated by U3 (hints: AMS1117-3.3)"
@@ -284,7 +271,7 @@
    },
    "leds": [],
    "resistor_draw_a": {
-    "20V_TILE": 0.0001818,
+    "20V": 0.0001818,
     "EDGE1": 4.106e-05,
     "EDGE2": 4.106e-05,
     "EDGE3": 4.106e-05,
@@ -306,10 +293,6 @@
     "20V": {
      "v": 20.0,
      "how": "applied source"
-    },
-    "20V_TILE": {
-     "v": 20.0,
-     "how": "from 20V through F1"
     },
     "3V3": {
      "v": 3.3,
@@ -348,7 +331,7 @@
    },
    "leds": [],
    "resistor_draw_a": {
-    "20V_TILE": 0.0001818,
+    "20V": 0.0001818,
     "EDGE1": 4.106e-05,
     "EDGE2": 4.106e-05,
     "EDGE3": 4.106e-05,
@@ -377,7 +360,6 @@
    "setup": "Board unpowered, all caps discharged, nothing connected.",
    "checks": [
     "S1.R.20V",
-    "S1.R.20V_TILE",
     "S1.R.3V3",
     "S1.R.5V",
     "S1.R.EDGE1",
@@ -386,7 +368,7 @@
     "S1.R.EDGE4",
     "S1.R.SW",
     "S1.R.5V-3V3",
-    "S1.R.SW-20V_TILE",
+    "S1.R.SW-20V",
     "S1.D.D1",
     "S1.D.D41",
     "S1.D.D42",
@@ -404,7 +386,6 @@
     "S2USB5.I.low",
     "S2USB5.I.idle",
     "S2USB5.V.20V",
-    "S2USB5.V.20V_TILE",
     "S2USB5.V.EDGE1",
     "S2USB5.V.EDGE2",
     "S2USB5.V.EDGE3",
@@ -426,18 +407,17 @@
   {
    "id": "S2BENCH20",
    "title": "First power: bench supply on a side's bus",
-   "setup": "Bench supply on 20V (clip leads on F1's end marked 20V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 20 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 21 V by hand (ceiling 21 V: constraints max_v of 20V_TILE on 20V_TILE (declared 21 V)).",
+   "setup": "Bench supply on 20V (a clip lead on TP2 (20V IN) and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen): set 20 V, current limit 100 mA, output off while connecting. Set the supply's OVP to 21 V by hand (ceiling 21 V: constraints max_v of 20V on 20V (declared 21 V)).",
    "source": "bench20",
    "state": "bench20_blank",
    "checks": [
     "S2BENCH20.I.low",
     "S2BENCH20.I.idle",
-    "S2BENCH20.V.20V_TILE",
+    "S2BENCH20.V.5V",
     "S2BENCH20.V.EDGE1",
     "S2BENCH20.V.EDGE2",
     "S2BENCH20.V.EDGE3",
     "S2BENCH20.V.EDGE4",
-    "S2BENCH20.V.5V",
     "S2BENCH20.V.3V3",
     "S2BENCH20.V.U1.EN",
     "S2BENCH20.V.BOOT_HIGH",
@@ -481,7 +461,6 @@
     "S5.TEMP.D402",
     "S5.TEMP.D403",
     "S5.TEMP.D404",
-    "S5.TEMP.F1",
     "S5.TEMP.L1",
     "S5.TEMP.Q1",
     "S5.TEMP.Q2",
@@ -578,29 +557,10 @@
     "max": 121000.0,
     "model": 110000.0
    },
-   "basis": "resistors alone give 110 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing",
-   "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
-   "model": "netlist",
-   "net": "20V",
-   "hazardous": false
-  },
-  {
-   "id": "S1.R.20V_TILE",
-   "stage": "S1",
-   "kind": "r",
-   "what": "20V_TILE to GND",
-   "measure": "DMM ohms, black lead on GND",
-   "expect": {
-    "min": 10.0,
-    "warn_below": 100.0,
-    "unit": "ohm",
-    "max": 121000.0,
-    "model": 110000.0
-   },
    "basis": "resistors alone give 110 kohm to GND; IC inputs only lower it. A reading well above means a resistor of the network is open or missing; 10.1 uF on the net, wait for the reading to settle",
    "feeds": "a short below 10 ohm stops bring-up; record the value so later boards can be compared (within 20 %)",
    "model": "netlist",
-   "net": "20V_TILE",
+   "net": "20V",
    "hazardous": false
   },
   {
@@ -747,10 +707,10 @@
    "model": "netlist"
   },
   {
-   "id": "S1.R.SW-20V_TILE",
+   "id": "S1.R.SW-20V",
    "stage": "S1",
    "kind": "r",
-   "what": "SW (switch node of U1) to 20V_TILE",
+   "what": "SW (switch node of U1) to 20V",
    "measure": "DMM ohms",
    "expect": {
     "min": 100.0,
@@ -763,7 +723,7 @@
    "id": "S1.D.D1",
    "stage": "S1",
    "kind": "diode",
-   "what": "D1 forward drop, GND to 20V_TILE",
+   "what": "D1 forward drop, GND to 20V",
    "measure": "DMM diode mode, red on the anode",
    "expect": {
     "min": 0.1,
@@ -882,22 +842,6 @@
    "feeds": "power sequencing / default-off design intent",
    "hazardous": false,
    "net": "20V"
-  },
-  {
-   "id": "S2USB5.V.20V_TILE",
-   "stage": "S2USB5",
-   "kind": "v",
-   "what": "20V_TILE stays off",
-   "measure": "DMM DC volts to GND",
-   "expect": {
-    "max": 0.3,
-    "abs": true,
-    "unit": "V"
-   },
-   "basis": "not powered in this state: no path from the applied source",
-   "feeds": "power sequencing / default-off design intent",
-   "hazardous": false,
-   "net": "20V_TILE"
   },
   {
    "id": "S2USB5.V.EDGE1",
@@ -1109,22 +1053,22 @@
    }
   },
   {
-   "id": "S2BENCH20.V.20V_TILE",
+   "id": "S2BENCH20.V.5V",
    "stage": "S2BENCH20",
    "kind": "v",
-   "what": "20V_TILE",
+   "what": "5V",
    "measure": "DMM DC volts to GND",
    "expect": {
-    "value": 20.0,
-    "min": 19.0,
-    "max": 21.0,
+    "value": 5.0,
+    "min": 4.85,
+    "max": 5.15,
     "unit": "V"
    },
-   "basis": "from 20V through F1 (diode drops are typical values)",
-   "feeds": "diode or switch drop as designed",
+   "basis": "regulated by U1 (hints: AP63205 fixed 5 V)",
+   "feeds": "regulator feedback resistors / part choice",
    "model": "netlist",
    "hazardous": false,
-   "net": "20V_TILE"
+   "net": "5V"
   },
   {
    "id": "S2BENCH20.V.EDGE1",
@@ -1197,24 +1141,6 @@
    "model": "netlist",
    "hazardous": false,
    "net": "EDGE4"
-  },
-  {
-   "id": "S2BENCH20.V.5V",
-   "stage": "S2BENCH20",
-   "kind": "v",
-   "what": "5V",
-   "measure": "DMM DC volts to GND",
-   "expect": {
-    "value": 5.0,
-    "min": 4.85,
-    "max": 5.15,
-    "unit": "V"
-   },
-   "basis": "regulated by U1 (hints: AP63205 fixed 5 V)",
-   "feeds": "regulator feedback resistors / part choice",
-   "model": "netlist",
-   "hazardous": false,
-   "net": "5V"
   },
   {
    "id": "S2BENCH20.V.3V3",
@@ -1685,20 +1611,6 @@
    "hazardous": false
   },
   {
-   "id": "S5.TEMP.F1",
-   "stage": "S5",
-   "kind": "temp",
-   "what": "F1 temperature rise at full load after 30 min",
-   "measure": "thermocouple on the part or a thermal camera with a tape spot for emissivity; subtract ambient",
-   "expect": {
-    "unit": "K"
-   },
-   "basis": "0.03 W (0.07 A squared x 6 ohm, its highest resistance)",
-   "feeds": "thermal derating and copper area; calibrates the thermal model",
-   "w": 0.03,
-   "hazardous": false
-  },
-  {
    "id": "S5.TEMP.L1",
    "stage": "S5",
    "kind": "temp",
@@ -1884,7 +1796,7 @@
    "id": "S6.JOINT",
    "stage": "S6",
    "kind": "text",
-   "what": "every joint of the finished group, all parks lit for 10 minutes: voltage from one board to the next, once between the 20V IN ends of F1, once between the GND test pads",
+   "what": "every joint of the finished group, all parks lit for 10 minutes: voltage from one board to the next, once between the 20V IN test pads, once between the GND test pads",
    "measure": "DMM, millivolts",
    "expect": {
     "ok": "20 V: up to about 250 mV beside the power board with 19 parks, less farther out, above 350 mV bad. GND: up to about 60 mV. One lost contact of a pair hardly shows: with the charger unplugged, tape over one 20 V block, then the other, then the same for GND; the next park must light each time"
@@ -2028,10 +1940,10 @@
    "id": "S6.REVERSE",
    "stage": "S6",
    "kind": "text",
-   "what": "20 V put on a dark park backwards through F1, supply limited to 2.25 A, ten seconds",
-   "measure": "DMM across D1, thermocouple on F1 and D1",
+   "what": "20 V put on a dark park backwards (TP4 to plus, TP2 to minus), supply limited to 0.5 A, two seconds",
+   "measure": "DMM across D1",
    "expect": {
-    "ok": "D1 holds about 0.5 V, F1 opens within a second, the park works afterwards"
+    "ok": "D1 holds about 0.5 V, the park works afterwards"
    },
    "basis": "what a slide by 10 mm can do to the dark tile",
    "feeds": "D1",
@@ -2050,7 +1962,11 @@
   },
   {
    "rule": "20V: never above 35.0 V; keep the supply at or under 21.0 V (OVP 21.0 V, set by hand)",
-   "why": "constraints max_v of 20V_TILE on 20V_TILE (declared 21 V)"
+   "why": "constraints max_v of 20V on 20V (declared 21 V)"
+  },
+  {
+   "rule": "20V has no fuse or TVS on it: the supply's current limit is the only protection",
+   "why": "first power at a low current limit"
   },
   {
    "rule": "SW: scope with a spring-tip ground only; a ground lead adds ringing and can short the node",
@@ -2076,7 +1992,7 @@
   },
   {
    "level": "warn",
-   "text": "source bench20: 20 V leaves under 5 % to the ceiling 21 V (constraints max_v of 20V_TILE on 20V_TILE (declared 21 V)); set OVP by hand at the front panel"
+   "text": "source bench20: 20 V leaves under 5 % to the ceiling 21 V (constraints max_v of 20V on 20V (declared 21 V)); set OVP by hand at the front panel"
   }
  ],
  "decisions": [

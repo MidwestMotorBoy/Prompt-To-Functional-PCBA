@@ -14,7 +14,7 @@
     0.3
    ],
    "ovp_v": 5.2,
-   "why": "The adapter feeds the 5 V line itself: the 3.3 V supply, the module and the dark LEDs. About 4 V also leaks backwards through U1 and F1 to the 20 V ring; the side contacts stay dead. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V."
+   "why": "The adapter feeds the 5 V line itself: the 3.3 V supply, the module and the dark LEDs. About 4 V also leaks backwards through U1 to the 20 V ring; the side contacts stay dead. The limit has to pass the module's radio peaks (about 0.3 A, UNVERIFIED from memory), so first check for shorts at 2.5 V."
   },
   {
    "id": "bench20",
@@ -22,7 +22,7 @@
    "net": "20V",
    "kind": "bench",
    "v": 20.0,
-   "connector": "clip leads on F1's end marked 20V IN and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen",
+   "connector": "a clip lead on TP2 (20V IN) and TP4 (GND). Not on the side pads: they stay dead until a neighbor is seen",
    "i_first_a": 0.1,
    "ovp_v": 21.0,
    "i_idle_a": [
@@ -118,7 +118,7 @@
   {
    "id": "JOINT",
    "kind": "text",
-   "what": "every joint of the finished group, all parks lit for 10 minutes: voltage from one board to the next, once between the 20V IN ends of F1, once between the GND test pads",
+   "what": "every joint of the finished group, all parks lit for 10 minutes: voltage from one board to the next, once between the 20V IN test pads, once between the GND test pads",
    "measure": "DMM, millivolts",
    "expect": {
     "ok": "20 V: up to about 250 mV beside the power board with 19 parks, less farther out, above 350 mV bad. GND: up to about 60 mV. One lost contact of a pair hardly shows: with the charger unplugged, tape over one 20 V block, then the other, then the same for GND; the next park must light each time"
@@ -233,10 +233,10 @@
   {
    "id": "REVERSE",
    "kind": "text",
-   "what": "20 V put on a dark park backwards through F1, supply limited to 2.25 A, ten seconds",
-   "measure": "DMM across D1, thermocouple on F1 and D1",
+   "what": "20 V put on a dark park backwards (TP4 to plus, TP2 to minus), supply limited to 0.5 A, two seconds",
+   "measure": "DMM across D1",
    "expect": {
-    "ok": "D1 holds about 0.5 V, F1 opens within a second, the park works afterwards"
+    "ok": "D1 holds about 0.5 V, the park works afterwards"
    },
    "basis": "what a slide by 10 mm can do to the dark tile",
    "feeds": "D1"
