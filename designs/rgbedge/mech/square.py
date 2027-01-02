@@ -23,9 +23,10 @@ def make(b, name, dy):
             elif f.startswith("SW_SPST"): A.add(box(3.9, 3.0, 2.0).translate((0, 0, -2)).rotate((0, 0, 0), (0, 0, 1), a).translate((*P((x, y)), Z0)), name="button_underneath", color=black)
             continue
         if f.startswith("SidePost"): put(cq.Workplane("XY").circle(2.175).extrude(6).union(cq.Workplane("XY").circle(1.4).extrude(-1.4)), x, y, a, "contact_post_" + r, cq.Color(.7, .72, .75))
-        elif f.startswith("SidePlug"):                    # body 21 x 4.35 x 3.7, fingers 4.4 long as one block each. Outward is -y here; see mech/models.py
+        elif f.startswith("SidePlug"):                    # body 21 x 4.35 x 3.7, fingers 4.4 long as one block each, corners cut 0.5 mm. Outward is -y here; see mech/models.py
             q = box(21, 4.35, 3.5).translate((0, -2.15, .2))
-            for x0, x1 in ((-10.5, -9.05), (-5.95, -3.05), (.05, 2.95), (6.05, 8.95)): q = q.union(box(x1 - x0, 4.4, 3.5).edges("|X and <Y").fillet(1.7).translate(((x0 + x1) / 2, -4.325 - 2.2, .2)))
+            CH = lambda w, l: cq.Workplane("XZ").polyline([(-w / 2 + l, 0), (w / 2 - .5, 0), (w / 2, .5), (w / 2, 3), (w / 2 - .5, 3.5), (-w / 2 + l, 3.5), (-w / 2, 3.5 - l), (-w / 2, l)]).close().extrude(5, both=True)      # 45 degree corners, the lead-in when a park is lowered
+            for x0, x1 in ((-10.5, -9.05), (-5.95, -3.05), (.05, 2.95), (6.05, 8.95)): q = q.union(box(x1 - x0, 4.4, 3.5).edges("|X and <Y").fillet(1.7).intersect(CH(x1 - x0, .001 if x0 < -10 else .5)).translate(((x0 + x1) / 2, -4.325 - 2.2, .2)))
             put(q, x, y, a, "side_plug_" + r, cq.Color(.86, .82, .7))
         elif f.startswith("SideSpring"):                  # housing 9.0 x 3.5 x 5.4, springs drawn free: 1.92 out of the front, nose 3.8 up. Outward is -y here
             put(box(9, 3.5, 5.4).translate((0, 1.75 - 2.3, 0)), x, y, a, "spring_housing_" + r, black)

@@ -26,6 +26,10 @@ Logan, 2027-01-01, 20:49 Chicago, chose "Real plug, same part on every side" ove
   - So bases are joined first and the parks set on top. If a park's top cannot come off, the channel shows at its edge.
   - Locating bumps must be upright ribs, not knobs that stop a base from coming down.
   - Four thin printed springs hold the board centered; up and down play 0.3 mm at most, because the base has to push the plug in.
+- **Answers to 3D Print Slop (2027-01-02 UTC; they fitted a redesigned base in the model, nothing printed):**
+  - Lead-in when lowered: every finger has 0.5 mm 45 degree corners on top and underneath (front view, 10120045-400C). Checked on the corrected 3D model: with 1.0 mm sideways the corners still meet, at 1.1 the flats land on each other. With bases 0.2 mm off, the springs must rest each board within 0.3 mm of the middle. The first STEP had square fingers.
+  - Open sides are off, but metal that bridges only DETECT and HERE (the two middle contacts) looks like a neighbor and switches that side on. A plastic end cap over open sides prevents it.
+  - Pulled apart level: no damage expected with the charger unplugged, one of the 10 joins used. Powered, up to 1.3 A is broken at 20 V: not tested (`S6.MAKEBREAK`). Better if the base's ribs are dovetails, so that bases only come apart upward.
 - **Force:** about 10 N at most to join and 6.7 N at least to part a 4 contact pair ([RS data](https://assets.rs-online.com/v1699047958/Datasheets/17d5183a4569cb39873240931bfd9110.pdf)); 6 contacts more.
 - **Life: 10 joins promised (GS-12-1079), 20 at most (brochure).** Fine for a set that stays put, not for rearranging it weekly.
 - **Heat** (`sim/first_park.py`, as below, one side open; typical / worst): 10 parks 46 / 50 C at the thermistor, 53 / 67 C at the hottest spot; 19 parks 48 / 54 C, 55 / 72 C. One to four degrees more than rev Q, because the board is smaller. In the worst case the charger park now switches its LEDs off at the 50 C setting with 10 parks too.
