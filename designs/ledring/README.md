@@ -48,7 +48,7 @@ copper patch, then its own 100 ohm resistor, then the ring of its group. AO3400A
 
 ## Checks
 
-KiCad electrical check 0 errors (one warning: ground has no power flag; the rest say the container lacks KiCad's libraries). Design rules 0 errors,
+KiCad electrical check 0 errors (two warnings: ground and 5 V have no power flag; the rest say the container lacks KiCad's libraries). Design rules 0 errors,
 0 unconnected. Pads against netlist 0 differences. Offline gerber check pass, 8 warnings, all the 0.20 mm ring of the USB-C shell slots (JLC minimum 0.18).
 
 ## Rebuild
