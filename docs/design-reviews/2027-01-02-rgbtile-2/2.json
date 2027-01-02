@@ -1,0 +1,101 @@
+{
+ "role": "2 LED efficiency and LED supply voltage",
+ "findings": [
+  {
+   "id": "2-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Run the LEDs and the Wi-Fi module from one 3.4 V supply, with LEDs that are rated for 3.3 V: about 0.29 W and 4 to 5 C less per park, and U3 and U5 are no longer needed",
+   "where": "top.py: U1/L1 block (lines 56-67), U3 block (70-73), U5 block (109-113), LED loop (123-126), J7/J8 (88-91), TP1, TP6. firmware/park_heat/park_heat.h lines 35, 77, 79; firmware/platformio_override.ini",
+   "evidence": "WHAT IS NEW: study/options-2027-01/load.md turned down WS2812B-V6 ('a third less light') at a 5 V supply. At 5 V that is right: it costs 0.15 to 0.19 W more than today. But its sheet (WS2812B-B-V6, C52941391, $0.093, 85,484 in stock) allows 3.3 to 5.3 V, and its curve on page 4 is flat down to 3.3 V: green about 711 mcd at 3.3 V against 720 at 5.3 V, and 680 / 615 / 583 at 3.2 / 3.1 / 3.0 V. Idle current at most 1 uA (today 0.6 mA). Data input high from 0.55 x VDD. Same pads and pin numbers as today (1 VDD, 2 DOUT, 3 VSS at the cut corner, 4 DIN). The maker's change notice (web) also says the same light at 3.3 V as at 5 V. The 5 mA type of the same family, WS2812C-V6 (C55109521, $0.103, 8,231 in stock), fits better: maker's page (web) 3.3 to 5.5 V, 5 mA; catalogue 150-200 / 400-600 / 100-150 mcd red / green / blue. Mixed to white of 6500 / 4000 / 2700 K that is 0.92 / 0.91 / 0.90 of today's light per mA, the 12 mA V6 only 0.64. WATTS at the same white light, module at 80 mA, AP63200 efficiency read from its figures 4 and 5 and interpolated to 20 V. Two bases: known.md's 86 mA of LED current / the LED sheet's 72 mA. Now 0.97 / 0.89 W. One 3.4 V rail with the 5 mA type 0.67 / 0.61 W: saves 0.30 / 0.28 W, at 15 to 18 C per W 4.2 to 5.4 C. With the 12 mA V6, whose sheet I have read: 0.81 / 0.72 W, saves 0.16 / 0.17 W. Lights off: 0.54 to 0.32 W with the module awake, 0.23 to 0.10 W when it naps at 25 mA. 19 ordinary parks: 18.4 to 12.7 W, 0.92 to 0.64 A. At today's heat instead: about twice the white light. SUPPLY: AP63205 and AP63203 are fixed types, FB is their output sense; the sheet has a divider only for AP63200/63201. AP63200 has the same case and pins. Its figure 6: set for 4.99 V it gives 5.15 to 5.19 V at 0.05 to 0.25 A, so 3 to 4 % high at our load. Set 3.26 V (120k / 39k) to get 3.38 V typical, 3.28 to 3.48 V with 1 % reference and 1 % resistors (at 3.28 V the LED is 20 mV under its range and 1 % darker). Module sheet 3.0 to 3.6 V. Wi-Fi burst: figure 17 shows about 0.25 V for a 1 A step with 2 x 22 uF, so 0.09 to 0.13 V for 0.35 to 0.5 A, less with the five 22 uF that end up on this rail: about 3.15 to 3.6 V in the worst mix. DATA: needs 0.55 x 3.48 = 1.9 V, GPIO3 gives about the rail: over 1 V of margin without U5 (at 5 V today's LED wants 3.5 V). COST (cost.py, 10 parks): +$13.75 = +$1.38 a park, 7 fees and not 8; 3 parks come out $0.3 cheaper. Single-piece catalogue prices for the LED and AP63200 ($0.95 against $0.33), so the top end. With LMR50410X (C2841056, 1 A, 36 V, $0.40, 24,766 in stock, other pads, sheet not read) +$0.47 a park.",
+   "evidence_source": "datasheet",
+   "links": [
+    "https://atta.szlcsc.com/upload/public/pdf/source/20251201/45CD695EA06F90F53A3AC4760AC4DC7D.pdf",
+    "https://www.world-semi.com/products/ws2812c-v6.html",
+    "https://www.tme.com/Document/b595af8dc60cf69c7a13d19c3f98cb32/WS2812B+PCN.pdf",
+    "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf"
+   ],
+   "gives_user": "Parks that stay 4 to 5 C cooler with the same light (or give about twice the white light at today's temperature), fade in nearly three times finer steps, and draw 40 % less while the lights are off.",
+   "fix": "1) BENCH TEST BEFORE THE COPPER IS FINAL (an evening): 4 to 8 loose WS2812C-V6, WS2812B-B-V6 and today's LED on 3.4 V, data from GPIO3 of any ESP8266 board through 470R. Measure mA dark, mA per color at 255, and light at 3.3 / 3.4 / 5 V with a phone light meter. Pass: the 5 mA type gives at least 0.8 of today's light per mA (then it still saves 0.25 W). Also test our data timing: a 1 is now 0.94 us high and 0.31 us low, the V6 sheet wants 0.58 to 1 us low. If bits fail, send 1100 and not 1110 for a 1 (the 16 patterns in NeoPixelBus NeoEsp8266DmaMethod.h): 0.62 / 0.62 us is inside the sheet. 2) COPPER THAT TAKES BOTH PARTS LISTS, so the choice can wait: FB pads for R-top, R-bottom and 100 pF at U1.1 (5 V build: 0R on top, the rest empty); an empty 0805 link beside U3 from 5V to 3V3; an empty 0603 link from LED_DATA_3V3 to R10.1 past U5; a 0R 0603 between J7.1/J8.1 and the 5V net. There is room: free 0402 and 0603 places 2 to 5 mm from U1.1 (checked in board.e.json); the 0.25 mm track at x 148.86 from U1.1 up to y 95.7 has to move. 3) THE 3.4 V BUILD: U1 = AP63200WU-7 C2071868, same pads. 120k C25808 from the output to FB, 39k C23153 to ground, 100 pF C14858 across the 120k, all without a fee. L1 = FXL0420-6R8-M C177241, same pads (500 kHz wants 6.8 uH; 4.7 uH is for the 1.1 MHz type). D101-D404 = C55109521. Leave out U3, C11, U5, C9, R9; fit the two links; R10 = 470R C23179 (already in the list). C4, C5, C10 and C6, C12, C7 stay; feed the module and the LED field by separate copper from C4/C5. 22 uF 25 V parts keep more capacity at 3.4 V than at 5 V. D4 SMAJ5.0A stays: it only shorts the rail when U1 fails. The module is then lost too; today U3 may save it. 4) LOADING: 5 V from the adapter or the Tag-Connect cable must no longer reach the rail (module limit 3.6 V), so leave out the 0R at J7.1/J8.1. Load with the charger plugged in and only TX, RX, GND clipped on (button held while the charger goes in); every board's USB-C path is then tested as well. Or put XC6206P332MR-G (C5446, no fee, 200 mA, 6 V) from J7.1 to the rail, +$0.36 a park: enough for the boot loader, not for Wi-Fi. TP1, TP6 and the J7 label say 3.4 V. 5) FIRMWARE: line 77 1.0f to 0.3f (dark mA per LED), line 79 12.0f to 5.0f, line 35 3.3f to 3.38f, LED_MILLIAMPS_DEFAULT 36 to 15, release name PARK3, because the new file on a 5 V board would allow 2.4 times the LED current. White then tops out at 78 of 255 steps at 80 mA, now 27. WHAT IT BREAKS: LEDs added inside the model must be V6 types too, ordinary 5 V ones are out of range. Pure red, green and blue can never get more than 8, 29 and 29 % brighter than at today's 80 mA setting, because the chip gives 5 mA at most; only white and mixed colors can double. The temperature reading gets 1 C of spread from the rail (now 0.7 C). LED pulses and radio share a rail, so compare signal strength with the LEDs off and white.",
+   "needs": "board|firmware|guide|loader",
+   "before_first_order": true,
+   "cost_per_park_usd": 1.38,
+   "watts_per_park": -0.29,
+   "effort": "days",
+   "conflicts_with": "Either this or 2-2 / 2-3. Same pads as any change to U1, U3 or U5 from roles 3 and 5. Helps 9-4 (fine dimming) and standby (role 1). Bring-up plan, limits/ files and schematic pages change.",
+   "confidence": 0.6
+  },
+  {
+   "id": "2-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Order the brighter grade of the same LED, XL-5050RGBC-2812B (C2843785): about 24 % more light for the same watts, or 0.1 W less, with no change to the board",
+   "where": "top.py LED loop line 123 (LCSC and MPN), BOM, limits/XL5050.json, order-hold.md and fab/ORDER-NOTES.md (baking line)",
+   "evidence": "I compared the maker's two data sheets line by line (ds/xl.pdf for the -S part we use, /tmp/opt/load/ds/xlc.pdf for C2843785). They differ only in light, idle current and a few ns of timing. Light at 12 mA red / green / blue: 500-700 / 1300-1800 / 300-500 mcd against 400-600 / 1000-1400 / 200-400. Idle 0.3 against 0.6 mA. Same 12 mA, 3.5 to 5.5 V, 0.7 x VDD input, outline and pins; our data bits (0.31 and 0.94 us high) fit both. With the middle values, mixed to white of 6500 / 4000 / 2700 K: 1.25 / 1.24 / 1.23 times the light per mA. The ranges overlap, so a poor reel of the better grade can equal a good reel of the present one. Watts for the same light: 0.86 against 0.97 W (known.md basis), 0.80 against 0.89 W (sheet currents): 0.09 to 0.11 W, 1.4 to 1.9 C. Or keep the 80 mA setting and take the 24 % more light with no extra heat. Cost: cost.py --drop D101..D404 --add C2843785:16:2 gives +$5.06 for 10 parks = +$0.51 a park ($0.055 against $0.025 a piece). Offline stock 1,300; 10 parks need 168, 19 need 320. No earlier study names this part.",
+   "evidence_source": "datasheet",
+   "links": [
+    "https://www.lcsc.com/product-detail/C2843785.html"
+   ],
+   "gives_user": "A quarter more light from the same warm little tile, or the same light and 1.4 to 1.9 C cooler.",
+   "fix": "Change LCSC and MPN in the LED loop, rebuild the parts list and the order notes, and name the -S grade (C22461793) as the substitute if the 1,300 are gone. No copper and no firmware change: park_heat counts 1 mA dark and 12 mA per color, which stays on the safe side. For the same light and less heat set the LED limit from 80 to 68 mA. Do it for the first order if 2-1 has not been tested by then. It also fits on top of 2-3.",
+   "needs": "order notes",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.51,
+   "watts_per_park": -0.1,
+   "effort": "hours",
+   "conflicts_with": "2-1 (another LED)",
+   "confidence": 0.75
+  },
+  {
+   "id": "2-3",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Plan B if the 3.3 V LEDs fail the bench test: a 4.05 V rail for the present LED type without U5 saves 0.16 W, but its worst case data margin is only 0.2 V",
+   "where": "top.py U1/L1, U3 and U5 blocks, J7/J8",
+   "evidence": "This answers the main question, 'what would a lower LED supply do'. Same light, 16 present LEDs, a low-drop regulator in place of U3 (known.md basis / sheet currents): 4.5 V saves 0.11 / 0.11 W, 4.2 V 0.16 / 0.15 W (2.3 to 2.9 C), 4.0 V 0.20 / 0.18 W, 3.8 V 0.23 / 0.22 W; about 0.02 W for each 0.1 V, and 0.03 W of it is only U3's own 5 mA. HEAD ROOM: ds/xl.pdf gives no forward voltage. Same class of LED (TZ-5050S2 sheet, 12 mA): red 2.0 to 2.4, green and blue 2.8 to 3.2 V. At 4.05 V at least 0.85 V is left for the current sink, at 3.8 V 0.6 V. The tables on pages 4 and 5 allow 3.5 to 5.5 V, but page 2 item 7 promises full function only from 4.5 V. So not below 4.05 V. DATA: 0.7 x VDD. AP63200 runs 3 to 4 % above its setting at our load (DS41326 figure 6). 'Set 4.2 V' is then 4.35 V typical and 4.48 V worst, which needs 3.14 V; a 2 % 3.3 V regulator gives 3.23 V at least, so 0.09 V is left. Set 4.05 V: 4.19 typical, 4.32 worst, needs 3.03 V, 0.2 V left. At 4.5 V U5 has to stay. load.md's 0.3 V did not count this. REGULATOR: in the offline catalogue the only 3.3 V ones without a fee are XC6206 (200 mA), HT7533 (100 mA) and AMS1117 (1.1 to 1.3 V drop). None gives 0.35 to 0.5 A from 4.2 V, so the fee saved with U5 goes to a new regulator. COST (cost.py, 10 parks): +$0.30 a park with AP63200, -$0.60 with LMR50410X. Together with 2-2: 0.23 to 0.26 W and 3.5 to 4.6 C for +$0.81 or -$0.09 a park. That is about 85 % of what 2-1 saves with the lights on, and 60 % of it with the lights off.",
+   "evidence_source": "computed",
+   "links": [
+    "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf"
+   ],
+   "gives_user": "The same light and parks 2 to 3 C cooler (3.5 to 4.6 C with the brighter grade of 2-2).",
+   "fix": "Bench first: 16 present LEDs at 4.05 and 5 V, compare the light of blue and green with a phone light meter, and lower the data level until the first LED fails. Then: U1 AP63200WU-7 C2071868 on the same pads; 110k C25805 from the output to FB and 27k C22967 (already in the list) to ground = 4.06 V set, 100 pF C14858 across the 110k; L1 FXL0420-100-M C177242 on the same pads (the sheet wants 10 uH at 5 V). U3 becomes ME6211C33M5G-N C82942 (SOT-23-5, new pads, 0.5 A, 0.12 V drop at 0.1 A, so about 0.6 V at 0.5 A by scaling), C11 and C12 stay. Leave out U5, R9, C9; LED_DATA_3V3 goes to R10 = 470R. C4, C5, C10 and D4 stay as they are. The adapter's and Tag-Connect's 5 V may still feed the rail: LEDs take 5.5 V, ME6211 6 V, D4 stands off 5 V, with the charger unplugged as today. Data is then below the LED's limit, which does no harm while loading. Firmware unchanged.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": 0.3,
+   "watts_per_park": -0.16,
+   "effort": "days",
+   "conflicts_with": "2-1 (either one). U1 and U3 changes from role 3.",
+   "confidence": 0.5
+  }
+ ],
+ "checked_ok": [
+  "Firmware limit is on the safe side: park_heat.h counts 1 mA dark per LED, the LED sheet says 0.6 mA typical, so the 80 mA setting is about 72 mA by the sheet",
+  "Our data bits (0.31 us and 0.94 us high, four steps a bit) fit the sheets of both Xinglight grades",
+  "Voltage drop along the board does not matter at any LED voltage: the 5 V pours on top are about 1,580 mm2; a few mV, under 15 mV at LED pulse peaks (estimate, not solved)",
+  "R10 100R is below the 450 to 700 ohm of the LED sheet's sample circuit; harmless here (11 mm of track, U5 and D101 on the same 5 V). 470R C23179 is already in the list and would follow the sheet for nothing",
+  "D4 and all 22 uF 25 V, 1 uF 50 V and 100 nF parts are fine at any rail from 3.4 to 5 V; the start voltage divider R1/R2 does not change",
+  "Three more LEDs in the model add at most 2 mA idle and change no conclusion"
+ ],
+ "not_checked": [
+  "Data sheets of WS2812C-V6 and WS2812B-V7: the web fetch budget shared by all reviewers ran out. 5 mA is from the maker's page (web), mcd from the offline catalogue, and I assume they are given at 5 mA. If they were given at 12 mA, this LED would be no better than today's, so the bench test in 2-1 decides. Its pin order is assumed equal to WS2812B-B-V6",
+  "WS2812B-V7 (C55109525, $0.147): if it is a 12 mA part, the same rail saves 0.37 to 0.41 W (5.6 to 7.4 C) for +$2.3 a park. Its current is not known",
+  "XL-5050RGBC-2812B-HM (C48586674, $0.076, 7,004 in stock): half the light in the catalogue, channel current not known. If it is a 5 mA part it is as good per mA as 2-2 and easier to get",
+  "Forward voltage and smallest sink voltage of our LED (not in its sheet); behaviour in the cold",
+  "LMR50410X: pin order and efficiency not read. AP63200 at 20 V in and 3.4 V out is interpolated between its 12 and 24 V curves",
+  "Burst dips are scaled from one data sheet picture; Wi-Fi range with LEDs on the module's rail; quantity prices. Nothing was measured",
+  "Degrees come only from the 15 to 18 C per watt rule in known.md"
+ ],
+ "not_worth_it": [
+  "A resistor in AP63205's FB line: FB is the output sense of a fixed type, a resistor can only raise the voltage and the sheet does not foresee it",
+  "AP63203 (fixed 3.3 V) would make 2-1 simpler, but the catalogue has 34 pieces at $1.44",
+  "4.0 or 3.8 V for the present LED: 0.02 W per 0.1 V, and the sheet promises full function only from 4.5 V",
+  "One 3.5 to 3.6 V rail with the present LED: LED minimum 3.5 V, module maximum 3.6 V, supply +/-3 %: no window",
+  "TZ-5050S2 (C26167850), option D of the earlier study: the 27 % more light is mostly blue; mixed to 6500 / 4000 / 2700 K it gives 1.05 / 0.99 / 0.94 of today's light per mA",
+  "GL-5050RGB05HC: its light is given at 20 mA while the chip gives 12 mA, and the pins are numbered another way",
+  "12 V types (WS2815, three chips in series): 2 mA idle each is 0.38 W a park, and they need one more supply",
+  "WS2812B-V6 on the present 5 V: 0.15 to 0.19 W worse than today",
+  "More LEDs at less current, or fewer at more: dimming is by pulses, so the chip current and the light per mA stay the same. Only a type with a smaller fixed current changes that",
+  "A diode in the first LED's supply in place of U5 at 5 V: saves $0.65 a park, worst case data margin about 0 V",
+  "Only swapping U3 for a low-drop type at 5 V: 0.03 W for a ninth loading fee, the money comes out even"
+ ]
+}

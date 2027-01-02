@@ -1,0 +1,115 @@
+{
+ "role": "Parts cost and the eight loading fees",
+ "findings": [
+  {
+   "id": "5-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Feed the LEDs with about 4 V instead of 5 V: the level shifter goes, each park makes 0.19 W less heat, and the converter and its coil stay.",
+   "where": "designs/rgbtile/top.py: U1 pin FB, U3, U5, C9, J7/J8 pin 1; board around U1, U3, U5",
+   "evidence": "DATA: the LED sheet allows a supply of 3.5 to 5.5 V (xl.pdf, both tables) and reads a high from 0.7 x its own supply. At 4.0 V that is 2.8 V, in the worst corner below (4.36 V) 3.05 V; the module gives about 3.25 to 3.3 V into an LED input, which draws next to nothing (its sheet guarantees 0.8 x 3.3 = 2.64 V at full pin load). So 0.2 to 0.45 V to spare without U5; at 5 V it needs 3.5 V, the only reason U5 exists. WATTS (base: known.md): LEDs 0.43 x 4/5 = 0.344; regulator (4.0 - 3.3) x 79 mA = 0.055 instead of 0.17, U3's own 5 mA goes too; new resistors 0.009. 0.98 -> 0.79 W. x 15 to 18 C per watt = about 3 C less at the hottest PLA. At today's heat it buys about 42 mA more LED current (+50 %), or about 23 parks where 19 fit. COST (cost.py): saves $4.41 / 6.10 / 9.13 for 5 / 10 / 19 parks; with the shop's own spare counts (5-3) $1.62 / 3.38 / 6.41. Fees stay at 8: U5's goes, the new regulator has one. KNOWN BEFORE: the 1 January study (load.md, option B) had 4.2 V with another, dearer converter, -$2.6 at 10 parks, 'at the next layout'. New here: it works with the present U1 and L1, the regulator fits U3's pads, and 4.0 V gives the margin that the 74HC14 and 74HC08 ideas lacked (about 0.2 V).",
+   "evidence_source": "computed",
+   "links": [
+    "https://datasheet.lcsc.com/datasheet/pdf/75475c9ac3e13a1370ce0fbf216dbb94.pdf?productCode=C22461793"
+   ],
+   "gives_user": "Parks run about 3 C cooler, or shine about half brighter at today's temperature, and the set costs a few dollars less.",
+   "fix": "FIRST, before any layout: try a few C22461793 on a bench supply at 5.0, 4.5, 4.2, 4.0 and 3.7 V with 3.3 V data through 100 ohm, each color at full, cold and at 60 C. Pass: blue and green keep 90 % of their light and nothing flickers. THEN: (1) U1 holds its FB pin at 5.0 V. Cut FB from the output, put 2.2k (C4190) from output to FB and 33k (C4216) from 20V to FB: 15 V / 33k = 0.45 mA, x 2.2k = 1.0 V, so the output settles at 4.0 V. Computed 3.70 to 4.36 V for 17 to 23.7 V on the ring, FB at 4.95 to 5.05 V and 0 to 50 uA into the pin. If the 33k opens the rail is 5 V as today; if the 2.2k opens, 0.4 mA lifts FB above its 6 V rating: U1 stops and may be lost, the LEDs stay safe. (2) U3 becomes ME6118A33B3G (C151063, SOT-223, 800 mA, 18 V, $0.092, 14,172 in stock), which needs about 0.1 V of headroom at 100 mA; AMS1117 needs 1.1 to 1.3 V and cannot. Check its pin order first. (3) U5 and C9 out, GPIO3 straight to R10, R9 stays. (4) One free SM4007PL (C64898) in the line from J7/J8 pin 1, so the loader's 5 V arrives as about 4.3 V and the LEDs still read the data in the 'steady blue' check of the loading step. (5) D4 and all capacitors stay; no other part hangs on the 5 V net (netlist). New labels, limits file, power-up plan.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": -0.61,
+   "watts_per_park": -0.19,
+   "effort": "days",
+   "conflicts_with": "xl.pdf page 2 promises full function only from 4.5 V, against its own tables: if blue or green fade, drop the idea, because without U5 there is no way back to 5 V. Running AP63205 this way is not in its data sheet; its adjustable sister AP63200 in the same pads with a 10 uH coil is by the book but makes 10 parks $1.57 dearer than today instead of cheaper. TP6 '5 V for later LEDs' becomes 4 V.",
+   "confidence": 0.6
+  },
+  {
+   "id": "5-2",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "If that corner is redrawn anyway, a 38 V converter and a 10 uH coil replace U1 and L1 at about half their price.",
+   "where": "designs/rgbtile/top.py U1, L1, R1, R2; board",
+   "evidence": "cost.py: saves $3.00 / 3.57 / 6.22 for 5 / 10 / 19 parks; both still carry their fee. Catalogue of 2026-12-31: RY8411 (C2935411, 4 to 38 V, 1.2 A, 800 kHz, $0.189, 26,879 in stock) against AP63205 at $0.33 to 0.43; coil ANR3015T100M (C6364790, 10 uH, 0.9 A, 3 x 3 mm, $0.0405, 86,030) against FXL0420 at $0.10 to 0.12. Safer name: TI LMR54406 (C5219316, 4 to 36 V, 0.6 A, 80 uA, $0.285) saves $2.00 at 10 parks. Ripple at 4 V out, 800 kHz, 10 uH: 0.41 A, so 0.8 A peak at 0.6 A load. The 1 January study named TPS54202, rated 28 V: D2 holds about 25 V in a normal surge but 32.4 V at its limit, so a 36 to 38 V part at nearly the same price is the better choice. NO FREE CONVERTER: XL1509, TPS5430, TPS54331, LM2596 and MC34063 carry no fee, but all need an extra diode and a coil that still has a fee, and take 2 to 4.4 mA for themselves, 0.04 to 0.09 W at 20 V. BEST PACKAGE, 5-1 and 5-2 in one new layout: $7.50 / 9.82 / 15.63 off $136 / 192 / 298 for 5 / 10 / 19 parks ($4.73 / 7.10 / 12.91 with the shop's own spare counts) and 0.19 W a park.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_user": "The set costs a few dollars less; nothing changes in use.",
+   "fix": "RY8411 or LMR54406 (SOT-23-6, other pin order than AP63205), two free feedback resistors for 4.0 V (these replace the 2.2k and 33k of 5-1), L1 10 uH. Work out R1/R2 again for the new start pin: it must start near 12.8 V and never from the 5 V a charger gives first. Read the sheet before choosing: highest voltage, start threshold, output capacitor, shortest on-time (4 V from 21 V at 800 kHz is 0.24 us). Scope the first board at no load and full white.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": -0.36,
+   "watts_per_park": 0.0,
+   "effort": "days",
+   "conflicts_with": "Gives up a converter whose sheet was read and whose corner is laid out. Not worth a new layout by itself.",
+   "confidence": 0.5
+  },
+  {
+   "id": "5-3",
+   "kind": "fault",
+   "severity": "improve",
+   "title": "The cost table buys 10 spares of every free part; the shop's own list asks for 0 to 15, so each order is about $4.50 cheaper than shown.",
+   "where": "cost.py, line 'q = m * n + (... else 10)', and the cost table made on the same basis",
+   "evidence": "parts.db, table basic (least quantity and loss per part, seen 2026-12-31): AMS1117 0 spares, HL3407A, 22 uF and 10 uF 50 V 4, 0603 resistors 10, 100 nF 15. The repo's own order check already uses these numbers: designs/rgbtile/fab/sourcing.json says 5 pieces of U3 for 5 boards, not 15. Recomputed with them: $107 / 132 / 187 / 293 instead of $112 / 136 / 192 / 298 for 3 / 5 / 10 / 19 parks. The largest part is U3: 10 x $0.2016 instead of 20 x, $2.72 with duty. So every idea that removes U3 or another dear free part looks up to $2.72 better in cost.py than it is; that includes 5-1, where both numbers are given.",
+   "evidence_source": "computed",
+   "links": [],
+   "gives_user": "A cost table that matches the order form more closely.",
+   "fix": "For free parts use max(least quantity, need + loss) from table basic, as tools/sourcing/gate.py does, and print the table again. A corrected copy that changes only this line: /tmp/review/revU/scratch-5/cost_loss.py.",
+   "needs": "order notes",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "A correction, not a saving.",
+   "confidence": 0.8
+  },
+  {
+   "id": "5-4",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Before the next layout, read the data sheet of DOIT's smaller module ESP-F1: an FCC number is listed for it, and it is cheaper than today's module, not dearer.",
+   "where": "designs/rgbtile/top.py U4",
+   "evidence": "Today's DOIT ESP-12F has no certificate found; last round's way out was Ai-Thinker's ESP-12F (C82891) at $2.89 against $2.15. A web search lists the page 'FCC ID 2AL3B-ESPF1' and a user manual filed under it (titles only: the pages could not be opened). Catalogue: ESP-F1, C19949063, DOIT, ESP8266, antenna on the module, 17 x 16 mm instead of 24 x 16, $1.658 for one, 316 in stock. With duty and one spare it saves $3.98 / 2.32 / 4.23 for 5 / 10 / 19 parks against today's module, and about $18 at 10 parks against the certified Ai-Thinker one (single prices). UNPROVEN: flash size and pins.",
+   "evidence_source": "web",
+   "links": [
+    "https://fccid.io/2AL3B-ESPF1",
+    "https://fcc.report/FCC-ID/2AL3B-ESPF1/4238855.pdf",
+    "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2401121831_DOIT-ESP-F1_C19949063.pdf"
+   ],
+   "gives_user": "Possibly a certified radio in parks that go to other people, for less money.",
+   "fix": "Read the sheet for two things: 4 MB flash (1 MB would end updates over Wi-Fi) and that ADC, EN, RST and GPIO 0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16 are all brought out. If both hold: new footprint, antenna at the same board edge, and the FCC number must be printed on the parts that arrive. If one fails: keep the ESP-12F.",
+   "needs": "board",
+   "before_first_order": true,
+   "cost_per_park_usd": -0.23,
+   "watts_per_park": 0.0,
+   "effort": "days",
+   "conflicts_with": "Other pads and antenna position than the present module; only 316 in stock.",
+   "confidence": 0.3
+  }
+ ],
+ "checked_ok": [
+  "Fee audit, whole catalogue: not one free part among 1,795 thermistors, 7,313 USB connectors, 84 PD chips, 214 Wi-Fi modules, 296 LEDs with built-in chip and 32,151 power coils (free coils are signal types up to 25 mA). So the fees of RT1, J1, U6, U4, the LEDs and L1 cannot be avoided by a swap; only U5 can go.",
+  "Free shifters for U5: SN74LVC4245A (24 pins, $0.51) makes 10 parks $0.91 to 7.75 dearer; 74HC245D needs 3.5 V for a high and does not get it.",
+  "D1 takes 20 V that arrives backwards when a live park is yanked sideways; out saves $0.68 at 10 parks. Keep.",
+  "D2 takes static and surges at the USB-C socket and holds about 25 V, so that U6 (32 V) lives; out saves $1.12. Keep.",
+  "D4 shorts the LED supply if U1 fails and lets 20 V through, until the charger cuts off; out saves $1.14. Keep, there is no fuse.",
+  "C5, C6, C10 are reserve for current steps, $0.62 each at 10 parks. U1's sheet asks for two 22 uF (C4, C5). C10 is the only one that could simply go.",
+  "The button's pull-up saves $0.06 at 10 parks; the header that is not fitted costs nothing.",
+  "Side switch, simulated with copies of the repo's scripts: as built it switches on in 20 to 34 ms with 0.23 A peak and is off 5 to 7 ms after parting."
+ ],
+ "not_checked": [
+  "The web page budget ran out, so these sheets were not read: AP63205 (current into FB), RY8411, LMR54406, ME6118A33B3G (pin order), ANR3015T100M, ESP-F1, the FCC pages. Values for them come from the offline catalogue.",
+  "How much light blue and green keep at 3.7 to 4.2 V. Only a test shows it.",
+  "Room on the board: nothing was laid out. U1 with L1, U3, and U5 sit in three separate places.",
+  "Live prices and price steps of the new parts; for the old parts cost.py has them.",
+  "15 to 18 C per watt is taken from the print project as given."
+ ],
+ "not_worth_it": [
+  "Fewer parts in the four side switches: all 64 cost $10.72 at 10 parks, 27 cents a side. Without the fast-off parts ($1.71): with the same capacitors the side stays live for 0.3 s after parting; with small ones 39 A flow while contacts bounce (simulated). Without the lock-out ($1.42) a side that lands one contact off, or on metal, switches 20 V into a ground. 10 uF to 1 uF ($0.83): 3 A peaks instead of 0.2. A ready-made 24 V switch chip (from $0.134) costs $11.7 with its fee, more than all 64 parts.",
+  "U3 away, one free diode from a 4 V rail to the module: another $5.03 at 10 parks and one fee less, but the module gets 3.1 to 3.6 V where 3.6 is its limit, the loader's 5 V could destroy it, and the temperature reading moves with the supply.",
+  "One diode in LED 1's supply instead of U5 (study, 1 January): $6.49 at 10 parks, but only 0.1 to 0.2 V of margin while LED 1 is dark.",
+  "The five 22 uF to the 10 uF already on the board, no new copper: $2.12 at 10 parks, $1.78 with the shop's spare counts; U1 and U3 both ask for 22 uF.",
+  "A transistor in place of RT1: $4.27 an order of any size, but 5 to 7 C off without calibrating each park, and RT1 is the only heat guard.",
+  "L1 as a copper spiral: $6.18 at 10 parks, but 0.07 to 0.12 W more heat.",
+  "Converter with built-in coil (C691127) for U1 and L1: $2.76 / 0.23 / -2.69 at 5 / 10 / 19 parks.",
+  "Other PD chips: HUSB237 saves $1.76 but is rated 22 V; CH221K and CH224K burn about 0.28 W in their resistor at 20 V.",
+  "LED TZ-5050S2RGB (C26167850): $0.82 / 1.65 / -0.27 at 5 / 10 / 19 parks by catalogue price. If ever, for its lower idle current (24 mW a park), not for cost."
+ ]
+}

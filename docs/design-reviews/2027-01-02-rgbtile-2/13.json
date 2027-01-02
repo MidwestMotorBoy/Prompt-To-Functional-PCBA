@@ -1,0 +1,112 @@
+{
+ "role": "13 first-time setup: the first hour of somebody who knows nothing about WLED",
+ "findings": [
+  {
+   "id": "13-1",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "A set that never gets Wi-Fi should simply be a beautiful lamp: one warm look in all parks, in step, the next of four looks by the plug or any button, and blue only as two small pulsing LEDs beside the charger for the first ten minutes",
+   "where": "firmware/park_heat/park_heat.cpp 48-66 (NEW_PARK), firmware/park_map/park_map.cpp 65-69, 87-100, 181-243, park_map.h; setup-guide.md lines 57, 71, 84, 85, 128, 135, 136",
+   "evidence": "TODAY: from second 5 on, for ever, all 16 LEDs of every park are blue until a Wi-Fi is typed in (park_heat.cpp 54; 65-66). The button under a park only switches its own blue off and on; no look ever shows, because the blue is drawn over all of them. The setup network with the password that anyone can look up stays open for ever as well (park_map.cpp 66), and the radio of every other park listens for ever although nobody will ever call: WLED's initConnection() ends in WiFi.config(0,0,0), which switches the receiver on, and without a router there is no nap.\nPROTOTYPE, compiled with the flags of the real build, never run on a chip: 2,713 bytes of flash for this finding; the whole prototype of 13-1 to 13-4 takes 7,838 bytes of the 127,461 free and 131 bytes of RAM. Method checked: the unchanged park_map.cpp compiles alone to 33,311 bytes, 33,307 in the real build.\nSIMULATED with the project's own Speaker and Listener, 40 random sets each, all messages sharing the plugs: after a press on any park the whole set shows the new look in 13 s (28 at worst) with 7 parks, 17 (28) with 10, 25 (40) with 20. Cold start with another look stored in every park: alike after 26 s (52) with 7. Two buttons within a second, a park or the charger park restarting alone: always alike again. The simulation found two mistakes in my first rules, both are fixed. Firmware rev 6 ignores the new messages of 13-1 and 13-2 (tested with its own Gift::take).\nWATTS, only in sets without Wi-Fi: module receiving 50 to 56 mA, radio asleep 15 mA (data sheet of the module, ESP-12F version 1.1, /tmp/ds/doit.pdf), 80 mA assumed in our power table. 41 to 65 mA x 5 V / 0.9 = 0.23 to 0.36 W a park, 23 to 37 % of its 0.98 W, 3.4 to 6.5 C cooler print, 1.6 to 2.5 W for 7 parks.",
+   "evidence_source": "source",
+   "links": [],
+   "gives_user": "Whoever gets the box joins the parks, plugs in and has a beautiful lamp, also if they never touch a phone; Wi-Fi is an extra for later.",
+   "fix": "THE IDEAL FIRST HOUR. 1. Charger in: after about 2 s all parks glow in one slow warm wave, 6.5 s long, in step because all get their power together. 2. Within 5 to 15 s every working joint flashes green on both sides for 3 s: these two have found each other. 3. Two LEDs beside the charger plug pulse blue for ten minutes, at the first three starts only: a phone may come now. Who ignores it has a lamp for good. 4. Charger out and in again within 5 s of lighting up, or the button under any park: the next look, in all parks within 13 s, and it is the look of the next evening. 5. Card, code 1: the phone joins 'Parks setup', the pulse stops, the page opens. 6. Own Wi-Fi on top of the list, password readable, PIN already filled in, Connect. 7. 'Connecting...', 5 to 15 s; a wrong password is said on the same page. 8. 'Your parks are connected': parks.local, the number, the PIN, 'take a screenshot'; the charger park is green for 2.5 s. 9. Ring by ring the parks turn blue (the Wi-Fi is coming in, 75 to 90 s a step), green for 2.5 s, then their light again: 7 parks about 4 minutes, 9 in a straight row fed from its end, 20 about 9. 10. Code 2 opens the map, today and any day.\nBUILD, code in /tmp/review/revU/scratch-13/fw/park_map and fw/park_heat: (a) firstLooks(): while /presets.json is empty write five presets and make 1 the start look: 1 Golden hour, effect Breathe, speed 0, [255,196,72] to [255,140,48]; 2 Alpenglow, Breathe, [255,120,90] to [120,110,255]; 3 Northern lights, effect 38, palette 50; 4 Night light, [255,130,30] at brightness 40; 5 'Next look' = {\"ps\":\"1~4~\"}, put on the short press. (b) plugSwitch(): a file /on exists during the first 5 s of each start; if it is there at a real power-on, take the next look. /look keeps the look and the number of starts. Only without Wi-Fi. (c) share1(), heardLook(): plug message number 0x40 in the format that passes the Wi-Fi on: count, preset, brightness, effect clock. The newest count wins, an older one is answered, at equal counts the higher number wins; the charger park starts with count 1, so it leads. (d) WiFi.forceSleepBegin() in every park without Wi-Fi after 9 s, in the charger park when its ten minutes are over; the core wakes the radio by itself when Wi-Fi arrives through the plugs (ESP8266WiFiGeneric.cpp 430-435). The setup network closes after ten minutes, the plug or the 6 s button brings it back. (e) park_heat: instead of NEW_PARK two LEDs of side 1 pulsing, all blue only while the Wi-Fi parts come in, green when it is there. (f) Guide: the lines named above; the joint test in 1b then reads 'the two LEDs at this side flash green'.\nWHY THE PLUGS and not a network of the set's own: the message format and the listeners are there, the radios can sleep, and the network of an ESP8266 takes at most 8 parks (ESP8266WiFiAP.cpp 96).",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": -0.23,
+   "effort": "a day",
+   "conflicts_with": "Same wish as 11-1 and 11-4, found separately (I saw only their titles): build it once, 5 or 8 seconds is a matter of taste. Shares a file with 3-4 (remember the state). Without Wi-Fi the short press becomes 'next look' instead of on and off of one park. Needs 13-2, because a life without Wi-Fi becomes normal.",
+   "confidence": 0.85
+  },
+  {
+   "id": "13-2",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "Without Wi-Fi the two alarms that protect a set are silent: a park that keeps heating with its LEDs off is neither shown nor cut off, and a bad joint neither blinks nor dims the set",
+   "where": "firmware/park_map/park_map.cpp 244 (returns before 249-251), 115, 127; park_heat.cpp 51-53, 92; setup-guide.md 137, 138, 173",
+   "evidence": "park_map.cpp 244 is 'if (!udpOn || !WLED_CONNECTED) return;'. Only below it are parkBadSides, parkSetHot and parkCapMa worked out (249-251), and the table they are read from is filled by Wi-Fi packets alone. So without a connection: parkSetHot stays false, no park blinks red; the hot park cannot show it itself either, its own LEDs are off; table.ourHot() in holdOthers() (115) never finds it, so the charger park does not cut the others off; a joint that works one way only is never found and the 40 mA limit never comes. This is so for ever in a set that was never set up, and in every set while the router is off, after a move, and after a power cut until the router is back. The guide promises red lights and the cut-off without this condition. What still works alone: each park's own LED cut-off at 50 and 60 C.\nCURE SIMULATED with the project's own Speaker and Listener, 24 random sets each: one park heats, the charger park knows after 8 s (16 at worst) with 7 parks, 12 s (37) with 20. A joint that works one way only blinks after 95 to 98 s, all parks dim after 112 to 138 s. No false alarm in 24 hours of healthy sets in which a park restarts every 5 minutes.",
+   "evidence_source": "source",
+   "links": [],
+   "gives_user": "The red warning and the automatic cut-off work in every set from the first minute, also without a router.",
+   "fix": "Send the alarms through the plugs too, in the message format that already passes the Wi-Fi on (48 bits with check, firmware rev 6 ignores them). 0x41: a park heats with its LEDs off; 0x42: bad joint; both carry that park's number and how many steps away it is, every 8 or 20 s, and go before everything else. Only a park nearer to it refreshes the alarm, so it dies out by itself a minute after the end. 0x43, every 30 s without Wi-Fi: whom I hear on my four sides, one byte each; the neighbor applies the rule of Table::joints to it. Then, before the return in line 244: parkSetHot, parkBadSides and parkCapMa from these messages, and in holdOthers() 'or a hot alarm came through the plugs'. With Wi-Fi it is a second way for the same alarm. Code: struct Alarm, heardEars(), alarms() in /tmp/review/revU/scratch-13/fw/park_map/park_map.cpp; simulation sim/alarm.cpp. 1,091 bytes of flash, 48 bytes of RAM, compiled with the flags of the real build, never run on a chip.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "a day",
+   "conflicts_with": "Same lines as 1-3 (the charger park forgets a cut-off when it restarts).",
+   "confidence": 0.9
+  },
+  {
+   "id": "13-3",
+   "kind": "fault",
+   "severity": "should_fix",
+   "title": "The setup page says 'Saved' whatever happens: a wrong password looks like success, and with the right one the window with the map's address closes by itself about 4 to 8 seconds later",
+   "where": "firmware/park_map/setup_page.h 11, 13, 20; park_map.cpp 184-190, 215, 221; WLED wled.cpp 915-923, 947, 985-991",
+   "evidence": "'Saved' appears as soon as the park has received the text; the joining starts 1.5 s later (park_map.cpp 189, 221).\nRIGHT PASSWORD: WLED closes the setup network the moment it has an address (wled.cpp 985-991), and the sign-in window of a phone goes with its network. So about 4 to 8 s (1.5 s plus 2 to 6 s joining, my estimate) remain to read and remember http://wled-a1b2c3.local/map. The address by number, which always works, is never shown.\nWRONG PASSWORD: the setup network does NOT go away while the phone is in it, and the page goes on saying 'Saved ... its own network goes away'. With a phone in it the park shows its normal light instead of blue (park_heat.cpp 54), and WLED tries again only every 5 minutes (wled.cpp 947). Only who opens the page anew reads 'This park is not on your Wi-Fi'. The same for a Wi-Fi that only speaks WPA3 and for a mistyped hidden name; a Wi-Fi with 5 GHz only is missing from the list without a word why.\nEven the right password can fail: the chip has one radio, so when it tunes to the router's channel the phone is thrown off, and when the phone comes back in the middle of it WLED gives up the joining (wled.cpp 918-922).",
+   "evidence_source": "source",
+   "links": [
+    "https://arduino-esp8266.readthedocs.io/en/latest/esp8266wifi/soft-access-point-class.html"
+   ],
+   "gives_user": "The phone says 'wrong password' or 'your parks are connected' while you look at it, and the address stays until you have it.",
+   "fix": "Draft page, four states in one picture: /tmp/review/revU/scratch-13/setup-page-draft.png; text and code in fw/park_map. (1) Look for networks first and open the setup network on the channel of the strongest one, most likely the one at home, so the phone is not thrown off. This also ends the 2 or 14 s wait for the setup network. (2) On Connect only try; keep the Wi-Fi when it has worked. /setup.json tells joining, connected, wrong password (after two refusals), not found, refused; the page asks every 1.5 s and says it in plain words, and what was typed stays in the form. (3) After success the setup network stays up to 3 minutes, until 'Done, open my parks' is pressed or the phone leaves: apBehavior ALWAYS during the join, closed by park_map. (4) The success box shows parks.local, the number, the PIN and 'Take a screenshot now', and that the others follow. (5) The PIN is filled in with a random number: it stays, as decided, but nobody has to invent one. The password is readable. 'Not in the list? Parks use 2.4 GHz Wi-Fi, not 5 GHz.' (6) If the parks are on a Wi-Fi already, the page opened with the 6 s button should show that address first. 3,501 bytes of flash (the page itself 5,761 instead of 4,344). Played through in Chromium against a made-up park: refusal, second try, success, no script errors. Not tried with a phone.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "a day",
+   "conflicts_with": "",
+   "confidence": 0.85
+  },
+  {
+   "id": "13-4",
+   "kind": "idea",
+   "severity": "idea",
+   "title": "Give every set the same network name and the same address, and put one card with two printed codes into the box, so that nobody types WLED-a1b2c3, wled1234 or wled-a1b2c3.local/map",
+   "where": "firmware/platformio_override.ini 15; firmware/park_map/park_map.cpp (connected, server.on), park_map.h 120; a new page beside setup-guide.md, guide lines 84, 85",
+   "evidence": "Part 2 of the guide is written for the maker and asks a stranger to find a made-up name, type a password and later type http://wled-a1b2c3.local/map. Names of their own were needed while every park opened a network; since rev 5 only the charger park does.\nPHONES. Android 12 and newer with Google's updates opens the sign-in page in a Chrome tab and keeps it working with a private DNS or a VPN (source.android.com, read). iPhone: several reports say that the page does not come by itself after joining through the camera, until Safari or the Wi-Fi settings are opened (titles of search results only, the pages could not be read). The guide's way out, 'open http://4.3.2.1', is a trap on Android: while the setup network has no internet the normal browser goes over mobile data (memory), and Chrome from version 154 on asks before it opens http pages at public addresses, which 4.3.2.1 is; home addresses and names like .local are spared (Chrome's guide, read; that it hits 4.3.2.1 is my conclusion). Names ending in .local open in Chrome on Android 12 and newer and on Windows 10 and newer (titles and memory).\nTESTED: both codes read back with a decoder of my own, not with a phone; 29 and 25 dots wide, small enough for a card. Our web guard answers 403 to wled-a1b2c3.fritz.box and .attlocal.net, names that routers give out (homeName() run).\nSAFETY: the password on the card is known to all, just as wled1234 is today. A stranger next door could take over a new set during its ten minutes; the 10 s button undoes it. Whoever records the joining can read the home password, as today.",
+   "evidence_source": "web",
+   "links": [
+    "https://source.android.com/docs/core/connect/android-custom-tabs-captive-portal",
+    "https://chromium.googlesource.com/chromium/src/+show/main/docs/security/ask-before-http/ask-before-http-adoption-guide.md",
+    "https://developer.apple.com/forums/thread/852321",
+    "https://github.com/feral-file/ffos-user/issues/475",
+    "https://community.cisco.com/t5/wireless/qr-code-splash-page-ios-not-works/td-p/5532549"
+   ],
+   "gives_user": "Two scans instead of typing three made-up words, and the second code opens the map on any later day, for guests too.",
+   "fix": "(1) 0 bytes: take out -D WLED_AP_SSID_UNIQUE, add -D WLED_AP_SSID=\\\"Parks setup\\\" -D WLED_AP_PASS=\\\"ourparks\\\" (8 small letters for those who type). (2) 533 bytes: the charger park calls itself parks.local (MDNS.setHostname), and '/' under this name leads to the map. A second set in the same home finds the name taken and becomes parks-2.local; this needs setHostProbeResultCallback, without it that park would announce no name at all. The own names stay in the other parks. The setup network answers to parks.local too, so code 2 also helps when no page came. (3) Add .fritz.box to homeName(). (4) The card, one A5 page, the same for every set, so there is nothing to print per board: picture /tmp/review/revU/scratch-13/card-for-the-box-draft.png, made by card/card.py. Code 1 is WIFI:T:WPA;S:Parks setup;P:ourparks;; and code 2 http://parks.local. On it: the lamp first, the next look by the plug, charger out before touching a joint, only the charger from the box, then the phone in four steps with one way out for Android ('Sign in') and one for iPhone (scan code 2). (5) Guide, step 3: the same two ways out instead of 4.3.2.1.\nPRICE: phones remember 'Parks setup', and two new sets must be set up one after the other.",
+   "needs": "firmware",
+   "before_first_order": false,
+   "cost_per_park_usd": 0.0,
+   "watts_per_park": 0.0,
+   "effort": "hours",
+   "conflicts_with": "17 (giving parks away) may have a card of its own: make it one.",
+   "confidence": 0.75
+  }
+ ],
+ "checked_ok": [
+  "The page opens by itself wherever a phone asks for a plain http page: the name server answers every name with 4.3.2.1 and WLED sends every foreign name to our page (wled_server.cpp 323-336). Nothing listens for https, so those questions fail at once and do not hang.",
+  "Names with quotes, accents and spaces: listed right and sent right (Chromium), and passed on through the plugs (the project's own test has one). A hidden Wi-Fi can be typed under 'Another network...'. Mesh: only the name is stored, no single box of it (useWifi clears the address).",
+  "The project's own plug test passes here: a usual password takes 74 to 91 s a step, 19 parks 7 to 9 minutes. So 7 parks need about 4 minutes, 9 in a straight row fed from its end.",
+  "The plug as a switch for looks does not clash with the factory reset: that one only counts the button.",
+  "'Keep this look' writes preset 1 and makes it the start look, which fits the four looks of 13-1.",
+  "A forced sleep of the radio ends by itself when Wi-Fi is switched on again (ESP8266WiFiGeneric.cpp 430-435)."
+ ],
+ "not_checked": [
+  "Nothing ran on a chip, no phone was in hand. To try first, on two boards: does an iPhone show the page after scanning code 1; does the phone stay when the park joins a router on another channel; the reasons the chip gives for a wrong password.",
+  "The web-fetch budget shared by all reviewers ran out. Read: the Android page and Chrome's guide. Only titles of search results: Apple's and Cisco's forums, the GitHub report, .local on Android. From memory: the addresses phones and Windows ask, mobile data taking over, the limits of the iPhone's sign-in window (no lasting storage, no file choice, closes with the network).",
+  "Whether Chrome's http warning also comes inside Android's sign-in tab. If so: send the phone to a name such as http://parks.home.arpa instead of 4.3.2.1, our name server answers to it anyway.",
+  "How the four looks appear through the print. The pause of the charger after switching off and on."
+ ],
+ "not_worth_it": [
+  "The set's own Wi-Fi or ESP-NOW to lead the parks without a router: at most 8 parks at one of them, and every radio awake costs 0.23 to 0.36 W a park. The plugs do it in 13 s.",
+  "An open setup network: saves no typing once the code is printed, phones warn about it, and the recorded home password would be readable for anyone without even the card.",
+  "A password of its own for each set, written by the loader: safer, but each set needs its own card, and who loses it is locked out.",
+  "Removing the PIN: decided. Filled in beforehand it no longer stops anyone.",
+  "A home screen link, a file or a copied address handed over by the setup page: the sign-in windows cannot do it (memory). Screenshot and printed code can.",
+  "WPS, and telling phones the page's address by DHCP (option 114): the first is gone from Android and never was on iPhone, the second wants https (memory).",
+  "A bar with 'n of 7 parks ready' on the setup page: the park does not know how many there are before they are on the Wi-Fi, and the map page shows them appear one by one."
+ ]
+}
